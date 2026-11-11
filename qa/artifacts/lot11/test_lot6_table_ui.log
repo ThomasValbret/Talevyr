@@ -1,0 +1,13 @@
+✔ private question remains available during another player clarification (114.310496ms)
+✔ lore is escaped and not executed (35.649706ms)
+✔ typing in a draft pauses automatic AI requests (35.106383ms)
+✔ automatic initiatives are not sent while another command is pending (21.502858ms)
+✔ changing characters removes the private question draft (24.132518ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 586.471744

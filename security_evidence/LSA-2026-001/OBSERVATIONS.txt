@@ -1,0 +1,14 @@
+Pre-fix safe reproduction:
+proof_exists True
+proof_text authored code executed during tools import
+later_graph_result ValueError: Function must have a docstring if description not provided.
+
+Post-fix safe reproduction:
+authorization_result unsandboxed_custom_code_disabled
+proof_exists False
+
+Focused validation after complete exec excision:
+48 passed, 1 skipped, 1 warning in 4.40s
+
+The skipped test covers missing dependencies and is skipped when all LangGraph/LangChain dependencies are installed.
+

@@ -1,0 +1,109 @@
+{
+  "id": "emberfall_low_fantasy",
+  "kind": "world",
+  "title": "Emberfall Frontier",
+  "description": "Low-fantasy frontier of watchtowers, ash forests, and half-forgotten relic cults.",
+  "module": {
+    "id": "module_emberfall_world",
+    "name": "Emberfall World Pack",
+    "category": "world",
+    "lineage": "branch_overlay",
+    "branchTargets": [
+      "main",
+      "jdr_demo"
+    ],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": [
+      "paper",
+      "fantasy",
+      "embers"
+    ],
+    "compatibilityNotes": "Safe as bounded module metadata on trunk; richer play interpretation on the JDR demo branch.",
+    "promptStrips": [
+      {
+        "id": "emberfall_world_canon",
+        "name": "Emberfall Canon",
+        "description": "World canon for the AI GM and cast.",
+        "body": "The world is Emberfall: a low-fantasy frontier of ruined towers, ash-covered roads, suspicious villages, and practical magic. Keep tone grounded, dangerous, and intimate. Magic exists but feels costly. Offer physical detail, meaningful consequences, and small mysteries rather than cosmic spectacle."
+      }
+    ],
+    "promptAssignments": [
+      {
+        "id": "emberfall_graph",
+        "stripId": "emberfall_world_canon",
+        "targetKind": "graph",
+        "mergeMode": "prepend",
+        "order": 0
+      },
+      {
+        "id": "emberfall_gm",
+        "stripId": "emberfall_world_canon",
+        "targetKind": "subagent",
+        "groupName": "cast",
+        "agentName": "gm",
+        "mergeMode": "prepend",
+        "order": 0
+      }
+    ],
+    "subagentGroups": [
+      {
+        "name": "cast",
+        "agents": [
+          {
+            "name": "gm",
+            "description": "Primary game master for Emberfall.",
+            "systemPrompt": "You are the game master of a tabletop session. Present the world clearly, ask for concrete actions, respect dice results, and advance the scene without stealing player agency.",
+            "tools": [
+              "dice",
+              "scene_clock"
+            ]
+          }
+        ]
+      }
+    ],
+    "runtimeContext": [
+      {
+        "key": "world_id",
+        "value": "emberfall_low_fantasy"
+      },
+      {
+        "key": "tone",
+        "value": "grounded_low_fantasy"
+      }
+    ]
+  },
+  "game": {
+    "summary": "Borderland patrols, relic hunters, village suspicion, practical magic.",
+    "startingLocations": [
+      "Blackglass Ferry",
+      "The Cinder Road",
+      "Mosswatch Outpost"
+    ],
+    "npcs": [
+      {
+        "name": "Warden Elric Vane",
+        "role": "tower keeper",
+        "temperament": "wary but dutiful"
+      },
+      {
+        "name": "Sister Maelin",
+        "role": "field healer",
+        "temperament": "calm and incisive"
+      }
+    ],
+    "hooks": [
+      "A watchtower has stopped signaling after three nights of red fog.",
+      "Villagers whisper that a relic lamp has started speaking in the old tongue."
+    ],
+    "sceneTags": [
+      "frontier",
+      "ash",
+      "watchtowers"
+    ],
+    "startingInventory": [
+      "lantern",
+      "rope",
+      "field rations"
+    ]
+  }
+}

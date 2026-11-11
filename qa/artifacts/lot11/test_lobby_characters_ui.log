@@ -1,0 +1,19 @@
+✔ private biography is prefilled, editable, and polling preserves a draft (144.135076ms)
+✔ AI proposals require explicit selection and render as text (101.651098ms)
+✔ confirm saves the edited bio before marking ready (87.885762ms)
+✔ a failed save keeps the draft and never marks ready (89.685243ms)
+✔ continued typing during save prevents stale confirmation (114.799866ms)
+✔ editing a ready character withdraws confirmation immediately (89.708827ms)
+✔ generation double-click makes one request and never overwrites typing (126.457966ms)
+✔ imposed sheet is readable and can be confirmed without editing (83.350603ms)
+✔ resume uses the authenticated seat even after another game was opened (57.480757ms)
+✔ lot7 an already open player tab detects character preparation and offers ready without reopening (3262.536667ms)
+✔ lot7 story retains 100 entries and journal hides internal director telemetry (69.10516ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4575.232106

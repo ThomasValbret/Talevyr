@@ -1,0 +1,3790 @@
+{
+  "version": "v295_open_scene_playtest_v1",
+  "turnTarget": 12,
+  "realModelQualityClaim": false,
+  "cases": [
+    {
+      "report": {
+        "id": "cyberpunk_open_scene",
+        "title": "Cyberpunk",
+        "turns": 12,
+        "stalls": 0,
+        "participation": {
+          "Bram Vale": 4,
+          "PJ-3.2": 4,
+          "PJ-3.1": 4
+        },
+        "gmCalls": 12,
+        "meanGmWords": 213.9,
+        "minGmWords": 206,
+        "maxGmWords": 227,
+        "multiParagraphRatio": 1.0,
+        "questionEndingRatio": 0.0,
+        "affordanceSourceCoverage": [
+          "ambient",
+          "player_consequence",
+          "prepared_scene",
+          "scene",
+          "world"
+        ],
+        "affordanceSourceCounts": {
+          "ambient": 12,
+          "player_consequence": 12,
+          "prepared_scene": 10,
+          "scene": 12,
+          "world": 12
+        },
+        "engagedBeats": 2,
+        "activeThreadCount": 1,
+        "promotedCount": 1,
+        "detailsWithInterest": 1,
+        "unpromotedDetailCount": 35,
+        "optionalThreadCount": 1,
+        "hiddenTagLeak": false,
+        "opportunitySummary": {
+          "version": "scene_affordance_runtime_v1",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "detailCount": 36,
+          "observedCount": 20,
+          "engagedCount": 1,
+          "activeThreadCount": 1,
+          "dormantThreadCount": 0,
+          "resolvedThreadCount": 0,
+          "stats": {
+            "presented": 31,
+            "engaged": 2,
+            "deepened": 1,
+            "promoted": 1,
+            "deferred": 0,
+            "closed": 0
+          },
+          "lastBeat": {
+            "beat": 11,
+            "action": "PJ-3.1 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe.",
+            "actionKind": "assist",
+            "outcome": "freeform",
+            "usedDetailIds": [
+              "detail_0a7b4279298f9d9e07"
+            ],
+            "wordCount": 207,
+            "endedWithQuestion": false
+          },
+          "lastFrame": {
+            "narrative": {
+              "minWords": 140,
+              "maxWords": 250,
+              "paragraphs": "2-3",
+              "ending": "open_situation_or_natural_invitation",
+              "questionRequired": false
+            },
+            "affordanceSources": [
+              "scene",
+              "world",
+              "player_consequence",
+              "ambient",
+              "prepared_scene"
+            ],
+            "promotionRecommendation": "none"
+          }
+        },
+        "elapsedSeconds": 8.08,
+        "ok": true
+      },
+      "turns": [
+        {
+          "actor": "Bram Vale",
+          "actorId": "player_human_1",
+          "type": "human",
+          "before": 0,
+          "after": 1,
+          "stalled": false,
+          "round": 1,
+          "action": "freeform"
+        },
+        {
+          "actor": "PJ-3.2",
+          "actorId": "ai_cyberpunk_open_scene_2",
+          "type": "ai",
+          "before": 1,
+          "after": 2,
+          "stalled": false,
+          "round": 1,
+          "action": "study"
+        },
+        {
+          "actor": "PJ-3.1",
+          "actorId": "ai_cyberpunk_open_scene_1",
+          "type": "ai",
+          "before": 2,
+          "after": 3,
+          "stalled": false,
+          "round": 1,
+          "action": "study"
+        },
+        {
+          "actor": "Bram Vale",
+          "actorId": "player_human_1",
+          "type": "human",
+          "before": 3,
+          "after": 4,
+          "stalled": false,
+          "round": 2,
+          "action": "freeform"
+        },
+        {
+          "actor": "PJ-3.2",
+          "actorId": "ai_cyberpunk_open_scene_2",
+          "type": "ai",
+          "before": 4,
+          "after": 5,
+          "stalled": false,
+          "round": 2,
+          "action": "study"
+        },
+        {
+          "actor": "PJ-3.1",
+          "actorId": "ai_cyberpunk_open_scene_1",
+          "type": "ai",
+          "before": 5,
+          "after": 6,
+          "stalled": false,
+          "round": 3,
+          "action": "study"
+        },
+        {
+          "actor": "Bram Vale",
+          "actorId": "player_human_1",
+          "type": "human",
+          "before": 6,
+          "after": 7,
+          "stalled": false,
+          "round": 3,
+          "action": "freeform"
+        },
+        {
+          "actor": "PJ-3.2",
+          "actorId": "ai_cyberpunk_open_scene_2",
+          "type": "ai",
+          "before": 7,
+          "after": 8,
+          "stalled": false,
+          "round": 3,
+          "action": "observe"
+        },
+        {
+          "actor": "PJ-3.1",
+          "actorId": "ai_cyberpunk_open_scene_1",
+          "type": "ai",
+          "before": 8,
+          "after": 9,
+          "stalled": false,
+          "round": 3,
+          "action": "observe"
+        },
+        {
+          "actor": "Bram Vale",
+          "actorId": "player_human_1",
+          "type": "human",
+          "before": 9,
+          "after": 10,
+          "stalled": false,
+          "round": 4,
+          "action": "freeform"
+        },
+        {
+          "actor": "PJ-3.2",
+          "actorId": "ai_cyberpunk_open_scene_2",
+          "type": "ai",
+          "before": 10,
+          "after": 11,
+          "stalled": false,
+          "round": 4,
+          "action": "assist"
+        },
+        {
+          "actor": "PJ-3.1",
+          "actorId": "ai_cyberpunk_open_scene_1",
+          "type": "ai",
+          "before": 11,
+          "after": 12,
+          "stalled": false,
+          "round": 5,
+          "action": "assist"
+        }
+      ],
+      "gmRows": [
+        {
+          "index": 0,
+          "action": "Je vérifie la topologie réseau et la circulation physique avant de toucher au compte fantôme.",
+          "affordances": [
+            {
+              "id": "detail_0bf7fb9e7fc15da821",
+              "source": "scene",
+              "kind": "contact_route",
+              "interest": "0",
+              "cue": "Un sous-traitant déclaré mort utilise encore des accès privilégiés autour de Transit spine."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_64c850ed3f70f87c2d",
+              "source": "player_consequence",
+              "kind": "freeform_freeform",
+              "interest": "0",
+              "cue": "Beat 0: La réussite ou l’initiative peut rendre disponible une trace matérielle, sociale, spatiale ou temporelle indépendante de l’objectif principal, à partir de « Je vérifie la topologie réseau et la circulation physiq"
+            },
+            {
+              "id": "detail_f31305b9442e4bd574",
+              "source": "ambient",
+              "kind": "side_channel",
+              "interest": "0",
+              "cue": "À Civic Core, un flux secondaire de données, de chaleur ou de circulation suggère un usage non documenté. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y revie"
+            },
+            {
+              "id": "detail_41ac871c854cc0b8a8",
+              "source": "prepared_scene",
+              "kind": "access_log",
+              "interest": "0",
+              "cue": "Le badge du mort ouvre trois portes autour de Transit spine, toujours moins de deux minutes avant une purge de logs."
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "prepared_scene",
+            "scene",
+            "world"
+          ],
+          "engagedId": "",
+          "engagedInterest": 0,
+          "recommendation": "",
+          "wordCount": 223,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« Je vérifie la topologie réseau et la circulation physique avant de toucher au compte fantôme. » La vérification produit un changement mesurable : un segment du réseau devient lisible, une porte de maintenance cesse d’être neutre et quelqu’un, ailleurs, reçoit une alerte dont il devra décider quoi faire. Le module manipulé cesse de mentir sur son état, mais cette honnêteté révèle une consommation électrique que le propriétaire du bâtiment finira par remarquer.\n\nDans la rue, un réparateur de drones installe son étal sous la caméra corporative défaillante. Il connaît les habitudes du quartier et pourrait vendre une pièce, une information ou un mensonge plausible. Les données de circulation sont revendues en temps réel à plusieurs courtiers. Modifier un itinéraire ouvre donc des possibilités physiques tout en créant une information économique que quelqu’un peut exploiter. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Le sas reste accessible, le courtier n’a pas raccroché et une passerelle de maintenance clignote hors du trajet prévu. Une possibilité technique n’est pas nécessairement la meilleure possibilité narrative, et le MJ ne ferme pas les voies sociales ou physiques."
+        },
+        {
+          "index": 1,
+          "action": "PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "affordances": [
+            {
+              "id": "detail_0bf7fb9e7fc15da821",
+              "source": "scene",
+              "kind": "contact_route",
+              "interest": "0",
+              "cue": "Un sous-traitant déclaré mort utilise encore des accès privilégiés autour de Transit spine."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_a7f141ea640ef67f59",
+              "source": "player_consequence",
+              "kind": "study_strong_success",
+              "interest": "0",
+              "cue": "Beat 1: La réussite ou l’initiative peut rendre disponible un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.2 choisit study en tenant compte de"
+            },
+            {
+              "id": "detail_6778760f116050888d",
+              "source": "ambient",
+              "kind": "system_anomaly",
+              "interest": "0",
+              "cue": "À Civic Core, un voyant de maintenance contredit l’état annoncé par la topologie réseau. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y reviennent."
+            },
+            {
+              "id": "detail_b5c490948eabc9f7ed",
+              "source": "prepared_scene",
+              "kind": "contact_pressure",
+              "interest": "0",
+              "cue": "Un courtier propose de vendre la liste des prochains comptes réactivés, mais exige une faveur avant de livrer quoi que ce soit."
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "prepared_scene",
+            "scene",
+            "world"
+          ],
+          "engagedId": "",
+          "engagedInterest": 0,
+          "recommendation": "",
+          "wordCount": 214,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe. » L’action n’accorde pas un accès omniscient. Elle distingue les flux municipaux, corporatifs et clandestins, puis laisse au groupe le choix de privilégier la vitesse, la discrétion ou le contact humain. L’accès obtenu permet de choisir entre la passerelle, le relais et la rue. Chacune de ces voies déplace autrement le heat, la trace et la confiance du quartier.\n\nLe courtier reste en ligne sans parler pendant que deux techniciens municipaux traversent le sas. Leur badge ouvre la passerelle de maintenance, mais l’un d’eux consulte un terminal hors réseau avant chaque porte. La ville continue de router ses services : transports, eau, livraisons et surveillance réagissent avec des délais différents. Le groupe peut intervenir sur cette cohérence au lieu de se limiter au serveur désigné. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. La ville continue de router ses flux autour de vous; le relais, la rue et le contact humain offrent chacun une prise différente."
+        },
+        {
+          "index": 2,
+          "action": "PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "affordances": [
+            {
+              "id": "detail_16f57cd1ebca6aca7c",
+              "source": "scene",
+              "kind": "shared_pressure",
+              "interest": "0",
+              "cue": "À Transit spine, les portiques reconnaissent un homme mort depuis six mois. Une minute plus tard, son identifiant ouvre une porte réservée au personnel et le réseau local efface la ligne du journal."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_e17f37497ae5d4d0bb",
+              "source": "player_consequence",
+              "kind": "study_failure",
+              "interest": "0",
+              "cue": "Beat 2: Le coût de l’échec peut créer un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.1 choisit study en tenant compte de la dernière conséquen"
+            },
+            {
+              "id": "detail_c0c1ee3ff90f0fc5f4",
+              "source": "ambient",
+              "kind": "human_trace",
+              "interest": "0",
+              "cue": "À Civic Core, une réparation manuelle, un badge usé ou une habitude d’opérateur révèle une couche humaine du système. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les jou"
+            },
+            {
+              "id": "detail_7c642cfb9f3220282c",
+              "source": "prepared_scene",
+              "kind": "network_pattern",
+              "interest": "0",
+              "cue": "Les modifications d’accès dessinent une route à travers Lower Arcology plutôt qu’une simple série d’intrusions."
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "prepared_scene",
+            "scene",
+            "world"
+          ],
+          "engagedId": "",
+          "engagedInterest": 0,
+          "recommendation": "",
+          "wordCount": 210,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe. » Le système répond de façon cohérente à l’intervention. Un service se dégrade, un autre bascule en secours et les opérateurs du quartier continuent leur travail avec leurs propres contraintes. La fausse signature attire un premier observateur sans garantir qu’il soit l’adversaire principal. Un opérateur municipal, un concurrent ou un système automatique peut répondre pour des raisons entièrement différentes.\n\nUn groupe de livreurs attend la réouverture du sas. Leur contrat expire dans vingt minutes, et leur colère peut devenir une couverture, un problème de sécurité ou une négociation indépendante de la cible principale. L’infrastructure municipale et le réseau corporatif se partagent le même sous-sol sans partager la même chaîne de commandement. Une panne utile à l’un peut devenir une catastrophe réglementaire pour l’autre. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Aucun curseur ne désigne la suite : le module répond, le quartier observe et la fenêtre de maintenance reste ouverte."
+        },
+        {
+          "index": 3,
+          "action": "Je reviens sur le voyant violet du module obsolète et je mesure ce qu’il alimente réellement.",
+          "affordances": [
+            {
+              "id": "detail_c3922807cdee3625d1",
+              "source": "ambient",
+              "kind": "obsolete_layer",
+              "interest": "1",
+              "cue": "À Civic Core, un composant obsolète continue de recevoir une alimentation ou une autorisation récente. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y revienne"
+            },
+            {
+              "id": "detail_16f57cd1ebca6aca7c",
+              "source": "scene",
+              "kind": "shared_pressure",
+              "interest": "0",
+              "cue": "À Transit spine, les portiques reconnaissent un homme mort depuis six mois. Une minute plus tard, son identifiant ouvre une porte réservée au personnel et le réseau local efface la ligne du journal."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_a6fe2a5adee0d005e2",
+              "source": "player_consequence",
+              "kind": "freeform_freeform",
+              "interest": "0",
+              "cue": "Beat 3: La réussite ou l’initiative peut rendre disponible une trace matérielle, sociale, spatiale ou temporelle indépendante de l’objectif principal, à partir de « Je reviens sur le voyant violet du module obsolète et j"
+            },
+            {
+              "id": "detail_f31305b9442e4bd574",
+              "source": "ambient",
+              "kind": "side_channel",
+              "interest": "0",
+              "cue": "À Civic Core, un flux secondaire de données, de chaleur ou de circulation suggère un usage non documenté. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y revie"
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "scene",
+            "world"
+          ],
+          "engagedId": "detail_c3922807cdee3625d1",
+          "engagedInterest": 1,
+          "recommendation": "deepen_locally_without_forcing_quest",
+          "wordCount": 214,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« Je reviens sur le voyant violet du module obsolète et je mesure ce qu’il alimente réellement. » La réussite donne une prise réelle mais crée aussi une signature. Cette trace peut être masquée, attribuée à quelqu’un d’autre, utilisée comme appât ou simplement acceptée comme coût de l’opération. En protégeant le contact, le groupe conserve une relation mais renonce à une partie de la fenêtre technique. Le contact pourra agir plus tard, tandis que la sécurité bénéficiera de quelques minutes supplémentaires.\n\nLe relais émet une vibration trop basse pour les haut-parleurs de contrôle. Elle se propage dans la rambarde et permet de repérer un embranchement physique que la topologie officielle ne montre pas. Le quartier finance une coopérative de maintenance clandestine. Ses membres protègent leurs clients mais détestent que les opérations extérieures attirent de la sécurité lourde près des logements.\n\nLe voyant violet du module obsolète ne correspond à aucun état documenté. Son alimentation vient pourtant d’un circuit récent, ajouté à la main et facturé comme une réparation ordinaire. Cela peut être un bricolage local, une porte de secours ou une fraude mineure; le détail n’est pas encore une mission. Le sas reste accessible, le courtier n’a pas raccroché et une passerelle de maintenance clignote hors du trajet prévu."
+        },
+        {
+          "index": 4,
+          "action": "PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "affordances": [
+            {
+              "id": "detail_0bf7fb9e7fc15da821",
+              "source": "scene",
+              "kind": "contact_route",
+              "interest": "0",
+              "cue": "Un sous-traitant déclaré mort utilise encore des accès privilégiés autour de Transit spine."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_8174e0eaf7fa146d35",
+              "source": "player_consequence",
+              "kind": "study_mixed_success",
+              "interest": "0",
+              "cue": "Beat 4: Le succès avec coût peut ouvrir une prise tout en créant un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.2 choisit study en tenant comp"
+            },
+            {
+              "id": "detail_6778760f116050888d",
+              "source": "ambient",
+              "kind": "system_anomaly",
+              "interest": "0",
+              "cue": "À Civic Core, un voyant de maintenance contredit l’état annoncé par la topologie réseau. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y reviennent."
+            },
+            {
+              "id": "detail_7c642cfb9f3220282c",
+              "source": "prepared_scene",
+              "kind": "network_pattern",
+              "interest": "0",
+              "cue": "Les modifications d’accès dessinent une route à travers Lower Arcology plutôt qu’une simple série d’intrusions."
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "prepared_scene",
+            "scene",
+            "world"
+          ],
+          "engagedId": "",
+          "engagedInterest": 0,
+          "recommendation": "",
+          "wordCount": 206,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe. » La vérification produit un changement mesurable : un segment du réseau devient lisible, une porte de maintenance cesse d’être neutre et quelqu’un, ailleurs, reçoit une alerte dont il devra décider quoi faire. Le module manipulé cesse de mentir sur son état, mais cette honnêteté révèle une consommation électrique que le propriétaire du bâtiment finira par remarquer.\n\nDans la rue, un réparateur de drones installe son étal sous la caméra corporative défaillante. Il connaît les habitudes du quartier et pourrait vendre une pièce, une information ou un mensonge plausible. Les données de circulation sont revendues en temps réel à plusieurs courtiers. Modifier un itinéraire ouvre donc des possibilités physiques tout en créant une information économique que quelqu’un peut exploiter. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. La ville continue de router ses flux autour de vous; le relais, la rue et le contact humain offrent chacun une prise différente."
+        },
+        {
+          "index": 5,
+          "action": "PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "affordances": [
+            {
+              "id": "detail_16f57cd1ebca6aca7c",
+              "source": "scene",
+              "kind": "shared_pressure",
+              "interest": "0",
+              "cue": "À Transit spine, les portiques reconnaissent un homme mort depuis six mois. Une minute plus tard, son identifiant ouvre une porte réservée au personnel et le réseau local efface la ligne du journal."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_06e8b9e90b295ea238",
+              "source": "player_consequence",
+              "kind": "study_strong_success",
+              "interest": "0",
+              "cue": "Beat 5: La réussite ou l’initiative peut rendre disponible un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.1 choisit study en tenant compte de"
+            },
+            {
+              "id": "detail_c0c1ee3ff90f0fc5f4",
+              "source": "ambient",
+              "kind": "human_trace",
+              "interest": "0",
+              "cue": "À Civic Core, une réparation manuelle, un badge usé ou une habitude d’opérateur révèle une couche humaine du système. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les jou"
+            },
+            {
+              "id": "detail_7c642cfb9f3220282c",
+              "source": "prepared_scene",
+              "kind": "network_pattern",
+              "interest": "0",
+              "cue": "Les modifications d’accès dessinent une route à travers Lower Arcology plutôt qu’une simple série d’intrusions."
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "prepared_scene",
+            "scene",
+            "world"
+          ],
+          "engagedId": "",
+          "engagedInterest": 0,
+          "recommendation": "",
+          "wordCount": 210,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe. » L’action n’accorde pas un accès omniscient. Elle distingue les flux municipaux, corporatifs et clandestins, puis laisse au groupe le choix de privilégier la vitesse, la discrétion ou le contact humain. L’accès obtenu permet de choisir entre la passerelle, le relais et la rue. Chacune de ces voies déplace autrement le heat, la trace et la confiance du quartier.\n\nLe courtier reste en ligne sans parler pendant que deux techniciens municipaux traversent le sas. Leur badge ouvre la passerelle de maintenance, mais l’un d’eux consulte un terminal hors réseau avant chaque porte. La ville continue de router ses services : transports, eau, livraisons et surveillance réagissent avec des délais différents. Le groupe peut intervenir sur cette cohérence au lieu de se limiter au serveur désigné. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Aucun curseur ne désigne la suite : le module répond, le quartier observe et la fenêtre de maintenance reste ouverte."
+        },
+        {
+          "index": 6,
+          "action": "Je retourne au voyant violet du module obsolète : je trace son alimentation et les autorisations qui le maintiennent actif.",
+          "affordances": [
+            {
+              "id": "detail_c3922807cdee3625d1",
+              "source": "ambient",
+              "kind": "obsolete_layer",
+              "interest": "2",
+              "cue": "À Civic Core, un composant obsolète continue de recevoir une alimentation ou une autorisation récente. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y revienne"
+            },
+            {
+              "id": "detail_0bf7fb9e7fc15da821",
+              "source": "scene",
+              "kind": "contact_route",
+              "interest": "0",
+              "cue": "Un sous-traitant déclaré mort utilise encore des accès privilégiés autour de Transit spine."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_7a465831a69229dfee",
+              "source": "player_consequence",
+              "kind": "freeform_freeform",
+              "interest": "0",
+              "cue": "Beat 6: La réussite ou l’initiative peut rendre disponible une trace matérielle, sociale, spatiale ou temporelle indépendante de l’objectif principal, à partir de « Je retourne au voyant violet du module obsolète : je tr"
+            },
+            {
+              "id": "detail_f31305b9442e4bd574",
+              "source": "ambient",
+              "kind": "side_channel",
+              "interest": "0",
+              "cue": "À Civic Core, un flux secondaire de données, de chaleur ou de circulation suggère un usage non documenté. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y revie"
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "scene",
+            "world"
+          ],
+          "engagedId": "detail_c3922807cdee3625d1",
+          "engagedInterest": 2,
+          "recommendation": "optional_side_thread_available",
+          "wordCount": 227,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« Je retourne au voyant violet du module obsolète : je trace son alimentation et les autorisations qui le maintiennent actif. » Le système répond de façon cohérente à l’intervention. Un service se dégrade, un autre bascule en secours et les opérateurs du quartier continuent leur travail avec leurs propres contraintes. La fausse signature attire un premier observateur sans garantir qu’il soit l’adversaire principal. Un opérateur municipal, un concurrent ou un système automatique peut répondre pour des raisons entièrement différentes.\n\nUn groupe de livreurs attend la réouverture du sas. Leur contrat expire dans vingt minutes, et leur colère peut devenir une couverture, un problème de sécurité ou une négociation indépendante de la cible principale. L’infrastructure municipale et le réseau corporatif se partagent le même sous-sol sans partager la même chaîne de commandement. Une panne utile à l’un peut devenir une catastrophe réglementaire pour l’autre.\n\nLe traçage complet du voyant révèle une autorisation maintenue par un compte de technicien disparu et un câble qui rejoint l’infrastructure municipale. La piste ouvre un fil autonome vers l’ancienne équipe de maintenance et ses clients, mais le groupe peut la laisser dormir, la vendre ou l’utiliser comme détour sans qu’elle absorbe automatiquement l’opération principale. Le sas reste accessible, le courtier n’a pas raccroché et une passerelle de maintenance clignote hors du trajet prévu."
+        },
+        {
+          "index": 7,
+          "action": "PJ-3.2 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "affordances": [
+            {
+              "id": "detail_0bf7fb9e7fc15da821",
+              "source": "scene",
+              "kind": "contact_route",
+              "interest": "0",
+              "cue": "Un sous-traitant déclaré mort utilise encore des accès privilégiés autour de Transit spine."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_0ad66067a132864df5",
+              "source": "player_consequence",
+              "kind": "observe_failure",
+              "interest": "0",
+              "cue": "Beat 7: Le coût de l’échec peut créer un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.2 choisit observe en tenant compte de la dernière conséqu"
+            },
+            {
+              "id": "detail_6778760f116050888d",
+              "source": "ambient",
+              "kind": "system_anomaly",
+              "interest": "0",
+              "cue": "À Civic Core, un voyant de maintenance contredit l’état annoncé par la topologie réseau. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y reviennent."
+            },
+            {
+              "id": "detail_7c642cfb9f3220282c",
+              "source": "prepared_scene",
+              "kind": "network_pattern",
+              "interest": "0",
+              "cue": "Les modifications d’accès dessinent une route à travers Lower Arcology plutôt qu’une simple série d’intrusions."
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "prepared_scene",
+            "scene",
+            "world"
+          ],
+          "engagedId": "",
+          "engagedInterest": 0,
+          "recommendation": "",
+          "wordCount": 211,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« PJ-3.2 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe. » La réussite donne une prise réelle mais crée aussi une signature. Cette trace peut être masquée, attribuée à quelqu’un d’autre, utilisée comme appât ou simplement acceptée comme coût de l’opération. En protégeant le contact, le groupe conserve une relation mais renonce à une partie de la fenêtre technique. Le contact pourra agir plus tard, tandis que la sécurité bénéficiera de quelques minutes supplémentaires.\n\nLe relais émet une vibration trop basse pour les haut-parleurs de contrôle. Elle se propage dans la rambarde et permet de repérer un embranchement physique que la topologie officielle ne montre pas. Le quartier finance une coopérative de maintenance clandestine. Ses membres protègent leurs clients mais détestent que les opérations extérieures attirent de la sécurité lourde près des logements. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. La ville continue de router ses flux autour de vous; le relais, la rue et le contact humain offrent chacun une prise différente."
+        },
+        {
+          "index": 8,
+          "action": "PJ-3.1 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "affordances": [
+            {
+              "id": "detail_0bf7fb9e7fc15da821",
+              "source": "scene",
+              "kind": "contact_route",
+              "interest": "0",
+              "cue": "Un sous-traitant déclaré mort utilise encore des accès privilégiés autour de Transit spine."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_bfd0c9a52da2ae44e3",
+              "source": "player_consequence",
+              "kind": "observe_mixed_success",
+              "interest": "0",
+              "cue": "Beat 8: Le succès avec coût peut ouvrir une prise tout en créant un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.1 choisit observe en tenant co"
+            },
+            {
+              "id": "detail_c0c1ee3ff90f0fc5f4",
+              "source": "ambient",
+              "kind": "human_trace",
+              "interest": "0",
+              "cue": "À Civic Core, une réparation manuelle, un badge usé ou une habitude d’opérateur révèle une couche humaine du système. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les jou"
+            },
+            {
+              "id": "detail_7c642cfb9f3220282c",
+              "source": "prepared_scene",
+              "kind": "network_pattern",
+              "interest": "0",
+              "cue": "Les modifications d’accès dessinent une route à travers Lower Arcology plutôt qu’une simple série d’intrusions."
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "prepared_scene",
+            "scene",
+            "world"
+          ],
+          "engagedId": "",
+          "engagedInterest": 0,
+          "recommendation": "",
+          "wordCount": 224,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« PJ-3.1 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe. » La vérification produit un changement mesurable : un segment du réseau devient lisible, une porte de maintenance cesse d’être neutre et quelqu’un, ailleurs, reçoit une alerte dont il devra décider quoi faire. Le module manipulé cesse de mentir sur son état, mais cette honnêteté révèle une consommation électrique que le propriétaire du bâtiment finira par remarquer.\n\nDans la rue, un réparateur de drones installe son étal sous la caméra corporative défaillante. Il connaît les habitudes du quartier et pourrait vendre une pièce, une information ou un mensonge plausible. Les données de circulation sont revendues en temps réel à plusieurs courtiers. Modifier un itinéraire ouvre donc des possibilités physiques tout en créant une information économique que quelqu’un peut exploiter. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Aucun curseur ne désigne la suite : le module répond, le quartier observe et la fenêtre de maintenance reste ouverte. Une possibilité technique n’est pas nécessairement la meilleure possibilité narrative, et le MJ ne ferme pas les voies sociales ou physiques."
+        },
+        {
+          "index": 9,
+          "action": "Je contacte un intermédiaire du quartier plutôt que d’attaquer la cible corporative.",
+          "affordances": [
+            {
+              "id": "detail_0bf7fb9e7fc15da821",
+              "source": "scene",
+              "kind": "contact_route",
+              "interest": "0",
+              "cue": "Un sous-traitant déclaré mort utilise encore des accès privilégiés autour de Transit spine."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_380aa74ed083a085ea",
+              "source": "player_consequence",
+              "kind": "freeform_freeform",
+              "interest": "0",
+              "cue": "Beat 9: La réussite ou l’initiative peut rendre disponible une trace matérielle, sociale, spatiale ou temporelle indépendante de l’objectif principal, à partir de « Je contacte un intermédiaire du quartier plutôt que d’a"
+            },
+            {
+              "id": "detail_c0c1ee3ff90f0fc5f4",
+              "source": "ambient",
+              "kind": "human_trace",
+              "interest": "0",
+              "cue": "À Civic Core, une réparation manuelle, un badge usé ou une habitude d’opérateur révèle une couche humaine du système. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les jou"
+            },
+            {
+              "id": "detail_7c642cfb9f3220282c",
+              "source": "prepared_scene",
+              "kind": "network_pattern",
+              "interest": "0",
+              "cue": "Les modifications d’accès dessinent une route à travers Lower Arcology plutôt qu’une simple série d’intrusions."
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "prepared_scene",
+            "scene",
+            "world"
+          ],
+          "engagedId": "",
+          "engagedInterest": 0,
+          "recommendation": "",
+          "wordCount": 207,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« Je contacte un intermédiaire du quartier plutôt que d’attaquer la cible corporative. » L’action n’accorde pas un accès omniscient. Elle distingue les flux municipaux, corporatifs et clandestins, puis laisse au groupe le choix de privilégier la vitesse, la discrétion ou le contact humain. L’accès obtenu permet de choisir entre la passerelle, le relais et la rue. Chacune de ces voies déplace autrement le heat, la trace et la confiance du quartier.\n\nLe courtier reste en ligne sans parler pendant que deux techniciens municipaux traversent le sas. Leur badge ouvre la passerelle de maintenance, mais l’un d’eux consulte un terminal hors réseau avant chaque porte. La ville continue de router ses services : transports, eau, livraisons et surveillance réagissent avec des délais différents. Le groupe peut intervenir sur cette cohérence au lieu de se limiter au serveur désigné. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Le sas reste accessible, le courtier n’a pas raccroché et une passerelle de maintenance clignote hors du trajet prévu."
+        },
+        {
+          "index": 10,
+          "action": "PJ-3.2 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "affordances": [
+            {
+              "id": "detail_0bf7fb9e7fc15da821",
+              "source": "scene",
+              "kind": "contact_route",
+              "interest": "0",
+              "cue": "Un sous-traitant déclaré mort utilise encore des accès privilégiés autour de Transit spine."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_bdf0258aeba50ae3c6",
+              "source": "player_consequence",
+              "kind": "assist_freeform",
+              "interest": "0",
+              "cue": "Beat 10: La réussite ou l’initiative peut rendre disponible une dette, une attente, une réaction de témoin ou une relation rendue disponible, à partir de « PJ-3.2 choisit assist en tenant compte de la dernière conséquenc"
+            },
+            {
+              "id": "detail_c3922807cdee3625d1",
+              "source": "ambient",
+              "kind": "obsolete_layer",
+              "interest": "2",
+              "cue": "À Civic Core, un composant obsolète continue de recevoir une alimentation ou une autorisation récente. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y revienne"
+            },
+            {
+              "id": "detail_7c642cfb9f3220282c",
+              "source": "prepared_scene",
+              "kind": "network_pattern",
+              "interest": "0",
+              "cue": "Les modifications d’accès dessinent une route à travers Lower Arcology plutôt qu’une simple série d’intrusions."
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "prepared_scene",
+            "scene",
+            "world"
+          ],
+          "engagedId": "",
+          "engagedInterest": 0,
+          "recommendation": "",
+          "wordCount": 214,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« PJ-3.2 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe. » Le système répond de façon cohérente à l’intervention. Un service se dégrade, un autre bascule en secours et les opérateurs du quartier continuent leur travail avec leurs propres contraintes. La fausse signature attire un premier observateur sans garantir qu’il soit l’adversaire principal. Un opérateur municipal, un concurrent ou un système automatique peut répondre pour des raisons entièrement différentes.\n\nUn groupe de livreurs attend la réouverture du sas. Leur contrat expire dans vingt minutes, et leur colère peut devenir une couverture, un problème de sécurité ou une négociation indépendante de la cible principale. L’infrastructure municipale et le réseau corporatif se partagent le même sous-sol sans partager la même chaîne de commandement. Une panne utile à l’un peut devenir une catastrophe réglementaire pour l’autre. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. La ville continue de router ses flux autour de vous; le relais, la rue et le contact humain offrent chacun une prise différente."
+        },
+        {
+          "index": 11,
+          "action": "PJ-3.1 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "affordances": [
+            {
+              "id": "detail_16f57cd1ebca6aca7c",
+              "source": "scene",
+              "kind": "shared_pressure",
+              "interest": "0",
+              "cue": "À Transit spine, les portiques reconnaissent un homme mort depuis six mois. Une minute plus tard, son identifiant ouvre une porte réservée au personnel et le réseau local efface la ligne du journal."
+            },
+            {
+              "id": "detail_e4786bbc502329a025",
+              "source": "world",
+              "kind": "transit_overlap",
+              "interest": "0",
+              "cue": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence."
+            },
+            {
+              "id": "detail_0a7b4279298f9d9e07",
+              "source": "player_consequence",
+              "kind": "assist_freeform",
+              "interest": "0",
+              "cue": "Beat 11: La réussite ou l’initiative peut rendre disponible une dette, une attente, une réaction de témoin ou une relation rendue disponible, à partir de « PJ-3.1 choisit assist en tenant compte de la dernière conséquenc"
+            },
+            {
+              "id": "detail_f31305b9442e4bd574",
+              "source": "ambient",
+              "kind": "side_channel",
+              "interest": "0",
+              "cue": "À Civic Core, un flux secondaire de données, de chaleur ou de circulation suggère un usage non documenté. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y revie"
+            },
+            {
+              "id": "detail_7c642cfb9f3220282c",
+              "source": "prepared_scene",
+              "kind": "network_pattern",
+              "interest": "0",
+              "cue": "Les modifications d’accès dessinent une route à travers Lower Arcology plutôt qu’une simple série d’intrusions."
+            }
+          ],
+          "sources": [
+            "ambient",
+            "player_consequence",
+            "prepared_scene",
+            "scene",
+            "world"
+          ],
+          "engagedId": "",
+          "engagedInterest": 0,
+          "recommendation": "",
+          "wordCount": 207,
+          "paragraphs": 3,
+          "endsWithQuestion": false,
+          "output": "« PJ-3.1 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe. » La réussite donne une prise réelle mais crée aussi une signature. Cette trace peut être masquée, attribuée à quelqu’un d’autre, utilisée comme appât ou simplement acceptée comme coût de l’opération. En protégeant le contact, le groupe conserve une relation mais renonce à une partie de la fenêtre technique. Le contact pourra agir plus tard, tandis que la sécurité bénéficiera de quelques minutes supplémentaires.\n\nLe relais émet une vibration trop basse pour les haut-parleurs de contrôle. Elle se propage dans la rambarde et permet de repérer un embranchement physique que la topologie officielle ne montre pas. Le quartier finance une coopérative de maintenance clandestine. Ses membres protègent leurs clients mais détestent que les opérations extérieures attirent de la sécurité lourde près des logements. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Aucun curseur ne désigne la suite : le module répond, le quartier observe et la fenêtre de maintenance reste ouverte."
+        }
+      ],
+      "threads": [
+        {
+          "id": "thread_0001",
+          "detailId": "detail_c3922807cdee3625d1",
+          "title": "Fil de voyant violet",
+          "summary": "À Civic Core, un composant obsolète continue de recevoir une alimentation ou une autorisation récente. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y reviennent.",
+          "status": "active",
+          "scope": "optional_side_thread",
+          "createdBeat": 6,
+          "lastTouchedBeat": 6,
+          "interestCount": 2,
+          "linkedFront": "",
+          "originSource": "ambient",
+          "optional": true,
+          "canonical": false
+        }
+      ],
+      "details": [
+        {
+          "id": "detail_41ac871c854cc0b8a8",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "prepared_scene",
+          "kind": "access_log",
+          "summary": "Le badge du mort ouvre trois portes autour de Transit spine, toujours moins de deux minutes avant une purge de logs.",
+          "anchor": "",
+          "keywords": [
+            "autour",
+            "avant",
+            "badge",
+            "deux",
+            "logs",
+            "minutes",
+            "mort",
+            "ouvre",
+            "portes",
+            "purge",
+            "spine",
+            "toujours",
+            "transit",
+            "trois"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": 0,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "lead_access",
+          "linkedFront": "Trace réseau",
+          "canonical": false
+        },
+        {
+          "id": "detail_43bf931709a11767be",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "prepared_scene",
+          "kind": "biometric_trace",
+          "summary": "Une clinique de Lower Arcology possède une empreinte biométrique liée au compte mort, mais sous un autre nom.",
+          "anchor": "",
+          "keywords": [
+            "arcology",
+            "autre",
+            "biométrique",
+            "clinique",
+            "empreinte",
+            "liée",
+            "lower",
+            "mort",
+            "possède",
+            "sous"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "lead_clinic",
+          "linkedFront": "Civic Mesh Collective",
+          "canonical": false
+        },
+        {
+          "id": "detail_b5c490948eabc9f7ed",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "prepared_scene",
+          "kind": "contact_pressure",
+          "summary": "Un courtier propose de vendre la liste des prochains comptes réactivés, mais exige une faveur avant de livrer quoi que ce soit.",
+          "anchor": "",
+          "keywords": [
+            "avant",
+            "comptes",
+            "courtier",
+            "exige",
+            "faveur",
+            "liste",
+            "livrer",
+            "prochains",
+            "propose",
+            "réactivés",
+            "soit",
+            "vendre"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": 1,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "lead_broker",
+          "linkedFront": "Dette opérationnelle",
+          "canonical": false
+        },
+        {
+          "id": "detail_7c642cfb9f3220282c",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "prepared_scene",
+          "kind": "network_pattern",
+          "summary": "Les modifications d’accès dessinent une route à travers Lower Arcology plutôt qu’une simple série d’intrusions.",
+          "anchor": "",
+          "keywords": [
+            "arcology",
+            "daccès",
+            "dessinent",
+            "dintrusions",
+            "lower",
+            "modifications",
+            "plutôt",
+            "quune",
+            "route",
+            "simple",
+            "série",
+            "travers"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "lead_mesh",
+          "linkedFront": "Quartier pris en étau",
+          "canonical": false
+        },
+        {
+          "id": "detail_16f57cd1ebca6aca7c",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "scene",
+          "kind": "shared_pressure",
+          "summary": "À Transit spine, les portiques reconnaissent un homme mort depuis six mois. Une minute plus tard, son identifiant ouvre une porte réservée au personnel et le réseau local efface la ligne du journal.",
+          "anchor": "Transit spine",
+          "keywords": [
+            "depuis",
+            "efface",
+            "homme",
+            "identifiant",
+            "journal",
+            "ligne",
+            "local",
+            "minute",
+            "mois",
+            "mort",
+            "ouvre",
+            "personnel",
+            "porte",
+            "portiques",
+            "reconnaissent",
+            "réseau",
+            "réservée",
+            "spine"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": 5,
+          "presentedCount": 2,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_0bf7fb9e7fc15da821",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "scene",
+          "kind": "contact_route",
+          "summary": "Un sous-traitant déclaré mort utilise encore des accès privilégiés autour de Transit spine.",
+          "anchor": "Lower Arcology",
+          "keywords": [
+            "accès",
+            "autour",
+            "déclaré",
+            "encore",
+            "mort",
+            "privilégiés",
+            "sous",
+            "spine",
+            "traitant",
+            "transit",
+            "utilise"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": 10,
+          "presentedCount": 3,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_0c7b6f37b578a8e524",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "regional_trace",
+          "summary": "À Civic Core, un signe local de la pression « debt » de Civic Core peut apparaître autour de Mirror datacenter, sans devenir automatiquement une quête.",
+          "anchor": "Civic Core",
+          "keywords": [
+            "apparaître",
+            "automatiquement",
+            "autour",
+            "civic",
+            "core",
+            "datacenter",
+            "debt",
+            "devenir",
+            "local",
+            "mirror",
+            "peut",
+            "pression",
+            "quête",
+            "signe"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_19e05ae239f23dd737",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "regional_trace",
+          "summary": "À Civic Core, un signe local de la pression « surveillance » de Floodline peut apparaître autour de Black clinic, sans devenir automatiquement une quête.",
+          "anchor": "Floodline",
+          "keywords": [
+            "apparaître",
+            "automatiquement",
+            "autour",
+            "black",
+            "civic",
+            "clinic",
+            "core",
+            "devenir",
+            "floodline",
+            "local",
+            "peut",
+            "pression",
+            "quête",
+            "signe",
+            "surveillance"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_0ff5ab88c56d89725c",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "regional_trace",
+          "summary": "À Civic Core, un signe local de la pression « debt » de Lower Arcology peut apparaître autour de Transit spine, sans devenir automatiquement une quête.",
+          "anchor": "Lower Arcology",
+          "keywords": [
+            "apparaître",
+            "arcology",
+            "automatiquement",
+            "autour",
+            "civic",
+            "core",
+            "debt",
+            "devenir",
+            "local",
+            "lower",
+            "peut",
+            "pression",
+            "quête",
+            "signe",
+            "spine",
+            "transit"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_7709e6348eaf96a87e",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "regional_trace",
+          "summary": "À Civic Core, un signe local de la pression « scarcity » de Harbor Stack peut apparaître autour de Cooling cathedral, sans devenir automatiquement une quête.",
+          "anchor": "Harbor Stack",
+          "keywords": [
+            "apparaître",
+            "automatiquement",
+            "autour",
+            "cathedral",
+            "civic",
+            "cooling",
+            "core",
+            "devenir",
+            "harbor",
+            "local",
+            "peut",
+            "pression",
+            "quête",
+            "scarcity",
+            "signe",
+            "stack"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_99dff2e711bf926d76",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "regional_trace",
+          "summary": "À Civic Core, un signe local de la pression « surveillance » de Civic Core peut apparaître autour de Mirror datacenter, sans devenir automatiquement une quête.",
+          "anchor": "Civic Core",
+          "keywords": [
+            "apparaître",
+            "automatiquement",
+            "autour",
+            "civic",
+            "core",
+            "datacenter",
+            "devenir",
+            "local",
+            "mirror",
+            "peut",
+            "pression",
+            "quête",
+            "signe",
+            "surveillance"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_46f7d96b3ab254981e",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "faction_trace",
+          "summary": "Une trace indirecte de Ghost Market peut se manifester par mercenary force, sans révéler son rôle réel ni la rattacher forcément au scénario principal.",
+          "anchor": "",
+          "keywords": [
+            "force",
+            "forcément",
+            "ghost",
+            "indirecte",
+            "manifester",
+            "market",
+            "mercenary",
+            "peut",
+            "principal",
+            "rattacher",
+            "réel",
+            "révéler",
+            "rôle",
+            "scénario",
+            "trace"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "Ghost Market",
+          "canonical": false
+        },
+        {
+          "id": "detail_796e5913ff57a06c49",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "faction_trace",
+          "summary": "Une trace indirecte de Helix Security peut se manifester par information asymmetry, sans révéler son rôle réel ni la rattacher forcément au scénario principal.",
+          "anchor": "",
+          "keywords": [
+            "asymmetry",
+            "forcément",
+            "helix",
+            "indirecte",
+            "information",
+            "manifester",
+            "peut",
+            "principal",
+            "rattacher",
+            "réel",
+            "révéler",
+            "rôle",
+            "scénario",
+            "security",
+            "trace"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "Helix Security",
+          "canonical": false
+        },
+        {
+          "id": "detail_c99fd3a5ddd899b978",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "faction_trace",
+          "summary": "Une trace indirecte de Night Transit Union peut se manifester par mercenary force, sans révéler son rôle réel ni la rattacher forcément au scénario principal.",
+          "anchor": "",
+          "keywords": [
+            "force",
+            "forcément",
+            "indirecte",
+            "manifester",
+            "mercenary",
+            "night",
+            "peut",
+            "principal",
+            "rattacher",
+            "réel",
+            "révéler",
+            "rôle",
+            "scénario",
+            "trace",
+            "transit",
+            "union"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "Night Transit Union",
+          "canonical": false
+        },
+        {
+          "id": "detail_82f2560d1703fd9b13",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "faction_trace",
+          "summary": "Une trace indirecte de Civic Mesh Collective peut se manifester par ritual secrecy, sans révéler son rôle réel ni la rattacher forcément au scénario principal.",
+          "anchor": "",
+          "keywords": [
+            "civic",
+            "collective",
+            "forcément",
+            "indirecte",
+            "manifester",
+            "mesh",
+            "peut",
+            "principal",
+            "rattacher",
+            "ritual",
+            "réel",
+            "révéler",
+            "rôle",
+            "scénario",
+            "secrecy",
+            "trace"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "Civic Mesh Collective",
+          "canonical": false
+        },
+        {
+          "id": "detail_dadd9d2410530891fc",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "faction_trace",
+          "summary": "Une trace indirecte de Ghost Market peut se manifester par bureaucratic capture, sans révéler son rôle réel ni la rattacher forcément au scénario principal.",
+          "anchor": "",
+          "keywords": [
+            "bureaucratic",
+            "capture",
+            "forcément",
+            "ghost",
+            "indirecte",
+            "manifester",
+            "market",
+            "peut",
+            "principal",
+            "rattacher",
+            "réel",
+            "révéler",
+            "rôle",
+            "scénario",
+            "trace"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "Ghost Market",
+          "canonical": false
+        },
+        {
+          "id": "detail_05b2fc4ce83fc627b0",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "public_house",
+          "summary": "A shared food or drink space where strangers can remain plausibly unconnected until a rupture forces choices.",
+          "anchor": "Mirror datacenter",
+          "keywords": [
+            "choices",
+            "drink",
+            "food",
+            "forces",
+            "plausibly",
+            "remain",
+            "rupture",
+            "shared",
+            "space",
+            "strangers",
+            "unconnected",
+            "until"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_e4786bbc502329a025",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "transit_overlap",
+          "summary": "A station, gate, convoy, shuttle, tramline, or checkpoint where movement delays create accidental co-presence.",
+          "anchor": "Black clinic",
+          "keywords": [
+            "accidental",
+            "checkpoint",
+            "convoy",
+            "create",
+            "delays",
+            "gate",
+            "movement",
+            "presence",
+            "shuttle",
+            "station",
+            "tramline"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_ce4684949c0cd6c775",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "official_contact",
+          "summary": "A mysterious or bureaucratic summons that gathers people who did not choose each other in advance.",
+          "anchor": "Transit spine",
+          "keywords": [
+            "advance",
+            "bureaucratic",
+            "choose",
+            "each",
+            "gathers",
+            "mysterious",
+            "other",
+            "people",
+            "summons"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_fc9dce73bcb48548c1",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "world",
+          "kind": "contract_queue",
+          "summary": "A queue, hiring desk, salvage board, or mission docket where private motives hide behind practical need.",
+          "anchor": "Cooling cathedral",
+          "keywords": [
+            "behind",
+            "board",
+            "desk",
+            "docket",
+            "hide",
+            "hiring",
+            "mission",
+            "motives",
+            "need",
+            "practical",
+            "private",
+            "queue",
+            "salvage"
+          ],
+          "status": "latent",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": -999,
+          "presentedCount": 0,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_6778760f116050888d",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "ambient",
+          "kind": "system_anomaly",
+          "summary": "À Civic Core, un voyant de maintenance contredit l’état annoncé par la topologie réseau. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y reviennent.",
+          "anchor": "Civic Core",
+          "keywords": [
+            "annoncé",
+            "civic",
+            "contredit",
+            "core",
+            "devenir",
+            "explication",
+            "joueurs",
+            "locale",
+            "létat",
+            "maintenance",
+            "optionnel",
+            "peut",
+            "recevoir",
+            "rester",
+            "reviennent",
+            "réseau",
+            "texture",
+            "topologie"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": 7,
+          "presentedCount": 3,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_c3922807cdee3625d1",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "ambient",
+          "kind": "obsolete_layer",
+          "summary": "À Civic Core, un composant obsolète continue de recevoir une alimentation ou une autorisation récente. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y reviennent.",
+          "anchor": "Civic Core",
+          "keywords": [
+            "alimentation",
+            "autorisation",
+            "civic",
+            "composant",
+            "continue",
+            "core",
+            "devenir",
+            "explication",
+            "joueurs",
+            "locale",
+            "obsolète",
+            "optionnel",
+            "peut",
+            "recevoir",
+            "rester",
+            "reviennent",
+            "récente",
+            "texture",
+            "alimente",
+            "mesure",
+            "module",
+            "quil",
+            "reviens",
+            "réellement",
+            "violet",
+            "voyant",
+            "actif",
+            "autorisations",
+            "maintiennent",
+            "retourne",
+            "trace"
+          ],
+          "status": "promoted",
+          "disposition": "side_thread",
+          "createdBeat": 0,
+          "lastPresentedBeat": 10,
+          "presentedCount": 3,
+          "interestCount": 2,
+          "lastEngagedBeat": 6,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false,
+          "playerFacingAnchor": "Je retourne au voyant violet du module obsolète : je trace son alimentation et les autorisations qui le maintiennent actif.",
+          "lastPublicElaboration": "« Je reviens sur le voyant violet du module obsolète et je mesure ce qu’il alimente réellement. » La réussite donne une prise réelle mais crée aussi une signature. Cette trace peut être masquée, attribuée à quelqu’un d’autre, utilisée comme appât ou simplement acceptée comme coût",
+          "lastDispositionReason": "intérêt répété des joueurs et charge scénaristique disponible",
+          "lastDispositionAction": "Je retourne au voyant violet du module obsolète : je trace son alimentation et les autorisations qui le maintiennent actif.",
+          "threadId": "thread_0001"
+        },
+        {
+          "id": "detail_c0c1ee3ff90f0fc5f4",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "ambient",
+          "kind": "human_trace",
+          "summary": "À Civic Core, une réparation manuelle, un badge usé ou une habitude d’opérateur révèle une couche humaine du système. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y reviennent.",
+          "anchor": "Civic Core",
+          "keywords": [
+            "badge",
+            "civic",
+            "core",
+            "couche",
+            "devenir",
+            "dopérateur",
+            "explication",
+            "habitude",
+            "humaine",
+            "joueurs",
+            "locale",
+            "manuelle",
+            "optionnel",
+            "peut",
+            "recevoir",
+            "rester",
+            "reviennent",
+            "réparation"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": 9,
+          "presentedCount": 3,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_f31305b9442e4bd574",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "ambient",
+          "kind": "side_channel",
+          "summary": "À Civic Core, un flux secondaire de données, de chaleur ou de circulation suggère un usage non documenté. Ce détail peut rester texture, recevoir une explication locale, ou devenir un fil optionnel si les joueurs y reviennent.",
+          "anchor": "Civic Core",
+          "keywords": [
+            "chaleur",
+            "circulation",
+            "civic",
+            "core",
+            "devenir",
+            "documenté",
+            "données",
+            "explication",
+            "flux",
+            "joueurs",
+            "locale",
+            "optionnel",
+            "peut",
+            "recevoir",
+            "rester",
+            "reviennent",
+            "secondaire",
+            "suggère"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": 6,
+          "presentedCount": 3,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_64c850ed3f70f87c2d",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "freeform_freeform",
+          "summary": "Beat 0: La réussite ou l’initiative peut rendre disponible une trace matérielle, sociale, spatiale ou temporelle indépendante de l’objectif principal, à partir de « Je vérifie la topologie réseau et la circulation physique avant de toucher au compte fantôme. »",
+          "anchor": "Je vérifie la topologie réseau et la circulation physique avant de toucher au co",
+          "keywords": [
+            "avant",
+            "beat",
+            "circulation",
+            "disponible",
+            "doivent",
+            "fantôme",
+            "indépendante",
+            "joueurs",
+            "linitiative",
+            "lobjectif",
+            "matérielle",
+            "partir",
+            "peut",
+            "physique",
+            "principal",
+            "rendre",
+            "réseau",
+            "réussite"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 0,
+          "lastPresentedBeat": 0,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_a7f141ea640ef67f59",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "study_strong_success",
+          "summary": "Beat 1: La réussite ou l’initiative peut rendre disponible un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres me",
+          "anchor": "PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres m",
+          "keywords": [
+            "beat",
+            "contradiction",
+            "disponible",
+            "doivent",
+            "déplacé",
+            "joueurs",
+            "lenquête",
+            "linitiative",
+            "locale",
+            "objet",
+            "partir",
+            "personne",
+            "peut",
+            "remarque",
+            "rendre",
+            "réussite",
+            "secondaire",
+            "source"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 1,
+          "lastPresentedBeat": 1,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_e17f37497ae5d4d0bb",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "study_failure",
+          "summary": "Beat 2: Le coût de l’échec peut créer un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe. », s",
+          "anchor": "PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres m",
+          "keywords": [
+            "beat",
+            "contradiction",
+            "coût",
+            "créer",
+            "doivent",
+            "déplacé",
+            "joueurs",
+            "lenquête",
+            "locale",
+            "léchec",
+            "objet",
+            "partir",
+            "personne",
+            "peut",
+            "remarque",
+            "secondaire",
+            "source",
+            "écrire"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 2,
+          "lastPresentedBeat": 2,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_a6fe2a5adee0d005e2",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "freeform_freeform",
+          "summary": "Beat 3: La réussite ou l’initiative peut rendre disponible une trace matérielle, sociale, spatiale ou temporelle indépendante de l’objectif principal, à partir de « Je reviens sur le voyant violet du module obsolète et je mesure ce qu’il alimente réellement. »",
+          "anchor": "Je reviens sur le voyant violet du module obsolète et je mesure ce qu’il aliment",
+          "keywords": [
+            "alimente",
+            "beat",
+            "disponible",
+            "doivent",
+            "indépendante",
+            "joueurs",
+            "linitiative",
+            "lobjectif",
+            "matérielle",
+            "mesure",
+            "module",
+            "obsolète",
+            "partir",
+            "peut",
+            "principal",
+            "quil",
+            "rendre",
+            "reviens"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 3,
+          "lastPresentedBeat": 3,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_8174e0eaf7fa146d35",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "study_mixed_success",
+          "summary": "Beat 4: Le succès avec coût peut ouvrir une prise tout en créant un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.2 choisit study en tenant compte de la dernière conséquence et des aut",
+          "anchor": "PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres m",
+          "keywords": [
+            "beat",
+            "contradiction",
+            "coût",
+            "créant",
+            "doivent",
+            "déplacé",
+            "joueurs",
+            "lenquête",
+            "locale",
+            "objet",
+            "ouvrir",
+            "partir",
+            "personne",
+            "peut",
+            "prise",
+            "remarque",
+            "secondaire",
+            "source"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 4,
+          "lastPresentedBeat": 4,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_06e8b9e90b295ea238",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "study_strong_success",
+          "summary": "Beat 5: La réussite ou l’initiative peut rendre disponible un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres me",
+          "anchor": "PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres m",
+          "keywords": [
+            "beat",
+            "contradiction",
+            "disponible",
+            "doivent",
+            "déplacé",
+            "joueurs",
+            "lenquête",
+            "linitiative",
+            "locale",
+            "objet",
+            "partir",
+            "personne",
+            "peut",
+            "remarque",
+            "rendre",
+            "réussite",
+            "secondaire",
+            "source"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 5,
+          "lastPresentedBeat": 5,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_7a465831a69229dfee",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "freeform_freeform",
+          "summary": "Beat 6: La réussite ou l’initiative peut rendre disponible une trace matérielle, sociale, spatiale ou temporelle indépendante de l’objectif principal, à partir de « Je retourne au voyant violet du module obsolète : je trace son alimentation et les autorisation",
+          "anchor": "Je retourne au voyant violet du module obsolète : je trace son alimentation et l",
+          "keywords": [
+            "actif",
+            "alimentation",
+            "autorisations",
+            "beat",
+            "disponible",
+            "doivent",
+            "indépendante",
+            "joueurs",
+            "linitiative",
+            "lobjectif",
+            "maintiennent",
+            "matérielle",
+            "module",
+            "obsolète",
+            "partir",
+            "peut",
+            "principal",
+            "rendre"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 6,
+          "lastPresentedBeat": 6,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_0ad66067a132864df5",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "observe_failure",
+          "summary": "Beat 7: Le coût de l’échec peut créer un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.2 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe. »,",
+          "anchor": "PJ-3.2 choisit observe en tenant compte de la dernière conséquence et des autres",
+          "keywords": [
+            "beat",
+            "contradiction",
+            "coût",
+            "créer",
+            "doivent",
+            "déplacé",
+            "joueurs",
+            "lenquête",
+            "locale",
+            "léchec",
+            "objet",
+            "partir",
+            "personne",
+            "peut",
+            "remarque",
+            "secondaire",
+            "source",
+            "écrire"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 7,
+          "lastPresentedBeat": 7,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_bfd0c9a52da2ae44e3",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "observe_mixed_success",
+          "summary": "Beat 8: Le succès avec coût peut ouvrir une prise tout en créant un objet déplacé, une source secondaire, une contradiction locale ou une personne qui remarque l’enquête, à partir de « PJ-3.1 choisit observe en tenant compte de la dernière conséquence et des a",
+          "anchor": "PJ-3.1 choisit observe en tenant compte de la dernière conséquence et des autres",
+          "keywords": [
+            "beat",
+            "contradiction",
+            "coût",
+            "créant",
+            "doivent",
+            "déplacé",
+            "joueurs",
+            "lenquête",
+            "locale",
+            "objet",
+            "ouvrir",
+            "partir",
+            "personne",
+            "peut",
+            "prise",
+            "remarque",
+            "secondaire",
+            "source"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 8,
+          "lastPresentedBeat": 8,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_380aa74ed083a085ea",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "freeform_freeform",
+          "summary": "Beat 9: La réussite ou l’initiative peut rendre disponible une trace matérielle, sociale, spatiale ou temporelle indépendante de l’objectif principal, à partir de « Je contacte un intermédiaire du quartier plutôt que d’attaquer la cible corporative. », sans pr",
+          "anchor": "Je contacte un intermédiaire du quartier plutôt que d’attaquer la cible corporat",
+          "keywords": [
+            "beat",
+            "cible",
+            "contacte",
+            "corporative",
+            "dattaquer",
+            "disponible",
+            "doivent",
+            "indépendante",
+            "intermédiaire",
+            "joueurs",
+            "linitiative",
+            "lobjectif",
+            "matérielle",
+            "partir",
+            "peut",
+            "plutôt",
+            "principal",
+            "quartier"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 9,
+          "lastPresentedBeat": 9,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_bdf0258aeba50ae3c6",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "assist_freeform",
+          "summary": "Beat 10: La réussite ou l’initiative peut rendre disponible une dette, une attente, une réaction de témoin ou une relation rendue disponible, à partir de « PJ-3.2 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe. », sa",
+          "anchor": "PJ-3.2 choisit assist en tenant compte de la dernière conséquence et des autres",
+          "keywords": [
+            "attente",
+            "beat",
+            "dette",
+            "disponible",
+            "doivent",
+            "joueurs",
+            "linitiative",
+            "partir",
+            "peut",
+            "relation",
+            "rendre",
+            "rendue",
+            "réaction",
+            "réussite",
+            "témoin",
+            "écrire"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 10,
+          "lastPresentedBeat": 10,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        },
+        {
+          "id": "detail_0a7b4279298f9d9e07",
+          "sceneKey": "37bf2237eb1b95c28de3",
+          "source": "player_consequence",
+          "kind": "assist_freeform",
+          "summary": "Beat 11: La réussite ou l’initiative peut rendre disponible une dette, une attente, une réaction de témoin ou une relation rendue disponible, à partir de « PJ-3.1 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe. », sa",
+          "anchor": "PJ-3.1 choisit assist en tenant compte de la dernière conséquence et des autres",
+          "keywords": [
+            "attente",
+            "beat",
+            "dette",
+            "disponible",
+            "doivent",
+            "joueurs",
+            "linitiative",
+            "partir",
+            "peut",
+            "relation",
+            "rendre",
+            "rendue",
+            "réaction",
+            "réussite",
+            "témoin",
+            "écrire"
+          ],
+          "status": "observed",
+          "disposition": "unresolved",
+          "createdBeat": 11,
+          "lastPresentedBeat": 11,
+          "presentedCount": 1,
+          "interestCount": 0,
+          "lastEngagedBeat": -999,
+          "linkedLeadId": "",
+          "linkedFront": "",
+          "canonical": false
+        }
+      ],
+      "history": [
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Civic Core. Les premiers détails accrochent l’œil avec trop d’insistance pour être rassurants; le silence n’est jamais complet : il est occupé par une attente. On y sent déjà la fatigue, la pluie ou la poussière d’un problème ancien.\n\nAu premier regard, une chose s’impose : un sous-traitant déclaré mort utilise encore des accès privilégiés autour de Transit spine. La pression d’ouverture est nette : Montrer un usage concret d’une identité qui ne devrait plus fonctionner. Derrière la scène, Civic Mesh Collective cherche déjà à conserver le contrôle de la chaîne d’identités et monétiser l’accès. Ici, le lieu et la tension se lisent avant toute explication complète.\n\nLe lieu attend une décision plus qu’une explication. Ce qui compte maintenant est simple : Identifier qui contrôle réellement la chaîne d’accès, obtenir une preuve exploitable et choisir entre exposition, négociation, extraction ou détournement du système. Le groupe a à peine le temps de prendre ses repères qu’il faut déjà choisir comment répondre. À partir d’ici, un choix, une question, ou un faux pas peut faire basculer la scène vers regarder de plus près, se couvrir.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "opening_scene_frame",
+            "title": "Entrée en scène — Accès impossible",
+            "location": "Civic Core",
+            "motif": "unknown",
+            "beatSeedId": "opening_2_contact_route",
+            "beatSeedFamily": "opening",
+            "certainty": "framed"
+          },
+          "source": "opening_scene_frame"
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Bram Vale attempts an action.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": false,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "player",
+          "speaker": "Bram Vale",
+          "text": "Je vérifie la topologie réseau et la circulation physique avant de toucher au compte fantôme.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "freeform",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "player_human_1"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« Je vérifie la topologie réseau et la circulation physique avant de toucher au compte fantôme. » La vérification produit un changement mesurable : un segment du réseau devient lisible, une porte de maintenance cesse d’être neutre et quelqu’un, ailleurs, reçoit une alerte dont il devra décider quoi faire. Le module manipulé cesse de mentir sur son état, mais cette honnêteté révèle une consommation électrique que le propriétaire du bâtiment finira par remarquer.\n\nDans la rue, un réparateur de drones installe son étal sous la caméra corporative défaillante. Il connaît les habitudes du quartier et pourrait vendre une pièce, une information ou un mensonge plausible. Les données de circulation sont revendues en temps réel à plusieurs courtiers. Modifier un itinéraire ouvre donc des possibilités physiques tout en créant une information économique que quelqu’un peut exploiter. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Le sas reste accessible, le courtier n’a pas raccroché et une passerelle de maintenance clignote hors du trajet prévu. Une possibilité technique n’est pas nécessairement la meilleure possibilité narrative, et le MJ ne ferme pas les voies sociales ou physiques.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "Bram Vale tente Je vérifie la topologie réseau et la circulation physique avant de toucher au compte fantôme.. No forced mechanical change is locked in yet. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "freeform",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "consequence_clear_success",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Pendant que la table reprend souffle, Civic Core réagit en silence : regards échangés, rumeurs qui changent de main, positions qui se redessinent.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "npc_shadow_propagation",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "PJ-3.2 starts searching.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": true,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "ai",
+          "speaker": "PJ-3.2",
+          "text": "PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "study",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "ai_cyberpunk_open_scene_2",
+            "messageClass": "ai_turn_action",
+            "aiResponseContext": {
+              "version": "ai_player_narrative_response_v1",
+              "actorId": "ai_cyberpunk_open_scene_2",
+              "sourceRound": 1,
+              "humanInput": {
+                "historyIndex": 2,
+                "speaker": "Bram Vale",
+                "text": "Je vérifie la topologie réseau et la circulation physique avant de toucher au compte fantôme.",
+                "source": "",
+                "messageClass": ""
+              },
+              "narrativeStimulus": {
+                "historyIndex": 5,
+                "speaker": "MJ",
+                "text": "Pendant que la table reprend souffle, Civic Core réagit en silence : regards échangés, rumeurs qui changent de main, positions qui se redessinent.",
+                "source": "turn_compute_pulse",
+                "messageClass": "turn_compute_pulse"
+              },
+              "contextBound": true
+            }
+          },
+          "source": "ai_turn_action"
+        },
+        {
+          "type": "roll",
+          "speaker": "PJ-3.2",
+          "text": "2d6+1: rolls [6, 4] => total 11 → strong",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "roll": {
+              "formula": "2d6+1",
+              "count": 2,
+              "sides": 6,
+              "modifier": 1,
+              "rolls": [
+                6,
+                4
+              ],
+              "total": 11,
+              "natural": null,
+              "source": "backend_authoritative_roll",
+              "ruleCheckProposal": {
+                "version": "rule_check_proposal_v1",
+                "rulesetId": "graphwrite_edge",
+                "ruleSystemId": "graphwrite_edge",
+                "mode": "structured_light",
+                "actionId": "study",
+                "actionLabel": "Hack / analyze",
+                "stat": "wits",
+                "skill": "investigation",
+                "formula": "2d6+1",
+                "difficulty": "10+ strong · 7-9 mixed · 6- failure",
+                "baseModifier": 1,
+                "situationalModifier": 0,
+                "totalModifier": 1,
+                "rollPolicy": true,
+                "targetPolicy": "optional",
+                "semanticOutcome": true,
+                "targetNumber": null,
+                "successThreshold": null,
+                "requiredSuccesses": null,
+                "gmMayWaiveRoll": true,
+                "gmMayModifyDifficulty": true,
+                "gmMayModifyOutcome": true,
+                "truth": "rules_proposal_not_canon_until_gm_ruling_and_resolution",
+                "modifierSource": "stat:wits"
+              },
+              "band": "strong",
+              "label": ""
+            },
+            "visibility": "public",
+            "requestId": ""
+          },
+          "source": "action_resolution"
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe. » L’action n’accorde pas un accès omniscient. Elle distingue les flux municipaux, corporatifs et clandestins, puis laisse au groupe le choix de privilégier la vitesse, la discrétion ou le contact humain. L’accès obtenu permet de choisir entre la passerelle, le relais et la rue. Chacune de ces voies déplace autrement le heat, la trace et la confiance du quartier.\n\nLe courtier reste en ligne sans parler pendant que deux techniciens municipaux traversent le sas. Leur badge ouvre la passerelle de maintenance, mais l’un d’eux consulte un terminal hors réseau avant chaque porte. La ville continue de router ses services : transports, eau, livraisons et surveillance réagissent avec des délais différents. Le groupe peut intervenir sur cette cohérence au lieu de se limiter au serveur désigné. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. La ville continue de router ses flux autour de vous; le relais, la rue et le contact humain offrent chacun une prise différente.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "PJ-3.2 tente PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.. The attempt succeeds decisively and leaves little doubt about the change produced. Progression +2 sans pression immédiate supplémentaire. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "study",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "consequence_clear_success",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Le MJ laisse un bref battement : certains témoins gagnent du poids, d’autres deviennent moins sûrs dans le regard des présents.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "credibility_reweight",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "PJ-3.1 starts searching.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": true,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "ai",
+          "speaker": "PJ-3.1",
+          "text": "PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "study",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "ai_cyberpunk_open_scene_1",
+            "messageClass": "ai_turn_action",
+            "aiResponseContext": {
+              "version": "ai_player_narrative_response_v1",
+              "actorId": "ai_cyberpunk_open_scene_1",
+              "sourceRound": 1,
+              "humanInput": {
+                "historyIndex": 2,
+                "speaker": "Bram Vale",
+                "text": "Je vérifie la topologie réseau et la circulation physique avant de toucher au compte fantôme.",
+                "source": "",
+                "messageClass": ""
+              },
+              "narrativeStimulus": {
+                "historyIndex": 11,
+                "speaker": "MJ",
+                "text": "Le MJ laisse un bref battement : certains témoins gagnent du poids, d’autres deviennent moins sûrs dans le regard des présents.",
+                "source": "turn_compute_pulse",
+                "messageClass": "turn_compute_pulse"
+              },
+              "contextBound": true
+            }
+          },
+          "source": "ai_turn_action"
+        },
+        {
+          "type": "roll",
+          "speaker": "PJ-3.1",
+          "text": "2d6+1: rolls [3, 1] => total 5 → failure",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "roll": {
+              "formula": "2d6+1",
+              "count": 2,
+              "sides": 6,
+              "modifier": 1,
+              "rolls": [
+                3,
+                1
+              ],
+              "total": 5,
+              "natural": null,
+              "source": "backend_authoritative_roll",
+              "ruleCheckProposal": {
+                "version": "rule_check_proposal_v1",
+                "rulesetId": "graphwrite_edge",
+                "ruleSystemId": "graphwrite_edge",
+                "mode": "structured_light",
+                "actionId": "study",
+                "actionLabel": "Hack / analyze",
+                "stat": "wits",
+                "skill": "investigation",
+                "formula": "2d6+1",
+                "difficulty": "10+ strong · 7-9 mixed · 6- failure",
+                "baseModifier": 1,
+                "situationalModifier": 0,
+                "totalModifier": 1,
+                "rollPolicy": true,
+                "targetPolicy": "optional",
+                "semanticOutcome": true,
+                "targetNumber": null,
+                "successThreshold": null,
+                "requiredSuccesses": null,
+                "gmMayWaiveRoll": true,
+                "gmMayModifyDifficulty": true,
+                "gmMayModifyOutcome": true,
+                "truth": "rules_proposal_not_canon_until_gm_ruling_and_resolution",
+                "modifierSource": "stat:wits"
+              },
+              "band": "failure",
+              "label": ""
+            },
+            "visibility": "public",
+            "requestId": ""
+          },
+          "source": "action_resolution"
+        },
+        {
+          "type": "system",
+          "speaker": "Rules",
+          "text": "PJ-3.1 takes 1 harm from the fallout (1/4). New wound: Wound (study). Conditions: wounded.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "type": "harm",
+            "actorId": "ai_cyberpunk_open_scene_1",
+            "harmDelta": 1,
+            "currentHarm": 1,
+            "maxHarm": 4,
+            "conditions": [
+              "wounded"
+            ],
+            "wounds": [
+              {
+                "id": "wound_1",
+                "label": "Wound",
+                "severity": 1,
+                "source": "study",
+                "active": true
+              }
+            ]
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe. » Le système répond de façon cohérente à l’intervention. Un service se dégrade, un autre bascule en secours et les opérateurs du quartier continuent leur travail avec leurs propres contraintes. La fausse signature attire un premier observateur sans garantir qu’il soit l’adversaire principal. Un opérateur municipal, un concurrent ou un système automatique peut répondre pour des raisons entièrement différentes.\n\nUn groupe de livreurs attend la réouverture du sas. Leur contrat expire dans vingt minutes, et leur colère peut devenir une couverture, un problème de sécurité ou une négociation indépendante de la cible principale. L’infrastructure municipale et le réseau corporatif se partagent le même sous-sol sans partager la même chaîne de commandement. Une panne utile à l’un peut devenir une catastrophe réglementaire pour l’autre. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Aucun curseur ne désigne la suite : le module répond, le quartier observe et la fenêtre de maintenance reste ouverte.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "PJ-3.1 tente PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.. The study does not yet produce reliable clarity. Aucune progression directe n’est sécurisée et la pression monte de 2. Dégâts appliqués : 1. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "study",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "consequence_denied_or_reversed",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "memory_context_warmup",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "system",
+          "speaker": "Reaction",
+          "text": "No reaction is taken. The turn proceeds.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Bram Vale attempts an action.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": false,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "player",
+          "speaker": "Bram Vale",
+          "text": "Je reviens sur le voyant violet du module obsolète et je mesure ce qu’il alimente réellement.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "freeform",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "player_human_1"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« Je reviens sur le voyant violet du module obsolète et je mesure ce qu’il alimente réellement. » La réussite donne une prise réelle mais crée aussi une signature. Cette trace peut être masquée, attribuée à quelqu’un d’autre, utilisée comme appât ou simplement acceptée comme coût de l’opération. En protégeant le contact, le groupe conserve une relation mais renonce à une partie de la fenêtre technique. Le contact pourra agir plus tard, tandis que la sécurité bénéficiera de quelques minutes supplémentaires.\n\nLe relais émet une vibration trop basse pour les haut-parleurs de contrôle. Elle se propage dans la rambarde et permet de repérer un embranchement physique que la topologie officielle ne montre pas. Le quartier finance une coopérative de maintenance clandestine. Ses membres protègent leurs clients mais détestent que les opérations extérieures attirent de la sécurité lourde près des logements.\n\nLe voyant violet du module obsolète ne correspond à aucun état documenté. Son alimentation vient pourtant d’un circuit récent, ajouté à la main et facturé comme une réparation ordinaire. Cela peut être un bricolage local, une porte de secours ou une fraude mineure; le détail n’est pas encore une mission. Le sas reste accessible, le courtier n’a pas raccroché et une passerelle de maintenance clignote hors du trajet prévu.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "Bram Vale tente Je reviens sur le voyant violet du module obsolète et je mesure ce qu’il alimente réellement.. No forced mechanical change is locked in yet. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "freeform",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "consequence_clear_success",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Le MJ prépare déjà la prochaine relance, mais laisse la parole circuler avant de pousser la fiction plus loin.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "next_beat_seed",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "PJ-3.2 starts searching.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": true,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "ai",
+          "speaker": "PJ-3.2",
+          "text": "PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "study",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "ai_cyberpunk_open_scene_2",
+            "messageClass": "ai_turn_action",
+            "aiResponseContext": {
+              "version": "ai_player_narrative_response_v1",
+              "actorId": "ai_cyberpunk_open_scene_2",
+              "sourceRound": 2,
+              "humanInput": {
+                "historyIndex": 21,
+                "speaker": "Bram Vale",
+                "text": "Je reviens sur le voyant violet du module obsolète et je mesure ce qu’il alimente réellement.",
+                "source": "",
+                "messageClass": ""
+              },
+              "narrativeStimulus": {
+                "historyIndex": 24,
+                "speaker": "MJ",
+                "text": "Le MJ prépare déjà la prochaine relance, mais laisse la parole circuler avant de pousser la fiction plus loin.",
+                "source": "turn_compute_pulse",
+                "messageClass": "turn_compute_pulse"
+              },
+              "contextBound": true
+            }
+          },
+          "source": "ai_turn_action"
+        },
+        {
+          "type": "roll",
+          "speaker": "PJ-3.2",
+          "text": "2d6+1: rolls [6, 2] => total 9 → mixed",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "roll": {
+              "formula": "2d6+1",
+              "count": 2,
+              "sides": 6,
+              "modifier": 1,
+              "rolls": [
+                6,
+                2
+              ],
+              "total": 9,
+              "natural": null,
+              "source": "backend_authoritative_roll",
+              "ruleCheckProposal": {
+                "version": "rule_check_proposal_v1",
+                "rulesetId": "graphwrite_edge",
+                "ruleSystemId": "graphwrite_edge",
+                "mode": "structured_light",
+                "actionId": "study",
+                "actionLabel": "Hack / analyze",
+                "stat": "wits",
+                "skill": "investigation",
+                "formula": "2d6+1",
+                "difficulty": "10+ strong · 7-9 mixed · 6- failure",
+                "baseModifier": 1,
+                "situationalModifier": 0,
+                "totalModifier": 1,
+                "rollPolicy": true,
+                "targetPolicy": "optional",
+                "semanticOutcome": true,
+                "targetNumber": null,
+                "successThreshold": null,
+                "requiredSuccesses": null,
+                "gmMayWaiveRoll": true,
+                "gmMayModifyDifficulty": true,
+                "gmMayModifyOutcome": true,
+                "truth": "rules_proposal_not_canon_until_gm_ruling_and_resolution",
+                "modifierSource": "stat:wits"
+              },
+              "band": "mixed",
+              "label": ""
+            },
+            "visibility": "public",
+            "requestId": ""
+          },
+          "source": "action_resolution"
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe. » La vérification produit un changement mesurable : un segment du réseau devient lisible, une porte de maintenance cesse d’être neutre et quelqu’un, ailleurs, reçoit une alerte dont il devra décider quoi faire. Le module manipulé cesse de mentir sur son état, mais cette honnêteté révèle une consommation électrique que le propriétaire du bâtiment finira par remarquer.\n\nDans la rue, un réparateur de drones installe son étal sous la caméra corporative défaillante. Il connaît les habitudes du quartier et pourrait vendre une pièce, une information ou un mensonge plausible. Les données de circulation sont revendues en temps réel à plusieurs courtiers. Modifier un itinéraire ouvre donc des possibilités physiques tout en créant une information économique que quelqu’un peut exploiter. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. La ville continue de router ses flux autour de vous; le relais, la rue et le contact humain offrent chacun une prise différente.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "PJ-3.2 tente PJ-3.2 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.. The study helps, but the understanding arrives with strain, doubt, or exposure. Progression +1 et pression +1. Le résultat laisse un coût visible, du retard, de l’exposition, ou un contretemps. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "study",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "consequence_partial_with_cost",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Pendant que la table reprend souffle, Civic Core réagit en silence : regards échangés, rumeurs qui changent de main, positions qui se redessinent.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "npc_shadow_propagation",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "system",
+          "speaker": "Reaction",
+          "text": "No reaction is taken. The turn proceeds.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "PJ-3.1 starts searching.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": true,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "ai",
+          "speaker": "PJ-3.1",
+          "text": "PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "study",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "ai_cyberpunk_open_scene_1",
+            "messageClass": "ai_turn_action",
+            "aiResponseContext": {
+              "version": "ai_player_narrative_response_v1",
+              "actorId": "ai_cyberpunk_open_scene_1",
+              "sourceRound": 2,
+              "humanInput": {
+                "historyIndex": 21,
+                "speaker": "Bram Vale",
+                "text": "Je reviens sur le voyant violet du module obsolète et je mesure ce qu’il alimente réellement.",
+                "source": "",
+                "messageClass": ""
+              },
+              "narrativeStimulus": {
+                "historyIndex": 30,
+                "speaker": "MJ",
+                "text": "Pendant que la table reprend souffle, Civic Core réagit en silence : regards échangés, rumeurs qui changent de main, positions qui se redessinent.",
+                "source": "turn_compute_pulse",
+                "messageClass": "turn_compute_pulse"
+              },
+              "contextBound": true
+            }
+          },
+          "source": "ai_turn_action"
+        },
+        {
+          "type": "roll",
+          "speaker": "PJ-3.1",
+          "text": "2d6+1: rolls [6, 5] => total 12 → strong",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "roll": {
+              "formula": "2d6+1",
+              "count": 2,
+              "sides": 6,
+              "modifier": 1,
+              "rolls": [
+                6,
+                5
+              ],
+              "total": 12,
+              "natural": null,
+              "source": "backend_authoritative_roll",
+              "ruleCheckProposal": {
+                "version": "rule_check_proposal_v1",
+                "rulesetId": "graphwrite_edge",
+                "ruleSystemId": "graphwrite_edge",
+                "mode": "structured_light",
+                "actionId": "study",
+                "actionLabel": "Hack / analyze",
+                "stat": "wits",
+                "skill": "investigation",
+                "formula": "2d6+1",
+                "difficulty": "10+ strong · 7-9 mixed · 6- failure",
+                "baseModifier": 1,
+                "situationalModifier": 0,
+                "totalModifier": 1,
+                "rollPolicy": true,
+                "targetPolicy": "optional",
+                "semanticOutcome": true,
+                "targetNumber": null,
+                "successThreshold": null,
+                "requiredSuccesses": null,
+                "gmMayWaiveRoll": true,
+                "gmMayModifyDifficulty": true,
+                "gmMayModifyOutcome": true,
+                "truth": "rules_proposal_not_canon_until_gm_ruling_and_resolution",
+                "modifierSource": "stat:wits"
+              },
+              "band": "strong",
+              "label": ""
+            },
+            "visibility": "public",
+            "requestId": ""
+          },
+          "source": "action_resolution"
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe. » L’action n’accorde pas un accès omniscient. Elle distingue les flux municipaux, corporatifs et clandestins, puis laisse au groupe le choix de privilégier la vitesse, la discrétion ou le contact humain. L’accès obtenu permet de choisir entre la passerelle, le relais et la rue. Chacune de ces voies déplace autrement le heat, la trace et la confiance du quartier.\n\nLe courtier reste en ligne sans parler pendant que deux techniciens municipaux traversent le sas. Leur badge ouvre la passerelle de maintenance, mais l’un d’eux consulte un terminal hors réseau avant chaque porte. La ville continue de router ses services : transports, eau, livraisons et surveillance réagissent avec des délais différents. Le groupe peut intervenir sur cette cohérence au lieu de se limiter au serveur désigné. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Aucun curseur ne désigne la suite : le module répond, le quartier observe et la fenêtre de maintenance reste ouverte.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "PJ-3.1 tente PJ-3.1 choisit study en tenant compte de la dernière conséquence et des autres membres du groupe.. The attempt succeeds decisively and leaves little doubt about the change produced. Progression +2 sans pression immédiate supplémentaire. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "study",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "consequence_clear_success",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "memory_context_warmup",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Bram Vale attempts an action.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": false,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "player",
+          "speaker": "Bram Vale",
+          "text": "Je retourne au voyant violet du module obsolète : je trace son alimentation et les autorisations qui le maintiennent actif.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "freeform",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "player_human_1"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« Je retourne au voyant violet du module obsolète : je trace son alimentation et les autorisations qui le maintiennent actif. » Le système répond de façon cohérente à l’intervention. Un service se dégrade, un autre bascule en secours et les opérateurs du quartier continuent leur travail avec leurs propres contraintes. La fausse signature attire un premier observateur sans garantir qu’il soit l’adversaire principal. Un opérateur municipal, un concurrent ou un système automatique peut répondre pour des raisons entièrement différentes.\n\nUn groupe de livreurs attend la réouverture du sas. Leur contrat expire dans vingt minutes, et leur colère peut devenir une couverture, un problème de sécurité ou une négociation indépendante de la cible principale. L’infrastructure municipale et le réseau corporatif se partagent le même sous-sol sans partager la même chaîne de commandement. Une panne utile à l’un peut devenir une catastrophe réglementaire pour l’autre.\n\nLe traçage complet du voyant révèle une autorisation maintenue par un compte de technicien disparu et un câble qui rejoint l’infrastructure municipale. La piste ouvre un fil autonome vers l’ancienne équipe de maintenance et ses clients, mais le groupe peut la laisser dormir, la vendre ou l’utiliser comme détour sans qu’elle absorbe automatiquement l’opération principale. Le sas reste accessible, le courtier n’a pas raccroché et une passerelle de maintenance clignote hors du trajet prévu.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "Bram Vale tente Je retourne au voyant violet du module obsolète : je trace son alimentation et les autorisations qui le maintiennent actif.. No forced mechanical change is locked in yet. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "freeform",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "consequence_clear_success",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "memory_context_warmup",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "PJ-3.2 attempts an action.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": false,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "ai",
+          "speaker": "PJ-3.2",
+          "text": "PJ-3.2 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "observe",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "ai_cyberpunk_open_scene_2",
+            "messageClass": "ai_turn_action",
+            "aiResponseContext": {
+              "version": "ai_player_narrative_response_v1",
+              "actorId": "ai_cyberpunk_open_scene_2",
+              "sourceRound": 3,
+              "humanInput": {
+                "historyIndex": 39,
+                "speaker": "Bram Vale",
+                "text": "Je retourne au voyant violet du module obsolète : je trace son alimentation et les autorisations qui le maintiennent actif.",
+                "source": "",
+                "messageClass": ""
+              },
+              "narrativeStimulus": {
+                "historyIndex": 42,
+                "speaker": "MJ",
+                "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+                "source": "turn_compute_pulse",
+                "messageClass": "turn_compute_pulse"
+              },
+              "contextBound": true
+            }
+          },
+          "source": "ai_turn_action"
+        },
+        {
+          "type": "roll",
+          "speaker": "PJ-3.2",
+          "text": "2d6+1: rolls [4, 1] => total 6 → failure",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "roll": {
+              "formula": "2d6+1",
+              "count": 2,
+              "sides": 6,
+              "modifier": 1,
+              "rolls": [
+                4,
+                1
+              ],
+              "total": 6,
+              "natural": null,
+              "source": "backend_authoritative_roll",
+              "ruleCheckProposal": {
+                "version": "rule_check_proposal_v1",
+                "rulesetId": "graphwrite_edge",
+                "ruleSystemId": "graphwrite_edge",
+                "mode": "structured_light",
+                "actionId": "observe",
+                "actionLabel": "Scan",
+                "stat": "wits",
+                "skill": "perception",
+                "formula": "2d6+1",
+                "difficulty": "10+ strong · 7-9 mixed · 6- failure",
+                "baseModifier": 1,
+                "situationalModifier": 0,
+                "totalModifier": 1,
+                "rollPolicy": "gm_decides",
+                "targetPolicy": "optional",
+                "semanticOutcome": true,
+                "targetNumber": null,
+                "successThreshold": null,
+                "requiredSuccesses": null,
+                "gmMayWaiveRoll": true,
+                "gmMayModifyDifficulty": true,
+                "gmMayModifyOutcome": true,
+                "truth": "rules_proposal_not_canon_until_gm_ruling_and_resolution",
+                "modifierSource": "stat:wits"
+              },
+              "band": "failure",
+              "label": ""
+            },
+            "visibility": "public",
+            "requestId": ""
+          },
+          "source": "action_resolution"
+        },
+        {
+          "type": "system",
+          "speaker": "Rules",
+          "text": "PJ-3.2 takes 1 harm from the fallout (1/4). New wound: Wound (observe). Conditions: wounded.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "type": "harm",
+            "actorId": "ai_cyberpunk_open_scene_2",
+            "harmDelta": 1,
+            "currentHarm": 1,
+            "maxHarm": 4,
+            "conditions": [
+              "wounded"
+            ],
+            "wounds": [
+              {
+                "id": "wound_1",
+                "label": "Wound",
+                "severity": 1,
+                "source": "observe",
+                "active": true
+              }
+            ]
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« PJ-3.2 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe. » La réussite donne une prise réelle mais crée aussi une signature. Cette trace peut être masquée, attribuée à quelqu’un d’autre, utilisée comme appât ou simplement acceptée comme coût de l’opération. En protégeant le contact, le groupe conserve une relation mais renonce à une partie de la fenêtre technique. Le contact pourra agir plus tard, tandis que la sécurité bénéficiera de quelques minutes supplémentaires.\n\nLe relais émet une vibration trop basse pour les haut-parleurs de contrôle. Elle se propage dans la rambarde et permet de repérer un embranchement physique que la topologie officielle ne montre pas. Le quartier finance une coopérative de maintenance clandestine. Ses membres protègent leurs clients mais détestent que les opérations extérieures attirent de la sécurité lourde près des logements. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. La ville continue de router ses flux autour de vous; le relais, la rue et le contact humain offrent chacun une prise différente.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "PJ-3.2 tente PJ-3.2 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe.. The attempt does not secure the intended change yet. Aucune progression directe n’est sécurisée et la pression monte de 2. Dégâts appliqués : 1. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "observe",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "consequence_denied_or_reversed",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "memory_context_warmup",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "system",
+          "speaker": "Reaction",
+          "text": "No reaction is taken. The turn proceeds.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "PJ-3.1 attempts an action.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": false,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "ai",
+          "speaker": "PJ-3.1",
+          "text": "PJ-3.1 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "observe",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "ai_cyberpunk_open_scene_1",
+            "messageClass": "ai_turn_action",
+            "aiResponseContext": {
+              "version": "ai_player_narrative_response_v1",
+              "actorId": "ai_cyberpunk_open_scene_1",
+              "sourceRound": 3,
+              "humanInput": {
+                "historyIndex": 39,
+                "speaker": "Bram Vale",
+                "text": "Je retourne au voyant violet du module obsolète : je trace son alimentation et les autorisations qui le maintiennent actif.",
+                "source": "",
+                "messageClass": ""
+              },
+              "narrativeStimulus": {
+                "historyIndex": 49,
+                "speaker": "MJ",
+                "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+                "source": "turn_compute_pulse",
+                "messageClass": "turn_compute_pulse"
+              },
+              "contextBound": true
+            }
+          },
+          "source": "ai_turn_action"
+        },
+        {
+          "type": "roll",
+          "speaker": "PJ-3.1",
+          "text": "2d6+1: rolls [1, 5] => total 7 → mixed",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "roll": {
+              "formula": "2d6+1",
+              "count": 2,
+              "sides": 6,
+              "modifier": 1,
+              "rolls": [
+                1,
+                5
+              ],
+              "total": 7,
+              "natural": null,
+              "source": "backend_authoritative_roll",
+              "ruleCheckProposal": {
+                "version": "rule_check_proposal_v1",
+                "rulesetId": "graphwrite_edge",
+                "ruleSystemId": "graphwrite_edge",
+                "mode": "structured_light",
+                "actionId": "observe",
+                "actionLabel": "Scan",
+                "stat": "wits",
+                "skill": "perception",
+                "formula": "2d6+1",
+                "difficulty": "10+ strong · 7-9 mixed · 6- failure",
+                "baseModifier": 1,
+                "situationalModifier": 0,
+                "totalModifier": 1,
+                "rollPolicy": "gm_decides",
+                "targetPolicy": "optional",
+                "semanticOutcome": true,
+                "targetNumber": null,
+                "successThreshold": null,
+                "requiredSuccesses": null,
+                "gmMayWaiveRoll": true,
+                "gmMayModifyDifficulty": true,
+                "gmMayModifyOutcome": true,
+                "truth": "rules_proposal_not_canon_until_gm_ruling_and_resolution",
+                "modifierSource": "stat:wits"
+              },
+              "band": "mixed",
+              "label": ""
+            },
+            "visibility": "public",
+            "requestId": ""
+          },
+          "source": "action_resolution"
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« PJ-3.1 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe. » La vérification produit un changement mesurable : un segment du réseau devient lisible, une porte de maintenance cesse d’être neutre et quelqu’un, ailleurs, reçoit une alerte dont il devra décider quoi faire. Le module manipulé cesse de mentir sur son état, mais cette honnêteté révèle une consommation électrique que le propriétaire du bâtiment finira par remarquer.\n\nDans la rue, un réparateur de drones installe son étal sous la caméra corporative défaillante. Il connaît les habitudes du quartier et pourrait vendre une pièce, une information ou un mensonge plausible. Les données de circulation sont revendues en temps réel à plusieurs courtiers. Modifier un itinéraire ouvre donc des possibilités physiques tout en créant une information économique que quelqu’un peut exploiter. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Aucun curseur ne désigne la suite : le module répond, le quartier observe et la fenêtre de maintenance reste ouverte. Une possibilité technique n’est pas nécessairement la meilleure possibilité narrative, et le MJ ne ferme pas les voies sociales ou physiques.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "PJ-3.1 tente PJ-3.1 choisit observe en tenant compte de la dernière conséquence et des autres membres du groupe.. The attempt succeeds only partially, and the cost or exposure is immediate. Progression +1 et pression +1. Le résultat laisse un coût visible, du retard, de l’exposition, ou un contretemps. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "observe",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "consequence_partial_with_cost",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "memory_context_warmup",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "system",
+          "speaker": "Reaction",
+          "text": "No reaction is taken. The turn proceeds.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Bram Vale launches an attack.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": true,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "player",
+          "speaker": "Bram Vale",
+          "text": "Je contacte un intermédiaire du quartier plutôt que d’attaquer la cible corporative.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "freeform",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "player_human_1"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« Je contacte un intermédiaire du quartier plutôt que d’attaquer la cible corporative. » L’action n’accorde pas un accès omniscient. Elle distingue les flux municipaux, corporatifs et clandestins, puis laisse au groupe le choix de privilégier la vitesse, la discrétion ou le contact humain. L’accès obtenu permet de choisir entre la passerelle, le relais et la rue. Chacune de ces voies déplace autrement le heat, la trace et la confiance du quartier.\n\nLe courtier reste en ligne sans parler pendant que deux techniciens municipaux traversent le sas. Leur badge ouvre la passerelle de maintenance, mais l’un d’eux consulte un terminal hors réseau avant chaque porte. La ville continue de router ses services : transports, eau, livraisons et surveillance réagissent avec des délais différents. Le groupe peut intervenir sur cette cohérence au lieu de se limiter au serveur désigné. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Le sas reste accessible, le courtier n’a pas raccroché et une passerelle de maintenance clignote hors du trajet prévu.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "Bram Vale tente Je contacte un intermédiaire du quartier plutôt que d’attaquer la cible corporative.. No forced mechanical change is locked in yet. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "freeform",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "consequence_clear_success",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "memory_context_warmup",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "PJ-3.2 attempts an action.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": false,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "ai",
+          "speaker": "PJ-3.2",
+          "text": "PJ-3.2 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "assist",
+            "targetActorId": "player_human_1",
+            "targetActorName": "Bram Vale",
+            "actorId": "ai_cyberpunk_open_scene_2",
+            "messageClass": "ai_turn_action",
+            "aiResponseContext": {
+              "version": "ai_player_narrative_response_v1",
+              "actorId": "ai_cyberpunk_open_scene_2",
+              "sourceRound": 4,
+              "humanInput": {
+                "historyIndex": 59,
+                "speaker": "Bram Vale",
+                "text": "Je contacte un intermédiaire du quartier plutôt que d’attaquer la cible corporative.",
+                "source": "",
+                "messageClass": ""
+              },
+              "narrativeStimulus": {
+                "historyIndex": 62,
+                "speaker": "MJ",
+                "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+                "source": "turn_compute_pulse",
+                "messageClass": "turn_compute_pulse"
+              },
+              "contextBound": true
+            }
+          },
+          "source": "ai_turn_action"
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« PJ-3.2 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe. » Le système répond de façon cohérente à l’intervention. Un service se dégrade, un autre bascule en secours et les opérateurs du quartier continuent leur travail avec leurs propres contraintes. La fausse signature attire un premier observateur sans garantir qu’il soit l’adversaire principal. Un opérateur municipal, un concurrent ou un système automatique peut répondre pour des raisons entièrement différentes.\n\nUn groupe de livreurs attend la réouverture du sas. Leur contrat expire dans vingt minutes, et leur colère peut devenir une couverture, un problème de sécurité ou une négociation indépendante de la cible principale. L’infrastructure municipale et le réseau corporatif se partagent le même sous-sol sans partager la même chaîne de commandement. Une panne utile à l’un peut devenir une catastrophe réglementaire pour l’autre. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. La ville continue de router ses flux autour de vous; le relais, la rue et le contact humain offrent chacun une prise différente.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "PJ-3.2 tente PJ-3.2 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe. contre Bram Vale. No forced mechanical change is locked in yet. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "assist",
+            "targetActorId": "player_human_1",
+            "targetActorName": "Bram Vale",
+            "beatSeedId": "consequence_clear_success",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "memory_context_warmup",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "PJ-3.1 attempts an action.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": false,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "ai",
+          "speaker": "PJ-3.1",
+          "text": "PJ-3.1 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "assist",
+            "targetActorId": "player_human_1",
+            "targetActorName": "Bram Vale",
+            "actorId": "ai_cyberpunk_open_scene_1",
+            "messageClass": "ai_turn_action",
+            "aiResponseContext": {
+              "version": "ai_player_narrative_response_v1",
+              "actorId": "ai_cyberpunk_open_scene_1",
+              "sourceRound": 4,
+              "humanInput": {
+                "historyIndex": 59,
+                "speaker": "Bram Vale",
+                "text": "Je contacte un intermédiaire du quartier plutôt que d’attaquer la cible corporative.",
+                "source": "",
+                "messageClass": ""
+              },
+              "narrativeStimulus": {
+                "historyIndex": 67,
+                "speaker": "MJ",
+                "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+                "source": "turn_compute_pulse",
+                "messageClass": "turn_compute_pulse"
+              },
+              "contextBound": true
+            }
+          },
+          "source": "ai_turn_action"
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "« PJ-3.1 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe. » La réussite donne une prise réelle mais crée aussi une signature. Cette trace peut être masquée, attribuée à quelqu’un d’autre, utilisée comme appât ou simplement acceptée comme coût de l’opération. En protégeant le contact, le groupe conserve une relation mais renonce à une partie de la fenêtre technique. Le contact pourra agir plus tard, tandis que la sécurité bénéficiera de quelques minutes supplémentaires.\n\nLe relais émet une vibration trop basse pour les haut-parleurs de contrôle. Elle se propage dans la rambarde et permet de repérer un embranchement physique que la topologie officielle ne montre pas. Le quartier finance une coopérative de maintenance clandestine. Ses membres protègent leurs clients mais détestent que les opérations extérieures attirent de la sécurité lourde près des logements. Le quartier reste peuplé de personnes dont les besoins ne se résument pas au contrat des personnages.\n\nEn arrière-plan, le voyant violet du module obsolète reste visible mais ne réclame aucune interprétation immédiate. Les personnages pourront y revenir sans que le monde ait attendu leur décision. Aucun curseur ne désigne la suite : le module répond, le quartier observe et la fenêtre de maintenance reste ouverte.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {},
+          "source": "director_stack:ollama"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "PJ-3.1 tente PJ-3.1 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe. contre Bram Vale. No forced mechanical change is locked in yet. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "assist",
+            "targetActorId": "player_human_1",
+            "targetActorName": "Bram Vale",
+            "beatSeedId": "consequence_clear_success",
+            "certainty": "explicit"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "La scène garde les traces utiles en mémoire : noms, promesses, menaces et détails récemment prononcés restent prêts à ressurgir.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "turn_compute_pulse",
+            "jobKind": "memory_context_warmup",
+            "amortized": true,
+            "blocksTable": false,
+            "buysGenerationTime": false,
+            "lowLoadForGm": false,
+            "doesNotAdvanceTurnByItself": true,
+            "noFakeProgressTelemetry": true
+          },
+          "source": "turn_compute_pulse"
+        }
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "id": "cyberpunk_open_scene",
+      "title": "Cyberpunk",
+      "turns": 12,
+      "stalls": 0,
+      "participation": {
+        "Bram Vale": 4,
+        "PJ-3.2": 4,
+        "PJ-3.1": 4
+      },
+      "gmCalls": 12,
+      "meanGmWords": 213.9,
+      "minGmWords": 206,
+      "maxGmWords": 227,
+      "multiParagraphRatio": 1.0,
+      "questionEndingRatio": 0.0,
+      "affordanceSourceCoverage": [
+        "ambient",
+        "player_consequence",
+        "prepared_scene",
+        "scene",
+        "world"
+      ],
+      "affordanceSourceCounts": {
+        "ambient": 12,
+        "player_consequence": 12,
+        "prepared_scene": 10,
+        "scene": 12,
+        "world": 12
+      },
+      "engagedBeats": 2,
+      "activeThreadCount": 1,
+      "promotedCount": 1,
+      "detailsWithInterest": 1,
+      "unpromotedDetailCount": 35,
+      "optionalThreadCount": 1,
+      "hiddenTagLeak": false,
+      "opportunitySummary": {
+        "version": "scene_affordance_runtime_v1",
+        "sceneKey": "37bf2237eb1b95c28de3",
+        "detailCount": 36,
+        "observedCount": 20,
+        "engagedCount": 1,
+        "activeThreadCount": 1,
+        "dormantThreadCount": 0,
+        "resolvedThreadCount": 0,
+        "stats": {
+          "presented": 31,
+          "engaged": 2,
+          "deepened": 1,
+          "promoted": 1,
+          "deferred": 0,
+          "closed": 0
+        },
+        "lastBeat": {
+          "beat": 11,
+          "action": "PJ-3.1 choisit assist en tenant compte de la dernière conséquence et des autres membres du groupe.",
+          "actionKind": "assist",
+          "outcome": "freeform",
+          "usedDetailIds": [
+            "detail_0a7b4279298f9d9e07"
+          ],
+          "wordCount": 207,
+          "endedWithQuestion": false
+        },
+        "lastFrame": {
+          "narrative": {
+            "minWords": 140,
+            "maxWords": 250,
+            "paragraphs": "2-3",
+            "ending": "open_situation_or_natural_invitation",
+            "questionRequired": false
+          },
+          "affordanceSources": [
+            "scene",
+            "world",
+            "player_consequence",
+            "ambient",
+            "prepared_scene"
+          ],
+          "promotionRecommendation": "none"
+        }
+      },
+      "elapsedSeconds": 8.08,
+      "ok": true
+    }
+  ],
+  "turns": 12,
+  "ok": true
+}

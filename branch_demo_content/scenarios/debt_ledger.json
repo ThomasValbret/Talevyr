@@ -1,0 +1,74 @@
+{
+  "id": "debt_ledger",
+  "kind": "scenario",
+  "title": "Ledger of the Vanished",
+  "description": "A missing ledger ties a dock strike to a vanished inheritance.",
+  "module": {
+    "id": "module_debt_ledger_scenario",
+    "name": "Ledger of the Vanished Scenario",
+    "category": "utility",
+    "lineage": "branch_overlay",
+    "branchTargets": [
+      "main",
+      "jdr_demo"
+    ],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": [
+      "noir",
+      "mystery"
+    ],
+    "compatibilityNotes": "Alternative starter scenario pack for the JDR demo branch.",
+    "promptStrips": [
+      {
+        "id": "ledger_scene_prompt",
+        "name": "Ledger Opening",
+        "description": "Opening situation.",
+        "body": "Open in a rain-soaked district where a dock strike and a vanished inheritance intersect. Present an immediate pressure, one suspicious witness, and one clue that can be followed tonight."
+      }
+    ],
+    "promptAssignments": [
+      {
+        "id": "ledger_gm_open",
+        "stripId": "ledger_scene_prompt",
+        "targetKind": "subagent",
+        "groupName": "cast",
+        "agentName": "gm",
+        "mergeMode": "append",
+        "order": 20
+      }
+    ],
+    "runtimeContext": [
+      {
+        "key": "scenario_id",
+        "value": "debt_ledger"
+      }
+    ]
+  },
+  "game": {
+    "objective": "Recover the ledger before either the company or the union hardliners erase it.",
+    "danger": "An occult broker is buying testimony and replacing memories.",
+    "opening": "The strike drums stop the moment your contact fails to arrive; instead, a rain-smeared envelope slides under the caf\u00e9 door.",
+    "npcs": [
+      {
+        "name": "Inez Vale",
+        "role": "union fixer",
+        "temperament": "controlled but furious",
+        "policy": "pressure"
+      },
+      {
+        "name": "Mr. Pall",
+        "role": "occult broker",
+        "temperament": "silken and predatory",
+        "policy": "expose"
+      }
+    ],
+    "sceneTags": [
+      "ledger",
+      "strike",
+      "occult"
+    ],
+    "startingInventory": [
+      "sealed envelope"
+    ]
+  }
+}

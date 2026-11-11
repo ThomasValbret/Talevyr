@@ -1,0 +1,78 @@
+{
+  "id": "graphwrite_investigation",
+  "kind": "ruleset",
+  "title": "Graphwrite Investigation",
+  "description": "Reference investigation/horror system promoted from Investigator D100: percentile skills, clue-forward failure, stress/time/exposure pressure, and explicit GM doctrine.",
+  "module": {
+    "id": "module_graphwrite_investigation_rules",
+    "name": "Graphwrite Investigation Rules",
+    "category": "rules",
+    "lineage": "branch_overlay",
+    "branchTargets": [
+      "main",
+      "jdr_demo"
+    ],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": [
+      "d100",
+      "investigation",
+      "horror"
+    ],
+    "compatibilityNotes": "v290 first-party reference system promoted from the existing investigator_d100 implementation; legacy pack remains available.",
+    "promptStrips": [
+      {
+        "id": "graphwrite_investigation_gm_rules",
+        "name": "Graphwrite Investigation GM Doctrine",
+        "description": "Genre-specific GM rules and adjudication doctrine.",
+        "body": "Use Graphwrite Investigation. Treat percentile checks as advisory tools under the GM ruling. Core clues must remain reachable: rolls change certainty, speed, corroboration, exposure, stress, safety, or bonus information. Failure must open a narrower or costlier route rather than dead-end the investigation."
+      }
+    ],
+    "promptAssignments": [
+      {
+        "id": "graphwrite_investigation_gm_assignment",
+        "stripId": "graphwrite_investigation_gm_rules",
+        "targetKind": "subagent",
+        "groupName": "cast",
+        "agentName": "gm",
+        "mergeMode": "append",
+        "order": 10
+      }
+    ],
+    "runtimeContext": [
+      {
+        "key": "ruleset_id",
+        "value": "graphwrite_investigation"
+      },
+      {
+        "key": "dice_family",
+        "value": "1d100"
+      }
+    ]
+  },
+  "game": {
+    "dice": "1d100",
+    "harm": {
+      "maxHarm": 4,
+      "failureHarm": 1,
+      "mishapHarm": 2
+    },
+    "initiative": {
+      "formula": "1d10",
+      "stat": "agility"
+    },
+    "inventory": {
+      "encumbrance": "light",
+      "defaultSlots": 6
+    },
+    "scene": {
+      "clockTarget": 5
+    },
+    "sceneTags": [
+      "d100",
+      "fragile",
+      "investigation"
+    ],
+    "playRegime": "freeform",
+    "ruleContractId": "graphwrite_investigation"
+  }
+}

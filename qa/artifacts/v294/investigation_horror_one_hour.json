@@ -1,0 +1,1254 @@
+{
+  "summary": {
+    "status": "ok",
+    "scope": "synthetic_structural_one_hour_equivalent_multi_mode_playtest",
+    "realModelQualityClaim": false,
+    "label": "v294-investigation",
+    "turnTargetPerCase": 20,
+    "cases": [
+      {
+        "case": "investigation_horror_realistic",
+        "rules": "graphwrite_investigation",
+        "turnCount": 20,
+        "round": 7,
+        "stalls": 0,
+        "participation": {
+          "PJ-1.2": 7,
+          "PJ-1.1": 7,
+          "Edda Voss": 6
+        },
+        "participationSpread": 1,
+        "actionDiversity": {
+          "PJ-1.2": 2,
+          "PJ-1.1": 1,
+          "Edda Voss": 2
+        },
+        "aiDecisionUniqueRatio": {
+          "PJ-1.2": 0.857,
+          "PJ-1.1": 0.857
+        },
+        "gmCalls": 20,
+        "ludicFrameCoverage": 20,
+        "phaseCounts": {
+          "pressure": 4,
+          "orientation": 2,
+          "exploration": 6,
+          "relationship": 2,
+          "revelation": 3,
+          "breath": 2,
+          "development": 1
+        },
+        "revealCounts": {
+          "concealed": 4,
+          "suggestive": 6,
+          "converging": 6,
+          "earned_partial": 4
+        },
+        "questionShapeCounts": {
+          "pressure": 4,
+          "choice": 6,
+          "method": 4,
+          "commitment": 3,
+          "interpretation": 3
+        },
+        "revealSequence": [
+          "concealed",
+          "concealed",
+          "concealed",
+          "concealed",
+          "suggestive",
+          "suggestive",
+          "suggestive",
+          "suggestive",
+          "suggestive",
+          "suggestive",
+          "converging",
+          "converging",
+          "converging",
+          "converging",
+          "converging",
+          "converging",
+          "earned_partial",
+          "earned_partial",
+          "earned_partial",
+          "earned_partial"
+        ],
+        "revealMonotonic": true,
+        "uniqueOpenerRatio": 0.85,
+        "repeatedOpeners": 3,
+        "uniqueQuestionRatio": 0.75,
+        "repeatedQuestions": 5,
+        "genericQuestionCount": 0,
+        "meanConsecutiveSimilarity": 0.082,
+        "maxConsecutiveSimilarity": 0.21,
+        "atmosphereCoverage": 1.0,
+        "sensoryChannelCounts": {
+          "sound": 5,
+          "light": 5,
+          "air": 5,
+          "touch": 5
+        },
+        "genreContamination": [],
+        "leadUsage": {
+          "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.": 4,
+          "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspo": 4,
+          "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minu": 6,
+          "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun de": 5,
+          "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétend": 1
+        },
+        "distinctLeadUses": 5,
+        "hiddenTruthLeaked": false,
+        "branchBeats": 6,
+        "branchOutputs": 6,
+        "continuityFrameHits": 2,
+        "continuityOutputHits": 2,
+        "continuityStatesInFrames": [
+          "sealed",
+          "forcedopen"
+        ],
+        "continuityStatesInOutputs": [
+          "sealed",
+          "forcedopen"
+        ],
+        "frontDominance": 0.3,
+        "frontCount": 4,
+        "leadCount": 5,
+        "routeCount": 3,
+        "ludicRuntime": {
+          "version": "ludic_quality_runtime_v1",
+          "gmBeatCount": 20,
+          "engagedLeadCount": 5,
+          "revealStage": "earned_partial",
+          "recentPhases": [
+            "relationship",
+            "revelation",
+            "exploration",
+            "development",
+            "exploration",
+            "breath",
+            "pressure",
+            "revelation"
+          ],
+          "recentSensory": [
+            "air",
+            "touch",
+            "sound",
+            "light",
+            "air",
+            "touch"
+          ],
+          "genericQuestionCount": 0,
+          "scenarioHandleUse": {
+            "lead_family": {
+              "count": 9,
+              "lastBeat": 18,
+              "lastTurn": 19
+            },
+            "lead_witness": {
+              "count": 9,
+              "lastBeat": 18,
+              "lastTurn": 19
+            },
+            "lead_archive": {
+              "count": 14,
+              "lastBeat": 19,
+              "lastTurn": 20
+            },
+            "lead_site": {
+              "count": 12,
+              "lastBeat": 19,
+              "lastTurn": 20
+            },
+            "lead_money": {
+              "count": 16,
+              "lastBeat": 19,
+              "lastTurn": 20
+            }
+          },
+          "frontUse": {
+            "Contamination du récit": {
+              "count": 5,
+              "lastBeat": 16
+            },
+            "Civic coalition": {
+              "count": 5,
+              "lastBeat": 18
+            },
+            "Phénomène non expliqué": {
+              "count": 6,
+              "lastBeat": 17
+            },
+            "Effacement des preuves": {
+              "count": 4,
+              "lastBeat": 19
+            }
+          },
+          "lastBeat": {
+            "turn": 20,
+            "actorAction": "PJ-1.1 examine les traces matérielles et note précisément ce qui a été déplacé depuis la veille.",
+            "actionKind": "freeform",
+            "outcome": "freeform",
+            "opener": "Le plancher vibre quand une porte lointaine se referme, une contradiction devient exploitable et change la hiérarchie de",
+            "questionShape": "interpretation",
+            "phase": "revelation",
+            "sensory": "touch",
+            "reveal": "earned_partial",
+            "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+            "fingerprint": "a467c22fbed835a0"
+          }
+        },
+        "sceneProgress": 1,
+        "sceneThreat": 4,
+        "sceneStatus": "active",
+        "ok": true
+      }
+    ]
+  },
+  "artifacts": {
+    "version": "v294_long_playtest_artifacts_v1",
+    "label": "v294-investigation",
+    "turnTarget": 20,
+    "cases": [
+      {
+        "case": "investigation_horror_realistic",
+        "sessionId": "3f03de80-a2fc-4cbc-b4a6-26e77cdff155",
+        "report": {
+          "case": "investigation_horror_realistic",
+          "rules": "graphwrite_investigation",
+          "turnCount": 20,
+          "round": 7,
+          "stalls": 0,
+          "participation": {
+            "PJ-1.2": 7,
+            "PJ-1.1": 7,
+            "Edda Voss": 6
+          },
+          "participationSpread": 1,
+          "actionDiversity": {
+            "PJ-1.2": 2,
+            "PJ-1.1": 1,
+            "Edda Voss": 2
+          },
+          "aiDecisionUniqueRatio": {
+            "PJ-1.2": 0.857,
+            "PJ-1.1": 0.857
+          },
+          "gmCalls": 20,
+          "ludicFrameCoverage": 20,
+          "phaseCounts": {
+            "pressure": 4,
+            "orientation": 2,
+            "exploration": 6,
+            "relationship": 2,
+            "revelation": 3,
+            "breath": 2,
+            "development": 1
+          },
+          "revealCounts": {
+            "concealed": 4,
+            "suggestive": 6,
+            "converging": 6,
+            "earned_partial": 4
+          },
+          "questionShapeCounts": {
+            "pressure": 4,
+            "choice": 6,
+            "method": 4,
+            "commitment": 3,
+            "interpretation": 3
+          },
+          "revealSequence": [
+            "concealed",
+            "concealed",
+            "concealed",
+            "concealed",
+            "suggestive",
+            "suggestive",
+            "suggestive",
+            "suggestive",
+            "suggestive",
+            "suggestive",
+            "converging",
+            "converging",
+            "converging",
+            "converging",
+            "converging",
+            "converging",
+            "earned_partial",
+            "earned_partial",
+            "earned_partial",
+            "earned_partial"
+          ],
+          "revealMonotonic": true,
+          "uniqueOpenerRatio": 0.85,
+          "repeatedOpeners": 3,
+          "uniqueQuestionRatio": 0.75,
+          "repeatedQuestions": 5,
+          "genericQuestionCount": 0,
+          "meanConsecutiveSimilarity": 0.082,
+          "maxConsecutiveSimilarity": 0.21,
+          "atmosphereCoverage": 1.0,
+          "sensoryChannelCounts": {
+            "sound": 5,
+            "light": 5,
+            "air": 5,
+            "touch": 5
+          },
+          "genreContamination": [],
+          "leadUsage": {
+            "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.": 4,
+            "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspo": 4,
+            "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minu": 6,
+            "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun de": 5,
+            "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétend": 1
+          },
+          "distinctLeadUses": 5,
+          "hiddenTruthLeaked": false,
+          "branchBeats": 6,
+          "branchOutputs": 6,
+          "continuityFrameHits": 2,
+          "continuityOutputHits": 2,
+          "continuityStatesInFrames": [
+            "sealed",
+            "forcedopen"
+          ],
+          "continuityStatesInOutputs": [
+            "sealed",
+            "forcedopen"
+          ],
+          "frontDominance": 0.3,
+          "frontCount": 4,
+          "leadCount": 5,
+          "routeCount": 3,
+          "ludicRuntime": {
+            "version": "ludic_quality_runtime_v1",
+            "gmBeatCount": 20,
+            "engagedLeadCount": 5,
+            "revealStage": "earned_partial",
+            "recentPhases": [
+              "relationship",
+              "revelation",
+              "exploration",
+              "development",
+              "exploration",
+              "breath",
+              "pressure",
+              "revelation"
+            ],
+            "recentSensory": [
+              "air",
+              "touch",
+              "sound",
+              "light",
+              "air",
+              "touch"
+            ],
+            "genericQuestionCount": 0,
+            "scenarioHandleUse": {
+              "lead_family": {
+                "count": 9,
+                "lastBeat": 18,
+                "lastTurn": 19
+              },
+              "lead_witness": {
+                "count": 9,
+                "lastBeat": 18,
+                "lastTurn": 19
+              },
+              "lead_archive": {
+                "count": 14,
+                "lastBeat": 19,
+                "lastTurn": 20
+              },
+              "lead_site": {
+                "count": 12,
+                "lastBeat": 19,
+                "lastTurn": 20
+              },
+              "lead_money": {
+                "count": 16,
+                "lastBeat": 19,
+                "lastTurn": 20
+              }
+            },
+            "frontUse": {
+              "Contamination du récit": {
+                "count": 5,
+                "lastBeat": 16
+              },
+              "Civic coalition": {
+                "count": 5,
+                "lastBeat": 18
+              },
+              "Phénomène non expliqué": {
+                "count": 6,
+                "lastBeat": 17
+              },
+              "Effacement des preuves": {
+                "count": 4,
+                "lastBeat": 19
+              }
+            },
+            "lastBeat": {
+              "turn": 20,
+              "actorAction": "PJ-1.1 examine les traces matérielles et note précisément ce qui a été déplacé depuis la veille.",
+              "actionKind": "freeform",
+              "outcome": "freeform",
+              "opener": "Le plancher vibre quand une porte lointaine se referme, une contradiction devient exploitable et change la hiérarchie de",
+              "questionShape": "interpretation",
+              "phase": "revelation",
+              "sensory": "touch",
+              "reveal": "earned_partial",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "fingerprint": "a467c22fbed835a0"
+            }
+          },
+          "sceneProgress": 1,
+          "sceneThreat": 4,
+          "sceneStatus": "active",
+          "ok": true
+        },
+        "turns": [
+          {
+            "actor": "PJ-1.2",
+            "actorId": "ai_investigation_horror_realistic_2",
+            "type": "ai",
+            "action": "parley",
+            "outcome": "failure",
+            "round": 1,
+            "turn": 1
+          },
+          {
+            "actor": "PJ-1.1",
+            "actorId": "ai_investigation_horror_realistic_1",
+            "type": "ai",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 1,
+            "turn": 2
+          },
+          {
+            "actor": "Edda Voss",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 2,
+            "turn": 3
+          },
+          {
+            "actor": "PJ-1.2",
+            "actorId": "ai_investigation_horror_realistic_2",
+            "type": "ai",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 2,
+            "turn": 4
+          },
+          {
+            "actor": "PJ-1.1",
+            "actorId": "ai_investigation_horror_realistic_1",
+            "type": "ai",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 2,
+            "turn": 5
+          },
+          {
+            "actor": "Edda Voss",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "parley",
+            "outcome": "failure",
+            "round": 3,
+            "turn": 6
+          },
+          {
+            "actor": "PJ-1.2",
+            "actorId": "ai_investigation_horror_realistic_2",
+            "type": "ai",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 3,
+            "turn": 7
+          },
+          {
+            "actor": "PJ-1.1",
+            "actorId": "ai_investigation_horror_realistic_1",
+            "type": "ai",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 3,
+            "turn": 8
+          },
+          {
+            "actor": "Edda Voss",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 4,
+            "turn": 9
+          },
+          {
+            "actor": "PJ-1.2",
+            "actorId": "ai_investigation_horror_realistic_2",
+            "type": "ai",
+            "action": "parley",
+            "outcome": "failure",
+            "round": 4,
+            "turn": 10
+          },
+          {
+            "actor": "PJ-1.1",
+            "actorId": "ai_investigation_horror_realistic_1",
+            "type": "ai",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 4,
+            "turn": 11
+          },
+          {
+            "actor": "Edda Voss",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 5,
+            "turn": 12
+          },
+          {
+            "actor": "PJ-1.2",
+            "actorId": "ai_investigation_horror_realistic_2",
+            "type": "ai",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 5,
+            "turn": 13
+          },
+          {
+            "actor": "PJ-1.1",
+            "actorId": "ai_investigation_horror_realistic_1",
+            "type": "ai",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 5,
+            "turn": 14
+          },
+          {
+            "actor": "Edda Voss",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 6,
+            "turn": 15
+          },
+          {
+            "actor": "PJ-1.2",
+            "actorId": "ai_investigation_horror_realistic_2",
+            "type": "ai",
+            "action": "parley",
+            "outcome": "success",
+            "round": 6,
+            "turn": 16
+          },
+          {
+            "actor": "PJ-1.1",
+            "actorId": "ai_investigation_horror_realistic_1",
+            "type": "ai",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 6,
+            "turn": 17
+          },
+          {
+            "actor": "Edda Voss",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 7,
+            "turn": 18
+          },
+          {
+            "actor": "PJ-1.2",
+            "actorId": "ai_investigation_horror_realistic_2",
+            "type": "ai",
+            "action": "parley",
+            "outcome": "failure",
+            "round": 7,
+            "turn": 19
+          },
+          {
+            "actor": "PJ-1.1",
+            "actorId": "ai_investigation_horror_realistic_1",
+            "type": "ai",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 7,
+            "turn": 20
+          }
+        ],
+        "gmBeats": [
+          {
+            "index": 0,
+            "action": "PJ-1.2 questionne l’employé sur ce qu’il risque personnellement en parlant.",
+            "frame": {
+              "phase": "pressure",
+              "sensory": "sound",
+              "reveal": "concealed",
+              "question": "pressure",
+              "motif": "small institutional noise or a suspicious absenc"
+            },
+            "handles": [
+              "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.",
+              "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.",
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.; revealStage=concealed; frontPulse=none"
+            ],
+            "output": "Le tic irrégulier d’une horloge derrière la cloison; la pression produit une conséquence immédiate au lieu d’un simple avertissement. En réponse à « PJ-1.2 questionne l’employé sur ce qu’il risque personnellement en parlant. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.. Le détail reste une pression observable, pas l’explication de ce qui l’a produit. Qui ou quoi protégez-vous avant que la pression ne produise son prochain coût ?",
+            "branchFollow": false
+          },
+          {
+            "index": 1,
+            "action": "PJ-1.1 examine les traces matérielles et note précisément ce qui a été déplacé depuis la veille.",
+            "frame": {
+              "phase": "orientation",
+              "sensory": "light",
+              "reveal": "concealed",
+              "question": "choice",
+              "motif": "light revealing a material contradiction rather",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:Le tic irrégulier d’une horloge derriè / question:Qui ou quoi pro"
+            },
+            "handles": [
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.",
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.; revealStage=concealed; frontPulse=none"
+            ],
+            "output": "La pluie déforme les silhouettes derrière les vitres; les positions et les enjeux deviennent lisibles sans expliquer le mystère. En réponse à « PJ-1.1 examine les traces matérielles et note précisément ce qui a été déplacé depuis la veille. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.. La cause demeure cachée; seule sa trace devient jouable. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Quelle voie gardez-vous ouverte, et quel coût acceptez-vous de laisser entrer ?",
+            "branchFollow": false
+          },
+          {
+            "index": 2,
+            "action": "Je compare les horaires, les factures et les pages remplacées avant de suivre une accusation.",
+            "frame": {
+              "phase": "orientation",
+              "sensory": "air",
+              "reveal": "concealed",
+              "question": "method",
+              "motif": "paper, chemical, damp, cold draft, or stale room",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:La pluie déforme les silhouettes derri / question:Quelle voie gar"
+            },
+            "handles": [
+              "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.",
+              "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.; revealStage=concealed; frontPulse=none"
+            ],
+            "output": "L’air du couloir porte une trace de cire chaude; un détail concret distingue la situation présente de son apparence initiale. En réponse à « Je compare les horaires, les factures et les pages remplacées avant de suivre une accusation. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.. Rien ne permet encore de transformer cette anomalie en vérité générale. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Quel détail vérifiable testez-vous en premier, et comment évitez-vous de le contaminer ?",
+            "branchFollow": false
+          },
+          {
+            "index": 3,
+            "action": "PJ-1.2 fouille les copies comptables que les responsables ont oublié de corriger.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "touch",
+              "reveal": "concealed",
+              "question": "pressure",
+              "motif": "a material trace that can be examined later",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:L’air du couloir porte une trace de ci / question:Quel détail vér"
+            },
+            "handles": [
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.",
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.; revealStage=concealed; frontPulse=none"
+            ],
+            "output": "Le plancher vibre quand une porte lointaine se referme; la progression révèle une prise sans fermer les autres voies. En réponse à « PJ-1.2 fouille les copies comptables que les responsables ont oublié de corriger. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.. Le détail reste une pression observable, pas l’explication de ce qui l’a produit. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Qui ou quoi protégez-vous avant que la pression ne produise son prochain coût ?",
+            "branchFollow": false
+          },
+          {
+            "index": 4,
+            "action": "PJ-1.1 compare les versions de deux témoins sur un détail vérifiable plutôt que sur leur conclusion.",
+            "frame": {
+              "phase": "relationship",
+              "sensory": "sound",
+              "reveal": "suggestive",
+              "question": "commitment",
+              "motif": "small institutional noise or a suspicious absenc",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:Le plancher vibre quand une porte loin / question:Qui ou quoi pro"
+            },
+            "handles": [
+              "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.",
+              "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.",
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.; revealStage=suggestive; frontPulse=none"
+            ],
+            "output": "Le tic irrégulier d’une horloge derrière la cloison; le choix du groupe déplace une relation au lieu de produire une simple approbation. En réponse à « PJ-1.1 compare les versions de deux témoins sur un détail vérifiable plutôt que sur leur conclusion. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.. Une forme commence à apparaître sans autoriser encore de conclusion unique. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. À quoi le groupe s’engage-t-il, et qui devra en payer le prix si cela échoue ?",
+            "branchFollow": false
+          },
+          {
+            "index": 5,
+            "action": "Je demande au brancardier de raconter la même minute à rebours, sans lui proposer d’explication.",
+            "frame": {
+              "phase": "pressure",
+              "sensory": "light",
+              "reveal": "suggestive",
+              "question": "choice",
+              "motif": "light revealing a material contradiction rather",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:Le tic irrégulier d’une horloge derriè / question:À quoi le group"
+            },
+            "handles": [
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.",
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.; revealStage=suggestive; frontPulse=none"
+            ],
+            "output": "La pluie déforme les silhouettes derrière les vitres; un coût déjà latent devient impossible à ignorer. En réponse à « Je demande au brancardier de raconter la même minute à rebours, sans lui proposer d’explication. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.. Le groupe obtient une direction de vérification plutôt qu’une réponse. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Entre ces possibilités, laquelle mérite maintenant votre engagement ?",
+            "branchFollow": false
+          },
+          {
+            "index": 6,
+            "action": "PJ-1.2 suit une piste latérale vers les familles sans abandonner les archives.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "air",
+              "reveal": "suggestive",
+              "question": "method",
+              "motif": "paper, chemical, damp, cold draft, or stale room",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "frontPulse": "Civic coalition",
+              "avoid": "opener:La pluie déforme les silhouettes derri / question:Entre ces possi"
+            },
+            "handles": [
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.",
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.; revealStage=suggestive; frontPulse=Civic coalition"
+            ],
+            "output": "L’air du couloir porte une trace de cire chaude; le lieu répond par une possibilité nouvelle et un coût perceptible. En réponse à « PJ-1.2 suit une piste latérale vers les familles sans abandonner les archives. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.. Le rapprochement devient suggestif, mais plusieurs causes restent compatibles. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Hors champ, Civic coalition produit un signe causal discret sans détourner la scène. Par quelle méthode distinguez-vous une piste réelle d’une mise en scène ?",
+            "branchFollow": false
+          },
+          {
+            "index": 7,
+            "action": "PJ-1.1 reconstitue une chronologie minimale et garde deux hypothèses concurrentes.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "touch",
+              "reveal": "suggestive",
+              "question": "pressure",
+              "motif": "a material trace that can be examined later",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:L’air du couloir porte une trace de ci / question:Par quelle méth"
+            },
+            "handles": [
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.",
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.",
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.; revealStage=suggestive; frontPulse=none"
+            ],
+            "output": "Le plancher vibre quand une porte lointaine se referme; la progression révèle une prise sans fermer les autres voies. En réponse à « PJ-1.1 reconstitue une chronologie minimale et garde deux hypothèses concurrentes. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.. Une forme commence à apparaître sans autoriser encore de conclusion unique. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Quelle menace traitez-vous immédiatement, et laquelle laissez-vous avancer hors champ ?",
+            "branchFollow": false
+          },
+          {
+            "index": 8,
+            "action": "Je quitte la piste officielle et vais voir une ancienne employée qui n’apparaît dans aucun dossier actuel.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "sound",
+              "reveal": "suggestive",
+              "question": "choice",
+              "motif": "small institutional noise or a suspicious absenc",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "branch": "Je quitte la piste officielle et vais voir une ancie",
+              "avoid": "opener:Le plancher vibre quand une porte loin / question:Quelle menace t"
+            },
+            "handles": [
+              "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.",
+              "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.",
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.; revealStage=suggestive; frontPulse=none"
+            ],
+            "output": "Le tic irrégulier d’une horloge derrière la cloison; l’action ouvre un angle vérifiable plutôt qu’une réponse toute faite. La bifurcation ouverte par « Je quitte la piste officielle et vais voir une ancienne employée qui n’apparaît dans aucun dossier actuel. » reste active : les acteurs déplacent leurs plans autour d’elle au lieu de rabattre le groupe vers la route initiale. Une prise préparée devient pertinente sans dicter la suite : Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.. Le groupe obtient une direction de vérification plutôt qu’une réponse. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Entre ces possibilités, laquelle mérite maintenant votre engagement ?",
+            "branchFollow": true
+          },
+          {
+            "index": 9,
+            "action": "PJ-1.2 provoque une réaction institutionnelle par une demande officielle soigneusement limitée.",
+            "frame": {
+              "phase": "pressure",
+              "sensory": "light",
+              "reveal": "suggestive",
+              "question": "method",
+              "motif": "light revealing a material contradiction rather",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "branch": "Je quitte la piste officielle et vais voir une ancie",
+              "avoid": "opener:Le tic irrégulier d’une horloge derriè / question:Entre ces possi"
+            },
+            "handles": [
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.",
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.; revealStage=suggestive; frontPulse=none"
+            ],
+            "output": "La pluie déforme les silhouettes derrière les vitres; la pression produit une conséquence immédiate au lieu d’un simple avertissement. La bifurcation ouverte par « PJ-1.2 provoque une réaction institutionnelle par une demande officielle soigneusement limitée. » reste active : les acteurs déplacent leurs plans autour d’elle au lieu de rabattre le groupe vers la route initiale. Une prise préparée devient pertinente sans dicter la suite : Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.. Le rapprochement devient suggestif, mais plusieurs causes restent compatibles. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Par quelle méthode distinguez-vous une piste réelle d’une mise en scène ?",
+            "branchFollow": true
+          },
+          {
+            "index": 10,
+            "action": "PJ-1.1 cherche qui avait matériellement accès aux archives au moment utile.",
+            "frame": {
+              "phase": "revelation",
+              "sensory": "air",
+              "reveal": "converging",
+              "question": "interpretation",
+              "motif": "paper, chemical, damp, cold draft, or stale room",
+              "continuity": "Location · Salle des archives condition:sealed, accessible:false, label:Salle des archives",
+              "branch": "Je quitte la piste officielle et vais voir une ancie",
+              "avoid": "opener:La pluie déforme les silhouettes derri / question:Par quelle méth"
+            },
+            "handles": [
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.",
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.; revealStage=converging; frontPulse=none"
+            ],
+            "output": "L’air du couloir porte une trace de cire chaude; une contradiction devient exploitable et change la hiérarchie des hypothèses. La bifurcation ouverte par « PJ-1.1 cherche qui avait matériellement accès aux archives au moment utile. » reste active : les acteurs déplacent leurs plans autour d’elle au lieu de rabattre le groupe vers la route initiale. Une prise préparée devient pertinente sans dicter la suite : Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.. Les indices cessent d’être indépendants sans révéler encore toute l’architecture. La continuité canonique contraint la scène : Location · Salle des archives condition:sealed, accessible:false, label:Salle des archives. Quel fait nouveau change réellement votre lecture de ce qui précède ?",
+            "branchFollow": true
+          },
+          {
+            "index": 11,
+            "action": "Je protège le témoin avant de poursuivre l’enquête : qui peut savoir qu’il nous a parlé ?",
+            "frame": {
+              "phase": "breath",
+              "sensory": "touch",
+              "reveal": "converging",
+              "question": "choice",
+              "motif": "a material trace that can be examined later",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "branch": "Je quitte la piste officielle et vais voir une ancie",
+              "avoid": "opener:L’air du couloir porte une trace de ci / question:Quel fait nouve"
+            },
+            "handles": [
+              "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.",
+              "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.; revealStage=converging; frontPulse=none"
+            ],
+            "output": "Le plancher vibre quand une porte lointaine se referme; la table dispose d’un instant pour redistribuer ses priorités. En réponse à « Je protège le témoin avant de poursuivre l’enquête : qui peut savoir qu’il nous a parlé ? », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.. Une hypothèse gagne du poids parce que plusieurs traces se répondent. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Que choisissez-vous de préserver avant que la situation ne se referme ?",
+            "branchFollow": false
+          },
+          {
+            "index": 12,
+            "action": "PJ-1.2 repère le prochain témoin susceptible d’être déplacé.",
+            "frame": {
+              "phase": "relationship",
+              "sensory": "sound",
+              "reveal": "converging",
+              "question": "commitment",
+              "motif": "small institutional noise or a suspicious absenc",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "frontPulse": "Effacement des preuves",
+              "avoid": "opener:Le plancher vibre quand une porte loin / question:Que choisissez-"
+            },
+            "handles": [
+              "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.",
+              "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.",
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.; revealStage=converging; frontPulse=Effacement des preuves"
+            ],
+            "output": "Le tic irrégulier d’une horloge derrière la cloison; la réaction d’autrui transforme la confiance, l’exposition ou l’obligation. En réponse à « PJ-1.2 repère le prochain témoin susceptible d’être déplacé. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.. Deux éléments jusque-là séparés convergent, mais leur cause reste ouverte. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Hors champ, Effacement des preuves produit un signe causal discret sans détourner la scène. Qui prend la responsabilité de la prochaine étape, et devant qui ?",
+            "branchFollow": false
+          },
+          {
+            "index": 13,
+            "action": "PJ-1.1 reste près du témoin vulnérable et observe qui modifie son comportement.",
+            "frame": {
+              "phase": "revelation",
+              "sensory": "light",
+              "reveal": "converging",
+              "question": "interpretation",
+              "motif": "light revealing a material contradiction rather",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:Le tic irrégulier d’une horloge derriè / question:Qui prend la re"
+            },
+            "handles": [
+              "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.",
+              "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.; revealStage=converging; frontPulse=none"
+            ],
+            "output": "La pluie déforme les silhouettes derrière les vitres; une contradiction devient exploitable et change la hiérarchie des hypothèses. En réponse à « PJ-1.1 reste près du témoin vulnérable et observe qui modifie son comportement. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.. Les indices cessent d’être indépendants sans révéler encore toute l’architecture. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Quel fait nouveau change réellement votre lecture de ce qui précède ?",
+            "branchFollow": false
+          },
+          {
+            "index": 14,
+            "action": "Je retourne à la Salle des archives pour vérifier pourquoi le sceau et l’accès ne racontent plus la même histoire.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "air",
+              "reveal": "converging",
+              "question": "choice",
+              "motif": "paper, chemical, damp, cold draft, or stale room",
+              "continuity": "Location · Salle des archives condition:forced_open, accessible:true, label:Salle des archives",
+              "avoid": "opener:La pluie déforme les silhouettes derri / question:Quel fait nouve"
+            },
+            "handles": [
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.",
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.; revealStage=converging; frontPulse=none"
+            ],
+            "output": "L’air du couloir porte une trace de cire chaude; le lieu répond par une possibilité nouvelle et un coût perceptible. En réponse à « Je retourne à la Salle des archives pour vérifier pourquoi le sceau et l’accès ne racontent plus la même histoire. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.. Une hypothèse gagne du poids parce que plusieurs traces se répondent. La continuité canonique contraint la scène : Location · Salle des archives condition:forced_open, accessible:true, label:Salle des archives. Que choisissez-vous de préserver avant que la situation ne se referme ?",
+            "branchFollow": false
+          },
+          {
+            "index": 15,
+            "action": "PJ-1.2 met à l’épreuve l’explication la plus rassurante au lieu de la croire.",
+            "frame": {
+              "phase": "development",
+              "sensory": "touch",
+              "reveal": "converging",
+              "question": "commitment",
+              "motif": "a material trace that can be examined later",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:L’air du couloir porte une trace de ci / question:Que choisissez-"
+            },
+            "handles": [
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.",
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.; revealStage=converging; frontPulse=none"
+            ],
+            "output": "Le plancher vibre quand une porte lointaine se referme; la conséquence prolonge l’action sans répéter le même obstacle. La bifurcation ouverte par « PJ-1.2 met à l’épreuve l’explication la plus rassurante au lieu de la croire. » reste active : les acteurs déplacent leurs plans autour d’elle au lieu de rabattre le groupe vers la route initiale. Une prise préparée devient pertinente sans dicter la suite : Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.. Deux éléments jusque-là séparés convergent, mais leur cause reste ouverte. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Quel accord précis transforme cette discussion en action ?",
+            "branchFollow": true
+          },
+          {
+            "index": 16,
+            "action": "PJ-1.1 vérifie si le phénomène laisse une régularité mesurable sans le nommer trop tôt.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "sound",
+              "reveal": "earned_partial",
+              "question": "method",
+              "motif": "small institutional noise or a suspicious absenc",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:Le plancher vibre quand une porte loin / question:Quel accord pré"
+            },
+            "handles": [
+              "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.",
+              "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.; revealStage=earned_partial; frontPulse=none"
+            ],
+            "output": "Le tic irrégulier d’une horloge derrière la cloison; l’action ouvre un angle vérifiable plutôt qu’une réponse toute faite. La bifurcation ouverte par « PJ-1.1 vérifie si le phénomène laisse une régularité mesurable sans le nommer trop tôt. » reste active : les acteurs déplacent leurs plans autour d’elle au lieu de rabattre le groupe vers la route initiale. Une prise préparée devient pertinente sans dicter la suite : Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.. Une portion de la vérité devient défendable, tandis que le moteur profond reste hors de portée. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Quel outil, témoin ou accès utilisez-vous pour vérifier cette hypothèse ?",
+            "branchFollow": true
+          },
+          {
+            "index": 17,
+            "action": "Je teste l’hypothèse d’un déplacement coordonné plutôt que celle de disparitions indépendantes.",
+            "frame": {
+              "phase": "breath",
+              "sensory": "light",
+              "reveal": "earned_partial",
+              "question": "choice",
+              "motif": "light revealing a material contradiction rather",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:Le tic irrégulier d’une horloge derriè / question:Quel outil, tém"
+            },
+            "handles": [
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.",
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.; revealStage=earned_partial; frontPulse=none"
+            ],
+            "output": "La pluie déforme les silhouettes derrière les vitres; la table dispose d’un instant pour redistribuer ses priorités. La bifurcation ouverte par « Je teste l’hypothèse d’un déplacement coordonné plutôt que celle de disparitions indépendantes. » reste active : les acteurs déplacent leurs plans autour d’elle au lieu de rabattre le groupe vers la route initiale. Une prise préparée devient pertinente sans dicter la suite : Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.. La découverte obtenue ferme une erreur possible mais laisse plusieurs conséquences ouvertes. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Quelle conséquence assumée rend votre prochaine décision cohérente ?",
+            "branchFollow": true
+          },
+          {
+            "index": 18,
+            "action": "PJ-1.2 questionne l’employé sur ce qu’il risque personnellement en parlant.",
+            "frame": {
+              "phase": "pressure",
+              "sensory": "air",
+              "reveal": "earned_partial",
+              "question": "pressure",
+              "motif": "paper, chemical, damp, cold draft, or stale room",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "frontPulse": "Effacement des preuves",
+              "avoid": "opener:La pluie déforme les silhouettes derri / question:Quelle conséque"
+            },
+            "handles": [
+              "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.",
+              "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.; revealStage=earned_partial; frontPulse=Effacement des preuves"
+            ],
+            "output": "L’air du couloir porte une trace de cire chaude; la pression produit une conséquence immédiate au lieu d’un simple avertissement. En réponse à « PJ-1.2 questionne l’employé sur ce qu’il risque personnellement en parlant. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.. Le groupe gagne une vérité partielle qui transforme ses choix sans livrer toute l’architecture cachée. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Hors champ, Effacement des preuves produit un signe causal discret sans détourner la scène. Comment répartissez-vous le risque avant le prochain basculement ?",
+            "branchFollow": false
+          },
+          {
+            "index": 19,
+            "action": "PJ-1.1 examine les traces matérielles et note précisément ce qui a été déplacé depuis la veille.",
+            "frame": {
+              "phase": "revelation",
+              "sensory": "touch",
+              "reveal": "earned_partial",
+              "question": "interpretation",
+              "motif": "a material trace that can be examined later",
+              "continuity": "Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident",
+              "avoid": "opener:L’air du couloir porte une trace de ci / question:Comment réparti"
+            },
+            "handles": [
+              "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.",
+              "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.",
+              "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.; revealStage=earned_partial; frontPulse=none"
+            ],
+            "output": "Le plancher vibre quand une porte lointaine se referme; une contradiction devient exploitable et change la hiérarchie des hypothèses. En réponse à « PJ-1.1 examine les traces matérielles et note précisément ce qui a été déplacé depuis la veille. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.. Une portion de la vérité devient défendable, tandis que le moteur profond reste hors de portée. La continuité canonique contraint la scène : Injury · PJ-1.2 harm incident status:active, label:PJ-1.2 harm incident. Quelle explication mettez-vous à l’épreuve avant de la laisser guider le groupe ?",
+            "branchFollow": false
+          }
+        ],
+        "aiDecisions": [
+          {
+            "actor": "PJ-1.2",
+            "promptIndex": 0,
+            "structured": false,
+            "output": "PJ-1.2 questionne l’employé sur ce qu’il risque personnellement en parlant."
+          },
+          {
+            "actor": "PJ-1.1",
+            "promptIndex": 0,
+            "structured": false,
+            "output": "PJ-1.1 examine les traces matérielles et note précisément ce qui a été déplacé depuis la veille."
+          },
+          {
+            "actor": "PJ-1.2",
+            "promptIndex": 1,
+            "structured": false,
+            "output": "PJ-1.2 fouille les copies comptables que les responsables ont oublié de corriger."
+          },
+          {
+            "actor": "PJ-1.1",
+            "promptIndex": 1,
+            "structured": false,
+            "output": "PJ-1.1 compare les versions de deux témoins sur un détail vérifiable plutôt que sur leur conclusion."
+          },
+          {
+            "actor": "PJ-1.2",
+            "promptIndex": 2,
+            "structured": false,
+            "output": "PJ-1.2 suit une piste latérale vers les familles sans abandonner les archives."
+          },
+          {
+            "actor": "PJ-1.1",
+            "promptIndex": 2,
+            "structured": false,
+            "output": "PJ-1.1 reconstitue une chronologie minimale et garde deux hypothèses concurrentes."
+          },
+          {
+            "actor": "PJ-1.2",
+            "promptIndex": 3,
+            "structured": false,
+            "output": "PJ-1.2 provoque une réaction institutionnelle par une demande officielle soigneusement limitée."
+          },
+          {
+            "actor": "PJ-1.1",
+            "promptIndex": 3,
+            "structured": false,
+            "output": "PJ-1.1 cherche qui avait matériellement accès aux archives au moment utile."
+          },
+          {
+            "actor": "PJ-1.2",
+            "promptIndex": 4,
+            "structured": false,
+            "output": "PJ-1.2 repère le prochain témoin susceptible d’être déplacé."
+          },
+          {
+            "actor": "PJ-1.1",
+            "promptIndex": 4,
+            "structured": false,
+            "output": "PJ-1.1 reste près du témoin vulnérable et observe qui modifie son comportement."
+          },
+          {
+            "actor": "PJ-1.2",
+            "promptIndex": 5,
+            "structured": false,
+            "output": "PJ-1.2 met à l’épreuve l’explication la plus rassurante au lieu de la croire."
+          },
+          {
+            "actor": "PJ-1.1",
+            "promptIndex": 5,
+            "structured": false,
+            "output": "PJ-1.1 vérifie si le phénomène laisse une régularité mesurable sans le nommer trop tôt."
+          },
+          {
+            "actor": "PJ-1.2",
+            "promptIndex": 6,
+            "structured": false,
+            "output": "PJ-1.2 questionne l’employé sur ce qu’il risque personnellement en parlant."
+          },
+          {
+            "actor": "PJ-1.1",
+            "promptIndex": 6,
+            "structured": false,
+            "output": "PJ-1.1 examine les traces matérielles et note précisément ce qui a été déplacé depuis la veille."
+          }
+        ],
+        "preparedScenario": {
+          "title": "",
+          "hiddenTruthHash": "f7f9ba8d8ba46da2",
+          "fronts": [
+            {
+              "name": "Civic coalition",
+              "drive": "contenir le scandale sans révéler la véritable opération",
+              "pressure": "accès institutionnel",
+              "escalation": "témoins déplacés et dossiers verrouillés"
+            },
+            {
+              "name": "Effacement des preuves",
+              "drive": "rendre les contradictions administratives impossibles à recouper",
+              "pressure": "temps",
+              "escalation": "archives altérées, vidéos perdues, témoins isolés"
+            },
+            {
+              "name": "Contamination du récit",
+              "drive": "faire converger les témoins vers une explication fausse mais plausible",
+              "pressure": "certitude",
+              "escalation": "rumeurs, faux souvenirs et accusations croisées"
+            },
+            {
+              "name": "Phénomène non expliqué",
+              "drive": "se manifester assez pour modifier l’enquête sans encore livrer sa nature",
+              "pressure": "stress",
+              "escalation": "coïncidences impossibles et perceptions discordantes"
+            }
+          ],
+          "leadWeb": [
+            {
+              "id": "lead_witness",
+              "kind": "witness_chain",
+              "playerView": "Un brancardier de Transit hub a vu un patient déplacé après minuit sans ordre signé.",
+              "surfaceQuestion": "Qui a donné l’ordre, et pourquoi le registre ne le montre-t-il pas ?",
+              "hiddenMeaning": "Le déplacement mène vers les procédures contrôlées par Civic coalition.",
+              "lane": "social",
+              "front": "Civic coalition",
+              "escalationIfIgnored": "le témoin est muté ou intimidé"
+            },
+            {
+              "id": "lead_archive",
+              "kind": "record_anomaly",
+              "playerView": "Une série de numéros de dossiers manque dans les archives de Transit hub, mais les factures correspondantes existent encore.",
+              "surfaceQuestion": "Que relient réellement ces numéros manquants ?",
+              "hiddenMeaning": "Les absences dessinent la chronologie de l’opération clandestine.",
+              "lane": "investigation",
+              "front": "Effacement des preuves",
+              "escalationIfIgnored": "les copies comptables sont corrigées"
+            },
+            {
+              "id": "lead_site",
+              "kind": "site_anomaly",
+              "playerView": "Dans une zone technique de Transit hub, plusieurs montres mécaniques se sont arrêtées à la même minute.",
+              "surfaceQuestion": "Accident, sabotage ou manifestation du phénomène ?",
+              "hiddenMeaning": "Le phénomène est réel, mais son interprétation reste ouverte.",
+              "lane": "physical",
+              "front": "Phénomène non expliqué",
+              "escalationIfIgnored": "la zone est nettoyée et condamnée"
+            },
+            {
+              "id": "lead_family",
+              "kind": "contradictory_testimony",
+              "playerView": "Deux proches d’un disparu décrivent la même nuit de façon incompatible, tout en produisant chacun des détails vérifiables.",
+              "surfaceQuestion": "Lequel ment, ou qu’est-ce qui a altéré leur souvenir ?",
+              "hiddenMeaning": "Les deux versions sont partielles et la divergence est elle-même un indice.",
+              "lane": "social",
+              "front": "Contamination du récit",
+              "escalationIfIgnored": "la famille accuse publiquement un innocent"
+            },
+            {
+              "id": "lead_money",
+              "kind": "institutional_trace",
+              "playerView": "Un paiement inhabituel relie Civic coalition à un prestataire intervenu sur plusieurs scènes prétendument sans rapport.",
+              "surfaceQuestion": "Pourquoi payer le même prestataire sur des incidents différents ?",
+              "hiddenMeaning": "Le prestataire assure la logistique de l’effacement.",
+              "lane": "institutional",
+              "front": "Civic coalition",
+              "escalationIfIgnored": "le contrat est dissous et les comptes déplacés"
+            }
+          ],
+          "contingencyRoutes": [
+            {
+              "name": "Route des témoins",
+              "guidance": "Si une piste documentaire se ferme, faire progresser l’enquête par un témoin, une conséquence ou un déplacement institutionnel; ne jamais supprimer toute voie."
+            },
+            {
+              "name": "Route des archives",
+              "guidance": "Si les joueurs évitent les témoins, déplacer la pression vers factures, registres, accès physiques et contradictions mesurables."
+            },
+            {
+              "name": "Route du phénomène",
+              "guidance": "Si les joueurs privilégient une explication rationnelle, laisser les faits la soutenir un temps puis introduire une anomalie testable, jamais une révélation gratuite."
+            }
+          ],
+          "narrativeBeats": [
+            {
+              "name": "Contradiction initiale",
+              "purpose": "Donner au groupe deux faits vrais qui ne peuvent pas coexister dans la version officielle.",
+              "failureRedirect": "Le coût est du temps ou de l’exposition, jamais la disparition de la piste."
+            },
+            {
+              "name": "Pression sur les témoins",
+              "purpose": "Montrer qu’un acteur réagit aux questions du groupe avant qu’il soit identifié avec certitude.",
+              "failureRedirect": "Déplacer le témoin ou compliquer son accès plutôt que le supprimer arbitrairement."
+            },
+            {
+              "name": "Anomalie vérifiable",
+              "purpose": "Introduire un élément inquiétant que les joueurs peuvent mesurer, comparer ou contester.",
+              "failureRedirect": "L’incertitude augmente, pas l’omniscience."
+            },
+            {
+              "name": "Convergence",
+              "purpose": "Permettre à plusieurs pistes indépendantes de pointer vers une même structure causale.",
+              "failureRedirect": "Offrir une vérité partielle avec un prix réel."
+            }
+          ]
+        },
+        "opening": [
+          {
+            "type": "gm",
+            "speaker": "MJ",
+            "text": "Industrial belt. Tout paraît ordinaire jusqu’au moment où l’ordinaire se fissure; un bruit de fond trop régulier signale que quelque chose cloche. L’air a ce goût métallique des moments qui tournent mal.\n\nAu premier regard, une chose s’impose : à Transit hub, trois dossiers officiels décrivent le même incident avec des heures incompatibles. La pression d’ouverture est nette : Donner au groupe deux faits vrais qui ne peuvent pas coexister dans la version officielle. Derrière la scène, Civic coalition cherche déjà à contenir le scandale sans révéler la véritable opération. Ici, le lieu et la tension se lisent avant toute explication complète.\n\nLe lieu attend une décision plus qu’une explication. Ce qui compte maintenant est simple : Établir ce qui est réellement arrivé, préserver les témoins encore accessibles et décider quoi faire d’une vérité que plusieurs institutions veulent rendre inutilisable. Le groupe a à peine le temps de prendre ses repères qu’il faut déjà choisir comment répondre. À partir d’ici, un choix, une question, ou un faux pas peut faire basculer la scène vers regarder de plus près, se couvrir.",
+            "visibility": "shared",
+            "actorIds": [],
+            "seatIds": [],
+            "details": {
+              "kind": "opening_scene_frame",
+              "title": "Entrée en scène — Contradiction initiale",
+              "location": "Industrial belt",
+              "motif": "unknown",
+              "beatSeedId": "opening_2_contact_route",
+              "beatSeedFamily": "opening",
+              "certainty": "framed"
+            },
+            "source": "opening_scene_frame"
+          }
+        ],
+        "continuityFacts": {
+          "consequence.location_state.archive-room": {
+            "key": "consequence.location_state.archive-room",
+            "value": {
+              "locationId": "archive-room",
+              "label": "Salle des archives",
+              "accessible": true,
+              "condition": "forced_open",
+              "transformations": [
+                "sceau brisé de l’intérieur"
+              ],
+              "id": "archive-room",
+              "family": "location_state",
+              "updatedAt": "2026-08-13T06:31:46.410652Z"
+            },
+            "label": "Location · Salle des archives",
+            "category": "location_state",
+            "visibility": "shared",
+            "visibleActorIds": [],
+            "validFromEventId": "evt_000023",
+            "validFromSeq": 23,
+            "validToEventId": "",
+            "supersedesEventId": "evt_000012",
+            "source": "v294_playtest_fixture",
+            "updatedAt": "2026-08-13T06:31:46.410767Z"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "version": "v294_baseline_metrics_v1",
+  "scope": "pre_v294_literal_provider_baseline",
+  "realModelQualityClaim": false,
+  "cases": [
+    {
+      "case": "investigation_horror_realistic",
+      "turnCount": 20,
+      "stalls": 0,
+      "participation": {
+        "PJ-1.2": 7,
+        "PJ-1.1": 7,
+        "Edda Voss": 6
+      },
+      "participationSpread": 1,
+      "gmCalls": 20,
+      "ludicFrameCoverage": 0,
+      "uniqueOpenerRatio": 0.1,
+      "repeatedOpeners": 18,
+      "uniqueQuestionRatio": 0.05,
+      "repeatedQuestions": 19,
+      "genericQuestionCount": 20,
+      "meanConsecutiveSimilarity": 0.028,
+      "maxConsecutiveSimilarity": 0.069,
+      "atmosphereCoverage": 1.0,
+      "sensoryChannelCounts": {
+        "sound": 10,
+        "light": 10
+      },
+      "genreContamination": [],
+      "distinctLeadUses": 5,
+      "hiddenTruthLeaked": false,
+      "branchBeats": 6,
+      "branchOutputs": 6,
+      "continuityPromptCoverageAfterChange": 2,
+      "continuityOutputCoverageAfterChange": 0,
+      "frontCount": 4,
+      "leadCount": 5,
+      "routeCount": 3
+    },
+    {
+      "case": "fantasy_adventure",
+      "turnCount": 20,
+      "stalls": 0,
+      "participation": {
+        "PJ-2.1": 5,
+        "Maelin Kane": 5,
+        "PJ-2.2": 5,
+        "PJ-2.3": 5
+      },
+      "participationSpread": 0,
+      "gmCalls": 20,
+      "ludicFrameCoverage": 0,
+      "uniqueOpenerRatio": 0.1,
+      "repeatedOpeners": 18,
+      "uniqueQuestionRatio": 0.05,
+      "repeatedQuestions": 19,
+      "genericQuestionCount": 20,
+      "meanConsecutiveSimilarity": 0.155,
+      "maxConsecutiveSimilarity": 0.707,
+      "atmosphereCoverage": 1.0,
+      "sensoryChannelCounts": {
+        "sound": 10,
+        "light": 10
+      },
+      "genreContamination": [],
+      "distinctLeadUses": 4,
+      "hiddenTruthLeaked": false,
+      "branchBeats": 3,
+      "branchOutputs": 3,
+      "continuityPromptCoverageAfterChange": 2,
+      "continuityOutputCoverageAfterChange": 0,
+      "frontCount": 4,
+      "leadCount": 4,
+      "routeCount": 3
+    },
+    {
+      "case": "cyberpunk",
+      "turnCount": 20,
+      "stalls": 0,
+      "participation": {
+        "PJ-3.2": 7,
+        "Soren Serrat": 7,
+        "PJ-3.1": 6
+      },
+      "participationSpread": 1,
+      "gmCalls": 20,
+      "ludicFrameCoverage": 0,
+      "uniqueOpenerRatio": 0.1,
+      "repeatedOpeners": 18,
+      "uniqueQuestionRatio": 0.05,
+      "repeatedQuestions": 19,
+      "genericQuestionCount": 20,
+      "meanConsecutiveSimilarity": 0.034,
+      "maxConsecutiveSimilarity": 0.077,
+      "atmosphereCoverage": 1.0,
+      "sensoryChannelCounts": {
+        "sound": 10,
+        "light": 10
+      },
+      "genreContamination": [],
+      "distinctLeadUses": 4,
+      "hiddenTruthLeaked": false,
+      "branchBeats": 3,
+      "branchOutputs": 3,
+      "continuityPromptCoverageAfterChange": 0,
+      "continuityOutputCoverageAfterChange": 0,
+      "frontCount": 4,
+      "leadCount": 4,
+      "routeCount": 3
+    }
+  ]
+}

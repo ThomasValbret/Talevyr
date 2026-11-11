@@ -1,0 +1,20 @@
+{
+    admin off
+}
+{$TALEVYR_DOMAIN} {
+    basic_auth {
+        {$TALEVYR_GATE_USER} {$TALEVYR_GATE_HASH}
+    }
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+    }
+    # Keep host validation truthful. Remote private access does not become
+    # localhost authorization for provider secrets.
+    reverse_proxy 127.0.0.1:8000 {
+        header_up Host {$TALEVYR_DOMAIN}
+        header_up -Authorization
+        flush_interval -1
+    }
+}

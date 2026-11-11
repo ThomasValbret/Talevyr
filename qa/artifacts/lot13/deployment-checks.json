@@ -1,0 +1,7 @@
+{
+  "staticConfigChecks": "passed",
+  "dockerAvailable": false,
+  "dockerDeploymentExecuted": false,
+  "httpsCertificateIssued": false,
+  "note": "Structure and shell syntax checked; no dedicated host/domain supplied."
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World studio · LangSuite JDR branch</title>
+    <link rel="stylesheet" href="/play-assets/play.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hero">
+        <div>
+          <div class="eyebrow">Authoring surface · protected</div>
+          <h1>World studio</h1>
+          <p class="lede">Build a world foundation separately from a campaign: premise, pillars, invariants, regions, factions, pressure tracks, and procedural adventure seeds.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="ghost-link" href="/play">Back to play</a>
+          <a class="ghost-link" href="/campaign-studio">Campaign studio</a>
+        </div>
+      </header>
+      <main class="grid">
+        <section class="panel">
+          <h2>Admin access</h2>
+          <div class="form-grid">
+            <label><span>Password</span><input id="admin-password" type="password" /></label>
+            <label><span>Delegate code</span><input id="delegate-code" type="text" /></label>
+          </div>
+          <div class="button-row compact-buttons">
+            <button id="admin-configure" type="button">Configure password</button>
+            <button id="admin-login" type="button">Login</button>
+            <button id="admin-redeem" type="button" class="secondary small-button">Redeem delegate</button>
+            <button id="admin-status-refresh" type="button" class="secondary small-button">Refresh status</button>
+          </div>
+          <pre id="admin-status-view" class="code-block"></pre>
+        </section>
+        <section class="panel">
+          <h2>World foundry generator</h2>
+          <form id="world-form" class="stacked-form">
+            <div class="form-grid">
+              <label><span>Title</span><input name="title" type="text" placeholder="Ash Meridian" /></label>
+              <label><span>Era</span><select name="era" id="world-era"></select></label>
+              <label><span>Genre</span><select name="genre" id="world-genre"></select></label>
+              <label><span>Tone</span><select name="tone" id="world-tone"></select></label>
+              <label><span>Magic</span><select name="magicLevel" id="world-magic"></select></label>
+              <label><span>Tech</span><select name="techLevel" id="world-tech"></select></label>
+              <label><span>Horror</span><select name="horrorMode" id="world-horror"></select></label>
+              <label><span>Secrecy</span><select name="secrecy" id="world-secrecy"></select></label>
+              <label><span>Detail depth</span><select name="detailDepth" id="world-depth"></select></label>
+              <label><span>Surprise mode</span><select name="surpriseMode" id="world-surprise"></select></label>
+              <label><span>Coherence bias</span><select name="coherenceBias" id="world-coherence"></select></label>
+              <label><span>Complexity</span><select name="complexityLevel" id="world-complexity"></select></label>
+              <label><span>Seed</span><input name="seed" type="number" value="11" /></label>
+            </div>
+            <label><span>Description</span><textarea name="description" rows="4" placeholder="Optional brief for the world foundry."></textarea></label>
+            <div class="button-row compact-buttons">
+              <button id="generate-world" type="submit">Generate world</button>
+              <button id="save-world-library" type="button" class="secondary small-button">Generate + save to library</button>
+            </div>
+          </form>
+          <div id="world-foundry-preview" class="preview-grid"></div>
+          <details class="prep-section">
+            <summary>Raw payload</summary>
+            <pre id="world-preview-raw" class="code-block"></pre>
+          </details>
+        </section>
+      </main>
+    <script src="/play-assets/world-studio.js"></script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "id": "grimreach_old_world",
+  "kind": "world",
+  "title": "Grimreach Old World",
+  "description": "Powder, plague, cults, and weary steel in a grim fantasy empire under strain.",
+  "module": {
+    "id": "module_grimreach_world",
+    "name": "Grimreach Old World Pack",
+    "category": "world",
+    "lineage": "branch_overlay",
+    "branchTargets": ["main", "jdr_demo"],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": ["grimdark", "fantasy", "powder"],
+    "compatibilityNotes": "Grim fantasy baseline for the JDR demo branch.",
+    "promptStrips": [{
+      "id": "grimreach_world_canon",
+      "name": "Grimreach Canon",
+      "description": "Use mud, iron, fear, and corrupted institutions rather than heroic spectacle.",
+      "body": "The world is Grimreach: a failing old empire of mercenary roads, plague districts, village shrines, cannon smoke, and hidden cults. Keep scenes material, cold, tense, and costly. Courage matters because the world is not fair."
+    }],
+    "promptAssignments": [{
+      "id": "grimreach_gm",
+      "stripId": "grimreach_world_canon",
+      "targetKind": "subagent",
+      "groupName": "cast",
+      "agentName": "gm",
+      "mergeMode": "prepend",
+      "order": 0
+    }],
+    "runtimeContext": [{"key": "world_id", "value": "grimreach_old_world"}]
+  },
+  "game": {
+    "summary": "Grim fantasy roads, black powder patrols, rat warrens, witch signs, and corrupted officials.",
+    "startingLocations": ["Sootgate", "The River Gallows", "Pilgrim Road Checkpoint"],
+    "hooks": [
+      "A tax caravan vanished between plague cairns and the river shrine.",
+      "Pilgrims swear a saint statue has started bleeding lamp oil at night."
+    ],
+    "sceneTags": ["grimdark", "powder", "old_world"],
+    "startingInventory": ["powder horn", "rope", "bandage"],
+    "npcs": [
+      {"name": "Captain Hester Krane", "role": "road warden", "temperament": "hard and sleepless"},
+      {"name": "Brother Ulm", "role": "plague priest", "temperament": "soft-voiced and severe"}
+    ],
+    "characterOptions": {
+      "archetypes": ["Mercenary", "Witch-Hunter", "Roadwarden", "Apprentice Chirurgeon", "Rat-Catcher"],
+      "looks": ["scarred", "mud-stained", "powder-burned", "threadbare", "stern"],
+      "species": ["Human", "Dwarf", "Halfling"]
+    }
+  }
+}

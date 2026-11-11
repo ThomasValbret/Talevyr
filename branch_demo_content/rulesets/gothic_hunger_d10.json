@@ -1,0 +1,52 @@
+{
+  "id": "gothic_hunger_d10",
+  "kind": "ruleset",
+  "title": "Gothic Hunger D10",
+  "description": "A streamlined dice-pool rules family for personal horror, coterie intrigue, hunger pressure, and status politics.",
+  "module": {
+    "id": "module_gothic_hunger_d10",
+    "name": "Gothic Hunger D10 Module",
+    "description": "Urban gothic chronicle rules with d10 pools, hunger pressure, social leverage, and discipline-style active powers.",
+    "category": "rules",
+    "lineage": "branch_overlay",
+    "branchTargets": ["jdr_demo"],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": ["urban_gothic", "personal_horror", "political_intrigue"],
+    "compatibilityNotes": "Designed for Vampire-like chronicles without forcing every table into full social complexity on session one."
+  },
+  "game": {
+    "dice": "pool:d10",
+    "successThreshold": 6,
+    "hunger": {
+      "enabled": true,
+      "min": 0,
+      "max": 5,
+      "default": 1
+    },
+    "skills": {
+      "brawl": { "stat": "strength" },
+      "firearms": { "stat": "dexterity" },
+      "subterfuge": { "stat": "manipulation" },
+      "etiquette": { "stat": "charisma" },
+      "awareness": { "stat": "wits" }
+    },
+    "harm": {
+      "maxHarm": 7,
+      "failureHarm": 1,
+      "mishapHarm": 2
+    },
+    "initiative": {
+      "formula": "1d10",
+      "stat": "wits"
+    },
+    "inventory": {
+      "encumbrance": "light",
+      "defaultSlots": 5
+    },
+    "scene": {
+      "clockTarget": 5,
+      "tags": ["intrigue", "hunger", "masquerade"]
+    },
+    "sceneTags": ["urban_gothic", "d10_pool", "personal_horror"]
+  }
+}

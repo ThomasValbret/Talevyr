@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LangSuite Character Studio</title>
+    <link rel="stylesheet" href="/play-assets/play.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hero">
+        <div>
+          <div class="eyebrow">Separate character prep surface</div>
+          <h1>Character studio</h1>
+          <p class="lede">Generate human PCs, AI PCs, antagonists, major NPCs, or figurant NPCs for Table Vivante. Portrait sketches are deterministic SVG cards suited to classic tabletop prep. Export the result back into the campaign studio.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="ghost-link" href="/play">Back to campaign studio</a>
+        </div>
+      </header>
+      <main class="grid">
+        <section class="panel">
+          <h2>Generator</h2>
+          <form id="character-form" class="stacked-form">
+            <div class="form-grid">
+              <label><span>Universe</span><select id="char-world"></select></label>
+              <label><span>Ruleset</span><select id="char-ruleset"></select></label>
+              <label>
+                <span>Target roster</span>
+<select id="char-role-type"></select>
+              </label>
+              <label><span>Count</span><input id="char-count" type="number" min="1" max="8" value="3" /></label>
+              <label><span>Archetype</span><select id="char-archetype"></select></label>
+              <label><span>Seed</span><input id="char-seed" type="number" placeholder="optional" /></label>
+            </div>
+            <div class="button-row compact-buttons">
+              <button type="submit">Generate roster</button>
+              <button type="button" id="save-character-export">Save export for campaign studio</button>
+              <button type="button" id="save-character-library">Save as branch roster asset</button>
+              <button type="button" id="load-character-export">Load saved export</button>
+            </div>
+          </form>
+          <div id="character-options" class="recent-list"></div>
+          <div class="stat-block">
+            <h3>Saved roster assets</h3>
+            <div class="button-row compact-buttons">
+              <button type="button" id="refresh-character-library" class="secondary small-button">Refresh library</button>
+            </div>
+            <div id="character-library-list" class="recent-list"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Generated roster</h2>
+          <div id="character-gallery" class="recent-list"></div>
+          <label>
+            <span>Export JSON</span>
+            <textarea id="character-export-json" rows="16"></textarea>
+          </label>
+        </section>
+      </main>
+    </div>
+    <script src="/play-assets/character-studio.js" defer></script>
+  </body>
+</html>

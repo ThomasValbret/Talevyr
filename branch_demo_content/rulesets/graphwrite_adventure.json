@@ -1,0 +1,47 @@
+{
+  "id": "graphwrite_adventure",
+  "kind": "ruleset",
+  "title": "Graphwrite Adventure",
+  "description": "First-party structured reference rules: a compact d20 action game for adventure, dungeon exploration and tactical scenes, with GM authority above the mechanical proposal.",
+  "module": {
+    "id": "module_graphwrite_adventure_rules",
+    "name": "Graphwrite Adventure Rules",
+    "category": "rules",
+    "lineage": "graphwrite_reference",
+    "branchTargets": ["jdr_demo"],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": ["structured", "d20", "adventure", "dungeon"],
+    "compatibilityNotes": "v287 first-party reference ruleset. Structured actions are proposals to the GM, never an authority above the fiction.",
+    "promptStrips": [{
+      "id": "graphwrite_adventure_gm_rules",
+      "name": "Graphwrite Adventure GM Rules",
+      "description": "Narrative-first guidance for structured play.",
+      "body": "Use Graphwrite Adventure as a compact structured framework. The runtime may propose an action, target, modifier, DC and outcome. Treat these as strong mechanical suggestions, not fiction above the GM. Add or remove bounded situational modifiers when the established situation warrants it; waive a roll when the fiction has already settled the question; after the roll, narrate one coherent consequence and commit only what actually became true."
+    }],
+    "promptAssignments": [{
+      "id": "graphwrite_adventure_gm_assignment",
+      "stripId": "graphwrite_adventure_gm_rules",
+      "targetKind": "subagent",
+      "groupName": "cast",
+      "agentName": "gm",
+      "mergeMode": "append",
+      "order": 10
+    }],
+    "runtimeContext": [
+      {"key": "ruleset_id", "value": "graphwrite_adventure"},
+      {"key": "dice_family", "value": "d20"},
+      {"key": "play_regime", "value": "structured"}
+    ]
+  },
+  "game": {
+    "dice": "1d20",
+    "baseDc": 12,
+    "ruleContractId": "graphwrite_adventure",
+    "playRegime": "structured",
+    "harm": {"maxHarm": 4, "failureHarm": 1, "mishapHarm": 2},
+    "initiative": {"formula": "1d20", "stat": "agility"},
+    "inventory": {"encumbrance": "light", "defaultSlots": 6},
+    "scene": {"clockTarget": 5, "tags": ["positioning", "pressure", "structured"]},
+    "sceneTags": ["graphwrite", "structured", "d20", "adventure"]
+  }
+}

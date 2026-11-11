@@ -1,0 +1,101 @@
+{
+  "id": "d20_light",
+  "kind": "ruleset",
+  "title": "D20 Light",
+  "description": "Fast d20 resolution with clear success/failure tiers and visible clocks.",
+  "module": {
+    "id": "module_d20_light_rules",
+    "name": "D20 Light Rules",
+    "category": "rules",
+    "lineage": "branch_overlay",
+    "branchTargets": [
+      "main",
+      "jdr_demo"
+    ],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": [
+      "dice",
+      "retro"
+    ],
+    "compatibilityNotes": "Real mechanical branch pack: dice outcomes and scene clocks are enforced by the backend, not just narrated.",
+    "promptStrips": [
+      {
+        "id": "d20_rules_prompt",
+        "name": "D20 Light GM Rules",
+        "description": "Rules guidance for the game master.",
+        "body": "Use D20 Light. When the backend provides a roll result, treat it as binding. Total >= DC means success. Total within 2 points below DC means setback or mixed progress. Natural 20 is a strong edge. Natural 1 creates a complication. Keep consequences proportional and visible in the scene clocks."
+      }
+    ],
+    "promptAssignments": [
+      {
+        "id": "d20_gm_rules",
+        "stripId": "d20_rules_prompt",
+        "targetKind": "subagent",
+        "groupName": "cast",
+        "agentName": "gm",
+        "mergeMode": "append",
+        "order": 10
+      }
+    ],
+    "runtimeContext": [
+      {
+        "key": "ruleset_id",
+        "value": "d20_light"
+      },
+      {
+        "key": "dice_family",
+        "value": "d20"
+      }
+    ]
+  },
+  "game": {
+    "dice": "1d20",
+    "baseDc": 12,
+    "skills": {
+      "attack": {
+        "stat": "might",
+        "dc": 12
+      },
+      "search": {
+        "stat": "wits",
+        "dc": 12
+      },
+      "sneak": {
+        "stat": "agility",
+        "dc": 13
+      },
+      "parley": {
+        "stat": "presence",
+        "dc": 11
+      },
+      "resist": {
+        "stat": "grit",
+        "dc": 12
+      }
+    },
+    "harm": {
+      "maxHarm": 3,
+      "failureHarm": 1,
+      "mishapHarm": 2
+    },
+    "initiative": {
+      "formula": "1d20",
+      "stat": "agility"
+    },
+    "inventory": {
+      "encumbrance": "light",
+      "defaultSlots": 6
+    },
+    "scene": {
+      "clockTarget": 4,
+      "tags": [
+        "pressure",
+        "positioning"
+      ]
+    },
+    "sceneTags": [
+      "d20",
+      "frontline"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+# Changelog — v281 Canonical Timeline & Temporal Beliefs
+
+- Bumped Graphwrite-RPG to `0.2.81`.
+- Added `branch_demo/temporal_memory.py`.
+- Added append-only `canonicalTimeline` session state.
+- Added versioned/supersedable `canonicalFacts`.
+- Added role-scoped `actorBeliefRuntime`.
+- Seed new campaigns with an authoritative initial checkpoint.
+- Migrate pre-v281 saves with a truthful `legacy_snapshot_import` checkpoint rather than reconstructed fictional chronology.
+- Commit one canonical event after each completed mechanical action.
+- Persist resulting scene and acting-actor facts from deterministic resolution.
+- Record private observations with actor-scoped visibility.
+- Record non-mechanical utterances/replies as witnessed temporal events without promoting speech to world truth.
+- Inject bounded role-visible temporal memory into AI PC/NPC prompts.
+- Inject bounded authoritative temporal context into the direct GM prompt.
+- Mark lexical/RAG retrieval as a derived non-authoritative index in live prompts.
+- Remove raw canonical timeline/fact/belief stores from player state projection.
+- Add `view.temporalMemory` with only the viewer's epistemic projection.
+- Preserve private fact divergence: actors who do not observe a superseding event retain their previous belief.
+- Keep temporal prompt windows bounded and avoid duplicating current `scene.*` facts already present in prompts.
+- Preserve v279 call economy: v281 adds no model call.
+- Added 8 v281 tests.
+- Added `qa/jdr_temporal_memory_probe.py` with >100-event boundedness, private divergence, later shared correction, behavior adaptation, save/reload and privacy assertions.
+- Added v281 tests/probe to `qa/run_jdr_release_gate.sh`.
+- Hardened the real HTTP smoke client against the existing async-preparation worker race by waiting/retrying the authoritative `in_play` transition; production preparation guards are unchanged.

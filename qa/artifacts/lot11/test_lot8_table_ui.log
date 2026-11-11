@@ -1,0 +1,16 @@
+✔ the initiating player sees who is awaited and can suspend (154.988073ms)
+✔ the defender sees their own result rather than the initiating roll (97.553002ms)
+✔ a changed seat clears the prior dice result and pending labels are escaped (35.882372ms)
+✔ an explicit click is still required, and busy requests stay disabled (26.955488ms)
+✔ reading countdown and table tempo are explicit and configurable (29.822274ms)
+✔ human roll wait is distinguished from a provider pause (24.197133ms)
+✔ free text questions route to speech; announced attacks remain actions (2.459544ms)
+✔ late polling never moves the session revision backwards (1.059355ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 740.657719

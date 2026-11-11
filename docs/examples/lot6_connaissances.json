@@ -1,0 +1,28 @@
+{
+  "description": "Extrait à placer dans game.knowledge d’un scénario personnalisé ; ce fichier seul n’est pas une requête complète de création.",
+  "knowledge": [
+    {
+      "id": "evacuation_commune",
+      "title": "Signalétique d’évacuation",
+      "text": "Dans cette station, un triangle vert indique un point de rassemblement pressurisé.",
+      "visibility": "shared",
+      "tags": ["triangle", "signal", "évacuation", "station"]
+    },
+    {
+      "id": "diagnostic_expert",
+      "title": "Diagnostic des vannes",
+      "text": "Une alternance de trois éclats orange sur le boîtier signale une commande distante, et non une défaillance du moteur de la vanne.",
+      "visibility": "skill",
+      "requires": {"skillId": "special", "minimum": 65},
+      "tags": ["vanne", "orange", "clignotement", "commande", "diagnostic"]
+    },
+    {
+      "id": "souvenir_personnel",
+      "title": "Une ancienne intervention",
+      "text": "Vous avez déjà remplacé le joint de la porte du laboratoire lors d’une mission précédente.",
+      "visibility": "actors",
+      "actorIds": ["player_human_1"],
+      "tags": ["porte", "laboratoire", "souvenir", "joint"]
+    }
+  ]
+}

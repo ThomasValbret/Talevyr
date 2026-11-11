@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Frontend
+client/node_modules/
+qa/node_modules/
+client/dist/
+client/tsconfig.tsbuildinfo
+static/assets/
+static/index.html
+
+# Local app/runtime state
+db/langgraph_builder.db
+deploy/server/.env
+deploy/server/backups/
+deploy/server/.current-image
+deploy/server/.last-good-image
+**/credentials.json
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

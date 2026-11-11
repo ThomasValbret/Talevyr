@@ -1,0 +1,28 @@
+{
+  "id": "the_blood_ledger",
+  "kind": "scenario",
+  "title": "The Blood Ledger",
+  "description": "A hidden list of debts and feeding rights could collapse an entire night court.",
+  "module": {
+    "id": "module_blood_ledger_scenario",
+    "name": "Blood Ledger Scenario",
+    "category": "utility",
+    "lineage": "branch_overlay",
+    "branchTargets": ["main", "jdr_demo"],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": ["urban_gothic", "politics", "night"],
+    "compatibilityNotes": "Starter urban gothic scenario for the branch.",
+    "runtimeContext": [{"key": "scenario_id", "value": "the_blood_ledger"}]
+  },
+  "game": {
+    "objective": "Find the ledger and decide who survives knowing it exists.",
+    "danger": "Every faction wants the truth hidden for different reasons.",
+    "opening": "Rain beads on black stone as a courier dies under the club awning, pressing a key into your palm with their final strength.",
+    "npcs": [
+      {"name": "Sabine Voss", "role": "court accountant", "temperament": "controlled and terrified", "policy": "pressure"},
+      {"name": "Pike Morren", "role": "enforcer", "temperament": "courteous and lethal", "policy": "attack"}
+    ],
+    "sceneTags": ["masquerade", "court", "ledger"],
+    "startingInventory": ["ledger key"]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "investigator_d100",
+  "kind": "ruleset",
+  "title": "Investigator D100",
+  "description": "Percentile resolution suited for investigation, pressure, and fragility.",
+  "module": {
+    "id": "module_investigator_d100_rules",
+    "name": "Investigator D100 Rules",
+    "category": "rules",
+    "lineage": "branch_overlay",
+    "branchTargets": ["main", "jdr_demo"],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": ["d100", "investigation", "horror"],
+    "compatibilityNotes": "Percentile rules family for cautious high-risk play.",
+    "promptStrips": [{
+      "id": "d100_rules_prompt",
+      "name": "D100 GM Rules",
+      "description": "Percentile guidance for the GM.",
+      "body": "Use Investigator D100. Treat low rolls as good. A roll under or equal to the target succeeds, ideally by exposing new facts. A roll over the target fails and should increase danger or cost. Very low rolls are exceptional. 96-100 is a major problem unless the target is extremely high."
+    }],
+    "promptAssignments": [{
+      "id": "d100_gm_rules",
+      "stripId": "d100_rules_prompt",
+      "targetKind": "subagent",
+      "groupName": "cast",
+      "agentName": "gm",
+      "mergeMode": "append",
+      "order": 10
+    }],
+    "runtimeContext": [{"key": "ruleset_id", "value": "investigator_d100"}, {"key": "dice_family", "value": "d100"}]
+  },
+  "game": {
+    "dice": "1d100",
+    "harm": {"maxHarm": 4, "failureHarm": 1, "mishapHarm": 2},
+    "initiative": {"formula": "1d10", "stat": "agility"},
+    "inventory": {"encumbrance": "light", "defaultSlots": 6},
+    "scene": {"clockTarget": 5},
+    "sceneTags": ["d100", "fragile", "investigation"]
+  }
+}
