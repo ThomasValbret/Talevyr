@@ -41,11 +41,11 @@ def instruction(state, actor_id, action_text):
     roster = [{'id': a['id'], 'name': a.get('name'), 'location': a.get('currentLocation', state.get('scene', {}).get('location', '')),
                'inventory': a.get('inventory', [])} for a in actors(state).values()]
     return ('\nSTATE MUTATION CONTRACT: if an object is acquired, transferred or dropped, or a character moves to a different place, '
-            'append <state_changes>[...]</state_changes> in this same answer. Otherwise append an empty array. '
+            'append <state_changes>[...]</state_changes> in this same answer. Otherwise append <state_changes>[]</state_changes>, never a bare array in the public prose. '
             'Each row: {"op":"acquire|transfer|drop|move","actorId":"id","evidence":"exact short phrase in your public prose",'
             '"item":"object label","targetActorId":"recipient id","location":"short destination name"}. '
             'Only use fields relevant to the operation. Transfer/drop requires an item the actor actually carries. '
-            'A move may include a named AI companion following the acting character, never another human without their action. '
+            'A move may include a co-located AI companion or NPC explicitly named in the declaration, voluntarily accompanying or guiding the acting character to the SAME destination. Include the acting character move too. Never move another human without their own action. '
             'Narrate only confirmed outcomes. Possessions and moves must match this block; '
             'injury and recovery must match the authoritative resolution and resource receipt, not this block. '
             'Use inventory labels exactly. Keep destination names short. Do not turn an attempted action into success against its roll. '
@@ -77,13 +77,21 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
     origin = roster[actor_id].get('currentLocation') or trial.get('scene', {}).get('location', '')
     for actor in roster.values():
         if not actor.get('currentLocation'): actor['currentLocation'] = origin
+    acting_moves = [r for r in rows if r.get('op') == 'move' and r.get('actorId') == actor_id]
+    moved_ids = [r.get('actorId') for r in rows if r.get('op') == 'move']
+    if len(moved_ids) != len(set(moved_ids)):
+        raise ValueError('Un personnage ne peut avoir qu’une destination par déplacement.')
     for row in rows:
         aid = row.get('actorId'); op = row.get('op'); actor = roster.get(aid)
         evidence = normalized(row.get('evidence', '')).strip()
         if not actor or len(evidence) < 8 or evidence not in normalized(public_text):
             raise ValueError('Changement sans acteur ou preuve narrative valide.')
         if aid != actor_id:
-            if op != 'move' or actor.get('type') != 'ai' or normalized(actor.get('name', '')) not in normalized(action_text) or actor['currentLocation'] != origin:
+            name = normalized(actor.get('name', '')).strip()
+            if (op != 'move' or actor.get('type') not in {'ai', 'npc'} or not name
+                    or not re.search(r'(?<!\w)' + re.escape(name) + r'(?!\w)', normalized(asserted_text(action_text)))
+                    or actor['currentLocation'] != origin or len(acting_moves) != 1
+                    or normalized(row.get('location', '')) != normalized(acting_moves[0].get('location', ''))):
                 raise ValueError('Le changement appartient à un autre personnage.')
         if op == 'move':
             if requested_change(action_text) != 'move':
