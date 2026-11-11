@@ -74,6 +74,11 @@ def test_private_question_returns_relevant_sentences_and_explicit_unknown(game):
     assert any(row['source'] == 'observed_companion' for row in result['answer']['evidence'])
     assert all(len(row['text']) < 400 for row in result['answer']['evidence'])
 
+    unsupported = table_round.question(sid, actor['id'], 'Quel code ouvre l’accès secondaire du sas de maintenance ?')
+    assert unsupported['answer']['evidence'] == []
+    assert 'ne permettent pas de répondre' in unsupported['answer']['answer']
+    assert 'Vos pas résonnent' not in unsupported['answer']['answer']
+
 
 def test_mutation_contract_requires_evidence_from_public_answer():
     contract = instruction(

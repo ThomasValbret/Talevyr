@@ -93,7 +93,15 @@ def concise_evidence(entries, question, *, limit=1, uncertainty_only=False, excl
             if exclude_uncertainty and has_uncertainty:
                 continue
             overlap = query & sentence_words
-            if not overlap:
+            # A shared location/person token is not evidence for a more
+            # specific question (for example, "which access code?" cannot be
+            # answered by a sentence that merely mentions the maintenance
+            # bay). Require meaningful coverage before presenting a sentence
+            # as an answer; otherwise the caller must say the fact is unknown.
+            required_overlap = 1 if uncertainty_only else (3 if len(query) >= 5 else 2)
+            if uncertainty_only and 'uncertainty' not in overlap:
+                continue
+            if not overlap or len(overlap) < required_overlap or (not uncertainty_only and len(overlap) / max(1, len(query)) < 0.25):
                 continue
             score = len(overlap) * 4 + len(overlap) / max(1, len(query))
             candidate = (score, -entry_order, -sentence_order, row, sentence)
