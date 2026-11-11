@@ -19,7 +19,10 @@ ALIASES = {'professeur':'profession', 'professeure':'profession', 'professor':'p
 
 
 def words(text):
-    value = unicodedata.normalize('NFKD', str(text)).encode('ascii','ignore').decode().lower()
+    value = unicodedata.normalize('NFKD', re.sub(r"['’`]+", ' ', str(text).lower())).encode('ascii','ignore').decode()
+    # Apostrophes and hyphens separate words in French contractions and
+    # compounds: "qu'Aster" must tokenize as "aster", not "quaster".
+    value = re.sub(r"['`]+", ' ', value).replace('-', ' ')
     result = set()
     for token in re.findall(r'[a-z0-9]{3,}', value):
         if token in STOP:
@@ -133,7 +136,8 @@ def narration_entries(history, *, french=True):
     rows=[];seen=set()
     excluded={'intent_arbitration','recipient_clarification_request','human_social_result',
               'human_facilitated','human_gm','human_gm_ai_team','co_gm_ai_support','conversation_fallback',
-              'provider_unavailable_notice'}
+              'provider_unavailable_notice','fault_containment_minimum_continuity',
+              'physical_world_exposition','social_world_exposition'}
     for event in history:
         source = str(event.get('source') or '')
         details = event.get('details') if isinstance(event.get('details'), dict) else {}

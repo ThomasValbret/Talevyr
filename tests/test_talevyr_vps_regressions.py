@@ -63,6 +63,8 @@ def test_private_question_returns_relevant_sentences_and_explicit_unknown(game):
         engine._history_event('gm', 'MJ', 'Une fête rassemble les habitants au village. La musique couvre les conversations.', source='director_stack:openai'),
         engine._history_event('gm', 'MJ', 'Aster connaît un sentier qui évite les zones contestées. Il longe la rive ouest de la source et traverse un bosquet ancien.', source='director_stack:openai'),
         engine._history_event('ai', 'Sable', 'Les villages discutent de l’usage de la source. Ce qui reste incertain est la répartition équitable de l’eau.', details={'messageClass': 'conversation_response'}, source='conversation_provider:openai'),
+        engine._history_event('gm', 'MJ', 'Aster connaît un autre sentier vers la rive est.', source='fault_containment_minimum_continuity'),
+        engine._history_event('gm', 'MJ', 'Dans la scène, Ilex demande quel sentier Aster connaît pour éviter les zones contestées.', details={'messageClass': 'world_exposition'}, source='physical_world_exposition'),
     ]
     persist(sid, state)
     result = table_round.question(sid, actor['id'], 'Quelle route Aster connaît-elle pour éviter les zones contestées autour de la source, et qu’est-ce qu’elle ignore encore ?')
@@ -71,13 +73,18 @@ def test_private_question_returns_relevant_sentences_and_explicit_unknown(game):
     assert 'Ce qui reste incertain' in answer
     assert 'ignore personnellement' in answer
     assert 'Une fête rassemble' not in answer
+    assert 'rive est' not in answer
     assert any(row['source'] == 'observed_companion' for row in result['answer']['evidence'])
+    assert all(row['source'] not in {'fault_containment_minimum_continuity', 'physical_world_exposition'} for row in result['answer']['evidence'])
     assert all(len(row['text']) < 400 for row in result['answer']['evidence'])
 
     unsupported = table_round.question(sid, actor['id'], 'Quel code ouvre l’accès secondaire du sas de maintenance ?')
     assert unsupported['answer']['evidence'] == []
     assert 'ne permettent pas de répondre' in unsupported['answer']['answer']
     assert 'Vos pas résonnent' not in unsupported['answer']['answer']
+
+    from branch_demo.knowledge_retrieval import words
+    assert 'aster' in words('qu’Aster')
 
 
 def test_mutation_contract_requires_evidence_from_public_answer():
