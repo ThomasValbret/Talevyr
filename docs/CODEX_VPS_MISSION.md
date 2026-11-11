@@ -2,6 +2,41 @@
 
 Date : 11 novembre 2026. Mandat de Quentin : corriger, lancer, jouer, observer, corriger et relancer, sans lui faire réinstaller le jeu à chaque itération. Tu exécutes cette mission directement sur le serveur, avec l’authentification Codex du compte déjà connecté.
 
+## Reprise après le premier déploiement — prochaine passe
+
+Le rapport `docs/coordination/VPS_STATUS.md` publié sur `main` au commit `b50376082d86f5a2ce745b284595a6d3f10328b5` décrit un service actif depuis `/opt/Talevyr-release`, SHA testé et déployé `0434dba996311086ff90f0fb7a684091fd037b09`. Les trois commits suivants ne changent que ce rapport. Les 486 tests sont réussis ; aucune nouvelle correction applicative ni recette IA réelle n’a été réalisée. Ces constats viennent du rapport serveur : vérifie les éléments nécessaires à la reprise, sans refaire inutilement tout le déploiement.
+
+**La mission continue. Priorités immédiates : service indépendant de ta session, sauvegarde durable, inspection visuelle, puis partie réelle et corrections.** Une réponse HTTP 200 depuis une session dédiée ne suffit pas à prouver la supervision.
+
+### 1. Fermer les lacunes d’exploitation
+
+- Identifier précisément comment le PID actif est lancé. Si aucun superviseur n’existe, mettre en place une unité systemd limitée à Talevyr, ou employer le superviseur déjà installé. Conserver le répertoire release, l’interpréteur, un seul worker et l’écoute sur `127.0.0.1:8000`. Relever les variables et chemins utiles sans afficher de secret. Préserver la base active `/opt/Talevyr/db/langgraph_builder.db`, les connexions existantes et les autres données persistantes ; vérifier aussi contenus, mémoire et registre, pas seulement `DB_PATH`.
+- Passer proprement du processus manuel au service : arrêter seulement le processus identifié, éviter deux moteurs concurrents sur la même base, puis contrôler PID, répertoire, journaux et réponses HTTP. Vérifier son fonctionnement depuis un nouveau processus de contrôle, après fin du shell de lancement. Tester le redémarrage de l’application et la reprise d’une campagne de recette. Ne pas redémarrer le VPS pour cela.
+- Les sauvegardes mentionnées sont dans `/tmp`. En conserver une copie vérifiée hors de ce répertoire, dans un emplacement privé durable dédié à Talevyr, avec permissions restrictives. Préserver les copies existantes. Documenter ce que la sauvegarde couvre réellement : SQLite seul n’inclut pas les clés, contenus et autres fichiers. Faire une restauration de contrôle dans un emplacement temporaire isolé, jamais sur la base active. Aucune programmation de sauvegarde périodique demandée ici.
+- Indiquer si le service est activé pour le prochain démarrage. Distinguer cette configuration d’un reboot réellement testé. Conserver une procédure de retour vérifiée.
+
+### 2. Vérifier l’interface sans attendre le solde API
+
+Installer si nécessaire un navigateur de recette dans l’environnement de test isolé, depuis ses sources officielles. Examiner la version réellement servie : configuration IA, ajout et changement de clé, modèle, erreur de validation, carnet, fiche, table, saisie et défilement, attente de jet, savoirs et sauvegardes. Utiliser des credentials factices pour les tests négatifs isolés sans remplacer une connexion réelle. Capturer le rendu bureau et petite largeur, relever les erreurs JavaScript et les éléments inaccessibles.
+
+Les fixtures restent utiles pour reproduire les erreurs d’interface sans coût, mais distinguer ces essais d’un parcours avec le véritable backend et de vrais modèles. Une vérification DOM ne remplace pas une capture visuelle. L’assistant ChatGPT n’a toujours pas accès au contrôle effectif du navigateur utilisateur ; sa tentative de prise de contrôle a encore expiré. Ne pas attendre ce canal pour exécuter les contrôles disponibles sur le serveur.
+
+### 3. Reprendre les vrais modèles et le jeu
+
+L’absence de visibilité sur le solde OpenAI n’empêche ni les tests sans fournisseur, ni les essais d’Ollama réellement local. Examiner `/api/tags`, choisir un modèle déjà installé, puis effectuer une requête bornée via le même adaptateur que Talevyr. Mesurer la latence, le contenu reçu et les tokens lorsque disponibles. En cas d’échec, distinguer transport, délai, réponse vide, raisonnement séparé, sortie tronquée et refus du validateur. Limiter les reprises ; ne pas relancer indéfiniment une requête identique. Ne pas assimiler Ollama Cloud à l’inférence locale.
+
+Si un modèle local produit des réponses utilisables, lancer immédiatement une petite vraie campagne puis les parcours de jeu ci-dessous. Corriger les blocages observés et rejouer. Les essais locaux ne consomment pas le crédit API OpenAI ; ils doivent néanmoins respecter les ressources de la machine.
+
+Pour les appels externes, l’autorisation initiale de Quentin reste valable : jusqu’à 10 € au total pour la recette, sans nouvel achat ni recharge, en pouvant utiliser le crédit restant. Ce n’est pas une nouvelle enveloppe de 10 €. Les crédits Codex ne sont pas un budget d’API du jeu. Le montant historique inconnu doit être indiqué comme inconnu. Consigner les usages des nouveaux appels et employer des limites de requêtes/tokens avant toute série facturable. Si le budget restant ne peut pas être borné suffisamment, isoler ce seul volet comme bloqué et préciser la donnée manquante ; poursuivre tous les volets locaux et visuels. Une clé expirée ou un quota épuisé doivent produire un diagnostic précis, sans copie du secret.
+
+Objectif de cette passe : une vraie séquence jouée et vérifiée avec PNJ, compagnon, déplacement, jet manuel, question privée, choix ayant une conséquence et sauvegarde/reprise. Ensuite élargir aux deux campagnes de genres et ouvertures différents prévues dans la mission. Vérifier l’état persistant et l’absence de tours consommés à tort après une erreur technique. Ne pas présenter le simple passage des mêmes 486 tests comme une avancée sur la qualité narrative.
+
+### 4. Retour attendu
+
+Mettre à jour `docs/coordination/VPS_STATUS.md` après ces contrôles avec l’unité ou le superviseur, la preuve de fonctionnement hors session de lancement, les sauvegardes durables, les captures expurgées, les modèles réellement testés et au moins quelques entrées de recette avec état avant/après. Séparer réussi, échoué et non testé. Pour chaque blocage restant, indiquer ce qui a été tenté et pourquoi les autres tâches ne peuvent pas le résoudre.
+
+Corriger, tester, intégrer et déployer les modifications utiles dans le mandat existant. Ne pas relancer la totalité des tests sans changement ou inquiétude nouvelle : commencer par les cas concernés, puis effectuer les vérifications nécessaires sur le candidat final. Les consignes détaillées ci-dessous restent applicables ; leurs étapes déjà prouvées n’ont pas à être répétées pour la forme.
+
 ## Résultat attendu et autonomie
 
 Rendre Talevyr effectivement jouable sur le VPS, puis laisser la version corrigée en service. Termine les corrections autorisées, leurs tests, leur intégration Git et leur déploiement ; ne t’arrête pas à un audit ou à une PR qui attendrait une permission déjà donnée. Un serveur HTTP qui répond ou une suite de tests verte ne prouvent pas une partie satisfaisante.
@@ -14,10 +49,10 @@ Respecte les instructions locales applicables. Ne contourne pas les contrôles d
 
 - Dépôt : https://github.com/ThomasValbret/Talevyr
 - VPS attendu : `srv2084640.hstgr.cloud`, identifiant Hostinger `2084640`, adresse précédemment observée `187.126.8.38`.
-- Répertoire observé : `/opt/Talevyr`. Vérifie la machine et le vrai répertoire du processus avant toute modification.
+- Checkout source préservé : `/opt/Talevyr`. Répertoire en service selon le rapport : `/opt/Talevyr-release`. Vérifie la machine et le vrai répertoire du processus avant toute modification.
 - Correctifs déjà intégrés sur `main` par la PR https://github.com/ThomasValbret/Talevyr/pull/1 : commit `29c210417805ba116367290249f763d4c2254afa`.
 - Validation antérieure : 41 suites, 407 tests Python et 79 tests JavaScript réussis localement. Ce n’est PAS une validation du déploiement VPS ou des nouvelles réponses de vrais modèles.
-- L’assistant de cette conversation n’a exécuté aucune commande sur le VPS et n’a pas confirmé l’installation du commit ci-dessus. Ne déduis pas du contenu GitHub ce qui tourne réellement.
+- L’assistant de cette conversation n’a exécuté aucune commande sur le VPS. Le rapport de Codex serveur décrit maintenant le déploiement de `0434dba996311086ff90f0fb7a684091fd037b09`, qui contient les corrections ci-dessus. Confirme l’état effectif avant une nouvelle intervention.
 
 Lis d’abord `qa/RECETTE_VPS_2026-11-11.md`, `qa/artifacts/recette-vps-2026-11-11.json`, `docs/console_lot13.md`, `deploy/server/README.md`, le script `qa/run_lot13_checks.py` et les éventuels AGENTS.md. Examine le code existant avant d’ajouter une fonction déjà présente. Le projet vient de GraphWrite-RPG ; son moteur et ses mémoires sont volumineux, une réécriture générale sans diagnostic n’est pas demandée.
 
