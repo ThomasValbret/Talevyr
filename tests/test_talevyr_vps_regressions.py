@@ -1,0 +1,108 @@
+"""Cases reproduced on the VPS on 11 November; run with an isolated test DB."""
+import io
+import json
+from copy import deepcopy
+import pytest
+from test_talevyr_lot5_integration import game
+from test_talevyr_lot7 import target_scene, command, persist
+from test_talevyr_lot12 import small_state, mutation
+from test_talevyr_lot11 import scenario
+from branch_demo import engine, providers, character_service
+from branch_demo.narrative_focus import replace_generated_plan
+
+
+@pytest.mark.parametrize('reverse', [False, True])
+def test_named_npc_can_guide_player_without_moving_the_rest_of_party(reverse):
+    state = small_state()
+    prose = 'Alice et Aster arrivent au Moulin par le sentier.'
+    rows = [{'op': 'move', 'actorId': aid, 'location': 'Moulin', 'evidence': prose} for aid in ('h', 'n')]
+    mutation(state, rows[::-1] if reverse else rows, 'Je quitte la place avec Aster pour le Moulin.', prose)
+    assert state['scene']['location'] == 'Moulin'
+    assert state['actors']['npcs'][0]['currentLocation'] == 'Moulin'
+    assert state['actors']['aiPlayers'][0]['currentLocation'] == 'Place'
+    assert engine._conversation_candidate_responder(state, actor_id='h', player_intent={'addressedToActorId': 'n'})['id'] == 'n'
+
+
+@pytest.mark.parametrize('fault', ['human', 'remote', 'unnamed', 'different_destination', 'no_player_move', 'duplicate'])
+def test_accompanying_move_rejects_invalid_bundle_atomically(fault):
+    state = small_state()
+    npc = state['actors']['npcs'][0]
+    prose = 'Alice et Aster arrivent au Moulin ; le Port reste visible.'
+    rows = [{'op': 'move', 'actorId': aid, 'location': 'Moulin', 'evidence': prose} for aid in ('h', 'n')]
+    action = 'Je quitte la place avec Aster pour le Moulin.'
+    if fault == 'human': npc['type'] = 'human'
+    if fault == 'remote': npc['currentLocation'] = 'Tour'
+    if fault == 'unnamed': action = 'Je quitte la place pour le Moulin.'
+    if fault == 'different_destination': rows[1]['location'] = 'Port'
+    if fault == 'no_player_move': rows = rows[1:]
+    if fault == 'duplicate': rows += [deepcopy(rows[1])]
+    before = deepcopy(state)
+    with pytest.raises(ValueError): mutation(state, rows, action, prose)
+    assert state == before
+
+
+def test_profession_change_uses_final_scenario_hook(game):
+    _, sid = game
+    state = engine._load_session_state(sid)
+    actor = state['actors']['humans'][0]
+    state['characterCatalog']['publicHook'] = 'OLD_BOOTSTRAP_ARTIFACT'
+    replace_generated_plan(state, engine._normalize_provider_scenario_plan(scenario()))
+    roles = state['characterCatalog']['roles']
+    new_role = next(row['id'] for row in roles if row['id'] != actor['characterBuild']['roleId'])
+    preview = character_service.preview(state, actor, {'expectedRevision': actor['characterBuild']['revision'], 'roleId': new_role})
+    assert preview['scenarioBond']['publicBrief'] == scenario()['summary']
+    assert 'OLD_BOOTSTRAP_ARTIFACT' not in preview['biography']
+    assert scenario()['summary'] in preview['biography']
+
+
+def test_host_save_view_is_accessible_after_game_starts(game):
+    client, sid, _, _, _ = target_scene(game)
+    response = client.get(f'/play?session={sid}&host=1', follow_redirects=False)
+    assert response.status_code == 200 and 'save-slots-block' in response.text
+    ordinary = client.get(f'/play?session={sid}', follow_redirects=False)
+    assert ordinary.status_code == 307 and ordinary.headers['location'].startswith('/table?')
+
+
+def test_failed_move_has_one_service_notice_and_no_invented_consequence(game, monkeypatch):
+    c, sid, token, aid, _ = target_scene(game)
+    state = engine._load_session_state(sid)
+    state['config']['gmMode'] = 'ai_gm'
+    state['provider'] = {'provider': 'test', 'model': 'test'}
+    persist(sid, state)
+    monkeypatch.setattr(engine, '_available_role_runtime_candidates', lambda *_: [{'provider': 'test', 'model': 'test'}])
+    # Plausible prose with no state receipt must not move the party or become a memory.
+    monkeypatch.setattr(engine, '_call_provider_with_runtime_cfg', lambda *a, **k: {'text': 'Vous quittez la place et arrivez au Moulin. Le sentier est libre et chacun peut poursuivre son chemin.'})
+    before = len(state['history'])
+    response = command(c, sid, token, 'action', {'actorId': aid, 'text': 'Je quitte la place pour le Moulin.'})
+    assert response.status_code == 200, response.text
+    final = engine._load_session_state(sid)
+    events = final['history'][before:]
+    assert final['scene']['location'] == state['scene']['location']
+    assert any('pas pu confirmer' in row.get('text', '') for row in events)
+    assert not any(row.get('source') == 'physical_world_exposition' or row.get('details', {}).get('messageClass') == 'physical_resolution' for row in events)
+    assert 'The attempt changes' not in json.dumps(events)
+    assert not engine._pending_roll_requests(final)
+
+
+@pytest.mark.parametrize('stream', [False, True])
+@pytest.mark.parametrize('model,expected', [('qwen3:8b', False), ('qwen3:0.6b', False), ('llama3:8b', None)])
+def test_qwen3_game_budget_targets_answer_in_sync_and_stream(monkeypatch, stream, model, expected):
+    calls = []
+    def sync(url, payload, **kwargs):
+        calls.append(payload)
+        return {'message': {'content': 'Bonjour.'}}
+    def streaming(url, payload, **kwargs):
+        calls.append(payload)
+        yield json.dumps({'message': {'content': 'Bonjour.'}, 'done': True})
+    monkeypatch.setattr(providers, '_post_json', sync)
+    monkeypatch.setattr(providers, '_post_json_lines', streaming)
+    kwargs = dict(provider='ollama', model=model, system_prompt='MJ', user_prompt='Bonjour', max_tokens=96)
+    if stream: list(providers.call_chat_provider_stream(**kwargs))
+    else: assert providers.call_chat_provider(**kwargs)['text'] == 'Bonjour.'
+    assert calls[0].get('think') is expected
+    assert calls[0]['options']['num_predict'] == 96
+
+
+def test_known_multilingual_embedding_is_not_suggested_as_gm(monkeypatch):
+    monkeypatch.setattr(providers, '_urlopen', lambda *a, **k: io.BytesIO(json.dumps({'models': [{'name': 'paraphrase-multilingual:latest'}, {'name': 'qwen3:8b'}]}).encode()))
+    assert providers.list_provider_models(provider='ollama') == [{'id': 'paraphrase-multilingual:latest', 'kind': 'embedding'}, {'id': 'qwen3:8b', 'kind': 'text'}]
