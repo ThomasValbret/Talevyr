@@ -62,6 +62,7 @@ def test_private_question_returns_relevant_sentences_and_explicit_unknown(game):
     state['history'] = [
         engine._history_event('gm', 'MJ', 'Une fête rassemble les habitants au village. La musique couvre les conversations.', source='director_stack:openai'),
         engine._history_event('gm', 'MJ', 'Aster connaît un sentier qui évite les zones contestées. Il longe la rive ouest de la source et traverse un bosquet ancien.', source='director_stack:openai'),
+        engine._history_event('gm', 'MJ', 'À Aster Quill, vous posez une question sur ses observations : elle a détecté des présences qui manipulent des équipements de surveillance sur place, sans pouvoir confirmer leur faction.', details={'messageClass': 'conversation_reaction'}, source='conversation_provider:openai'),
         engine._history_event('ai', 'Sable', 'Les villages discutent de l’usage de la source. Ce qui reste incertain est la répartition équitable de l’eau.', details={'messageClass': 'conversation_response'}, source='conversation_provider:openai'),
         engine._history_event('gm', 'MJ', 'Aster connaît un autre sentier vers la rive est.', source='fault_containment_minimum_continuity'),
         engine._history_event('gm', 'MJ', 'Dans la scène, Ilex demande quel sentier Aster connaît pour éviter les zones contestées.', details={'messageClass': 'world_exposition'}, source='physical_world_exposition'),
@@ -77,6 +78,11 @@ def test_private_question_returns_relevant_sentences_and_explicit_unknown(game):
     assert any(row['source'] == 'observed_companion' for row in result['answer']['evidence'])
     assert all(row['source'] not in {'fault_containment_minimum_continuity', 'physical_world_exposition'} for row in result['answer']['evidence'])
     assert all(len(row['text']) < 400 for row in result['answer']['evidence'])
+
+    observed = table_round.question(sid, actor['id'], 'Qu’est-ce qu’Aster a observé sur place ?')
+    assert 'présences' in observed['answer']['answer']
+    assert 'surveillance sur place' in observed['answer']['answer']
+    assert 'rive est' not in observed['answer']['answer']
 
     unsupported = table_round.question(sid, actor['id'], 'Quel code ouvre l’accès secondaire du sas de maintenance ?')
     assert unsupported['answer']['evidence'] == []

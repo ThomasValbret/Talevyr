@@ -14,6 +14,7 @@ ALIASES = {'professeur':'profession', 'professeure':'profession', 'professor':'p
            'incertain':'uncertainty','incertaine':'uncertainty','incertains':'uncertainty','incertaines':'uncertainty',
            'unknown':'uncertainty','uncertain':'uncertainty','inconnu':'uncertainty','inconnue':'uncertainty',
            'photographie':'photo','photographier':'photo','photograph':'photo','photographing':'photo','photographia':'photo',
+           'observation':'observe','observations':'observe','observee':'observe','observes':'observe',
            'humide':'humid','humidite':'humid','wet':'humid','damp':'humid','moist':'humid',
            'trace':'trace','track':'trace','trail':'trace','objectif':'objective','mission':'mission'}
 
@@ -83,7 +84,7 @@ def concise_evidence(entries, question, *, limit=1, uncertainty_only=False, excl
         evidence_units = []
         for sentence_order, sentence in enumerate(sentences):
             excerpt = sentence
-            if sentence_order + 1 < len(sentences) and re.match(r'^(?:il|elle|ils|elles|ce chemin|cette voie|cela|it|they|this path)\b', sentences[sentence_order + 1], re.I):
+            if sentence_order + 1 < len(sentences) and re.match(r'^(?:il|elle|ils|elles|ce chemin|cette voie|ce qui|cela|it|they|this path)\b', sentences[sentence_order + 1], re.I):
                 excerpt += ' ' + sentences[sentence_order + 1]
             evidence_units.append((sentence_order, excerpt))
         best_for_entry = None
@@ -103,6 +104,8 @@ def concise_evidence(entries, question, *, limit=1, uncertainty_only=False, excl
             # as an answer; otherwise the caller must say the fact is unknown.
             required_overlap = 1 if uncertainty_only else (3 if len(query) >= 5 else 2)
             if uncertainty_only and 'uncertainty' not in overlap:
+                continue
+            if uncertainty_only and not (overlap - {'uncertainty'}):
                 continue
             if not overlap or len(overlap) < required_overlap or (not uncertainty_only and len(overlap) / max(1, len(query)) < 0.25):
                 continue
