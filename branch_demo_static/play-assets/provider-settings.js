@@ -88,6 +88,8 @@
     if (Array.isArray(models)) {
       const preferred = models.filter(row => c.id === 'embedding' ? row.kind === 'embedding' : row.kind === 'text');
       const other = c.specialized.checked ? models.filter(row => !preferred.includes(row)) : [];
+      const hidden = models.length - preferred.length - other.length;
+      c.status.textContent = models.length ? `${preferred.length + other.length} modèles proposés${hidden ? ` · ${hidden} modèles spécialisés masqués` : ''}. Le test vérifie celui que vous choisissez.` : 'Aucun modèle renvoyé par ce fournisseur.';
       for (const [title, rows] of [['Modèles proposés',preferred], ['Autres modèles disponibles · compatibilité à tester',other]]) {
         if (!rows.length) continue;
         const group = document.createElement('optgroup'); group.label = title;
@@ -108,7 +110,6 @@
       const result = await api('models', connection(c));
       if (sig !== signature(c) || request !== c.request || !c.root.isConnected) return;
       modelCache.set(sig,result.models); showModel(c,result.models);
-      c.status.textContent = result.models.length ? `${result.models.length} modèles disponibles. Le test vérifie celui que vous choisissez.` : 'Aucun modèle renvoyé par ce fournisseur.';
     } catch(error) {
       if (sig === signature(c) && request === c.request) c.status.textContent=error.message;
     } finally { if (request === c.request) c.refresh.disabled=false; }

@@ -6868,6 +6868,7 @@ def _attempt_role_text_with_fault_containment(state: dict[str, Any], *, role: st
         return {'ok': False, 'reason': 'no_provider_configured', 'text': '', 'source': 'no_provider_configured', 'ladder': ladder_for_role(role_name)}
 
     last_reason = 'unusable_output'
+    mutation_repair_reason = ''
     attempt_limit = max_provider_attempts_per_role(state)
     attempt_count = 0
     for index, cfg in enumerate(candidates):
@@ -6879,6 +6880,8 @@ def _attempt_role_text_with_fault_containment(state: dict[str, Any], *, role: st
                 break
             if last_reason == 'repeated_gm_reply':
                 prompt += '\nThe previous output repeated a recent reply. Answer the new declaration specifically; acknowledge unchanged facts briefly instead of copying that reply. Do not invent a change merely to be different.'
+            if mutation_repair_reason:
+                prompt += '\nThe previous state_changes block was rejected: ' + mutation_repair_reason + ' Correct the block and the matching prose. If the action is impossible, explain why and return <state_changes>[]</state_changes>. Do not invent success to pass validation.'
             attempt_count += 1
             try:
                 result = _call_provider_with_runtime_cfg(state, role=role_name, cfg=cfg, system_prompt=system_prompt, user_prompt=prompt, generation_turn_offset=generation_turn_offset)
@@ -6897,6 +6900,7 @@ def _attempt_role_text_with_fault_containment(state: dict[str, Any], *, role: st
                     raw_provider_text, auxiliary_state_changes = split_changes(raw_provider_text)
                 except ValueError as exc:
                     last_reason = str(exc)
+                    mutation_repair_reason = last_reason
                     _record_runtime_fault_event(state, role=role_name, status='invalid_output', stage=stage, reason=last_reason, cfg=cfg)
                     continue
             if role_name == 'gm_presenter' and '<gm_ruling>' in raw_provider_text:
@@ -6939,6 +6943,7 @@ def _attempt_role_text_with_fault_containment(state: dict[str, Any], *, role: st
                     apply_changes(deepcopy(state), auxiliary_state_changes, public_text=normalized.get('text') or '', **mutation_context)
                 except ValueError as exc:
                     validation = {'ok': False, 'reason': str(exc)}
+                    mutation_repair_reason = str(exc)
             if validation.get('ok'):
                 effective_stage = 'repair_normalize_if_possible' if normalized.get('repairs') else stage
                 recovered = (index > 0) or effective_stage != 'normal_attempt'
@@ -12246,7 +12251,11 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         str((_game_behavior_policy(state) or {}).get('adjudicationMode') or '') == 'narrative_first'
         and str(gm_source or '').startswith('director_stack:')
     )
-    physical_resolution = _physical_resolution_translation(state=state, actor_name=actor_name, action_text=text, action_kind=resolution.action_kind, target_actor_id=target_actor_id, resolution=resolution, total_progress=total_progress, total_threat=total_threat, scene=scene, previous_status=previous_status, item_effect=item_effect, harm_effect=harm_effect)
+    from branch_demo.state_changes import requested_change
+    unconfirmed_mutation = (gm_source == 'fault_containment_minimum_continuity'
+                            and bool(requested_change(text)) and not resolution.roll
+                            and not total_progress and not total_threat and not item_effect and not harm_effect)
+    physical_resolution = None if unconfirmed_mutation else _physical_resolution_translation(state=state, actor_name=actor_name, action_text=text, action_kind=resolution.action_kind, target_actor_id=target_actor_id, resolution=resolution, total_progress=total_progress, total_threat=total_threat, scene=scene, previous_status=previous_status, item_effect=item_effect, harm_effect=harm_effect)
     if isinstance(physical_resolution, dict) and str(physical_resolution.get('summaryText') or '').strip():
         physical_seed = _select_seed_from_kit(state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}, 'consequence', profile=str(physical_resolution.get('worldChange') or ''))
         _append_history(state, _history_event('system', 'Outcome', str(physical_resolution.get('summaryText') or ''), details={'messageClass': 'physical_resolution', 'actionKind': resolution.action_kind, 'targetActorId': target_actor_id, 'targetActorName': _resolve_actor_name(state, target_actor_id) if target_actor_id else '', 'beatSeedId': str(physical_seed.get('id') or ''), 'certainty': str(physical_resolution.get('certainty') or 'explicit')}))

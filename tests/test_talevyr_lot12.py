@@ -178,6 +178,7 @@ def test_gm_state_contract_retries_missing_confirmation_then_commits_once(game,m
     resolution=engine.TurnResolution('freeform',None,0,0,'freeform','')
     text,source,_=engine._produce_gm_response_with_ruling(state,actor=actor,actor_name=actor['name'],action_text='Je prends le Ruban bleu.',resolution=resolution)
     assert len(calls)==2 and '<state_changes>' not in text and source=='director_stack:test'
+    assert 'Le MJ doit confirmer les changements' in calls[1]['user_prompt']
     assert actor['inventory'].count('Ruban bleu')==1 and actor['equipment']['bag'].count('Ruban bleu')==1
 
 

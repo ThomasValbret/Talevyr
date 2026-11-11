@@ -81,7 +81,7 @@ if BRANCH_STATIC_DIR.exists():
             # already-started table.  Keep the setup shell visible so the host
             # receives an understandable recovery path instead of a redirect to
             # an empty player table.
-            if bundle is not None and str(lobby.get('phase') or state_lobby.get('phase') or '') == 'in_play':
+            if bundle is not None and request.query_params.get('host') != '1' and str(lobby.get('phase') or state_lobby.get('phase') or '') == 'in_play':
                 target = f"/table?session={session_id}"
                 if join_code:
                     target += f"&joinCode={join_code}"
