@@ -172,6 +172,8 @@ def call_chat_provider_stream(*, provider: str, model: str, system_prompt: str, 
         }
         if token_limit > 0:
             payload['options']['num_predict'] = token_limit
+        if model.lower().split('/')[-1].split(':')[0] == 'qwen3':
+            payload['think'] = False
         for line in _post_json_lines(_ollama_api_url(resolved_base, 'chat'), payload, headers=_ollama_headers(normalized, api_key_env, resolved_base), timeout=timeout):
             try:
                 data = json.loads(line)
@@ -337,6 +339,8 @@ def call_chat_provider(*, provider: str, model: str, system_prompt: str, user_pr
         }
         if token_limit > 0:
             payload['options']['num_predict'] = token_limit
+        if model.lower().split('/')[-1].split(':')[0] == 'qwen3':
+            payload['think'] = False
         data = _post_json(_ollama_api_url(resolved_base, 'chat'), payload, headers=_ollama_headers(normalized, api_key_env, resolved_base), timeout=timeout)
         content = ''
         message = data.get('message') if isinstance(data.get('message'), dict) else {}
@@ -431,7 +435,7 @@ def list_provider_models(*, provider: str, base_url: str = '', api_key_env: str 
             continue
         # Listing is not a capability probe. Preserve unknown/fine-tuned models.
         low = name.lower()
-        kind = 'embedding' if 'embed' in low or 'bge' in low or 'e5-' in low else 'text'
+        kind = 'embedding' if any(x in low for x in ('embed', 'bge', 'e5-', 'paraphrase-multilingual')) else 'text'
         if any(x in low for x in ('tts', 'transcrib', 'whisper', 'image', 'dall-e', 'realtime', 'moderation', 'sora', 'audio')):
             kind = 'other'
         models[name] = {'id': name, 'kind': kind}
