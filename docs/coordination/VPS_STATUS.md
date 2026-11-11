@@ -56,3 +56,44 @@ Deux copies de recette de genres différents ont été jouées par la console et
 Talevyr est actif et supervisé par `talevyr.service` depuis `/opt/Talevyr-release`; le code réellement servi est `40b04f3c7c7a583f05880d6ce61e1a379872a72d`. Santé et interface publique répondent 200, les données ont survécu aux redémarrages du seul service, la sauvegarde est restaurable et les deux copies de recette ont été conservées.
 
 Prochaine correction applicative recommandée : reproduire puis corriger l’échec de transfert d’objet par le parcours IA et vérifier à nouveau narration, inventaire canonique et sauvegarde/reprise. Continuer ensuite avec les campagnes et contrôles de connaissances privées détaillés dans `docs/CODEX_VPS_MISSION.md`. La validation visuelle aux dimensions inspectées, les deux parties réelles et leurs limites sont documentées; aucune certification de facturation, audio ou accessibilité n’est revendiquée.
+
+## Suite aux défauts de transfert et de déplacement — 11 novembre 2026, 18:00 UTC
+
+Cette section actualise les défauts et l’état de déploiement ci-dessus. Les parties et captures précédentes restent des preuves historiques pour leur propre version.
+
+### Version, intégration et exploitation
+
+- SHA de départ de cette reprise : `54e14c6a46efccfa133836261643924cf0d72ad6`.
+- Correctif applicatif testé, intégré à `main` et déployé : `f6c2d22dc24ff4272e220d55a34930876c8cdda7`. La branche de travail unique était `codex/gameplay-fixes-2026-11-11`; intégration fast-forward, sans écraser de modification concurrente.
+- Checkout servi : `/opt/Talevyr-release`, branche `codex/vps-status-2026-11-11`, HEAD `f6c2d22`; le checkout local historique `/opt/Talevyr` et ses modifications sont préservés.
+- `talevyr.service` a été redémarré seul après déploiement et de nouveau après sauvegarde du parcours. Il est actif, supervisé par systemd, Uvicorn utilise le code du checkout `/opt/Talevyr-release`; `/healthz` et `/play` répondent HTTP 200. Aucun autre service ni le VPS n’a été redémarré.
+- La sauvegarde d’exploitation et le test de restauration isolée déjà documentés plus haut restent disponibles. Pour ce parcours, la commande publique de sauvegarde a créé le slot `post-deploy-transfer-movement-20261111` dans la copie de recette de production. Après le redémarrage de Talevyr, le chargement public du slot a restitué lieu, inventaires et présences ci-dessous. Les campagnes historiques n’ont pas été modifiées.
+
+### Causes établies et corrections
+
+**Transfert.** La demande exacte était : « Je confie à Aster Quill mon terminal et matériel de terrain pour qu’elle compare localement les journaux sans modifier les données. Je le lui prête pour l’examen, elle devra me le rendre ensuite. » Le joueur et Aster possédaient chacun un objet au même libellé. Avant correction, le fournisseur citait la déclaration du joueur comme preuve de sa propre narration ou omettait une ligne du transfert/retour ; le validateur refusait alors la proposition et l’inventaire restait intact. Un autre défaut de routage envoyait le retour demandé à la réponse conversationnelle directe d’Aster, hors du parcours MJ qui applique les mutations.
+
+Le correctif a resserré la preuve exigée (extrait exact de la narration publique du MJ, avec le destinataire et l’acceptation dans le bon sens), distingué don/prêt/retour et routé les demandes de transfert seulement quand l’état confirme objet, détenteur et destinataire. Il conserve l’autorité et l’atomicité du serveur, identifie l’objet prêté par son identité canonique malgré le libellé homonyme, et refuse sans mutation une répétition quand le donneur ne possède plus l’objet. Il ne demande pas de confirmation superflue pour un transfert clair.
+
+**Déplacement.** Le fournisseur racontait parfois un déplacement mais produisait une preuve provenant du texte du joueur et une destination abrégée ; le validateur strict ne reconnaissait pas l’abréviation pourtant rattachée au lieu explicitement nommé. Le correctif demande une narration de résultat exploitable et accepte l’abréviation seulement si ses tokens ordonnés correspondent suffisamment au nom d’une destination connue explicitement demandée. La détection distingue déplacements déclaratifs des questions, négations et projets futurs. Elle ne force pas les conversations à faire bouger la scène ni ne déplace automatiquement les acteurs présents.
+
+**Messages français.** Les replis des résultats physiques étaient codés en anglais, indépendamment de la langue du fournisseur. Ils sont maintenant localisés en français. Le récapitulatif s’appuie sur le diff d’état faisant autorité pour ne pas dire « aucun changement » après une mutation effectivement acceptée. Les erreurs techniques restent diagnostiques côté système et ne deviennent pas des conséquences fictives.
+
+### Recette automatisée et IA réelle
+
+- `qa/run_lot13_checks.py` sur le candidat `f6c2d22` : 41 suites, 451 tests Python et 79 tests JavaScript réussis, aucun échec. `git diff --check` réussi. Les tests ciblés transfert/mouvement/français sont inclus dans ce total. Le contrôle statique de déploiement passe ; le contrôle Docker ne s’applique pas à cette installation systemd.
+- Sur une copie de campagne SF isolée, avec l’API publique et `openai/gpt-4.1-mini`, le prêt a été accepté. État : inventaire d’Ilex vide, Aster détient deux entrées homonymes, dont l’instance prêtée reste la propriété d’Ilex. La demande de répétition n’a pas dupliqué le transfert. L’ordre « Aster Quill, rends-moi maintenant mon terminal et matériel de terrain » a rendu l’instance prêtée à Ilex ; l’objet original d’Aster est resté à Aster. Le slot de sauvegarde/reprise isolée a conservé ces deux identités et inventaires.
+- Après déploiement, le même prêt clair a été rejoué par la console/API publique sur la copie de recette persistante. Le texte du MJ a confirmé l’acceptation ; l’événement canonique de résultat a confirmé le transfert. L’état serveur a retiré l’objet d’Ilex et ajouté une deuxième entrée à l’inventaire d’Aster. Aucun doublon additionnel ni aller-retour automatique n’a été produit.
+- Après déploiement, l’action « Je rejoins Cinder-Loop au centre de coordination Mesh, secteur Delta-7 du Voidfront Mesh » a réellement déplacé Ilex et Cinder-Loop au lieu désigné. Aster est restée au sas de maintenance ; Marshal Thorn est resté au centre. Le texte du MJ et l’événement de résultat concordent avec ces positions. Un chargement de sauvegarde après redémarrage a confirmé les mêmes positions et inventaires.
+- Les journaux systemd confirment les requêtes `/action`, `/save`, `/load-slot`, puis le démarrage réussi de l’unique service Talevyr. Le code chargé a été vérifié par le cwd du processus et le HEAD du checkout servi.
+- Usages affichés pour la copie de recette du parcours déployé après les deux actions : 21 appels live / 14 040 tokens de sortie demandés ; préparation : 3 appels / 5 896 tokens demandés. Ce sont les compteurs cumulés visibles après l’essai, pas une mesure marginale fiable. `actualBillingKnown=false`, tokens de prompt non mesurés ; coût monétaire et solde disponible sur l’enveloppe initiale de 10 € restent inconnus. Aucun achat ni recharge.
+- Trace expurgée des cas candidats : `qa/artifacts/vps/2026-11-11-gameplay-regressions.json`. Aucun secret ni jeton n’y figure.
+
+### Limites et suites
+
+- Une mutation de transfert acceptée a été rejouée avec un fournisseur réel et persistée après redémarrage. Le refus d’un transfert illégitime est couvert par les régressions automatisées, mais aucun refus réel avec fournisseur n’a été rejoué après cette correction.
+- La correction du déplacement est testée unitairement pour question, négation, futur et ambiguïtés ; les vérifications IA réelle/déployée de cette passe couvrent un déplacement explicite. Une clarification réelle puis son annulation n’ont pas été rejouées.
+- Les connaissances privées et l’isolation entre sièges n’ont pas été rejouées dans cette passe ; les résultats antérieurs restent historiques, pas une validation de `f6c2d22` sur ces dimensions. Les campagnes multi-genres de 20 interventions ne sont pas rejouées ici.
+- Aucun fichier d’interface n’a été modifié. Les captures bureau/mobile précédentes restent valides pour l’ancienne version inspectée ; aucun nouveau contrôle visuel du navigateur n’a été effectué pour cette livraison backend. Une revue visuelle est à refaire si les modifications d’interface deviennent nécessaires.
+- Les longues conversations restent un mode de jeu valide : aucune pression, progression automatique, scène ou dépense tactique n’a été ajoutée pour les raccourcir.
+- Prochaine action concrète : rejouer avec un fournisseur réel les refus/ambiguïtés et la question privée avec deux sièges, puis inspecter les écrans visuellement si des corrections frontend sont nécessaires. Le code transféré et déplacé est toutefois livré, actif et vérifié après sauvegarde/reprise.
