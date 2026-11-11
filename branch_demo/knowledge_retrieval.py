@@ -15,6 +15,10 @@ ALIASES = {'professeur':'profession', 'professeure':'profession', 'professor':'p
            'unknown':'uncertainty','uncertain':'uncertainty','inconnu':'uncertainty','inconnue':'uncertainty',
            'photographie':'photo','photographier':'photo','photograph':'photo','photographing':'photo','photographia':'photo',
            'observation':'observe','observations':'observe','observee':'observe','observes':'observe',
+           'route':'path','sentier':'path','chemin':'path','passage':'path','path':'path','trail':'path',
+           'dernier':'recency','derniere':'recency','derniers':'recency','dernieres':'recency',
+           'recent':'recency','recemment':'recency','recentement':'recency','last':'recency','recently':'recency',
+           'deduit':'inference','deduction':'inference','inference':'inference',
            'humide':'humid','humidite':'humid','wet':'humid','damp':'humid','moist':'humid',
            'trace':'trace','track':'trace','trail':'trace','objectif':'objective','mission':'mission'}
 
@@ -84,8 +88,9 @@ def concise_evidence(entries, question, *, limit=1, uncertainty_only=False, excl
         evidence_units = []
         for sentence_order, sentence in enumerate(sentences):
             excerpt = sentence
-            if sentence_order + 1 < len(sentences) and re.match(r'^(?:il|elle|ils|elles|ce chemin|cette voie|ce qui|cela|it|they|this path)\b', sentences[sentence_order + 1], re.I):
-                excerpt += ' ' + sentences[sentence_order + 1]
+            following = sentences[sentence_order + 1].lstrip('”»\" ') if sentence_order + 1 < len(sentences) else ''
+            if following and re.match(r'^(?:il|elle|ils|elles|ce chemin|cette voie|ce qui|mon d[ée]duit|ma d[ée]duction|sa d[ée]duction|cela|it|they|this path|my inference|my guess)\b', following, re.I):
+                excerpt += ' ' + following
             evidence_units.append((sentence_order, excerpt))
         best_for_entry = None
         unknown_for_entry = None
