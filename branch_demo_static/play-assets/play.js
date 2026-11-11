@@ -1233,7 +1233,7 @@ function renderProviderTruth() {
     const valid = validation.ok && validation.fingerprint === providerValidationFingerprint();
     els.providerValidationStatus.innerHTML = valid
       ? `<strong class="ok-text">Provider OK</strong><div>${escapeHtml(validation.amorce || 'Amorce MJ validée.')}</div>`
-      : `<strong>Provider non validé</strong><div>Le bouton “Créer la partie” reste verrouillé tant que le MJ IA n’a pas répondu à une première requête.</div>`;
+      : `<strong>Connexion à vérifier</strong><div role="status">${escapeHtml(validation.fingerprint === providerValidationFingerprint() && validation.errorMessage ? validation.errorMessage : 'Testez le MJ avant de créer la partie.')}</div><div>Vous pouvez changer de connexion ou de modèle, puis réessayer.</div>`;
   }
 }
 
@@ -1290,8 +1290,11 @@ async function validateCurrentProvider() {
   if (!els.setupForm) return;
   const provider = String(els.setupForm.provider?.value || '').trim();
   const model = String(els.setupForm.model?.value || '').trim();
+  const testedFingerprint = providerValidationFingerprint();
   if (!model) {
-    alert('Renseigne un modèle avant de valider le provider MJ IA.');
+    state.providerValidation = { ok: false, fingerprint: testedFingerprint, errorMessage: 'Choisissez un modèle avant de tester le MJ.' };
+    renderProviderTruth();
+    updateLaunchReadiness();
     return;
   }
   if (els.validateProviderButton) {
@@ -1307,15 +1310,13 @@ async function validateCurrentProvider() {
       temperature: Number(els.setupForm.temperature?.value || 0.2),
       worldSeed: `${els.setupForm.campaignName?.value || ''} ${els.setupForm.worldId?.value || ''} ${els.setupForm.scenarioId?.value || ''}`.trim(),
     };
-    const testedFingerprint = providerValidationFingerprint();
     const result = await getJson('/api/play/provider/validate', { method: 'POST', body: JSON.stringify(payload), activityTarget: 'play', activityLabel: 'Validation du MJ IA…' });
     if (testedFingerprint !== providerValidationFingerprint()) return;
     state.providerValidation = { ok: true, token: result.token || '', fingerprint: testedFingerprint, amorce: result.amorce || '', status: 'ok' };
     persistProviderValidation(state.providerValidation);
   } catch (error) {
-    console.error(error);
-    state.providerValidation = { ok: false, token: '', fingerprint: providerValidationFingerprint(), amorce: '', status: 'error' };
-    alert(`Validation provider impossible : ${error.message}`);
+    if (testedFingerprint !== providerValidationFingerprint()) return;
+    state.providerValidation = { ok: false, token: '', fingerprint: testedFingerprint, amorce: '', status: 'error', errorMessage: `Le test du MJ a échoué : ${error.message}` };
   } finally {
     if (els.validateProviderButton) {
       els.validateProviderButton.disabled = false;
