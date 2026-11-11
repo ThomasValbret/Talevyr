@@ -105,10 +105,33 @@ def question(session_id, actor_id, text, topic_id=''):
     if not text:
         raise ValueError('Écrivez votre question.')
     entries = knowledge_entries(state, actor_id)
-    from branch_demo.knowledge_retrieval import select, topic
+    from branch_demo.knowledge_retrieval import select, topic, concise_evidence, words as query_words
     selected = select(entries, text, topic_id)
+    asks_unknown = 'uncertainty' in query_words(text)
+    if not topic_id and not topic(text):
+        primary = concise_evidence(selected, text, limit=1, exclude_uncertainty=asks_unknown)
+        selected = primary
+        if asks_unknown:
+            # The broad top-three retrieval can miss a short explicit
+            # uncertainty sentence; search all authorized evidence for that
+            # second clause without changing the primary answer's ranking.
+            uncertain = concise_evidence(entries, text, limit=1, uncertainty_only=True)
+            if uncertain and (not primary or uncertain[0]['text'] != primary[0]['text']):
+                selected += uncertain
     evidence = [{k: r[k] for k in ('id','title','text','source')} for r in selected]
     answer = '\n\n'.join(r['title'] + ' — ' + r['text'] for r in evidence)
+    if asks_unknown:
+        mentioned = []
+        for group in state.get('actors', {}).values():
+            for other in group if isinstance(group, list) else []:
+                name = str(other.get('name') or '').strip()
+                parts = name.split()
+                if name and (name.casefold() in text.casefold() or (len(parts) > 1 and re.search(r'(?<!\w)' + re.escape(parts[0]) + r'(?!\w)', text, re.I))):
+                    mentioned.append(name)
+        if mentioned:
+            target = max(mentioned, key=len)
+            answer += ('\n\nLe savoir accessible ne précise pas ce que ' + target + ' ignore personnellement.' if french(state)
+                       else '\n\nThe available knowledge does not establish what ' + target + ' personally does not know.')
     if answer and topic(text) and not topic_id:
         answer = (('Votre fiche établit les éléments suivants. Un lien personnel absent de ces éléments reste à préciser.\n\n' if french(state) else 'Your sheet establishes the following. Any personal relationship absent from this evidence is not established.\n\n') + answer)
     if not answer:

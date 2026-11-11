@@ -8,6 +8,8 @@ from test_talevyr_lot7 import target_scene, command, persist
 from test_talevyr_lot12 import small_state, mutation
 from test_talevyr_lot11 import scenario
 from branch_demo import engine, providers, character_service
+from branch_demo.state_changes import instruction
+from branch_demo import table_round
 from branch_demo.narrative_focus import replace_generated_plan
 
 
@@ -21,6 +23,63 @@ def test_named_npc_can_guide_player_without_moving_the_rest_of_party(reverse):
     assert state['actors']['npcs'][0]['currentLocation'] == 'Moulin'
     assert state['actors']['aiPlayers'][0]['currentLocation'] == 'Place'
     assert engine._conversation_candidate_responder(state, actor_id='h', player_intent={'addressedToActorId': 'n'})['id'] == 'n'
+
+
+def test_unique_first_name_and_punctuated_evidence_confirm_guided_move():
+    state = small_state()
+    state['actors']['npcs'][0]['name'] = 'Aster Quill'
+    prose = 'Alice suit Aster Quill, qui la guide jusqu’au Moulin.'
+    rows = [
+        {'op': 'move', 'actorId': 'h', 'location': 'Moulin', 'evidence': 'Alice suit Aster Quill'},
+        {'op': 'move', 'actorId': 'n', 'location': 'Moulin', 'evidence': 'Aster Quill qui la guide'},
+    ]
+    mutation(state, rows, 'Je quitte la place et suis Aster vers le Moulin.', prose)
+    assert state['scene']['location'] == 'Moulin'
+    assert state['actors']['npcs'][0]['currentLocation'] == 'Moulin'
+    assert state['actors']['aiPlayers'][0]['currentLocation'] == 'Place'
+
+
+def test_ambiguous_first_name_cannot_authorize_npc_move():
+    state = small_state()
+    state['actors']['npcs'][0]['name'] = 'Aster Quill'
+    state['actors']['npcs'].append({'id': 'n2', 'name': 'Aster Vale', 'type': 'npc', 'currentLocation': 'Place'})
+    prose = 'Alice suit Aster Quill, qui la guide jusqu’au Moulin.'
+    rows = [
+        {'op': 'move', 'actorId': 'h', 'location': 'Moulin', 'evidence': 'Alice suit Aster Quill'},
+        {'op': 'move', 'actorId': 'n', 'location': 'Moulin', 'evidence': 'Aster Quill qui la guide'},
+    ]
+    before = deepcopy(state)
+    with pytest.raises(ValueError, match='autre personnage'):
+        mutation(state, rows, 'Je quitte la place et suis Aster vers le Moulin.', prose)
+    assert state == before
+
+
+def test_private_question_returns_relevant_sentences_and_explicit_unknown(game):
+    _, sid = game
+    state = engine._load_session_state(sid)
+    actor = state['actors']['humans'][0]
+    state['actors']['npcs'][0]['name'] = 'Aster Quill'
+    state['history'] = [
+        engine._history_event('gm', 'MJ', 'Une fête rassemble les habitants au village. La musique couvre les conversations.', source='director_stack:openai'),
+        engine._history_event('gm', 'MJ', 'Aster connaît un sentier qui évite les zones contestées. Il longe la rive ouest de la source et traverse un bosquet ancien.', source='director_stack:openai'),
+        engine._history_event('ai', 'Sable', 'Les villages discutent de l’usage de la source. Ce qui reste incertain est la répartition équitable de l’eau.', details={'messageClass': 'conversation_response'}, source='conversation_provider:openai'),
+    ]
+    persist(sid, state)
+    result = table_round.question(sid, actor['id'], 'Quelle route Aster connaît-elle pour éviter les zones contestées autour de la source, et qu’est-ce qu’elle ignore encore ?')
+    answer = result['answer']['answer']
+    assert 'rive ouest de la source' in answer
+    assert 'Ce qui reste incertain' in answer
+    assert 'ignore personnellement' in answer
+    assert 'Une fête rassemble' not in answer
+    assert any(row['source'] == 'observed_companion' for row in result['answer']['evidence'])
+    assert all(len(row['text']) < 400 for row in result['answer']['evidence'])
+
+
+def test_mutation_contract_requires_evidence_from_public_answer():
+    contract = instruction(
+        small_state(), 'h', 'Je quitte la place avec Aster pour le Moulin.'
+    )
+    assert 'never the player declaration' in contract
 
 
 @pytest.mark.parametrize('fault', ['human', 'remote', 'unnamed', 'different_destination', 'no_player_move', 'duplicate'])
@@ -63,6 +122,24 @@ def test_host_save_view_is_accessible_after_game_starts(game):
     assert ordinary.status_code == 307 and ordinary.headers['location'].startswith('/table?')
 
 
+def test_save_list_and_restore_require_host_capability(game):
+    client, sid, player_token, _, _ = target_scene(game)
+    path = f'/api/play/sessions/{sid}'
+    assert client.get(path + '/slots').status_code == 401
+    player_headers = {'X-Table-Capability': player_token}
+    assert client.get(path + '/slots', headers=player_headers).status_code == 403
+    assert client.post(path + '/load-slot', json={'slotName': 'missing'}).status_code == 401
+    assert client.post(path + '/load-slot', json={'slotName': 'missing'}, headers=player_headers).status_code == 403
+
+    state = engine._load_session_state(sid)
+    authorized = client.post(path + '/authorize-manager', json={'managerCode': state['lobby']['managerCode']})
+    assert authorized.status_code == 200
+    operator = authorized.json()['operatorCapability']['token']
+    operator_headers = {'X-Table-Capability': operator}
+    assert client.get(path + '/slots', headers=operator_headers).status_code == 200
+    assert client.post(path + '/load-slot', json={'slotName': 'missing'}, headers=operator_headers).status_code == 404
+
+
 def test_failed_move_has_one_service_notice_and_no_invented_consequence(game, monkeypatch):
     c, sid, token, aid, _ = target_scene(game)
     state = engine._load_session_state(sid)
@@ -73,6 +150,11 @@ def test_failed_move_has_one_service_notice_and_no_invented_consequence(game, mo
     # Plausible prose with no state receipt must not move the party or become a memory.
     monkeypatch.setattr(engine, '_call_provider_with_runtime_cfg', lambda *a, **k: {'text': 'Vous quittez la place et arrivez au Moulin. Le sentier est libre et chacun peut poursuivre son chemin.'})
     before = len(state['history'])
+    before_turn = state['turn']
+    before_turn_state = state['runtimeTurnState']
+    before_cursor = before_turn_state['turnCursor']
+    before_active = before_turn_state['activeActorId']
+    before_budgets = deepcopy(before_turn_state['actors'][aid]['currentBudgets'])
     response = command(c, sid, token, 'action', {'actorId': aid, 'text': 'Je quitte la place pour le Moulin.'})
     assert response.status_code == 200, response.text
     final = engine._load_session_state(sid)
@@ -82,6 +164,12 @@ def test_failed_move_has_one_service_notice_and_no_invented_consequence(game, mo
     assert not any(row.get('source') == 'physical_world_exposition' or row.get('details', {}).get('messageClass') == 'physical_resolution' for row in events)
     assert 'The attempt changes' not in json.dumps(events)
     assert not engine._pending_roll_requests(final)
+    assert final['turn'] == before_turn
+    assert final['runtimeTurnState']['turnCursor'] == before_cursor
+    assert final['runtimeTurnState']['activeActorId'] == before_active
+    assert final['runtimeTurnState']['actors'][aid]['currentBudgets'] == before_budgets
+    assert final['lastResolution']['phase'] == 'technical_failure'
+    assert final['lastResolution']['actionNotConsumed'] is True
 
 
 @pytest.mark.parametrize('stream', [False, True])

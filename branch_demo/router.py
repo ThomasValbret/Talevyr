@@ -1639,17 +1639,30 @@ def api_play_session_update_npc(session_id: str, npc_id: str, body: NpcRegieUpda
 
 
 @router.get('/sessions/{session_id}/slots')
-def api_play_session_slots(session_id: str):
+def api_play_session_slots(
+    session_id: str,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
     try:
+        validate_capability(session_id, x_table_capability, required_scope='command:save')
         return list_game_slots(session_id)
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
 
 
 @router.post('/sessions/{session_id}/load-slot')
-def api_play_session_load_slot(session_id: str, body: PlayLoadSlotRequest):
+def api_play_session_load_slot(
+    session_id: str,
+    body: PlayLoadSlotRequest,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
     try:
+        validate_capability(session_id, x_table_capability, required_scope='command:save')
         return load_game_slot(session_id, slot_name=body.slotName.strip(), target_session_id=body.sessionId.strip())
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f'Play slot not found: {exc.args[0]}') from exc
 

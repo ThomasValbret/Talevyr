@@ -24,6 +24,23 @@ def requested_change(text):
     return ''
 
 
+def _name_is_unambiguous_in_declaration(actor, roster, action_text):
+    name = normalized(actor.get('name', '')).strip()
+    if not name:
+        return False
+    declaration = normalized(asserted_text(action_text))
+    aliases = [name]
+    parts = name.split()
+    if len(parts) > 1:
+        first = parts[0]
+        matches = [row for row in roster.values()
+                   if normalized(row.get('name', '')).strip().split()[:1] == [first]]
+        if len(matches) == 1:
+            aliases.append(first)
+    return any(re.search(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', declaration)
+               for alias in aliases)
+
+
 def split_changes(text):
     match = re.search(r'<state_changes>(.*?)</state_changes>', text, re.S)
     if not match:
@@ -43,6 +60,7 @@ def instruction(state, actor_id, action_text):
     return ('\nSTATE MUTATION CONTRACT: if an object is acquired, transferred or dropped, or a character moves to a different place, '
             'append <state_changes>[...]</state_changes> in this same answer. Otherwise append <state_changes>[]</state_changes>, never a bare array in the public prose. '
             'Each row: {"op":"acquire|transfer|drop|move","actorId":"id","evidence":"exact short phrase in your public prose",'
+            'Evidence must quote your own public answer, never the player declaration or a fact outside that answer. '
             '"item":"object label","targetActorId":"recipient id","location":"short destination name"}. '
             'Only use fields relevant to the operation. Transfer/drop requires an item the actor actually carries. '
             'A move may include a co-located AI companion or NPC explicitly named in the declaration, voluntarily accompanying or guiding the acting character to the SAME destination. Include the acting character move too. Never move another human without their own action. '
@@ -84,12 +102,13 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
     for row in rows:
         aid = row.get('actorId'); op = row.get('op'); actor = roster.get(aid)
         evidence = normalized(row.get('evidence', '')).strip()
-        if not actor or len(evidence) < 8 or evidence not in normalized(public_text):
+        compact_evidence = ' '.join(evidence.split())
+        compact_public = ' '.join(normalized(public_text).split())
+        if not actor or len(compact_evidence) < 8 or compact_evidence not in compact_public:
             raise ValueError('Changement sans acteur ou preuve narrative valide.')
         if aid != actor_id:
-            name = normalized(actor.get('name', '')).strip()
-            if (op != 'move' or actor.get('type') not in {'ai', 'npc'} or not name
-                    or not re.search(r'(?<!\w)' + re.escape(name) + r'(?!\w)', normalized(asserted_text(action_text)))
+            if (op != 'move' or actor.get('type') not in {'ai', 'npc'} or not normalized(actor.get('name', '')).strip()
+                    or not _name_is_unambiguous_in_declaration(actor, roster, action_text)
                     or actor['currentLocation'] != origin or len(acting_moves) != 1
                     or normalized(row.get('location', '')) != normalized(acting_moves[0].get('location', ''))):
                 raise ValueError('Le changement appartient à un autre personnage.')

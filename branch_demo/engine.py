@@ -12010,6 +12010,11 @@ def _sync_scene_runtime_from_turn_state(state: dict[str, Any]) -> dict[str, Any]
 
 
 def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str, requested_roll: dict[str, Any] | None, resolved_roll: dict[str, Any] | None = None, explicit_action_id: str = '', resolved_action_hint: str = '', target_actor_id: str = '', legality: dict[str, Any] | None = None, history_logged: bool = False, request_id: str = '', arbitration_decision: dict[str, Any] | None = None, player_intent: dict[str, Any] | None = None, roll_request: dict[str, Any] | None = None, roll_visibility: str = 'public', tray_entry: dict[str, Any] | None = None, ai_response_context: dict[str, Any] | None = None, display_text: str = '', social_defense: dict[str, Any] | None = None) -> dict[str, Any]:
+    from branch_demo.state_changes import requested_change
+    # Mutation attempts need an exact rollback point: a provider outage must not
+    # spend the actor's turn or leave partial mechanics behind when no mutation
+    # was authoritatively confirmed. Ordinary dialogue avoids this state copy.
+    pre_mutation_state = deepcopy(state) if requested_change(text) else None
     actor = _get_actor_by_id(state, actor_id)
     actor_name = str((actor or {}).get('name') or 'Player')
     scene = state['scene']
@@ -12251,10 +12256,29 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         str((_game_behavior_policy(state) or {}).get('adjudicationMode') or '') == 'narrative_first'
         and str(gm_source or '').startswith('director_stack:')
     )
-    from branch_demo.state_changes import requested_change
     unconfirmed_mutation = (gm_source == 'fault_containment_minimum_continuity'
                             and bool(requested_change(text)) and not resolution.roll
                             and not total_progress and not total_threat and not item_effect and not harm_effect)
+    if unconfirmed_mutation and isinstance(pre_mutation_state, dict):
+        failed_state = state
+        state.clear()
+        state.update(pre_mutation_state)
+        # Keep observability for the provider failure while rolling back every
+        # game-state mutation, including turn/budget advancement and memories.
+        for key in ('runtimeFaultContainment', 'generationCostRuntime'):
+            if key in failed_state:
+                state[key] = deepcopy(failed_state[key])
+        if not history_logged:
+            _append_history(state, _history_event('player', actor_name, visible_action_text or text, details={'actorId': actor_id, 'requestId': request_id, 'technicalFailure': True}))
+        _append_history(state, _history_event('gm', 'MJ', gm_text, details={'actorId': actor_id, 'requestId': request_id, 'technicalFailure': True}, source=gm_source))
+        state['lastResolution'] = {
+            'phase': 'technical_failure', 'status': 'unconfirmed_mutation',
+            'actionNotConsumed': True, 'requestId': str(request_id or ''),
+            'actionText': visible_action_text or text,
+            'message': gm_text,
+        }
+        _touch_table_sync(state, kind='action_error')
+        return state['lastResolution']
     physical_resolution = None if unconfirmed_mutation else _physical_resolution_translation(state=state, actor_name=actor_name, action_text=text, action_kind=resolution.action_kind, target_actor_id=target_actor_id, resolution=resolution, total_progress=total_progress, total_threat=total_threat, scene=scene, previous_status=previous_status, item_effect=item_effect, harm_effect=harm_effect)
     if isinstance(physical_resolution, dict) and str(physical_resolution.get('summaryText') or '').strip():
         physical_seed = _select_seed_from_kit(state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}, 'consequence', profile=str(physical_resolution.get('worldChange') or ''))

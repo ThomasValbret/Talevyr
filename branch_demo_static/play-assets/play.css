@@ -181,6 +181,12 @@ textarea {
   color: var(--text);
 }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.character-studio-grid > .panel { min-width: 0; }
+.character-studio-grid .form-grid { min-width: 0; }
+.character-studio-grid .recent-list,
+.character-studio-grid .recent-item { min-width: 0; max-width: 100%; }
+.character-studio-grid .recent-item > div { overflow-wrap: anywhere; }
+.character-studio-grid .scene-sketch-thumb { max-width: 100%; }
 .panel {
   background: linear-gradient(180deg, var(--panel), var(--panel-2));
   border: 1px solid var(--border);
@@ -1265,6 +1271,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.25); }
   align-items: center;
 }
 @media (max-width: 720px) {
+  .character-studio-grid .form-grid { grid-template-columns: minmax(0, 1fr); }
   .compact-provider-validation {
     grid-template-columns: 1fr;
   }
