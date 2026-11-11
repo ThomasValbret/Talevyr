@@ -63,8 +63,8 @@ def mutation(state,rows,text,prose,**kw):
 
 
 def test_possessions_update_bag_inventory_and_ledger_atomically():
-    state=small_state(); prose='Alice remet la Clef cuivre à Sable.'
-    row={'op':'transfer','actorId':'h','targetActorId':'c','item':'Clef cuivre','evidence':prose}
+    state=small_state(); prose='Alice remet la Clef cuivre à Sable. Sable accepte la clef et la prend.'
+    row={'op':'transfer','actorId':'h','targetActorId':'c','item':'Clef cuivre','evidence':'Alice remet la Clef cuivre à Sable'}
     mutation(state,[row],'Je donne la Clef cuivre à Sable.',prose)
     human=state['actors']['humans'][0];companion=state['actors']['aiPlayers'][0]
     assert human['inventory']==[] and human['equipment']['bag']==[]

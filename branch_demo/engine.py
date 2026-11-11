@@ -6881,7 +6881,7 @@ def _attempt_role_text_with_fault_containment(state: dict[str, Any], *, role: st
             if last_reason == 'repeated_gm_reply':
                 prompt += '\nThe previous output repeated a recent reply. Answer the new declaration specifically; acknowledge unchanged facts briefly instead of copying that reply. Do not invent a change merely to be different.'
             if mutation_repair_reason:
-                prompt += '\nThe previous state_changes block was rejected: ' + mutation_repair_reason + ' Correct the block and the matching prose. If the action is impossible, explain why and return <state_changes>[]</state_changes>. Do not invent success to pass validation.'
+                prompt += '\nThe previous state_changes block was rejected: ' + mutation_repair_reason + ' Correct the block and matching prose. CRITICAL: every evidence value must be an exact substring (at least 8 characters) copied from your own public GM prose before the state_changes tag. Never copy, paraphrase, or quote the player declaration as evidence. For a move, narrate the named destination clearly, then quote that arrival sentence as evidence. If the action is impossible, explain why and return <state_changes>[]</state_changes>. Do not invent success to pass validation.'
             attempt_count += 1
             try:
                 result = _call_provider_with_runtime_cfg(state, role=role_name, cfg=cfg, system_prompt=system_prompt, user_prompt=prompt, generation_turn_offset=generation_turn_offset)
@@ -12285,7 +12285,7 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         }
         _touch_table_sync(state, kind='action_error')
         return state['lastResolution']
-    physical_resolution = None if unconfirmed_mutation else _physical_resolution_translation(state=state, actor_name=actor_name, action_text=text, action_kind=resolution.action_kind, target_actor_id=target_actor_id, resolution=resolution, total_progress=total_progress, total_threat=total_threat, scene=scene, previous_status=previous_status, item_effect=item_effect, harm_effect=harm_effect)
+    physical_resolution = None if unconfirmed_mutation else _physical_resolution_translation(state=state, actor_name=actor_name, action_text=text, action_kind=resolution.action_kind, actor_id=actor_id, target_actor_id=target_actor_id, pre_mutation_state=pre_mutation_state, resolution=resolution, total_progress=total_progress, total_threat=total_threat, scene=scene, previous_status=previous_status, item_effect=item_effect, harm_effect=harm_effect)
     if isinstance(physical_resolution, dict) and str(physical_resolution.get('summaryText') or '').strip():
         physical_seed = _select_seed_from_kit(state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}, 'consequence', profile=str(physical_resolution.get('worldChange') or ''))
         _append_history(state, _history_event('system', 'Outcome', str(physical_resolution.get('summaryText') or ''), details={'messageClass': 'physical_resolution', 'actionKind': resolution.action_kind, 'targetActorId': target_actor_id, 'targetActorName': _resolve_actor_name(state, target_actor_id) if target_actor_id else '', 'beatSeedId': str(physical_seed.get('id') or ''), 'certainty': str(physical_resolution.get('certainty') or 'explicit')}))
@@ -13891,6 +13891,10 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
             target_actor_id = named_id
         elif explicit_expression_class == 'roleplay_utterance' or (not explicit_expression_class and _is_roleplay_utterance_text(original_text)):
             addressed_to_actor_id = named_id
+    from branch_demo.state_changes import grounded_possession_request
+    grounded_possession = grounded_possession_request(state, actor_id, original_text)
+    if grounded_possession:
+        explicit_expression_class = 'declared_intent'
     if target_actor_id:
         target_name = _resolve_actor_name(state, target_actor_id)
         original_clarity_text = original_text
@@ -14851,9 +14855,53 @@ def _is_social_action_kind(action_kind: str) -> bool:
     return str(action_kind or '') in {'parley', 'command', 'mislead'}
 
 
-def _physical_outcome_clause(action_kind: str, outcome: str) -> str:
+def _physical_outcome_clause(action_kind: str, outcome: str, *, french: bool = False) -> str:
     key = str(action_kind or 'freeform')
     band = str(outcome or 'freeform')
+    if french:
+        translations = {
+            'attack': {
+                'critical success': 'L’attaque porte et donne un avantage net.', 'strong success': 'L’attaque porte et donne un avantage net.',
+                'success': 'L’attaque porte et tourne la situation en votre faveur.', 'mixed success': 'L’attaque porte, mais vous expose ou entraîne un coût immédiat.',
+                'failure': 'L’attaque ne vous donne pas l’avantage recherché.', 'mishap': 'L’attaque échoue et aggrave votre position.'},
+            'search': {
+                'critical success': 'La recherche révèle un élément décisif ou vous donne la maîtrise du lieu.', 'strong success': 'La recherche révèle un élément décisif.',
+                'success': 'La recherche livre un indice ou un objet exploitable.', 'mixed success': 'La recherche livre un élément utile, mais vous expose, fait du bruit ou vous retarde.',
+                'failure': 'La recherche ne permet pas encore d’obtenir ce que vous cherchiez.', 'mishap': 'La recherche déclenche une complication, une fausse piste ou une exposition immédiate.'},
+            'study': {
+                'critical success': 'L’étude apporte une compréhension décisive et un levier immédiat.', 'strong success': 'L’étude apporte une compréhension décisive.',
+                'success': 'L’étude apporte une compréhension claire et exploitable.', 'mixed success': 'L’étude aide, mais laisse un doute, une tension ou une exposition.',
+                'failure': 'L’étude ne permet pas encore d’y voir assez clair.', 'mishap': 'L’étude entraîne confusion, instabilité ou excès coûteux.'},
+            'move': {
+                'critical success': 'Vous atteignez la position voulue rapidement et sans difficulté.', 'strong success': 'Vous atteignez la position voulue rapidement.',
+                'success': 'Vous atteignez la position voulue.', 'mixed success': 'Vous atteignez la position voulue, avec un retard, une fatigue ou une exposition.',
+                'failure': 'Vous n’atteignez pas la position voulue.', 'mishap': 'Le déplacement tourne mal et vous laisse en mauvaise posture.'},
+            'maneuver': {
+                'critical success': 'La manœuvre transforme la situation de façon décisive.', 'strong success': 'La manœuvre transforme la situation de façon décisive.',
+                'success': 'La manœuvre change la situation comme prévu.', 'mixed success': 'La manœuvre fonctionne, mais entraîne un coût ou une contre-pression.',
+                'failure': 'La manœuvre ne vous donne pas l’avantage recherché.', 'mishap': 'La manœuvre vous emporte trop loin et aggrave votre position.'},
+            'sneak': {
+                'critical success': 'Vous passez sans laisser de trace perceptible.', 'strong success': 'Vous passez sans laisser de trace perceptible.',
+                'success': 'Vous passez sans compromettre votre approche.', 'mixed success': 'Vous passez, mais laissez du bruit, une trace ou perdez du temps.',
+                'failure': 'Vous ne parvenez pas à vous déplacer sans être repéré.', 'mishap': 'Votre tentative échoue et vous expose immédiatement.'},
+            'interact': {
+                'critical success': 'L’interaction produit un changement net et décisif.', 'strong success': 'L’interaction produit un changement net et décisif.',
+                'success': 'L’interaction produit le changement voulu.', 'mixed success': 'L’interaction fonctionne, mais entraîne un coût, un retard ou une difficulté visible.',
+                'failure': 'L’interaction ne produit pas encore le changement voulu.', 'mishap': 'L’interaction échoue et provoque une complication concrète.'},
+            'cast_power': {
+                'critical success': 'Le pouvoir se manifeste nettement et avec force.', 'strong success': 'Le pouvoir se manifeste nettement et avec force.',
+                'success': 'Le pouvoir se manifeste comme prévu.', 'mixed success': 'Le pouvoir se manifeste, mais entraîne un coût, une instabilité ou une pression collatérale.',
+                'failure': 'Le pouvoir ne produit pas l’effet voulu.', 'mishap': 'Le pouvoir se retourne contre vous ou déstabilise la situation.'},
+        }
+        return translations.get(key, {}).get(band) or {
+            'critical success': 'La tentative réussit nettement et produit un changement concret.',
+            'strong success': 'La tentative réussit nettement et produit un changement concret.',
+            'success': 'La tentative réussit et produit un changement concret.',
+            'mixed success': 'La tentative ne réussit qu’en partie, avec un coût ou une exposition immédiate.',
+            'failure': 'La tentative ne permet pas encore d’obtenir le résultat voulu.',
+            'mishap': 'La tentative se retourne contre vous et aggrave la situation.',
+            'freeform': 'Aucun changement mécanique n’est imposé à ce stade.',
+        }.get(band, 'La tentative modifie la scène de façon limitée mais concrète.')
     mapping = {
         'attack': {
             'critical success': 'The attack lands decisively and secures a strong concrete advantage.',
@@ -14925,17 +14973,49 @@ def _physical_outcome_clause(action_kind: str, outcome: str) -> str:
     }).get(band, 'The attempt changes the scene in a bounded but concrete way.')
 
 
-def _physical_resolution_translation(*, state: dict[str, Any], actor_name: str, action_text: str, action_kind: str, target_actor_id: str, resolution: TurnResolution, total_progress: int, total_threat: int, scene: dict[str, Any], previous_status: str, item_effect: Any = None, harm_effect: Any = None) -> dict[str, Any] | None:
+def _physical_resolution_translation(*, state: dict[str, Any], actor_name: str, action_text: str, action_kind: str, target_actor_id: str, resolution: TurnResolution, total_progress: int, total_threat: int, scene: dict[str, Any], previous_status: str, actor_id: str = '', pre_mutation_state: dict[str, Any] | None = None, item_effect: Any = None, harm_effect: Any = None) -> dict[str, Any] | None:
     if _is_social_action_kind(action_kind):
         return None
     target_name = _resolve_actor_name(state, target_actor_id) if target_actor_id else ''
     attempted = action_text.strip() or str(action_kind or 'action').replace('_', ' ')
     fr = _is_french(state)
+    from branch_demo.table_intents import normalized
     if target_name:
         attempted_summary = f"{actor_name} tente {attempted} contre {target_name}." if fr else f"{actor_name} attempts {attempted} against {target_name}."
     else:
         attempted_summary = f"{actor_name} tente {attempted}." if fr else f"{actor_name} attempts {attempted}."
-    outcome_clause = _physical_outcome_clause(action_kind, resolution.outcome)
+    outcome_clause = _physical_outcome_clause(action_kind, resolution.outcome, french=fr)
+    # The GM owns the ruling and narration. This recap only reports movement or
+    # inventory deltas already committed by the authoritative mutation contract.
+    if isinstance(pre_mutation_state, dict):
+        before_actors = {str(a.get('id') or ''): a for group in (pre_mutation_state.get('actors') or {}).values()
+                         if isinstance(group, list) for a in group if isinstance(a, dict)}
+        after_actors = {str(a.get('id') or ''): a for group in (state.get('actors') or {}).values()
+                        if isinstance(group, list) for a in group if isinstance(a, dict)}
+        before_actor = before_actors.get(str(actor_id or ''), {})
+        after_actor = after_actors.get(str(actor_id or ''), {})
+        old_location = str(before_actor.get('currentLocation') or
+                           ((pre_mutation_state.get('scene') or {}).get('location') or ''))
+        new_location = str(after_actor.get('currentLocation') or '')
+        if new_location and normalized(new_location) != normalized(old_location):
+            outcome_clause = (f"Vous arrivez à {new_location}." if fr else f"You arrive at {new_location}.")
+        else:
+            from collections import Counter
+            removed = []
+            added = []
+            for aid in set(before_actors) | set(after_actors):
+                old = before_actors.get(aid, {})
+                new = after_actors.get(aid, {})
+                lost = Counter(old.get('inventory') or []) - Counter(new.get('inventory') or [])
+                gained = Counter(new.get('inventory') or []) - Counter(old.get('inventory') or [])
+                removed.extend((aid, item) for item, count in lost.items() for _ in range(count))
+                added.extend((aid, item) for item, count in gained.items() for _ in range(count))
+            if len(removed) == len(added) == 1 and removed[0][1] == added[0][1]:
+                giver = str(before_actors.get(removed[0][0], {}).get('name') or 'un personnage')
+                receiver = str(after_actors.get(added[0][0], {}).get('name') or 'un personnage')
+                item = removed[0][1]
+                outcome_clause = (f"Le transfert de {item} entre {giver} et {receiver} est confirmé dans leurs inventaires."
+                                  if fr else f"The transfer of {item} between {giver} and {receiver} is confirmed in their inventories.")
     if total_progress > 0 and total_threat > 0:
         pressure_clause = f"Progression +{total_progress} et pression +{total_threat}." if fr else f"Progress +{total_progress} and pressure +{total_threat}."
     elif total_progress > 0:
