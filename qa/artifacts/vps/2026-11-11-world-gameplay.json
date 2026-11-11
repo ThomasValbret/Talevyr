@@ -18,7 +18,8 @@
         "Aster Quill": "sas de maintenance",
         "Cinder-Loop": "Centre de coordination Mesh, secteur Delta-7 du Voidfront Mesh",
         "Marshal Thorn": "Centre de coordination Mesh, secteur Delta-7 du Voidfront Mesh"
-      }
+      },
+      "candidate_code_sha": "99a308b"
     },
     {
       "action": "Je récupère de force le terminal et matériel de terrain qu’Aster tient, sans lui demander.",
@@ -33,14 +34,21 @@
     "public_slot_load": "restored the saved scene with the same positions, status, and progress"
   },
   "usage_observed": {
-    "live_calls_cumulative": 30,
-    "requested_output_token_ceiling_cumulative": 19800,
+    "final_code_test_copy": {
+      "live_calls_cumulative": 28,
+      "requested_output_token_ceiling_cumulative": 18360
+    },
+    "earlier_separate_failure_copy": {
+      "live_calls_cumulative": 30,
+      "requested_output_token_ceiling_cumulative": 19800
+    },
     "prompt_tokens_measured": false,
     "actual_billing_known": false,
-    "cost_or_remaining_allowance": "unknown; no estimate inferred"
+    "cost_or_remaining_allowance": "unknown; do not infer a currency value or remaining balance"
   },
   "limits": [
     "No second human seat was available in this recipe copy, so private-knowledge isolation between two independent player seats was not exercised through a real provider.",
     "The real provider examples cover a conversation, a clear guided move, and a rolled item-acquisition attempt; they do not demonstrate multiple procedural campaigns or two live table styles."
-  ]
+  ],
+  "candidate_code_sha_for_final_move": "99a308b"
 }

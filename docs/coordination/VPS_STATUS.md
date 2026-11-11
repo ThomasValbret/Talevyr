@@ -97,3 +97,48 @@ Le correctif a resserré la preuve exigée (extrait exact de la narration publiq
 - Aucun fichier d’interface n’a été modifié. Les captures bureau/mobile précédentes restent valides pour l’ancienne version inspectée ; aucun nouveau contrôle visuel du navigateur n’a été effectué pour cette livraison backend. Une revue visuelle est à refaire si les modifications d’interface deviennent nécessaires.
 - Les longues conversations restent un mode de jeu valide : aucune pression, progression automatique, scène ou dépense tactique n’a été ajoutée pour les raccourcir.
 - Prochaine action concrète : rejouer avec un fournisseur réel les refus/ambiguïtés et la question privée avec deux sièges, puis inspecter les écrans visuellement si des corrections frontend sont nécessaires. Le code transféré et déplacé est toutefois livré, actif et vérifié après sauvegarde/reprise.
+
+## Lot gameplay vivant — 11 novembre 2026
+
+### Version et contrôles
+
+- Dépôt récupéré avec `git fetch origin`; base documentaire/app de cette passe : `e5e2482a846851129c41ae8ffa8ea110f03e1a5d`. Branche de travail dédiée : `codex/world-driven-gameplay-2026-11-11`.
+- SHA applicatif testé : `99a308beea97933fa6703e4fb5408b24085182b5` (`Add world-grounded living campaign gameplay`). Le commit comprend les régressions ciblées et une trace expurgée. `git diff --check` passe.
+- `qa/run_lot13_checks.py` sur le candidat : 42 suites, 456 tests Python et 79 tests JavaScript, tous avec code retour nul. Le total antérieur de référence (41 suites, 451 Python, 79 JavaScript) est augmenté des cinq tests v298.
+- Suites ciblées après les modifications finales : 41 tests Python (v298, v295, v296, v283) réussis ; le test table UI a aussi passé ses 7 contrôles DOM. Le test source v296 vérifie les libellés de résumé du dernier passage inter-scène et des éléments persistants.
+- Le serveur candidat utilisait une copie SQLite cohérente, distincte de la base de `talevyr.service`, sur le port loopback 8002. Il a été arrêté après les essais. La production n’a pas encore été redémarrée par cette passe ; son code demeure `f6c2d22` jusqu’à intégration et déploiement vérifiés.
+
+### Changements livrés dans le candidat
+
+- La campagne fournit cinq formes de situation avec conflit, enjeux, pression, démarches possibles et formes de résolution. Le profil de style intervient dans le choix : sur le même squelette d’enquête, `mystery_pressure` et `intrigue_web` proposent des dynamiques différentes. Les scènes récentes sont comparées par objectif et pression ; le MJ IA reçoit la consigne de changer de structure quand elle se répète sous d’autres noms, sauf conséquence établie qui justifie un retour.
+- À l’ouverture, le style choisi est rendu visible dans le cadre de scène en français et plusieurs pistes déjà préparées sont présentées comme des possibilités, sans en faire un menu obligatoire. La sélection déterministe par graine choisit parmi les fronts, entrées et amorces préparés ; les enjeux et issues restent arbitrés par le MJ IA. Aucun moteur de narration déterministe pur n’a été ajouté.
+- Le prompt vivant du MJ reçoit le lieu, l’objectif et la pression courants, les structures de scènes précédentes, les formes adaptées au style, les compétences et le matériel réels du PJ agissant, son développement canonique, les faits historiques accessibles à ce PJ, ainsi que les objectifs pertinents des PNJ/compagnons et des fronts. Les objectifs privés sont identifiés comme contexte MJ, non comme savoir du PJ. Le choix courant du joueur reste explicite dans ce prompt. Une conversation utile n’est pas interrompue et n’a pas à déclencher une progression tactique.
+- Les historiques et faits privés sont filtrés selon le siège agissant jusque dans le prompt complet et les réponses conversationnelles. La nouvelle carte de table montre le dernier passage inter-scène et les éléments persistants publics.
+
+### Jeu réel avec le fournisseur
+
+- Sur une copie isolée, une question demandant le chemin vers le sas et précisant « je ne pars pas » a reçu une réponse conversationnelle d’Aster ; aucune position n’a changé.
+- Sur le SHA `99a308beea97933fa6703e4fb5408b24085182b5`, l’ordre « Je rejoins Aster Quill au sas de maintenance, seul. Cinder-Loop reste au centre de coordination Mesh. » a produit une narration du MJ OpenAI et une mutation cohérente : Ilex rejoint Aster ; Cinder-Loop et Marshal restent au centre ; Aster ne bouge pas. Le lieu de scène devient le sas.
+- Une copie distincte a reçu une demande de don à Aster alors qu’elle était dans un autre lieu. La génération a basculé sur le repli technique français ; aucun inventaire ni événement canonique n’a changé. C’est un résultat sans mutation, mais pas une preuve d’un refus du MJ motivé par la fiction.
+- Une tentative séparée de prendre de force l’objet tenu par Aster a déclenché un jet manuel `2d6+3`. Après le résultat classé « réussite nette », le fournisseur n’a pas produit de résultat MJ exploitable : le repli de continuité a laissé les inventaires et la chronologie intacts, mais la résolution mécanique a fait passer la scène à `resolved` (progression 5, menace 2) sans résoudre l’acquisition tentée. Ce défaut de concordance action/résultat reste ouvert et n’est pas présenté comme corrigé par ce lot.
+- Une sauvegarde publique de la copie candidate, un redémarrage de son processus isolé, puis un chargement public du slot ont conservé positions, état de scène et progression. Ce contrôle ne valide pas une reprise réelle après redémarrage de production.
+- Les compteurs visibles sur les copies de recette indiquaient 28 appels live et 18 360 tokens de sortie demandés pour la copie jouée sur `99a308beea97933fa6703e4fb5408b24085182b5`. Une copie d’essai distincte ayant inclus une tentative supplémentaire affichait 30 appels et 19 800 tokens demandés. Ce sont des compteurs cumulés et des plafonds demandés, pas la consommation marginale. `promptTokensMeasured=false`, `actualBillingKnown=false`; coût et solde restant de l’enveloppe initiale de 10 € inconnus. Aucun achat, recharge ou relèvement de plafond.
+- Trace expurgée : `qa/artifacts/vps/2026-11-11-world-gameplay.json`.
+
+### Variantes, fiche, vécu et décision
+
+- Les tests v298 gardent le monde et le squelette d’enquête identiques et ne changent que le style : l’enquête met en avant témoignages et preuves, l’intrigue sociale met en avant promesses, réputation et conditions d’accord. Douze graines de recette donnent plusieurs lieux d’entrée tout en gardant la même situation préparée disponible.
+- Les comparaisons unitaires font varier un facteur à la fois : Investigation/Discrétion et matériel de la fiche modifient le contexte de démarches ; un fait canonique acquis et visible par le PJ apparaît dans son contexte de MJ ; une déclaration différente modifie l’action que le MJ doit résoudre. Les contrôles de développement canonique et de fondamentaux des règles restent verts.
+- Cela prouve la transmission des facteurs aux cadres de décision du MJ et les mutations de lieu réelles ; cela ne prouve pas encore, par parties complètes, la variété de plusieurs campagnes, les effets relationnels persistants d’une promesse, une initiative de faction effectivement jouée, ni une proposition de compagnon suivie d’une décision laissée aux joueurs.
+
+### Vérifications restantes
+
+- **Priorité haute :** rejouer un refus de transfert avec une raison fictionnelle fournie par le MJ et vérifier narration, événement et inventaire. Le cas réel ci-dessus a atteint un repli technique.
+- **Priorité haute :** corriger ou circonscrire l’acquisition tentée contre un objet détenu par un PNJ : le test réel a exposé une scène résolue sans que l’objet change de détenteur. Ne pas élargir l’autorité de mutation sans contrat explicite.
+- **À rejouer :** déclaration de déplacement ambiguë, clarification ciblée, annulation, puis destination choisie ; la question et la négation réelles n’ont pas déplacé le PJ comme attendu, et les tests couvrent séparément des cas de classification.
+- **À rejouer :** visibilité privée de A contre un siège B indépendant, partage limité au fait choisi, puis sauvegarde/reprise. Les tests vérifient le filtrage actor-scoped du prompt complet, mais la copie réelle ne comportait qu’un siège humain.
+- **Qualité et interface :** aucune capture visuelle fraîche du nouveau résumé de continuité n’a été prise sur cette version ; seuls DOM/tests source et l’ancien contrôle visuel restent disponibles. Deux styles ont été comparés en génération structurée, mais aucune deuxième campagne réelle de style social n’a été jouée.
+
+### État de service
+
+- À ce point du compte rendu, `talevyr.service` n’a pas encore été mis à jour pour le SHA `99a308beea97933fa6703e4fb5408b24085182b5`. L’ancien SHA servi reste `f6c2d22`; l’état courant de `/healthz` et `/play` reste à vérifier après intégration. Le prochain geste est d’intégrer le SHA testé, déployer par le checkout de production existant, contrôler l’unité et les routes, puis exécuter un parcours bref de santé sur la version servie. La partie de continuité avec transfert/refus et deux sièges demeure une limite explicite, même si le déploiement technique passe.
