@@ -11,6 +11,7 @@ from branch_demo import engine, providers, character_service
 from branch_demo.state_changes import instruction
 from branch_demo import table_round
 from branch_demo.narrative_focus import replace_generated_plan
+from test_talevyr_character_templates import actor_for
 
 
 @pytest.mark.parametrize('reverse', [False, True])
@@ -37,6 +38,20 @@ def test_unique_first_name_and_punctuated_evidence_confirm_guided_move():
     assert state['scene']['location'] == 'Moulin'
     assert state['actors']['npcs'][0]['currentLocation'] == 'Moulin'
     assert state['actors']['aiPlayers'][0]['currentLocation'] == 'Place'
+
+
+def test_search_roll_displays_the_sheet_skill_that_supplies_its_modifier():
+    actor, _, _ = actor_for('2d6', setting='science_fiction')
+    next(row for row in actor['rulesSheet']['skills'] if row['id'] == 'investigation')['value'] = 3
+    state = {'content': {'ruleset': {'id': 'graphwrite_edge'}}}
+    proposal = engine._suggest_roll_request_from_intent(
+        state, actor=actor,
+        text='J’analyse les journaux du terminal pour identifier la route du flux.',
+    )
+    assert proposal['label'] == 'search'
+    assert proposal['stat'] == 'wits'
+    assert proposal['skill'] == 'investigation'
+    assert proposal['formula'] == '2d6+3'
 
 
 def test_ambiguous_first_name_cannot_authorize_npc_move():

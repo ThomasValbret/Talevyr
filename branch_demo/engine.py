@@ -9004,6 +9004,12 @@ def _suggest_roll_request_from_intent(state: dict[str, Any], *, actor: dict[str,
         grounded = actor_action_modifier(actor, ruleset_id, label)
         modifier = int(grounded.get('modifier') or 0)
         proposal = build_check_proposal(ruleset_id, action_id=label, actor_modifier=modifier, game=(actor.get('rulesSheet') or {}).get('ruleGame'))
+        # The classifier's natural-language profile can be more specific than
+        # the rules catalogue's generic freeform fallback. Keep the modifier
+        # calculation above (which is grounded in the sheet), and expose the
+        # matching stat/skill to the player instead of the fallback "general".
+        proposal['stat'] = str(profile.get('stat') or proposal.get('stat') or 'wits')
+        proposal['skill'] = str(profile.get('skill') or proposal.get('skill') or 'general')
         proposal['modifierSource'] = str(grounded.get('source') or '')
         return {
             **proposal,
