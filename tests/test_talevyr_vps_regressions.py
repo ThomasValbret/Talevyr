@@ -113,6 +113,7 @@ def test_mutation_contract_requires_evidence_from_public_answer():
         small_state(), 'h', 'Je quitte la place avec Aster pour le Moulin.'
     )
     assert 'never the player declaration' in contract
+    assert 'exact item label must also appear in your public prose' in contract
 
 
 @pytest.mark.parametrize('fault', ['human', 'remote', 'unnamed', 'different_destination', 'no_player_move', 'duplicate'])

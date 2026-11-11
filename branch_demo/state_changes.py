@@ -62,6 +62,7 @@ def instruction(state, actor_id, action_text):
             'Each row: {"op":"acquire|transfer|drop|move","actorId":"id","evidence":"exact short phrase in your public prose",'
             'Evidence must quote your own public answer, never the player declaration or a fact outside that answer. '
             '"item":"object label","targetActorId":"recipient id","location":"short destination name"}. '
+            'For acquire, transfer or drop, the exact item label must also appear in your public prose; do not substitute a synonym or abbreviation. '
             'Only use fields relevant to the operation. Transfer/drop requires an item the actor actually carries. '
             'A move may include a co-located AI companion or NPC explicitly named in the declaration, voluntarily accompanying or guiding the acting character to the SAME destination. Include the acting character move too. Never move another human without their own action. '
             'Narrate only confirmed outcomes. Possessions and moves must match this block; '
