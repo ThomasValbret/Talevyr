@@ -1856,7 +1856,7 @@ function renderNarrativeFeed(viewData, syncData) {
     els.narrativeFeed.innerHTML = '<div class="tabletop-narrative-empty">Le récit apparaîtra ici dès que le MJ pose la première scène.</div>';
     return;
   }
-  const markup = rows.slice(-100).map((entry, index) => {
+  let markup = rows.slice(-100).map((entry, index) => {
     const label = String(entry.label || narrativeEntryLabel(entry));
     const rawSpeaker = String(entry.speaker || entry.actorName || '');
     const speaker = ['MJ','GM',label].includes(rawSpeaker) ? '' : rawSpeaker;
@@ -1868,6 +1868,17 @@ function renderNarrativeFeed(viewData, syncData) {
       <div>${text}</div>
     </article>`;
   }).join('');
+  const continuity = viewData?.view?.worldContinuity || {};
+  const lastTransition = continuity.lastTransition || {};
+  if (lastTransition.publicText) {
+    const persistent = Array.isArray(continuity.currentLocation?.publicElements)
+      ? continuity.currentLocation.publicElements.filter((row) => row?.persistence === 'persistent' && row?.summary)
+      : [];
+    const retained = persistent.length
+      ? `<div><strong>Éléments persistants</strong><ul>${persistent.slice(0, 4).map((row) => `<li>${escapeHtml(row.summary)}</li>`).join('')}</ul></div>`
+      : '';
+    markup += `<aside class="tabletop-continuity-summary"><strong>Dernier passage inter-scène</strong><p>${escapeHtml(lastTransition.publicText)}</p>${retained}</aside>`;
+  }
   if (els.narrativeFeed.dataset.rendered === markup) return;
   const scroll = document.getElementById('table-story-scroll');
   const firstRender = !els.narrativeFeed.dataset.rendered;

@@ -104,6 +104,10 @@ body.tabletop-player-portal.tabletop-live #table-play-section { padding: 0; bord
 .tabletop-narrative-line header span { border: 1px solid var(--table-border); border-radius: 4px; color: var(--table-accent); padding: 3px 6px; font: 600 9px var(--table-font-body); text-transform: uppercase; letter-spacing: .08em; }
 .tabletop-narrative-line header strong { font-size: 11px; font-weight: 500; color: var(--table-muted-ink); }
 .tabletop-narrative-line > div { font: 19px/1.75 Georgia, "Times New Roman", serif; color: var(--table-ink); overflow-wrap: anywhere; }
+.tabletop-continuity-summary { border-left: 2px solid var(--table-accent); padding: 12px 16px; background: var(--table-accent-soft); color: var(--table-ink); font-size: 13px; line-height: 1.6; }
+.tabletop-continuity-summary > strong { display: block; margin-bottom: 6px; color: var(--table-accent); font: 600 10px var(--table-font-body); letter-spacing: .08em; text-transform: uppercase; }
+.tabletop-continuity-summary p { margin: 0 0 8px; }
+.tabletop-continuity-summary ul { margin: 4px 0 0; padding-left: 20px; }
 .tabletop-narrative-line:is(.narrative-player, .narrative-declaration) { padding: 14px 18px; border-left: 2px solid var(--table-accent); background: var(--table-accent-soft); }
 .tabletop-narrative-line:is(.narrative-player, .narrative-declaration) > div { font-size: 17px; }
 .tabletop-live-turn-stream { margin-bottom: 24px; border-radius: 6px; }

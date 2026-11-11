@@ -11,7 +11,7 @@ OUT=ROOT/'qa'/'artifacts'/'lot13';OUT.mkdir(parents=True,exist_ok=True)
 # this runner rather than an unrelated system Python without app dependencies.
 os.environ['PATH'] = str(Path(sys.executable).parent) + os.pathsep + os.environ.get('PATH', '')
 os.environ['PYTHONPATH'] = str(ROOT) + os.pathsep + os.environ.get('PYTHONPATH', '')
-SUITES=['test_talevyr_vps_regressions','test_talevyr_lot13_deploy','test_talevyr_lot13','test_talevyr_lot12','test_talevyr_lot11','test_v254_provider_recovery_first_scenario_plan','test_v255_provider_budgets_npc_opening_branching','test_v282_canonical_consequences_and_generation_cost','test_talevyr_lot10','test_talevyr_lot8','test_talevyr_lot7','test_talevyr_lot6','test_talevyr_character_templates','test_talevyr_lot5_integration','test_talevyr_lobby_characters',
+SUITES=['test_talevyr_vps_regressions','test_talevyr_lot13_deploy','test_talevyr_lot13','test_talevyr_lot12','test_talevyr_lot11','test_v254_provider_recovery_first_scenario_plan','test_v255_provider_budgets_npc_opening_branching','test_v282_canonical_consequences_and_generation_cost','test_v298_living_campaign_gameplay','test_talevyr_lot10','test_talevyr_lot8','test_talevyr_lot7','test_talevyr_lot6','test_talevyr_character_templates','test_talevyr_lot5_integration','test_talevyr_lobby_characters',
         'test_talevyr_launch_workflow','test_talevyr_launch_integration','test_talevyr_provider_settings',
         'test_talevyr_connections_integration','test_v108_character_assets_compatibility_and_sync','test_v277_authoritative_session_boundary','test_v297_human_test_readiness_qa',
         'test_v280_longitudinal_character_agency','test_v283_character_development_from_canonical_history',

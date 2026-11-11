@@ -360,7 +360,7 @@ def public_temporal_bundle(state: dict[str, Any], *, actor_id: str = '') -> dict
     }
 
 
-def canonical_temporal_prompt_frame(state: dict[str, Any], *, max_events: int = 6, max_facts: int = 10) -> str:
+def canonical_temporal_prompt_frame(state: dict[str, Any], *, max_events: int = 6, max_facts: int = 10, actor_id: str = '') -> str:
     """Compact authoritative frame for the GM/operator side.
 
     Unlike actor projections this may include role-scoped facts because the GM is
@@ -370,15 +370,20 @@ def canonical_temporal_prompt_frame(state: dict[str, Any], *, max_events: int = 
     ensure_temporal_memory(state)
     events = [
         row for row in (state['canonicalTimeline'].get('events') or [])
-        if isinstance(row, dict) and str(row.get('kind') or '') not in {'session_state_established', 'legacy_snapshot_import'}
+        if isinstance(row, dict)
+        and str(row.get('kind') or '') not in {'session_state_established', 'legacy_snapshot_import'}
+        and (not actor_id or _event_visible_to_actor(row, actor_id))
     ][-max(1, max_events):]
     facts = [
         row for row in (state['canonicalFacts'].get('facts') or {}).values()
         if isinstance(row, dict) and not str(row.get('key') or '').startswith('scene.')
+        and (not actor_id or _fact_visible_to_actor(row, actor_id))
     ]
     facts.sort(key=lambda row: (int(row.get('validFromSeq') or 0), str(row.get('key') or '')), reverse=True)
     facts = facts[:max(1, max_facts)]
     lines = ['Canonical campaign timeline (authoritative; newer facts supersede older ones):']
+    if actor_id:
+        lines.append('Knowledge scope: only shared facts and facts this acting character has actually learned; omit another seat’s private discoveries.')
     if facts:
         lines.append('Current facts:')
         for row in facts:

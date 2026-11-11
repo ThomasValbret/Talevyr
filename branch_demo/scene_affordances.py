@@ -674,6 +674,122 @@ def build_scene_opportunity_prompt_frame(state: dict[str, Any], *, action_text: 
     )
 
 
+def build_living_campaign_prompt_frame(
+    state: dict[str, Any],
+    *,
+    actor: dict[str, Any] | None,
+    action_text: str = '',
+    max_recent_scenes: int = 3,
+) -> str:
+    """Give the AI GM a bounded, state-grounded campaign generation frame.
+
+    This frame is intentionally advisory: it supplies style, established
+    history, character affordances and recent scene dynamics without choosing
+    outcomes or making an ordinary conversation advance time.
+    """
+    actor = actor if isinstance(actor, dict) else {}
+    prepared = state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}
+    profile = prepared.get('tableStyleProfile') if isinstance(prepared.get('tableStyleProfile'), dict) else {}
+    axes = prepared.get('scenarioAxes') if isinstance(prepared.get('scenarioAxes'), dict) else {}
+    style = str(profile.get('mode') or profile.get('style') or axes.get('tableStyleMode') or '').strip()
+    style_intent = str(profile.get('description') or profile.get('guidance') or profile.get('tone') or '').strip()
+    scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
+    runtime = state.get('worldContinuityRuntime') if isinstance(state.get('worldContinuityRuntime'), dict) else {}
+    ledger = [row for row in (runtime.get('sceneLedger') or []) if isinstance(row, dict)]
+    recent_scenes = []
+    for row in ledger[-max(1, min(4, int(max_recent_scenes))):]:
+        objective = _clean(row.get('objective') or '', 130)
+        danger = _clean(row.get('danger') or '', 130)
+        if objective or danger:
+            recent_scenes.append(f"{objective or 'enjeu non formulé'} / {danger or 'pression non formulée'}")
+
+    sheet = actor.get('rulesSheet') if isinstance(actor.get('rulesSheet'), dict) else {}
+    skills = [row for row in (sheet.get('skills') or []) if isinstance(row, dict) and str(row.get('name') or '').strip()]
+    skills.sort(key=lambda row: (-int(row.get('value') or 0), str(row.get('name') or '')))
+    skill_line = ', '.join(
+        f"{_clean(row.get('name'), 48)} {int(row.get('value') or 0)}"
+        for row in skills[:5]
+    )
+    inventory = actor.get('inventory') if isinstance(actor.get('inventory'), list) else []
+    equipment_names = []
+    for item in inventory:
+        label = str(item.get('name') or item.get('label') or '') if isinstance(item, dict) else str(item)
+        label = _clean(label, 50)
+        if label and label not in equipment_names:
+            equipment_names.append(label)
+    equipment_line = ', '.join(equipment_names[:5])
+
+    lived_frame = ''
+    temporal_frame = ''
+    actor_id = str(actor.get('id') or '')
+    if actor_id:
+        try:
+            from branch_demo.character_development import character_development_prompt_frame
+            lived_frame = character_development_prompt_frame(state, actor_id, max_priorities=3, max_relationships=2)
+        except (KeyError, TypeError, ValueError):
+            lived_frame = ''
+        try:
+            from branch_demo.temporal_memory import canonical_temporal_prompt_frame
+            temporal_frame = canonical_temporal_prompt_frame(state, max_events=3, max_facts=5, actor_id=actor_id)
+        except (KeyError, TypeError, ValueError):
+            temporal_frame = ''
+
+    parts = [
+        'Living campaign frame (AI GM authority; grounded suggestions, not a deterministic script):',
+        f"chosenStyle={style or 'unspecified'}" + (f" — {style_intent[:180]}" if style_intent else ''),
+        f"currentSituation={_clean(scene.get('objective') or '', 180)}; pressure={_clean(scene.get('danger') or '', 180)}; place={_clean(scene.get('location') or '', 100)}",
+    ]
+    if recent_scenes:
+        parts.append('recentSceneStructures=' + ' | '.join(recent_scenes))
+    situation_patterns = [row for row in (prepared.get('situationPatterns') or []) if isinstance(row, dict)]
+    if situation_patterns:
+        parts.append('availableSituationShapes=' + ' | '.join(
+            f"{_clean(row.get('id'), 36)}: {_clean(row.get('conflict'), 110)}; stakes={_clean(row.get('stakes'), 72)}; pressure={_clean(row.get('pressure'), 72)}; approaches={_clean(row.get('approaches'), 120)}; outcomeSpace={_clean(row.get('possibleResolutionShape'), 100)}"
+            for row in situation_patterns[:4]
+        ))
+    actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
+    current_location = str(scene.get('location') or '').strip().casefold()
+    motivations = []
+    for group_name in ('npcs', 'aiPlayers'):
+        for row in actors.get(group_name, []) if isinstance(actors.get(group_name), list) else []:
+            if not isinstance(row, dict):
+                continue
+            location = str(row.get('currentLocation') or row.get('location') or '').strip()
+            if location and current_location and location.casefold() != current_location:
+                continue
+            name = _clean(row.get('name') or '', 48)
+            goal = _clean(row.get('objective') or row.get('agenda') or row.get('providerAgenda') or row.get('privateObjective') or '', 110)
+            if name and goal:
+                motivations.append(f"{name}: {goal}")
+    if motivations:
+        parts.append('relevantNonHumanActorGoals (GM-only; do not assume player characters know private goals)=' + ' | '.join(motivations[:4]))
+    fronts = [row for row in (prepared.get('fronts') or []) if isinstance(row, dict)]
+    if fronts:
+        parts.append('campaignFronts=' + ' | '.join(
+            f"{_clean(row.get('name'), 54)}: goal={_clean(row.get('drive') or row.get('objective'), 90)}; pressure={_clean(row.get('pressure') or row.get('escalation'), 75)}"
+            for row in fronts[:3]
+        ))
+    if skill_line:
+        parts.append(f"actingCharacterSheetSkills={skill_line}; use the actual rules sheet to open or tune a plausible approach, never to dictate the player’s choice")
+    if equipment_line:
+        parts.append(f"availableEquipment={equipment_line}")
+    if lived_frame:
+        parts.append('establishedCharacterDevelopment=' + lived_frame[:900])
+    if temporal_frame:
+        parts.append('actorScopedCanonicalHistory=' + temporal_frame[:1200])
+    if action_text.strip():
+        parts.append(f"currentPlayerDecision={_clean(action_text, 220)}")
+    parts.append(
+        'For a natural opening or scene transition, combine the chosen style with current world conditions, actors’ own goals, established events and relevant character facts. '
+        'Give enough observable information to act and leave more than one plausible approach when the situation supports them. '
+        'Compare conflict, stakes, pressure, approaches and resolution shape with recent scenes; avoid repeating the same structure under new names unless an established consequence has materially changed it. '
+        'A return is welcome when it pays off a player choice or changed world state. Do not interrupt a useful conversation, force an incident, advance a tactical turn, or impose a choice just to create variety. '
+        'A companion may offer or prepare a plan, but must leave consequential group commitment to the players unless they delegated it. Factions may act on their own established clocks and goals; show only evidence available to the characters and leave their response open. '
+        'Treat only canonical, evidenced events as established history; keep a rumor, proposal or NPC claim at its actual certainty and visibility. The current player action controls what their character attempts; rules and world state control the outcome.'
+    )
+    return '\n'.join(parts)[:3000]
+
+
 def split_gm_opportunity_directives(text: str, *, max_items: int = 2) -> tuple[str, list[dict[str, Any]]]:
     raw = str(text or '')
     match = _OPPORTUNITY_PATTERN.search(raw)

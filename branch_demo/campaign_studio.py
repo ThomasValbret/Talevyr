@@ -75,6 +75,40 @@ def _narrative_beats(*, skeleton: str, visible_hook: str, hidden_truth: str, fro
     ]
 
 
+def _situation_patterns(*, skeleton: str, visible_hook: str, stakes: str, faction: dict[str, Any], region: dict[str, Any], style_mode: str = '') -> list[dict[str, Any]]:
+    """Offer the live AI GM distinct, world-bound situation shapes to adapt."""
+    if style_mode == 'intrigue_web':
+        skeleton = 'court_intrigue'
+    if skeleton == 'investigation' or style_mode == 'mystery_pressure':
+        patterns = [
+            ('conflicting_witnesses', 'Deux témoins concordent sur le fait mais divergent sur qui a pu agir.', 'crédibilité et protection', 'temps avant que leurs versions soient publiées', 'entretiens séparés; comparaison de traces; protection négociée', 'témoignage exploitable avec une source encore incertaine'),
+            ('contested_access', 'Un registre utile existe, mais deux autorités peuvent légalement en contrôler l’accès.', 'preuve contre légitimité', 'risque de faire disparaître ou fuiter le dossier', 'demander un mandat; négocier un accès; chercher une copie latérale', 'accès consenti, dette institutionnelle ou preuve partielle'),
+            ('material_chain', 'Une trace matérielle relie le lieu à un trajet, sans identifier encore son auteur.', 'préserver la chaîne de preuve', 'le site est utilisé et la trace peut se dégrader', 'expertise; reconstitution; suivi discret', 'chaîne crédible ou découverte gagnée au prix d’une exposition'),
+            ('public_leak', 'Un fragment vrai circule déjà mêlé à une accusation impossible à vérifier.', 'vérité et réputation', 'la rumeur devance la vérification', 'corroborer; corriger publiquement; retrouver la source', 'information rectifiée ou réputation engagée avant certitude'),
+            ('beneficiary_bargain', f"Un bénéficiaire propose un accès lié à {stakes}, en échange d’un cadrage qui l’arrange.", 'accès contre indépendance', 'la fenêtre de négociation se referme avec la publication de « {visible_hook[:90]} »', 'négocier; refuser et suivre une autre piste; accepter sans garantir la conclusion', 'accord limité, piste indépendante ou dette clairement assumée'),
+        ]
+    elif skeleton == 'court_intrigue':
+        patterns = [
+            ('reciprocal_obligations', 'Deux maisons réclament des promesses incompatibles avant de soutenir la même décision.', 'loyauté et autonomie', 'une séance publique va rendre le refus visible', 'audience privée; médiation; contre-proposition publique', 'accord borné ou rupture assumée'),
+            ('gift_with_terms', 'Un avantage réel est offert, mais son coût futur n’est pas encore fixé.', 'faveur contre dépendance', 'le don sera annoncé avant que ses conditions soient clarifiées', 'accepter avec limites; faire préciser; décliner sans humilier', 'dette explicitée, relation préservée ou influence refusée'),
+            ('public_private_split', 'La version officielle protège une personne tandis qu’un témoin demande une réparation privée.', 'justice et stabilité', 'la prochaine déclaration officielle peut rendre les deux voies incompatibles', 'négocier une réparation; documenter; rendre le différend public', 'réparation, preuve protégée ou coût politique'),
+            ('coalition_price', f"{faction.get('name') or 'Une faction'} offre son soutien si {region.get('name') or 'la région'} accepte une condition contestée.", 'solidarité contre indépendance', 'les alliés attendent une réponse mais aucune action n’est encore irréversible', 'construire une coalition; isoler la condition; chercher un autre garant', 'soutien conditionnel, compromis ou autre alliance'),
+            ('misread_signal', 'Un geste de protocole peut être une marque de respect ou une mise à l’épreuve, selon qui en confirme le sens.', 'dignité et interprétation', 'une réponse trop rapide fixera publiquement une lecture contestable', 'demander le sens; répondre par un geste; vérifier discrètement', 'intention clarifiée ou malentendu qui reste réparable'),
+        ]
+    else:
+        patterns = [
+            ('resource_bottleneck', 'Une ressource commune devient disponible sous une contrainte nouvelle.', 'répartition et confiance', 'la disponibilité baisse au rythme déjà établi par la fiction', 'réparer; partager; trouver une source de rechange', 'ressource sauvée, dette ou perte répartie'),
+            ('route_choice', 'Deux itinéraires restent praticables mais exposent à des risques différents.', 'temps contre sécurité', 'un changement du monde rend l’itinéraire connu moins fiable', 'reconnaître; négocier un passage; s’engager sur une route', 'choix informé et conséquence propre au trajet'),
+            ('local_disagreement', 'Des acteurs locaux veulent des issues différentes au même problème concret.', 'besoin immédiat et conséquence à long terme', 'la relation change si personne ne reconnaît le désaccord', 'écouter séparément; proposer un échange; agir sans arbitrer leur conflit', 'accord partiel, relation modifiée ou problème laissé ouvert'),
+            ('trace_with_history', 'Un détail du lieu porte une conséquence d’une décision antérieure, sans dicter son interprétation.', 'mémoire et usage présent', 'la trace s’altère ou change de valeur par l’usage', 'examiner; demander à un témoin; réutiliser ou préserver', 'fait confirmé, usage changé ou question ouverte'),
+            ('factional_move', f"{faction.get('name') or 'Une faction'} met en œuvre un objectif déjà établi, visible par un effet local.", 'objectif factionnel et autonomie des habitants', 'le mouvement suit son horloge connue, pas une échéance inventée', 'observer; parler à l’acteur concerné; contrer ou laisser faire', 'initiative adverse accomplie; réponse laissée aux joueurs'),
+        ]
+    return [
+        {'id': key, 'conflict': conflict, 'stakes': stake, 'pressure': pressure, 'approaches': approaches, 'possibleResolutionShape': ending}
+        for key, conflict, stake, pressure, approaches, ending in patterns
+    ]
+
+
 def _hidden_architecture(*, chosen_faction: dict[str, Any], chosen_region: dict[str, Any], hidden_truth: str, exits: list[str]) -> dict[str, Any]:
     return {
         'publicMask': f"The visible problem is framed as a local crisis inside {chosen_region.get('name') or 'the current district'}.",
@@ -1183,6 +1217,14 @@ def generate_campaign_frame(payload: dict[str, Any] | None, *, world: PackRecord
     lead_web = _lead_web(visible_hook=visible_hook, chosen_region=chosen_region, chosen_faction=chosen_faction, fronts=fronts, routes=contingency_routes, scene_templates=scene_templates, count=max(3, int(complexity['routes'])))
     player_discovery_model = _player_discovery_model(entry_frames=entry_frames, party_bond=party_bond, mystery_opacity=mystery_opacity)
     table_style_profile = _table_style_profile(world_foundry=foundry, world_frame=world_frame, skeleton=skeleton, party_bond=party_bond, mystery_opacity=mystery_opacity, explicit_mode=table_style_mode)
+    situation_patterns = _situation_patterns(
+        skeleton=skeleton,
+        visible_hook=visible_hook,
+        stakes=stakes,
+        faction=chosen_faction,
+        region=chosen_region,
+        style_mode=str(table_style_profile.get('mode') or ''),
+    )
     player_character_frame = _player_character_frame(
         skeleton=skeleton,
         party_bond=party_bond,
@@ -1286,6 +1328,7 @@ def generate_campaign_frame(payload: dict[str, Any] | None, *, world: PackRecord
         ],
         'scenarioAxes': scenario_axes,
         'tableStyleProfile': table_style_profile,
+        'situationPatterns': situation_patterns,
         'playerCharacterFrame': player_character_frame,
         'partyRetentionModel': party_retention_model,
         'secretRevelationModel': secret_revelation_model,
@@ -1318,6 +1361,7 @@ def generate_campaign_frame(payload: dict[str, Any] | None, *, world: PackRecord
         'laneMatrix': lane_matrix,
         'playerDiscoveryModel': player_discovery_model,
         'tableStyleProfile': table_style_profile,
+        'situationPatterns': situation_patterns,
         'playerCharacterFrame': player_character_frame,
         'partyRetentionModel': party_retention_model,
         'secretRevelationModel': secret_revelation_model,

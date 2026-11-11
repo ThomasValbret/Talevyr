@@ -103,6 +103,7 @@ from branch_demo.ludic_quality import (
 )
 from branch_demo.scene_affordances import (
     apply_gm_opportunity_directives,
+    build_living_campaign_prompt_frame,
     build_scene_opportunity_prompt_frame,
     ensure_scene_opportunity_runtime,
     record_scene_opportunity_beat,
@@ -1527,6 +1528,24 @@ def _build_opening_scene_frame(*, language: str, world: PackRecord | None, scena
     selected_entry = prepared_scenario.get('selectedEntryFrame') if isinstance(prepared_scenario.get('selectedEntryFrame'), dict) else {}
     active_front = prepared_scenario.get('activeFront') if isinstance(prepared_scenario.get('activeFront'), dict) else {}
     active_beat = prepared_scenario.get('activeBeat') if isinstance(prepared_scenario.get('activeBeat'), dict) else {}
+    style_profile = prepared_scenario.get('tableStyleProfile') if isinstance(prepared_scenario.get('tableStyleProfile'), dict) else {}
+    style_mode = str(style_profile.get('mode') or '').strip()
+    opening_style_hint = {
+        'heroic_adventure': 'l’aventure met en avant les objectifs visibles et les choix des personnages',
+        'mystery_pressure': 'l’enquête avance par des indices incomplets, des témoignages situés et des vérifications',
+        'mythic_horror': 'l’horreur passe par ce que les témoins peuvent réellement savoir et par le coût de le regarder en face',
+        'intrigue_web': 'les relations, la réputation et les conditions des accords comptent autant que les intentions affichées',
+        'survival_pressure': 'les ressources, les trajets et les compromis d’endurance sont concrets',
+        'mission_ensemble': 'les objectifs d’équipe coexistent avec les objectifs propres des acteurs',
+    }.get(style_mode, '')
+    lead_views = [
+        str(row.get('playerView') or row.get('surfaceQuestion') or '').strip().rstrip('. ')
+        for row in (prepared_scenario.get('leadWeb') or [])
+        if isinstance(row, dict)
+        and str(row.get('playerView') or row.get('surfaceQuestion') or '').strip()
+        and (normalized_language != 'fr' or _opening_text_usable_for_language(row.get('playerView') or row.get('surfaceQuestion'), 'fr'))
+    ]
+    lead_views = list(dict.fromkeys(lead_views))[:3]
     scene_tags = [str(tag) for tag in (scene.get('tags') or []) if str(tag).strip()]
     entry_site = str(selected_entry.get('site') or '').strip()
     location = str(scene.get('location') or entry_site or 'Unknown place').strip() or 'Unknown place'
@@ -1575,6 +1594,8 @@ def _build_opening_scene_frame(*, language: str, world: PackRecord | None, scena
             visible = visible_hook.rstrip('.')
             if visible:
                 para2_parts.append(f"Au premier regard, une chose s’impose : {visible[0].lower() + visible[1:] if len(visible) > 1 else visible.lower()}." if visible else '')
+        if opening_style_hint:
+            para2_parts.append(f"Le cadre de la table garde sa couleur : {opening_style_hint}, sans fixer l’issue ni dicter la méthode." )
         normalized_hook = re.sub(r'\W+', ' ', visible_hook.lower()).strip()
         normalized_purpose = re.sub(r'\W+', ' ', beat_purpose.lower()).strip()
         if beat_purpose and normalized_purpose and normalized_purpose != normalized_hook:
@@ -1601,6 +1622,11 @@ def _build_opening_scene_frame(*, language: str, world: PackRecord | None, scena
             para3_parts.append("Le genre de moment où une hésitation se voit tout de suite et coûte quelque chose." )
         if opening_followup:
             para3_parts.append(f"À partir d’ici, un choix, une question, ou un faux pas peut faire basculer la scène vers {', '.join(opening_followup[:2])}." )
+        if lead_views:
+            first = lead_views[0]
+            second = lead_views[1] if len(lead_views) > 1 else ''
+            contrast = f" Une autre prise existe aussi : {second}." if second else ''
+            para3_parts.append(f"Une première piste se lit déjà : {first}.{contrast} Ce ne sont pas les seules façons d’aborder la situation." )
         text = '\n\n'.join(' '.join(part for part in parts if part).strip() for parts in ([para1], para2_parts, para3_parts) if any(parts))
         title = f"Entrée en scène — {beat_name or location}"
     else:
@@ -1611,6 +1637,8 @@ def _build_opening_scene_frame(*, language: str, world: PackRecord | None, scena
             if visible:
                 lower_visible = visible[0].lower() + visible[1:] if len(visible) > 1 else visible.lower()
                 para2_parts.append(f"At first glance one thing is clear: {lower_visible}." )
+        if style_mode:
+            para2_parts.append(f"The table's chosen style remains in view ({style_mode.replace('_', ' ')}), without fixing the outcome or method." )
         normalized_hook = re.sub(r'\W+', ' ', visible_hook.lower()).strip()
         normalized_purpose = re.sub(r'\W+', ' ', beat_purpose.lower()).strip()
         if beat_purpose and normalized_purpose and normalized_purpose != normalized_hook:
@@ -1633,6 +1661,11 @@ def _build_opening_scene_frame(*, language: str, world: PackRecord | None, scena
             para3_parts.append("It is the kind of moment where hesitation is visible and immediately costs something." )
         if opening_followup:
             para3_parts.append(f"From here, one choice, one question, or one misstep can swing the scene toward {', '.join(opening_followup[:2])}." )
+        if lead_views:
+            first = lead_views[0]
+            second = lead_views[1] if len(lead_views) > 1 else ''
+            contrast = f" Another approach is already visible: {second}." if second else ''
+            para3_parts.append(f"One lead is already visible: {first}.{contrast} These are not the only ways to approach the situation." )
         text = '\n\n'.join(' '.join(part for part in parts if part).strip() for parts in ([para1], para2_parts, para3_parts) if any(parts))
         title = f"Opening scene — {beat_name or location}"
 
@@ -1644,6 +1677,8 @@ def _build_opening_scene_frame(*, language: str, world: PackRecord | None, scena
         'entrySite': entry_site,
         'beatName': beat_name,
         'frontName': front_name,
+        'tableStyle': style_mode,
+        'availableApproaches': lead_views,
         'objective': objective,
         'beatSeedId': str(opening_seed.get('id') or ''),
         'beatSeedFamily': 'opening',
@@ -2176,11 +2211,11 @@ def _prepare_scenario_state(*, world_pack: PackRecord, scenario_pack: PackRecord
     party_retention_model = campaign_foundry.get('partyRetentionModel') if isinstance(campaign_foundry.get('partyRetentionModel'), dict) else {}
     personal_history_model = campaign_foundry.get('personalHistoryModel') if isinstance(campaign_foundry.get('personalHistoryModel'), dict) else {}
     party_adversity_model = campaign_foundry.get('partyAdversityModel') if isinstance(campaign_foundry.get('partyAdversityModel'), dict) else {}
-    selected_front = fronts[0] if fronts else {'name': 'Unshaped pressure', 'drive': 'hold leverage', 'pressure': 'scarcity', 'escalation': 'noise'}
+    selected_front = rng.choice(fronts) if fronts else {'name': 'Unshaped pressure', 'drive': 'hold leverage', 'pressure': 'scarcity', 'escalation': 'noise'}
     front_name = str(selected_front.get('name') or '')
     front_drive = str(selected_front.get('drive') or '')
-    active_beat = narrative_beats[0] if narrative_beats else {'name': 'Opening pressure', 'purpose': visible_hook}
-    selected_entry = entry_frames[0] if entry_frames else {'kind': 'shared_witness', 'site': 'shared place', 'playerFacingFrame': opening}
+    active_beat = rng.choice(narrative_beats[:min(2, len(narrative_beats))]) if narrative_beats else {'name': 'Opening pressure', 'purpose': visible_hook}
+    selected_entry = rng.choice(entry_frames) if entry_frames else {'kind': 'shared_witness', 'site': 'shared place', 'playerFacingFrame': opening}
     return {
         'opening': str(selected_entry.get('playerFacingFrame') or opening),
         'visibleHook': visible_hook,
@@ -2197,6 +2232,7 @@ def _prepare_scenario_state(*, world_pack: PackRecord, scenario_pack: PackRecord
         'laneMatrix': lane_matrix,
         'playerDiscoveryModel': player_discovery_model,
         'tableStyleProfile': table_style_profile,
+        'situationPatterns': deepcopy(campaign_foundry.get('situationPatterns') or []),
         'playerCharacterFrame': player_character_frame,
         'partyRetentionModel': party_retention_model,
         'personalHistoryModel': personal_history_model,
@@ -12523,10 +12559,11 @@ def arbitrate_intent(session_id: str, payload: dict[str, Any]) -> dict[str, Any]
 
 
 
-def _conversation_recent_lines(state: dict[str, Any], limit: int = 8) -> str:
+def _conversation_recent_lines(state: dict[str, Any], limit: int = 8, *, actor_id: str = '') -> str:
     history = state.get('history') if isinstance(state.get('history'), list) else []
     rows: list[str] = []
-    for item in history[-max(1, limit):]:
+    visible = _visible_history(history, actor_id=actor_id) if actor_id else _visible_history(history)
+    for item in visible[-max(1, limit):]:
         if not isinstance(item, dict):
             continue
         speaker = str(item.get('speaker') or '').strip() or 'Table'
@@ -13516,7 +13553,7 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
         action_text=text or '[conversation continuation]',
         resolution=TurnResolution(action_kind='conversation', roll=None, progress_delta=0, threat_delta=0, outcome='shared', guidance='Keep the conversation moving without spending action budgets.'),
     )
-    recent = _conversation_recent_lines(state, limit=8)
+    recent = _conversation_recent_lines(state, limit=8, actor_id=str((actor or {}).get('id') or ''))
     addressed = str((player_intent or {}).get('addressedToActorName') or '')
     prompt = (
         f"Scene location: {scene.get('location') or ''}\n"
@@ -13532,7 +13569,12 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
     from branch_demo.narrative_focus import live_focus
     prompt += char_service.actor_prompt(actor or {}) + live_focus(
         state, actor, text, TurnResolution('conversation', None, 0, 0, 'shared', 'Answer the actual question.'))
-    prompt += canonical_temporal_prompt_frame(state, max_events=3, max_facts=5)
+    prompt += canonical_temporal_prompt_frame(
+        state,
+        max_events=3,
+        max_facts=5,
+        actor_id=str((actor or {}).get('id') or ''),
+    )
     retry = prompt + '\nReturn one concise paragraph answering the actual question. No mandatory closing question, no JSON, no bullets. Do not copy a previous answer; explicitly acknowledge unchanged known facts if asked again.'
     gm_text = ''
     gm_source = 'conversation_not_needed_recipient_first' if recipient_first else ''
@@ -24118,7 +24160,10 @@ def _compact_live_scenario_reservoir(state: dict[str, Any], action_text: str = "
 
 def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, actor_name: str, action_text: str, resolution: TurnResolution, memory_context: dict[str, Any] | None = None) -> str:
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
-    recent = state.get('history')[-6:] if isinstance(state.get('history'), list) else []
+    recent = _visible_history(
+        list(state.get('history') or []),
+        actor_id=str((actor or {}).get('id') or ''),
+    )[-6:]
     lines = []
     for item in recent:
         if not isinstance(item, dict):
@@ -24180,18 +24225,32 @@ def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, act
         branch_line = (
             'Player-direction authority: prep is a reservoir, not a required route; follow a viable player branch instead of steering back merely to preserve prep.\n'
         )
-    temporal_frame = canonical_temporal_prompt_frame(state, max_events=3, max_facts=5)
+    temporal_frame = canonical_temporal_prompt_frame(
+        state,
+        max_events=3,
+        max_facts=5,
+        actor_id=str(actor.get('id') or ''),
+    )
     world_continuity_frame = build_world_continuity_prompt_frame(state)
     scenario_reservoir = _compact_live_scenario_reservoir(state, action_text) if layered else ''
     ludic_quality_frame = build_ludic_quality_prompt_frame(state, action_text=action_text, resolution=resolution) if layered else ''
+    living_campaign_frame = build_living_campaign_prompt_frame(
+        state,
+        actor=actor,
+        action_text=action_text,
+    )
     ludic_runtime = state.get('ludicQualityRuntime') if isinstance(state.get('ludicQualityRuntime'), dict) else {}
     ludic_last_frame = ludic_runtime.get('lastPromptFrame') if isinstance(ludic_runtime.get('lastPromptFrame'), dict) else {}
+    opportunity_eligible = layered or (
+        scene_opportunity_policy(state).get('enabled')
+        and str(getattr(resolution, 'action_kind', '') or '') not in {'conversation', 'freeform', 'table_talk'}
+    )
     opportunity_frame = build_scene_opportunity_prompt_frame(
         state,
         action_text=action_text,
         resolution=resolution,
         phase=str(ludic_last_frame.get('phase') or ''),
-    ) if layered else ''
+    ) if opportunity_eligible else ''
     failure_line = ''
     if str(behavior_policy.get('gmFailurePolicy') or 'commit_consequence') == 'commit_consequence':
         failure_line = (
@@ -24212,6 +24271,14 @@ def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, act
     if not layered:
         from branch_demo.narrative_focus import live_focus
         response_contract = live_focus(state, actor, action_text, resolution)
+        if opportunity_frame:
+            response_contract += (
+                "\nAt a scene opening or transition, 2-4 substantial, coherent paragraphs may be useful; "
+                "for this concrete scene action, resolve it first and then surface a few compatible, "
+                "non-exclusive approaches or details. Keep the response length proportionate; do not "
+                "interrupt a useful conversation or force an incident, question, or decision. "
+                "Do not force a final question."
+            )
     return char_service.actor_prompt(actor or {}) + (
         f"World: {((state.get('content') or {}).get('world') or {}).get('title')}\n"
         + f"Scenario: {((state.get('content') or {}).get('scenario') or {}).get('title')}\n"
@@ -24230,6 +24297,7 @@ def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, act
         + social_line
         + f"Actor role: {actor.get('role') or ''}\n"
         + f"Actor biography: {str(actor.get('biography') or '')[:240]}\n"
+        + living_campaign_frame + '\n'
         + f"Active front: {((state.get('preparedScenario') or {}).get('activeFront') or {}).get('name') or ''}\n"
         + f"Retrieved memory (derived index, non-authoritative):\n{memory_text or '[no retrieved memory]'}\n"
         + temporal_frame + '\n'
