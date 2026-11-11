@@ -13,7 +13,7 @@
 - SHA de départ du checkout en service : `1c39a10c6d9b4a3b0132a5bc5119f2af039578f3`.
 - SHA testé : `0434dba996311086ff90f0fb7a684091fd037b09`.
 - SHA déployé : `0434dba996311086ff90f0fb7a684091fd037b09`.
-- SHA d’intégration du présent rapport : ajouté après le déploiement, sans changement de code applicatif.
+- SHA intégré au `main` distant avec le présent rapport : `727c4faf38ce0bc0dad0c3f364407a73e49b3184` (documentation uniquement, sans changement applicatif).
 - Sauvegarde cohérente finale : `/tmp/talevyr-predeploy-final.db`, mode 0600, `PRAGMA integrity_check = ok`, 32 927 744 octets. Une sauvegarde précédente existe aussi sous `/tmp/talevyr-predeploy-20261111.db`.
 - Retour code : le checkout local original reste disponible. Retour base : la sauvegarde SQLite peut être restaurée après arrêt du seul processus Talevyr ; aucune restauration n’a été nécessaire.
 
