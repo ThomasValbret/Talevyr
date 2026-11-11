@@ -128,6 +128,10 @@ def replace_generated_plan(state, plan):
     if str(raw.get('openingLocation') or '').strip():
         scene['location'] = str(raw['openingLocation']).strip()
     scene['preparedSummary'] = str(plan.get('summary') or '')
+    # Character previews and profession changes rebuild from this catalogue.
+    # Keeping its bootstrap hook would silently resurrect the abandoned plot.
+    if isinstance(state.get('characterCatalog'), dict):
+        state['characterCatalog']['publicHook'] = scene['preparedSummary']
     # The next opening call must not receive the abandoned bootstrap prose.
     provisional = {'title': plan.get('title', ''), 'text': scene['preparedSummary'],
                    'location': scene.get('location', ''), 'objective': scene['objective']}
@@ -138,6 +142,9 @@ def replace_generated_plan(state, plan):
     for bucket in ('humans', 'aiPlayers', 'npcs'):
         for person in state.get('actors', {}).get(bucket, []):
             person.setdefault('scenarioBond', {})['publicBrief'] = scene['preparedSummary']
+            slot = (person.get('characterBuild') or {}).get('slot')
+            if isinstance(slot, dict):
+                slot['publicBrief'] = scene['preparedSummary']
             if person.get('currentLocation') == old_location:
                 person['currentLocation'] = scene.get('location', '')
     calm = prepared.get('openingStyle') in {'social', 'mission', 'journey', 'mystery'}
