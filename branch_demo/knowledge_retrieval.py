@@ -88,7 +88,7 @@ def concise_evidence(entries, question, *, limit=1, uncertainty_only=False, excl
         evidence_units = []
         for sentence_order, sentence in enumerate(sentences):
             excerpt = sentence
-            following = sentences[sentence_order + 1].lstrip('”»\" ') if sentence_order + 1 < len(sentences) else ''
+            following = sentences[sentence_order + 1].lstrip('«“”»\" ') if sentence_order + 1 < len(sentences) else ''
             if following and re.match(r'^(?:il|elle|ils|elles|ce chemin|cette voie|ce qui|mon d[ée]duit|ma d[ée]duction|sa d[ée]duction|cela|it|they|this path|my inference|my guess)\b', following, re.I):
                 excerpt += ' ' + following
             evidence_units.append((sentence_order, excerpt))

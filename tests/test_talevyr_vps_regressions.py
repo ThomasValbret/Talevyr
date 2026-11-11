@@ -77,7 +77,7 @@ def test_private_question_returns_relevant_sentences_and_explicit_unknown(game):
     state['history'] = [
         engine._history_event('gm', 'MJ', 'Une fête rassemble les habitants au village. La musique couvre les conversations.', source='director_stack:openai'),
         engine._history_event('gm', 'MJ', 'Aster connaît un sentier qui évite les zones contestées. Il longe la rive ouest de la source et traverse un bosquet ancien.', source='director_stack:openai'),
-        engine._history_event('gm', 'MJ', 'Aster confirme : « Je n’ai vu personne récemment sur ce passage. » Sa déduction s’appuie uniquement sur les empreintes fraîches et sa connaissance du sentier.', source='director_stack:openai'),
+        engine._history_event('gm', 'MJ', 'Aster confirme : « Je n’ai vu personne récemment sur ce passage. » « Sa déduction s’appuie uniquement sur les empreintes fraîches et sa connaissance du sentier. »', source='director_stack:openai'),
         engine._history_event('gm', 'MJ', 'À Aster Quill, vous posez une question sur ses observations : elle a détecté des présences qui manipulent des équipements de surveillance sur place, sans pouvoir confirmer leur faction.', details={'messageClass': 'conversation_reaction'}, source='conversation_provider:openai'),
         engine._history_event('ai', 'Sable', 'Les villages discutent de l’usage de la source. Ce qui reste incertain est la répartition équitable de l’eau.', details={'messageClass': 'conversation_response'}, source='conversation_provider:openai'),
         engine._history_event('gm', 'MJ', 'Aster connaît un autre sentier vers la rive est.', source='fault_containment_minimum_continuity'),
