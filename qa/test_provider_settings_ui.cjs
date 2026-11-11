@@ -31,6 +31,7 @@ async function setup({storage={},keys=[]}={}){
     else if(url.endsWith('settings/embedding-test'))result={ok:true,dimensions:3};
     else if(url.endsWith('provider/validate')){
       if(w.deferValidation)await new Promise(resolve=>{validateResolve=resolve;});
+      if(w.validationError)return {ok:false,status:502,json:async()=>({detail:w.validationError}),text:async()=>JSON.stringify({detail:w.validationError})};
       result={token:'validation-test-token',amorce:'Une porte s’ouvre.'};
     }else if(url.includes('character/assets'))result={items:[]};
     else if(url.includes('compatibility'))result={ok:true,issues:[],warnings:[],recommendations:[]};
@@ -119,6 +120,45 @@ test('embeddings default on, can be disabled and remain nonblocking',async()=>{
     h.change('#embedding-enabled',true);assert.ok(!h.d.querySelector('#embedding-settings-fields').hidden);
     assert.match(h.d.querySelector('#launch-readiness-summary').textContent,/À tester/);
     h.change('#embedding-enabled',false);assert.ok(h.d.querySelector('#embedding-settings-fields').hidden);
+    assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('failed validation stays inline and key entry remains usable',async()=>{
+  const h=await setup();try{
+    h.change('#campaign-providers [data-manual-model]','qwen3:8b');
+    h.w.validationError='Le modèle ne répond pas.';
+    h.d.querySelector('#validate-provider-button').click();await wait();
+    assert.match(h.d.querySelector('#provider-validation-status').textContent,/Le modèle ne répond pas/);
+    assert.ok(!h.d.querySelector('#validate-provider-button').disabled);
+    h.change('#provider-select','openai');
+    h.d.querySelector('#campaign-providers [data-add-key]').click();
+    assert.ok(h.d.querySelector('#provider-key-dialog').open);
+    assert.doesNotMatch(h.d.querySelector('#provider-validation-status').textContent,/Le modèle ne répond pas/);
+    assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('late failure from old model cannot overwrite new connection status',async()=>{
+  const h=await setup();try{
+    h.change('#campaign-providers [data-manual-model]','qwen3:8b');
+    h.w.deferValidation=true;h.w.validationError='OLD_MODEL_ERROR';
+    h.d.querySelector('#validate-provider-button').click();await wait();
+    h.change('#provider-select','openai');
+    h.finishValidation();await wait();
+    assert.doesNotMatch(h.d.querySelector('#provider-validation-status').textContent,/OLD_MODEL_ERROR/);
+    assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('model count describes visible choices and updates with specialized filter',async()=>{
+  const h=await setup({keys:[{id:'talevyr-key:qa',provider:'openai',baseUrl:'https://api.openai.com/v1',label:'Test'}]});try{
+    h.change('#provider-select','openai');await wait();
+    assert.match(h.d.querySelector('#campaign-providers [data-model-status]').textContent,/1 modèles proposés · 1 modèles spécialisés masqués/);
+    const control=h.d.querySelector('#campaign-providers');
+    const checkbox=[...control.querySelectorAll('input[type=checkbox]')].find(el=>el.parentElement.textContent.includes('spécialisés'));
+    assert.ok(checkbox);checkbox.checked=true;checkbox.dispatchEvent(new h.w.Event('change',{bubbles:true}));
+    assert.match(control.querySelector('[data-model-status]').textContent,/2 modèles proposés/);
     assert.deepEqual(h.errors,[]);
   }finally{h.close();}
 });
