@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-12",
+  "schema_version": "2",
+  "projects": {
+    "talevyr": {
+      "run_id": "talevyr-chiasme-schema2-smoke-20261112-a",
+      "project_id": "talevyr",
+      "attempt_ids": [
+        "talevyr-smoke-attempt-001",
+        "talevyr-smoke-attempt-002"
+      ],
+      "first_ack": {
+        "http_status": 200,
+        "kind": "run_batch",
+        "duplicated": false,
+        "report_url": "/dashboard/couts-ia/runs/talevyr-chiasme-schema2-smoke-20261112-a",
+        "attempts": [
+          {
+            "attempt_id": "talevyr-smoke-attempt-001",
+            "report_step_url": "/dashboard/couts-ia/runs/talevyr-chiasme-schema2-smoke-20261112-a#step-smoke-gm-countered",
+            "io_page_url": "/dashboard/couts-ia/runs/talevyr-chiasme-schema2-smoke-20261112-a/steps/smoke-gm-countered/io"
+          },
+          {
+            "attempt_id": "talevyr-smoke-attempt-002",
+            "report_step_url": "/dashboard/couts-ia/runs/talevyr-chiasme-schema2-smoke-20261112-a#step-smoke-npc-unknown-usage",
+            "io_page_url": "/dashboard/couts-ia/runs/talevyr-chiasme-schema2-smoke-20261112-a/steps/smoke-npc-unknown-usage/io"
+          }
+        ]
+      },
+      "same_payload_retry": {
+        "http_status": 200,
+        "kind": "run_batch",
+        "duplicated": true,
+        "same_run_id_and_attempt_ids": true
+      },
+      "queue_lines_after_ack": 0
+    },
+    "nimagent": {
+      "run_id": "nimagnet-chiasme-schema2-smoke-20261112-a",
+      "project_id": "nimagnet",
+      "attempt_ids": [
+        "nimagnet-smoke-attempt-001",
+        "nimagnet-smoke-attempt-002"
+      ],
+      "first_ack": {
+        "http_status": 200,
+        "kind": "run_batch",
+        "duplicated": false,
+        "report_url": "/dashboard/couts-ia/runs/nimagnet-chiasme-schema2-smoke-20261112-a",
+        "attempts": [
+          {
+            "attempt_id": "nimagnet-smoke-attempt-001",
+            "report_step_url": "/dashboard/couts-ia/runs/nimagnet-chiasme-schema2-smoke-20261112-a#step-smoke-gm-countered",
+            "io_page_url": "/dashboard/couts-ia/runs/nimagnet-chiasme-schema2-smoke-20261112-a/steps/smoke-gm-countered/io"
+          },
+          {
+            "attempt_id": "nimagnet-smoke-attempt-002",
+            "report_step_url": "/dashboard/couts-ia/runs/nimagnet-chiasme-schema2-smoke-20261112-a#step-smoke-npc-unknown-usage",
+            "io_page_url": "/dashboard/couts-ia/runs/nimagnet-chiasme-schema2-smoke-20261112-a/steps/smoke-npc-unknown-usage/io"
+          }
+        ]
+      },
+      "same_payload_retry": {
+        "http_status": 200,
+        "kind": "run_batch",
+        "duplicated": true,
+        "same_run_id_and_attempt_ids": true
+      },
+      "queue_lines_after_ack": 0,
+      "emitter": "Talevyr Python runner used as schema-compatible sender; code_zero_cli was absent on VPS"
+    }
+  },
+  "test_fixture": {
+    "all_prompt_response_and_counters_synthetic": true,
+    "provider_inference": false,
+    "test_token_usage": "synthetic, not real provider consumption"
+  },
+  "lot13": {
+    "suites": 43,
+    "python_tests": 472,
+    "javascript_tests": 79,
+    "failures": 0,
+    "node_path": "/tmp/talevyr-qa-jsdom26/node_modules"
+  },
+  "talevyr_deployed_or_restarted": false
+}

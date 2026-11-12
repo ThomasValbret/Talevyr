@@ -211,3 +211,15 @@ Trace expurgée : `qa/artifacts/vps/2026-11-12-chiasme-cost-telemetry.json`.
 - Lot 2 Chiasme n’accepte pas de suppression selon le contrat lu. Prochaine action concrète : faire retirer ou annoter les trois runs synthétiques dans l’interface Chiasme, puis les prochaines recettes pourront alimenter uniquement la file propre. L’application reste sur son SHA précédemment servi; ce lot de télémétrie n’est pas installé sur Talevyr.
 
 Trace expurgée : `qa/artifacts/vps/2026-11-12-chiasme-cost-queue.json`.
+
+### Smoke schema 2 Talevyr et NimAgent — 12 novembre 2026
+
+- Les deux configurations d’écriture sont stockées sous `/root/.config/{talevyr,nimagent}/chiasme-ai-cost.env` avec mode 0600; répertoires 0700. Les valeurs de jetons ne sont ni dans le dépôt ni dans ce rapport.
+- Deux lots fictifs ont été envoyés, chacun avec un rapport Markdown et deux tentatives : une avec compteurs de fixture (9 entrée, 3 sortie), l’autre avec `usage_unknown=true`. Les prompts et réponses sont signalés comme synthétiques. Aucune inférence n’a été appelée; ces chiffres n’indiquent aucune consommation fournisseur réelle.
+- Talevyr : run `talevyr-chiasme-schema2-smoke-20261112-a`. Premier ACK `duplicated=false`; renvoi du même fichier JSON, mêmes `run_id` et `attempt_id`, ACK `duplicated=true`. L’ACK initial retournait les pages privées du rapport et des échanges.
+- NimAgent : run `nimagnet-chiasme-schema2-smoke-20261112-a`. Premier ACK `duplicated=false`; renvoi du lot identique, ACK `duplicated=true`. Les pages rapport/échanges ont été retournées dans l’ACK initial.
+- Pour les deux projets, les files JSONL sont revenues à zéro ligne après les ACK. Les lignes ont utilisé exactement les `project_id` `talevyr` et `nimagnet`.
+- Le dépôt NimAgent et `code_zero_cli` ne sont pas installés dans les chemins de travail de ce VPS. Le lot NimAgent a donc été envoyé par le runner Python Talevyr compatible avec le même contrat schema 2, et non par `code_zero_cli drain-costs`. Le récepteur Chiasme et l’idempotence ont été vérifiés, mais le raccord local de la PR #4 à son CLI reste à valider dans l’environnement qui contient NimAgent.
+- La capture des URLs privées, du marqueur `duplicated` et des ancres d’étape a été ajoutée à l’émetteur Talevyr. Lot 13 exécuté sur la version juste avant cet ajout : 43 suites, 472 Python, 79 JavaScript, zéro échec; les 7 tests ciblés ont ensuite repassé après l’ajout. Le commit complet sera référencé dans le commit documentaire suivant. Aucun déploiement Talevyr n’a eu lieu.
+
+Trace : `qa/artifacts/vps/2026-11-12-chiasme-schema2-smoke.json`.

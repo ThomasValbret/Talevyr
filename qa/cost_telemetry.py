@@ -231,7 +231,14 @@ class JsonlQueue:
                         remaining.append(row)
                     else:
                         sent.append(row["run_id"])
-                        receipts[row["run_id"]] = ack.get("report_url")
+                        receipts[row["run_id"]] = {
+                            "report_url": ack.get("report_url"),
+                            "duplicated": bool(ack.get("duplicated")),
+                            "attempts": [
+                                {key: attempt.get(key) for key in ("attempt_id", "report_step_url", "io_page_url") if attempt.get(key)}
+                                for attempt in ack.get("attempts", []) if isinstance(attempt, dict)
+                            ],
+                        }
                 except Exception as exc:
                     failed = type(exc).__name__
                     remaining.append(row)
@@ -361,12 +368,14 @@ class CostRun:
             "schema_version": 1,
             "project": self.project,
             "run_id": self.run_id,
-            "report_url": result.get("receipts", {}).get(self.run_id),
+            "report_url": (result.get("receipts", {}).get(self.run_id) or {}).get("report_url"),
+            "attempts": (result.get("receipts", {}).get(self.run_id) or {}).get("attempts", []),
             "acknowledged_at": _utc_now(),
         }
         _atomic_write(self.acked_path, ack_note)
         self.path.unlink(missing_ok=True)
-        return {"sent": True, "run_id": self.run_id, "events": len(batch.get("events") or []), "queued": False, "report_url": result.get("receipts", {}).get(self.run_id)}
+        receipt = result.get("receipts", {}).get(self.run_id) or {}
+        return {"sent": True, "run_id": self.run_id, "events": len(batch.get("events") or []), "queued": False, "duplicated": receipt.get("duplicated", False), "report_url": receipt.get("report_url"), "attempts": receipt.get("attempts", [])}
 
     def _acknowledged(self, response: bytes) -> bool:
         try:

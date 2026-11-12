@@ -50,10 +50,13 @@ def test_outage_keeps_batch_then_acknowledged_flush_removes_pending_file(tmp_pat
         assert payload['attempts'][0]['attempt_id'] == 'attempt-001'
         assert payload['attempts'][0]['prompt_tokens'] == 120
         assert payload['report_markdown'].startswith('# Rapport')
-        return 200, json.dumps({'ok': True, 'kind': 'run_batch', 'run_id': 'run-001', 'duplicated': False, 'report_url': '/r/run-001'}).encode()
+        return 200, json.dumps({'ok': True, 'kind': 'run_batch', 'run_id': 'run-001', 'duplicated': False, 'report_url': '/r/run-001', 'attempts':[{'attempt_id':'attempt-001','report_step_url':'/r/run-001#step-turn-0007-gm_presenter','io_page_url':'/r/run-001/steps/turn-0007-gm_presenter/io'}]}).encode()
 
     ok = run.flush(endpoint='https://costs.example/write', write_token='write-only-test', sender=accepted)
     assert ok['sent'] is True and ok['events'] == 1
+    assert ok['report_url'] == '/r/run-001'
+    assert ok['duplicated'] is False
+    assert ok['attempts'][0]['io_page_url'].endswith('/io')
     assert not run.path.exists()
     assert run.acked_path.exists()
     assert run.flush(endpoint='https://costs.example/write', write_token='write-only-test', sender=unavailable)['already_acknowledged'] is True
@@ -215,5 +218,6 @@ def test_jsonl_queue_enqueue_is_idempotent_and_flush_retains_until_valid_ack(tmp
 
     result = queue.flush(project='talevyr', endpoint='https://costs.example/ingest', write_token='write-only', sender=acknowledged)
     assert result['sent_run_ids'] == ['same-run']
+    assert result['receipts']['same-run']['duplicated'] is True
     assert sent[0] == sent[1]
     assert queue.path.read_text() == ''
