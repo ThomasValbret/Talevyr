@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 
 import qa.cost_telemetry as telemetry
-from qa.cost_telemetry import CostRun, make_attempt_event, record_provider_attempt_from_environment
+from qa.cost_telemetry import CostRun, JsonlQueue, make_attempt_event, record_provider_attempt_from_environment
 
 
 def _run(tmp_path, run_id='run-001'):
@@ -45,9 +45,12 @@ def test_outage_keeps_batch_then_acknowledged_flush_removes_pending_file(tmp_pat
         assert endpoint == 'https://costs.example/write'
         assert headers['Authorization'] == 'Bearer write-only-test'
         payload = json.loads(body)
-        assert len(payload['events']) == 1
-        assert payload['events'][0]['attempt_id'] == 'attempt-001'
-        return 200, json.dumps({'run_id': 'run-001', 'status': 'accepted'}).encode()
+        assert payload['schema_version'] == '2' and payload['project_id'] == 'talevyr'
+        assert len(payload['attempts']) == 1
+        assert payload['attempts'][0]['attempt_id'] == 'attempt-001'
+        assert payload['attempts'][0]['prompt_tokens'] == 120
+        assert payload['report_markdown'].startswith('# Rapport')
+        return 200, json.dumps({'ok': True, 'kind': 'run_batch', 'run_id': 'run-001', 'duplicated': False, 'report_url': '/r/run-001'}).encode()
 
     ok = run.flush(endpoint='https://costs.example/write', write_token='write-only-test', sender=accepted)
     assert ok['sent'] is True and ok['events'] == 1
@@ -71,16 +74,16 @@ def test_lost_ack_retry_reuses_identical_batch_and_dedupes_report_and_attempt(tm
             accepted_by_collector[key] = payload
         if len(first_body) == 1:
             raise TimeoutError('ack lost after collector accepted the batch')
-        return 200, json.dumps({'run_id': 'run-retry', 'status': 'already_accepted'}).encode()
+        return 200, json.dumps({'ok': True, 'kind': 'run_batch', 'run_id': 'run-retry', 'duplicated': True}).encode()
 
     assert run.flush(endpoint='https://costs.example/write', write_token='write-only-test', sender=accepts_then_loses_ack)['queued'] is True
     assert run.path.exists()
     assert run.flush(endpoint='https://costs.example/write', write_token='write-only-test', sender=accepts_then_loses_ack)['sent'] is True
     assert first_body[0] == first_body[1]
-    payload = accepted_by_collector['Talevyr:run-retry']
-    assert payload['report']['content'].count('# Rapport unique') == 1
-    assert len(payload['events']) == 1
-    assert [row['attempt_id'] for row in payload['events']] == ['attempt-stable']
+    payload = accepted_by_collector['talevyr:run-retry']
+    assert payload['report_markdown'].count('# Rapport unique') == 1
+    assert len(payload['attempts']) == 1
+    assert [row['attempt_id'] for row in payload['attempts']] == ['attempt-stable']
 
 
 def test_event_whitelists_metadata_redacts_report_and_missing_usage_is_null(tmp_path):
@@ -93,8 +96,7 @@ def test_event_whitelists_metadata_redacts_report_and_missing_usage_is_null(tmp_
     )
     assert event['usage'] is None
     assert event['custom_id'] is None  # unrecognized extras cannot leak into the schema
-    assert 'prompt' not in event and 'response' not in event and 'api_key' not in event
-    assert event['content']=={'system_prompt':'Préfixe privé', 'user_prompt':'Action claire', 'response':'Issue française.'}
+    assert event['prompt']=='Préfixe privé\n\nAction claire' and event['response']=='Issue française.'
 
     run = _run(tmp_path, 'run-redact')
     event = run.record_attempt(
@@ -108,8 +110,8 @@ def test_event_whitelists_metadata_redacts_report_and_missing_usage_is_null(tmp_
     batch = json.loads(run.path.read_text())
     assert batch['incomplete'] is True
     assert batch['events'][0]['custom_id'] == 'batch-job-99'
-    assert not {'prompt', 'response', 'api_key'} & batch['events'][0].keys()
-    assert batch['events'][0]['content']=={'system_prompt':'system [redacted]', 'user_prompt':'user [redacted]', 'response':'[redacted] La scène avance.'}
+    assert batch['events'][0]['prompt']=='system [redacted]\n\nuser [redacted]'
+    assert batch['events'][0]['response']=='[redacted] La scène avance.'
     assert batch['events'][0]['usage'] is None
     assert 'sk-proj-' not in batch['report']['content']
     assert 'Bearer secret-token' not in batch['report']['content']
@@ -117,20 +119,22 @@ def test_event_whitelists_metadata_redacts_report_and_missing_usage_is_null(tmp_
 
 def test_flush_pending_cli_sends_only_finalized_runs_and_keeps_unacked(tmp_path, monkeypatch, capsys):
     ready = _run(tmp_path, 'ready-run')
+    assert ready.queue_path == tmp_path/'ai_cost_queue.jsonl'
     _attempt(ready, 'attempt-flush')
     ready.finalize('# Rapport\nExpurgé.', incomplete=True)
     waiting = _run(tmp_path, 'waiting-run')
     sent = []
-    monkeypatch.setenv('CHIASME_COSTS_ENDPOINT', 'https://costs.example/write')
-    monkeypatch.setenv('CHIASME_COSTS_WRITE_TOKEN', 'write-only-test')
+    monkeypatch.setenv('CHIASME_AI_COST_INGEST_URL', 'https://costs.example/write')
+    monkeypatch.setenv('CHIASME_AI_COST_WRITE_TOKEN', 'write-only-test')
+    monkeypatch.setenv('CHIASME_AI_COST_QUEUE_PATH', str(tmp_path/'queue.jsonl'))
 
     def post(endpoint, headers, body):
         sent.append(json.loads(body))
-        return 200, json.dumps({'run_id': 'ready-run', 'status': 'accepted'}).encode()
+        return 200, json.dumps({'ok': True, 'kind': 'run_batch', 'run_id': sent[-1]['run_id']}).encode()
 
     monkeypatch.setattr(telemetry, '_https_post', post)
     assert telemetry.main(['--flush-pending', '--spool', str(tmp_path)]) == 2
-    assert len(sent) == 1 and sent[0]['incomplete'] is True
+    assert len(sent) == 1 and sent[0]['status'] == 'incomplete'
     assert waiting.path.exists()  # an incomplete runner can still attach its report
     assert ready.acked_path.exists() and not ready.path.exists()
 
@@ -147,12 +151,12 @@ def test_runner_bridge_persists_each_attempt_only_when_explicitly_enabled(tmp_pa
         provider_request_id='req-safe-id', usage={'prompt_tokens': 31, 'completion_tokens': 9},
         step_id='partie-1-tour-03', content={'system_prompt':'MJ français', 'user_prompt':'Action', 'response':'Conséquence.'},
     )
-    path=tmp_path/'Talevyr.runner-bridge.pending.json'
+    path=tmp_path/'talevyr.runner-bridge.pending.json'
     batch=json.loads(path.read_text())
     assert event['attempt_id']=='request-attempt-3'
     assert batch['events'][0]['step_id']=='partie-1-tour-03'
     assert batch['events'][0]['usage']['input_tokens']==31
-    assert batch['events'][0]['content']['response']=='Conséquence.'
+    assert batch['events'][0]['response']=='Conséquence.'
 
     monkeypatch.delenv('CHIASME_COSTS_RUNNER')
     monkeypatch.setenv('CHIASME_COSTS_RUN_ID', 'disabled-run')
@@ -175,8 +179,41 @@ def test_adapter_without_engine_scope_is_still_recorded_for_opted_in_runner(tmp_
         'usage':{'prompt_tokens':6,'completion_tokens':3},
     })
     providers.call_chat_provider(provider='openai', model='gpt-6-luna', system_prompt='system', user_prompt='probe')
-    batch=json.loads((tmp_path/'Talevyr.adapter-run.pending.json').read_text())
+    batch=json.loads((tmp_path/'talevyr.adapter-run.pending.json').read_text())
     assert batch['events'][0]['role']=='provider_call'
     assert batch['events'][0]['step_id']=='connection-probe'
     assert batch['events'][0]['provider_request_id']=='req-probe'
-    assert batch['events'][0]['content']['response']=='Réponse de test.'
+    assert batch['events'][0]['response']=='Réponse de test.'
+
+
+def test_jsonl_queue_enqueue_is_idempotent_and_flush_retains_until_valid_ack(tmp_path):
+    queue = JsonlQueue(tmp_path/'ai_cost_queue.jsonl')
+    payload = {
+        'schema_version':'2', 'project_id':'talevyr', 'run_id':'same-run', 'runner':'talevyr-qa',
+        'server':'test-vps', 'status':'incomplete', 'report_markdown':'# Interrompu',
+        'attempts':[{'attempt_id':'stable-attempt', 'scenario':'Nacre', 'role':'gm', 'step_id':'s1',
+                     'provider':'openai', 'model':'gpt-6-luna', 'mode':'standard', 'status':'completed',
+                     'prompt_tokens':10, 'completion_tokens':4, 'meta':{}}],
+        'isolation_marker':'', 'meta':{},
+    }
+    queue.enqueue(payload)
+    queue.enqueue(payload)
+    assert len(queue.path.read_text().splitlines()) == 1
+    sent = []
+
+    def lost_ack(_endpoint, _headers, body):
+        sent.append(body)
+        raise TimeoutError('ack lost')
+
+    result = queue.flush(project='talevyr', endpoint='https://costs.example/ingest', write_token='write-only', sender=lost_ack)
+    assert result['sent_run_ids'] == [] and queue.path.exists()
+
+    def acknowledged(_endpoint, headers, body):
+        sent.append(body)
+        assert headers['Idempotency-Key'] == 'talevyr:same-run'
+        return 200, json.dumps({'ok':True, 'kind':'run_batch', 'run_id':'same-run', 'duplicated':True}).encode()
+
+    result = queue.flush(project='talevyr', endpoint='https://costs.example/ingest', write_token='write-only', sender=acknowledged)
+    assert result['sent_run_ids'] == ['same-run']
+    assert sent[0] == sent[1]
+    assert queue.path.read_text() == ''

@@ -19,8 +19,9 @@ from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
-PROJECT = "Talevyr"
+PROJECT = "talevyr"
 DEFAULT_SPOOL = Path.home() / ".local" / "state" / "talevyr" / "qa-cost-outbox"
+DEFAULT_QUEUE = Path(os.environ.get("CHIASME_AI_COST_QUEUE_PATH", "/var/lib/talevyr/ai_cost_queue.jsonl"))
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$")
 _SECRET_TEXT = re.compile(r"(?i)(sk-(?:proj-)?[A-Za-z0-9_-]{12,}|Bearer\s+\S+|(?:openai[_-]?)?api[_-]?key\s*[:=]\s*(?:Bearer\s+)?\S+|(?:chiasme[_-]?)?write[_-]?token\s*[:=]\s*\S+|(?:join|manager|host|player)[_-]?(?:code|token)\s*[:=]\s*\S+)")
 
@@ -77,10 +78,10 @@ def make_attempt_event(
     usage: Any, occurred_at: str | None = None, custom_id: str | None = None,
     content: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build a strict event from whitelisted metadata; prompts/results are ignored."""
+    """Build a whitelisted attempt record; optional prompt/response are separate."""
     event = {
         "schema_version": 1,
-        "project": str(project or PROJECT)[:120],
+        "project": str(project or PROJECT).lower()[:120],
         "runner_id": _safe_id(runner_id, "runner_id"),
         "run_id": _safe_id(run_id, "run_id"),
         "attempt_id": _safe_id(attempt_id, "attempt_id"),
@@ -97,11 +98,12 @@ def make_attempt_event(
         "usage": _usage(usage),
     }
     if isinstance(content, dict):
-        event["content"] = {
-            key: _clean_text(content.get(key), 262144)
-            for key in ("system_prompt", "user_prompt", "response")
-        }
-        event["content_truncated"] = any(len(str(content.get(key) or "")) > 262144 for key in ("system_prompt", "user_prompt", "response"))
+        prompt = "\n\n".join(_clean_text(content.get(key), 131072) for key in ("system_prompt", "user_prompt") if content.get(key))
+        if prompt:
+            event["prompt"] = prompt
+        if content.get("response"):
+            event["response"] = _clean_text(content.get("response"), 262144)
+        event["content_truncated"] = any(len(str(content.get(key) or "")) > 131072 for key in ("system_prompt", "user_prompt")) or len(str(content.get("response") or "")) > 262144
     return event
 
 
@@ -132,6 +134,118 @@ def _atomic_write(path: Path, value: dict[str, Any]) -> None:
             pass
 
 
+def _to_chiasme_batch(batch: dict[str, Any]) -> dict[str, Any]:
+    attempts = []
+    for event in batch.get("events") or []:
+        usage = event.get("usage")
+        row = {
+            "attempt_id": event["attempt_id"], "scenario": event.get("scenario", batch.get("scenario", "unspecified")),
+            "role": event.get("role", "unknown"), "step_id": event.get("step_id", "step-unknown"),
+            "step_label": event.get("step_id", "step-unknown"), "provider": event.get("provider", "unknown"),
+            "model": event.get("model", "unknown"), "mode": event.get("mode", "unknown"),
+            "status": event.get("status", "unknown"), "request_id": event.get("provider_request_id"),
+            "custom_id": event.get("custom_id"), "meta": {"content_truncated": bool(event.get("content_truncated"))},
+        }
+        if event.get("occurred_at"):
+            row["meta"]["recorded_at_utc"] = event["occurred_at"]
+        if usage is None:
+            row["usage_unknown"] = True
+        else:
+            row.update({"prompt_tokens": usage.get("input_tokens", 0), "completion_tokens": usage.get("output_tokens", 0)})
+            row["meta"].update({"cached_input_tokens": usage.get("cached_input_tokens", 0), "cache_write_input_tokens": usage.get("cache_write_input_tokens", 0), "reasoning_tokens": usage.get("reasoning_tokens", 0)})
+        for key in ("prompt", "response"):
+            if event.get(key):
+                row[key] = event[key]
+        attempts.append(row)
+    return {
+        "schema_version": "2", "project_id": str(batch.get("project", PROJECT)).lower(),
+        "run_id": batch["run_id"], "runner": batch.get("runner_id", "talevyr-qa"),
+        "server": os.environ.get("CHIASME_AI_COST_SERVER_ID", "unknown-server"),
+        "status": "incomplete" if batch.get("incomplete") else "complete",
+        "report_markdown": (batch.get("report") or {}).get("content", ""), "attempts": attempts,
+        "isolation_marker": "", "meta": {"source": "talevyr-qa"},
+    }
+
+
+class JsonlQueue:
+    """Durable one-line-per-run queue compatible with Chiasme's lot 2 runner."""
+    def __init__(self, path: Path | str):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        try:
+            os.chmod(self.path.parent, 0o700)
+        except OSError:
+            pass
+        self.path.touch(mode=0o600, exist_ok=True)
+        try:
+            os.chmod(self.path, 0o600)
+        except OSError:
+            pass
+
+    def _rows(self) -> list[dict[str, Any]]:
+        rows = []
+        for line in self.path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                rows.append(json.loads(line))
+        return rows
+
+    def enqueue(self, payload: dict[str, Any]) -> None:
+        if payload.get("schema_version") != "2" or not payload.get("project_id") or not payload.get("run_id"):
+            raise ValueError("invalid Chiasme run_batch")
+        with _file_lock(self.path.with_suffix(self.path.suffix + ".lock")):
+            rows = self._rows()
+            prior = next((row for row in rows if row.get("project_id") == payload["project_id"] and row.get("run_id") == payload["run_id"]), None)
+            if prior is not None:
+                if prior != payload:
+                    raise ValueError("run_id already queued with different content")
+                return
+            with self.path.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.chmod(self.path, 0o600)
+
+    def flush(self, *, project: str, endpoint: str, write_token: str, run_id: str | None = None,
+              sender: Callable[[str, dict[str, str], bytes], tuple[int, bytes]] | None = None) -> dict[str, Any]:
+        project = str(project).lower()
+        parsed = urlparse(endpoint)
+        if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password or parsed.fragment:
+            return {"sent_run_ids": [], "reason": "missing_or_non_https_endpoint"}
+        if not write_token:
+            return {"sent_run_ids": [], "reason": "missing_write_token"}
+        sent, receipts, failed, remaining = [], {}, None, []
+        with _file_lock(self.path.with_suffix(self.path.suffix + ".lock")):
+            rows = self._rows()
+            for row in rows:
+                if str(row.get("project_id", "")).lower() != project or (run_id is not None and row.get("run_id") != run_id):
+                    remaining.append(row)
+                    continue
+                body = json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                headers = {"Authorization": f"Bearer {write_token}", "Content-Type": "application/json", "Idempotency-Key": f"{project}:{row['run_id']}"}
+                try:
+                    status, response = (sender or _https_post)(endpoint, headers, body)
+                    ack = json.loads(response.decode("utf-8"))
+                    valid = (200 <= int(status) < 300 and isinstance(ack, dict) and ack.get("ok") is True and ack.get("kind") == "run_batch" and ack.get("run_id") == row.get("run_id"))
+                    if not valid:
+                        failed = "acknowledgement_missing_or_invalid"
+                        remaining.append(row)
+                    else:
+                        sent.append(row["run_id"])
+                        receipts[row["run_id"]] = ack.get("report_url")
+                except Exception as exc:
+                    failed = type(exc).__name__
+                    remaining.append(row)
+            tmp = self.path.with_name(f".{self.path.name}.tmp")
+            with tmp.open("w", encoding="utf-8") as stream:
+                for row in remaining:
+                    stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.chmod(tmp, 0o600)
+            os.replace(tmp, self.path)
+        return {"sent_run_ids": sent, "receipts": receipts, "reason": failed}
+
+
 class CostRun:
     """One durable Chiasme batch. It is retained until an explicit ACK."""
 
@@ -139,8 +253,10 @@ class CostRun:
         self.run_id = _safe_id(run_id, "run_id")
         self.runner_id = _safe_id(runner_id, "runner_id")
         self.scenario = str(scenario or "unspecified")[:180]
-        self.project = _safe_id(project or PROJECT, "project")
-        self.spool = Path(spool or os.environ.get("CHIASME_COSTS_SPOOL") or DEFAULT_SPOOL)
+        self.project = _safe_id(str(project or PROJECT).lower(), "project")
+        explicit_spool = spool is not None or bool(os.environ.get("CHIASME_AI_COST_SPOOL") or os.environ.get("CHIASME_COSTS_SPOOL"))
+        self.spool = Path(spool or os.environ.get("CHIASME_AI_COST_SPOOL") or os.environ.get("CHIASME_COSTS_SPOOL") or DEFAULT_SPOOL)
+        self.queue_path = Path(os.environ.get("CHIASME_AI_COST_QUEUE_PATH", str(self.spool / "ai_cost_queue.jsonl" if explicit_spool else DEFAULT_QUEUE)))
         self.step_id: str | None = None
         self.path = self.spool / f"{self.project}.{self.run_id}.pending.json"
         self.acked_path = self.spool / f"{self.project}.{self.run_id}.acked.json"
@@ -220,8 +336,8 @@ class CostRun:
         if self.already_acked or self.acked_path.exists():
             self.path.unlink(missing_ok=True)
             return {"sent": True, "run_id": self.run_id, "already_acknowledged": True, "queued": False}
-        endpoint = str(endpoint if endpoint is not None else os.environ.get("CHIASME_COSTS_ENDPOINT", "")).strip()
-        write_token = str(write_token if write_token is not None else os.environ.get("CHIASME_COSTS_WRITE_TOKEN", ""))
+        endpoint = str(endpoint if endpoint is not None else os.environ.get("CHIASME_AI_COST_INGEST_URL") or os.environ.get("CHIASME_COSTS_ENDPOINT", "")).strip()
+        write_token = str(write_token if write_token is not None else os.environ.get("CHIASME_AI_COST_WRITE_TOKEN") or os.environ.get("CHIASME_COSTS_WRITE_TOKEN", ""))
         parsed = urlparse(endpoint)
         if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password or parsed.fragment:
             return {"sent": False, "reason": "missing_or_non_https_endpoint", "queued": True}
@@ -232,29 +348,25 @@ class CostRun:
         batch = self._read()
         if not isinstance(batch.get("report"), dict):
             return {"sent": False, "reason": "run_not_finalized", "queued": True}
-        body = json.dumps(batch, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        idempotency_key = f"{self.project}:{self.run_id}"
-        headers = {
-            "Authorization": f"Bearer {write_token}",
-            "Content-Type": "application/json",
-            "Idempotency-Key": idempotency_key,
-        }
+        payload = _to_chiasme_batch(batch)
+        queue = JsonlQueue(self.queue_path)
         try:
-            status, response = (sender or _https_post)(endpoint, headers, body)
+            queue.enqueue(payload)
         except Exception as exc:
             return {"sent": False, "reason": type(exc).__name__, "queued": True}
-        if not (200 <= int(status) < 300) or not self._acknowledged(response):
-            return {"sent": False, "reason": "acknowledgement_missing_or_invalid", "queued": True}
+        result = queue.flush(project=self.project, run_id=self.run_id, endpoint=endpoint, write_token=write_token, sender=sender)
+        if not result.get("sent_run_ids") or self.run_id not in result["sent_run_ids"]:
+            return {"sent": False, "reason": result.get("reason", "not_acknowledged"), "queued": True}
         ack_note = {
             "schema_version": 1,
             "project": self.project,
             "run_id": self.run_id,
-            "idempotency_key": idempotency_key,
+            "report_url": result.get("receipts", {}).get(self.run_id),
             "acknowledged_at": _utc_now(),
         }
         _atomic_write(self.acked_path, ack_note)
         self.path.unlink(missing_ok=True)
-        return {"sent": True, "run_id": self.run_id, "events": len(batch.get("events") or []), "queued": False}
+        return {"sent": True, "run_id": self.run_id, "events": len(batch.get("events") or []), "queued": False, "report_url": result.get("receipts", {}).get(self.run_id)}
 
     def _acknowledged(self, response: bytes) -> bool:
         try:
@@ -263,7 +375,7 @@ class CostRun:
             return False
         if not isinstance(ack, dict):
             return False
-        return (ack.get("run_id") == self.run_id and ack.get("status") in {"accepted", "already_accepted"}) or ack.get("acknowledged") is True and ack.get("run_id") == self.run_id
+        return ack.get("ok") is True and ack.get("kind") == "run_batch" and ack.get("run_id") == self.run_id
 
 
 def _https_post(endpoint: str, headers: dict[str, str], body: bytes) -> tuple[int, bytes]:
