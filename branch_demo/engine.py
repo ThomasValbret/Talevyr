@@ -13933,9 +13933,10 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
             target_actor_id = named_id
         elif explicit_expression_class == 'roleplay_utterance' or (not explicit_expression_class and _is_roleplay_utterance_text(original_text)):
             addressed_to_actor_id = named_id
-    from branch_demo.state_changes import grounded_possession_request
+    from branch_demo.state_changes import grounded_possession_request, grounded_seizure_request
     grounded_possession = grounded_possession_request(state, actor_id, original_text)
-    if grounded_possession:
+    grounded_seizure = grounded_seizure_request(state, actor_id, original_text)
+    if grounded_possession or grounded_seizure:
         explicit_expression_class = 'declared_intent'
     if target_actor_id:
         target_name = _resolve_actor_name(state, target_actor_id)
@@ -24039,7 +24040,51 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
             return text, f"director_stack:{gm_result.get('provider') or provider_name}", ruling
         fallback_reason = str(gm_result.get('reason') or 'gm_presenter_unavailable')
 
-    from branch_demo.state_changes import requested_change
+    from branch_demo.state_changes import requested_change, grounded_seizure_request, apply_changes
+    seizure = grounded_seizure_request(state, str((actor or {}).get('id') or ''), action_text) if actor else None
+    if seizure and resolution.outcome in {'success', 'critical success', 'strong success'}:
+        target = _get_actor_by_id(state, str(seizure.get('sourceActorId') or '')) or {}
+        item = str(seizure.get('item') or '')
+        actor_id = str((actor or {}).get('id') or '')
+        fallback_text = (
+            f"La réussite du jet vous permet de prendre {item} à {target.get('name') or 'la cible'} ; l’objet passe sous votre garde, mais sa propriété reste inchangée."
+            if _is_french(state) else
+            f"Your successful roll lets you take {item} from {target.get('name') or 'the target'}; you now hold it, though ownership is unchanged."
+        )
+        try:
+            apply_changes(state, [{
+                'op':'seize', 'actorId':actor_id,
+                'sourceActorId':str(seizure.get('sourceActorId') or ''),
+                'item':item, 'evidence':fallback_text,
+            }], actor_id=actor_id, action_text=action_text,
+                public_text=fallback_text, outcome=resolution.outcome)
+        except ValueError as exc:
+            fallback_reason = f'validated_seizure_effect_failed:{exc}'
+        else:
+            _remember_playable_continuity(state, anchor=continuity_anchor,
+                text=fallback_text, source='engine_resolved_effect_fallback', degraded=True)
+            _record_runtime_fault_event(
+                state, role='gm_presenter', status='degraded_resolved_effect',
+                stage='fallback_to_validated_effect', reason=fallback_reason,
+                degraded=True,
+            )
+            return fallback_text, 'engine_resolved_effect_fallback', default_ruling
+    if seizure and resolution.outcome in {'failure', 'mishap'}:
+        target = _get_actor_by_id(state, str(seizure.get('sourceActorId') or '')) or {}
+        item = str(seizure.get('item') or '')
+        fallback_text = (
+            f"{target.get('name') or 'La cible'} garde {item} : votre tentative n’aboutit pas. L’objet ne change pas de détenteur."
+            if _is_french(state) else
+            f"{target.get('name') or 'The target'} keeps {item}: your attempt fails. Its holder does not change."
+        )
+        _remember_playable_continuity(state, anchor=continuity_anchor,
+            text=fallback_text, source='engine_resolved_effect_fallback', degraded=True)
+        _record_runtime_fault_event(
+            state, role='gm_presenter', status='degraded_resolved_effect',
+            stage='fallback_to_validated_refusal', reason=fallback_reason,
+            degraded=True,
+        )
+        return fallback_text, 'engine_resolved_effect_fallback', default_ruling
     if requested_change(action_text):
         fallback_text = ("Le MJ n’a pas pu confirmer cette tentative. Aucun déplacement ni transfert d’objet n’a été enregistré. Vous pouvez la reformuler ou réessayer." if _is_french(state) else "The GM could not confirm this attempt. No movement or item transfer was recorded. You can rephrase or retry.")
     else:

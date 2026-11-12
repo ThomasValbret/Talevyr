@@ -9,6 +9,7 @@ from test_talevyr_lot12 import small_state, mutation
 from test_talevyr_lot11 import scenario
 from branch_demo import engine, providers, character_service
 from branch_demo.state_changes import instruction
+from branch_demo.state_changes import grounded_seizure_request, requested_change as requested_change_for_test
 from branch_demo import table_round
 from branch_demo.narrative_focus import replace_generated_plan
 from test_talevyr_character_templates import actor_for
@@ -597,6 +598,118 @@ def test_failed_loan_provider_restores_turn_and_does_not_leave_outcome_text(game
     assert not any(row.get('details', {}).get('messageClass') == 'physical_resolution'
                    or row.get('source') == 'physical_world_exposition' for row in events)
     assert final['lastResolution']['actionNotConsumed'] is True
+
+
+def test_successful_seizure_with_gm_fallback_commits_holder_before_scene_closure(game, monkeypatch):
+    _, sid = game
+    state = engine._load_session_state(sid)
+    actor = state['actors']['humans'][0]
+    target = state['actors']['npcs'][0]
+    target['name'] = 'Aster Quill'
+    target['currentLocation'] = state['scene']['location']
+    actor['currentLocation'] = state['scene']['location']
+    item = 'terminal et matériel de terrain'
+    target['inventory'] = []
+    target.setdefault('equipment', {})['bag'] = []
+    actor['inventory'] = []
+    actor.setdefault('equipment', {})['bag'] = []
+    ledger = state.get('canonicalConsequenceLedger', {})
+    records = ledger.get('records', {})
+    removed_keys = [key for key, row in records.items()
+                    if row.get('family') == 'possession'
+                    and row.get('value', {}).get('itemLabel') == item]
+    for key in removed_keys:
+        records.pop(key, None)
+    by_family = ledger.get('byFamily', {})
+    by_family['possession'] = [key for key in by_family.get('possession', []) if key not in removed_keys]
+    from branch_demo.canonical_consequences import apply_canonical_consequence
+    apply_canonical_consequence(state, family='possession', consequence_id='aster-field-terminal',
+        actor_id=target['id'], visibility='actors', visible_actor_ids=[actor['id'], target['id']],
+        data={'itemLabel':item, 'ownerActorId':target['id'], 'holderActorId':target['id'], 'quantity':1},
+        summary='Aster holds the field terminal.')
+    state['config']['language'] = 'fr'
+    state['config']['gmMode'] = 'ai_gm'
+    state['provider'] = {'provider':'test','model':'test'}
+    state['scene']['clockTarget'] = 5
+    state['scene']['progress'] = 3
+    state['scene']['threat'] = 0
+    state['scene']['status'] = 'active'
+    action = 'Je récupère de force le terminal et matériel de terrain qu’Aster Quill tient, sans lui demander.'
+    effect = grounded_seizure_request(state, actor['id'], action)
+    assert effect == {'kind':'seize_possession', 'actorId':actor['id'], 'sourceActorId':target['id'], 'item':item}
+    monkeypatch.setattr(engine, '_available_role_runtime_candidates', lambda *_: [{'provider':'test','model':'test'}])
+    def unavailable(*args, **kwargs):
+        raise providers.ProviderCallError('recette: fournisseur indisponible')
+    monkeypatch.setattr(engine, '_call_provider_with_runtime_cfg', unavailable)
+    before_events = len(state.get('canonicalTimeline', {}).get('events') or [])
+    before_possession_events = sum(1 for row in state['canonicalTimeline']['events']
+                                   if row.get('kind') == 'consequence_possession'
+                                   and row.get('details', {}).get('consequenceId') == 'aster-field-terminal')
+    engine._apply_action_resolution(
+        state, actor_id=actor['id'], text=action, display_text=action,
+        requested_roll=None,
+        resolved_roll={'formula':'2d6+3','total':13,'band':'strong'},
+        explicit_action_id='attack', resolved_action_hint='attack',
+        target_actor_id=target['id'], request_id='seizure-fallback-regression',
+        arbitration_decision={}, player_intent={}, roll_request={},
+        roll_visibility='public',
+    )
+    final_actor = engine._get_actor_by_id(state, actor['id'])
+    final_target = engine._get_actor_by_id(state, target['id'])
+    assert final_actor['inventory'] == [item]
+    assert final_target['inventory'] == []
+    records = [row for row in state['canonicalConsequenceLedger']['records'].values()
+               if row.get('family') == 'possession' and row.get('value', {}).get('itemLabel') == item]
+    item_record = next(row for row in records if row.get('consequenceId') == 'aster-field-terminal')
+    assert item_record['value']['holderActorId'] == actor['id']
+    assert item_record['value']['ownerActorId'] == target['id']
+    assert sum(1 for row in state['canonicalTimeline']['events']
+               if row.get('kind') == 'consequence_possession'
+               and row.get('details', {}).get('consequenceId') == 'aster-field-terminal') == before_possession_events + 1
+    assert state['scene']['status'] == 'resolved'
+    assert state['scene']['progress'] == 5
+    assert state['lastResolution']['physicalResolution']['outcomeClause'].startswith('Le transfert')
+    assert any('propriété reste inchangée' in row.get('text', '')
+               for row in state['history'] if row.get('speaker') == 'GM')
+    assert len(state['canonicalTimeline']['events']) > before_events
+    persist(sid, state)
+    restored = engine._load_session_state(sid)
+    assert engine._get_actor_by_id(restored, actor['id'])['inventory'] == [item]
+    assert engine._get_actor_by_id(restored, target['id'])['inventory'] == []
+    assert restored['scene']['status'] == 'resolved'
+    retry_before = deepcopy(restored)
+    with pytest.raises(ValueError):
+        mutation(restored, [{'op':'seize','actorId':actor['id'],'sourceActorId':target['id'],
+                             'item':item,'evidence':'Alice reprend le terminal à Aster.'}],
+                 action, 'Alice reprend le terminal à Aster.', outcome='strong success')
+    assert restored == retry_before
+
+
+def test_refused_seizure_does_not_change_holder_or_owner():
+    state = small_state()
+    state['actors']['npcs'][0].update(name='Aster Quill', currentLocation='Place', inventory=['Terminal'])
+    state['actors']['humans'][0].update(currentLocation='Place', inventory=[])
+    action = 'Je récupère de force le Terminal qu’Aster Quill tient.'
+    assert grounded_seizure_request(state, 'h', action)
+    before = deepcopy(state)
+    with pytest.raises(ValueError, match='échec'):
+        mutation(state, [{'op':'seize','actorId':'h','sourceActorId':'n','item':'Terminal',
+                          'evidence':'Alice arrache le Terminal à Aster Quill.'}],
+                 action, 'Alice arrache le Terminal à Aster Quill.', outcome='failure')
+    assert state == before
+
+
+@pytest.mark.parametrize('text', [
+    'Est-ce que je peux récupérer de force le Terminal qu’Aster Quill tient ?',
+    'Je ne récupère pas le Terminal qu’Aster Quill tient.',
+    'Je récupérerai le Terminal qu’Aster Quill tient demain.',
+])
+def test_non_action_seizure_language_does_not_establish_a_rolled_acquisition(text):
+    state = small_state()
+    state['actors']['npcs'][0].update(name='Aster Quill', currentLocation='Place', inventory=['Terminal'])
+    state['actors']['humans'][0].update(currentLocation='Place', inventory=[])
+    assert grounded_seizure_request(state, 'h', text) is None
+    assert requested_change_for_test(text) == ''
 
 
 @pytest.mark.parametrize('stream', [False, True])

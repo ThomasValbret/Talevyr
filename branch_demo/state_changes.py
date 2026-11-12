@@ -18,11 +18,44 @@ def requested_change(text):
     value = asserted_text(text)
     if _movement_requested(text):
         return 'move'
-    if _possession_intent(text):
+    if _possession_intent(text) or _seizure_requested(text):
         return 'possession'
     if re.search(r'\b(?:je (?:ramasse|prends|depose|jette)|i (?:take|drop|pick up))\b', value):
         return 'possession'
     return ''
+
+
+def _seizure_requested(text):
+    """An asserted attempt to take an NPC-held object by force."""
+    value = asserted_text(text)
+    return bool(re.search(r'\bje (?:recupere|prends|saisis|arrache)\b.{0,180}\b(?:de force|a|au|aux|que|qu)\b', value))
+
+
+def grounded_seizure_request(state, actor_id, text):
+    """Resolve a clear contested acquisition before a requested roll is queued."""
+    if not _seizure_requested(text):
+        return None
+    roster = actors(state)
+    actor = roster.get(str(actor_id or ''))
+    if not actor or actor.get('type') != 'human':
+        return None
+    raw = normalized(re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"', ' ', str(text or '')))
+    candidates = []
+    for target in roster.values():
+        if target.get('type') not in {'npc', 'ai'} or target.get('id') == actor_id:
+            continue
+        if target.get('currentLocation') != actor.get('currentLocation'):
+            continue
+        if not _name_is_unambiguous_in_raw_declaration(target, roster, text):
+            continue
+        items = target.get('inventory') if isinstance(target.get('inventory'), list) else []
+        matched = [item for item in dict.fromkeys(items) if _declared_item_matches(item, items, text)]
+        if len(matched) == 1:
+            candidates.append((target, matched[0]))
+    if len(candidates) != 1:
+        return None
+    target, item = candidates[0]
+    return {'kind':'seize_possession', 'actorId':str(actor_id), 'sourceActorId':str(target['id']), 'item':str(item)}
 
 
 def _movement_requested(text):
@@ -267,11 +300,11 @@ def instruction(state, actor_id, action_text):
                'inventory': a.get('inventory', [])} for a in actors(state).values()]
     return ('\nSTATE MUTATION CONTRACT: if an object is acquired, transferred or dropped, or a character moves to a different place, '
             'append <state_changes>[...]</state_changes> in this same answer. Otherwise append <state_changes>[]</state_changes>, never a bare array in the public prose. '
-            'Each row: {"op":"acquire|transfer|drop|move","actorId":"id","mode":"gift|loan|return","evidence":"exact short phrase in your public prose",'
+            'Each row: {"op":"acquire|transfer|seize|drop|move","actorId":"id","mode":"gift|loan|return","sourceActorId":"holder id","evidence":"exact short phrase in your public prose",'
             'Evidence must quote your own public answer, never the player declaration or a fact outside that answer. '
             '"item":"object label","targetActorId":"recipient id","location":"short destination name"}. '
             'For a transfer, actorId is the current holder and targetActorId is the new holder. Add mode="gift|loan|return" to every transfer row. Use the exact item label shown in that holder’s inventory. The evidence must quote the public sentence that confirms the handoff, name the NPC, and include a directionally correct confirmation: for a human-to-NPC transfer, quote the NPC accepting/receiving/taking/keeping the item (the human merely offering or handing it over is NOT acceptance); for NPC-to-human, quote the NPC giving/returning/handing it to the human. It may refer to an already identified item as “it” instead of repeating the full inventory label. '
-            'A clear gift or loan can be accepted or refused by the recipient; do not apply an offer, question, showing, or mention unless the recipient accepts in the public answer. Use op transfer only for an accepted handoff. '
+            'A clear gift or loan can be accepted or refused by the recipient; do not apply an offer, question, showing, or mention unless the recipient accepts in the public answer. Use op transfer only for an accepted handoff. For an explicitly contested taking, use op seize only after a successful roll, name the NPC sourceActorId, preserve the established owner, and quote the confirmed taking. '
             'Keep ownership with the lender for a loan; a gift changes ownership. A return transfers the item to its established owner. A request to receive an item from an NPC can transfer only if that present NPC holds it and the NPC accepts. Include one transfer row for every actual accepted handoff narrated in this answer. If a loan is returned during the same answer, include BOTH the accepted loan row and a separate return row, with separate evidence quotes. If you cannot provide valid rows for every narrated handoff, narrate no handoff or return. Never create an item or transfer another human player’s possession. '
             'Only use fields relevant to the operation. Acquire/drop requires a grounded object the acting character can actually take or carries. '
             'A move may include a co-located AI companion or NPC explicitly named in the declaration, voluntarily accompanying or guiding the acting character to the SAME destination. Include the acting character move too. Never move another human without their own action. '
@@ -299,6 +332,9 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
         raise ValueError('Le MJ doit confirmer les changements, ou une liste vide si la tentative échoue.')
     rows = rows or []
     if not rows:
+        seizure = grounded_seizure_request(state, actor_id, action_text)
+        if seizure and outcome in {'success', 'critical success', 'strong success'}:
+            raise ValueError('Une réussite au jet exige la validation de la prise contestée déjà établie.')
         return []
     if rows and outcome in {'failure', 'mishap'}:
         raise ValueError('Un échec ne peut pas accorder le déplacement ou l’objet tenté.')
@@ -346,15 +382,28 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
                 trial['scene']['location'] = destination
                 facts.append({'key':'scene.location', 'value':destination, 'visibility':'actors', 'visibleActorIds':[aid]})
             append_canonical_event(trial, kind='movement', summary=row['evidence'], actor_id=aid, visibility='actors', visible_actor_ids=[aid], facts=facts)
-        elif op in {'acquire', 'transfer', 'drop'}:
+        elif op in {'acquire', 'transfer', 'seize', 'drop'}:
             item = str(row.get('item') or '').strip()
             if not 2 <= len(item) <= 120:
                 raise ValueError('Objet absent ou imprécis.')
             if op != 'transfer' and normalized(item) not in normalized(public_text):
                 raise ValueError('Objet absent ou imprécis.')
             source_inventory = actor.get('inventory', [])
+            source_actor = roster.get(str(row.get('sourceActorId') or '')) if op == 'seize' else actor
+            if op == 'seize':
+                seizure = grounded_seizure_request(trial, actor_id, action_text)
+                if (not seizure or not source_actor
+                        or seizure.get('sourceActorId') != source_actor.get('id')
+                        or seizure.get('item') != item
+                        or source_actor.get('type') not in {'npc', 'ai'}
+                        or source_actor.get('currentLocation') != actor.get('currentLocation')
+                        or outcome not in {'success', 'critical success', 'strong success'}):
+                    raise ValueError('La prise contestée ne correspond pas à une demande claire, à sa cible ou à une réussite.')
+                source_inventory = source_actor.get('inventory', [])
             if op in {'transfer', 'drop'} and item not in source_inventory:
                 raise ValueError('Le personnage ne possède pas cet objet.')
+            if op == 'seize' and item not in source_inventory:
+                raise ValueError('La cible ne détient plus cet objet.')
             mode = ''
             if op == 'transfer':
                 intent = _possession_intent(action_text)
@@ -398,6 +447,10 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
                     raise ValueError('La réponse du MJ ne confirme pas clairement la remise ou son destinataire.')
                 if target.get('type') == 'human' and target_id != actor_id:
                     raise ValueError('Un autre joueur humain doit autoriser son propre transfert.')
+            elif op == 'seize':
+                target = actor
+                if not _declared_item_matches(item, source_inventory, action_text):
+                    raise ValueError('L’objet tenu par la cible est absent ou ambigu.')
             else:
                 target = actor
                 if requested_change(action_text) != 'possession':
@@ -405,7 +458,8 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
             records = list(trial.get('canonicalConsequenceLedger', {}).get('records', {}).values())
             item_records = [r for r in records if r.get('family') == 'possession'
                             and r.get('value', {}).get('itemLabel') == item and 'items' not in r.get('value', {})]
-            held_records = [r for r in item_records if r.get('value', {}).get('holderActorId') == aid]
+            holder_for_lookup = str(source_actor.get('id') or '') if op == 'seize' else aid
+            held_records = [r for r in item_records if r.get('value', {}).get('holderActorId') == holder_for_lookup]
             if mode == 'return' and op == 'transfer':
                 owner_records = [r for r in held_records if r.get('value', {}).get('ownerActorId') == target['id']]
                 if len(owner_records) != 1:
@@ -413,7 +467,7 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
                 previous = owner_records[0]
             else:
                 accounted_instances = len(held_records) if held_records else 1
-                if len(held_records) > 1 or (op in {'transfer', 'drop'}
+                if len(held_records) > 1 or (op in {'transfer', 'drop', 'seize'}
                                               and source_inventory.count(item) > accounted_instances):
                     raise ValueError('Plusieurs objets identiques sont détenus ici; leur instance doit être précisée.')
                 previous = held_records[0] if held_records else {}
@@ -427,8 +481,11 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
                 version = 1 + sum(1 for r in item_records if str(r.get('consequenceId') or '').startswith(f'{base_cid}-from-'))
                 cid = f'{base_cid}-from-{holder_suffix}-{version}'
             audience = [a['id'] for a in roster.values() if a['currentLocation'] == actor['currentLocation']]
-            owner_id = str((previous.get('value') or {}).get('ownerActorId') or aid)
-            if op == 'transfer':
+            owner_id = str((previous.get('value') or {}).get('ownerActorId') or (source_actor.get('id') if op == 'seize' else aid))
+            if op == 'seize':
+                next_owner = owner_id
+                next_holder = actor['id']
+            elif op == 'transfer':
                 if mode == 'return':
                     if owner_id == aid or target['id'] != owner_id:
                         raise ValueError('Aucun prêt à ce personnage ne justifie ce retour.')
@@ -443,12 +500,14 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
                 next_holder = target['id'] if op == 'acquire' else ''
             apply_canonical_consequence(trial, family='possession', consequence_id=cid, actor_id=aid, visibility='actors', visible_actor_ids=audience,
                 data={'itemLabel':item, 'holderActorId': next_holder,
-                      'ownerActorId':next_owner, 'previousHolderActorId':aid if op != 'acquire' else '',
+                      'ownerActorId':next_owner, 'previousHolderActorId':holder_for_lookup if op == 'seize' else aid if op != 'acquire' else '',
                       'status':'held' if op != 'drop' else 'dropped', 'quantity':1}, summary=row['evidence'])
             from branch_demo.canonical_consequences import sync_actor_inventory_snapshot
             affected = {actor['id']: actor}
             if op == 'transfer':
                 affected[target['id']] = target
+            elif op == 'seize':
+                affected[source_actor['id']] = source_actor
             for changed_actor in affected.values():
                 sync_actor_inventory_snapshot(trial, changed_actor, source='state_change_possession_projection')
         else:
