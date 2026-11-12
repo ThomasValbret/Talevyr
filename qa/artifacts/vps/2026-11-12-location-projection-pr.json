@@ -22,16 +22,23 @@
   },
   "regression": "qa/test_table_ui.cjs: table location labels keep player, current scene and last transition distinct",
   "screenshots": {
-    "method": "Headless Chromium visual fixture using the changed tableLocationPresentation function and production table UI CSS. The fixture demonstrates the three projection labels and the moved-away state; it is not a screenshot of a live public session.",
+    "method": "Four projection-fixture screenshots use the changed tableLocationPresentation function and production table UI CSS to show three-way divergence and movement away from the transition destination. Two additional screenshots are from the production table UI served by an isolated candidate and a publicly saved/reloaded copy.",
     "viewports": ["1440x1000", "390x844"],
     "transitionDesktop": "qa/artifacts/vps/2026-11-12-location-transition-1440.png",
     "transitionMobile": "qa/artifacts/vps/2026-11-12-location-transition-390.png",
     "movedDesktop": "qa/artifacts/vps/2026-11-12-location-moved-1440.png",
     "movedMobile": "qa/artifacts/vps/2026-11-12-location-moved-390.png",
+    "publicAfterSaveLoadDesktop": "qa/artifacts/vps/2026-11-12-location-public-desktop.png",
+    "publicAfterSaveLoadMobile": "qa/artifacts/vps/2026-11-12-location-public-mobile.png",
     "horizontalOverflow": false,
     "composerPresent": true
   },
-  "publicGameplayEvidence": "The prior public transition, movement and save/reload journey is recorded in qa/artifacts/vps/2026-11-12-location-ollama-comparison.json. This PR adds projection-specific three-way divergence coverage; no production service or campaign was mutated by this PR work.",
+  "publicGameplayEvidence": {
+    "priorPublicJourney": "Transition, movement and save/reload are also documented in qa/artifacts/vps/2026-11-12-location-ollama-comparison.json.",
+    "thisPass": "A coherent SQLite copy was served by the PR candidate on loopback. A public save and public slot load returned HTTP 200; the reloaded public view showed the PJ and current scene at the coordination center and retained the debriefing room as the last transition. Desktop and mobile captures are included.",
+    "threeWayDivergence": "The browser projection fixture separately verifies all three values differ at once and keeps the transition card correct after movement.",
+    "productionServiceMutated": false
+  },
   "providerExperiment": {
     "keptSeparateFromUiBranch": true,
     "ollamaVersion": "0.40.8",
