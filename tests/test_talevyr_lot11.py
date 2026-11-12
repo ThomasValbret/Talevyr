@@ -227,8 +227,11 @@ def test_pregame_default_can_complete_three_required_tasks(game):
     state.pop('generationCostRuntime', None)
     for task in ('scenario_plan','npc_and_cast','opening_frame'):
         budget = engine._provider_call_budget(state, task_id=task, cfg={'provider':'openai'})
-        if task == 'scenario_plan': assert budget['maxTokens'] == 2048
+        if task == 'scenario_plan': assert budget['maxTokens'] == 4096
         assert reserve_generation_call(state, phase='preGame', task_id=task, requested_tokens=budget['maxTokens'])['allowed']
+
+    local_scenario_budget = engine._provider_call_budget(state, task_id='scenario_plan', cfg={'provider':'ollama','model':'qwen3:0.6b'})
+    assert local_scenario_budget['maxTokens'] == 4096
 
 
 def test_budget_exhaustion_is_recoverable_not_fake_completed_opening(game):

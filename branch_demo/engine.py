@@ -3925,7 +3925,7 @@ def _provider_call_budget(state: dict[str, Any], *, task_id: str, cfg: dict[str,
         'validation_probe': 90.0 if family == 'local_or_openai_compatible' else 30.0,
     }
     default_tokens_by_task = {
-        'scenario_plan': 2048,
+        'scenario_plan': 4096,
         'npc_and_cast': 900,
         'opening_frame': 900,
         'provider_recovery_probe': 96,

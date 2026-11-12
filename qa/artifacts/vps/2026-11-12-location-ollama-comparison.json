@@ -161,9 +161,38 @@
     "failedSuites": 0,
     "gitDiffCheck": "passed"
   },
+  "followUpAfterF6af54b": {
+    "structuredScenarioPlan": {
+      "ollamaVersion": "0.40.8",
+      "model": "qwen3:0.6b",
+      "request": "Same targeted social scenario prompt and requested 2048 output-token ceiling, with a compact JSON Schema supplied in Ollama format.",
+      "metrics": {"http": 200, "elapsedSeconds": 62.0, "promptEvalTokens": 1922, "generatedTokens": 306, "doneReason": "stop"},
+      "jsonParse": "passed",
+      "existingScenarioPlanNormalizer": "passed",
+      "semanticQuality": "failed: generic medieval premise, repeated approaches and continuity facts, and no grounded social interests from the selected preparation",
+      "publicRecoveryAndPlanApplication": "not run because the accepted structure was narratively unusable; no opening or first action was produced",
+      "requestedCeilingIsNotConsumption": true
+    },
+    "scenarioPlanBudgetScope": {
+      "commit": "3f4ea5158da650ebce24c37990dda295b8ad04f8",
+      "change": "scenario_plan default ceiling changed from 4096 to 2048 in the shared task budget map",
+      "scope": "all provider families using the default, including OpenAI; it is not local-profile scoped",
+      "evidence": "Unstructured targeted Qwen at 2048 ended with malformed JSON; the structured Qwen response parsed but failed narrative quality. The shared default is not established as useful for other provider families."
+    },
+    "gmPromptTruncation": {
+      "ollamaVersion": "0.40.8",
+      "model": "qwen3:8b",
+      "configuredContext": 4096,
+      "priorRequestLog": {"promptTokens": 6985, "keep": 4, "newTokens": 2050},
+      "reconstructedSameSessionAction": {"tokenizedPromptTokens": 6981, "retainedTokens": 2050, "algorithm": "first 4 tokens plus final 2046 tokens, matching the logged keep=4 context shift"},
+      "retainedContentChecks": {"FrenchLanguageInstruction": false, "PlayerDeclaration": false, "AsterRestrictedLogConstraint": false, "SomeCanonicalLocationAndActorInventoryState": true},
+      "conclusion": "The prompt delivered after truncation omits both the language directive and the action to resolve. Fix prompt/context sizing before judging this model or comparing providers."
+    },
+    "separation": "Provider measurements and the provider code from f6af54b remain outside the UI-only PR branch."
+  },
   "unverifiedOrOpen": [
     "No normal GM answer was received, so contested acquisition, fictional transfer refusal, private-information sharing across independent seats, and movement clarification with cancellation were not replayed in this pass.",
-    "The social scenario did not reach schema validation, application, preparation completion, opening display, or first playable action.",
+    "The initial public social scenario did not reach plan validation. A later direct structured-output probe passed JSON parsing and the existing normalizer, but failed semantic quality and was not applied through the public preparation workflow; no opening or first action was played.",
     "The interface correction is committed and pushed on the dedicated branch but was not deployed to production in this pass."
   ]
 }
