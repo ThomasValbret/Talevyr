@@ -70,6 +70,32 @@ test('a rapid second submit issues only one command', async () => {
   h.resolve({}); await first;
   assert.equal(h.c.state.declarationPending,false);
 });
+
+test('table location labels keep scene destination separate from player position and follow actor movement', () => {
+  const c = {};
+  load(c, ['tableLocationPresentation']);
+  const transitionOnly = c.tableLocationPresentation({
+    state:{scene:{location:'Salle de débriefing'},actors:{humans:[{id:'ilex',currentLocation:'Centre de coordination'}]}},
+    view:{actorId:'ilex',worldContinuity:{currentScene:{locationName:'Centre de coordination'},lastTransition:{locationName:'Salle de débriefing',locationChanged:true}}},
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(transitionOnly)), {
+    playerLocation:'Centre de coordination',sceneLocation:'Salle de débriefing',differs:true,
+  });
+
+  const afterMovement = c.tableLocationPresentation({
+    state:{scene:{location:'Centre de coordination'},actors:{humans:[{id:'ilex',currentLocation:'Salle de débriefing'}]}},
+    view:{actorId:'ilex',worldContinuity:{currentScene:{locationName:'Centre de coordination'}}},
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(afterMovement)), {
+    playerLocation:'Salle de débriefing',sceneLocation:'Centre de coordination',differs:true,
+  });
+
+  const samePlace = c.tableLocationPresentation({
+    state:{scene:{location:'Salle de débriefing'},actors:{humans:[{id:'ilex',currentLocation:'Salle de débriefing'}]}},
+    view:{actorId:'ilex',worldContinuity:{currentScene:{locationName:'Salle de débriefing'}}},
+  });
+  assert.equal(samePlace.differs,false);
+});
 test('accepting a declaration clears only the submitted text', async () => {
   const h=declarationHarness();
   const first=h.c.submitDeclaration();
