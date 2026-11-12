@@ -149,7 +149,7 @@ Le correctif a resserré la preuve exigée (extrait exact de la narration publiq
 
 - Base distante vérifiée par `git fetch origin` : `3797e730c4a9aedf9caba028dd28e7e56e2078af` (`main`). Travail isolé dans `codex/persistent-action-resolution-2026-11-12`; le checkout historique `/opt/Talevyr` et ses changements locaux n’ont pas été modifiés.
 - Référence de service au début du lot : `5220cd96e83b947e413741893854d3264c7b205f`, `/opt/Talevyr-release`, unité `talevyr.service` active. Le test a utilisé une sauvegarde SQLite cohérente de la base de production et un candidat isolé sur le port 8002. Aucune partie historique ni base de production n’a été utilisée pour muter les essais.
-- SHA de code testé : `ec8ed272d6802c6840bfeadce0920a444700c530`. Intégration à `main` et déploiement restent à consigner après leur vérification.
+- SHA de code testé : `ec8ed272d6802c6840bfeadce0920a444700c530`. Intégré à `main` dans `000a48de8505df003474dbe94b239f18d147ce7c` et déployé dans `/opt/Talevyr-release`. Le checkout servi a ce SHA documentaire, et les fichiers applicatifs correspondent au SHA testé `ec8ed27`.
 
 ### Défaut reproduit et correction
 
@@ -179,4 +179,6 @@ Trace expurgée : `qa/artifacts/vps/2026-11-12-persistent-action-resolution.json
 
 ### Déploiement
 
-État avant intégration : le candidat n’est pas encore déployé. Après intégration, consigner les SHA intégré et servi, l’état de `talevyr.service`, les réponses de `/healthz`, `/play` et `/api/play/catalog`, ainsi que le résultat de la reprise publique sur une copie. La nouvelle campagne sociale de recette est bloquée et ne doit pas être présentée comme un parcours réussi.
+Après la sauvegarde cohérente `/var/backups/talevyr/pre-gameplay-20261112.db` (221 908 992 octets, SHA-256 `e1fde35e4f9ccc33af0d45271b9f43bc6d41a35237a6cb858ccbec71ba0b8f28`), une restauration dans un fichier isolé a passé `PRAGMA integrity_check`. Le fast-forward du checkout de service a été suivi du redémarrage du seul `talevyr.service`. L’unité est active sous PID 2944223 et utilise `/opt/Talevyr-release`. `/healthz`, `/play` et `/api/play/catalog` répondent HTTP 200 ; les journaux montrent le démarrage Uvicorn sans erreur. Le contenu applicatif servi est identique à `ec8ed27`.
+
+Après le redémarrage, le parcours public a créé une sauvegarde d’une copie de recette préexistante, puis a rechargé le slot par l’API : sauvegarde HTTP 200, chargement HTTP 200, état de scène et acteurs présents dans la copie restaurée. Cette opération n’a pas modifié la campagne historique ; elle a créé une copie de vérification distincte. Les tests de déploiement confirment l’accès public et la reprise de données, mais ne remplacent pas les actions de jeu restées sans fournisseur fonctionnel. L’état final du service est sain ; les cas de gameplay réel ci-dessus restent à rejouer avec un fournisseur qui répond.

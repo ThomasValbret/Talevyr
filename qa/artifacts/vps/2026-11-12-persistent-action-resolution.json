@@ -59,9 +59,23 @@
     }
   },
   "deployment": {
-    "status": "not yet deployed",
+    "status": "deployed and checked",
     "service_before": "talevyr.service active; production checkout /opt/Talevyr-release",
-    "production_data": "untouched; tests used SQLite online backup/candidate database and separate recipe session"
+    "integrated_sha": "000a48de8505df003474dbe94b239f18d147ce7c",
+    "deployed_checkout_sha": "000a48de8505df003474dbe94b239f18d147ce7c",
+    "tested_app_sha": "ec8ed272d6802c6840bfeadce0920a444700c530",
+    "app_source_matches_tested_sha": true,
+    "service": "talevyr.service active; PID 2944223; working directory /opt/Talevyr-release",
+    "public_routes": {"/healthz": 200, "/play": 200, "/api/play/catalog": 200},
+    "public_copy_save_reload": {"save": 200, "load": 200, "scene_state": true, "actor_state": true},
+    "backup": {
+      "path": "/var/backups/talevyr/pre-gameplay-20261112.db",
+      "bytes": 221908992,
+      "sha256": "e1fde35e4f9ccc33af0d45271b9f43bc6d41a35237a6cb858ccbec71ba0b8f28",
+      "integrity": "ok",
+      "isolated_restore_integrity": "ok"
+    },
+    "production_data": "no gameplay mutations; public save/reload used a pre-existing recipe copy and created a separate verification copy"
   },
   "limits": [
     "No successful real-provider acquisition/refusal play was possible because the configured API key was rejected and Ollama scenario generation did not complete.",
