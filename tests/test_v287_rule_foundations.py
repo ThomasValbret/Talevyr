@@ -163,9 +163,10 @@ def test_v287_gm_prompt_sees_sheet_and_locks_the_completed_rule_check():
     roll = engine._auto_roll_for_action('graphwrite_adventure', 'attack', __import__('random').Random(7), actor=actor)
     resolution = engine._resolve_turn(state, actor=actor, text='I attack the guard from higher ground', requested_roll=None, resolved_roll=roll, action_kind_hint='attack')
     prompt = engine._llm_user_prompt(state, actor=actor, actor_name=actor['name'], action_text='I attack the guard from higher ground', resolution=resolution, memory_context={})
-    assert "Resolved rule check (locked after the player's roll)" in prompt
-    assert 'sheet=' in prompt and 'situation=' in prompt and 'difficulty=' in prompt
-    assert 'do not erase a rolled success' in prompt
+    prompt += engine._live_turn_priority_context(state, actor=actor, actor_name=actor['name'], action_text='I attack the guard from higher ground', resolution=resolution)
+    assert 'Épreuve verrouillée:' in prompt
+    assert 'fiche' in prompt and 'situation' in prompt and 'difficulté' in prompt
+    assert 'Respecte le résultat déjà obtenu' in prompt
     assert 'Rules are structured support under the active ruling policy' in prompt
 
 

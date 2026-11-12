@@ -1,0 +1,98 @@
+{
+  "date": "2026-11-12",
+  "task": "Direct OpenAI role qualification and constrained-context replay",
+  "base": {
+    "originMain": "4575aca62a2c947ae356f4b50c4ccf352e05e436",
+    "providerProofBranch": "795ae21",
+    "uiPullRequestHead": "fa833b2",
+    "workBranch": "codex/openai-role-qualification-2026-11-12"
+  },
+  "scope": {
+    "apiKey": "OPENAI_API_KEY loaded from local environment; value not logged or committed",
+    "transport": "OpenAI API directly; no Ollama calls in this run",
+    "production": "No production writes, deploy, or service restart",
+    "testData": "Coherent database snapshot copied to an isolated DB_PATH; actions sent through loopback public play API"
+  },
+  "promptReplay": {
+    "campaign": "saved Nacre recipe copy",
+    "tokenizer": "tiktoken o200k_base; counts approximate",
+    "simulatedContextWindow": 2050,
+    "turn": "Je consulte uniquement les métadonnées visibles de la console, sans ouvrir ni modifier les journaux protégés.",
+    "results": [
+      {"role":"npc_director","systemTokens":676,"userTokens":2741,"totalTokens":3417,"tailRetainsFrench":true,"tailRetainsExactAction":true,"tailRetainsNegation":true,"tailRetainsCanonicalOrAuthorizedContext":true,"actorViewIsolation":"covered by targeted regression; this actor receives only its authorized view"},
+      {"role":"gm_presenter","systemTokens":1049,"userTokens":5530,"totalTokens":6579,"tailRetainsFrench":true,"tailRetainsExactAction":true,"tailRetainsNegation":true,"tailRetainsCanonicalOrAuthorizedContext":true},
+      {"role":"companion_director","systemTokens":654,"userTokens":2851,"totalTokens":3505,"tailRetainsFrench":true,"tailRetainsExactAction":true,"tailRetainsNegation":true,"tailRetainsCanonicalOrAuthorizedContext":true,"actorViewIsolation":"targeted two-seat privacy regression passes"}
+    ],
+    "fix": "The exact live-turn language, declaration and negations, locked roll result, canonical temporal frame and continuity facts are appended after the narrative contract and validated mutation instructions. NPC and companion prompts compact repeated history, exclude the current stimulus from duplicate log context, and put actor-authorized facts and the current stimulus at the tail.",
+    "privacy": "No prompt body or private fact was written to this trace. Targeted regression proves seat B's companion prompt excludes a private fact visible only to seat A while retaining the companion's own secret and latest shared stimulus."
+  },
+  "directApiShortCalls": [
+    {"role":"npc_director candidate","model":"gpt-5-nano","serviceTier":"default (Standard)","requests":1,"retries":0,"promptTokens":82,"completionTokens":180,"totalTokens":262,"latencySeconds":2.25,"finishReason":"length","visibleText":false,"assessment":"blocking for current Talevyr role cap; no usable NPC line"},
+    {"role":"gm quality reference","model":"gpt-6-luna","serviceTier":"default (Standard)","requests":1,"retries":0,"promptTokens":82,"completionTokens":114,"totalTokens":196,"latencySeconds":2.96,"finishReason":"stop","visibleText":true,"assessment":"usable short French reply"},
+    {"role":"npc_director candidate follow-up","model":"gpt-5-nano","serviceTier":"default (Standard)","requests":1,"retries":0,"promptTokens":82,"completionTokens":512,"totalTokens":594,"latencySeconds":5.45,"finishReason":"length","visibleText":false,"assessment":"blocking; increasing the short cap still yielded no player-facing text"}
+  ],
+  "publicApiGameplay": {
+    "candidateBuild": "worktree code with the prompt and OpenAI usage patches loaded in the isolated application",
+    "successfulMove": {
+      "role":"gm_presenter","model":"gpt-6-luna","serviceTier":"default (Standard)","requests":1,"retries":0,"latencySeconds":8.0,
+      "usage":{"promptTokens":6870,"completionTokens":358,"totalTokens":7228,"cachedPromptTokens":1209},
+      "action":"Ilex rejoint Aster dans le sas de maintenance.",
+      "persistentResult":"Ilex's canonical position changed to the sas; Aster remained there. The public French narration agreed with the resulting positions.",
+      "assessment":"usable for this action"
+    },
+    "contestedAcquisition": {
+      "role":"gm_presenter","model":"gpt-6-luna","serviceTier":"default (Standard)","requests":2,"retries":1,"latencySeconds":22.66,
+      "usage":[{"promptTokens":6839,"completionTokens":720,"totalTokens":7559,"cachedPromptTokens":1209},{"promptTokens":6891,"completionTokens":720,"totalTokens":7611,"cachedPromptTokens":1209}],
+      "playerAction":"Ilex tente d'arracher de force un terminal appartenant à Aster.",
+      "rollRequest":{"formula":"2d6","manualRoll":8,"resolutionBand":"mixed (7-9)"},
+      "result":"Both provider attempts were rejected by language validation; Talevyr used its French continuity fallback. The scene became resolved, but Aster still held both terminals. The narration did not establish a transfer.",
+      "assessment":"blocking for this action; no acquisition success was demonstrated"
+    },
+    "npcConversation": {
+      "role":"npc_director","model":"gpt-6-luna","serviceTier":"not captured on the pre-instrumentation exploratory process","requests":1,"retries":0,"latencySeconds":4.7,
+      "result":"A French Marshal reply was produced, but it added a route deadline and rival claims that were not grounded well enough in the visible context.",
+      "assessment":"rework; not a faithful NPC answer"
+    },
+    "npcBudgetGate": {
+      "role":"npc_director","model":"gpt-6-luna","providerRequests":0,"retries":0,
+      "result":"A later test-copy request was denied before provider access by Talevyr's per-session generation reservation (live_turn_narrative_floor_reserved). This was not an OpenAI authentication or model failure."
+    },
+    "otherPriorExploratoryCall": {
+      "role":"gm_presenter","model":"gpt-6-luna","serviceTier":"not captured on the pre-instrumentation exploratory process","requests":1,"retries":0,"latencySeconds":8.38,
+      "result":"The GM answered the negated metadata action in French and explicitly kept protected logs closed.",
+      "assessment":"usable output, but from the process before the candidate prompt fix was reloaded"
+    }
+  },
+  "roles": {
+    "gm_presenter":"GPT-6 Luna Standard is the current viable candidate, but acquisition after a mixed roll remains blocking; validate language failures and ensure scene closure follows validated effects.",
+    "npc_director":"GPT-5 nano is blocking at short caps. GPT-6 Luna can answer, but the sampled Marshal response needs stronger context fidelity. No cheaper candidate is qualified.",
+    "companion_director":"No real provider action was run: the saved copy's per-session budget prevented the role before OpenAI access. Actor-view privacy is unit-tested, not game-play qualified.",
+    "campaign_architect_scenario_plan":"Not run. No social-preparation campaign was available in the saved recipe, and no separate paid plan request was made."
+  },
+  "usageAndBilling": {
+    "measuredDirectShortCallTokens":{"prompt":246,"completion":806,"total":1052},
+    "measuredCandidateGameplayTokens":{"prompt":27367,"completion":2438,"total":29805},
+    "estimate":"Approximately USD 0.0039 for token-counted direct and candidate calls using published GPT-5 nano and GPT-6 Luna Standard text rates, including reported cached-input counters. This excludes three earlier exploratory gameplay calls whose provider usage was not returned, so it is not a total-cost estimate.",
+    "billing":"No invoice or account usage ledger was available; actual amount billed and remaining balance are unknown. No credit purchase, recharge, or limit increase occurred.",
+    "providerResponseAccounting":"OpenAI streaming/direct adapter now requests Standard service tier and collects usage metadata where returned. No prompt bodies, API key, session capability, or join code are included."
+  },
+  "notPlayedOrOpen": [
+    "fictional transfer refusal with verified inventories",
+    "private fact isolation and explicit one-fact sharing across two public seats with save/reload",
+    "ambiguous movement clarification and cancellation via public gameplay",
+    "scenario_plan generation through normal French social-campaign preparation and a playable first action",
+    "real companion AI intervention"
+  ],
+  "automatedTests": {
+    "runner":"qa/run_lot13_checks.py",
+    "environment":"pytest plus jsdom 26.1.0 installed under /tmp; no production dependencies modified",
+    "result":"42 suites passed: 463 Python tests and 79 JavaScript tests, zero failures",
+    "targeted":"40 tests across v287, v298 and provider settings passed",
+    "covers":"tail-context survival, negated declaration and locked roll, two-seat companion privacy, OpenAI Standard request fields and usage extraction"
+  },
+  "delivery": {
+    "deployed":false,
+    "uiPr2":"fa833b2 remains an independent UI delivery and was not changed or integrated",
+    "productionService":"Not restarted; production remains untouched"
+  }
+}

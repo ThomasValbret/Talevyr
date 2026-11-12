@@ -151,6 +151,56 @@ def call_chat_provider(**kwargs):
 
 def call_chat_provider_stream(**kwargs):
     return durable_call_chat_provider_stream(provider_adapter.call_chat_provider_stream, **kwargs)
+
+
+def _qa_provider_attempt_scope(state: dict[str, Any], *, role: str, task_id: str, provider: str, model: str, system_prompt: str = '', user_prompt: str = ''):
+    attempt_id = uuid.uuid4().hex
+    scenario = str((((state.get('content') or {}).get('scenario') or {}).get('title')) or 'Talevyr live recipe')[:180]
+    turn = int(state.get('turn') or 0)
+
+    def observe(metadata: dict[str, Any]) -> None:
+        from qa.cost_telemetry import record_provider_attempt_from_environment
+        event = record_provider_attempt_from_environment(
+            turn=turn, role=role, attempt_id=attempt_id,
+            provider=str(metadata.get('provider') or provider),
+            model=str(metadata.get('model') or model),
+            mode=str(metadata.get('mode') or 'unknown'),
+            status=str(metadata.get('status') or 'unknown'),
+            provider_request_id=metadata.get('provider_request_id'),
+            custom_id=metadata.get('custom_id'),
+            usage=metadata.get('usage'), scenario=scenario,
+            step_id=f"turn-{turn:04d}-{task_id or role}",
+            content=metadata.get('content'),
+        )
+        if event:
+            persisted_event = {key: value for key, value in event.items() if key not in {'content', 'content_truncated'}}
+            _append_turn_stream_event(
+                state, kind='turn_provider_attempt', role=role, task_id=task_id,
+                provider=event['provider'], model=event['model'],
+                detail='QA provider attempt persisted to cost outbox', payload=persisted_event,
+            )
+            _persist_turn_stream_snapshot(state)
+
+    return provider_adapter.provider_attempt_scope(
+        {'attempt_id': attempt_id, 'role': role, 'task_id': task_id,
+         'system_prompt': system_prompt, 'user_prompt': user_prompt}, observe,
+    )
+
+
+def _qa_observed_provider_call(state: dict[str, Any], *, role: str, task_id: str, **kwargs):
+    provider = str(kwargs.get('provider') or 'unknown')
+    model = str(kwargs.get('model') or 'unknown')
+    with _qa_provider_attempt_scope(state, role=role, task_id=task_id, provider=provider, model=model,
+                                    system_prompt=str(kwargs.get('system_prompt') or ''), user_prompt=str(kwargs.get('user_prompt') or '')):
+        return call_chat_provider(**kwargs)
+
+
+def _qa_observed_provider_stream(state: dict[str, Any], *, role: str, task_id: str, **kwargs):
+    provider = str(kwargs.get('provider') or 'unknown')
+    model = str(kwargs.get('model') or 'unknown')
+    with _qa_provider_attempt_scope(state, role=role, task_id=task_id, provider=provider, model=model,
+                                    system_prompt=str(kwargs.get('system_prompt') or ''), user_prompt=str(kwargs.get('user_prompt') or '')):
+        yield from call_chat_provider_stream(**kwargs)
 from branch_demo.runtime_fault_containment import (
     append_fault_event,
     build_playable_continuity_anchor,
@@ -3955,6 +4005,7 @@ def _provider_call_budget(state: dict[str, Any], *, task_id: str, cfg: dict[str,
 
 def _call_chat_provider_with_budget(*, provider: str, model: str, system_prompt: str, user_prompt: str, temperature: float, base_url: str = '', api_key_env: str = '', budget: dict[str, Any] | None = None, state: dict[str, Any] | None = None, task_id: str = '') -> dict[str, Any]:
     budget_row = budget if isinstance(budget, dict) else {}
+    role = {'scenario_plan': 'campaign_architect', 'npc_and_cast': 'npc_director', 'opening_frame': 'gm_presenter'}.get(task_id, 'campaign_architect')
     kwargs = {
         'provider': provider,
         'model': model,
@@ -3977,7 +4028,7 @@ def _call_chat_provider_with_budget(*, provider: str, model: str, system_prompt:
         emitted = 0
         handshake_failed = False
         try:
-            for event in call_chat_provider_stream(**kwargs):
+            for event in _qa_observed_provider_stream(state, role=role, task_id=task_id, **kwargs):
                 event_type = str(event.get('type') or '') if isinstance(event, dict) else ''
                 if event_type == 'token':
                     text = str(event.get('text') or '')
@@ -4025,7 +4076,7 @@ def _call_chat_provider_with_budget(*, provider: str, model: str, system_prompt:
             _persist_preparation_stream_snapshot(state)
 
     try:
-        result = call_chat_provider(**kwargs)
+        result = _qa_observed_provider_call(state, role=role, task_id=task_id, **kwargs)
         if isinstance(state, dict):
             _append_preparation_stream_event(state, kind='provider_sync_done', task_id=str(task_id or budget_row.get('taskId') or 'provider_call'), provider=provider, model=model, detail='provider sync call completed', payload={'budget': deepcopy(budget_row)})
             _persist_preparation_stream_snapshot(state)
@@ -4040,7 +4091,7 @@ def _call_chat_provider_with_budget(*, provider: str, model: str, system_prompt:
             raise
         kwargs.pop('timeout_seconds', None)
         kwargs.pop('max_tokens', None)
-        result = call_chat_provider(**kwargs)
+        result = _qa_observed_provider_call(state, role=role, task_id=task_id, **kwargs)
         if isinstance(state, dict):
             _append_preparation_stream_event(state, kind='provider_sync_done', task_id=str(task_id or budget_row.get('taskId') or 'provider_call'), provider=provider, model=model, detail='provider sync call completed via legacy signature')
             _persist_preparation_stream_snapshot(state)
@@ -6816,7 +6867,7 @@ def _call_provider_with_runtime_cfg(state: dict[str, Any], *, role: str, cfg: di
         _append_turn_stream_event(state, kind='turn_stream_start', role=role, task_id=task_id, speaker=speaker, provider=provider_name, model=model_name, detail='live turn provider stream started', payload={'budget': deepcopy(budget), 'streaming': deepcopy(streaming)})
         _persist_turn_stream_snapshot(state)
         try:
-            for event in call_chat_provider_stream(**kwargs):
+            for event in _qa_observed_provider_stream(state, role=role, task_id=task_id, **kwargs):
                 event_type = str(event.get('type') or '') if isinstance(event, dict) else ''
                 if event_type == 'token':
                     text = str(event.get('text') or '')
@@ -6828,6 +6879,13 @@ def _call_provider_with_runtime_cfg(state: dict[str, Any], *, role: str, cfg: di
                             _persist_turn_stream_snapshot(state)
                 elif event_type in {'warning', 'finish'}:
                     _append_turn_stream_event(state, kind=f'turn_stream_{event_type}', role=role, task_id=task_id, speaker=speaker, provider=provider_name, model=model_name, detail=str(event.get('warning') or event.get('finishReason') or ''), payload=deepcopy(event))
+                elif event_type == 'usage':
+                    _append_turn_stream_event(
+                        state, kind='turn_stream_usage', role=role, task_id=task_id,
+                        speaker=speaker, provider=provider_name, model=model_name,
+                        detail='provider-reported token usage',
+                        payload={'usage': deepcopy(event.get('usage') or {}), 'serviceTier': str(event.get('serviceTier') or '')},
+                    )
                 elif event_type == 'done':
                     _append_turn_stream_event(state, kind='turn_stream_done', role=role, task_id=task_id, speaker=speaker, provider=provider_name, model=model_name, detail='live turn provider stream completed', payload={'tokenEvents': emitted})
             text = ''.join(parts).strip()
@@ -6873,7 +6931,14 @@ def _call_provider_with_runtime_cfg(state: dict[str, Any], *, role: str, cfg: di
                 _persist_turn_stream_snapshot(state)
                 raise
     try:
-        result = call_chat_provider(**kwargs)
+        result = _qa_observed_provider_call(state, role=role, task_id=task_id, **kwargs)
+        if isinstance(result.get('usage'), dict):
+            _append_turn_stream_event(
+                state, kind='turn_stream_usage', role=role, task_id=task_id,
+                speaker=speaker, provider=provider_name, model=model_name,
+                detail='provider-reported token usage',
+                payload={'usage': deepcopy(result['usage']), 'serviceTier': str(result.get('serviceTier') or '')},
+            )
         _append_turn_stream_event(state, kind='turn_sync_done', role=role, task_id=task_id, speaker=speaker, provider=provider_name, model=model_name, detail='live turn provider sync call completed', payload={'budget': deepcopy(budget), 'streaming': deepcopy(streaming)})
         _persist_turn_stream_snapshot(state)
         return result
@@ -6885,7 +6950,14 @@ def _call_provider_with_runtime_cfg(state: dict[str, Any], *, role: str, cfg: di
         legacy_kwargs = dict(kwargs)
         legacy_kwargs.pop('timeout_seconds', None)
         legacy_kwargs.pop('max_tokens', None)
-        result = call_chat_provider(**legacy_kwargs)
+        result = _qa_observed_provider_call(state, role=role, task_id=task_id, **legacy_kwargs)
+        if isinstance(result.get('usage'), dict):
+            _append_turn_stream_event(
+                state, kind='turn_stream_usage', role=role, task_id=task_id,
+                speaker=speaker, provider=provider_name, model=model_name,
+                detail='provider-reported token usage',
+                payload={'usage': deepcopy(result['usage']), 'serviceTier': str(result.get('serviceTier') or '')},
+            )
         _append_turn_stream_event(state, kind='turn_sync_done', role=role, task_id=task_id, speaker=speaker, provider=provider_name, model=model_name, detail='live turn provider sync call completed via legacy signature', payload={'budget': deepcopy(budget), 'streaming': deepcopy(streaming)})
         _persist_turn_stream_snapshot(state)
         return result
@@ -10826,8 +10898,8 @@ def _auto_text_for_actor(state: dict[str, Any], actor: dict[str, Any]) -> str:
     if not system_prompt.strip():
         system_prompt = 'You produce one concise next action for the active actor. Keep it specific and actionable.'
     memory_context = _actor_rag_context(state, actor=actor)
-    recent = _visible_history(list(state.get('history') or []), actor_id=str(actor.get('id') or ''))[-6:]
-    recent_lines = '\\n'.join(f"- {item.get('speaker')}: {item.get('text')}" for item in recent if isinstance(item, dict))
+    visible_history = _visible_history(list(state.get('history') or []), actor_id=str(actor.get('id') or ''))
+    recent = visible_history[-8:]
     response_context = _ai_player_response_context(state, actor)
     human_input = response_context.get('humanInput') if isinstance(response_context.get('humanInput'), dict) else {}
     narrative_stimulus = response_context.get('narrativeStimulus') if isinstance(response_context.get('narrativeStimulus'), dict) else {}
@@ -10842,11 +10914,53 @@ def _auto_text_for_actor(state: dict[str, Any], actor: dict[str, Any]) -> str:
     )
     from branch_demo.table_round import knowledge_entries
     known = knowledge_entries(state, str(actor.get('id') or ''))
-    system_prompt += '\nOnly use information this character can know. A private question by another player is not an event you witnessed. Do not invent knowledge of hidden scenes. Known context: ' + json.dumps(known[:12], ensure_ascii=False)[:6000]
+    knowledge_query = ' '.join((
+        str(human_input.get('text') or ''),
+        str(narrative_stimulus.get('text') or ''),
+        str(scene.get('objective') or ''),
+        str(scene.get('danger') or ''),
+        str(actor.get('privateObjective') or ''),
+    ))
+    from branch_demo.knowledge_retrieval import select as select_authorized_knowledge
+    selected_known = select_authorized_knowledge(known, knowledge_query)[:4]
+    mandatory_knowledge = [row for row in known if str(row.get('id') or '') in {'profession', 'mission', 'objective'}]
+    seen_knowledge = {str(row.get('id') or '') for row in selected_known}
+    selected_known.extend(row for row in mandatory_knowledge if str(row.get('id') or '') not in seen_knowledge)
+    compact_known = [
+        {key: str(row.get(key) or '')[:260] for key in ('id', 'title', 'text', 'source')}
+        for row in selected_known[:7]
+    ]
+    known_context = json.dumps(compact_known, ensure_ascii=False, separators=(',', ':'))[:2400]
+    system_prompt += '\nOnly use information this character can know. A private question by another player is not an event you witnessed. Do not invent knowledge of hidden scenes. Authorized context for this character: ' + known_context
     behavior_frame = _actor_behavior_prompt_frame(state, actor)
     temporal_frame = actor_temporal_prompt_frame(state, str(actor.get('id') or ''), max_events=5, max_facts=8)
     development_frame = character_development_prompt_frame(state, str(actor.get('id') or ''), max_priorities=4, max_relationships=3)
     structured_turn_frame = _structured_ai_turn_prompt_frame(state, actor)
+    stimulus_indices = {
+        int(value)
+        for value in (human_input.get('historyIndex'), narrative_stimulus.get('historyIndex'))
+        if isinstance(value, int) and value >= 0
+    }
+    recent_lines = '\\n'.join(
+        f"- {item.get('speaker')}: {str(item.get('text') or '')[:240]}"
+        for index, item in enumerate(recent)
+        if isinstance(item, dict) and index + max(0, len(visible_history) - len(recent)) not in stimulus_indices
+    )
+    memory_summary = str(memory_context.get('summaryText') or '')[:900]
+    profile_tail = (
+        f"\nCurrent character: {actor.get('name')} ({actor.get('role') or actor.get('type')}); "
+        f"voice={str(actor.get('voice') or '')[:140]}; profession={str(actor.get('archetype') or '')[:120]}.\n"
+        f"Personal objective: {str(actor.get('privateObjective') or '')[:260]}\n"
+        f"This character's own secret: {str(actor.get('secret') or '')[:180]}\n"
+        f"Current position and scene: {actor.get('currentLocation') or scene.get('location') or ''}; "
+        f"objective={str(scene.get('objective') or '')[:240]}; danger={str(scene.get('danger') or '')[:180]}.\n"
+        f"Authorized knowledge (only this character's view): {known_context}\n"
+        f"Latest human declaration (verbatim): {human_input.get('speaker') or '[none]'}: {human_input.get('text') or '[none]'}\n"
+        f"Latest public narrative stimulus: {narrative_stimulus.get('speaker') or '[none]'}: {narrative_stimulus.get('text') or '[none]'}\n"
+        f"{clarification_line}"
+        f"Table language: {_language_name(_normalize_language((state.get('config') or {}).get('language')))}. "
+        "Answer the latest stimulus in that language. Propose only this character's action; never decide or commit an action for a human player."
+    )
     prompt = (
         f"Actor: {actor.get('name')}\n"
         f"Type: {actor.get('type')}\n"
@@ -10855,24 +10969,16 @@ def _auto_text_for_actor(state: dict[str, Any], actor: dict[str, Any]) -> str:
         f"Temperament: {actor.get('temperament') or ''}\n"
         f"Archetype: {actor.get('archetype') or ''}\n"
         f"Biography: {str(actor.get('biography') or '')[:360]}\n"
-        f"Private objective: {str(actor.get('privateObjective') or '')[:300]}\n"
-        f"Secret: {str(actor.get('secret') or '')[:220]}\n"
-        f"Location: {scene.get('location') or ''}\n"
-        f"Objective: {scene.get('objective') or ''}\n"
-        f"Danger: {scene.get('danger') or ''}\n"
         f"Progress/Threat: {scene.get('progress')}/{scene.get('clockTarget')} · {scene.get('threat')}/{scene.get('clockTarget')}\n"
-        f"Retrieved memory index (non-authoritative; canonical campaign memory wins on conflicts):\n{memory_context.get('summaryText') or '[none]'}\n"
-        f"Human narrative/action to answer:\n{human_input.get('speaker') or '[none]'}: {human_input.get('text') or '[none]'}\n"
-        f"Latest public narrative/world response:\n{narrative_stimulus.get('speaker') or '[none]'}: {narrative_stimulus.get('text') or '[none]'}\n"
-        f"{clarification_line}"
-        f"Recent table log:\n{recent_lines or '[none]'}\n"
+        f"Retrieved memory index (non-authoritative; canonical campaign memory wins on conflicts):\n{memory_summary or '[none]'}\n"
+        f"Recent context visible to this character:\n{recent_lines or '[none]'}\n"
         f"{temporal_frame}\n"
         f"{development_frame}\n"
         f"{behavior_frame}\n"
         f"{structured_turn_frame}\n"
-        "Answer the concrete human or narrative stimulus when one is present, but choose what this character would actually do rather than what is most agreeable. "
-        "Advance one practical personal goal using your own profession. Do not repeat your last observation or another companion's action. "
-        "If nothing new is warranted, a brief natural response is enough. Never choose a human character's action or solve the whole scene. "
+        + profile_tail + "\n"
+        "Choose what this character would actually do rather than what is most agreeable. Advance one practical personal goal using your own profession. "
+        "Do not repeat another actor's action. If no action is warranted, a brief natural response is enough. "
         + ("Use the three-line structured choice format above and no explanation." if structured_turn_frame else "Return one short third-person action line only, with no explanation.")
     )
     retry_prompt = prompt + ('\\nReturn exactly ACTION, TARGET, TEXT as three lines.' if structured_turn_frame else '\\nReturn only one short third-person action line. No JSON. No question. No explanation. No GM voice.')
@@ -23978,6 +24084,15 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
         mutation_context = {'actor_id':str((actor or {}).get('id') or ''), 'action_text':action_text, 'outcome':resolution.outcome} if actor else None
         if mutation_context:
             final_prompt += instruction(state, mutation_context['actor_id'], action_text)
+        # Keep action-critical evidence at the end of the provider input. Some
+        # local engines retain only a tail window when their context is tight.
+        final_prompt += _live_turn_priority_context(
+            state,
+            actor=actor,
+            actor_name=actor_name,
+            action_text=action_text,
+            resolution=resolution,
+        )
         final_retry = final_prompt + '\nReturn 1-2 coherent public paragraphs that resolve the action and leave more than one plausible way forward. A final question is optional. On retry omit optional proposal/directive blocks, but retain the mandatory state_changes confirmation. No hidden prep. No prompt echo.'
         gm_result = _attempt_role_text_with_fault_containment(
             state,
@@ -24328,25 +24443,13 @@ def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, act
         f"World: {((state.get('content') or {}).get('world') or {}).get('title')}\n"
         + f"Scenario: {((state.get('content') or {}).get('scenario') or {}).get('title')}\n"
         + f"Prepared scenario: {dossier.get('preparedScenarioSummary') or ''}\n"
-        + f"Location: {scene.get('location')}\n"
-        + f"Objective: {scene.get('objective')}\n"
-        + f"Danger: {scene.get('danger')}\n"
-        + f"Progress clock: {scene.get('progress')}/{scene.get('clockTarget')}\n"
-        + f"Threat clock: {scene.get('threat')}/{scene.get('clockTarget')}\n"
-        + f"Last actor: {actor_name}\n"
-        + f"Action: {action_text or '[silent action]'}\n"
-        + rule_check_line
-        + tactical_line
         + doctrine_line
-        + f"Suggested mechanical outcome before GM ruling: {resolution.outcome}. Guidance: {resolution.guidance}.\n"
         + social_line
         + f"Actor role: {actor.get('role') or ''}\n"
         + f"Actor biography: {str(actor.get('biography') or '')[:240]}\n"
         + living_campaign_frame + '\n'
         + f"Active front: {((state.get('preparedScenario') or {}).get('activeFront') or {}).get('name') or ''}\n"
         + f"Retrieved memory (derived index, non-authoritative):\n{memory_text or '[no retrieved memory]'}\n"
-        + temporal_frame + '\n'
-        + world_continuity_frame + '\n'
         + prep_line
         + scenario_reservoir
         + ludic_quality_frame
@@ -24357,6 +24460,38 @@ def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, act
         + f"GM system must not do: {must_not}\n"
         + f"Recent log:\n" + '\n'.join(lines)
         + response_contract
+    )
+
+
+def _live_turn_priority_context(
+    state: dict[str, Any], *, actor: dict[str, Any] | None, actor_name: str,
+    action_text: str, resolution: TurnResolution,
+) -> str:
+    scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
+    actor = actor if isinstance(actor, dict) else {}
+    roll = resolution.roll if isinstance(resolution.roll, dict) else {}
+    proposal = roll.get('ruleCheckProposal') if isinstance(roll.get('ruleCheckProposal'), dict) else {}
+    rule = ''
+    if proposal:
+        rule = (
+            f"Épreuve verrouillée: {proposal.get('actionLabel') or proposal.get('actionId')}; "
+            f"fiche {int(proposal.get('baseModifier') or 0):+d}, situation {int(proposal.get('situationalModifier') or 0):+d}; "
+            f"{proposal.get('formula')} contre difficulté {proposal.get('difficulty')}. Respecte le résultat déjà obtenu.\n"
+        )
+    temporal = canonical_temporal_prompt_frame(
+        state, max_events=3, max_facts=5, actor_id=str(actor.get('id') or ''),
+    )
+    continuity = build_world_continuity_prompt_frame(state)
+    return (
+        "\nCONTEXTE PRIORITAIRE DE CE TOUR — conserver intégralement dans la réponse.\n"
+        f"Langue de la table: {_language_name(_normalize_language((state.get('config') or {}).get('language')))}.\n"
+        "La déclaration exprime l'intention du joueur; respecter ses négations, limites et actions exclues. "
+        "Ne pas raconter une action explicitement refusée.\n"
+        f"Scène courante: {scene.get('location') or ''}; objectif {str(scene.get('objective') or '')[:240]}; "
+        f"danger {str(scene.get('danger') or '')[:180]}; horloges {scene.get('progress')}/{scene.get('clockTarget')} et {scene.get('threat')}/{scene.get('clockTarget')}.\n"
+        f"Personnage actif: {actor_name}. Déclaration exacte: {action_text or '[action silencieuse]'}.\n"
+        f"{rule}Issue mécanique validée: {resolution.outcome}; effet permis: {str(resolution.guidance or '')[:260]}.\n"
+        f"{temporal}\n{continuity}\n"
     )
 
 

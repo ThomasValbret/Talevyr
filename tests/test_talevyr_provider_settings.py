@@ -97,11 +97,13 @@ def test_chat_and_embeddings_share_one_saved_key(isolated,monkeypatch):
     def send(url,payload,headers=None,timeout=12):
         calls.append((url,payload,headers))
         if url.endswith('/embeddings'):return {'data':[{'index':0,'embedding':[1.,0.]}]}
-        return {'choices':[{'message':{'content':'La porte s’ouvre.'}}]}
+        return {'choices':[{'message':{'content':'La porte s’ouvre.'}}], 'usage':{'prompt_tokens':11,'completion_tokens':7,'total_tokens':18}, 'service_tier':'default'}
     monkeypatch.setattr(providers,'_post_json',send)
     response=providers.call_chat_provider(provider='openai',model='gpt-6-test',system_prompt='test',user_prompt='test',api_key_env=row['id'],max_tokens=1234)
     vectors=providers.call_embedding_provider(provider='openai',model='text-embedding-test',texts=['test'],api_key_env=row['id'])
     assert response['text'] and vectors==[[1.,0.]]
+    assert response['usage']=={'prompt_tokens':11,'completion_tokens':7,'total_tokens':18}
+    assert response['serviceTier']=='default'
     assert calls[0][2]==calls[1][2]
     assert calls[0][1]['max_completion_tokens']==1234 and 'temperature' not in calls[0][1]
     assert 'apiKeyEnv' not in calls[0][1]
@@ -110,12 +112,49 @@ def test_chat_and_embeddings_share_one_saved_key(isolated,monkeypatch):
 def test_stream_uses_same_key_and_safe_parameters(isolated,monkeypatch):
     row=save();calls=[]
     def send(url,payload,headers=None,timeout=12):
-        calls.append((url,payload,headers));yield 'data: {"choices":[{"delta":{"content":"Bonjour"}}]}'
+        calls.append((url,payload,headers));yield 'data: {"choices":[{"delta":{"content":"Bonjour"}}]}';yield 'data: {"choices":[],"usage":{"prompt_tokens":11,"completion_tokens":7,"total_tokens":18},"service_tier":"default"}'
     monkeypatch.setattr(providers,'_post_json_lines',send)
     result=list(providers.call_chat_provider_stream(provider='openai',model='gpt-6-test',system_prompt='test',user_prompt='test',api_key_env=row['id'],max_tokens=512))
     assert any(r.get('text')=='Bonjour' for r in result)
     assert calls[0][1]['max_completion_tokens']==512
+    assert calls[0][1]['service_tier']=='default'
+    assert calls[0][1]['stream_options']=={'include_usage':True}
+    assert any(r.get('type')=='usage' and r.get('usage',{}).get('total_tokens')==18 and r.get('serviceTier')=='default' for r in result)
+
+
+def test_attempt_scope_observes_effective_usage_and_separate_content(isolated,monkeypatch):
+    row=save()
+    calls=[]
+    def send(url,payload,headers=None,timeout=12):
+        calls.append((url,payload,headers))
+        return {'id':'req-observed','model':'gpt-6-luna-2026-11','service_tier':'default',
+                'usage':{'prompt_tokens':21,'completion_tokens':8,'prompt_tokens_details':{'cached_tokens':4}},
+                'choices':[{'message':{'content':'private answer must not be sent to telemetry'}}]}
+    monkeypatch.setattr(providers,'_post_json',send)
+    observed=[]
+    with providers.provider_attempt_scope({'attempt_id':'attempt-1','role':'gm_presenter','system_prompt':'system text','user_prompt':'user text'},observed.append):
+        result=providers.call_chat_provider(provider='openai',model='gpt-6-luna',system_prompt='system text',user_prompt='user text',api_key_env=row['id'])
+    assert result['text']
+    assert observed==[{'attempt_id':'attempt-1','role':'gm_presenter','system_prompt':'system text','user_prompt':'user text','provider':'openai',
+        'model':'gpt-6-luna-2026-11','mode':'default','status':'completed',
+        'provider_request_id':'req-observed','custom_id':None,'usage':{'prompt_tokens':21,'completion_tokens':8,'prompt_tokens_details':{'cached_tokens':4}},
+        'content':{'system_prompt':'system text','user_prompt':'user text','response':'private answer must not be sent to telemetry'}}]
+    assert 'stream_options' not in calls[0][1]
     assert calls[0][2]['Authorization']=='Bearer test-only-never-a-real-key'
+
+
+def test_stream_attempt_scope_captures_response_separately(isolated,monkeypatch):
+    row=save()
+    def send(url,payload,headers=None,timeout=12):
+        yield 'data: {"choices":[{"delta":{"content":"Réponse "}}]}'
+        yield 'data: {"choices":[{"delta":{"content":"finale."}}]}'
+        yield 'data: {"choices":[],"usage":{"prompt_tokens":9,"completion_tokens":4},"service_tier":"default"}'
+    monkeypatch.setattr(providers,'_post_json_lines',send)
+    observed=[]
+    with providers.provider_attempt_scope({'attempt_id':'stream-1','role':'gm_presenter','system_prompt':'system','user_prompt':'user'},observed.append):
+        list(providers.call_chat_provider_stream(provider='openai',model='gpt-6-luna',system_prompt='system',user_prompt='user',api_key_env=row['id']))
+    assert observed[0]['content']=={'system_prompt':'system','user_prompt':'user','response':'Réponse finale.'}
+    assert observed[0]['usage']['prompt_tokens']==9
 
 
 def test_local_ollama_optional_key_reaches_chat_and_discovery(isolated,monkeypatch):

@@ -189,3 +189,58 @@ def test_private_canonical_knowledge_and_recent_messages_are_actor_scoped() -> N
     )
     assert 'copie cachée derrière le relais nord' in prompt_a
     assert 'copie cachée derrière le relais nord' not in prompt_b
+
+
+def test_live_turn_priority_frame_keeps_language_negation_roll_and_actor_scope_last():
+    state = _state()
+    actor = state['actors']['humans'][1]
+    append_canonical_event(
+        state, kind='private_observation', summary='Ilex a vu le code 741 derrière le panneau.',
+        visibility='actors', visible_actor_ids=['seat_a'], source='private_test',
+        facts=[{'key': 'private.code', 'value': '741 derrière le panneau', 'visibility': 'actors', 'visibleActorIds': ['seat_a']}],
+    )
+    resolution = engine.TurnResolution(
+        'skill_check', {'ruleCheckProposal': {'actionLabel': 'Observer', 'baseModifier': 4,
+            'situationalModifier': 1, 'formula': 'd20 + 5', 'difficulty': 14}},
+        1, 0, 'success', 'Repère la trace sans ouvrir le journal.',
+    )
+    action = 'Je regarde la console, sans ouvrir ni modifier les journaux.'
+    frame = engine._live_turn_priority_context(
+        state, actor=actor, actor_name='Nera', action_text=action, resolution=resolution,
+    )
+    tail = frame[-8200:]
+    assert 'Langue de la table: French' in tail
+    assert action in tail and 'sans ouvrir ni modifier' in tail
+    assert 'd20 + 5 contre difficulté 14' in tail
+    assert 'Issue mécanique validée: success' in tail
+    assert '741 derrière le panneau' not in frame
+
+
+def test_companion_prompt_uses_only_its_view_and_keeps_latest_public_stimulus(monkeypatch):
+    state = _state()
+    actor = state['actors']['aiPlayers'][0]
+    actor.update({'role': 'scout', 'secret': 'Cinder secret authorized only to Cinder.'})
+    append_canonical_event(
+        state, kind='private_observation', summary='Ilex détient le code privé ZQ-741.',
+        visibility='actors', visible_actor_ids=['seat_a'], source='private_test_fact',
+        facts=[{'key':'private.code','value':'ZQ-741','visibility':'actors','visibleActorIds':['seat_a']}],
+    )
+    state['history'] = [
+        {'type':'player','speaker':'Ilex','text':'Je compare les horodatages sans ouvrir le registre.','visibility':'shared'},
+        {'type':'gm','speaker':'MJ','text':'Deux relais ont émis le même signal à une minute d’écart.','visibility':'shared'},
+    ]
+    captured = {}
+    monkeypatch.setattr(engine, '_role_runtime_cfg', lambda state, role: {'provider':'openai','model':'gpt-6-luna'})
+    monkeypatch.setattr(engine, '_actor_rag_context', lambda state, actor: {'summaryText':''})
+    def fake_attempt(state, *, role, system_prompt, user_prompt, **kwargs):
+        captured.update({'role':role,'system':system_prompt,'user':user_prompt})
+        return {'ok':True,'text':'Cinder-Loop vérifie le relais voisin.'}
+    monkeypatch.setattr(engine, '_attempt_role_text_with_fault_containment', fake_attempt)
+    engine._auto_text_for_actor(state, actor)
+    prompt = captured['system'] + '\n' + captured['user']
+    assert captured['role']=='companion_director'
+    assert 'Je compare les horodatages sans ouvrir le registre.' in prompt
+    assert 'Deux relais ont émis le même signal' in prompt
+    assert 'Cinder secret authorized only to Cinder' in prompt
+    assert 'ZQ-741' not in prompt
+    assert 'French' in prompt
