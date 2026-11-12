@@ -142,3 +142,41 @@ Le correctif a resserré la preuve exigée (extrait exact de la narration publiq
 ### État de service
 
 - Intégration fast-forward à `main` : `5220cd96e83b947e413741893854d3264c7b205f`. Déploiement par fast-forward dans `/opt/Talevyr-release`; seul `talevyr.service` a été redémarré. Le processus PID `1386716` est actif sous systemd, son cwd est `/opt/Talevyr-release`, et son code applicatif correspond au SHA testé `99a308beea97933fa6703e4fb5408b24085182b5` (HEAD de déploiement `5220cd9`, avec seulement le rapport/artefact documentaire en plus). `/healthz`, `/play` et `/api/play/catalog` répondent HTTP 200 après redémarrage. Les journaux confirment un arrêt propre de l’ancien PID et le démarrage du nouveau. Le slot de recette a été rechargé par l’API publique après ce redémarrage. La partie de continuité avec transfert/refus, l’acquisition de l’objet et deux sièges demeure une limite explicite.
+
+## Réussite mécanique et acquisition contestée — 12 novembre 2026
+
+### Version et périmètre
+
+- Base distante vérifiée par `git fetch origin` : `3797e730c4a9aedf9caba028dd28e7e56e2078af` (`main`). Travail isolé dans `codex/persistent-action-resolution-2026-11-12`; le checkout historique `/opt/Talevyr` et ses changements locaux n’ont pas été modifiés.
+- Référence de service au début du lot : `5220cd96e83b947e413741893854d3264c7b205f`, `/opt/Talevyr-release`, unité `talevyr.service` active. Le test a utilisé une sauvegarde SQLite cohérente de la base de production et un candidat isolé sur le port 8002. Aucune partie historique ni base de production n’a été utilisée pour muter les essais.
+- SHA de code testé : `ec8ed272d6802c6840bfeadce0920a444700c530`. Intégration à `main` et déploiement restent à consigner après leur vérification.
+
+### Défaut reproduit et correction
+
+La reproduction de référence était : « Je récupère de force le terminal et matériel de terrain qu’Aster Quill tient, sans lui demander. » Le joueur a lancé `2d6+3` et obtenu une réussite nette (13). Le présentateur MJ a échoué, puis le repli technique a répondu. L’objet est resté détenu par Aster alors que la progression de scène est passée de 3 à 5 et que la scène a été marquée résolue.
+
+La cause était dans le raccord entre classification et mutation : les dons/prêts et acquisitions simples étaient reconnus, mais pas la prise contestée affirmative. L’arbitrage ne transmettait donc pas un effet persistant à valider avant l’avancement de la scène. Le repli n’a pas annulé une action déjà lancée aux dés, puis la résolution a pu fermer la scène sans conséquence d’acquisition.
+
+Le correctif reconnaît la prise contestée si la déclaration est affirmative, le PJ est humain, la cible nommée est un PNJ/compagnon présent au même lieu et un seul objet détenu correspond. La mutation `seize` passe par le validateur existant, exige une réussite, conserve le propriétaire canonique et déplace uniquement le détenteur. Le repli français décrit cette conséquence validée sans appel IA supplémentaire. Sur un échec, il indique que l’objet reste au PNJ. Les questions, négations et projets futurs ne sont pas interprétés comme une acquisition.
+
+La régression couvre la réussite nette suivie du repli MJ, le changement unique du détenteur avant clôture, le propriétaire et l’identité conservés, la persistance après sauvegarde/reprise et le rejet d’une seconde mutation. Un test séparé établit qu’un échec ne change pas la possession. Les historiques de partie ne sont pas réécrits.
+
+### Tests
+
+- `tests/test_talevyr_vps_regressions.py` : 67 passés.
+- `qa/run_lot13_checks.py` : 42 suites Python, 461 tests Python, 12 suites JavaScript, 79 tests JavaScript, aucun échec. Les cinq tests ajoutés portent le total Python au-dessus de la référence antérieure 456.
+- `git diff --check` : réussi.
+- Ces résultats sont automatisés sur le candidat isolé. Ils ne sont pas une partie réussie avec fournisseur réel.
+
+### Fournisseurs et partie réelle
+
+- La connexion OpenAI existante a été contrôlée par l’endpoint public de validation sur le candidat. Le fournisseur l’a refusée (HTTP 422, réponse d’authentification 401) ; aucune inférence réussie avec cette clé n’est établie.
+- Ollama `qwen3:8b` a dépassé le délai de démarrage d’inférence, sans réponse exploitable. `qwen3:0.6b` a passé la validation du fournisseur en 4,7 secondes. Une campagne d’intrigue sociale en français a ensuite été créée par l’API publique normale sur la base de recette et reliée à ce modèle. La génération réelle du scénario a échoué après plus de quatre minutes et la campagne est passée à `blocked_recoverable`; aucune scène jouable ni intervention de joueur n’a été obtenue. Cette tentative ne valide donc pas le gameplay ou la qualité narrative.
+- Les appels Ollama sont locaux et sans facturation API. Aucun appel payant n’a réussi dans ce lot. La facturation et le solde restant sur l’enveloppe initiale de 10 € demeurent inconnus ; aucun achat ni recharge n’a été réalisé.
+- Les cas à rejouer dès qu’un fournisseur opérationnel est disponible : acquisition avec jet réussi et repli, refus motivé par le MJ, déplacement avec clarification/annulation, et isolation puis partage contrôlé entre deux sièges avec sauvegarde/reprise.
+
+Trace expurgée : `qa/artifacts/vps/2026-11-12-persistent-action-resolution.json`. Elle distingue le résultat automatisé du parcours fournisseur échoué et ne contient pas de jeton ni de code de partie.
+
+### Déploiement
+
+État avant intégration : le candidat n’est pas encore déployé. Après intégration, consigner les SHA intégré et servi, l’état de `talevyr.service`, les réponses de `/healthz`, `/play` et `/api/play/catalog`, ainsi que le résultat de la reprise publique sur une copie. La nouvelle campagne sociale de recette est bloquée et ne doit pas être présentée comme un parcours réussi.
