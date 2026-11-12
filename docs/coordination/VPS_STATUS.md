@@ -219,7 +219,7 @@ Après le redémarrage, le parcours public a créé une sauvegarde d’une copie
 - `git fetch origin` a montré `origin/main` à `4575aca62a2c947ae356f4b50c4ccf352e05e436`. La référence applicative demandée était `ec8ed27`; le rapport de référence et la trace précédente (`cf462617`) ont été lus et repris sur une branche dédiée `codex/continuity-and-ollama-2026-11-12`. Le worktree historique `/opt/Talevyr` et le checkout de production n’ont pas été modifiés.
 - Correction d’interface et captures : commit `fbad32e` (`Clarify player position across scene transitions`), poussé sur la branche dédiée.
 - Réduction ciblée du prompt de planification et filtrage d’historique : commit applicatif testé `3f4ea5158da650ebce24c37990dda295b8ad04f8`. Le rapport et la trace comparative de cette passe sont ajoutés sur la même branche. `main` n’a pas été modifié.
-- Déploiement non effectué : cette passe a testé l’interface sur deux processus candidats isolés, ports loopback 8005 et 8006, puis les a arrêtés. `talevyr.service` n’a pas été redémarré ni touché ; la correction UI n’est donc pas encore présente en production.
+- Déploiement non effectué : cette passe a testé l’interface sur deux processus candidats isolés, ports loopback 8005 et 8006, puis les a arrêtés. Vérification finale : `talevyr.service` est `active`, n’a pas été redémarré ni touché ; la correction UI n’est donc pas encore présente en production. `origin/main` est resté à `4575aca62a2c947ae356f4b50c4ccf352e05e436`.
 
 ### Lieux et interface
 
