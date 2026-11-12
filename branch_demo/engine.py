@@ -3925,7 +3925,7 @@ def _provider_call_budget(state: dict[str, Any], *, task_id: str, cfg: dict[str,
         'validation_probe': 90.0 if family == 'local_or_openai_compatible' else 30.0,
     }
     default_tokens_by_task = {
-        'scenario_plan': 4096,
+        'scenario_plan': 2048,
         'npc_and_cast': 900,
         'opening_frame': 900,
         'provider_recovery_probe': 96,
@@ -4121,56 +4121,74 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     ruleset = content.get('ruleset') if isinstance(content.get('ruleset'), dict) else {}
     scenario = content.get('scenario') if isinstance(content.get('scenario'), dict) else {}
     cast = content.get('cast') if isinstance(content.get('cast'), dict) else {}
-    local_plan = prepared.get('scenarioGenerationPlan') if isinstance(prepared.get('scenarioGenerationPlan'), dict) else {}
     system = (
         'Tu es un architecte de scénario pour une table de jeu de rôle papier assistée par IA. '
         'Tu dois produire uniquement un objet JSON strict, court, sans markdown. '
         'Ne commence pas la partie. Ne raconte pas la scène. Prépare un plan exploitable.'
     )
+    party_contract = deepcopy(prepared.get('partyIntegration') or {})
+    compact_roster = []
+    for actor_row in party_contract.get('mechanicalRoster', []) if isinstance(party_contract.get('mechanicalRoster'), list) else []:
+        if not isinstance(actor_row, dict):
+            continue
+        compact_roster.append({
+            key: deepcopy(actor_row.get(key))
+            for key in ('actorId', 'name', 'profession', 'species', 'level', 'skills', 'perks')
+            if actor_row.get(key)
+        })
     user = {
         'task': 'enrich_or_replace_scenario_plan_for_launch_preparation',
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
-            'title': 'short title',
-            'summary': 'one paragraph premise',
-            'publicWorldBrief': 'context known by all characters, in the selected language, no hidden scenario secrets',
-            'tone': 'table tone',
-            'knowledge': [{'id': 'stable topic identifier', 'title': 'topic', 'text': 'an established fact known before play, never an unrevealed plot twist', 'visibility': 'shared or skill', 'requires': {'skillId': 'investigation, special, support, perception, survival or social', 'minimum': '0 to 100 normalized proficiency'}, 'tags': ['topic keywords']}],
-            'openingPressure': 'initial situation consistent with openingStyle; an ordinary invitation or small opportunity for calm openings, no compulsory crisis',
-            'fronts': [{'name': 'front name', 'pressure': 'what it does if ignored'}],
-            'beats': [{'label': 'beat label', 'purpose': 'what it tests or reveals'}],
-            'npcHooks': ['short hook'],
-            'memorySeeds': ['short persistent fact'],
-            'characterBriefs': [{'id': 'existing character id from charactersToPrepare', 'biography': '80-1600 characters: a concrete past event, a specific reason to be here and a relationship grounded in this world; respect the supplied profession and equipment', 'motivation': 'one distinct practical personal goal, no secret of another character'}],
+            'title': 'titre bref',
+            'summary': 'situation publique en 1 ou 2 phrases',
+            'publicWorldBrief': 'repère de monde connu de tous, sans secret',
+            'tone': 'ton choisi',
+            'knowledge': [{'id': 'identifiant', 'title': 'fait', 'text': 'fait déjà accessible', 'visibility': 'shared'}],
+            'openingPressure': 'situation initiale jouable, conforme au style, sans crise obligatoire',
+            'fronts': [{'name': 'acteur ou intérêt en tension', 'pressure': 'ce qu’il fait si rien ne change'}],
+            'beats': [{'label': 'moment possible', 'purpose': 'ce qu’il révèle ou transforme'}],
+            'npcHooks': ['réaction ou intérêt concret'],
+            'memorySeeds': ['fait initial utile'],
+            'characterBriefs': [{'id': 'identifiant fourni', 'biography': 'un passé et un lien au monde en une phrase', 'motivation': 'objectif personnel distinct en une phrase'}],
+            'hiddenTruth': 'cause cohérente avec les pistes, sans imposer une conspiration',
+            'objective': 'occasion concrète que les joueurs peuvent accepter ou refuser',
+            'openingLocation': 'lieu précis du monde fourni',
+            'leadWeb': [{'id': 'piste', 'playerView': 'fait ou occasion accessible', 'hiddenMeaning': 'lien avec la situation', 'front': 'nom d’un front'}],
         },
         'world': {'id': world.get('id'), 'title': world.get('title'), 'summary': world.get('summary')},
         'ruleset': {'id': ruleset.get('id'), 'title': ruleset.get('title'), 'summary': ruleset.get('summary')},
-        'ruleDoctrine': deepcopy((state.get('ruleSystem') or {}).get('gmDoctrine') or {}) if isinstance(state.get('ruleSystem'), dict) else {},
         'launchIntent': deepcopy(config.get('launchIntent') or {}),
         'scenario': {'id': scenario.get('id'), 'title': scenario.get('title'), 'summary': scenario.get('summary')},
         'cast': {'id': cast.get('id'), 'title': cast.get('title'), 'summary': cast.get('summary')},
-        'partyContract':deepcopy(prepared.get('partyIntegration') or {}),
-        'charactersToPrepare': character_brief_roster(state),
-        'characterWorld':{k:deepcopy((state.get('characterCatalog') or {}).get(k)) for k in ('setting','magic','invariants','forbiddenElements')},
-        'localCompiledSeed': {
-            'momentFamilies': local_plan.get('momentFamilies') if isinstance(local_plan.get('momentFamilies'), dict) else {},
-            'opening': str(prepared.get('opening') or '')[:600],
+        'partyContract': {'partySize': party_contract.get('partySize'), 'partySizeBand': party_contract.get('partySizeBand'), 'mechanicalRoster': compact_roster},
+        'charactersToPrepare': [{key: row.get(key) for key in ('id', 'name', 'role', 'equipment') if row.get(key)} for row in character_brief_roster(state)],
+        'characterWorld':{
+            'setting': str((state.get('characterCatalog') or {}).get('setting') or ''),
+            'invariants': list((state.get('characterCatalog') or {}).get('invariants') or [])[:4],
+            'forbiddenElements': list((state.get('characterCatalog') or {}).get('forbiddenElements') or [])[:4],
         },
         'hardConstraints': [
-            'JSON object only',
-            'keep it playable for a tabletop group',
-            'make recovery possible: no hidden dependency on unavailable tools',
-            'avoid long prose',
-            'begin with concrete daily activities, relationships and reasons to be here when the chosen opening is calm',
-            'give NPCs different practical motives, concrete answers and actions; avoid endless ominous warnings or withholding every clue',
-            'include at least two usable ways forward and consequences that change established facts rather than repeating pressure',
-            'use only available character abilities and provide alternate routes when a specialist is absent',
+            'JSON seul, phrases brèves.',
+            'Respecte monde, style, personnages, équipement et biographies écrites par les joueurs.',
+            'Donne au moins deux approches possibles; accepte le refus de la mission et ne prescris aucune issue.',
+            'Des PNJ ont des intérêts concrets distincts et répondent utilement; une pression ou urgence n’est pas obligatoire.',
+            'N’invente pas de capacité absente de la fiche et garde une approche alternative.',
         ],
     }
     from branch_demo.launch_round import opening_instruction
     system += '\n' + opening_instruction(state)
     from branch_demo.narrative_focus import authoring_request
     user = authoring_request(state, user)
+    user['requiredJsonShape']['knowledge'] = [{'id': 'identifiant', 'title': 'fait', 'text': 'fait public déjà accessible'}]
+    user['hardConstraints'] = [
+        'JSON seul, phrases brèves.',
+        'Respecte monde, style, personnages, équipement et biographies écrites par les joueurs.',
+        'Au moins deux approches possibles; aucun joueur n’est obligé d’accepter la mission; aucune issue imposée.',
+        'Les choix et refus changent des relations, accès, objets ou obligations; un échec laisse une voie praticable.',
+        'PNJ aux intérêts distincts, réponses utiles; pas d’urgence sans cause établie.',
+        'N’invente pas de capacité absente de la fiche; garde une solution alternative.',
+    ]
     return system, json.dumps(user, ensure_ascii=False)
 
 
@@ -12559,17 +12577,35 @@ def arbitrate_intent(session_id: str, payload: dict[str, Any]) -> dict[str, Any]
 
 
 
-def _conversation_recent_lines(state: dict[str, Any], limit: int = 8, *, actor_id: str = '') -> str:
+def _recent_narrative_history(state: dict[str, Any], *, actor_id: str = '', limit: int = 8) -> list[dict[str, Any]]:
     history = state.get('history') if isinstance(state.get('history'), list) else []
-    rows: list[str] = []
     visible = _visible_history(history, actor_id=actor_id) if actor_id else _visible_history(history)
-    for item in visible[-max(1, limit):]:
-        if not isinstance(item, dict):
+    # `_visible_history` has already removed messages outside this actor's
+    # knowledge boundary, so a private dispatch visible to this actor remains
+    # usable as context for their own responder.
+    eligible_types = {'player', 'gm', 'npc', 'ai', 'roll', 'private'}
+    rows: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    for item in visible:
+        if not isinstance(item, dict) or str(item.get('type') or '') not in eligible_types:
             continue
+        text = str(item.get('text') or '').strip()
+        if not text:
+            continue
+        key = (str(item.get('speaker') or '').strip().casefold(), ' '.join(text.casefold().split()))
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(item)
+    return rows[-max(1, limit):]
+
+
+def _conversation_recent_lines(state: dict[str, Any], limit: int = 8, *, actor_id: str = '') -> str:
+    rows: list[str] = []
+    for item in _recent_narrative_history(state, actor_id=actor_id, limit=limit):
         speaker = str(item.get('speaker') or '').strip() or 'Table'
         text = str(item.get('text') or '').strip()
-        if text:
-            rows.append(f"- {speaker}: {text[:260]}")
+        rows.append(f"- {speaker}: {text[:260]}")
     return '\n'.join(rows)
 
 
@@ -13592,10 +13628,11 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
     secondary_text = ''
     secondary_source = ''
     if isinstance(responder, dict):
-        responder_visible = _visible_history(
-            list(state.get('history') or []),
+        responder_visible = _recent_narrative_history(
+            state,
             actor_id=str(responder.get('id') or ''),
-        )[-8:]
+            limit=8,
+        )
         previous_lines = [str(row.get('text') or '') for row in responder_visible if row.get('speaker') == responder.get('name') and row.get('type') in {'ai','npc'}]
         responder_recent = '\n'.join(
             f"- {row.get('speaker')}: {str(row.get('text') or '')[:400]}"
@@ -24205,10 +24242,11 @@ def _compact_live_scenario_reservoir(state: dict[str, Any], action_text: str = "
 
 def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, actor_name: str, action_text: str, resolution: TurnResolution, memory_context: dict[str, Any] | None = None) -> str:
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
-    recent = _visible_history(
-        list(state.get('history') or []),
+    recent = _recent_narrative_history(
+        state,
         actor_id=str((actor or {}).get('id') or ''),
-    )[-6:]
+        limit=6,
+    )
     lines = []
     for item in recent:
         if not isinstance(item, dict):

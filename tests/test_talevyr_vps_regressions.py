@@ -15,6 +15,21 @@ from branch_demo.narrative_focus import replace_generated_plan
 from test_talevyr_character_templates import actor_for
 
 
+def test_live_prompt_history_keeps_visible_narrative_and_skips_duplicate_system_outcomes():
+    state = {'history': [
+        {'type':'player','speaker':'Ilex','text':'Je demande à Thorn ce qu’il sait.'},
+        {'type':'system','speaker':'Outcome','text':'Ilex demande à Thorn ce qu’il sait.'},
+        {'type':'gm','speaker':'MJ','text':'Thorn hésite avant de répondre.'},
+        {'type':'gm','speaker':'MJ','text':'Thorn hésite avant de répondre.'},
+        {'type':'gm','speaker':'MJ','text':'Secret de A','visibility':'actors','actorIds':['actor-a']},
+    ]}
+    rows = engine._recent_narrative_history(state, actor_id='actor-b', limit=8)
+    assert [(row['type'], row['text']) for row in rows] == [
+        ('player','Je demande à Thorn ce qu’il sait.'),
+        ('gm','Thorn hésite avant de répondre.'),
+    ]
+
+
 @pytest.mark.parametrize('reverse', [False, True])
 def test_named_npc_can_guide_player_without_moving_the_rest_of_party(reverse):
     state = small_state()

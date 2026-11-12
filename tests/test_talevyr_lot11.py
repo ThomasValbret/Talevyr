@@ -126,10 +126,14 @@ def test_generation_prompt_no_longer_conditions_new_story_on_bootstrap_hook(game
             actor['scenarioBond']['publicBrief'] = 'OLD_BOOTSTRAP_HOOK'
     _, prompt = engine._scenario_provider_prompt_bundle(state)
     data = json.loads(prompt)
+    assert len(prompt) <= 7500
     assert 'localCompiledSeed' not in data
     assert 'OLD_BOOTSTRAP_HOOK' not in json.dumps(data)
     assert data['creativeBrief']['openingStyle']
     assert 'hiddenTruth' in data['requiredJsonShape'] and 'leadWeb' in data['requiredJsonShape']
+    assert 'objective' in data['requiredJsonShape'] and 'openingLocation' in data['requiredJsonShape']
+    assert data['partyContract']['mechanicalRoster']
+    assert len(data['hardConstraints']) <= 6
 
 
 def test_player_written_biography_is_an_authoring_constraint(game):
@@ -223,7 +227,7 @@ def test_pregame_default_can_complete_three_required_tasks(game):
     state.pop('generationCostRuntime', None)
     for task in ('scenario_plan','npc_and_cast','opening_frame'):
         budget = engine._provider_call_budget(state, task_id=task, cfg={'provider':'openai'})
-        if task == 'scenario_plan': assert budget['maxTokens'] == 4096
+        if task == 'scenario_plan': assert budget['maxTokens'] == 2048
         assert reserve_generation_call(state, phase='preGame', task_id=task, requested_tokens=budget['maxTokens'])['allowed']
 
 
