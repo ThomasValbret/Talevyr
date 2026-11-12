@@ -71,30 +71,42 @@ test('a rapid second submit issues only one command', async () => {
   assert.equal(h.c.state.declarationPending,false);
 });
 
-test('table location labels keep scene destination separate from player position and follow actor movement', () => {
+test('table location labels keep player, current scene and last transition distinct', () => {
   const c = {};
   load(c, ['tableLocationPresentation']);
-  const transitionOnly = c.tableLocationPresentation({
-    state:{scene:{location:'Salle de débriefing'},actors:{humans:[{id:'ilex',currentLocation:'Centre de coordination'}]}},
-    view:{actorId:'ilex',worldContinuity:{currentScene:{locationName:'Centre de coordination'},lastTransition:{locationName:'Salle de débriefing',locationChanged:true}}},
+  const threeDifferentPlaces = c.tableLocationPresentation({
+    // state.scene.location is actor-scoped by get_game_view; continuity is canonical.
+    state:{scene:{location:'Atelier des cartes'},actors:{humans:[{id:'ilex',currentLocation:'Centre de coordination'}]}},
+    view:{actorId:'ilex',worldContinuity:{currentScene:{locationName:'Salle de débriefing'},lastTransition:{locationName:'Atelier des cartes',locationChanged:true}}},
   });
-  assert.deepEqual(JSON.parse(JSON.stringify(transitionOnly)), {
-    playerLocation:'Centre de coordination',sceneLocation:'Salle de débriefing',differs:true,
+  assert.deepEqual(JSON.parse(JSON.stringify(threeDifferentPlaces)), {
+    playerLocation:'Centre de coordination',sceneLocation:'Salle de débriefing',
+    transitionLocation:'Atelier des cartes',differs:true,
   });
 
-  const afterMovement = c.tableLocationPresentation({
-    state:{scene:{location:'Centre de coordination'},actors:{humans:[{id:'ilex',currentLocation:'Salle de débriefing'}]}},
-    view:{actorId:'ilex',worldContinuity:{currentScene:{locationName:'Centre de coordination'}}},
+  const movedAwayFromTransition = c.tableLocationPresentation({
+    state:{scene:{location:'Salle de débriefing'},actors:{humans:[{id:'ilex',currentLocation:'Atelier des cartes'}]}},
+    view:{actorId:'ilex',worldContinuity:{currentScene:{locationName:'Salle de débriefing'},lastTransition:{locationName:'Atelier des cartes',locationChanged:true}}},
   });
-  assert.deepEqual(JSON.parse(JSON.stringify(afterMovement)), {
-    playerLocation:'Salle de débriefing',sceneLocation:'Centre de coordination',differs:true,
+  assert.deepEqual(JSON.parse(JSON.stringify(movedAwayFromTransition)), {
+    playerLocation:'Atelier des cartes',sceneLocation:'Salle de débriefing',
+    transitionLocation:'Atelier des cartes',differs:true,
   });
 
   const samePlace = c.tableLocationPresentation({
     state:{scene:{location:'Salle de débriefing'},actors:{humans:[{id:'ilex',currentLocation:'Salle de débriefing'}]}},
     view:{actorId:'ilex',worldContinuity:{currentScene:{locationName:'Salle de débriefing'}}},
   });
-  assert.equal(samePlace.differs,false);
+  assert.deepEqual(JSON.parse(JSON.stringify(samePlace)), {
+    playerLocation:'Salle de débriefing',sceneLocation:'Salle de débriefing',transitionLocation:'',differs:false,
+  });
+
+  const missingActorPosition = c.tableLocationPresentation({
+    state:{scene:{location:'Salle projetée'},actors:{humans:[{id:'ilex'}]}},
+    view:{actorId:'ilex',worldContinuity:{currentScene:{locationName:'Salle canonique'}}},
+  });
+  assert.equal(missingActorPosition.playerLocation,'');
+  assert.equal(missingActorPosition.sceneLocation,'Salle canonique');
 });
 test('accepting a declaration clears only the submitted text', async () => {
   const h=declarationHarness();

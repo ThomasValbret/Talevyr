@@ -226,10 +226,18 @@ function tableLocationPresentation(viewData, actorId = String(viewData?.view?.ac
   const continuity = viewData?.view?.worldContinuity || {};
   const currentScene = continuity.currentScene || viewData?.state?.scene || {};
   const lastTransition = continuity.lastTransition || {};
-  const sceneLocation = String(lastTransition.locationName || currentScene.locationName || currentScene.location || viewData?.state?.scene?.location || '').trim();
-  const playerLocation = String(actor?.currentLocation || '').trim() || sceneLocation;
+  // get_game_view adapts state.scene.location to the viewing actor's position.
+  // The public continuity projection retains the canonical scene location.
+  const sceneLocation = String(currentScene.locationName || currentScene.location || '').trim();
+  const transitionLocation = String(lastTransition.locationName || '').trim();
+  const playerLocation = String(actor?.currentLocation || '').trim();
   const normalize = (value) => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
-  return { playerLocation, sceneLocation, differs: Boolean(playerLocation && sceneLocation && normalize(playerLocation) !== normalize(sceneLocation)) };
+  return {
+    playerLocation,
+    sceneLocation,
+    transitionLocation,
+    differs: Boolean(playerLocation && sceneLocation && normalize(playerLocation) !== normalize(sceneLocation)),
+  };
 }
 
 function notesStorageKey() {
@@ -1891,10 +1899,10 @@ function renderNarrativeFeed(viewData, syncData) {
     const retained = persistent.length
       ? `<div><strong>Éléments persistants</strong><ul>${persistent.slice(0, 4).map((row) => `<li>${escapeHtml(row.summary)}</li>`).join('')}</ul></div>`
       : '';
-    const sceneLocation = locations.differs
-      ? `<p class="tabletop-continuity-location"><strong>Lieu du dernier passage inter-scène :</strong> ${escapeHtml(locations.sceneLocation)}. Votre position reste ${escapeHtml(locations.playerLocation)} tant que votre personnage ne s’y est pas déplacé.</p>`
+    const transitionLocation = locations.transitionLocation
+      ? `<p class="tabletop-continuity-location"><strong>Lieu du dernier passage inter-scène :</strong> ${escapeHtml(locations.transitionLocation)}.</p>`
       : '';
-    markup += `<aside class="tabletop-continuity-summary"><strong>Dernier passage inter-scène</strong>${sceneLocation}<p>${escapeHtml(lastTransition.publicText)}</p>${retained}</aside>`;
+    markup += `<aside class="tabletop-continuity-summary"><strong>Dernier passage inter-scène</strong>${transitionLocation}<p>${escapeHtml(lastTransition.publicText)}</p>${retained}</aside>`;
   }
   if (els.narrativeFeed.dataset.rendered === markup) return;
   const scroll = document.getElementById('table-story-scroll');

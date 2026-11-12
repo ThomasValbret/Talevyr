@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-12",
+  "repository": "ThomasValbret/Talevyr",
+  "base": "4575aca62a2c947ae356f4b50c4ccf352e05e436",
+  "sourceUiCommit": "fbad32e",
+  "projectionFix": {
+    "activePlayerPosition": "state.actors.<active actor>.currentLocation",
+    "currentSceneLocation": "view.worldContinuity.currentScene.locationName",
+    "lastInterSceneLocation": "view.worldContinuity.lastTransition.locationName",
+    "reason": "get_game_view rewrites state.scene.location to the viewing actor's currentLocation; that actor-scoped field is not the canonical current scene location.",
+    "transition": {
+      "player": "Centre de coordination",
+      "scene": "Salle de débriefing",
+      "lastTransition": "Atelier des cartes"
+    },
+    "afterMovementAndReload": {
+      "player": "Atelier des cartes",
+      "scene": "Salle de débriefing",
+      "lastTransition": "Atelier des cartes",
+      "transitionReferenceRemainsDistinct": true
+    }
+  },
+  "regression": "qa/test_table_ui.cjs: table location labels keep player, current scene and last transition distinct",
+  "screenshots": {
+    "method": "Headless Chromium visual fixture using the changed tableLocationPresentation function and production table UI CSS. The fixture demonstrates the three projection labels and the moved-away state; it is not a screenshot of a live public session.",
+    "viewports": ["1440x1000", "390x844"],
+    "transitionDesktop": "qa/artifacts/vps/2026-11-12-location-transition-1440.png",
+    "transitionMobile": "qa/artifacts/vps/2026-11-12-location-transition-390.png",
+    "movedDesktop": "qa/artifacts/vps/2026-11-12-location-moved-1440.png",
+    "movedMobile": "qa/artifacts/vps/2026-11-12-location-moved-390.png",
+    "horizontalOverflow": false,
+    "composerPresent": true
+  },
+  "publicGameplayEvidence": "The prior public transition, movement and save/reload journey is recorded in qa/artifacts/vps/2026-11-12-location-ollama-comparison.json. This PR adds projection-specific three-way divergence coverage; no production service or campaign was mutated by this PR work.",
+  "providerExperiment": {
+    "keptSeparateFromUiBranch": true,
+    "ollamaVersion": "0.40.8",
+    "model": "qwen3:0.6b",
+    "samePromptAndRequestedOutputBudget": true,
+    "requestedOutputCeiling": 2048,
+    "result": {
+      "http": 200,
+      "elapsedSeconds": 62.0,
+      "inputTokens": 1922,
+      "generatedTokens": 306,
+      "finishReason": "stop",
+      "jsonParse": "passed",
+      "existingNormalizer": "passed",
+      "semanticAssessment": "failed: output was generic, duplicated approaches, and did not preserve the actual social scenario's continuity or interests; no plan was applied and no opening or first action was played"
+    },
+    "scopeAudit": "3f4ea51 changes the scenario_plan default token ceiling in the shared provider budget map, so the 2048 ceiling also applies to non-local providers. The targeted unstructured Qwen trial at this ceiling still returned malformed JSON. Do not carry that shared ceiling into the UI PR."
+  },
+  "production": {
+    "serviceChanged": false,
+    "serviceRestarted": false,
+    "deployed": false
+  }
+}
