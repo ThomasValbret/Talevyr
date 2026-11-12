@@ -84,6 +84,7 @@ body.tabletop-player-portal.tabletop-live #table-play-section { padding: 0; bord
 .tabletop-live-header h2 { font-weight: 400; font-size: 23px; margin-top: 5px; }
 .tabletop-scene-strip { font-size: 11px; max-width: 65%; gap: 6px 12px; }
 .tabletop-scene-strip strong { display: none; }
+.tabletop-scene-location { color: var(--table-ink); font-weight: 600; }
 .tabletop-scene-strip b { font-weight: 500; padding: 5px 9px; font-size: 11px; border-radius: 4px; }
 .tabletop-game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px; align-items: stretch; }
 .tabletop-story-column { display: flex; flex-direction: column; position: relative; gap: 0; min-height: 570px; height: max(570px, calc(100dvh - 255px)); border: 1px solid var(--table-border); border-radius: 10px; background: var(--table-panel); overflow: hidden; }
@@ -107,6 +108,7 @@ body.tabletop-player-portal.tabletop-live #table-play-section { padding: 0; bord
 .tabletop-continuity-summary { border-left: 2px solid var(--table-accent); padding: 12px 16px; background: var(--table-accent-soft); color: var(--table-ink); font-size: 13px; line-height: 1.6; }
 .tabletop-continuity-summary > strong { display: block; margin-bottom: 6px; color: var(--table-accent); font: 600 10px var(--table-font-body); letter-spacing: .08em; text-transform: uppercase; }
 .tabletop-continuity-summary p { margin: 0 0 8px; }
+.tabletop-continuity-summary .tabletop-continuity-location { color: var(--table-ink); }
 .tabletop-continuity-summary ul { margin: 4px 0 0; padding-left: 20px; }
 .tabletop-narrative-line:is(.narrative-player, .narrative-declaration) { padding: 14px 18px; border-left: 2px solid var(--table-accent); background: var(--table-accent-soft); }
 .tabletop-narrative-line:is(.narrative-player, .narrative-declaration) > div { font-size: 17px; }

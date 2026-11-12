@@ -219,6 +219,19 @@ function currentPlayerActor(viewData = null) {
   return rows.find((row) => String(row?.id || '') === String(actorId || '')) || null;
 }
 
+function tableLocationPresentation(viewData, actorId = String(viewData?.view?.actorId || '')) {
+  const buckets = viewData?.state?.actors || {};
+  const rows = ['humans', 'aiPlayers', 'npcs'].flatMap((key) => Array.isArray(buckets?.[key]) ? buckets[key] : []);
+  const actor = rows.find((row) => String(row?.id || '') === String(actorId || '')) || null;
+  const continuity = viewData?.view?.worldContinuity || {};
+  const currentScene = continuity.currentScene || viewData?.state?.scene || {};
+  const lastTransition = continuity.lastTransition || {};
+  const sceneLocation = String(lastTransition.locationName || currentScene.locationName || currentScene.location || viewData?.state?.scene?.location || '').trim();
+  const playerLocation = String(actor?.currentLocation || '').trim() || sceneLocation;
+  const normalize = (value) => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  return { playerLocation, sceneLocation, differs: Boolean(playerLocation && sceneLocation && normalize(playerLocation) !== normalize(sceneLocation)) };
+}
+
 function notesStorageKey() {
   return `graphwrite_rpg_player_notes:${currentSessionId() || 'session'}:${currentActorId() || state.seatId || 'seat'}`;
 }
@@ -1871,13 +1884,17 @@ function renderNarrativeFeed(viewData, syncData) {
   const continuity = viewData?.view?.worldContinuity || {};
   const lastTransition = continuity.lastTransition || {};
   if (lastTransition.publicText) {
+    const locations = tableLocationPresentation(viewData);
     const persistent = Array.isArray(continuity.currentLocation?.publicElements)
       ? continuity.currentLocation.publicElements.filter((row) => row?.persistence === 'persistent' && row?.summary)
       : [];
     const retained = persistent.length
       ? `<div><strong>Éléments persistants</strong><ul>${persistent.slice(0, 4).map((row) => `<li>${escapeHtml(row.summary)}</li>`).join('')}</ul></div>`
       : '';
-    markup += `<aside class="tabletop-continuity-summary"><strong>Dernier passage inter-scène</strong><p>${escapeHtml(lastTransition.publicText)}</p>${retained}</aside>`;
+    const sceneLocation = locations.differs
+      ? `<p class="tabletop-continuity-location"><strong>Lieu du dernier passage inter-scène :</strong> ${escapeHtml(locations.sceneLocation)}. Votre position reste ${escapeHtml(locations.playerLocation)} tant que votre personnage ne s’y est pas déplacé.</p>`
+      : '';
+    markup += `<aside class="tabletop-continuity-summary"><strong>Dernier passage inter-scène</strong>${sceneLocation}<p>${escapeHtml(lastTransition.publicText)}</p>${retained}</aside>`;
   }
   if (els.narrativeFeed.dataset.rendered === markup) return;
   const scroll = document.getElementById('table-story-scroll');
@@ -2033,14 +2050,16 @@ function renderLiveMirror(viewData, syncData) {
   if (!state.ui.themeExplicit) applyTableTheme(suggestedTableTheme(viewData));
 
   const continuity = view.worldContinuity || {};
+  const locations = tableLocationPresentation(viewData, actorId);
   const currentScene = continuity.currentScene || viewData?.state?.scene || {};
   const clock = continuity.clock || {};
   const loop = view.turnLoop || sync.turnLoop || {};
-  const location = String(currentScene.locationName || currentScene.location || viewData?.state?.scene?.location || 'Lieu non nommé');
+  const location = locations.playerLocation || 'Lieu non nommé';
+  const sceneLocationLabel = locations.differs ? `<span class="tabletop-scene-location">Lieu de la scène : ${escapeHtml(locations.sceneLocation)}</span>` : '';
   const clockLabel = String(clock.label || (clock.dayIndex ? `Jour ${clock.dayIndex} · ${String(clock.hour || 0).padStart(2, '0')}:${String(clock.minute || 0).padStart(2, '0')}` : '') || 'Temps suspendu').replace(/^Day\b/, 'Jour');
   const strict = document.body.dataset.sceneMode === 'round_strict';
   const status = loop.viewerPendingRollCount ? 'Un jet vous attend' : loop.viewerCanReact ? 'Vous pouvez réagir' : !strict ? 'Parole ouverte' : loop.viewerIsActive ? 'À vous de jouer' : `Main à ${loop.activeDisplayName || loop.activeActorName || 'la table'}`;
-  els.liveMirrorSummary.innerHTML = `<strong>${escapeHtml(location)}</strong><span>${escapeHtml(clockLabel)}</span><span>Scène ${Number(currentScene.sequence || 1)}${strict ? ` · round ${Number(loop.round || 1)}` : ''}</span><b>${escapeHtml(status)}</b>`;
+  els.liveMirrorSummary.innerHTML = `${sceneLocationLabel}<span>${escapeHtml(clockLabel)}</span><span>Scène ${Number(currentScene.sequence || 1)}${strict ? ` · round ${Number(loop.round || 1)}` : ''}</span><b>${escapeHtml(status)}</b>`;
 
   const liveHint = actorId
     ? 'Décrivez librement ce que votre personnage dit, observe ou tente.'

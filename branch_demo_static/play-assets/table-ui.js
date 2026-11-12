@@ -64,7 +64,7 @@
       input.value = draft;
       draftStatus.textContent = draft ? 'Brouillon retrouvé dans ce navigateur' : '';
     }
-    document.getElementById('table-scene-title').textContent = location || 'Le récit';
+    document.getElementById('table-scene-title').textContent = location ? `Votre position : ${location}` : 'Le récit';
     const badge = document.getElementById('table-dice-badge');
     badge.hidden = !pendingRollCount;
     badge.textContent = String(pendingRollCount || '');
