@@ -188,6 +188,18 @@
       "retainedContentChecks": {"FrenchLanguageInstruction": false, "PlayerDeclaration": false, "AsterRestrictedLogConstraint": false, "SomeCanonicalLocationAndActorInventoryState": true},
       "conclusion": "The prompt delivered after truncation omits both the language directive and the action to resolve. Fix prompt/context sizing before judging this model or comparing providers."
     },
+    "uiPr": {
+      "number": 2,
+      "url": "https://github.com/ThomasValbret/Talevyr/pull/2",
+      "head": "fa833b28362978e21e09b0a6db16b6fc0547b9d7",
+      "state": "open draft",
+      "lot13": {"suites": 42, "pythonPassed": 461, "javascriptPassed": 80, "failures": 0},
+      "publicSaveLoadOnIsolatedCopy": {"saveHttp": 200, "loadHttp": 200, "viewHttp": 200, "playerAndSceneAfterLoad": "Centre de coordination Mesh, secteur Delta-7 du Voidfront Mesh", "lastTransitionAfterLoad": "Salle de débriefing sécurisée, centre Delta-7"},
+      "liveScreenshots": ["qa/artifacts/vps/2026-11-12-location-public-desktop.png", "qa/artifacts/vps/2026-11-12-location-public-mobile.png"],
+      "threeWayFixtureScreenshots": ["qa/artifacts/vps/2026-11-12-location-transition-1440.png", "qa/artifacts/vps/2026-11-12-location-transition-390.png", "qa/artifacts/vps/2026-11-12-location-moved-1440.png", "qa/artifacts/vps/2026-11-12-location-moved-390.png"],
+      "deployed": false,
+      "productionServiceRestarted": false
+    },
     "separation": "Provider measurements and the provider code from f6af54b remain outside the UI-only PR branch."
   },
   "unverifiedOrOpen": [
