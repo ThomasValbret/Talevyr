@@ -1,0 +1,169 @@
+{
+  "date": "2026-11-12",
+  "repository": "ThomasValbret/Talevyr",
+  "baseMain": "4575aca62a2c947ae356f4b50c4ccf352e05e436",
+  "branch": "codex/continuity-and-ollama-2026-11-12",
+  "referenceReportCommit": "cf462617",
+  "testedApplicationCommit": "3f4ea5158da650ebce24c37990dda295b8ad04f8",
+  "uiCommit": "fbad32e",
+  "deployment": {
+    "productionServiceModified": false,
+    "isolatedCandidatePorts": [8005, 8006],
+    "isolatedCandidateProcessesStopped": true,
+    "productionRestartPerformed": false
+  },
+  "locationUi": {
+    "transition": {
+      "publicRoute": true,
+      "actorCurrentLocation": "Centre de coordination Mesh, secteur Delta-7 du Voidfront Mesh",
+      "sceneLocation": "Salle de débriefing sécurisée, centre Delta-7",
+      "lastTransitionLocation": "Salle de débriefing sécurisée, centre Delta-7",
+      "renderedHeader": "Votre position : Centre de coordination Mesh, secteur Delta-7 du Voidfront Mesh",
+      "renderedSceneLabel": "Lieu de la scène : Salle de débriefing sécurisée, centre Delta-7",
+      "renderedCardClarifiesPlayerRemainsAtPosition": true
+    },
+    "movementAndResume": {
+      "movementSource": "publicly played movement preserved in a separate save-copy",
+      "headerFollowsCanonicalActorPosition": true,
+      "publicSaveAndLoadRetainedPosition": true,
+      "position": "Centre de coordination Mesh, secteur Delta-7 du Voidfront Mesh"
+    },
+    "browser": {
+      "desktopViewport": "1440x1000",
+      "mobileViewport": "390x844",
+      "transitionHeaderAndCard": "qa/artifacts/vps/2026-11-12-location-transition-desktop.png; qa/artifacts/vps/2026-11-12-location-mobile.png",
+      "mobileComposerAccess": "qa/artifacts/vps/2026-11-12-location-transition-mobile.png",
+      "afterMovement": "qa/artifacts/vps/2026-11-12-location-moved-desktop.png; qa/artifacts/vps/2026-11-12-location-moved-mobile.png",
+      "horizontalOverflow": false,
+      "javascriptErrors": 0,
+      "mobileInputVisibleAfterScrollIntoView": true
+    }
+  },
+  "providerComparison": {
+    "source": "two public-save copies with the same 94-entry history; Ollama Qwen3 8B assigned to npc_director and gm_presenter; exact same two player texts",
+    "npcExchange": {
+      "baseline": {
+        "model": "qwen3:8b",
+        "role": "npc_director",
+        "elapsedSeconds": 97.1,
+        "ollamaInputTokens": 1220,
+        "providerStatus": "normal",
+        "validation": "accepted",
+        "language": "French",
+        "fidelity": "failed: the reply introduced an unsupported map/route and urgency around Aster"
+      },
+      "historyFilterTreatment": {
+        "model": "qwen3:8b",
+        "role": "npc_director",
+        "elapsedSeconds": 83.8,
+        "ollamaInputTokens": 1220,
+        "providerStatus": "normal",
+        "validation": "accepted",
+        "language": "French",
+        "fidelity": "failed: it introduced an unsupported map/route and undisclosed group movements"
+      },
+      "interpretation": "The source-only history filter did not reduce the actual NPC prompt on this copy and did not make the answer faithful."
+    },
+    "gmAction": {
+      "sameText": "J’examine les métadonnées des alertes récentes sur la console, sans ouvrir ni modifier les journaux qu’Aster a placés sous contrôle.",
+      "baseline": {
+        "model": "qwen3:8b",
+        "role": "gm_presenter",
+        "elapsedSeconds": 185.4,
+        "ollamaInputTokensPerAttempt": 2050,
+        "ollamaPromptLogSizes": [6985, 7038],
+        "provider": "first attempt HTTP 500 at 135s; retry HTTP 200 at about 49s",
+        "validation": "retry rejected as wrong_table_language",
+        "playerFacingResult": "French minimum-continuity fallback"
+      },
+      "historyFilterTreatment": {
+        "model": "qwen3:8b",
+        "role": "gm_presenter",
+        "elapsedSeconds": 164.2,
+        "ollamaInputTokensPerAttempt": 2050,
+        "ollamaPromptLogSizes": [7041, 7094],
+        "provider": "two HTTP 200 responses",
+        "validation": "both attempts rejected as wrong_table_language",
+        "playerFacingResult": "French minimum-continuity fallback; no accepted normal MJ response"
+      },
+      "interpretation": "The filter did not reduce the prompt seen by Ollama in this comparison (both requests were truncated to 2050 input tokens). The action was not validated as a normal MJ resolution."
+    }
+  },
+  "socialScenarioPlan": {
+    "model": "qwen3:0.6b",
+    "role": "campaign_architect / scenario_plan",
+    "existingFailure": {
+      "userPromptCharacters": 8524,
+      "ollamaInputTokens": 2458,
+      "requestedOutputCeiling": 4096,
+      "timeoutSeconds": 180,
+      "ollamaResult": "HTTP 500 at 180s",
+      "applicationStage": "provider call timeout; schema validation never started"
+    },
+    "targetedPrompt": {
+      "userPromptCharacters": 6129,
+      "systemPromptCharacters": 587,
+      "contextPreserved": ["French", "selected opening style", "world and ruleset", "compact character roster and skills", "hiddenTruth", "objective", "openingLocation", "two or more leads", "alternate approaches", "player-authored biography constraints"],
+      "excluded": ["long rule doctrine", "duplicate compiled/bootstrap opening", "full mechanics and resource payloads"],
+      "requiredOutputCeiling": 2048
+    },
+    "recoverySequence": [
+      {
+        "outputCeiling": 4096,
+        "ollamaInputTokens": 1862,
+        "ollamaGeneratedTokensBeforeTimeout": 2755,
+        "elapsedSeconds": 180,
+        "ollamaResult": "HTTP 500 timeout",
+        "applicationStage": "provider call timeout"
+      },
+      {
+        "outputCeiling": 1536,
+        "ollamaInputTokens": 1892,
+        "ollamaGeneratedTokens": 1536,
+        "elapsedSeconds": 141,
+        "ollamaResult": "HTTP 200; output ended at requested ceiling",
+        "applicationStage": "JSON parsing rejected incomplete output at line 212, character 5559"
+      },
+      {
+        "outputCeiling": 1856,
+        "ollamaInputTokens": 1892,
+        "ollamaGeneratedTokens": 1856,
+        "elapsedSeconds": 112,
+        "ollamaResult": "HTTP 200; output ended at requested ceiling",
+        "applicationStage": "JSON parsing rejected output at line 229, character 6155"
+      },
+      {
+        "outputCeiling": 2048,
+        "ollamaInputTokens": 1892,
+        "ollamaGeneratedTokens": 1986,
+        "elapsedSeconds": 120,
+        "ollamaResult": "HTTP 200; natural end before requested ceiling",
+        "applicationStage": "JSON parsing rejected malformed output: Expecting ',' delimiter at line 264, character 7846"
+      }
+    ],
+    "providerRecoveryProbe": "passed",
+    "scenarioPlanValidation": "not reached successfully",
+    "scenarioPlanApplied": false,
+    "preparation": "blocked_recoverable on scenario_plan; no new social opening and no first action",
+    "requestedOutputCeilingIsNotActualUsage": true
+  },
+  "paidProvider": {
+    "paidCalls": 0,
+    "billingData": "not available",
+    "purchaseOrTopUp": false
+  },
+  "automatedChecks": {
+    "command": "NODE_PATH=/tmp/talevyr-qa-jsdom26/node_modules /tmp/talevyr-test-venv/bin/python qa/run_lot13_checks.py",
+    "pythonSuites": 30,
+    "pythonTestsPassed": 462,
+    "javascriptSuites": 12,
+    "javascriptTestsPassed": 80,
+    "failedSuites": 0,
+    "gitDiffCheck": "passed"
+  },
+  "unverifiedOrOpen": [
+    "No normal GM answer was received, so contested acquisition, fictional transfer refusal, private-information sharing across independent seats, and movement clarification with cancellation were not replayed in this pass.",
+    "The social scenario did not reach schema validation, application, preparation completion, opening display, or first playable action.",
+    "The interface correction is committed and pushed on the dedicated branch but was not deployed to production in this pass."
+  ]
+}
