@@ -63,6 +63,7 @@
     "service_before": "talevyr.service active; production checkout /opt/Talevyr-release",
     "integrated_sha": "000a48de8505df003474dbe94b239f18d147ce7c",
     "deployed_checkout_sha": "000a48de8505df003474dbe94b239f18d147ce7c",
+    "current_checkout_sha": "9c909d9129f9dd057e762fe579c5ec444e2dabf5",
     "tested_app_sha": "ec8ed272d6802c6840bfeadce0920a444700c530",
     "app_source_matches_tested_sha": true,
     "service": "talevyr.service active; PID 2944223; working directory /opt/Talevyr-release",
