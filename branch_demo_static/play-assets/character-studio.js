@@ -137,7 +137,22 @@ async function saveLibraryAsset() {
   try {
     const payload = JSON.parse(els.exportJson.value || '{}');
     payload.title = payload.title || `${els.world.value || 'world'} roster`;
-    await getJson('/api/play/character/library', { method: 'POST', body: JSON.stringify({ payload }) });
+    let adminToken = localStorage.getItem('play_admin_token') || '';
+    if (!adminToken) {
+      const password = window.prompt('Mot de passe administrateur pour enregistrer dans la bibliothèque partagée :');
+      if (!password) return;
+      const auth = await getJson('/api/play/admin/login', {
+        method: 'POST',
+        body: JSON.stringify({ password }),
+      });
+      adminToken = String(auth.token || '');
+      if (!adminToken) throw new Error('Connexion administrateur indisponible.');
+      localStorage.setItem('play_admin_token', adminToken);
+    }
+    await getJson('/api/play/character/library', {
+      method: 'POST',
+      body: JSON.stringify({ payload, adminToken }),
+    });
     await refreshLibrary();
     alert('Roster asset saved to the branch library.');
   } catch (error) {

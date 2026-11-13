@@ -494,10 +494,12 @@ class ProviderRecoveryRequest(BaseModel):
 
 
 class LibrarySaveRequest(BaseModel):
+    adminToken: str = ''
     payload: dict[str, Any]
 
 
 class CharacterAssetSaveRequest(BaseModel):
+    adminToken: str = ''
     payload: dict[str, Any]
 
 
@@ -1040,7 +1042,11 @@ def api_character_library_list():
 
 @router.post('/character/library')
 def api_character_library_save(body: CharacterAssetSaveRequest):
-    return save_character_asset(body.payload)
+    try:
+        require_admin(body.adminToken)
+        return save_character_asset(body.payload)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
 @router.get('/compatibility')
@@ -1063,7 +1069,10 @@ def api_play_compatibility(worldId: str = Query(default=''), rulesetId: str = Qu
 @router.post('/library/{kind_plural}')
 def api_save_user_library_pack(kind_plural: str, body: LibrarySaveRequest):
     try:
+        require_admin(body.adminToken)
         return save_user_pack(kind_plural, body.payload)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f'Unsupported library kind: {exc.args[0]}') from exc
     except ValueError as exc:

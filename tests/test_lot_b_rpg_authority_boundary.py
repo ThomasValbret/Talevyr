@@ -17,6 +17,7 @@ RUN_DIR.mkdir(parents=True, exist_ok=True)
 DB_FILE = RUN_DIR / 'rpg-authority-tests.sqlite'
 for suffix in ('', '-wal', '-shm'):
     Path(str(DB_FILE) + suffix).unlink(missing_ok=True)
+Path(DB_FILE.with_name('_play_admin_auth.json')).unlink(missing_ok=True)
 os.environ['DB_PATH'] = str(DB_FILE)
 os.environ['TALEVYR_CREDENTIALS_FILE'] = str(RUN_DIR / 'credentials.json')
 os.environ['TALEVYR_SERVER_PROFILE'] = 'rpg'
@@ -30,6 +31,7 @@ from fastapi.testclient import TestClient
 
 import main
 from branch_demo import engine
+from branch_demo import character_assets, content
 from branch_demo import router as play_router
 from branch_demo.memory_cluster import ingest_memory_text
 from branch_demo import memory_cluster
@@ -352,3 +354,32 @@ def test_invalid_profile_fails_closed(tmp_path):
     result = subprocess.run([sys.executable, '-c', 'import main'], cwd=ROOT, env=environment, text=True, capture_output=True, timeout=30)
     assert result.returncode != 0
     assert 'TALEVYR_SERVER_PROFILE' in result.stderr
+
+
+def test_shared_library_writes_require_existing_admin_authority(client, campaigns, tmp_path, monkeypatch):
+    user_library = tmp_path / 'user-library'
+    character_library = tmp_path / 'character-library'
+    monkeypatch.setattr(content, 'USER_LIBRARY_ROOT', user_library)
+    monkeypatch.setattr(character_assets, 'USER_ROOT', character_library)
+
+    world_payload = {
+        'id': 'lot_b_shared_world', 'title': 'Lot B shared world',
+        'game': {'summary': 'synthetic only', 'startingLocations': ['Test gate'], 'hooks': ['A test hook']},
+    }
+    character_payload = {'title': 'Lot B roster', 'playerCharacters': [{'id': 'synthetic', 'name': 'Synthetic'}]}
+    assert client.post('/api/play/library/worlds', json={'payload': world_payload}).status_code == 403
+    assert client.post('/api/play/character/library', json={'payload': character_payload}).status_code == 403
+    host_capability = campaigns['c1']['operatorCapability']['token']
+    assert client.post('/api/play/library/worlds', json={'payload': world_payload, 'adminToken': host_capability}).status_code == 403
+    assert not user_library.exists() and not character_library.exists()
+
+    configured = client.post('/api/play/admin/configure', json={'password': 'synthetic-admin-pass'})
+    assert configured.status_code == 200, configured.text
+    login = client.post('/api/play/admin/login', json={'password': 'synthetic-admin-pass'})
+    assert login.status_code == 200, login.text
+    admin_token = login.json()['token']
+    assert client.post('/api/play/library/worlds', json={'payload': world_payload, 'adminToken': admin_token}).status_code == 200
+    saved_character = client.post('/api/play/character/library', json={'payload': character_payload, 'adminToken': admin_token})
+    assert saved_character.status_code == 200, saved_character.text
+    assert list(user_library.joinpath('worlds').glob('*.json'))
+    assert list(character_library.glob('*.json'))

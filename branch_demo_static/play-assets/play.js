@@ -4196,9 +4196,21 @@ async function saveCustomPackToLibrary(kind, sourceId) {
     alert('Fill the structured builder or advanced JSON before saving to the branch library.');
     return;
   }
+  let adminToken = localStorage.getItem('play_admin_token') || '';
+  if (!adminToken) {
+    const password = window.prompt('Mot de passe administrateur pour enregistrer dans la bibliothèque partagée :');
+    if (!password) return;
+    const auth = await getJson('/api/play/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    });
+    adminToken = String(auth.token || '');
+    if (!adminToken) throw new Error('Connexion administrateur indisponible.');
+    localStorage.setItem('play_admin_token', adminToken);
+  }
   await getJson(`/api/play/library/${kind}`, {
     method: 'POST',
-    body: JSON.stringify({ payload }),
+    body: JSON.stringify({ payload, adminToken }),
   });
   state.catalog = await getJson('/api/play/catalog');
   fillSelect('world-select', state.catalog.worlds);
