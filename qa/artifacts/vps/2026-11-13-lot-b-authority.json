@@ -6,7 +6,7 @@
   "base_sha": "4575aca62a2c947ae356f4b50c4ccf352e05e436",
   "branch": "codex/lot-b-rpg-authority-2026-11-13",
   "tested_sha": "c6c7a0040fee4f157720ccf52a6541e1e756c25a",
-  "pull_request": "draft PR publication pending",
+  "pull_request": "https://github.com/ThomasValbret/Talevyr/pull/4",
   "tested_profile": "rpg",
   "test_module_origins": {
     "main": "/opt/Talevyr-lot-b/main.py",

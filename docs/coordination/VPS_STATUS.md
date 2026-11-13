@@ -246,7 +246,7 @@ Les statuts des lots C–I ne sont pas modifiés par cette passe. Trace expurgé
 ### Base, candidat et portée
 
 - `origin/main` après fetch : `4575aca62a2c947ae356f4b50c4ccf352e05e436`. Travail isolé dans `/opt/Talevyr-lot-b`, branche `codex/lot-b-rpg-authority-2026-11-13`. Les autres worktrees, notamment `/opt/Talevyr`, `/opt/Talevyr-release` et `/opt/Talevyr-lot-a`, sont restés intacts. Le correctif A n’a pas été importé : aucune dépendance technique ne l’exige.
-- SHA applicatif testé et committé : `c6c7a0040fee4f157720ccf52a6541e1e756c25a`. Pas de merge ni déploiement. Le service actif n’a pas été modifié ou redémarré ; la provenance exacte de son code reste au lot J.
+- SHA applicatif testé et committé : `c6c7a0040fee4f157720ccf52a6541e1e756c25a`. Branche publiée; PR brouillon #4 : https://github.com/ThomasValbret/Talevyr/pull/4. Pas de merge ni déploiement. Le service actif n’a pas été modifié ou redémarré ; la provenance exacte de son code reste au lot J.
 - Profil : `TALEVYR_SERVER_PROFILE=rpg`, sélectionné au lancement et inaccessible au client. Les seuls profils acceptés sont `rpg` et `workbench`; valeur invalide = échec de démarrage. Le défaut est `rpg`.
 - Dans le processus de recette, `main`, `branch_demo.engine`, `branch_demo.router` et `branch_demo.memory_cluster` proviennent tous de `/opt/Talevyr-lot-b`. DB SQLite et credentials synthétiques séparés sous `qa/runtime/lot-b-20261113`.
 
