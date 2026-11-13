@@ -1805,24 +1805,49 @@ function applyTurnStreamEvent(row = {}) {
   renderLiveTurnStream();
 }
 
+async function consumeTableAuthorizedStream(url, capability, signal, onEvent) {
+  const response = await fetch(url, { headers: { Accept: 'text/event-stream', 'X-Table-Capability': capability }, cache: 'no-store', signal });
+  if (!response.ok) throw new Error(`Flux indisponible (HTTP ${response.status}).`);
+  if (!response.body) throw new Error('Flux indisponible dans ce navigateur.');
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let boundary;
+    while ((boundary = buffer.search(/\r?\n\r?\n/)) >= 0) {
+      const frame = buffer.slice(0, boundary);
+      buffer = buffer.slice(boundary).replace(/^\r?\n\r?\n/, '');
+      let eventName = 'message';
+      const data = [];
+      for (const line of frame.split(/\r?\n/)) {
+        if (line.startsWith('event:')) eventName = line.slice(6).trim();
+        else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+      }
+      if (data.length) onEvent(eventName, data.join('\n'));
+    }
+  }
+}
+
 function startTurnStream() {
   const sid = currentSessionId();
-  if (!sid || state.live.turnStreamSource || typeof EventSource === 'undefined') return;
+  if (!sid || state.live.turnStreamSource) return;
+  if (!state.capabilityToken) state.capabilityToken = window.localStorage.getItem(tableCapabilityStorageKey(sid)) || '';
+  if (!state.capabilityToken) return;
   const url = `/api/play/sessions/${encodeURIComponent(sid)}/turn/stream?since=${encodeURIComponent(Number(state.live.turnStreamSeq || 0))}`;
-  const source = new EventSource(url);
-  state.live.turnStreamSource = source;
-  source.addEventListener('turn', (event) => {
-    try {
-      applyTurnStreamEvent(JSON.parse(event.data || '{}'));
-    } catch (error) {
-      console.warn('Cannot parse turn stream event', error);
-    }
-  });
-  source.addEventListener('heartbeat', () => {});
-  source.addEventListener('error', () => {
-    try { source.close(); } catch (_) {}
+  const controller = new AbortController();
+  state.live.turnStreamSource = { close: () => controller.abort() };
+  void consumeTableAuthorizedStream(url, state.capabilityToken, controller.signal, (name, raw) => {
+    if (name !== 'turn') return;
+    try { applyTurnStreamEvent(JSON.parse(raw || '{}')); }
+    catch (error) { console.warn('Cannot parse turn stream event', error); }
+  }).catch((error) => {
+    if (!controller.signal.aborted) console.warn('table turn stream unavailable', error);
+    try { state.live.turnStreamSource?.close(); } catch (_) {}
     state.live.turnStreamSource = null;
-    window.setTimeout(() => startTurnStream(), 1800);
+    if (!controller.signal.aborted) window.setTimeout(() => startTurnStream(), 1800);
   });
 }
 

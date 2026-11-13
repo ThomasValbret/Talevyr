@@ -188,7 +188,11 @@ if (-not $DryRun) {
     if ($SurfaceMode -eq 'editor' -and -not (Test-PortAvailable -Port $FrontendPort)) { throw "Frontend port $FrontendPort is already in use. The launcher now uses --strictPort and will not silently drift to another port." }
 }
 $backendArgs = @('-m', 'uvicorn', 'main:app', '--host', '127.0.0.1', '--port', "$BackendPort")
+$serverProfile = if ($SurfaceMode -eq 'jdr') { 'rpg' } else { 'workbench' }
+$previousServerProfile = $env:TALEVYR_SERVER_PROFILE
+$env:TALEVYR_SERVER_PROFILE = $serverProfile
 $backendPid = Start-OrDescribeProcess -Label "Starting backend on http://127.0.0.1:$BackendPort" -FilePath $PythonExe -Arguments $backendArgs -WorkingDirectory $ProjectRoot -WaitUrl "http://127.0.0.1:$BackendPort/openapi.json" -WaitLabel 'Backend'
+$env:TALEVYR_SERVER_PROFILE = $previousServerProfile
 $frontendPid = 0
 $browserUrl = "http://127.0.0.1:$BackendPort/play"
 if ($SurfaceMode -eq 'editor') {

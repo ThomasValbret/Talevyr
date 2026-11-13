@@ -10085,16 +10085,18 @@ def get_memory_connector_bundle() -> dict[str, Any]:
     return memory_connector_manifest()
 
 
-def get_memory_cluster_bundle(session_id: str) -> dict[str, Any]:
+def get_memory_cluster_bundle(session_id: str, *, viewer_actor_id: str = '') -> dict[str, Any]:
     bundle = get_game_session(session_id)
     state = bundle['state']
     project_id = bundle['projectId']
     memory_runtime = state.get('memoryRuntime') if isinstance(state.get('memoryRuntime'), dict) else normalize_memory_runtime(state.get('embeddingPlan') if isinstance(state.get('embeddingPlan'), dict) else {})
-    summary = memory_cluster_summary(project_id=memory_scope(state))
+    summary = memory_cluster_summary(project_id=memory_scope(state), viewer_actor_id=viewer_actor_id)
     summary['memoryRuntime'] = deepcopy(memory_runtime)
-    state['memoryRuntime'] = memory_runtime
-    state['memoryCluster'] = summary
-    _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    last_context = state.get('lastMemoryContext') if isinstance(state.get('lastMemoryContext'), dict) else {}
+    if viewer_actor_id and str(last_context.get('viewerActorId') or '') != viewer_actor_id:
+        last_context = {'cards': [], 'summaryText': '', 'query': ''}
+    elif not viewer_actor_id and str(last_context.get('viewerActorId') or ''):
+        last_context = {'cards': [], 'summaryText': '', 'query': ''}
     return {
         'sessionId': session_id,
         'projectId': project_id,
@@ -10102,7 +10104,7 @@ def get_memory_cluster_bundle(session_id: str) -> dict[str, Any]:
         'memoryCluster': summary,
         'memoryRuntime': deepcopy(memory_runtime),
         'connectors': memory_connector_manifest(),
-        'lastMemoryContext': deepcopy(state.get('lastMemoryContext') or {'cards': [], 'summaryText': '', 'query': ''}),
+        'lastMemoryContext': deepcopy(last_context or {'cards': [], 'summaryText': '', 'query': ''}),
     }
 
 
@@ -10124,14 +10126,17 @@ def ingest_session_memory(session_id: str, *, collection_key: str, title: str, t
     }
 
 
-def search_session_memory(session_id: str, *, query: str, collection_keys: list[str] | None = None, tags: list[str] | None = None, top_k: int = 8) -> dict[str, Any]:
+def search_session_memory(session_id: str, *, query: str, collection_keys: list[str] | None = None, tags: list[str] | None = None, top_k: int = 8, viewer_actor_id: str = '') -> dict[str, Any]:
     bundle = get_game_session(session_id)
     state = bundle['state']
     memory_runtime = state.get('memoryRuntime') if isinstance(state.get('memoryRuntime'), dict) else normalize_memory_runtime(state.get('embeddingPlan') if isinstance(state.get('embeddingPlan'), dict) else {})
     effective_top_k = int(memory_runtime.get('effectiveTopK') or top_k or 8) if int(top_k or 0) == 8 else int(top_k or 8)
-    search = search_memory(project_id=memory_scope(state), query=query, collection_keys=collection_keys, tags=tags, top_k=effective_top_k, memory_runtime=memory_runtime)
-    state['memoryRuntime'] = memory_runtime
-    state['lastMemoryContext'] = {
+    search = search_memory(
+        project_id=memory_scope(state), query=query, collection_keys=collection_keys,
+        tags=tags, top_k=effective_top_k, memory_runtime=memory_runtime,
+        viewer_actor_id=viewer_actor_id, actor_context=bool(viewer_actor_id),
+    )
+    last_memory_context = {
         'cards': [
             {
                 'collectionKey': item.get('collectionKey'),
@@ -10147,17 +10152,21 @@ def search_session_memory(session_id: str, *, query: str, collection_keys: list[
         ],
         'summaryText': '\n'.join(f"[{item.get('collectionKey')} · {item.get('fallbackCategory') or 'context'}] {item.get('title')}: {item.get('fallbackSummary') or item.get('snippet')}" for item in (search.get('items') or [])),
         'query': query,
+        'viewerActorId': viewer_actor_id,
         'retrieval': search.get('retrieval') or {},
         'fallbackIndex': search.get('fallbackIndex') or {},
         'memoryRuntime': deepcopy(memory_runtime),
     }
-    _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    if not viewer_actor_id:
+        state['memoryRuntime'] = memory_runtime
+        state['lastMemoryContext'] = last_memory_context
+        _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
     return {
         'sessionId': session_id,
         'projectId': bundle['projectId'],
         'search': search,
         'memoryRuntime': deepcopy(memory_runtime),
-        'lastMemoryContext': state['lastMemoryContext'],
+        'lastMemoryContext': last_memory_context,
     }
 
 

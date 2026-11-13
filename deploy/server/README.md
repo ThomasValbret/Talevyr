@@ -10,6 +10,8 @@ Prérequis : Docker Engine avec plugin Compose v2 récent (`up --wait`), Python 
 
 La configuration utilise le réseau hôte Linux pour conserver les contrôles localhost de l’application et permettre l’administration par tunnel SSH. Elle n’est pas destinée à Docker Desktop. L’application tourne sous UID 10001, avec code en lecture seule, écritures dans les volumes déclarés et exécution de code arbitraire désactivée. L’image sert le jeu ; elle n’inclut pas les dépendances optionnelles de l’éditeur généraliste GraphWrite.
 
+Le service lancé par cette configuration utilise explicitement `TALEVYR_SERVER_PROFILE=rpg`. Dans ce profil, seuls les parcours de jeu sont montés ; les routes GraphWrite de projets, sessions, compilation, artefacts et WebSocket de synchronisation ne le sont pas. Le profil `workbench` est réservé à l’éditeur GraphWrite lancé séparément (`--surface-mode editor` ou `TALEVYR_SERVER_PROFILE=workbench`). Le choix est fixé au démarrage du serveur ; une valeur inconnue fait échouer le démarrage et aucune requête cliente ne peut changer de profil.
+
 1. Placer l’application complète dans un chemin stable, par exemple `/srv/talevyr`, sur l’hôte de recette.
 2. Depuis `deploy/server`, copier `env.example` vers `.env`, puis protéger ce fichier :
 

@@ -28,12 +28,16 @@ function renderSummary(payload) {
 }
 
 async function fetchJson(url, options = {}) {
+  const sessionId = String(url.match(/\/api\/play\/sessions\/([^/?]+)/)?.[1] || '').trim();
+  let capability = '';
+  try { if (sessionId) capability = window.localStorage.getItem(`graphwrite_rpg_operator_capability:${decodeURIComponent(sessionId)}`) || ''; } catch (_) {}
   const response = await fetch(url, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers: { 'Content-Type': 'application/json', ...(capability ? { 'X-Table-Capability': capability } : {}), ...(options.headers || {}) },
     ...options,
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 401 || response.status === 403) throw new Error('Autorisez d’abord cette partie comme hôte depuis l’écran de jeu, puis réessayez.');
     throw new Error(data?.detail || response.statusText || 'Request failed');
   }
   return data;

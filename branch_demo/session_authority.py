@@ -55,6 +55,7 @@ PLAYER_SCOPES = (
     'command:action',
     'command:reaction',
     'command:roll',
+    'command:roll_request',
     'command:clarification_vote',
     'command:skip_turn',
     'command:advance_ai',

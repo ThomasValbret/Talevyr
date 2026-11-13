@@ -694,8 +694,28 @@ def seed_project_memory(
     return memory_cluster_summary(project_id=project_id)
 
 
-def memory_cluster_summary(*, project_id: str) -> dict[str, Any]:
+def memory_cluster_summary(*, project_id: str, viewer_actor_id: str = '') -> dict[str, Any]:
     collections = list_memory_collections(project_id=project_id)
+    if viewer_actor_id:
+        conn = get_db()
+        try:
+            rows = conn.execute(
+                '''SELECT c.key AS collection_key, e.metadata_json
+                   FROM memory_collections c
+                   LEFT JOIN memory_entries e ON e.collection_id = c.id
+                   WHERE c.scope_type = 'project' AND c.scope_id = ?''',
+                (project_id,),
+            ).fetchall()
+        finally:
+            conn.close()
+        visible_counts: dict[str, int] = defaultdict(int)
+        for row in rows:
+            if row['metadata_json'] and actor_memory_visible(dict(row), viewer_actor_id):
+                visible_counts[str(row['collection_key'])] += 1
+        collections = [
+            {**item, 'entryCount': visible_counts.get(str(item.get('key') or ''), 0)}
+            for item in collections
+        ]
     counts_by_kind = {item['kind']: item['entryCount'] for item in collections}
     return {
         'projectId': project_id,

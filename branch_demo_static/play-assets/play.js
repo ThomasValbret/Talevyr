@@ -5131,27 +5131,50 @@ function stopLaunchRoomProviderStream() {
   }
 }
 
+async function consumeAuthorizedEventStream(url, capability, signal, onEvent) {
+  const response = await fetch(url, { headers: { Accept: 'text/event-stream', 'X-Table-Capability': capability }, cache: 'no-store', signal });
+  if (!response.ok) throw new Error(`Flux indisponible (HTTP ${response.status}).`);
+  if (!response.body) throw new Error('Flux indisponible dans ce navigateur.');
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let boundary;
+    while ((boundary = buffer.search(/\r?\n\r?\n/)) >= 0) {
+      const frame = buffer.slice(0, boundary);
+      buffer = buffer.slice(boundary).replace(/^\r?\n\r?\n/, '');
+      let eventName = 'message';
+      const data = [];
+      for (const line of frame.split(/\r?\n/)) {
+        if (line.startsWith('event:')) eventName = line.slice(6).trim();
+        else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+      }
+      if (data.length) onEvent(eventName, data.join('\n'));
+    }
+  }
+}
+
 function startLaunchRoomProviderStream() {
-  if (!state.session?.sessionId || state.launchRoomStreamSource || typeof EventSource === 'undefined') return;
+  if (!state.session?.sessionId || state.launchRoomStreamSource) return;
+  const sessionId = state.session.sessionId;
+  if (!state.operatorCapabilityToken) state.operatorCapabilityToken = window.localStorage.getItem(operatorCapabilityStorageKey(sessionId)) || '';
+  if (!state.operatorCapabilityToken) return;
   const url = `/api/play/sessions/${encodeURIComponent(state.session.sessionId)}/preparation/stream?since=${encodeURIComponent(Number(state.launchRoomStreamSeq || 0))}`;
-  const source = new EventSource(url);
-  state.launchRoomStreamSource = source;
-  source.addEventListener('preparation', (event) => {
-    try { appendLaunchRoomStreamEvent(JSON.parse(event.data || '{}')); } catch (error) { console.warn('bad preparation stream event', error); }
-  });
-  source.addEventListener('heartbeat', (event) => {
+  const controller = new AbortController();
+  state.launchRoomStreamSource = { close: () => controller.abort() };
+  void consumeAuthorizedEventStream(url, state.operatorCapabilityToken, controller.signal, (name, raw) => {
     try {
-      const row = JSON.parse(event.data || '{}');
-      if (row && row.seq && row.seq > Number(state.launchRoomStreamSeq || 0)) appendLaunchRoomStreamEvent(row);
-    } catch (error) { console.warn('bad stream heartbeat', error); }
-  });
-  source.addEventListener('status', (event) => {
-    try { appendLaunchRoomStreamEvent(JSON.parse(event.data || '{}')); } catch (error) { console.warn('bad stream status', error); }
+      const row = JSON.parse(raw || '{}');
+      if (name === 'preparation' || name === 'heartbeat' || name === 'status') appendLaunchRoomStreamEvent(row);
+      if (name === 'status') stopLaunchRoomProviderStream();
+    } catch (error) { console.warn('bad preparation stream event', error); }
+  }).catch((error) => {
+    if (!controller.signal.aborted) console.warn('preparation stream unavailable', error);
     stopLaunchRoomProviderStream();
   });
-  source.onerror = () => {
-    stopLaunchRoomProviderStream();
-  };
 }
 
 function renderLaunchRoomProviderRecovery(session, lobby = {}) {
@@ -5745,7 +5768,26 @@ async function resumeSession(sessionId) {
 }
 
 async function loadRecentSessions() {
-  const rows = await getJson('/api/play/sessions');
+  const prefix = 'graphwrite_rpg_operator_capability:';
+  const sessionIds = [];
+  try {
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index) || '';
+      if (key.startsWith(prefix)) sessionIds.push(key.slice(prefix.length));
+    }
+  } catch (_) {}
+  const rows = (await Promise.all(sessionIds.slice(-40).map(async (sessionId) => {
+    try {
+      const session = await getJson(`/api/play/sessions/${encodeURIComponent(sessionId)}`);
+      const state = session.state || {};
+      const content = state.content || {};
+      return { sessionId, campaignName: state.meta?.campaignName || session.projectName,
+        projectName: session.projectName, worldTitle: content.world?.title || 'World',
+        scenarioTitle: content.scenario?.title || 'Scenario',
+        saveSlotName: state.meta?.currentSaveSlot || 'autosave',
+        sceneStatus: state.scene?.status || 'unknown', createdAt: session.createdAt || session.created_at || 'n/a' };
+    } catch (_) { return null; }
+  }))).filter(Boolean);
   els.recentSessions.classList.remove('hidden');
   els.recentSessions.innerHTML = '';
   if (!rows.length) {

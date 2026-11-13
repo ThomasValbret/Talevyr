@@ -19,6 +19,7 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=128m,mode=1777
     environment:
+      TALEVYR_SERVER_PROFILE: rpg
       LANGSUITE_ALLOWED_ORIGINS: https://${TALEVYR_DOMAIN:?Set the hostname}
       GRAPHWRITE_RPG_TRUSTED_LOCAL_LEGACY: "0"
     volumes:
