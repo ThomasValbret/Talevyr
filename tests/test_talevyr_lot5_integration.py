@@ -5,7 +5,7 @@ import random
 from copy import deepcopy
 from pathlib import Path
 import pytest
-os.environ['DB_PATH']='/tmp/talevyr_lot5_integration.db'
+os.environ.setdefault('DB_PATH','/tmp/talevyr_lot5_integration.db')
 from fastapi.testclient import TestClient
 from db.database import init_db
 from branch_demo import engine, character_rules as cr, character_service as service
