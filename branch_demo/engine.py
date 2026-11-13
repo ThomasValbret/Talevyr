@@ -5807,7 +5807,7 @@ def _set_lobby_phase(state: dict[str, Any], phase: str) -> dict[str, Any]:
     state['lobby'] = lobby
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
     if phase == 'in_play':
-        scene['status'] = 'active'
+        scene['status'] = 'crisis' if scene['threat'] >= scene.get('clockTarget', 4) else 'active'
     else:
         scene['status'] = 'staged'
     state['scene'] = scene
@@ -12297,8 +12297,62 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
     if actor is not None and int(scene.get('threat') or 0) >= max(2, int(scene.get('clockTarget') or 4) - 1) and 'shaken' not in (actor.get('conditions') or []):
         actor.setdefault('conditions', []).append('shaken')
         _refresh_actor_conditions(actor)
-    if scene['progress'] >= scene.get('clockTarget', 4):
+    from branch_demo.state_changes import grounded_seizure_request
+    seizure_goal = grounded_seizure_request(state, actor_id, text)
+    objective_text = str(scene.get('objective') or '').casefold()
+    required_possession = scene.get('completionRequiredPossession')
+    if not isinstance(required_possession, dict) and seizure_goal:
+        item_label = str(seizure_goal.get('item') or '').casefold()
+        acquisition_words = r'\b(?:acqu[eé]rir|obtenir|prendre|r[eé]cup[eé]rer|saisir|voler|acquire|obtain|take|retrieve|seize)\b'
+        objective_names_item = bool(item_label and item_label in objective_text)
+        objective_is_acquisition = bool(re.search(acquisition_words, objective_text))
+        if objective_names_item and objective_is_acquisition:
+            source_actor_id = str(seizure_goal.get('sourceActorId') or '')
+            matching_instances = [row for row in ((state.get('canonicalConsequenceLedger') or {}).get('records') or {}).values()
+                                  if isinstance(row, dict) and row.get('family') == 'possession'
+                                  and str((row.get('value') or {}).get('itemLabel') or '').casefold() == item_label
+                                  and str((row.get('value') or {}).get('holderActorId') or '') == source_actor_id]
+            required_possession = {
+                'itemLabel':str(seizure_goal.get('item') or ''), 'actorId':actor_id,
+                'sourceActorId':source_actor_id,
+                'consequenceId':str(matching_instances[0].get('consequenceId') or '') if len(matching_instances) == 1 else '',
+            }
+    acquisition_objective_unmet = False
+    if isinstance(required_possession, dict):
+        required_item = str(required_possession.get('itemLabel') or '').casefold()
+        required_actor = str(required_possession.get('actorId') or '')
+        required_consequence_id = str(required_possession.get('consequenceId') or '')
+        original_holder = str(required_possession.get('sourceActorId') or '')
+        possession_records = ((state.get('canonicalConsequenceLedger') or {}).get('records') or {}).values()
+        acquisition_objective_unmet = not any(
+            row.get('family') == 'possession'
+            and str((row.get('value') or {}).get('itemLabel') or '').casefold() == required_item
+            and str((row.get('value') or {}).get('holderActorId') or '') == required_actor
+            and str((row.get('value') or {}).get('status') or 'held') == 'held'
+            and ((required_consequence_id and str(row.get('consequenceId') or '') == required_consequence_id)
+                 or (not required_consequence_id
+                     and str((row.get('value') or {}).get('previousHolderActorId') or '') == original_holder))
+            for row in possession_records if isinstance(row, dict)
+        )
+    if scene['progress'] >= scene.get('clockTarget', 4) and acquisition_objective_unmet:
+        # A full scene clock cannot stand in for the concrete acquisition the
+        # objective names. Keep the scene actionable until the canonical
+        # possession consequence is validated (a partial roll may still add
+        # progress and pressure without transferring the item).
+        scene['status'] = 'active'
+        scene['completionRequiredPossession'] = deepcopy(required_possession)
+        scene['completionBlockedBy'] = 'canonical_acquisition_not_established'
+        _append_history(state, _history_event(
+            'system', 'Table',
+            'Le compteur de scène est rempli, mais la prise de l’objet n’est pas établie dans l’état du jeu. L’objectif reste ouvert.',
+            details={'reason':'canonical_acquisition_not_established', 'item':str(required_possession.get('itemLabel') or ''),
+                     'actorId':str(required_possession.get('actorId') or ''),
+                     'consequenceId':str(required_possession.get('consequenceId') or '')},
+        ))
+    elif scene['progress'] >= scene.get('clockTarget', 4):
         scene['status'] = 'resolved'
+        scene.pop('completionBlockedBy', None)
+        scene.pop('completionRequiredPossession', None)
         _append_history(state, _history_event('system', 'Table', 'L’objectif est atteint. La scène se conclut en votre faveur ; ses conséquences restent dans le monde.' if _is_french(state) else 'The objective is secured. The scene resolves in your favor, though consequences may linger.'))
     elif scene['threat'] >= scene.get('clockTarget', 4):
         scene['status'] = 'crisis'

@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-RUN_DIR = ROOT / 'qa' / 'runtime' / 'lot-b-20261113'
+RUN_DIR = Path(os.environ.get('TALEVYR_TEST_RUNTIME_DIR', ROOT / 'qa' / 'runtime' / 'lot-b-20261113'))
 RUN_DIR.mkdir(parents=True, exist_ok=True)
 DB_FILE = RUN_DIR / 'rpg-authority-tests.sqlite'
 for suffix in ('', '-wal', '-shm'):
