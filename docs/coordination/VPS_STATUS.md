@@ -182,3 +182,114 @@ Trace expurgée : `qa/artifacts/vps/2026-11-12-persistent-action-resolution.json
 Après la sauvegarde cohérente `/var/backups/talevyr/pre-gameplay-20261112.db` (221 908 992 octets, SHA-256 `e1fde35e4f9ccc33af0d45271b9f43bc6d41a35237a6cb858ccbec71ba0b8f28`), une restauration dans un fichier isolé a passé `PRAGMA integrity_check`. Le fast-forward du checkout de service au commit intégré `000a48d` a été suivi du redémarrage du seul `talevyr.service`. L’unité est active sous PID 2944223 et utilise `/opt/Talevyr-release`. `/healthz`, `/play` et `/api/play/catalog` répondent HTTP 200 ; les journaux montrent le démarrage Uvicorn sans erreur. Le contenu applicatif servi est identique à `ec8ed27`. Le fast-forward documentaire ultérieur à `9c909d9` n’a pas modifié le code exécuté.
 
 Après le redémarrage, le parcours public a créé une sauvegarde d’une copie de recette préexistante, puis a rechargé le slot par l’API : sauvegarde HTTP 200, chargement HTTP 200, état de scène et acteurs présents dans la copie restaurée. Cette opération n’a pas modifié la campagne historique ; elle a créé une copie de vérification distincte. Les tests de déploiement confirment l’accès public et la reprise de données, mais ne remplacent pas les actions de jeu restées sans fournisseur fonctionnel. L’état final du service est sain ; les cas de gameplay réel ci-dessus restent à rejouer avec un fournisseur qui répond.
+
+## Frontière d’autorité RPG — lot B, 13 novembre 2026
+
+### Base, périmètre et état de livraison
+
+- `origin/main` après `git fetch origin` : `4575aca62a2c947ae356f4b50c4ccf352e05e436`. Travail isolé dans `/opt/Talevyr-lot-b`, branche `codex/lot-b-rpg-authority-2026-11-13`. Les worktrees `/opt/Talevyr`, `/opt/Talevyr-release`, `/opt/Talevyr-lot-a` et les autres branches observées n’ont pas été modifiés. Aucun changement de A n’a été importé : B ne dépend pas de son correctif applicatif.
+- SHA candidat : à renseigner au commit de cette section. Modifications testées, non fusionnées et non déployées. Le service actif n’a pas été redémarré ou modifié ; l’origine exacte de son code chargé reste au lot J.
+- Profil testé : `TALEVYR_SERVER_PROFILE=rpg`, réglage de lancement serveur non contrôlable par le client. Valeurs permises `rpg` et `workbench`; toute autre valeur interrompt l’import/démarrage au lieu de réactiver l’atelier par défaut. La valeur par défaut est `rpg`.
+- Dans le processus pytest, `main`, `branch_demo.engine`, `branch_demo.router` et `branch_demo.memory_cluster` ont été vérifiés sous `/opt/Talevyr-lot-b`. SQLite, credentials de test et artefacts ont été placés sous `qa/runtime/lot-b-20261113`; aucune base ou campagne réelle n’a été utilisée.
+
+### Surfaces inventoriées et décision
+
+| Surface effectivement montée en RPG | Décision et contrôle |
+|---|---|
+| `/healthz`, pages `/play`, `/table`, `/player`, studios et `/play-assets/*` | Gardées. Pages/catalogues/options ne renvoient pas d’état privé de campagne. Le catch-all React de GraphWrite n’est pas monté en RPG. |
+| `/api/play/catalog`, options de génération, compatibilité et documentation | Gardées comme lecture de contenus/configuration partagés. `/bootstrap` crée une nouvelle campagne via le parcours RPG. Les générations de monde/campagne restent protégées par le contrôle admin existant. |
+| `/api/play/sessions/{id}/lobby` et `/lobby/join` | Gardées publiques pour le flux de découverte/jonction ; le lobby public est minimal et ne révèle ni code, briefing privé ni contenu de préparation. La jonction exige le code de jonction et émet une capacité de siège. |
+| `/authorize-manager` | Gardée comme échange explicite du code hôte contre une capacité opérateur liée à cette session. Code invalide refusé. Cette capacité n’accorde aucun accès à une autre campagne. |
+| Toutes les autres routes `/api/play/sessions/{id}…` : vue, sync, SSE de préparation/tour, chat et votes, commandes, mémoire, continuité, régie, événements canoniques, sauvegardes et chargement | Dépendance de route deny-by-default avant exécution. Les commandes joueur conservent leurs scopes; les mutations non explicitement joueur nécessitent `authority:manage_session`; la régie/données canoniques exigent le scope opérateur. Les handlers conservent leurs validations d’acteur, de siège et de rôle. Les résultats mémoire joueur sont filtrés par visibilité et acteur avant projection. |
+| `/api/provider/settings/*` | Gardées avec `require_local_settings`; non substituées par CORS ou le proxy. Parcours de paramètres hors matrice exhaustive B. |
+| `/api/projects*`, `/api/sessions*`, `/api/ws/{session_id}`, `/api/ws/run/{session_id}`, `/api/artifacts*`, `/compile` | Retirées du profil RPG par non-montage. Les anciens GET génériques renvoient 404 ; le WS historique n’accepte pas la connexion. Ces routeurs et leurs stockages restent disponibles dans le profil distinct `workbench`. |
+| `/api/play/character/library`, `/api/play/library/{kind}` et génération/écriture d’assets partagés | Conservées comme bibliothèque d’auteur globale du serveur, hors espace privé d’une campagne. Les générateurs autorisés utilisent le contrôle admin actuel. Ces surfaces d’authoring global n’ont pas été incluses dans la matrice d’autorité multi-campagne et restent à qualifier séparément si une séparation par compte est souhaitée. |
+
+Le lancement Linux `--surface-mode jdr` fixe `TALEVYR_SERVER_PROFILE=rpg`; `--surface-mode editor` fixe `workbench`. Le lanceur Windows applique le même réglage au processus. Compose fixe explicitement `rpg`. Le dry-run des deux modes a confirmé la commande et le profil. Le worktree ne contient pas son propre `.venv` ni `client/node_modules`, donc ces dry-runs ne prouvent pas l’installation des prérequis du lanceur. Un sous-processus a réellement démarré le profil workbench sur une DB temporaire et testé le builder et sa synchronisation WebSocket.
+
+### Preuves multi-campagnes
+
+Le test `tests/test_lot_b_rpg_authority_boundary.py` crée C1 (sièges A/B) et C2 (siège C2) dans la même base SQLite isolée, par les routes normales de bootstrap et de jonction. Des marqueurs synthétiques servent à reconnaître le filtrage. La fixture prépare les faits internes, mais l’autorisation, les lectures, les commandes, la mémoire et les sauvegardes sont exercées via l’API réelle ; aucun contrôle d’accès n’est mocké.
+
+- Visiteur : reçoit 401 sur vue, sync, mémoire et flux de préparation ; son écriture de chat est refusée sans changement d’état ni de révision.
+- Sièges : A lit son briefing et son fait privé, B lit le sien ; aucune vue ou recherche mémoire ne révèle le marqueur privé de l’autre ni le marqueur GM. A ne peut ni lire la vue de B, ni émettre une commande au nom de B, ni écrire sur son siège. Le chat propre de A fonctionne.
+- Hôte : le code hôte valide émet une capacité opérateur; un code invalide est refusé. L’hôte lit la régie, interroge les mémoires GM/de B dans C1, et reçoit le flux de préparation; un joueur ne peut accéder à la régie. Le flux de tour joueur est disponible mais sa projection ne contient pas les tokens bruts synthétiques.
+- Campagnes : les capacités joueur et opérateur de C1 ne lisent pas C2 malgré des identifiants C2 existants. La mémoire de C1 ne renvoie pas le fait C2. Le siège et l’hôte de C2 gardent leurs lectures légitimes.
+- Sauvegarde : l’hôte de C1 sauvegarde et liste ses slots, puis recharge le slot par route publique ; le chat synthétique est toujours présent après reprise. Le joueur ne peut ni lister ni créer de slot. L’hôte C1 ne peut pas charger directement l’identifiant de session C2, bien que cette campagne existe.
+- Jeu : `/play` répond 200, le parcours de création/jonction et les commandes de lobby fonctionnent dans le candidat. La création et la sauvegarde d’une partie en jeu nécessitant un fournisseur n’ont pas été exercées ; aucun appel fournisseur n’a eu lieu.
+- Atelier : dans un sous-processus isolé en profil `workbench`, création d’un projet/session et écriture/récupération du marqueur `workspaceTree` via `/api/ws/{session_id}` fonctionnent avec `Origin: http://localhost`. Un profil invalide échoue au démarrage.
+
+L’ancienne persistance d’un marqueur via `/api/ws/{session_id}` avec Origin localhost est donc reproduite comme comportement valide du profil workbench, et le même chemin est absent en RPG. Les API de collaboration et le WebSocket ne sont pas réexposés par une route SPA 200 trompeuse.
+
+### Tests, premiers échecs et limites
+
+- Première exécution ciblée : 1 succès et 2 échecs de assertions du test (la réponse de recherche reflétait le texte de requête du test et le WS workbench envoyait `users` avant `init`). Les assertions ont été corrigées pour examiner les éléments de résultat et accepter l’ordre des messages initial. Ces échecs initiaux sont conservés dans l’historique de travail, pas présentés comme des défauts applicatifs.
+- Final ciblé : `tests/test_lot_b_rpg_authority_boundary.py` — 4 passés, 1 avertissement Starlette/httpx. La dernière exécution utilisait une base distincte `qa/runtime/lot-b-20261113/final.sqlite`.
+- Suites serveur et déploiement utiles : `tests/test_talevyr_lot13.py tests/test_talevyr_lot13_deploy.py` — 23 passés, avec DB et fichiers de credentials de recette séparés.
+- Interface/chargeur : `qa/test_table_ui.cjs` — 7 passés; `node --check` pour `play.js`, `table.js`, `memory-studio.js`; `bash -n qa/linux/Launch-LangSuite.sh`; dry-run Linux RPG et workbench; `git diff --check` réussis.
+- Le Windows PowerShell n’est pas installé dans l’environnement; ce lanceur n’a pas été exécuté. Les parcours navigateur visuels ne font pas partie de ce lot.
+- `qa/run_lot13_checks.py` n’a pas été exécuté : son runner agrège d’anciennes suites dont plusieurs appellent des routes RPG sans capacités et peuvent partager une DB fixe; le runner lui-même n’isole pas toutes les suites de frontière. Les tests ciblés et les suites d’intégration/déploiement ci-dessus sont exécutés dans des DB temporaires. Un test historique qui effacerait `/tmp/talevyr_lobby_characters.db` n’a pas été lancé.
+- Aucune écriture ou lecture de secrets réels n’a été faite. Zéro appel fournisseur payant. Aucune modification, relance ou vérification nouvelle du processus actif.
+
+### Suivi des lots
+
+| Lot | Résultat attendu | Statut actuel | Preuve / dépendance | Prochaine action |
+|---|---|---|---|---|
+| A — résolution | Résultat, effet canonique et clôture cohérents pour l’acquisition partielle testée | Vérifié pour le cas ciblé; PR brouillon #3 en attente d’intégration | `d0dfb11` testé, rapport du lot A; non déployé | Intégrer avec B dans J, retester l’ensemble avant bascule |
+| B — frontière RPG | Pas de lecture/écriture de campagne hors capacité; GraphWrite absent du profil RPG | Vérifié sur les surfaces listées et deux campagnes synthétiques | Tests ciblés ci-dessus; publication PR en cours | Intégration bornée dans J |
+| J — intégration/exploitation | Intégrer A+B sans perte, identifier le code réellement servi, sauvegarder et contrôler la bascule | À venir; service actif inchangé | Origine exacte des modules du service non établie par ce lot | Lot J : intégrer les deux, vérifier sauvegarde, processus/modules chargés et reprise |
+
+Les statuts des lots C–I ne sont pas modifiés par cette passe. Trace expurgée : `qa/artifacts/vps/2026-11-13-lot-b-authority.json`.
+
+## Frontière d’autorité RPG — lot B, 13 novembre 2026
+
+### Base, candidat et portée
+
+- `origin/main` après fetch : `4575aca62a2c947ae356f4b50c4ccf352e05e436`. Travail isolé dans `/opt/Talevyr-lot-b`, branche `codex/lot-b-rpg-authority-2026-11-13`. Les autres worktrees, notamment `/opt/Talevyr`, `/opt/Talevyr-release` et `/opt/Talevyr-lot-a`, sont restés intacts. Le correctif A n’a pas été importé : aucune dépendance technique ne l’exige.
+- SHA applicatif testé et committé : `c6c7a0040fee4f157720ccf52a6541e1e756c25a`. Pas de merge ni déploiement. Le service actif n’a pas été modifié ou redémarré ; la provenance exacte de son code reste au lot J.
+- Profil : `TALEVYR_SERVER_PROFILE=rpg`, sélectionné au lancement et inaccessible au client. Les seuls profils acceptés sont `rpg` et `workbench`; valeur invalide = échec de démarrage. Le défaut est `rpg`.
+- Dans le processus de recette, `main`, `branch_demo.engine`, `branch_demo.router` et `branch_demo.memory_cluster` proviennent tous de `/opt/Talevyr-lot-b`. DB SQLite et credentials synthétiques séparés sous `qa/runtime/lot-b-20261113`.
+
+### Routes et flux
+
+| Surface | Profil RPG | Autorité / consommateur |
+|---|---|---|
+| `/healthz`, `/play`, `/table`, `/player`, studios, `/play-assets/*`, `/api/play/catalog`, options et compatibilité | Gardés | Pages et catalogue partagés. Création de campagne par `/api/play/bootstrap`; génération monde/campagne protégée par le contrôle admin existant. |
+| `/api/play/sessions/{id}/lobby` | Gardée en lecture publique minimale | Pas de code de jonction/hôte ni briefing privé. |
+| `POST .../lobby/join`, `POST .../authorize-manager` | Gardées | Respectivement code de jonction donnant une capacité siège, et code hôte donnant une capacité opérateur limitée à cette session. Testé avec succès et avec code invalide. |
+| Routes `/api/play/sessions/{id}…` restantes : session/view/sync, flux SSE, chat/vote, personnages, commandes, mémoire, continuité, régie, événements canoniques, sauvegardes, restauration | Protégées deny-by-default avant le handler | Scopes capacité joueur/opérateur; vérification d’acteur/de siège aux routes d’écriture concernées. Le legacy trusted-local ne peut pas être activé en profil RPG. La mémoire de joueur est filtrée par visibilité/acteur avant résultat; les lectures ne persistent plus un dernier contexte privé global. |
+| `/api/provider/settings/*` | Gardées | Contrôle `require_local_settings`; pas d’audit général des identités fournisseur dans B. |
+| `GET/POST /api/projects*`, `GET/POST /api/sessions*`, `WS /api/ws/{id}`, `WS /api/ws/run/{id}`, `/api/artifacts*`, `/compile`, catch-all SPA GraphWrite | Non montés | Réservés au profil `workbench`. Le GET historique `/api/sessions` et la lecture projet renvoient 404 en RPG; le WS historique ne se connecte pas. Aucun faux 200 de page SPA ne masque ces API. |
+| `/api/play/character/library`, `/api/play/library/{kind}` | Conservées | Bibliothèque de contenus partagés des studios, hors données de campagne. Les générations monde/campagne passent par admin; les endpoints de sauvegarde d’assets restent des écritures partagées publiques historiques et n’ont pas de modèle d’autorisation par compte. Cette surface globale reste à qualifier si elle doit être isolée entre utilisateurs; elle n’a pas été confondue avec l’autorité d’une campagne. |
+
+L’ancien WS générique accepte encore la synchronisation d’un `workspaceTree` en profil workbench — comportement utile au builder, confirmé en sous-processus isolé — mais ce routeur n’existe pas en RPG. Le lanceur Linux associe `--surface-mode jdr` à `rpg` et `editor` à `workbench`; le lanceur Windows fait la même association. Compose sélectionne explicitement RPG. Les dry-runs Linux construisent les deux commandes correctement. Ils signalent que le worktree n’a pas son propre `.venv` et `client/node_modules`; ils ne prouvent donc pas l’installation réelle du lanceur. PowerShell n’est pas disponible. Le profil workbench a toutefois été effectivement démarré avec DB temporaire.
+
+### Recette multi-campagnes
+
+`tests/test_lot_b_rpg_authority_boundary.py` crée par les routes normales C1 (deux sièges A/B) et C2 (un siège), toutes dans la même base isolée. La fixture prépare uniquement des marqueurs de vérité synthétiques; les contrôles, routes, projections, commandes, recherches, flux et sauvegardes sont réels et non mockés.
+
+- Visiteur : vues, sync, mémoire et flux de préparation refusés; chat sans capacité refusé; état métier et révision inchangés.
+- A et B : chaque siège voit son briefing et ses résultats mémoire autorisés, pas ceux de l’autre ni le contenu GM-only. A ne peut pas lire la vue B, déclarer une commande comme B ou écrire sur le siège B. Son propre chat fonctionne.
+- Campagnes : capacités de C1 refusées sur C2 alors que les identifiants C2 existent; aucune mémoire C2 depuis C1. Le siège et l’hôte C2 conservent leur accès.
+- Hôte : le vrai code hôte émet une capacité opérateur, le code invalide échoue. L’hôte lit la régie, la mémoire de campagne et le flux de préparation; un joueur ne lit pas la régie. Le flux joueur donne les événements de table filtrés sans le marqueur de token brut.
+- Sauvegarde : hôte C1 peut créer/lister/recharger son slot; le joueur ne peut ni lister ni créer de slot; l’hôte C1 ne peut pas traiter l’identifiant réel de C2 comme un slot de C1. Le chat de C1 persiste après rechargement.
+- Parcours de jeu : `/play` reste HTTP 200; bootstrap, jonction, lecture de siège et chat autorisé fonctionnent. Les actions qui nécessiteraient un fournisseur n’ont pas été lancées.
+- Atelier : un processus distinct en `workbench` crée projet et session, puis persiste un `workspaceTree` via le vrai WS générique avec Origin localhost. Une valeur de profil inconnue fait échouer le démarrage.
+
+### Tests et limites
+
+- Première recette ciblée : deux échecs d’assertions de test (recherche contenant son texte de requête dans les métadonnées; messages initiaux WS dans l’ordre `users` puis `init`). Assertions corrigées, sans changement de contrôle applicatif associé. Le premier choix d’interpréteur était également inadapté (venv du service sans pytest, pytest système sans FastAPI); la suite a été relancée dans `/tmp/talevyr-test-venv` avec dépendances déjà isolées.
+- Résultat final ciblé : 4 tests passés; un avertissement de dépréciation Starlette/httpx. Suites serveur et déploiement utiles : `tests/test_talevyr_lot13.py tests/test_talevyr_lot13_deploy.py`, 23 passés. UI : `qa/test_table_ui.cjs`, 7 passés; syntaxe JS des trois fichiers modifiés, syntaxe bash et `git diff --check` passés.
+- Le runner global `qa/run_lot13_checks.py` n’a pas été exécuté : ses suites historiques comportent des appels RPG sans capacité et des chemins DB temporaires fixes, incompatibles avec une preuve B isolée. Le test historique supprimant `/tmp/talevyr_lobby_characters.db` n’a pas été lancé. Le Windows PowerShell et le contrôle visuel navigateur ne sont pas exercés.
+- Zéro appel fournisseur payant. Aucune modification ou relance du service, aucune ouverture réseau, aucune donnée de campagne réelle.
+- La matrice B vérifie la frontière des données de campagne et l’absence des surfaces GraphWrite génériques dans le profil RPG. Elle ne certifie pas une autorisation par compte pour la bibliothèque globale des studios, qui reste une surface partagée historique explicitement mentionnée ci-dessus.
+
+### Suivi des lots
+
+| Lot | Résultat attendu | Statut | Preuve / obstacle | Prochaine action |
+|---|---|---|---|---|
+| A — résolution | Cohérence mécanique/canonique/clôture pour l’acquisition partielle ciblée | Vérifié dans ce périmètre; PR brouillon #3 en attente d’intégration | SHA applicatif testé `d0dfb11` selon le rapport A; pas déployé | Intégrer avec B dans J, retester avant bascule |
+| B — frontière RPG | Capacités appliquées aux campagnes; routes GraphWrite absentes du profil RPG | Vérifié sur routes de session et profils décrits; bibliothèque globale hors matrice | Tests ciblés multi-campagnes et profil workbench; aucune preuve de séparation par compte pour les assets globaux | Intégration bornée dans J; décider si l’authoring partagé est voulu ou doit devenir privé |
+| J — intégration/exploitation | Intégrer A+B et vérifier le code effectivement servi et la reprise | À venir, service actif inchangé | Modules chargés par le service non établis dans cette passe | Intégration/sauvegarde puis validation du processus et des données en J |
+
+Statuts C–I inchangés. Trace expurgée : `qa/artifacts/vps/2026-11-13-lot-b-authority.json`.
