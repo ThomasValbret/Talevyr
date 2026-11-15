@@ -14,7 +14,7 @@ const {chromium}=require('/tmp/talevyr-browser/node_modules/playwright');
   await page.waitForFunction(()=>document.querySelector('#table-scene-title')?.textContent.includes('Position inconnue'));
   const text=await page.locator('#table-narrative-feed').innerText();
   if(process.argv[3]==='unknown') assert.match(text,/Lieu du dernier passage inter-scène : Lieu inconnu/);
-  else assert.ok(!text.includes('Dernier passage inter-scène'));
+  else {assert.ok(!text.includes('Dernier passage inter-scène'));assert.match(await page.locator('#table-live-mirror-summary').innerText(),/Lieu de la scène : Lieu inconnu/);}
   console.log('PASS: live DOM absence case '+process.argv[3]);return;
  }
  await page.waitForFunction(()=>document.querySelector('#table-scene-title')?.textContent.includes('Cour des archives'));

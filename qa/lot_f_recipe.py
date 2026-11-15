@@ -111,9 +111,11 @@ sid=sys.argv[2];s=engine._load_session_state(sid);a=s['actors']['humans'][0];a['
     missing=view('Alice')['view']['locations'];assert missing['playerLocation'] is None and missing['lastPassage']['recorded'] and missing['lastPassage']['location'] is None
     assert 'Lieu du dernier passage inter-scène : Lieu inconnu' in console('Alice')
     subprocess.run(['node',str(ROOT/'qa/lot_f_browser.cjs'),str(RUN),'unknown'],check=True,timeout=30)
-    stop();code=code.replace("a['currentLocation']=None;s['worldContinuityRuntime']['lastTransition']['locationName']=''","s['worldContinuityRuntime']['lastTransition']={}")
+    stop();code=code.replace("a['currentLocation']=None;s['worldContinuityRuntime']['lastTransition']['locationName']=''","s['worldContinuityRuntime']['lastTransition']={};s['scene']['location']=None")
     subprocess.run([sys.executable,'-c',code,str(ROOT),sid],check=True,env=os.environ);start()
     absent=view('Alice')['view']['locations'];assert absent['lastPassage']=={'recorded':False,'location':None,'text':''}
+    assert absent['sceneLocation'] is None
+    assert 'Lieu de la scène : Lieu inconnu' in console('Alice')
     assert 'Aucun passage enregistré' in console('Alice')
     subprocess.run(['node',str(ROOT/'qa/lot_f_browser.cjs'),str(RUN),'absent'],check=True,timeout=30)
     (RUN/'result.json').write_text(json.dumps({'modules':ctx['modules'],'locations':a['view']['locations'],'movement':movement,'resumedLocations':loc,'missing':missing,'absent':absent,'console':'actual CLI subprocess /voir over HTTP','idleReads':'unchanged state, no provider calls','resume':'new server process + load-slot, location values and console labels retained','browser':json.loads((RUN/'browser-result.json').read_text())},ensure_ascii=False,indent=2))
