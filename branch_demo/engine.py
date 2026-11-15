@@ -4863,6 +4863,30 @@ def _preparation_branching_summary(state: dict[str, Any]) -> dict[str, Any]:
         'guidance': 'Provider recovery first: scenario_plan may call the configured provider and suspend as failed_recoverable if it fails. A better provider can be wired and the blocked tasks retried; no silent scenario fallback hides this failure.',
     }
 
+def _persist_preparation_checkpoint(state: dict[str, Any]) -> None:
+    """Commit validated task results before starting a later external call.
+
+    Unlike stream telemetry, failure to commit must stop this attempt.
+    """
+    session_id = str(state.get('sessionId') or '')
+    if session_id:
+        _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+
+
+def _execute_preparation_checkpoint(state: dict[str, Any], task_id: str, task: dict[str, Any]) -> None:
+    artifact = ((state.get('preparationArtifacts') or {}).get('tasks') or {}).get(task_id) or {}
+    if not artifact.get('effectApplied'):
+        # A process loss here leaves an honest receipt: no validated result exists.
+        task['executionStatus'] = 'outcome_uncertain_until_checkpoint'
+        task['retryPolicy'] = 'Reprendre explicitement la préparation : un appel sans résultat enregistré peut être répété.'
+        task['status'] = 'running'
+        _persist_preparation_checkpoint(state)
+    _apply_async_preparation_task_effect(state, task_id, task)
+    if task.get('status') != 'failed':
+        task['status'] = 'done'
+        task['executionStatus'] = 'checkpoint_committed'
+
+
 def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool = False, now: datetime | None = None) -> bool:
     from branch_demo.preparation_choices import active_categories
     if active_categories(state):
@@ -4897,7 +4921,8 @@ def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool
                 task['progress'] = 1.0
                 task['completedAt'] = now_stamp
                 task['updatedAt'] = now_stamp
-                _apply_async_preparation_task_effect(state, task_id, task)
+                _execute_preparation_checkpoint(state, task_id, task)
+                _persist_preparation_checkpoint(state)
                 if str(task.get('status') or '') == 'failed':
                     events.append({'at': now_stamp, 'kind': 'task_failed_recoverable', 'taskId': task_id, 'summary': f"{task.get('label') or task_id} suspendu : provider à remplacer."})
                 else:
@@ -4915,7 +4940,8 @@ def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool
                 if duration <= 0:
                     task['status'] = 'done'
                     task['completedAt'] = now_stamp
-                    _apply_async_preparation_task_effect(state, task_id, task)
+                    _execute_preparation_checkpoint(state, task_id, task)
+                    _persist_preparation_checkpoint(state)
                     if str(task.get('status') or '') == 'failed':
                         events.append({'at': now_stamp, 'kind': 'task_failed_recoverable', 'taskId': task_id, 'summary': f"{task.get('label') or task_id} suspendu : provider à remplacer."})
                     else:
@@ -4935,7 +4961,8 @@ def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool
                     task['progress'] = 1.0
                     task['completedAt'] = now_stamp
                     task['updatedAt'] = now_stamp
-                    _apply_async_preparation_task_effect(state, task_id, task)
+                    _execute_preparation_checkpoint(state, task_id, task)
+                    _persist_preparation_checkpoint(state)
                     if str(task.get('status') or '') == 'failed':
                         events.append({'at': now_stamp, 'kind': 'task_failed_recoverable', 'taskId': task_id, 'summary': f"{task.get('label') or task_id} suspendu : provider à remplacer."})
                     else:
@@ -5016,7 +5043,10 @@ def advance_async_preparation_for_session(session_id: str, *, force_complete: bo
 
 
 def _reset_preparation_tasks_for_provider_recovery(state: dict[str, Any], *, task_ids: list[str] | None = None) -> None:
-    ids = task_ids or ['scenario_plan', 'npc_and_cast', 'memory_seed', 'opening_frame']
+    candidates = task_ids or ['scenario_plan', 'npc_and_cast', 'memory_seed', 'opening_frame']
+    artifacts = (state.get('preparationArtifacts') or {}).get('tasks') or {}
+    # A provider replacement affects unfinished work; committed results remain valid.
+    ids = [key for key in candidates if not (artifacts.get(key) or {}).get('effectApplied')]
     prep = state.get('asyncPreparation') if isinstance(state.get('asyncPreparation'), dict) else {}
     tasks = prep.get('tasks') if isinstance(prep.get('tasks'), dict) else {}
     now = _utc_stamp()
