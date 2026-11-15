@@ -54,7 +54,7 @@
     }
   });
   window.addEventListener('talevyr:context', (event) => {
-    const { sessionId, actorId, pendingRollCount, location } = event.detail;
+    const { sessionId, actorId, pendingRollCount, location, waiting } = event.detail;
     const nextKey = sessionId && actorId ? `talevyr:draft:${sessionId}:${actorId}` : '';
     if (nextKey !== draftKey) {
       saveDraft();
@@ -64,7 +64,7 @@
       input.value = draft;
       draftStatus.textContent = draft ? 'Brouillon retrouvé dans ce navigateur' : '';
     }
-    document.getElementById('table-scene-title').textContent = location || 'Le récit';
+    document.getElementById('table-scene-title').textContent = waiting ? 'Position de votre personnage : en attente du siège…' : `Position de votre personnage : ${location || 'Position inconnue'}`;
     const badge = document.getElementById('table-dice-badge');
     badge.hidden = !pendingRollCount;
     badge.textContent = String(pendingRollCount || '');

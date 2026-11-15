@@ -229,3 +229,6 @@ body.tabletop-player-portal.tabletop-live #table-transcript { max-height: none; 
 @media (prefers-reduced-motion: reduce) {
   body.tabletop-player-portal *, body.tabletop-player-portal *::before, body.tabletop-player-portal *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.tabletop-scene-location { color: var(--table-ink); font-weight: 600; }
+.tabletop-continuity-location { color: var(--table-ink); }

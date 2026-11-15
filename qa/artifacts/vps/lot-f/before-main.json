@@ -1,0 +1,10 @@
+{
+  "base": "229307f4cd907816d56d25e4f5115563a8e35db7",
+  "method": "main console display executed on the same synthetic player snapshot; source retrieved with git show",
+  "observed": "\nLieu : Cour des archives\n\n[MJ] The Black Lodge Boarding House\n\nAvant de vous engager, vous pouvez mettre en commun vos intentions, examiner les informations disponibles et préparer votre départ. Aucun danger immédiat ne vous oblige à agir dans la précipitation.\n\n[MJ] La transition est presque immédiate. Vous arrivez à Atelier des cartes — Jour 1 · 08:00.\n\nLe lieu conserve sa cohérence propre, sans changement visible imposé par le runtime.\n",
+  "missing": [
+    "distinct scene label",
+    "historical passage place label"
+  ],
+  "web_review": "main table.js selected continuity currentScene.locationName as the header player position; PR2 separates these visually but without a shared backend contract"
+}

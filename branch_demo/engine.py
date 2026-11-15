@@ -11188,6 +11188,17 @@ def get_game_view(session_id: str, *, actor_id: str = '', seat_id: str = '') -> 
             actor_id = ''
     state['history'] = _visible_history(list(state.get('history') or []), actor_id=actor_id, seat_id=seat_id)
     viewer = _get_actor_by_id(state, actor_id) if actor_id else None
+    # Capture canonical scene/transition before the legacy actor-scoped scene copy.
+    continuity = public_world_continuity_bundle(state, actor_id=actor_id)
+    last = continuity.get('lastTransition') or {}
+    passage_text = str(last.get('publicText') or '').strip()
+    locations = {
+        'playerLocation': str((viewer or {}).get('currentLocation') or '').strip() or None,
+        'sceneLocation': str((state.get('scene') or {}).get('location') or '').strip() or None,
+        'lastPassage': {'recorded': bool(passage_text),
+                        'location': (str(last.get('locationName') or '').strip() or None) if passage_text else None,
+                        'text': passage_text},
+    }
     if viewer and viewer.get('currentLocation'):
         state['scene']['location'] = viewer['currentLocation']
     player_state = _player_state_projection(state)
@@ -11215,7 +11226,7 @@ def get_game_view(session_id: str, *, actor_id: str = '', seat_id: str = '') -> 
         actor_turn_state = deepcopy(turn_rows.get(actor_id) or {}) if isinstance(turn_rows.get(actor_id), dict) else {}
     pending_roll_requests = _public_pending_roll_requests_for_actor(state, actor_id=actor_id)
     dice_policy = _table_dice_policy(state, actor_id=actor_id, seat_id=seat_id)
-    view_payload = {'actorId': actor_id, 'seatId': seat_id, 'private': private_payload, 'ruleSystem': deepcopy(state.get('ruleSystem') if isinstance(state.get('ruleSystem'), dict) else {}), 'actorRuntime': actor_runtime, 'actorTurnState': actor_turn_state, 'pendingRollRequests': pending_roll_requests, 'tableDicePolicy': dice_policy, 'tableResolutionTruth': _table_resolution_truth(state, actor_id=actor_id, seat_id=seat_id), 'sceneFlowMode': _scene_flow_mode(state.get('scene') if isinstance(state.get('scene'), dict) else None), 'tableExposition': _build_table_exposition_frame(state), 'tableNarrative': _build_table_narrative_feed(state), 'turnLoop': _build_turn_loop_frame(state, actor_id=actor_id, seat_id=seat_id), 'clarification': public_clarification_runtime(_ensure_clarification_runtime(state), viewer_actor_id=actor_id), 'conversationLoop': deepcopy(state.get('conversationLoop') if isinstance(state.get('conversationLoop'), dict) else {}), 'lastMessageSubmitReaction': deepcopy(state.get('lastMessageSubmitReaction') if isinstance(state.get('lastMessageSubmitReaction'), dict) else {}), 'turnStream': _public_turn_stream(state), 'turnStreaming': _turn_streaming_config(state, role='gm_presenter', cfg=_role_runtime_cfg(state, 'gm_presenter')), 'temporalMemory': public_temporal_bundle(state, actor_id=actor_id) if actor_id else public_temporal_bundle(state), 'worldContinuity': public_world_continuity_bundle(state, actor_id=actor_id), 'canonicalConsequences': consequence_summary(state, actor_id=actor_id) if actor_id else consequence_summary(state), 'characterDevelopment': character_development_projection(state, actor_id) if actor_id else {}, 'characterEvolution': character_evolution_projection(state, actor_id) if actor_id else {}, 'tacticalEdges': public_actor_edges(state, actor_id=actor_id, round_no=int(((state.get('scene') or {}).get('round') or 1))) if actor_id else []}
+    view_payload = {'actorId': actor_id, 'seatId': seat_id, 'private': private_payload, 'ruleSystem': deepcopy(state.get('ruleSystem') if isinstance(state.get('ruleSystem'), dict) else {}), 'actorRuntime': actor_runtime, 'actorTurnState': actor_turn_state, 'pendingRollRequests': pending_roll_requests, 'tableDicePolicy': dice_policy, 'tableResolutionTruth': _table_resolution_truth(state, actor_id=actor_id, seat_id=seat_id), 'sceneFlowMode': _scene_flow_mode(state.get('scene') if isinstance(state.get('scene'), dict) else None), 'tableExposition': _build_table_exposition_frame(state), 'tableNarrative': _build_table_narrative_feed(state), 'turnLoop': _build_turn_loop_frame(state, actor_id=actor_id, seat_id=seat_id), 'clarification': public_clarification_runtime(_ensure_clarification_runtime(state), viewer_actor_id=actor_id), 'conversationLoop': deepcopy(state.get('conversationLoop') if isinstance(state.get('conversationLoop'), dict) else {}), 'lastMessageSubmitReaction': deepcopy(state.get('lastMessageSubmitReaction') if isinstance(state.get('lastMessageSubmitReaction'), dict) else {}), 'turnStream': _public_turn_stream(state), 'turnStreaming': _turn_streaming_config(state, role='gm_presenter', cfg=_role_runtime_cfg(state, 'gm_presenter')), 'temporalMemory': public_temporal_bundle(state, actor_id=actor_id) if actor_id else public_temporal_bundle(state), 'worldContinuity': continuity, 'locations': locations, 'canonicalConsequences': consequence_summary(state, actor_id=actor_id) if actor_id else consequence_summary(state), 'characterDevelopment': character_development_projection(state, actor_id) if actor_id else {}, 'characterEvolution': character_evolution_projection(state, actor_id) if actor_id else {}, 'tacticalEdges': public_actor_edges(state, actor_id=actor_id, round_no=int(((state.get('scene') or {}).get('round') or 1))) if actor_id else []}
     last_source = str((state.get('lastMessageSubmitReaction') or {}).get('sourceActorId') or (state.get('lastResolution') or {}).get('actorId') or '')
     if last_source:
         from branch_demo.table_round import hearers
@@ -11253,6 +11264,10 @@ def get_game_view(session_id: str, *, actor_id: str = '', seat_id: str = '') -> 
         ),
     )
     response['view']['private'] = private_payload
+    # A seat's private position is not a shared character-sheet attribute.
+    for row in response.get('state', {}).get('actors', {}).get('humans', []):
+        if str(row.get('id') or '') != actor_id:
+            row.pop('currentLocation', None)
     from branch_demo.social_opposition import public_view as public_oppositions
     from branch_demo.table_round import pacing_view
     response['view']['socialOppositions'] = public_oppositions(state, actor_id)
