@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/opt/Talevyr-lot-d/qa/lot_d_recipe.py", line 11, in <module>
+    assert r.returncode==(73 if mode=='interrupt' else 0), (mode,r.stdout,r.stderr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('resume', '', 'Traceback (most recent call last):\n  File "/opt/Talevyr-lot-d/qa/lot_d_recipe.py", line 55, in <module>\n    assert interrupted[\'preparationArtifacts\'][\'tasks\'][\'scenario_plan\']==json.loads((RUN/\'before.json\').read_text())[\'preparationArtifacts\'][\'tasks\'][\'scenario_plan\'], \'Validated scenario checkpoint was replaced during provider recovery\'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Validated scenario checkpoint was replaced during provider recovery\n')

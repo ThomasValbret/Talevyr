@@ -318,3 +318,19 @@ Statuts C–I inchangés. Trace expurgée : `qa/artifacts/vps/2026-11-13-lot-b-a
 - **Trace :** `qa/artifacts/vps/2026-11-15-lot-j-integration.json`.
 
 La prochaine étape est la revue/intégration du candidat A+B, puis une qualification d’exploitation séparée avant toute bascule; confirmer en particulier la provenance des modules du service et l’initialisation admin. Aucun obstacle à la recette locale restante n’est constaté.
+
+## Lot D — préparation durable et première action — 15 novembre 2026
+
+Base J `b6536cbbc3e87497eb45bb72d32feb75c34f9701`; branche `codex/lot-d-campagne-reprise-2026-11-15`. SHA applicatif et recette testés : `ea3646ee5bb25de7fc66fc41d5746636161e7c95`. A/B restent inclus via J, leur qualification ciblée conservée. J reste candidat intégré vérifié; revue/fusion et exploitation suivies séparément.
+
+Défaut reproduit sur J avec la même recette : le checkpoint scenario_plan est remplacé après récupération fournisseur (échec conservé dans `qa/artifacts/vps/lot-d/before-checkpoint-regression.log`). Correction minimale : persistance stricte après chaque étape, avant l'appel suivant; conservation des artefacts effectApplied lors du retry. Les reçus additionnels executionStatus/retryPolicy décrivent un appel en cours sans résultat enregistré comme incertain. Aucun format existant retiré; les tâches sans ces champs restent acceptées (création et première reprise du brouillon dans la recette).
+
+Recette : `/tmp/talevyr-test-venv/bin/python qa/lot_d_recipe.py /tmp/talevyr-d-repertoire-neuf`. Config DB, credentials et profil RPG avant imports; origine main/engine/router/memory_cluster contrôlée dans chaque processus. Fournisseurs externes seuls doublés. Campagne française, un humain, vote désactivé, biographie confirmée via la route siège; identité des acteurs, biographie et configuration contrôlées après reprise.
+
+Étapes existantes : world_context, rules_context, scenario_plan, npc_and_cast, memory_seed, opening_frame et tâches de raccordement du runtime selon les spécifications existantes. Les artefacts validés sont conservés dans preparationArtifacts.tasks, les statuts dans asyncPreparation.tasks, et l'ensemble dans le workspace SQLite de la campagne. Aucune migration générale.
+
+Frontière A : erreur fournisseur de distribution, statut blocked_recoverable, cause française dans failureReason; l'hôte reprend par provider/recover. Frontière B : nouveau processus de récupération, interruption réelle (code 73) dans le fournisseur d'ouverture après enregistrement du plan et de la distribution; troisième processus relit la même DB et finit par preparation/tick. Plan appelé une fois, distribution deux fois (un échec + une réussite); ouverture deux appels (un interrompu sans résultat, un réussi). La répétition du tick terminé ne refait pas les étapes. Aucune promesse d'absence de coût ou d'exécution fournisseur exactement une fois.
+
+Première action normale : « Je me repose un moment pour reprendre mon souffle. » Résolution automatique existante, tour avancé, historique et projection joueur contrôlés. Même X-Command-Id rejoué : état strictement identique. Sauvegarde puis load-slot : historique et biographie conservés. Tick sans capacité valable refusé sans mutation; accès joueur légitime et lecture extérieure refusée vérifiés. L'API française permet de lire attente/échec et de reprendre; aucun rendu visuel navigateur revendiqué.
+
+Résultats : recette trois processus réussie sur le SHA ci-dessus; A ciblé 1 passé; B 5 passés; diff-check réussi. Logs et compteurs expurgés dans `qa/artifacts/vps/lot-d/`. Aucun fournisseur payant, service actif et worktrees A/B/J préservés. Limites : pas de fournisseur réel, pas de validation exhaustive des options du mode simple, des biographies ou des campagnes historiques. Suite recommandée E : conséquence persistante selon fiche/vécu/choix; aucun obstacle découvert imposant de changer cet ordre. Qualification fournisseur et exploitation demeurent distinctes.
