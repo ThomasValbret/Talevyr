@@ -381,5 +381,10 @@
     "Restoring pre-switch snapshot discards later writes; post-state preserved first"
   ],
   "production_final": "MainPID=2944223\nNRestarts=0\nExecMainStartTimestamp=Thu 2026-11-12 10:22:22 UTC\n",
-  "recipe_units_stopped": true
+  "recipe_units_stopped": true,
+  "production_database_final_readonly_counts": {
+    "sessions": 11,
+    "capabilities": 85,
+    "recipe_commands": 0
+  }
 }
