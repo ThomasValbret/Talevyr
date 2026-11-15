@@ -84,7 +84,7 @@ Ne pas publier si identité/empreinte/profil/PID/racines divergent, intégrité 
 python3 /opt/talevyr-operations/j20261115-f-safe/switch.py /var/lib/talevyr-j-20261115/production-plan.json rollback-code --execute --production
 ```
 
-Arrête le service et tout stage, préserve les données postérieures dans `production-switch/preserved-rollback-code/`, démarre et vérifie le repli à 18020 sur **les mêmes données**, puis le publie à 8000. Le repli conserve B (routes interdites absentes), A/D/E et l'accès admin; F est absent et ses libellés partagés reviennent à l'ancienne présentation. Il ne réutilise pas l'ancien venv ou un ancien processus opaque. La reprise des données post-candidat a été démontrée; aucune différence de schéma SQL observée (17 objets, user_version=0).
+Arrête le service et tout stage, préserve les données postérieures dans `production-switch/preserved-rollback-code/`, démarre et vérifie le repli à 18020 sur **les mêmes données**, puis le publie à 8000. Le repli conserve A/B/D/E, le backend F, ses protections d’audience et le contrat de lieux partagé. Seules trois lignes du dernier retour web pour un passage absent diffèrent du candidat. Il ne réutilise pas l'ancien venv ou un ancien processus opaque. La reprise des données post-candidat a été démontrée; aucune différence de schéma SQL observée (17 objets, user_version=0).
 
 ### Retour par restauration, avec perte explicitée
 
@@ -98,7 +98,7 @@ Arrête service et stage, conserve d'abord l'état postérieur dans `production-
 
 La séquence complète stage/publish/rollback-code/restore a été exécutée sur unités de recette distinctes et données restaurées, jamais sur `talevyr.service`. Voir `qa/artifacts/vps/lot-j-ops/result.json` et le suivi VPS. La recette supplémentaire `qualify.py` a testé commande appliquée une fois, joueur synthétique légitime, refus inter-campagne, sauvegarde et redémarrage puis load-slot. L'appel fournisseur est bloqué, pas simulé comme une réponse réelle.
 
-Mesures sur cette machine : sauvegarde initiale 3,09 s; jeux chauds 0,25–0,42 s; stage 5,59 s; publication 2,20 s; repli 4,38 s; restauration et repli 11,37 s; redémarrage → health 1,11 s. Ce sont des mesures de copie/rehearsal, pas un downtime production mesuré. Prévoir **30–90 s** pour une bascule rapide (grâce d'arrêt actuelle jusqu'à 30 s, sauvegarde/copie, deux démarrages et probes), plus la durée non bornée de validation humaine entre stage et publish. Le port 8000 reste fermé pendant cette validation. Ne pas promettre de retour sans perte en cas de restauration.
+Mesures sur cette machine : sauvegarde initiale 3,09 s; jeux chauds 0,25–0,42 s; stage 2,98 s; publication 2,08 s; repli 5,54 s; restauration et repli 9,56 s; redémarrage → health 1,11 s. Ce sont des mesures de copie/rehearsal, pas un downtime production mesuré. Prévoir **30–90 s** pour une bascule rapide (grâce d'arrêt actuelle jusqu'à 30 s, sauvegarde/copie, deux démarrages et probes), plus la durée non bornée de validation humaine entre stage et publish. Le port 8000 reste fermé pendant cette validation. Ne pas promettre de retour sans perte en cas de restauration.
 
 ## Reconstruction
 
