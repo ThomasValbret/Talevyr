@@ -3,7 +3,7 @@
   "stage_port": 18020,
   "port": 8000,
   "candidate": "/opt/talevyr-releases/a01c4d9-j20261115",
-  "fallback": "/opt/talevyr-releases/229307f-j20261115",
+  "fallback": "/opt/talevyr-releases/b01783d-j20261115",
   "data": "/var/lib/talevyr/production-v2",
   "recovery_data": "/var/lib/talevyr/recovered-pre-a01c4d9",
   "source_config": "/var/lib/talevyr-j-20261115/active-paths.json",

@@ -41,7 +41,7 @@ def probe(plan,release,data,port,unit):
  sid,s=choose(data);before=fields(s);token=req(port,f'/api/play/sessions/{sid}/authorize-manager',{'managerCode':s['lobby']['managerCode']})['operatorCapability']['token']
  read=req(port,f'/api/play/sessions/{sid}',token=token);assert fields(read['state'])==before
  actor=s['actors']['humans'][0]['id'];view=req(port,f'/api/play/sessions/{sid}/view?actorId={actor}',token=token)
- if manifest['application_sha'].startswith('a01'):assert view['view']['locations']['playerLocation']==s['actors']['humans'][0].get('currentLocation')
+ assert view['view']['locations']['playerLocation']==s['actors']['humans'][0].get('currentLocation'), 'Shared location/privacy contract required for rollback too'
  for path,expected in [('/api/sessions',404),(f'/api/play/sessions/{sid}/view?actorId={actor}',401)]:
   try:req(port,path);raise AssertionError('Unexpected authority success')
   except urllib.error.HTTPError as exc:assert exc.code==expected

@@ -5,7 +5,7 @@ from admin_access import access,call
 BASE=Path('/var/lib/talevyr-j-20261115');cfg=json.loads((BASE/'candidate.json').read_text());DATA=Path(cfg['data']);URL='http://127.0.0.1:18000'
 assert DATA.resolve()!=Path('/opt/Talevyr/db').resolve()
 mode=sys.argv[1];cfg=json.loads((BASE/'candidate.json').read_text());identity=json.loads((DATA/'identity.json').read_text())
-pid=int(subprocess.check_output(['systemctl','show','talevyr-j-'+('fallback' if '229307f' in cfg['release'] else 'candidate'),'-p','MainPID','--value'],text=True));assert identity['pid']==pid and identity['offline'] and identity['profile']=='rpg'
+pid=int(subprocess.check_output(['systemctl','show','talevyr-j-'+('candidate' if 'a01c4d9' in cfg['release'] else 'fallback'),'-p','MainPID','--value'],text=True));assert identity['pid']==pid and identity['offline'] and identity['profile']=='rpg'
 assert all(Path(r['path']).is_relative_to(Path(cfg['release'])/'app') for r in identity['module_origins'].values())
 def req(path,body=None,token=None,headers=None):
  h={'Content-Type':'application/json',**(headers or {})}
