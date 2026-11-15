@@ -71,7 +71,7 @@
     "visual": "desktop screenshot inspected separately; no mobile qualification"
   },
   "base": "229307f4cd907816d56d25e4f5115563a8e35db7",
-  "testedSha": "42213f09b1e9674fed22a0591823b62269d062b6",
+  "testedSha": "2d5736e412859202600fd3feeab3c33053e20908",
   "sourcePR2": "fa833b28362978e21e09b0a6db16b6fc0547b9d7",
   "paidCalls": 0,
   "deployment": false,

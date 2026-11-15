@@ -6,7 +6,7 @@ Les deux clients consomment ce contrat. Le web masque l'ancienne projection au c
 
 Reprise sélective de la PR #2, fa833b28362978e21e09b0a6db16b6fc0547b9d7 : séparation des libellés et styles; quatre cas de lieux adaptés au contrat partagé. Son ancien calcul client est remplacé; ses captures ne qualifient pas F et ne sont pas importées. Branche source préservée. Cette PR remplace #2 et cible main actuel A+B+D+E.
 
-Contenu testé : 42213f09b1e9674fed22a0591823b62269d062b6; base 229307f4cd907816d56d25e4f5115563a8e35db7.
+Contenu testé : 2d5736e412859202600fd3feeab3c33053e20908; base 229307f4cd907816d56d25e4f5115563a8e35db7.
 
 Validation : recette qa/lot_f_recipe.py sur serveur RPG HTTP isolé, console CLI réelle /voir, Chromium et DOM servis; trois lieux distincts, inconnus/absence, deux sièges/capacités, réponse Alice retenue pendant reconnexion Bob, déplacement accepté/refusé, simple mention narrative, sauvegarde/load-slot après nouveau processus. État SQLite idle strictement identique, aucun appel fournisseur de lecture. 21 tests JS liés aux lieux/brouillon/jets/double soumission; A ciblé 1 passé, B 5 passés. Origine des modules contrôlée et bases/credentials isolés avant import.
 
