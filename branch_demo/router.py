@@ -5,7 +5,7 @@ import json
 import os
 from typing import Any, Literal
 
-from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StrictInt
 
@@ -72,7 +72,6 @@ from branch_demo.engine import (
     get_scene_sketch_bundle,
     list_character_studio_options,
     list_game_slots,
-    list_recent_play_sessions,
     load_game_slot,
     roll_dice_on_table,
     request_table_roll,
@@ -104,7 +103,94 @@ from branch_demo.engine import (
     set_lobby_manager_character_controls,
 )
 
-router = APIRouter(prefix='/api/play', tags=['play'])
+_PUBLIC_SESSION_PATHS = {
+    ('GET', '/lobby'),
+    ('POST', '/lobby/join'),
+    ('POST', '/authorize-manager'),
+}
+
+_PLAYER_COMMAND_SCOPES = {
+    '/character/ability': 'command:action',
+    '/table/free-roll-share': 'command:roll',
+    '/round': 'command:action',
+    '/roll-request': 'command:roll_request',
+    '/roll': 'command:roll',
+    '/arbitrate-intent': 'command:action',
+    '/action': 'command:action',
+    '/reaction': 'command:reaction',
+    '/turn/skip': 'command:skip_turn',
+    '/clarification/vote-skip': 'command:clarification_vote',
+    '/advance-ai': 'command:advance_ai',
+    '/conversation/continue': 'command:conversation_continue',
+    '/memory/search': 'view:player',
+}
+
+
+
+def _session_authority_scope(request: Request) -> str | None:
+    """Return the minimum capability required before a session route runs.
+
+    Endpoints that already authenticate a public join or manager code are
+    explicitly listed above. Every other session endpoint is deny-by-default:
+    player commands retain their command scope, reads require a player or host
+    capability, and unmatched writes require the operator wildcard.
+    """
+    session_id = str(request.path_params.get('session_id') or '')
+    if not session_id:
+        return None
+    path = request.url.path
+    prefix = f'/api/play/sessions/{session_id}'
+    suffix = path[len(prefix):] or '/'
+    method = request.method.upper()
+    if (method, suffix) in _PUBLIC_SESSION_PATHS:
+        return None
+    if method == 'GET':
+        if suffix == '/turn/stream' or suffix == '/sync' or suffix == '/world-continuity' or suffix == '/memory' or suffix == '/memory/search':
+            return 'view:player'
+        if suffix == '/canonical-consequences':
+            return 'view:player'  # handler additionally binds actorId or requires canonical scope
+        if any(suffix == item or suffix.startswith(item) for item in (
+            '/preparation/stream', '/debug', '/gm-assist', '/gm-regie',
+            '/authority/diagnostics', '/generation-cost', '/slots',
+            '/assets', '/scene-sketch', '/world-memory',
+        )) or suffix == '/':
+            return 'view:canonical'
+        return 'view:player'
+    for route_suffix, scope in _PLAYER_COMMAND_SCOPES.items():
+        if suffix == route_suffix or suffix.startswith(route_suffix + '/'):
+            return scope
+    if suffix in {'/lobby/chat', '/lobby/vote', '/lobby/ready', '/lobby/bio', '/lobby/bio/propose'} or suffix.startswith('/lobby/character/'):
+        return 'view:player'  # handlers also bind the seat to this capability
+    if suffix == '/leave-seat':
+        return 'view:player'
+    if method in {'POST', 'PUT', 'PATCH', 'DELETE'}:
+        return 'authority:manage_session'
+    return 'view:player'
+
+
+def _enforce_session_authority(request: Request) -> None:
+    scope = _session_authority_scope(request)
+    if scope is None:
+        return
+    session_id = str(request.path_params.get('session_id') or '')
+    actor_id = request.query_params.get('actorId', '')
+    seat_id = request.query_params.get('seatId', '')
+    try:
+        validate_capability(
+            session_id,
+            request.headers.get('X-Table-Capability', ''),
+            required_scope=scope,
+            actor_id=actor_id,
+            seat_id=seat_id,
+        )
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
+
+
+router = APIRouter(
+    prefix='/api/play', tags=['play'],
+    dependencies=[Depends(_enforce_session_authority)],
+)
 
 
 def _raise_authority_http(exc: AuthorityError) -> None:
@@ -112,6 +198,9 @@ def _raise_authority_http(exc: AuthorityError) -> None:
 
 
 def _legacy_trusted_local_enabled() -> bool:
+    profile = str(os.environ.get('TALEVYR_SERVER_PROFILE') or 'rpg').strip().lower()
+    if profile == 'rpg':
+        return False
     return str(os.environ.get('GRAPHWRITE_RPG_TRUSTED_LOCAL_LEGACY') or '').strip().lower() in {'1', 'true', 'yes', 'on'}
 
 
@@ -405,10 +494,12 @@ class ProviderRecoveryRequest(BaseModel):
 
 
 class LibrarySaveRequest(BaseModel):
+    adminToken: str = ''
     payload: dict[str, Any]
 
 
 class CharacterAssetSaveRequest(BaseModel):
+    adminToken: str = ''
     payload: dict[str, Any]
 
 
@@ -855,11 +946,6 @@ def api_campaign_studio_generate(body: CampaignGenerateRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@router.get('/sessions')
-def api_play_sessions():
-    return list_recent_play_sessions()
-
-
 @router.post('/bootstrap')
 def api_play_bootstrap(body: PlayBootstrapRequest, request: Request):
     if 'talevyr-key:' in json.dumps(body.model_dump()):
@@ -956,7 +1042,11 @@ def api_character_library_list():
 
 @router.post('/character/library')
 def api_character_library_save(body: CharacterAssetSaveRequest):
-    return save_character_asset(body.payload)
+    try:
+        require_admin(body.adminToken)
+        return save_character_asset(body.payload)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
 @router.get('/compatibility')
@@ -979,7 +1069,10 @@ def api_play_compatibility(worldId: str = Query(default=''), rulesetId: str = Qu
 @router.post('/library/{kind_plural}')
 def api_save_user_library_pack(kind_plural: str, body: LibrarySaveRequest):
     try:
+        require_admin(body.adminToken)
         return save_user_pack(kind_plural, body.payload)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f'Unsupported library kind: {exc.args[0]}') from exc
     except ValueError as exc:
@@ -1132,8 +1225,10 @@ def api_play_session_authorize_manager(session_id: str, body: ManagerAuthorizeRe
 
 
 @router.post('/sessions/{session_id}/lobby/chat')
-def api_play_session_lobby_chat(session_id: str, body: LobbyChatRequest):
+def api_play_session_lobby_chat(session_id: str, body: LobbyChatRequest,
+                                x_table_capability: str = Header(default='', alias='X-Table-Capability')):
     try:
+        _require_lobby_seat(session_id, body.seatId.strip(), x_table_capability)
         return append_lobby_chat_message(session_id, seat_id=body.seatId.strip(), display_name=body.displayName.strip(), text=body.text)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -1392,8 +1487,16 @@ async def api_play_session_turn_stream(session_id: str, since: int = Query(defau
 
 
 @router.post('/sessions/{session_id}/table/free-roll-share')
-def api_play_session_free_roll_share(session_id: str, body: PlayTableFreeRollShareRequest):
+def api_play_session_free_roll_share(
+    session_id: str,
+    body: PlayTableFreeRollShareRequest,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
     try:
+        validate_capability(
+            session_id, x_table_capability, required_scope='command:roll',
+            actor_id=body.actorId.strip(), seat_id=body.seatId.strip(),
+        )
         return share_table_free_roll(
             session_id,
             seat_id=body.seatId.strip(),
@@ -1411,6 +1514,8 @@ def api_play_session_free_roll_share(session_id: str, body: PlayTableFreeRollSha
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -1424,17 +1529,31 @@ def api_play_session_join_seat(session_id: str, body: TableSeatRequest):
 
 
 @router.post('/sessions/{session_id}/leave-seat')
-def api_play_session_leave_seat(session_id: str, body: TableSeatRequest):
+def api_play_session_leave_seat(
+    session_id: str,
+    body: TableSeatRequest,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
     try:
+        _require_lobby_seat(session_id, body.seatId.strip(), x_table_capability)
         return leave_table_seat(session_id, seat_id=body.seatId.strip())
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
 
 
 @router.get('/sessions/{session_id}/memory')
-def api_play_session_memory(session_id: str):
+def api_play_session_memory(
+    session_id: str,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
     try:
-        return get_memory_cluster_bundle(session_id)
+        capability = validate_capability(session_id, x_table_capability, required_scope='view:player')
+        viewer_actor_id = capability.actor_id if capability.role != 'operator' else ''
+        return get_memory_cluster_bundle(session_id, viewer_actor_id=viewer_actor_id)
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
 
@@ -1458,15 +1577,24 @@ def api_play_session_memory_ingest(session_id: str, body: MemoryIngestRequest):
 
 
 @router.post('/sessions/{session_id}/memory/search')
-def api_play_session_memory_search(session_id: str, body: MemorySearchRequest):
+def api_play_session_memory_search(
+    session_id: str,
+    body: MemorySearchRequest,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
     try:
+        capability = validate_capability(session_id, x_table_capability, required_scope='view:player')
+        viewer_actor_id = capability.actor_id if capability.role != 'operator' else ''
         return search_session_memory(
             session_id,
             query=body.query,
             collection_keys=[str(key).strip() for key in body.collectionKeys if str(key).strip()],
             tags=[str(tag).strip() for tag in body.tags if str(tag).strip()],
             top_k=body.topK,
+            viewer_actor_id=viewer_actor_id,
         )
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
 
@@ -1736,9 +1864,20 @@ def api_play_session_transition_scene(
 
 
 @router.get('/sessions/{session_id}/world-continuity')
-def api_play_session_world_continuity(session_id: str, actor_id: str = Query(default='', alias='actorId')):
+def api_play_session_world_continuity(
+    session_id: str,
+    actor_id: str = Query(default='', alias='actorId'),
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
     try:
-        return get_world_continuity_bundle(session_id, public=True, actor_id=actor_id.strip())
+        capability = validate_capability(
+            session_id, x_table_capability, required_scope='view:player', actor_id=actor_id.strip(),
+        )
+        return get_world_continuity_bundle(
+            session_id, public=True, actor_id=actor_id.strip() or capability.actor_id,
+        )
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
 

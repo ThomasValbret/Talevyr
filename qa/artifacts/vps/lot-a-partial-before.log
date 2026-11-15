@@ -1,0 +1,108 @@
+F
+=================================== FAILURES ===================================
+___ test_partial_seizure_at_full_acquisition_clock_requires_canonical_effect ___
+
+game = (<starlette.testclient.TestClient object at 0x78aa5a35be00>, '313de438-c280-44ff-b060-8f51bf82c865')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78aa5a1e8050>
+
+    def test_partial_seizure_at_full_acquisition_clock_requires_canonical_effect(game, monkeypatch):
+        """Public command path: a partial result cannot satisfy an acquisition objective by clock alone."""
+        c, sid, token, actor_id, target_id = target_scene(game)
+        state = engine._load_session_state(sid)
+        actor = engine._get_actor_by_id(state, actor_id)
+        target = engine._get_actor_by_id(state, target_id)
+        item = 'terminal de terrain'
+        actor['currentLocation'] = state['scene']['location']
+        target['currentLocation'] = state['scene']['location']
+        actor['inventory'] = []
+        target['inventory'] = []
+        from branch_demo.canonical_consequences import apply_canonical_consequence
+        apply_canonical_consequence(
+            state, family='possession', consequence_id='lot-a-partial-terminal',
+            actor_id=target_id, visibility='actors', visible_actor_ids=[actor_id, target_id],
+            data={'itemLabel': item, 'ownerActorId': target_id, 'holderActorId': target_id, 'quantity': 1},
+            summary='Echo Mar holds the field terminal.',
+        )
+        state['config']['language'] = 'fr'
+        state['config']['gmMode'] = 'ai_gm'
+        state['provider'] = {'provider': 'test', 'model': 'unavailable'}
+        state['content']['ruleset']['id'] = 'graphwrite_edge'
+        state['scene'].update(objective=f'Acquérir le {item} détenu par Echo Mar', clockTarget=5,
+                              progress=4, threat=0, status='active')
+        persist(sid, state)
+
+        monkeypatch.setattr(engine, '_available_role_runtime_candidates', lambda *_: [{'provider':'test','model':'unavailable'}])
+        def unavailable(*args, **kwargs):
+            raise providers.ProviderCallError('lot A fixture: MJ indisponible')
+        monkeypatch.setattr(engine, '_call_provider_with_runtime_cfg', unavailable)
+
+        before = engine._load_session_state(sid)
+        action = f"Je prends de force le {item} qu’Echo Mar tient, sans lui demander."
+        submitted = command(c, sid, token, 'action', {'actorId': actor_id, 'text': action,
+                                                       'actionId':'attack', 'targetActorId':target_id})
+        assert submitted.status_code == 200, submitted.text
+        queued = engine._load_session_state(sid)
+        pending = engine._pending_roll_requests(queued)
+        assert len(pending) == 1, pending
+        request = pending[0]
+
+        # Keep the normal public roll command and dice parser; only control its RNG.
+        formula = request['formula']
+        match = engine.re.fullmatch(r'(\d*)d(\d+)([+-]\d+)?', formula.replace(' ', '').lower())
+        assert match, formula
+        count, sides, modifier = int(match.group(1) or 1), int(match.group(2)), int(match.group(3) or 0)
+        wanted_sum = 8 - modifier
+        assert count == 2 and 2 <= wanted_sum <= 12 and sides == 6, formula
+        dice = [max(1, min(6, wanted_sum - 1)), wanted_sum - max(1, min(6, wanted_sum - 1))]
+        assert sum(dice) == wanted_sum and all(1 <= value <= 6 for value in dice), dice
+        class FixedSystemRandom:
+            def __init__(self): self.values = iter(dice)
+            def randint(self, low, high): return next(self.values)
+        monkeypatch.setattr(engine.random, 'SystemRandom', FixedSystemRandom)
+        rolled = command(c, sid, token, 'roll', {'actorId':actor_id, 'requestId':request['id']})
+        assert rolled.status_code == 200, rolled.text
+        after = engine._load_session_state(sid)
+        possession = [row for row in after['canonicalConsequenceLedger']['records'].values()
+                      if row.get('family') == 'possession'
+                      and row.get('value', {}).get('itemLabel') == item]
+        record = next(row for row in possession if row.get('consequenceId') == 'lot-a-partial-terminal')
+        trace = {
+            'modules': {'engine':engine.__file__, 'state_changes':__import__('branch_demo.state_changes', fromlist=['x']).__file__},
+            'session':sid, 'actor':actor_id, 'target':target_id, 'item':item,
+            'before': {'revision':before.get('revision'), 'objective':before['scene'].get('objective'),
+                       'progress':before['scene'].get('progress'), 'clockTarget':before['scene'].get('clockTarget'),
+                       'sceneStatus':before['scene'].get('status'), 'owner':record['value']['ownerActorId'],
+                       'holder':record['value']['holderActorId'], 'actorInventory':before['actors']['humans'][0]['inventory'],
+                       'targetInventory':before['actors']['npcs'][0]['inventory']},
+            'intent': {'text':action, 'actionId':request.get('pendingAction',{}).get('actionId'),
+                      'requestId':request['id'], 'formula':formula},
+            'roll':after.get('lastResolution',{}).get('roll'),
+            'lastResolution': after.get('lastResolution'),
+            'after': {'revision':after.get('revision'), 'progress':after['scene'].get('progress'),
+                      'sceneStatus':after['scene'].get('status'), 'holder':record['value']['holderActorId'],
+                      'actorInventory':engine._get_actor_by_id(after,actor_id)['inventory'],
+                      'targetInventory':engine._get_actor_by_id(after,target_id)['inventory'],
+                      'gmText':[row.get('text','') for row in after.get('history',[]) if row.get('speaker')=='GM'][-3:]},
+        }
+        trace_path = os.environ.get('LOT_A_TRACE_PATH')
+        if trace_path:
+            with open(trace_path, 'w', encoding='utf-8') as handle: json.dump(trace, handle, ensure_ascii=False, indent=2)
+        # Desired contract: a 4/5 acquisition clock alone is not canonical acquisition.
+>       assert not (after['scene']['status'] == 'resolved' and record['value']['holderActorId'] == target_id), trace
+E       AssertionError: {'modules': {'engine': '/opt/Talevyr-lot-a/branch_demo/engine.py', 'state_changes': '/opt/Talevyr-lot-a/branch_demo/state_changes.py'}, 'session': '313de438-c280-44ff-b060-8f51bf82c865', 'actor': 'player_human_1', 'target': 'npc_1', ...}
+E       assert not ('resolved' == 'resolved'
+E
+E           resolved and 'npc_1' == 'npc_1'
+E
+E           npc_1)
+
+tests/test_talevyr_vps_regressions.py:772: AssertionError
+=============================== warnings summary ===============================
+../Talevyr/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /opt/Talevyr/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_talevyr_vps_regressions.py::test_partial_seizure_at_full_acquisition_clock_requires_canonical_effect
+1 failed, 1 warning in 3.31s

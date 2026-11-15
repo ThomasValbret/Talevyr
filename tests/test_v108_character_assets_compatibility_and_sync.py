@@ -42,9 +42,14 @@ def test_compatibility_endpoint_returns_advisory_warnings(tmp_path: Path) -> Non
     assert any(row['code'] in {'cast_theme_mismatch', 'scenario_theme_mismatch', 'rules_tension'} for row in data['warnings'])
 
 
-def test_branch_character_library_can_store_and_reuse_roster_assets(tmp_path: Path) -> None:
+def test_branch_character_library_can_store_and_reuse_roster_assets(tmp_path: Path, monkeypatch) -> None:
     client, _ = _fresh_client(tmp_path)
+    from branch_demo import character_assets
+    monkeypatch.setattr(character_assets, 'USER_ROOT', tmp_path / 'character_rosters')
+    assert client.post('/api/play/admin/configure', json={'password': 'synthetic-admin-pass'}).status_code == 200
+    admin_token = client.post('/api/play/admin/login', json={'password': 'synthetic-admin-pass'}).json()['token']
     save_response = client.post('/api/play/character/library', json={
+        'adminToken': admin_token,
         'payload': {
             'title': 'Court Pair',
             'worldId': 'velvet_nocturne_court',
@@ -64,8 +69,8 @@ def test_branch_character_library_can_store_and_reuse_roster_assets(tmp_path: Pa
     boot = client.post('/api/play/bootstrap', json={
         'campaignName': 'Roster Asset Bootstrap',
         'saveSlotName': 'autosave',
-        'humanPlayers': 0,
-        'aiPlayers': 0,
+        'humanPlayers': 1,
+        'aiPlayers': 1,
         'npcEnabled': True,
         'npcDensity': 'off',
         'worldId': 'velvet_nocturne_court',

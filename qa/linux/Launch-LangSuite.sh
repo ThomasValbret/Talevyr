@@ -229,6 +229,8 @@ if [[ "$SURFACE_MODE" != "jdr" && "$SURFACE_MODE" != "editor" ]]; then
   echo "Unknown surface mode '$SURFACE_MODE'. Expected 'jdr' or 'editor'." >&2
   exit 1
 fi
+SERVER_PROFILE=workbench
+if [[ "$SURFACE_MODE" == "jdr" ]]; then SERVER_PROFILE=rpg; fi
 if [[ "$SURFACE_MODE" == "editor" ]]; then
   require_path "$PACKAGE_JSON_PATH" 'Frontend package.json'
   require_path_soft "$CLIENT_DIR/node_modules" 'Frontend node_modules'
@@ -256,9 +258,9 @@ BACKEND_LOG="$PROJECT_ROOT/qa/logs/backend-$BACKEND_PORT.log"
 FRONTEND_LOG="$PROJECT_ROOT/qa/logs/frontend-$FRONTEND_PORT.log"
 if [[ $DRY_RUN -eq 0 ]]; then
   write_step 'Checking backend import before launch...'
-  (cd "$PROJECT_ROOT" && "$PYTHON_EXE" -c "import main; print('backend import ok')") || { echo 'Backend import failed before launch.' >&2; exit 1; }
+  (cd "$PROJECT_ROOT" && TALEVYR_SERVER_PROFILE="$SERVER_PROFILE" "$PYTHON_EXE" -c "import main; print('backend import ok')") || { echo 'Backend import failed before launch.' >&2; exit 1; }
 fi
-BACKEND_PID=$(start_or_describe "Starting backend on http://127.0.0.1:$BACKEND_PORT" "$PROJECT_ROOT" "http://127.0.0.1:$BACKEND_PORT/openapi.json" 'Backend' "$BACKEND_LOG" "$PYTHON_EXE" -m uvicorn main:app --host 127.0.0.1 --port "$BACKEND_PORT")
+BACKEND_PID=$(start_or_describe "Starting $SERVER_PROFILE backend on http://127.0.0.1:$BACKEND_PORT" "$PROJECT_ROOT" "http://127.0.0.1:$BACKEND_PORT/openapi.json" 'Backend' "$BACKEND_LOG" env "TALEVYR_SERVER_PROFILE=$SERVER_PROFILE" "$PYTHON_EXE" -m uvicorn main:app --host 127.0.0.1 --port "$BACKEND_PORT")
 FRONTEND_PID=0
 BROWSER_URL="http://127.0.0.1:$BACKEND_PORT/play"
 if [[ "$SURFACE_MODE" == "editor" ]]; then

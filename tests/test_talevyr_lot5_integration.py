@@ -5,7 +5,7 @@ import random
 from copy import deepcopy
 from pathlib import Path
 import pytest
-os.environ['DB_PATH']='/tmp/talevyr_lot5_integration.db'
+os.environ.setdefault('DB_PATH','/tmp/talevyr_lot5_integration.db')
 from fastapi.testclient import TestClient
 from db.database import init_db
 from branch_demo import engine, character_rules as cr, character_service as service
@@ -93,7 +93,11 @@ def test_preview_save_readiness_revision_and_ownership(game):
 def open_game(game):
     c,sid=game;seat,token,d=join(game);seat2,t2,_=join(game,'Bob')
     for s,t in ((seat,token),(seat2,t2)):assert post(c,sid,'ready',{'seatId':s,'ready':True},t).status_code==200
-    response=post(c,sid,'advance',{'managerCode':'manager-5','phase':'in_play'})
+    authorized=c.post(f'/api/play/sessions/{sid}/authorize-manager',json={'managerCode':'manager-5'})
+    assert authorized.status_code==200,authorized.text
+    manager_headers={'X-Table-Capability':authorized.json()['operatorCapability']['token']}
+    response=c.post(f'/api/play/sessions/{sid}/lobby/advance',
+                    json={'managerCode':'[redacted]','phase':'in_play'},headers=manager_headers)
     assert response.status_code==200,response.text
     return token,d['joinedActorId']
 

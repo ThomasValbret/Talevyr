@@ -1,6 +1,8 @@
 """Cases reproduced on the VPS on 11 November; run with an isolated test DB."""
 import io
 import json
+import os
+from pathlib import Path
 from copy import deepcopy
 import pytest
 from test_talevyr_lot5_integration import game
@@ -8,6 +10,7 @@ from test_talevyr_lot7 import target_scene, command, persist
 from test_talevyr_lot12 import small_state, mutation
 from test_talevyr_lot11 import scenario
 from branch_demo import engine, providers, character_service
+from branch_demo.session_authority import authority_snapshot, issue_capability
 from branch_demo.state_changes import instruction
 from branch_demo.state_changes import grounded_seizure_request, requested_change as requested_change_for_test
 from branch_demo import table_round
@@ -683,6 +686,226 @@ def test_successful_seizure_with_gm_fallback_commits_holder_before_scene_closure
                              'item':item,'evidence':'Alice reprend le terminal à Aster.'}],
                  action, 'Alice reprend le terminal à Aster.', outcome='strong success')
     assert restored == retry_before
+
+
+def test_partial_seizure_at_full_acquisition_clock_requires_canonical_effect(game, monkeypatch):
+    """Public command path: a partial result cannot satisfy an acquisition objective by clock alone."""
+    c, sid, token, actor_id, target_id = target_scene(game)
+    state = engine._load_session_state(sid)
+    actor = engine._get_actor_by_id(state, actor_id)
+    target = engine._get_actor_by_id(state, target_id)
+    item = 'terminal de terrain'
+    actor['currentLocation'] = state['scene']['location']
+    target['currentLocation'] = state['scene']['location']
+    actor['inventory'] = []
+    target['inventory'] = []
+    from branch_demo.canonical_consequences import apply_canonical_consequence
+    apply_canonical_consequence(
+        state, family='possession', consequence_id='lot-a-partial-terminal',
+        actor_id=target_id, visibility='actors', visible_actor_ids=[actor_id, target_id],
+        data={'itemLabel': item, 'ownerActorId': target_id, 'holderActorId': target_id, 'quantity': 1},
+        summary='Echo Mar holds the field terminal.',
+    )
+    state['config']['language'] = 'fr'
+    state['config']['gmMode'] = 'ai_gm'
+    state['provider'] = {'provider': 'test', 'model': 'unavailable'}
+    state['content']['ruleset']['id'] = 'graphwrite_edge'
+    state['scene'].update(objective=f'Acquérir le {item} détenu par Echo Mar', clockTarget=5,
+                          progress=4, threat=0, status='active')
+    persist(sid, state)
+
+    provider_attempts = []
+    monkeypatch.setattr(engine, '_available_role_runtime_candidates', lambda *_: [{'provider':'test','model':'unavailable'}])
+    def unavailable(*args, **kwargs):
+        provider_attempts.append({'provider':'test','model':'unavailable'})
+        raise providers.ProviderCallError('lot A fixture: MJ indisponible')
+    monkeypatch.setattr(engine, '_call_provider_with_runtime_cfg', unavailable)
+
+    before = engine._load_session_state(sid)
+    before_revision = authority_snapshot(sid)['revision']
+    before_record = next(row for row in before['canonicalConsequenceLedger']['records'].values()
+                         if row.get('consequenceId') == 'lot-a-partial-terminal')
+    action = f"Je prends de force le {item} qu’Echo Mar tient, sans lui demander."
+    submitted = command(c, sid, token, 'action', {'actorId': actor_id, 'text': action,
+                                                   'actionId':'attack', 'targetActorId':target_id})
+    assert submitted.status_code == 200, submitted.text
+    queued = engine._load_session_state(sid)
+    pending = engine._pending_roll_requests(queued)
+    assert len(pending) == 1, pending
+    request = pending[0]
+
+    # Keep the normal public roll command and dice parser; only control its RNG.
+    formula = request['formula']
+    match = engine.re.fullmatch(r'(\d*)d(\d+)([+-]\d+)?', formula.replace(' ', '').lower())
+    assert match, formula
+    count, sides, modifier = int(match.group(1) or 1), int(match.group(2)), int(match.group(3) or 0)
+    wanted_sum = 8 - modifier
+    assert count == 2 and 2 <= wanted_sum <= 12 and sides == 6, formula
+    dice = [max(1, min(6, wanted_sum - 1)), wanted_sum - max(1, min(6, wanted_sum - 1))]
+    assert sum(dice) == wanted_sum and all(1 <= value <= 6 for value in dice), dice
+    class FixedSystemRandom:
+        def __init__(self): self.values = iter(dice)
+        def randint(self, low, high): return next(self.values)
+    monkeypatch.setattr(engine.random, 'SystemRandom', FixedSystemRandom)
+    roll_command_id = f"lot-a-partial-roll-{request['id']}"
+    roll_headers = {'X-Table-Capability':token, 'X-Command-Id':roll_command_id,
+                    'X-Expected-Revision':str(authority_snapshot(sid)['revision'])}
+    roll_body = {'actorId':actor_id, 'requestId':request['id']}
+    rolled = c.post(f'/api/play/sessions/{sid}/roll', json=roll_body, headers=roll_headers)
+    assert rolled.status_code == 200, rolled.text
+    after = engine._load_session_state(sid)
+    assert provider_attempts
+    assert after['lastResolution']['roll']['ruleCheckProposal']['rulesetId'] == 'graphwrite_edge'
+    gm_messages = [row.get('text','') for row in after.get('history',[]) if row.get('speaker') == 'GM']
+    assert any('n’a pas pu confirmer' in message for message in gm_messages), gm_messages
+    possession = [row for row in after['canonicalConsequenceLedger']['records'].values()
+                  if row.get('family') == 'possession'
+                  and row.get('value', {}).get('itemLabel') == item]
+    record = next(row for row in possession if row.get('consequenceId') == 'lot-a-partial-terminal')
+    projection_response = c.get(f'/api/play/sessions/{sid}/view?actorId={actor_id}',
+                                headers={'X-Table-Capability':token})
+    assert projection_response.status_code == 200, projection_response.text
+    projection = projection_response.json()
+    projection_state = projection.get('state') or {}
+    projection_view = projection.get('view') or {}
+    assert projection_state.get('scene', {}).get('status') == 'active'
+    assert any('objectif reste ouvert' in str(row.get('text') or '').casefold()
+               for row in projection_state.get('history', []))
+    from branch_demo.state_changes import grounded_seizure_request
+    proposed_effect = grounded_seizure_request(after, actor_id, action)
+    assert proposed_effect and proposed_effect['kind'] == 'seize_possession'
+    import branch_demo.canonical_consequences as canonical_module
+    import branch_demo.router as router_module
+    import main as main_module
+    module_paths = {'engine':engine.__file__, 'state_changes':__import__('branch_demo.state_changes', fromlist=['x']).__file__,
+                    'canonical_consequences':canonical_module.__file__, 'router':router_module.__file__,
+                    'main':main_module.__file__}
+    worktree_root = Path(__file__).resolve().parents[1]
+    assert all(Path(path).resolve().is_relative_to(worktree_root) for path in module_paths.values()), module_paths
+    trace = {
+        'modules': module_paths,
+        'session':sid, 'actor':actor_id, 'target':target_id, 'item':item,
+        'before': {'revision':before_revision, 'objective':before['scene'].get('objective'),
+                   'progress':before['scene'].get('progress'), 'clockTarget':before['scene'].get('clockTarget'),
+                       'sceneStatus':before['scene'].get('status'), 'owner':before_record['value']['ownerActorId'],
+                       'holder':before_record['value']['holderActorId'], 'actorInventory':before['actors']['humans'][0]['inventory'],
+                   'targetInventory':before['actors']['npcs'][0]['inventory'],
+                   'actorXpFields':{key:value for key,value in before['actors']['humans'][0].items() if 'xp' in key.lower() or 'experience' in key.lower()}},
+        'intent': {'text':action, 'actionId':request.get('pendingAction',{}).get('actionId'),
+                  'requestId':request['id'], 'formula':formula, 'rollCommandId':roll_command_id},
+        'roll':after.get('lastResolution',{}).get('roll'),
+        'lastResolution': after.get('lastResolution'),
+        'after': {'progress':after['scene'].get('progress'),
+                  'sceneStatus':after['scene'].get('status'), 'holder':record['value']['holderActorId'],
+                      'owner':record['value']['ownerActorId'],
+                  'actorInventory':engine._get_actor_by_id(after,actor_id)['inventory'],
+                  'targetInventory':engine._get_actor_by_id(after,target_id)['inventory'],
+                  'threat':after['scene'].get('threat'), 'completionBlockedBy':after['scene'].get('completionBlockedBy'),
+                  'completionRequiredPossession':after['scene'].get('completionRequiredPossession'),
+                  'revision':authority_snapshot(sid)['revision'],
+                  'actorXpFields':{key:value for key,value in engine._get_actor_by_id(after,actor_id).items() if 'xp' in key.lower() or 'experience' in key.lower()},
+                  'gmText':[row.get('text','') for row in after.get('history',[]) if row.get('speaker')=='GM'][-3:],
+                  'providerAttempts':provider_attempts,
+                  'effectDecision':{'proposed':proposed_effect, 'canonicalEffectAccepted':False,
+                                    'application':'not attempted',
+                                    'reason':'partial band does not authorize seize; provider unavailable'},
+                  'publicProjection':{'scene':projection_state.get('scene'), 'history':projection_state.get('history'),
+                                      'tableNarrative':projection_view.get('tableNarrative'),
+                                      'tableResolutionTruth':projection_view.get('tableResolutionTruth')}},
+    }
+    # A mixed result remains productive (progress and pressure), but the acquisition objective stays open.
+    assert after['lastResolution']['roll']['total'] == 8
+    assert after['lastResolution']['outcome'] == 'mixed success'
+    assert after['scene']['progress'] == 5 and after['scene']['threat'] >= 1
+    assert after['scene']['status'] == 'active'
+    assert after['scene']['completionBlockedBy'] == 'canonical_acquisition_not_established'
+    assert record['value']['holderActorId'] == target_id
+    assert after['lastResolution'].get('actorProgression')
+    assert after['lastResolution'].get('phase') == 'action'
+    assert engine._get_actor_by_id(after, actor_id)['progression'] == after['lastResolution']['actorProgression']
+    # Replaying the identical command ID returns its committed receipt without another mutation.
+    repeated = c.post(f'/api/play/sessions/{sid}/roll', json=roll_body,
+                      headers={**roll_headers, 'X-Expected-Revision':str(authority_snapshot(sid)['revision'])})
+    assert repeated.status_code == 200, repeated.text
+    retried = engine._load_session_state(sid)
+    assert retried['scene']['progress'] == after['scene']['progress']
+    assert retried['scene']['threat'] == after['scene']['threat']
+    assert retried['scene']['status'] == 'active'
+    assert engine._get_actor_by_id(retried, actor_id)['inventory'] == []
+    assert engine._get_actor_by_id(retried, target_id)['inventory'] == [item]
+    assert sum(1 for row in retried['canonicalTimeline']['events']
+               if row.get('kind') == 'consequence_possession'
+               and row.get('details', {}).get('consequenceId') == 'lot-a-partial-terminal') == 1
+    # Save and reload through the public API; the original result and gate survive.
+    operator_token = issue_capability(sid, role='operator')['token']
+    saved = c.post(f'/api/play/sessions/{sid}/save', json={'slotName':'lot-a-partial-acquisition', 'note':'isolated regression'},
+                   headers={'X-Table-Capability':operator_token, 'X-Command-Id':'lot-a-save-partial',
+                            'X-Expected-Revision':str(authority_snapshot(sid)['revision'])})
+    assert saved.status_code == 200, saved.text
+    saved_session_id = saved.json()['sessionId']
+    loaded = c.post(f'/api/play/sessions/{sid}/load-slot',
+                    json={'slotName':'lot-a-partial-acquisition', 'sessionId':saved_session_id},
+                    headers={'X-Table-Capability':operator_token})
+    assert loaded.status_code == 200, loaded.text
+    reloaded = loaded.json()['state']
+    assert reloaded['scene']['status'] == 'active'
+    assert reloaded['scene']['completionBlockedBy'] == 'canonical_acquisition_not_established'
+    assert reloaded['lastResolution']['roll']['total'] == 8
+    assert reloaded['lastResolution']['outcome'] == 'mixed success'
+    assert engine._get_actor_by_id(reloaded, actor_id)['inventory'] == []
+    assert engine._get_actor_by_id(reloaded, target_id)['inventory'] == [item]
+    reloaded_item = next(row for row in reloaded['canonicalConsequenceLedger']['records'].values()
+                         if row.get('consequenceId') == 'lot-a-partial-terminal')
+    assert reloaded_item['value']['holderActorId'] == target_id
+    retried_item = next(row for row in retried['canonicalConsequenceLedger']['records'].values()
+                        if row.get('consequenceId') == 'lot-a-partial-terminal')
+    trace['retry'] = {'sameCommandId':True, 'resultStatus':repeated.status_code,
+                      'progress':retried['scene']['progress'], 'threat':retried['scene']['threat'],
+                      'sceneStatus':retried['scene']['status'],
+                      'owner':retried_item['value']['ownerActorId'], 'holder':retried_item['value']['holderActorId'],
+                      'canonicalAcquisitionEvents':sum(1 for row in retried['canonicalTimeline']['events']
+                          if row.get('kind')=='consequence_possession'
+                          and row.get('details',{}).get('consequenceId')=='lot-a-partial-terminal')}
+    trace['reloaded'] = {'route':'/load-slot', 'sessionId':saved_session_id,
+                         'sceneStatus':reloaded['scene']['status'], 'progress':reloaded['scene']['progress'],
+                         'threat':reloaded['scene']['threat'], 'roll':reloaded['lastResolution']['roll'],
+                         'owner':reloaded_item['value']['ownerActorId'],
+                         'holder':reloaded_item['value']['holderActorId'],
+                         'actorInventory':engine._get_actor_by_id(reloaded,actor_id)['inventory'],
+                         'targetInventory':engine._get_actor_by_id(reloaded,target_id)['inventory']}
+    trace_path = os.environ.get('LOT_A_TRACE_PATH')
+    if trace_path:
+        with open(trace_path, 'w', encoding='utf-8') as handle: json.dump(trace, handle, ensure_ascii=False, indent=2)
+
+
+def test_partial_result_still_advances_a_non_acquisition_objective_with_cost(game, monkeypatch):
+    c, sid, token, actor_id, target_id = target_scene(game)
+    state = engine._load_session_state(sid)
+    state['config']['language'] = 'fr'
+    state['config']['gmMode'] = 'ai_gm'
+    state['provider'] = {'provider':'test','model':'unavailable'}
+    state['content']['ruleset']['id'] = 'graphwrite_edge'
+    state['scene'].update(objective='Repousser Echo Mar du sas', clockTarget=5, progress=4, threat=0, status='active')
+    persist(sid, state)
+    monkeypatch.setattr(engine, '_available_role_runtime_candidates', lambda *_: [{'provider':'test','model':'unavailable'}])
+    monkeypatch.setattr(engine, '_call_provider_with_runtime_cfg',
+                        lambda *a, **k: (_ for _ in ()).throw(providers.ProviderCallError('fixture indisponible')))
+    action = command(c, sid, token, 'action', {'actorId':actor_id, 'text':'Je frappe Echo Mar.',
+                                                'actionId':'attack', 'targetActorId':target_id})
+    assert action.status_code == 200, action.text
+    pending = engine._pending_roll_requests(engine._load_session_state(sid))
+    assert len(pending) == 1
+    class FixedSystemRandom:
+        def __init__(self): self.values = iter((4, 4))
+        def randint(self, low, high): return next(self.values)
+    monkeypatch.setattr(engine.random, 'SystemRandom', FixedSystemRandom)
+    result = command(c, sid, token, 'roll', {'actorId':actor_id, 'requestId':pending[0]['id']})
+    assert result.status_code == 200, result.text
+    final = engine._load_session_state(sid)
+    assert final['lastResolution']['roll']['total'] == 8
+    assert final['lastResolution']['outcome'] == 'mixed success'
+    assert final['scene']['progress'] == 5 and final['scene']['threat'] == 1
+    assert final['scene']['status'] == 'resolved'
 
 
 def test_refused_seizure_does_not_change_holder_or_owner():

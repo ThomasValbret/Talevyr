@@ -117,9 +117,14 @@ def test_bootstrap_accepts_imported_character_rosters(tmp_path: Path) -> None:
     assert state['actors']['aiPlayers'][0]['name'] == 'Rook Ash'
 
 
-def test_user_library_save_makes_new_world_visible(tmp_path: Path) -> None:
+def test_user_library_save_makes_new_world_visible(tmp_path: Path, monkeypatch) -> None:
     client = _fresh_client(tmp_path)
+    from branch_demo import content
+    monkeypatch.setattr(content, 'USER_LIBRARY_ROOT', tmp_path / 'user_library')
+    assert client.post('/api/play/admin/configure', json={'password': 'synthetic-admin-pass'}).status_code == 200
+    admin_token = client.post('/api/play/admin/login', json={'password': 'synthetic-admin-pass'}).json()['token']
     response = client.post('/api/play/library/worlds', json={
+        'adminToken': admin_token,
         'payload': {
             'id': 'table_test_world',
             'title': 'Table Test World',

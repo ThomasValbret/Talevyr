@@ -4863,6 +4863,30 @@ def _preparation_branching_summary(state: dict[str, Any]) -> dict[str, Any]:
         'guidance': 'Provider recovery first: scenario_plan may call the configured provider and suspend as failed_recoverable if it fails. A better provider can be wired and the blocked tasks retried; no silent scenario fallback hides this failure.',
     }
 
+def _persist_preparation_checkpoint(state: dict[str, Any]) -> None:
+    """Commit validated task results before starting a later external call.
+
+    Unlike stream telemetry, failure to commit must stop this attempt.
+    """
+    session_id = str(state.get('sessionId') or '')
+    if session_id:
+        _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+
+
+def _execute_preparation_checkpoint(state: dict[str, Any], task_id: str, task: dict[str, Any]) -> None:
+    artifact = ((state.get('preparationArtifacts') or {}).get('tasks') or {}).get(task_id) or {}
+    if not artifact.get('effectApplied'):
+        # A process loss here leaves an honest receipt: no validated result exists.
+        task['executionStatus'] = 'outcome_uncertain_until_checkpoint'
+        task['retryPolicy'] = 'Reprendre explicitement la préparation : un appel sans résultat enregistré peut être répété.'
+        task['status'] = 'running'
+        _persist_preparation_checkpoint(state)
+    _apply_async_preparation_task_effect(state, task_id, task)
+    if task.get('status') != 'failed':
+        task['status'] = 'done'
+        task['executionStatus'] = 'checkpoint_committed'
+
+
 def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool = False, now: datetime | None = None) -> bool:
     from branch_demo.preparation_choices import active_categories
     if active_categories(state):
@@ -4897,7 +4921,8 @@ def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool
                 task['progress'] = 1.0
                 task['completedAt'] = now_stamp
                 task['updatedAt'] = now_stamp
-                _apply_async_preparation_task_effect(state, task_id, task)
+                _execute_preparation_checkpoint(state, task_id, task)
+                _persist_preparation_checkpoint(state)
                 if str(task.get('status') or '') == 'failed':
                     events.append({'at': now_stamp, 'kind': 'task_failed_recoverable', 'taskId': task_id, 'summary': f"{task.get('label') or task_id} suspendu : provider à remplacer."})
                 else:
@@ -4915,7 +4940,8 @@ def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool
                 if duration <= 0:
                     task['status'] = 'done'
                     task['completedAt'] = now_stamp
-                    _apply_async_preparation_task_effect(state, task_id, task)
+                    _execute_preparation_checkpoint(state, task_id, task)
+                    _persist_preparation_checkpoint(state)
                     if str(task.get('status') or '') == 'failed':
                         events.append({'at': now_stamp, 'kind': 'task_failed_recoverable', 'taskId': task_id, 'summary': f"{task.get('label') or task_id} suspendu : provider à remplacer."})
                     else:
@@ -4935,7 +4961,8 @@ def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool
                     task['progress'] = 1.0
                     task['completedAt'] = now_stamp
                     task['updatedAt'] = now_stamp
-                    _apply_async_preparation_task_effect(state, task_id, task)
+                    _execute_preparation_checkpoint(state, task_id, task)
+                    _persist_preparation_checkpoint(state)
                     if str(task.get('status') or '') == 'failed':
                         events.append({'at': now_stamp, 'kind': 'task_failed_recoverable', 'taskId': task_id, 'summary': f"{task.get('label') or task_id} suspendu : provider à remplacer."})
                     else:
@@ -5016,7 +5043,10 @@ def advance_async_preparation_for_session(session_id: str, *, force_complete: bo
 
 
 def _reset_preparation_tasks_for_provider_recovery(state: dict[str, Any], *, task_ids: list[str] | None = None) -> None:
-    ids = task_ids or ['scenario_plan', 'npc_and_cast', 'memory_seed', 'opening_frame']
+    candidates = task_ids or ['scenario_plan', 'npc_and_cast', 'memory_seed', 'opening_frame']
+    artifacts = (state.get('preparationArtifacts') or {}).get('tasks') or {}
+    # A provider replacement affects unfinished work; committed results remain valid.
+    ids = [key for key in candidates if not (artifacts.get(key) or {}).get('effectApplied')]
     prep = state.get('asyncPreparation') if isinstance(state.get('asyncPreparation'), dict) else {}
     tasks = prep.get('tasks') if isinstance(prep.get('tasks'), dict) else {}
     now = _utc_stamp()
@@ -5807,7 +5837,7 @@ def _set_lobby_phase(state: dict[str, Any], phase: str) -> dict[str, Any]:
     state['lobby'] = lobby
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
     if phase == 'in_play':
-        scene['status'] = 'active'
+        scene['status'] = 'crisis' if scene['threat'] >= scene.get('clockTarget', 4) else 'active'
     else:
         scene['status'] = 'staged'
     state['scene'] = scene
@@ -8609,7 +8639,7 @@ def _build_social_resolution_frame(state: dict[str, Any], *, actor: dict[str, An
         stance = str(canonical_relationship.get('stance') or '')
         if trust <= -3 or stance == 'hostile':
             target_social_posture['attitude'] = 'hostile'
-        elif trust <= -1 or stance in {'strained', 'guarded'}:
+        elif trust <= -1 or (trust < 2 and stance in {'strained', 'guarded'}):
             if str(target_social_posture.get('attitude') or 'neutral') not in {'hostile'}:
                 target_social_posture['attitude'] = 'wary'
         elif trust >= 2 or stance in {'trusted', 'warm', 'softened'}:
@@ -10085,16 +10115,18 @@ def get_memory_connector_bundle() -> dict[str, Any]:
     return memory_connector_manifest()
 
 
-def get_memory_cluster_bundle(session_id: str) -> dict[str, Any]:
+def get_memory_cluster_bundle(session_id: str, *, viewer_actor_id: str = '') -> dict[str, Any]:
     bundle = get_game_session(session_id)
     state = bundle['state']
     project_id = bundle['projectId']
     memory_runtime = state.get('memoryRuntime') if isinstance(state.get('memoryRuntime'), dict) else normalize_memory_runtime(state.get('embeddingPlan') if isinstance(state.get('embeddingPlan'), dict) else {})
-    summary = memory_cluster_summary(project_id=memory_scope(state))
+    summary = memory_cluster_summary(project_id=memory_scope(state), viewer_actor_id=viewer_actor_id)
     summary['memoryRuntime'] = deepcopy(memory_runtime)
-    state['memoryRuntime'] = memory_runtime
-    state['memoryCluster'] = summary
-    _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    last_context = state.get('lastMemoryContext') if isinstance(state.get('lastMemoryContext'), dict) else {}
+    if viewer_actor_id and str(last_context.get('viewerActorId') or '') != viewer_actor_id:
+        last_context = {'cards': [], 'summaryText': '', 'query': ''}
+    elif not viewer_actor_id and str(last_context.get('viewerActorId') or ''):
+        last_context = {'cards': [], 'summaryText': '', 'query': ''}
     return {
         'sessionId': session_id,
         'projectId': project_id,
@@ -10102,7 +10134,7 @@ def get_memory_cluster_bundle(session_id: str) -> dict[str, Any]:
         'memoryCluster': summary,
         'memoryRuntime': deepcopy(memory_runtime),
         'connectors': memory_connector_manifest(),
-        'lastMemoryContext': deepcopy(state.get('lastMemoryContext') or {'cards': [], 'summaryText': '', 'query': ''}),
+        'lastMemoryContext': deepcopy(last_context or {'cards': [], 'summaryText': '', 'query': ''}),
     }
 
 
@@ -10124,14 +10156,17 @@ def ingest_session_memory(session_id: str, *, collection_key: str, title: str, t
     }
 
 
-def search_session_memory(session_id: str, *, query: str, collection_keys: list[str] | None = None, tags: list[str] | None = None, top_k: int = 8) -> dict[str, Any]:
+def search_session_memory(session_id: str, *, query: str, collection_keys: list[str] | None = None, tags: list[str] | None = None, top_k: int = 8, viewer_actor_id: str = '') -> dict[str, Any]:
     bundle = get_game_session(session_id)
     state = bundle['state']
     memory_runtime = state.get('memoryRuntime') if isinstance(state.get('memoryRuntime'), dict) else normalize_memory_runtime(state.get('embeddingPlan') if isinstance(state.get('embeddingPlan'), dict) else {})
     effective_top_k = int(memory_runtime.get('effectiveTopK') or top_k or 8) if int(top_k or 0) == 8 else int(top_k or 8)
-    search = search_memory(project_id=memory_scope(state), query=query, collection_keys=collection_keys, tags=tags, top_k=effective_top_k, memory_runtime=memory_runtime)
-    state['memoryRuntime'] = memory_runtime
-    state['lastMemoryContext'] = {
+    search = search_memory(
+        project_id=memory_scope(state), query=query, collection_keys=collection_keys,
+        tags=tags, top_k=effective_top_k, memory_runtime=memory_runtime,
+        viewer_actor_id=viewer_actor_id, actor_context=bool(viewer_actor_id),
+    )
+    last_memory_context = {
         'cards': [
             {
                 'collectionKey': item.get('collectionKey'),
@@ -10147,17 +10182,21 @@ def search_session_memory(session_id: str, *, query: str, collection_keys: list[
         ],
         'summaryText': '\n'.join(f"[{item.get('collectionKey')} · {item.get('fallbackCategory') or 'context'}] {item.get('title')}: {item.get('fallbackSummary') or item.get('snippet')}" for item in (search.get('items') or [])),
         'query': query,
+        'viewerActorId': viewer_actor_id,
         'retrieval': search.get('retrieval') or {},
         'fallbackIndex': search.get('fallbackIndex') or {},
         'memoryRuntime': deepcopy(memory_runtime),
     }
-    _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    if not viewer_actor_id:
+        state['memoryRuntime'] = memory_runtime
+        state['lastMemoryContext'] = last_memory_context
+        _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
     return {
         'sessionId': session_id,
         'projectId': bundle['projectId'],
         'search': search,
         'memoryRuntime': deepcopy(memory_runtime),
-        'lastMemoryContext': state['lastMemoryContext'],
+        'lastMemoryContext': last_memory_context,
     }
 
 
@@ -12288,8 +12327,62 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
     if actor is not None and int(scene.get('threat') or 0) >= max(2, int(scene.get('clockTarget') or 4) - 1) and 'shaken' not in (actor.get('conditions') or []):
         actor.setdefault('conditions', []).append('shaken')
         _refresh_actor_conditions(actor)
-    if scene['progress'] >= scene.get('clockTarget', 4):
+    from branch_demo.state_changes import grounded_seizure_request
+    seizure_goal = grounded_seizure_request(state, actor_id, text)
+    objective_text = str(scene.get('objective') or '').casefold()
+    required_possession = scene.get('completionRequiredPossession')
+    if not isinstance(required_possession, dict) and seizure_goal:
+        item_label = str(seizure_goal.get('item') or '').casefold()
+        acquisition_words = r'\b(?:acqu[eé]rir|obtenir|prendre|r[eé]cup[eé]rer|saisir|voler|acquire|obtain|take|retrieve|seize)\b'
+        objective_names_item = bool(item_label and item_label in objective_text)
+        objective_is_acquisition = bool(re.search(acquisition_words, objective_text))
+        if objective_names_item and objective_is_acquisition:
+            source_actor_id = str(seizure_goal.get('sourceActorId') or '')
+            matching_instances = [row for row in ((state.get('canonicalConsequenceLedger') or {}).get('records') or {}).values()
+                                  if isinstance(row, dict) and row.get('family') == 'possession'
+                                  and str((row.get('value') or {}).get('itemLabel') or '').casefold() == item_label
+                                  and str((row.get('value') or {}).get('holderActorId') or '') == source_actor_id]
+            required_possession = {
+                'itemLabel':str(seizure_goal.get('item') or ''), 'actorId':actor_id,
+                'sourceActorId':source_actor_id,
+                'consequenceId':str(matching_instances[0].get('consequenceId') or '') if len(matching_instances) == 1 else '',
+            }
+    acquisition_objective_unmet = False
+    if isinstance(required_possession, dict):
+        required_item = str(required_possession.get('itemLabel') or '').casefold()
+        required_actor = str(required_possession.get('actorId') or '')
+        required_consequence_id = str(required_possession.get('consequenceId') or '')
+        original_holder = str(required_possession.get('sourceActorId') or '')
+        possession_records = ((state.get('canonicalConsequenceLedger') or {}).get('records') or {}).values()
+        acquisition_objective_unmet = not any(
+            row.get('family') == 'possession'
+            and str((row.get('value') or {}).get('itemLabel') or '').casefold() == required_item
+            and str((row.get('value') or {}).get('holderActorId') or '') == required_actor
+            and str((row.get('value') or {}).get('status') or 'held') == 'held'
+            and ((required_consequence_id and str(row.get('consequenceId') or '') == required_consequence_id)
+                 or (not required_consequence_id
+                     and str((row.get('value') or {}).get('previousHolderActorId') or '') == original_holder))
+            for row in possession_records if isinstance(row, dict)
+        )
+    if scene['progress'] >= scene.get('clockTarget', 4) and acquisition_objective_unmet:
+        # A full scene clock cannot stand in for the concrete acquisition the
+        # objective names. Keep the scene actionable until the canonical
+        # possession consequence is validated (a partial roll may still add
+        # progress and pressure without transferring the item).
+        scene['status'] = 'active'
+        scene['completionRequiredPossession'] = deepcopy(required_possession)
+        scene['completionBlockedBy'] = 'canonical_acquisition_not_established'
+        _append_history(state, _history_event(
+            'system', 'Table',
+            'Le compteur de scène est rempli, mais la prise de l’objet n’est pas établie dans l’état du jeu. L’objectif reste ouvert.',
+            details={'reason':'canonical_acquisition_not_established', 'item':str(required_possession.get('itemLabel') or ''),
+                     'actorId':str(required_possession.get('actorId') or ''),
+                     'consequenceId':str(required_possession.get('consequenceId') or '')},
+        ))
+    elif scene['progress'] >= scene.get('clockTarget', 4):
         scene['status'] = 'resolved'
+        scene.pop('completionBlockedBy', None)
+        scene.pop('completionRequiredPossession', None)
         _append_history(state, _history_event('system', 'Table', 'L’objectif est atteint. La scène se conclut en votre faveur ; ses conséquences restent dans le monde.' if _is_french(state) else 'The objective is secured. The scene resolves in your favor, though consequences may linger.'))
     elif scene['threat'] >= scene.get('clockTarget', 4):
         scene['status'] = 'crisis'

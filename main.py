@@ -17,6 +17,11 @@ from core.runtime_security import configured_allowed_origins
 import db
 
 
+SERVER_PROFILE = str(os.environ.get('TALEVYR_SERVER_PROFILE') or 'rpg').strip().lower()
+if SERVER_PROFILE not in {'rpg', 'workbench'}:
+    raise RuntimeError('TALEVYR_SERVER_PROFILE must be either "rpg" or "workbench".')
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     bootstrap_builtin_manifests()
@@ -29,6 +34,7 @@ app = FastAPI(
     version="0.2.97",
     lifespan=lifespan,
 )
+app.state.server_profile = SERVER_PROFILE
 
 app.add_middleware(
     CORSMiddleware,
@@ -47,20 +53,22 @@ def health_check():
         connection.execute('SELECT 1 FROM projects LIMIT 1').fetchone()
     return {'status': 'ok', 'release': 'lot13'}
 
-app.include_router(compile_router)
-app.include_router(collab_router)
-app.include_router(runner_router)
-app.include_router(artifacts_router)
-app.include_router(play_router)
-app.include_router(provider_settings_router)
+if SERVER_PROFILE == 'rpg':
+    app.include_router(play_router)
+    app.include_router(provider_settings_router)
+else:
+    app.include_router(compile_router)
+    app.include_router(collab_router)
+    app.include_router(runner_router)
+    app.include_router(artifacts_router)
 
 STATIC_DIR = Path(__file__).parent / "static"
 BRANCH_STATIC_DIR = Path(__file__).parent / "branch_demo_static"
 
-if STATIC_DIR.exists() and (STATIC_DIR / "assets").exists():
+if SERVER_PROFILE == 'workbench' and STATIC_DIR.exists() and (STATIC_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=str(STATIC_DIR / "assets")), name="assets")
 
-if BRANCH_STATIC_DIR.exists():
+if SERVER_PROFILE == 'rpg' and BRANCH_STATIC_DIR.exists():
     play_assets_dir = BRANCH_STATIC_DIR / "play-assets"
     if play_assets_dir.exists():
         app.mount("/play-assets", StaticFiles(directory=str(play_assets_dir)), name="play-assets")
@@ -75,22 +83,15 @@ if BRANCH_STATIC_DIR.exists():
                 bundle = None
             lobby = (bundle or {}).get('lobby') if isinstance((bundle or {}).get('lobby'), dict) else {}
             state = (bundle or {}).get('state') if isinstance((bundle or {}).get('state'), dict) else {}
-            state_lobby = state.get('lobby') if isinstance(state.get('lobby'), dict) else {}
-            join_code = str(state_lobby.get('joinCode') or lobby.get('joinCode') or '').strip()
             # An unknown or unavailable session must not be treated as an
             # already-started table.  Keep the setup shell visible so the host
             # receives an understandable recovery path instead of a redirect to
             # an empty player table.
-            if bundle is not None and request.query_params.get('host') != '1' and str(lobby.get('phase') or state_lobby.get('phase') or '') == 'in_play':
-                target = f"/table?session={session_id}"
-                if join_code:
-                    target += f"&joinCode={join_code}"
-                return RedirectResponse(url=target, status_code=307)
+            if bundle is not None and request.query_params.get('host') != '1' and str(lobby.get('phase') or ((state.get('lobby') or {}).get('phase') if isinstance(state.get('lobby'), dict) else '') or '') == 'in_play':
+                return RedirectResponse(url=f"/table?session={session_id}", status_code=307)
         play_file = BRANCH_STATIC_DIR / "play.html"
         if play_file.exists():
             return FileResponse(play_file)
-        if STATIC_DIR.exists() and (STATIC_DIR / "index.html").exists():
-            return FileResponse(STATIC_DIR / "index.html")
         return {"detail": "play shell unavailable"}
 
     @app.get("/character-studio")
@@ -144,7 +145,7 @@ if BRANCH_STATIC_DIR.exists():
             return FileResponse(page)
         return FileResponse(BRANCH_STATIC_DIR / 'play.html')
 
-if STATIC_DIR.exists() and (STATIC_DIR / "index.html").exists():
+if SERVER_PROFILE == 'workbench' and STATIC_DIR.exists() and (STATIC_DIR / "index.html").exists():
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
         file_path = STATIC_DIR / full_path
