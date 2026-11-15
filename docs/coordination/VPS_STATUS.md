@@ -336,3 +336,25 @@ Première action normale : « Je me repose un moment pour reprendre mon souffle.
 Résultats : recette trois processus réussie sur le SHA ci-dessus; A ciblé 1 passé; B 5 passés; diff-check réussi. Logs et compteurs expurgés dans `qa/artifacts/vps/lot-d/`. Aucun fournisseur payant, service actif et worktrees A/B/J préservés. Limites : pas de fournisseur réel, pas de validation exhaustive des options du mode simple, des biographies ou des campagnes historiques. Suite recommandée E : conséquence persistante selon fiche/vécu/choix; aucun obstacle découvert imposant de changer cet ordre. Qualification fournisseur et exploitation demeurent distinctes.
 
 Livraison D : PR brouillon https://github.com/ThomasValbret/Talevyr/pull/5, ciblant la branche J. Branche poussée; diff D seul contre J disponible par `git diff b6536cb codex/lot-d-campagne-reprise-2026-11-15`. Patch local supplémentaire : `/tmp/talevyr-lot-d.patch`.
+
+## Lot E — fiche, vécu et choix persistants — 15 novembre 2026
+
+Base D `fef6c5d` (D applicatif `ea3646e`, J et A+B inclus). Branche `codex/lot-e-fiche-vecu-choix-2026-11-15`; SHA applicatif et recette testés `0e77795d864062fa9c586899b4d6af7e2324884c`. Les changements depuis le SHA D testé étaient uniquement ses rapports et artefacts. D reste vérifié dans son périmètre; revue/fusion et exploitation des candidats demeurent distinctes.
+
+Contrat préalable, valeurs observées et reçus : `qa/artifacts/vps/lot-e/CONTRACT.md`, `result.json`, réponses et contextes fournisseur, logs A/B/D et trace avant correction. Recette : `/tmp/talevyr-test-venv/bin/python qa/lot_e_recipe.py /tmp/talevyr-e-repertoire-neuf`.
+
+| Facteur | État commun / variation | Attendu et observé | Après sauvegarde/reprise |
+|---|---|---|---|
+| Fiche | Même scène/intention/passé, formation combat 0 / 3; dés bruts 3+3 | Total 6 / 9; échec / partiel; progression 0 / +1, événement action_resolved | Nouveau processus : même avantage au jet suivant et progression 0 / +1 |
+| Vécu | Même fiche, promesse canonique au coût élevé validé MJ; statut accompli / rompu | Confiance +2 / -2; défense sociale -1 / +1; marge +1 / -1; progression +1 / 0 | Même différence mécanique au nouvel échange après reprise |
+| Choix | Même clef, même PNJ et proposition fournisseur; prêter / donner | Détenteur PNJ dans les deux; propriétaire PJ / PNJ | Même proposition de restitution : prêt rendu au PJ, don refusé sans mutation de possession |
+
+Vécu : le handler public canonical-consequences, protégé par capacité opérateur et commande idempotente, établit l'engagement puis sa transition et les événements. Les audiences limitent le fait à Alice/Aster; témoin Alice seule : le PNJ n'a pas la clé du fait dans actorBeliefRuntime et reste à défense 0 initialement. Il ne reçoit pas la confiance d'un événement ignoré. Le coût élevé est une adjudication opérateur synthétique, pas une auto-déclaration d'un fournisseur. Les réponses fournisseur ne choisissent pas les issues selon la variante.
+
+Correction générale minimale dans `_build_social_resolution_frame` : guarded/strained ne masque plus trust>=2. Échec avant correction conservé dans before.json : première défense -1, puis +1 après posture prudente malgré trust=2. Après correction, -1 subsiste. Hostilité explicite et confiance négative gardent priorité. Fiche et possession fonctionnaient déjà et sont conservées.
+
+Responsabilités exercées : character_rules/rule_systems et commandes action/roll pour la fiche; canonical_consequences + temporal_memory + character_development puis cadre d'opposition du moteur pour le vécu; table_intents + state_changes, ledger de possession, projection et sauvegarde/load-slot pour le choix. Les dés bruts sont interceptés au RNG : 4 tirages par action combat (validation de formule incluse), 6 pour opposition sociale, tous de valeur 3; zéro pour les transferts. Aucun total final imposé. Les deux commandes humaines action puis roll sont distinctes.
+
+Six exécutions principales et un témoin, chacun avec processus d'action puis nouveau processus de reprise sur la même base isolée; checkpoints et contrôles d'autorité ne sont pas mockés. Origine des modules vérifiée dans `/opt/Talevyr-lot-e`. Rejeu des commandes sans double effet; acteur extérieur sans capacité refusé sans mutation. Sauvegarde/reprise conserve lastResolution et ledger exactement. Les projections joueur sont lues après la suite jouée; les traces techniques sont conservées hors interface. Limites : recette console/API, pas de rendu navigateur; situations initiales normalisées, pas de création complète D répétée; aucune qualification d'un raisonnement fournisseur réel.
+
+Validation sur le contenu testé : E réussi; A ciblé 1 passé; B 5 passés; D trois processus réussi; diff-check réussi. Aucun appel fournisseur payant ni modification/redémarrage du service; worktrees antérieurs préservés. Prochaine priorité : courte revue/intégration D+E, sans démarrer cette tâche dans E. F reste indépendant si l'intégration attend un accès ou une décision.
