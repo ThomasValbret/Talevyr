@@ -8639,7 +8639,7 @@ def _build_social_resolution_frame(state: dict[str, Any], *, actor: dict[str, An
         stance = str(canonical_relationship.get('stance') or '')
         if trust <= -3 or stance == 'hostile':
             target_social_posture['attitude'] = 'hostile'
-        elif trust <= -1 or stance in {'strained', 'guarded'}:
+        elif trust <= -1 or (trust < 2 and stance in {'strained', 'guarded'}):
             if str(target_social_posture.get('attitude') or 'neutral') not in {'hostile'}:
                 target_social_posture['attitude'] = 'wary'
         elif trust >= 2 or stance in {'trusted', 'warm', 'softened'}:
