@@ -30,12 +30,12 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78aa5a1e8050>
         state['scene'].update(objective=f'Acquérir le {item} détenu par Echo Mar', clockTarget=5,
                               progress=4, threat=0, status='active')
         persist(sid, state)
-    
+
         monkeypatch.setattr(engine, '_available_role_runtime_candidates', lambda *_: [{'provider':'test','model':'unavailable'}])
         def unavailable(*args, **kwargs):
             raise providers.ProviderCallError('lot A fixture: MJ indisponible')
         monkeypatch.setattr(engine, '_call_provider_with_runtime_cfg', unavailable)
-    
+
         before = engine._load_session_state(sid)
         action = f"Je prends de force le {item} qu’Echo Mar tient, sans lui demander."
         submitted = command(c, sid, token, 'action', {'actorId': actor_id, 'text': action,
@@ -45,7 +45,7 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78aa5a1e8050>
         pending = engine._pending_roll_requests(queued)
         assert len(pending) == 1, pending
         request = pending[0]
-    
+
         # Keep the normal public roll command and dice parser; only control its RNG.
         formula = request['formula']
         match = engine.re.fullmatch(r'(\d*)d(\d+)([+-]\d+)?', formula.replace(' ', '').lower())
@@ -91,9 +91,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78aa5a1e8050>
 >       assert not (after['scene']['status'] == 'resolved' and record['value']['holderActorId'] == target_id), trace
 E       AssertionError: {'modules': {'engine': '/opt/Talevyr-lot-a/branch_demo/engine.py', 'state_changes': '/opt/Talevyr-lot-a/branch_demo/state_changes.py'}, 'session': '313de438-c280-44ff-b060-8f51bf82c865', 'actor': 'player_human_1', 'target': 'npc_1', ...}
 E       assert not ('resolved' == 'resolved'
-E         
+E
 E           resolved and 'npc_1' == 'npc_1'
-E         
+E
 E           npc_1)
 
 tests/test_talevyr_vps_regressions.py:772: AssertionError
