@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-15",
+  "project": "Talevyr",
+  "lot": "J — integrated Lot A + Lot B candidate",
+  "base_sha": "4575aca62a2c947ae356f4b50c4ccf352e05e436",
+  "branch": "codex/lot-j-integration-2026-11-15",
+  "tested_sha": "1ddd1f555ac387c69b8995a0aefbd66e3b94125a",
+  "integrated_commits": [
+    "c6c7a00 Secure RPG route authority and isolate GraphWrite profile",
+    "15df385 Document Lot B authority boundary verification",
+    "92e6701 Link Lot B evidence to draft pull request",
+    "6769071 Protect shared RPG libraries with instance admin authority",
+    "9c46c4e Update Lot B authority evidence and test limits",
+    "d0dfb11 Fix acquisition objective completion gate, integrated as 1ddd1f5"
+  ],
+  "entrypoint": "/opt/Talevyr-lot-j/main.py",
+  "profile": "rpg",
+  "test_environment": "/tmp/talevyr-test-venv",
+  "module_origins": {
+    "main": "/opt/Talevyr-lot-j/main.py",
+    "engine": "/opt/Talevyr-lot-j/branch_demo/engine.py",
+    "router": "/opt/Talevyr-lot-j/branch_demo/router.py",
+    "memory_cluster": "/opt/Talevyr-lot-j/branch_demo/memory_cluster.py"
+  },
+  "isolation": {
+    "a_database": "qa/runtime/lot-j-20261115/a.sqlite",
+    "b_database_and_artifacts": "qa/runtime/lot-j-20261115/b",
+    "campaigns_in_b_matrix": 2,
+    "real_campaign_data": false,
+    "paid_provider_calls": 0
+  },
+  "results": {
+    "lot_a_partial_acquisition_regression": "1 passed; clock reaches 5/5 but scene remains open without canonical possession effect",
+    "lot_b_authority_matrix": "5 passed; isolated two-campaign RPG boundary, workbench builder and generic WebSocket path, and permitted save/reload path",
+    "authorized_minimal_path": "bootstrap, join, seat read and chat passed inside Lot B matrix",
+    "git_diff_check": "passed before commit",
+    "initial_combined_attempt": "failed before acquisition scenario: historical helper advanced with manager code only; updated test helper now exchanges manager code for scoped operator capability and rerun passed"
+  },
+  "service": {
+    "modified": false,
+    "restarted": false,
+    "deployed": false,
+    "active_module_origin_and_sha": "not established"
+  },
+  "limits": [
+    "Candidate qualification is targeted, not full production qualification.",
+    "Active server admin initialization state was not inspected.",
+    "No real provider generation or live campaign was exercised."
+  ]
+}
