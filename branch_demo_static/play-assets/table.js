@@ -1933,6 +1933,9 @@ function renderNarrativeFeed(viewData, syncData) {
       : '';
     markup += `<aside class="tabletop-continuity-summary"><strong>Dernier passage inter-scène</strong><p class="tabletop-continuity-location">Lieu du dernier passage inter-scène : ${escapeHtml(locations.transitionLocation || 'Lieu inconnu')}</p><p>${escapeHtml(lastTransition.publicText)}</p>${retained}</aside>`;
   }
+  if (!locations.passageRecorded) {
+    markup += '<aside class="tabletop-continuity-summary"><strong>Dernier passage inter-scène</strong><p>Lieu du dernier passage inter-scène : Aucun passage enregistré</p></aside>';
+  }
   if (els.narrativeFeed.dataset.rendered === markup) return;
   const scroll = document.getElementById('table-story-scroll');
   const firstRender = !els.narrativeFeed.dataset.rendered;
