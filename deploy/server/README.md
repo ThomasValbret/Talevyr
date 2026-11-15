@@ -93,3 +93,7 @@ Le client console et le serveur HTTP ont été testés ensemble. Les sauvegardes
 **Construction Docker, Caddy, certificat TLS, reprise après redémarrage réel de l’hôte et restauration dans les volumes Docker restent non testés**, faute de Docker et d’hôtes fournis dans l’environnement de travail. Ce sont les critères à vérifier sur le serveur de recette avant d’y transférer des parties à conserver.
 
 Références : [Docker : politiques de redémarrage](https://docs.docker.com/engine/containers/start-containers-automatically/), [réseau Compose](https://docs.docker.com/compose/how-tos/networking/), [variables Compose](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/), [authentification Caddy](https://caddyserver.com/docs/caddyfile/directives/basic_auth).
+
+## VPS existant sous systemd (qualification du 15 novembre 2026)
+
+Le VPS actuel utilise une unité systemd; ne pas le migrer vers Compose pour une mise à jour. La release et le repli qualifiés, la sauvegarde SQLite en ligne, les plans et la séquence de bascule/retour répétée sur copies sont documentés dans [deploy/vps/RUNBOOK.md](../vps/RUNBOOK.md). La préparation n'a pas remplacé le service actif. Les secrets, données restaurées et manifestes privés restent sur le VPS, hors Git.
