@@ -109,3 +109,5 @@ TALEVYR_SOURCE_REPO=/opt/Talevyr-lot-j-ops python3 /opt/talevyr-operations/j2026
 ```
 
 Pour le repli, utiliser le SHA b01783db6bcdd07b6d3d269c9b5e7764325eddb1 et un nouveau répertoire. La liste des roues, les empreintes des scripts figés et les manifestes de release sont conservés sur le VPS. Le stockage durable local ne dispense pas d'une politique hors hôte, non installée ici.
+
+Limite du repli final : son backend est identique à celui du candidat. Il constitue un repli d'artefact/environnement et du dernier rendu web; il ne résout pas un défaut backend commun aux deux. En cas d'échec persistant, conserver le service fermé et les états préservés, puis diagnostiquer; ne pas revenir automatiquement au 229307f antérieur à la protection F. Les essais 229307f restent seulement archivés comme étude de compatibilité.
