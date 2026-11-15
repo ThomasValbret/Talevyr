@@ -1,0 +1,19 @@
+✔ three locations come only from the shared contract, never narrative or scene fallback (0.735141ms)
+✔ a later player move never rewrites the historical passage (0.162786ms)
+✔ equal player and scene locations retain both meanings (0.103367ms)
+✔ unknown position, no passage and unknown passage place remain distinct (0.116686ms)
+✔ host handoff without a player capability asks to join instead of polling protected views (1.593869ms)
+✔ activity starts and finishes without undeclared viewData / syncData (0.82731ms)
+✔ a rapid second submit issues only one command (1.861313ms)
+✔ accepting a declaration clears only the submitted text (0.688962ms)
+✔ successful submission clears the unchanged draft (0.570263ms)
+✔ failed submission keeps the text and releases the send lock (0.606658ms)
+✔ a requested roll cannot be submitted twice while waiting (0.775452ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.789909
