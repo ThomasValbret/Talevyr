@@ -219,6 +219,17 @@ function currentPlayerActor(viewData = null) {
   return rows.find((row) => String(row?.id || '') === String(actorId || '')) || null;
 }
 
+function tableLocationPresentation(viewData) {
+  const locations = viewData?.view?.locations || {};
+  const passage = locations.lastPassage || {};
+  const playerLocation = String(locations.playerLocation || '').trim();
+  const sceneLocation = String(locations.sceneLocation || '').trim();
+  return { playerLocation, sceneLocation,
+    transitionLocation: String(passage.location || '').trim(),
+    passageRecorded: Boolean(passage.recorded), passageText: String(passage.text || ''),
+    differs: Boolean(playerLocation && sceneLocation && playerLocation !== sceneLocation) };
+}
+
 function notesStorageKey() {
   return `graphwrite_rpg_player_notes:${currentSessionId() || 'session'}:${currentActorId() || state.seatId || 'seat'}`;
 }
@@ -801,11 +812,28 @@ function isAuthoritativeMutation(url, method) {
   return /\/(round\/(?:question|share|yield|auto|automation|pacing)|character\/ability|action|reaction|roll|roll-request|arbitrate-intent|advance-ai|conversation\/continue|turn\/skip|clarification\/vote-skip|save)(?:$|\?)/.test(String(url || ''));
 }
 
+function tableProjectionIdentity() {
+  return `${currentSessionId()}|${state.seatId || ''}|${state.capabilityToken || ''}`;
+}
+
+function invalidateTableProjection() {
+  state.live.view = null;
+  state.live.sync = null;
+  stopTurnStream();
+  state.live.turnStreamSeq = 0;
+  setHidden(els.playSection, true);
+  els.liveMirrorSummary.textContent = 'Informations du siège en cours de chargement…';
+  window.dispatchEvent(new CustomEvent('talevyr:context', { detail: {
+    sessionId: currentSessionId(), actorId: '', pendingRollCount: 0, location: '', waiting: true,
+  } }));
+}
+
 function absorbAuthority(payload) {
   if (!payload || typeof payload !== 'object') return;
   const sessionId = String(payload.sessionId || state.sessionId || '');
   const capability = payload.playerCapability || null;
   if (capability?.token) {
+    if (String(capability.token) !== state.capabilityToken) invalidateTableProjection();
     state.capabilityToken = String(capability.token);
     if (sessionId) window.localStorage.setItem(tableCapabilityStorageKey(sessionId), state.capabilityToken);
   }
@@ -1894,15 +1922,16 @@ function renderNarrativeFeed(viewData, syncData) {
     </article>`;
   }).join('');
   const continuity = viewData?.view?.worldContinuity || {};
-  const lastTransition = continuity.lastTransition || {};
-  if (lastTransition.publicText) {
+  const locations = tableLocationPresentation(viewData);
+  const lastTransition = { publicText: locations.passageText };
+  if (locations.passageRecorded) {
     const persistent = Array.isArray(continuity.currentLocation?.publicElements)
       ? continuity.currentLocation.publicElements.filter((row) => row?.persistence === 'persistent' && row?.summary)
       : [];
     const retained = persistent.length
       ? `<div><strong>Éléments persistants</strong><ul>${persistent.slice(0, 4).map((row) => `<li>${escapeHtml(row.summary)}</li>`).join('')}</ul></div>`
       : '';
-    markup += `<aside class="tabletop-continuity-summary"><strong>Dernier passage inter-scène</strong><p>${escapeHtml(lastTransition.publicText)}</p>${retained}</aside>`;
+    markup += `<aside class="tabletop-continuity-summary"><strong>Dernier passage inter-scène</strong><p class="tabletop-continuity-location">Lieu du dernier passage inter-scène : ${escapeHtml(locations.transitionLocation || 'Lieu inconnu')}</p><p>${escapeHtml(lastTransition.publicText)}</p>${retained}</aside>`;
   }
   if (els.narrativeFeed.dataset.rendered === markup) return;
   const scroll = document.getElementById('table-story-scroll');
@@ -2061,11 +2090,12 @@ function renderLiveMirror(viewData, syncData) {
   const currentScene = continuity.currentScene || viewData?.state?.scene || {};
   const clock = continuity.clock || {};
   const loop = view.turnLoop || sync.turnLoop || {};
-  const location = String(currentScene.locationName || currentScene.location || viewData?.state?.scene?.location || 'Lieu non nommé');
+  const locations = tableLocationPresentation(viewData);
+  const location = locations.playerLocation;
   const clockLabel = String(clock.label || (clock.dayIndex ? `Jour ${clock.dayIndex} · ${String(clock.hour || 0).padStart(2, '0')}:${String(clock.minute || 0).padStart(2, '0')}` : '') || 'Temps suspendu').replace(/^Day\b/, 'Jour');
   const strict = document.body.dataset.sceneMode === 'round_strict';
   const status = loop.viewerPendingRollCount ? 'Un jet vous attend' : loop.viewerCanReact ? 'Vous pouvez réagir' : !strict ? 'Parole ouverte' : loop.viewerIsActive ? 'À vous de jouer' : `Main à ${loop.activeDisplayName || loop.activeActorName || 'la table'}`;
-  els.liveMirrorSummary.innerHTML = `<strong>${escapeHtml(location)}</strong><span>${escapeHtml(clockLabel)}</span><span>Scène ${Number(currentScene.sequence || 1)}${strict ? ` · round ${Number(loop.round || 1)}` : ''}</span><b>${escapeHtml(status)}</b>`;
+  els.liveMirrorSummary.innerHTML = `<span class="tabletop-scene-location">Lieu de la scène : ${escapeHtml(locations.sceneLocation || 'Lieu inconnu')}</span><span>${escapeHtml(clockLabel)}</span><span>Scène ${Number(currentScene.sequence || 1)}${strict ? ` · round ${Number(loop.round || 1)}` : ''}</span><b>${escapeHtml(status)}</b>`;
 
   const liveHint = actorId
     ? 'Décrivez librement ce que votre personnage dit, observe ou tente.'
@@ -2114,8 +2144,14 @@ async function refreshLiveMirror(options = {}) {
   const sid = currentSessionId();
   if (!sid) return;
   if (!state.capabilityToken) {
+    if (state.live.view) invalidateTableProjection();
     window.dispatchEvent(new CustomEvent('talevyr:connection', { detail: { connected: false, joinRequired: true } }));
     return;
+  }
+  const identity = tableProjectionIdentity();
+  if (state.live.projectionIdentity !== identity) {
+    invalidateTableProjection();
+    state.live.projectionIdentity = identity;
   }
   state.live.refreshing = true;
   const actorId = currentActorId();
@@ -2127,6 +2163,7 @@ async function refreshLiveMirror(options = {}) {
       getJson(`/api/play/sessions/${sid}/view?${query.toString()}`, { activityTarget: silent ? '' : 'table', activityLabel: 'Actualisation de la table…' }),
       getJson(`/api/play/sessions/${sid}/sync`, { activityTarget: '' }),
     ]);
+    if (tableProjectionIdentity() !== identity) return;
     const stream = viewData?.view?.turnStream || syncData?.turnStream || {};
     if (stream && Number(stream.seq || 0) > Number(state.live.turnStreamSeq || 0)) {
       for (const row of (Array.isArray(stream.events) ? stream.events : []).filter((ev) => Number(ev?.seq || 0) > Number(state.live.turnStreamSeq || 0))) applyTurnStreamEvent(row);
@@ -2141,6 +2178,7 @@ async function refreshLiveMirror(options = {}) {
     console.error(error);
   } finally {
     state.live.refreshing = false;
+    if (tableProjectionIdentity() !== identity) void refreshLiveMirror({ silent: true });
   }
 }
 

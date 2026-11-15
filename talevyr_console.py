@@ -241,8 +241,12 @@ def display(value, json_mode=False):
         return
     state = value.get('state') if isinstance(value, dict) else None
     if isinstance(state, dict):
-        scene = state.get('scene', {})
-        print(clean_terminal('\nLieu : ' + str(scene.get('location', ''))))
+        locations = value.get('view', {}).get('locations') or {}
+        passage = locations.get('lastPassage') or {}
+        print(clean_terminal('\nPosition de votre personnage : ' + str(locations.get('playerLocation') or 'Position inconnue')))
+        print(clean_terminal('Lieu de la scène : ' + str(locations.get('sceneLocation') or 'Lieu inconnu')))
+        passage_label = (passage.get('location') or 'Lieu inconnu') if passage.get('recorded') else 'Aucun passage enregistré'
+        print(clean_terminal('Lieu du dernier passage inter-scène : ' + str(passage_label)))
         for event in state.get('history', [])[-30:]:
             print(clean_terminal(f"\n[{event.get('speaker') or event.get('actorName') or event.get('role') or 'Table'}] {event.get('text') or event.get('content') or ''}"))
         for row in value.get('view', {}).get('pendingRollRequests', []):
