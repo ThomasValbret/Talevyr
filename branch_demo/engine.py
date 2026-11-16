@@ -10095,7 +10095,8 @@ def list_game_slots(session_id: str) -> list[dict[str, Any]]:
     return rows
 
 
-def load_game_slot(session_id: str, *, slot_name: str = '', target_session_id: str = '') -> dict[str, Any]:
+@session_guard
+def load_game_slot(session_id: str, *, slot_name: str = '', target_session_id: str = '', resume_key: str = '') -> dict[str, Any]:
     bundle = get_game_session(session_id)
     slots = list_game_slots(session_id)
     selected = None
@@ -10111,7 +10112,34 @@ def load_game_slot(session_id: str, *, slot_name: str = '', target_session_id: s
                 break
     if selected is None:
         raise KeyError(slot_name or target_session_id or session_id)
-    return get_game_session(str(selected.get('sessionId') or ''))
+    checkpoint_id=str(selected.get('sessionId') or '')
+    receipt={'source':session_id,'checkpoint':checkpoint_id,'key':resume_key} if resume_key else None
+    if receipt:
+        for prior in _sessions_api().list_sessions():
+            prior_state=json.loads(prior.get('workspace_state') or '{}')
+            if isinstance(prior_state,dict) and prior_state.get('meta',{}).get('resumeRequest')==receipt:
+                return get_game_session(prior['id'])
+    from db.database import get_db
+    connection=get_db()
+    try:checkpoint=connection.execute('SELECT * FROM session_checkpoints WHERE id=?',(checkpoint_id,)).fetchone()
+    finally:connection.close()
+    if checkpoint:
+        if hashlib.sha256(checkpoint['state_json'].encode()).hexdigest()!=checkpoint['sha256']:
+            raise ValueError('Le point de sauvegarde ne correspond plus à son empreinte; reprise refusée.')
+        state=json.loads(checkpoint['state_json']);notice='stable_checkpoint'
+    else:
+        # Old slots may already have been played. Their unknown T0 is not invented.
+        available=_sessions_api().get_session(checkpoint_id)
+        if not available:raise KeyError(checkpoint_id)
+        state=json.loads(available['workspace_state']);notice='legacy_available_state_only'
+    state['memoryProjectId']=fork_project_memory(memory_scope(state))
+    state.setdefault('meta',{})['resumedFromCheckpoint']=checkpoint_id
+    if receipt:state['meta']['resumeRequest']=receipt
+    resumed=_sessions_api().create_session(bundle['projectId'],json.dumps(state))
+    state['sessionId']=resumed['id']
+    _sessions_api().update_session_workspace_state(resumed['id'],json.dumps(state))
+    result=get_game_session(resumed['id']);result['checkpointNotice']=notice
+    return result
 
 
 def get_game_asset_library(session_id: str) -> dict[str, Any]:
@@ -11307,6 +11335,16 @@ def save_game_session(session_id: str, *, slot_name: str, note: str = '') -> dic
     new_session = _sessions_api().create_session(bundle['projectId'], json.dumps(state))
     state['sessionId'] = new_session['id']
     _sessions_api().update_session_workspace_state(new_session['id'], json.dumps(state))
+    # Immutable payload/memory lineage is distinct from any playable session.
+    immutable=deepcopy(state)
+    immutable['memoryProjectId']=fork_project_memory(memory_scope(state))
+    snapshot=json.dumps(immutable,ensure_ascii=False,sort_keys=True)
+    from db.database import get_db
+    connection=get_db()
+    try:
+        connection.execute('INSERT INTO session_checkpoints(id,project_id,state_json,sha256) VALUES (?,?,?,?)',(new_session['id'],bundle['projectId'],snapshot,hashlib.sha256(snapshot.encode()).hexdigest()))
+        connection.commit()
+    finally:connection.close()
     branch_bundle = _project_branch_demo(bundle['projectId'])
     project = branch_bundle['project']
     project_data = branch_bundle['projectData']
@@ -11347,7 +11385,7 @@ def get_table_sync(session_id: str) -> dict[str, Any]:
 
 
 @session_guard
-def join_table_seat(session_id: str, *, seat_id: str, display_name: str, actor_id: str = '', role: str = 'player') -> dict[str, Any]:
+def join_table_seat(session_id: str, *, seat_id: str, display_name: str, actor_id: str = '', role: str = 'player', account_id: str = '') -> dict[str, Any]:
     bundle = get_game_session(session_id)
     state = bundle['state']
     sync = state.get('tableSync') if isinstance(state.get('tableSync'), dict) else _initial_table_sync(actors=state.get('actors') or {}, scene=state.get('scene') or {})
@@ -11363,6 +11401,7 @@ def join_table_seat(session_id: str, *, seat_id: str, display_name: str, actor_i
         if not actor_id:
             raise ValueError('Tous les personnages joueurs sont déjà attribués.')
     entry = {'seatId': seat_id or f'seat_{len(claims) + 1}', 'displayName': display_name or 'Local seat', 'actorId': actor_id, 'role': role or 'player', 'joinedAt': _utc_stamp(), 'lastSeenAt': _utc_stamp()}
+    if account_id:entry['betaAccount']=account_id
     if actor_id and any(str(row.get('actorId') or '') == actor_id for row in claims):
         entry['conflict'] = True
     claims.append(entry)
@@ -11534,13 +11573,19 @@ def get_lobby_state(session_id: str, *, public: bool = False) -> dict[str, Any]:
 
 
 @session_guard
-def join_lobby_player(session_id: str, *, seat_name: str, password: str = '', actor_id: str = '', bio: str = '') -> dict[str, Any]:
+def join_lobby_player(session_id: str, *, seat_name: str, password: str = '', actor_id: str = '', bio: str = '', account_id: str = '') -> dict[str, Any]:
     bundle = get_game_session(session_id)
     state = bundle['state']
     lobby = state.get('lobby') if isinstance(state.get('lobby'), dict) else {}
     expected = str(lobby.get('joinCode') or '')
     if expected and str(password or '').strip() != expected:
         raise PermissionError('invalid join code')
+    if account_id:
+        prior=next((claim for claim in state.get('tableSync',{}).get('seatClaims',[]) if claim.get('betaAccount')==account_id),None)
+        if prior:
+            result=get_lobby_state(session_id,public=True)
+            result.update(joinedSeatId=prior['seatId'],joinedActorId=prior['actorId'])
+            return result
     display_name = seat_name.strip() or 'Seat'
     seat_id = _next_available_seat_id(state, display_name)
     if bio.strip():
@@ -11548,7 +11593,7 @@ def join_lobby_player(session_id: str, *, seat_name: str, password: str = '', ac
         candidate = _get_actor_by_id(state, actor_id) if actor_id else next((a for a in (state.get('actors') or {}).get('humans', []) if str(a.get('id')) not in used), None)
         if candidate is not None:
             _validate_bio_submission(candidate, bio)
-    sync = join_table_seat(session_id, seat_id=seat_id, display_name=display_name, actor_id=actor_id, role='player')
+    sync = join_table_seat(session_id, seat_id=seat_id, display_name=display_name, actor_id=actor_id, role='player', account_id=account_id)
     actor_id = str((sync.get('joinedSeatClaim') or {}).get('actorId') or '')
     refreshed = get_game_session(session_id)
     state = refreshed['state']

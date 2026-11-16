@@ -18,10 +18,47 @@ PHASES = ('scenario_plan','npc_and_cast','opening_frame','gm_presenter','npc_dir
 def enabled(): return bool(os.environ.get('TALEVYR_REGIE_DB'))
 def utc(): return datetime.now(timezone.utc).isoformat()
 def clean(value):
-    if isinstance(value,dict): return {k:('[expurgé]' if (k.lower() in SECRET_KEYS and not (k.lower()=='secret' and str(value.get('type') or '') in {'npc','human','ai'} and value.get('id'))) or (k.lower().endswith('token') or k.lower().endswith('urlwithcode') or k.lower()=='copyline') else clean(v)) for k,v in value.items()}
-    if isinstance(value,(list,tuple)): return [clean(x) for x in value]
-    if isinstance(value,str): return re.sub(r'(?i)sk-(?:proj-)?[A-Za-z0-9_-]{12,}|Bearer\s+\S+', '[expurgé]',value)
+    if isinstance(value, dict):
+        result = {}
+        for key, child in value.items():
+            name = key.lower()
+            actor_secret = name == 'secret' and str(value.get('type') or '') in {'npc', 'human', 'ai'} and value.get('id')
+            sensitive = (name in SECRET_KEYS and not actor_secret) or name.endswith('token') or name.endswith('urlwithcode') or name == 'copyline'
+            if sensitive:
+                result[key] = '[expurgé]'
+            elif name in {'error', 'error_text', 'errortext'} and isinstance(child, str):
+                result[key] = clean_technical_error(child)
+            else:
+                result[key] = clean(child)
+        return result
+    if isinstance(value, (list, tuple)):
+        return [clean(child) for child in value]
+    if isinstance(value, str):
+        # Preserve the historical key/Bearer filter. Opaque access-label scrubbing
+        # belongs to technical errors, not arbitrary fictional prose/passwords.
+        return re.sub(r'(?i)sk-(?:proj-)?[A-Za-z0-9_-]{12,}|Bearer\s+\S+', '[expurgé]', value)
     return value
+
+
+# Exception messages can contain serialized HTTP headers or connection settings.
+# Scrub only technical access fields; narrative actor secrets remain diagnostic data.
+_ERROR_ACCESS_FIELDS = re.compile(
+    r"(?i)(\b(?:authorization|proxy-authorization|x-table-capability|x-beta-bridge|x-admin-token|x-api-key|api[_-]?key|password|passwordhash|access[_-]?token|refresh[_-]?token|session[_-]?token|csrf|managercode|joincode|activationcode|recoverycode|invitationcode|client[_-]?secret|(?-i:[A-Z][A-Z0-9_]*_(?:API_KEY|ACCESS_TOKEN|WRITE_TOKEN|AUTH_TOKEN|PASSWORD)))\b[\"']?\s*[:=]\s*)"
+    r"(?:\[expurgé\]|\"[^\"\r\n]*\"|'[^'\r\n]*'|(?:Bearer|Basic)\s+[^\s,;}\]]+|[^\s,;}\]]+)"
+)
+_ERROR_COOKIE_HEADERS = re.compile(
+    r"(?i)(\b(?:cookie|set-cookie)\b[\"']?\s*[:=]\s*)(?:\[expurgé\]|\"[^\"\r\n]*\"|'[^'\r\n]*'|[^\r\n}]+)"
+)
+
+def _scrub_access_text(text):
+    text = _ERROR_COOKIE_HEADERS.sub(lambda m: m.group(1)+'[expurgé]', text)
+    text = _ERROR_ACCESS_FIELDS.sub(lambda m: m.group(1)+'[expurgé]', text)
+    # URL userinfo is a transport credential, not fictional prose.
+    text = re.sub(r'(https?://)[^/\s:@]+:[^/\s@]+@', r'\1[expurgé]@', text)
+    return re.sub(r'(?i)sk-(?:proj-)?[A-Za-z0-9_-]{12,}|Bearer\s+\S+', '[expurgé]', text)
+
+def clean_technical_error(error):
+    return _scrub_access_text(str(error))
 
 def db():
     path=Path(os.environ['TALEVYR_REGIE_DB']);path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
@@ -151,7 +188,7 @@ def p_wait_expired(p, started):
 def finish_attempt(attempt, response=None, error=None):
     if not attempt:return
     with db() as c:
-        row=c.execute('SELECT * FROM attempts WHERE id=?',(attempt,)).fetchone();v=json.loads(row['payload']);v['response']=clean(response);v['error']=str(error) if error else None
+        row=c.execute('SELECT * FROM attempts WHERE id=?',(attempt,)).fetchone();v=json.loads(row['payload']);v['response']=clean(response);v['error']=clean_technical_error(error) if error else None;v['errorType']=type(error).__name__ if error else None
         usage=(response or {}).get('usage');cost=None
         if isinstance(usage,dict) and 'prompt_tokens' in usage and 'completion_tokens' in usage:
             detail=usage.get('prompt_tokens_details') or {};cached=int(detail.get('cached_tokens') or 0);total=int(usage['prompt_tokens']);out=int(usage['completion_tokens'])
@@ -172,7 +209,7 @@ def finish_attempt(attempt, response=None, error=None):
         incompatible=bool(v.get('dependencySignature') and v['dependencySignature']!=signature(state(row['sid'])))
         reject=bool(row['cancelled']) or incompatible or expired
         if reject:status='not_applied';v['applicationRejection']='annulation' if row['cancelled'] else ('échéance produit dépassée, validation explicite nécessaire' if expired else 'contexte pertinent modifié')
-        c.execute('UPDATE attempts SET status=?,cost=?,ended=?,payload=? WHERE id=?',(status,cost,utc(),json.dumps(v,ensure_ascii=False),attempt))
+        c.execute('UPDATE attempts SET status=?,cost=?,ended=?,payload=? WHERE id=?',(status,cost,utc(),json.dumps(clean(v),ensure_ascii=False),attempt))
     if reject:raise RuntimeError('Réponse conservée sans application : '+v['applicationRejection'])
 
 def capture_http(app):

@@ -15,8 +15,20 @@ from fastapi.responses import JSONResponse
 async def cap(request:Request):
     b=await request.json();s=engine._load_session_state(b['session'])
     claim=next((c for c in s.get('tableSync',{}).get('seatClaims',[]) if c.get('seatId')==b['seat'] and c.get('actorId')==b['actor']),None)
+    if claim and claim.get('betaAccount') and claim['betaAccount']!=b.get('account'):raise HTTPException(403,'Association de compte différente.')
     if not claim:raise HTTPException(403,'Siège non attribué.')
     return issue_capability(b['session'],role='player',seat_id=b['seat'],actor_id=b['actor'])
+@engine.session_guard
+def _command_status(session_id, command):
+    from beta.native_status import command_status_snapshot
+    return command_status_snapshot(session_id, command)
+
+@inner.get('/__beta/command-status/{sid}')
+def command_status(sid:str, command:str):
+    # Guard below authenticates this private socket route. Never return result_json.
+    try:return _command_status(sid, command)
+    except KeyError:raise HTTPException(404,'Session introuvable.')
+
 @inner.post('/__beta/operator')
 async def operator(request:Request):
     b=await request.json();return issue_capability(b['session'],role='operator')

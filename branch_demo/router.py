@@ -398,6 +398,7 @@ class PlaySaveRequest(BaseModel):
 class PlayLoadSlotRequest(BaseModel):
     slotName: str = ''
     sessionId: str = ''
+    resumeKey: str = Field(default='',max_length=160)
 
 
 class PlayRollRequest(BaseModel):
@@ -1207,9 +1208,9 @@ def api_play_session_provider_recover(session_id: str, body: ProviderRecoveryReq
 
 
 @router.post('/sessions/{session_id}/lobby/join')
-def api_play_session_lobby_join(session_id: str, body: LobbyJoinRequest):
+def api_play_session_lobby_join(session_id: str, body: LobbyJoinRequest, request: Request):
     try:
-        result = join_lobby_player(session_id, seat_name=body.seatName.strip(), password=body.password, actor_id=body.actorId.strip(), bio=body.bio)
+        result = join_lobby_player(session_id, seat_name=body.seatName.strip(), password=body.password, actor_id=body.actorId.strip(), bio=body.bio, account_id=(getattr(request.state,'beta_context',None) or {}).get('account',''))
         capability = issue_capability(
             session_id,
             role='player',
@@ -1801,7 +1802,7 @@ def api_play_session_load_slot(
 ):
     try:
         validate_capability(session_id, x_table_capability, required_scope='command:save')
-        return load_game_slot(session_id, slot_name=body.slotName.strip(), target_session_id=body.sessionId.strip())
+        return load_game_slot(session_id, slot_name=body.slotName.strip(), target_session_id=body.sessionId.strip(), resume_key=body.resumeKey.strip())
     except AuthorityError as exc:
         _raise_authority_http(exc)
     except KeyError as exc:

@@ -1,0 +1,20 @@
+{
+  "testsCommand": "python -m pytest -q tests/test_beta_reconcile_13_1.py tests/test_beta_ops_13_1.py tests/test_regie_error_redaction_13_1.py",
+  "result": "37 passed",
+  "coverage": [
+    "first engine restart failure does not skip B/portal/timer",
+    "three restart failures all retained",
+    "stop failure before/after actual stop distinguished",
+    "queued space without container kept durable",
+    "preflight owner before mutation",
+    "candidate portal kept under maintenance until serving preflight",
+    "partial engine replacement keeps maintenance and current data",
+    "serving preflight failure never reopens writes",
+    "initial stop failure leaves old unchanged service explicitly reported"
+  ],
+  "serviceTransport": "synthetic command runner; no real system service or Docker mutation by this subtask",
+  "regieRegressionCommand": "python -m pytest -q tests/test_prompt11_regie.py tests/test_prompt11_costs.py",
+  "regieRegressions": "20 passed",
+  "paidInferenceCalls": 0,
+  "rootReconciliation": "17 isolated tests, including non-replayability after separate later readmission"
+}
