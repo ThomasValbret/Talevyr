@@ -47,7 +47,8 @@
     "browser": "Chromium on VPS, public DNS/HTTPS; no independent external observation",
     "backendEvidenceSha": "348f0bbe891c7c3b1359ae675bbfd7262e5d7b00",
     "backendUnchangedSinceEvidence": true,
-    "finalGameReplayAndAllCostViewsAtApplicationSha": true
+    "finalGameReplayAndAllCostViewsAtApplicationSha": true,
+    "ownerGateOsProcess": "real unprivileged process, file root-owned mode000 plus missing/invalid cases"
   },
   "corrections": [
     "fail-closed owner setup; delegates cannot change owner password or delegate",
