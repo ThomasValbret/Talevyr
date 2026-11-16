@@ -35,7 +35,7 @@ for path in ['/gm-regie','/slots','/debug','/authorize-manager']:
     call('a',engine+path,'POST' if path=='/authorize-manager' else 'GET',{} if path=='/authorize-manager' else None,expected=403)
 # Simulated accounting event only, labelled by run/model. It is not an inference.
 reg=s.SPACES_ROOT/sp/'data/diagnostics.sqlite';ident='a13a13a13a13a13a13a13a13a13a13a1'
-payload={'request':{'provider':'fixture','model':'SIMULATION-NO-TRANSPORT'},'response':{'model':'SIMULATION-NO-TRANSPORT','service_tier':'simulation'},'usage':{'prompt_tokens':10,'completion_tokens':2},'pricingDate':'2026-11-16','simulation':True,'privatePrompt':'PRIVATE_DIAGNOSTIC_MARKER'}
+payload={'provider':'simulation','pricingApplied':'Fixture de comptabilité, aucun transport ni tarif fournisseur réel.','request':{'provider':'fixture','model':'SIMULATION-NO-TRANSPORT'},'response':{'model':'SIMULATION-NO-TRANSPORT','service_tier':'simulation'},'usage':{'prompt_tokens':10,'completion_tokens':2},'pricingDate':'2026-11-16','simulation':True,'privatePrompt':'PRIVATE_DIAGNOSTIC_MARKER'}
 with sqlite3.connect(reg) as c:c.execute('INSERT OR IGNORE INTO attempts(id,run,step,sid,phase,status,bound,cost,started,ended,payload) VALUES (?,?,?,?,?,?,?,?,?,?,?)',(ident,'SIMULATION-p13-accounting','fixture',after['native'],'gm_presenter','completed',.002,.001,'2026-11-16T18:00:00+00:00','2026-11-16T18:00:01+00:00',json.dumps(payload)))
 def toggle(value):
     revision=call('a',engine+'/view')['authority']['revision'];return call('a',engine+'/ai-cost-sharing','PATCH',{'enabled':value},extra={'X-Command-Id':'qa13-sharing-'+uuid.uuid4().hex,'X-Expected-Revision':str(revision)})

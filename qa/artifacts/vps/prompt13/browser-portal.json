@@ -1,0 +1,26 @@
+{
+  "sha": "22745c8e188c89fb41a8aa15991f6d66ad63fbfd",
+  "publicDnsHttpsFromVps": true,
+  "externalClient": "not observed",
+  "checks": [
+    {
+      "mobile": false,
+      "managerInAPlayerInB": true,
+      "lateSpaceResponseIgnored": true,
+      "separateFullGameNavigation": true,
+      "noOrganizerControlsInB": true,
+      "accountOverflow": false
+    },
+    {
+      "mobile": true,
+      "managerInAPlayerInB": true,
+      "lateSpaceResponseIgnored": true,
+      "separateFullGameNavigation": true,
+      "noOrganizerControlsInB": true,
+      "accountOverflow": false
+    }
+  ],
+  "signupPending": true,
+  "pendingWrite": 403,
+  "logout": true
+}
