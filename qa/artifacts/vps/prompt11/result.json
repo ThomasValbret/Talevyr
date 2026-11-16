@@ -705,5 +705,9 @@
     "untouched": true,
     "paid_calls": 0
   },
-  "integration": "pending PR normal review; no deployment"
+  "integration": {
+    "pr": "https://github.com/ThomasValbret/Talevyr/pull/11",
+    "path": "normal PR merge; final main SHA and tree equality attested in closing PR comment",
+    "deployment": false
+  }
 }
