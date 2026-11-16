@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 CURRENT = ContextVar('talevyr_regie', default={})
-SECRET_KEYS = {'password','passwordhash','token','admintoken','managercode','joincode','apikey','apikeyenv','authorization','x-table-capability','playercapability','operatorcapability'}
+SECRET_KEYS = {'secret','password','passwordhash','token','admintoken','managercode','joincode','apikey','apikeyenv','authorization','x-table-capability','playercapability','operatorcapability'}
 PHASES = ('scenario_plan','npc_and_cast','opening_frame','gm_presenter','npc_director','companion_director','rules_arbiter')
 
 def enabled(): return bool(os.environ.get('TALEVYR_REGIE_DB'))
@@ -134,8 +134,16 @@ def finish_attempt(attempt, response=None, error=None):
         usage=(response or {}).get('usage');cost=None
         if isinstance(usage,dict) and 'prompt_tokens' in usage and 'completion_tokens' in usage:
             detail=usage.get('prompt_tokens_details') or {};cached=int(detail.get('cached_tokens') or 0);total=int(usage['prompt_tokens']);out=int(usage['completion_tokens'])
-            # Unknown cache writes keep a conservative upper estimate; not an invoice.
-            cost=(max(0,total-cached)*.25+cached*.01+out*.50)/1e6
+            # Effective returned tier; unknown cache duration retains the 12h upper rate.
+            flex=(response or {}).get('service_tier')=='flex'
+            ordinary_rate,read_rate,write_rate,out_rate=(.05,.005,.125,.25) if flex else (.10,.01,.25,.50)
+            writes=detail.get('cache_write_tokens')
+            if writes is None:
+                cost=(max(0,total-cached)*write_rate+cached*read_rate+out*out_rate)/1e6
+            else:
+                writes=int(writes);cost=(max(0,total-cached-writes)*ordinary_rate+cached*read_rate+writes*write_rate+out*out_rate)/1e6
+            v['usageBreakdown']={'ordinaryInput':max(0,total-cached-int(writes or 0)) if writes is not None else 'non capturé','cacheRead':cached,'cacheWrite':writes if writes is not None else 'non capturé','cacheWriteDuration':'non capturé' if writes else 'sans écriture rapportée','outputTotal':out,'reasoningSubset':(usage.get('completion_tokens_details') or {}).get('reasoning_tokens','non capturé')}
+            v['pricingApplied']='Flex' if flex else 'Standard upper bound'
             v.update(usage=usage,estimatedUpperUSD=cost,cacheWriteDuration='non rapportée' if 'cache_write_tokens' not in detail else 'voir usage brut',servedModel=response.get('model','non capturé'),servedTier=response.get('service_tier','non capturé'))
         status='completed' if response is not None else 'uncertain'
         expired = p_wait_expired(v['policy'], row['started'])

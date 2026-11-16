@@ -21,7 +21,7 @@ def test_budget_persists_and_unknown_holds_reservation(capture,monkeypatch):
     regie.finish_attempt(b,response())
     assert regie.budget()['attempts']==2
     with pytest.raises(RuntimeError):regie.begin_attempt(payload(),'https://api.openai.com/v1/chat/completions',2)
-    assert regie.budget()['estimatedUpperUSD']==pytest.approx((90*.25+10*.01+20*.5)/1e6)
+    assert regie.budget()['estimatedUpperUSD']==pytest.approx((90*.125+10*.005+20*.25)/1e6)
 
 def test_dollar_guard_before_send(capture,monkeypatch):
     monkeypatch.setenv('TALEVYR_BUDGET_USD','0.000001')
