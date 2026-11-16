@@ -57,6 +57,10 @@ from branch_demo.regie_routes import router as regie_router
 from branch_demo.regie import CaptureMiddleware
 app.add_middleware(CaptureMiddleware)
 
+@app.get('/ai-costs', include_in_schema=False)
+def ai_costs_page():
+    return FileResponse(Path(__file__).parent / 'branch_demo_static' / 'ai-costs.html')
+
 @app.get('/regie', include_in_schema=False)
 def regie_page():
     return FileResponse(Path(__file__).parent / 'branch_demo_static' / 'regie.html')

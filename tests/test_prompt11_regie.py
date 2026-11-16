@@ -97,3 +97,22 @@ def test_movement_still_requires_grounded_evidence(capture):
     assert state['actors']['humans'][0]['currentLocation']=='Entrée'
     apply_changes(state,[{'op':'move','actorId':'p','location':'Archives','evidence':'Le voyageur rejoint les archives.'}],actor_id='p',action_text='Je vais aux archives.',public_text='Le voyageur rejoint les archives.')
     assert state['actors']['humans'][0]['currentLocation']=='Archives'
+
+def test_restart_keeps_guard_and_new_attempt_has_new_id(capture,monkeypatch):
+    import subprocess,sys
+    a,_=regie.begin_attempt(payload(),'https://api.openai.com/v1/chat/completions',2)
+    env=dict(os.environ);env['TALEVYR_ATTEMPT_LIMIT']='1'
+    program="from branch_demo.regie import begin_attempt,budget; assert budget()['attempts']==1; begin_attempt({'model':'gpt-6-luna','messages':[]},'https://api.openai.com/v1/chat/completions',1)"
+    r=subprocess.run([sys.executable,'-c',program],env=env,capture_output=True,text=True)
+    assert r.returncode!=0 and 'Budget global' in r.stderr
+    b,_=regie.begin_attempt(payload(),'https://api.openai.com/v1/chat/completions',2)
+    assert a!=b and regie.budget()['outstandingReservationsUSD']>0
+
+def test_relevant_context_change_stops_late_application(capture,monkeypatch):
+    before={'state':{'scene':{'location':'Entrée'}}}
+    token=regie.CURRENT.set({'sid':'s','dependencies':regie.signature(before)})
+    try:
+        a,_=regie.begin_attempt(payload(),'https://api.openai.com/v1/chat/completions',2)
+        monkeypatch.setattr(regie,'state',lambda sid:{'state':{'scene':{'location':'Ailleurs'}}})
+        with pytest.raises(RuntimeError,match='contexte pertinent'):regie.finish_attempt(a,response())
+    finally:regie.CURRENT.reset(token)

@@ -169,6 +169,8 @@ def normalize_generation_cost_policy(payload: dict[str, Any] | None) -> dict[str
         if str(role) not in role_limits:
             role_limits[str(role)] = _positive_int(value, 512, 64, 8192)
     live['roleMaxTokens'] = role_limits
+    if raw.get('phases'):
+        live['maxProviderAttemptsPerRole'] = 1
 
     return {
         'version': GENERATION_COST_POLICY_VERSION,

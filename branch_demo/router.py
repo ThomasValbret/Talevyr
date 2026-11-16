@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
@@ -2216,3 +2217,54 @@ def api_table_round(session_id: str, operation: Literal['question','share','yiel
         raise HTTPException(status_code=404, detail='Partie introuvable') from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+# Cost views use the normal session capabilities, never a narrative projection.
+class AiCostSharingRequest(BaseModel):
+    enabled: bool
+
+
+def _cost_access(session_id, request):
+    from branch_demo.ai_costs import raw_state
+    try:
+        cap=validate_capability(session_id,request.headers.get('X-Table-Capability',''),required_scope='view:player')
+        state,_=raw_state(session_id)
+        if cap.role!='operator' and not state.get('config',{}).get('shareAiCosts',False):
+            raise HTTPException(403,'Le gestionnaire ne partage pas les coûts de cette partie.')
+        return cap
+    except AuthorityError as exc:_raise_authority_http(exc)
+
+
+@router.get('/sessions/{session_id}/ai-costs/{view_name}')
+def api_ai_costs(session_id: str, view_name: str, request: Request):
+    from branch_demo.ai_costs import projection
+    from fastapi.responses import JSONResponse,HTMLResponse
+    cap=_cost_access(session_id,request)
+    if view_name not in {'overview','roles','models','journal','export.json','page'}:raise HTTPException(404,'Vue inconnue')
+    if view_name=='page':
+        return HTMLResponse((Path(__file__).resolve().parent.parent/'branch_demo_static/ai-costs.html').read_text(),headers={'Cache-Control':'no-store'})
+    try:data=projection(session_id,{k:v for k,v in request.query_params.items() if k in {'start','end','phase','role_id','provider','model','status','connection_alias','served_mode','attempt_id'}})
+    except (ValueError,OverflowError):raise HTTPException(422,'Filtres invalides')
+    data['canManage']=cap.role=='operator'
+    # No prompts, response bodies, NPC names, settings, private events or credentials
+    # are present even for the operator in this accounting projection.
+    return JSONResponse(data,headers={'Cache-Control':'no-store'})
+
+
+@router.get('/sessions/{session_id}/ai-costs/attempts/{attempt_id}')
+def api_ai_cost_attempt(session_id: str, attempt_id: str, request: Request):
+    from branch_demo.ai_costs import projection
+    _cost_access(session_id,request)
+    row=next((r for r in projection(session_id)['rows'] if r['attempt_id']==attempt_id),None)
+    if row is None:raise HTTPException(404,'Tentative introuvable dans cette partie')
+    return row
+
+
+@router.patch('/sessions/{session_id}/ai-cost-sharing')
+def api_ai_cost_sharing(session_id: str, body: AiCostSharingRequest, request: Request,
+    x_table_capability: str=Header(default='',alias='X-Table-Capability'),
+    x_command_id: str=Header(default='',alias='X-Command-Id'),
+    x_expected_revision: int|None=Header(default=None,alias='X-Expected-Revision')):
+    from branch_demo.ai_costs import update_sharing
+    return _execute_session_command_http(session_id,command_id=x_command_id,expected_revision=x_expected_revision,
+        capability_token=x_table_capability,command_type='UpdateAiCostSharing',required_scope='authority:configure_generation',
+        handler=lambda:update_sharing(session_id,body.enabled))

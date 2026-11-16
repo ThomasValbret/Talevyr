@@ -40,6 +40,8 @@ def _safe_http_error(exc):
 
 def _key(provider, base_url='', api_key_env=''):
     try:
+        from branch_demo.regie import identify_connection
+        identify_connection(provider,api_key_env or '')
         return resolve_key(provider, base_url or '', api_key_env or '')
     except ValueError as exc:
         raise ProviderCallError(str(exc)) from None

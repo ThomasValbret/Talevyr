@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 CURRENT = ContextVar('talevyr_regie', default={})
+CONNECTION_ALIAS = ContextVar('talevyr_connection_alias', default='Connexion non capturée')
 SECRET_KEYS = {'secret','password','passwordhash','token','admintoken','managercode','joincode','apikey','apikeyenv','authorization','x-table-capability','playercapability','operatorcapability'}
 PHASES = ('scenario_plan','npc_and_cast','opening_frame','gm_presenter','npc_director','companion_director','rules_arbiter')
 
@@ -28,8 +29,20 @@ def db():
     c.executescript('''CREATE TABLE IF NOT EXISTS snapshots(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS steps(id TEXT PRIMARY KEY,run TEXT,sid TEXT,kind TEXT,started TEXT,ended TEXT,before_id TEXT,after_id TEXT,payload TEXT);
     CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY,run TEXT,step TEXT,sid TEXT,phase TEXT,status TEXT,bound REAL,cost REAL,started TEXT,ended TEXT,payload TEXT,cancelled INTEGER DEFAULT 0);
-    CREATE TABLE IF NOT EXISTS annotations(id TEXT PRIMARY KEY,step TEXT,created TEXT,payload TEXT);''')
+    CREATE TABLE IF NOT EXISTS annotations(id TEXT PRIMARY KEY,step TEXT,created TEXT,payload TEXT);
+    CREATE TABLE IF NOT EXISTS connection_aliases(reference_hash TEXT PRIMARY KEY, alias TEXT UNIQUE);''')
     return c
+
+def identify_connection(provider, reference):
+    if not enabled():return
+    # Hash the configuration reference, NEVER the credential value or its prefix.
+    key=hashlib.sha256((provider+':'+reference).encode()).hexdigest()
+    with db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        row=c.execute('SELECT alias FROM connection_aliases WHERE reference_hash=?',(key,)).fetchone()
+        alias=row[0] if row else 'API '+str(c.execute('SELECT count(*) FROM connection_aliases').fetchone()[0]+1)
+        if not row:c.execute('INSERT INTO connection_aliases VALUES (?,?)',(key,alias))
+    CONNECTION_ALIAS.set(alias)
 
 def put_snapshot(c,value):
     payload=json.dumps(clean(value),ensure_ascii=False,sort_keys=True);key=hashlib.sha256(payload.encode()).hexdigest()
@@ -81,8 +94,10 @@ def phase_call(fn):
         p=policy(phase,((s.get('config') or {}).get('generationCostPolicy') or {}).get('phases'))
         ctx={**prior,'sid':sid,'phase':phase,'policy':p,'dependencies':signature(state(sid)) if enabled() else None}
         own_step=not bool(ctx.get('step'))
+        ctx['workId']=uuid.uuid5(uuid.NAMESPACE_URL,sid+':'+phase+':'+str(ctx['dependencies'] or '')).hex
         if not ctx.get('step'):
-            ctx['step']=uuid.uuid5(uuid.NAMESPACE_URL, sid+':'+phase+':'+ctx['dependencies']).hex
+            recovery=str(((s.get('providerRecovery') or {}).get('events') or [{}])[-1].get('at') or '')
+            ctx['step']=uuid.uuid5(uuid.NAMESPACE_URL,ctx['workId']+':'+recovery).hex
         token=CURRENT.set(ctx)
         started=utc()
         if own_step and enabled():
@@ -110,8 +125,8 @@ def begin_attempt(payload, url, timeout):
     # UTF-8 bytes bound token count conservatively, with message overhead margin.
     # Reserve Standard with the highest documented 12h cache-write input price.
     bound=(len(json.dumps(payload,ensure_ascii=False).encode())+4096)*.25/1e6+payload['max_completion_tokens']*.50/1e6+0.000001
-    row={'request':clean(payload),'url':url,'timeoutSeconds':p['requestTimeoutSeconds'],'policy':p,'context':ctx,'applicationSha':os.environ.get('TALEVYR_APP_SHA','non capturé'),
-         'pricingDate':'2026-11-16','ratesStandardUSDPerMillion':{'input':.10,'cacheRead':.01,'cacheWrite30m':.125,'cacheWrite12h':.25,'output':.50},
+    row={'connectionAlias':CONNECTION_ALIAS.get(),'request':clean(payload),'url':url,'timeoutSeconds':p['requestTimeoutSeconds'],'policy':p,'context':ctx,'applicationSha':os.environ.get('TALEVYR_APP_SHA','non capturé'),
+         'currency':'USD','provider':'openai','pricingDate':'2026-11-16','ratesStandardUSDPerMillion':{'input':.10,'cacheRead':.01,'cacheWrite30m':.125,'cacheWrite12h':.25,'output':.50},
          'dependencySignature':ctx.get('dependencies'),'usage':None,'response':None}
     attempt=uuid.uuid4().hex;run=os.environ.get('TALEVYR_REGIE_RUN','regie')
     with db() as c:
@@ -144,6 +159,7 @@ def finish_attempt(attempt, response=None, error=None):
                 writes=int(writes);cost=(max(0,total-cached-writes)*ordinary_rate+cached*read_rate+writes*write_rate+out*out_rate)/1e6
             v['usageBreakdown']={'ordinaryInput':max(0,total-cached-int(writes or 0)) if writes is not None else 'non capturé','cacheRead':cached,'cacheWrite':writes if writes is not None else 'non capturé','cacheWriteDuration':'non capturé' if writes else 'sans écriture rapportée','outputTotal':out,'reasoningSubset':(usage.get('completion_tokens_details') or {}).get('reasoning_tokens','non capturé')}
             v['pricingApplied']='Flex' if flex else 'Standard upper bound'
+            v['ratesAppliedUSDPerMillion']={'input':ordinary_rate,'cacheRead':read_rate,'cacheWrite30m':.0625 if flex else .125,'cacheWrite12h':write_rate,'output':out_rate}
             v.update(usage=usage,estimatedUpperUSD=cost,cacheWriteDuration='non rapportée' if 'cache_write_tokens' not in detail else 'voir usage brut',servedModel=response.get('model','non capturé'),servedTier=response.get('service_tier','non capturé'))
         status='completed' if response is not None else 'uncertain'
         expired = p_wait_expired(v['policy'], row['started'])
@@ -183,7 +199,10 @@ class CaptureMiddleware:
                 except Exception:return 'non capturé (flux ou réponse non JSON)'
             response_value=decode(result)
             if not sid and isinstance(response_value,dict):sid=str(response_value.get('sessionId') or '')
-            payload={'request':clean(decode(body)),'response':clean(decode(result)),'status':status,'path':scope['path'],'command':CURRENT.get().get('command'),'applicationSha':os.environ.get('TALEVYR_APP_SHA','non capturé')}
+            if scope['path']=='/api/play/bootstrap' and status==200 and sid:
+                from branch_demo.ai_costs import attach_dedicated
+                attach_dedicated(os.environ.get('TALEVYR_REGIE_RUN','regie'),sid)
+            payload={'request':clean(decode(body)),'response':clean(decode(result)),'status':status,'path':scope['path'],'query':{k:v for k,v in __import__('urllib.parse',fromlist=['parse_qs']).parse_qs(scope.get('query_string',b'').decode()).items() if k in {'actorId','seatId'}},'command':CURRENT.get().get('command'),'applicationSha':os.environ.get('TALEVYR_APP_SHA','non capturé')}
             with db() as c:
                 c.execute('INSERT INTO steps VALUES (?,?,?,?,?,?,?,?,?)',(step,os.environ.get('TALEVYR_REGIE_RUN','regie'),sid,scope['method'],started,utc(),put_snapshot(c,before),put_snapshot(c,state(sid)),json.dumps(payload,ensure_ascii=False)))
             CURRENT.reset(token)
