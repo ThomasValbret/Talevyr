@@ -50,6 +50,8 @@ def execute(context, payload, sender=None):
     secret = finance.engage(ident)
     try:
         response = sender(payload, secret, min(1800., max(1., float(context.get('timeoutSeconds', 180)))))
+        if not isinstance(response,dict):
+            raise ValueError('Réponse fournisseur non structurée.')
     except Exception as exc:
         # The error is expurgated by the authoritative store before persistence.
         finance.finish(ident, error=exc)
@@ -77,4 +79,8 @@ def identity():
     root = Path(os.environ.get('TALEVYR_BETA_TRANSPORT_ROOT', str(store.ROOT/'transport')))
     root.mkdir(parents=True,exist_ok=True,mode=0o700)
     source = Path(__file__).resolve()
-    (root/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'module':str(source),'moduleSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'endpoint':'openai-text-only','retries':0}))
+    from beta import finance
+    from branch_demo import regie, providers
+    modules={str(Path(m.__file__).resolve()):hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest() for m in (finance,store,regie,providers)}
+    modules[str(source)]=hashlib.sha256(source.read_bytes()).hexdigest()
+    (root/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'module':str(source),'moduleSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'modules':modules,'endpoint':'openai-text-only','retries':0}))

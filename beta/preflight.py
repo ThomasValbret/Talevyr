@@ -26,6 +26,9 @@ assert transport_identity['sha']==release.name
 transport_module=Path(transport_identity['module']).resolve()
 assert transport_module==release/'beta/provider_transport.py'
 assert hashlib.sha256(transport_module.read_bytes()).hexdigest()==transport_identity['moduleSha256']
+for module,digest in transport_identity['modules'].items():
+    assert Path(module).resolve().is_relative_to(release)
+    assert hashlib.sha256(Path(module).read_bytes()).hexdigest()==digest
 assert transport_identity['endpoint']=='openai-text-only' and transport_identity['retries']==0
 assert (s.ROOT/'transport/provider.sock').is_socket()
 if (s.ROOT/'finance.sqlite').exists():

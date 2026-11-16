@@ -11,7 +11,7 @@ from branch_demo import providers, regie
 @pytest.fixture
 def finance(monkeypatch):
     calls=[]
-    authority=types.SimpleNamespace()
+    authority=types.SimpleNamespace(__file__=str(Path(__file__).resolve().parents[1]/'beta/finance.py'))
     authority.reserve=lambda context,payload: calls.append(('reserve',context,payload.copy())) or {'id':'attempt-1','status':'reserved'}
     authority.engage=lambda ident: calls.append(('engage',ident)) or 'SYNTHETIC-SECRET-NEVER-REAL'
     authority.finish=lambda ident,response=None,error=None: calls.append(('finish',ident,response,type(error).__name__ if error else None)) or {'applicationAllowed':True,'status':'completed' if response else 'uncertain'}
