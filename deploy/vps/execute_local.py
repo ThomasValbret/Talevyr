@@ -16,6 +16,26 @@ import time
 BUNDLE = Path('/opt/talevyr-operations/j20261115-f-safe')
 
 
+def assert_no_open_sources(config):
+    cfg = json.loads(Path(config).read_text())
+    roots = [Path(cfg['database']).parent.resolve()] + [
+        Path(cfg[k]).resolve() for k in ('host_config', 'user_library', 'registry')]
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            descriptors = list((proc / 'fd').iterdir())
+        except FileNotFoundError:
+            continue
+        for fd in descriptors:
+            try:
+                target = Path(os.readlink(fd))
+            except FileNotFoundError:
+                continue
+            assert not any(target.is_relative_to(root) for root in roots), (
+                'Persistent source still open by PID ' + proc.name)
+
+
 def main():
     plan = json.loads(Path(sys.argv[1]).read_text())
     work = Path(plan['work'])
@@ -29,6 +49,14 @@ def main():
     spec = importlib.util.spec_from_file_location('frozen_switch', BUNDLE / 'switch.py')
     switch = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(switch)
+    original_backup = switch.backup
+
+    def guarded_backup(config, target, quiescent=False):
+        if quiescent:
+            assert_no_open_sources(config)
+        return original_backup(config, target, quiescent)
+
+    switch.backup = guarded_backup
     original_probe = switch.probe
     host_net = os.open('/proc/self/ns/net', os.O_RDONLY)
     stage_unit = plan['unit'].removesuffix('.service') + '-stage.service'

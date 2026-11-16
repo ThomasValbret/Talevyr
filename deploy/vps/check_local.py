@@ -24,7 +24,7 @@ def request(port, path, token=None, body=None):
         return json.load(response)
 
 
-def verify(port=8000, unit='talevyr.service'):
+def verify(port=8000, unit='talevyr.service', password_file='/etc/talevyr/admin-password'):
     before = json.loads((PRIVATE / 'pre-cutover-records.json').read_text())
     identity = json.loads((DATA / 'identity.json').read_text())
     pid = int(subprocess.check_output(['systemctl', 'show', unit, '-p', 'MainPID', '--value']))
@@ -38,7 +38,7 @@ def verify(port=8000, unit='talevyr.service'):
         assert path.is_relative_to(release / 'app')
         assert hashlib.sha256(path.read_bytes()).hexdigest() == row['sha256']
     assert all(Path(p).is_relative_to(DATA) for p in identity['data_paths'].values())
-    access(f'http://127.0.0.1:{port}', '/etc/talevyr/admin-password', False)
+    access(f'http://127.0.0.1:{port}', password_file, False)
     player = json.loads((PRIVATE / 'existing-player-access.json').read_text())[0]
     sid = player['session_id']
     original = json.loads(next(r['workspace_state'] for r in before['sessions'] if r['id'] == sid))
