@@ -10,7 +10,7 @@ with sqlite3.connect(str(R/'regie.sqlite')) as db:before=db.execute('select coun
 for who,headers in [('visitor',{}),('player',{'X-Table-Capability':c['seats'][0]['token']})]:
  results[who]={p:call(p,headers=headers)[0] for p in ['/api/play/regie','/api/play/regie/export.json','/api/play/regie/export.html']};assert set(results[who].values())=={403}
 status,body,_=call('/api/play/admin/login',{'password':(R/'admin-password').read_text()});assert status==200;h={'X-Admin-Token':json.loads(body)['token']}
-results['owner']={p:call(p,headers=h)[0] for p in ['/api/play/regie','/api/play/regie/export.json']};assert set(results['owner'].values())=={200}
+results['owner']={p:call(p,headers=h)[0] for p in ['/api/play/regie?run=prompt12-simulation-20261116','/api/play/regie/export.json?run=prompt12-simulation-20261116']};assert set(results['owner'].values())=={200}
 status,body,headers=call('/regie');assert status==200;assert hashlib.sha256(body).hexdigest()==hashlib.sha256((Path(json.loads((R/'instance.json').read_text())['root'])/'branch_demo_static/regie.html').read_bytes()).hexdigest()
 results['resource_matches_qualified_recipe']=True;results['cache_control']=headers.get('Cache-Control');results['cross_origin_write']=call('/api/play/admin/login',{'password':'invalid'},{'Origin':'https://outside.invalid'})[0];assert results['cross_origin_write']==403
 results['forbidden_routes']={p:call(p)[0] for p in ['/api/sessions','/exports/regie.json','/api/play/settings/credentials']};assert results['forbidden_routes']['/exports/regie.json']==404

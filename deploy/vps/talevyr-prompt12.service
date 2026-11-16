@@ -4,9 +4,9 @@ After=network.target
 [Service]
 User=root
 Group=root
-WorkingDirectory=/opt/talevyr-recipes/ba6f8e7-prompt12
+WorkingDirectory=/opt/talevyr-recipes/6463ad8-prompt12
 EnvironmentFile=/var/lib/talevyr-prompt11/prompt12-review/instance.env
-ExecStart=/opt/talevyr-releases/a01c4d9-j20261115/venv/bin/python -m uvicorn qa.prompt11_server:app --app-dir /opt/talevyr-recipes/ba6f8e7-prompt12 --host 127.0.0.1 --port 18032 --workers 1 --no-access-log
+ExecStart=/opt/talevyr-releases/a01c4d9-j20261115/venv/bin/python -m uvicorn qa.prompt11_server:app --app-dir /opt/talevyr-recipes/6463ad8-prompt12 --host 127.0.0.1 --port 18032 --workers 1 --no-access-log
 UMask=0077
 ProtectSystem=strict
 ProtectHome=yes
@@ -15,3 +15,6 @@ InaccessiblePaths=/opt/Talevyr /opt/Talevyr-release /var/lib/talevyr/production-
 NoNewPrivileges=yes
 CapabilityBoundingSet=
 Restart=no
+
+[Install]
+WantedBy=multi-user.target

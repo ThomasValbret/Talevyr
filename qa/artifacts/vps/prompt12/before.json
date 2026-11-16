@@ -1,0 +1,34 @@
+{
+  "source": "f54a66ac96e678912096e242c9f320eb746b4a98",
+  "declared_intent": {
+    "version": "minimal_launch_intent_v1",
+    "gameTypes": [
+      "adventure"
+    ],
+    "settingGenre": "fantasy",
+    "era": "medieval",
+    "scenarioMode": "library",
+    "generationProfile": "balanced",
+    "humanPlayers": 2,
+    "aiPlayers": 1
+  },
+  "selected": {
+    "world": "black_lodge_mythos",
+    "ruleset": "d20_light",
+    "cast": "frontier_company",
+    "scenario": "breach_at_burn_scar"
+  },
+  "roles": [
+    [
+      "Professor",
+      "professor"
+    ],
+    [
+      "Reporter",
+      "reporter"
+    ]
+  ],
+  "location": "The Black Lodge Boarding House",
+  "captured_reply_had_locationRef": false,
+  "historical_request_reply_private": "/var/lib/talevyr-prompt12/reference-before.json"
+}

@@ -1,0 +1,28 @@
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_character_edit_preserves_confirmed_bio_and_invalidates_only_dependents __
+
+game = (<starlette.testclient.TestClient object at 0x794502719f30>, <module 'branch_demo.engine' from '/opt/Talevyr-prompt12/...'openingPressure': 'visible pressure', 'firstChoices': ['choice/question/action offered to players'], ...}, ...}], ...)
+
+    def test_character_edit_preserves_confirmed_bio_and_invalidates_only_dependents(game):
+        c,e,create,state,tick,calls,fault=game;x=create(gmMode='ai_gm');bio='Je suis une artisane attentive. Cette biographie confirmée doit rester exactement identique.'
+        r=c.post(f'/api/play/sessions/{x["sid"]}/lobby/bio',json={'seatId':x['seat'],'bio':bio},headers={'X-Table-Capability':x['player']});assert r.status_code==200,r.text
+        s=tick(x);assert s['asyncPreparation']['tasks']['opening_frame']['status']=='done'
+        before=json.loads(json.dumps(s['preparationArtifacts']['tasks']));a=s['actors']['humans'][0];roles=s['characterCatalog']['roles'];new=next(p for p in roles if p['id']!=a['characterBuild']['roleId'])
+        r=c.post(f'/api/play/sessions/{x["sid"]}/lobby/character/save',json={'seatId':x['seat'],'expectedRevision':a['characterBuild']['revision'],'roleId':new['id']},headers={'X-Table-Capability':x['player']});assert r.status_code==200,r.text
+        s=state(x)
+        assert s['actors']['humans'][0]['biography']==bio
+        for k in ['world_context','rules_context','scenario_plan']:assert s['preparationArtifacts']['tasks'][k]==before[k]
+        assert 'opening_frame' not in s['preparationArtifacts']['tasks']
+        assert 'providerOpeningFrame' not in s['preparedScenario']
+        s=tick(x);assert s['actors']['humans'][0]['characterBuild']['roleId']==new['id']
+        assert s['actors']['humans'][0]['biography']==bio
+        assert s['preparationArtifacts']['tasks']['scenario_plan']==before['scenario_plan']
+>       assert s['preparationArtifacts']['tasks']['opening_frame']!=before['opening_frame']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'opening_frame'
+
+tests/test_prompt12_campaign_frame.py:101: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_prompt12_campaign_frame.py::test_character_edit_preserves_confirmed_bio_and_invalidates_only_dependents
+1 failed, 3 passed in 2.62s

@@ -14,6 +14,7 @@ if mode=='check':
 if mode=='install':
     if block in text:sys.exit('Already installed; no reload')
     assert 'talevyr-recette.intelmusic.tech {' not in text,'Hostname already occupied by another configuration'
+    subprocess.run([sys.executable,str(Path(__file__).resolve().parents[2]/'qa/prompt12_local_check.py')],check=True)
     updated=text+block
 else:
     assert text.count(block)==1,'Dedicated block changed; inspect before removal'
