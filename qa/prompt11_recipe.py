@@ -16,7 +16,7 @@ def req(path,body=None,token='',command=False):
     try:
         with urllib.request.urlopen(r,timeout=300) as response:return json.load(response)
     except urllib.error.HTTPError as e:
-        detail=e.read().decode();raise RuntimeError(str(e.code)+' '+detail[:1500])
+        detail=json.loads(e.read());sys.path.insert(0,str(Path(__file__).resolve().parents[1]));from branch_demo.regie import clean;raise RuntimeError(str(e.code)+' '+json.dumps(clean(detail),ensure_ascii=False)[:1500])
 def context():return json.loads(CTX.read_text())
 def bundle(c):return req('sessions/'+c['sid'],token=c['host'])
 def save_ctx(c):CTX.write_text(json.dumps(c,ensure_ascii=False));CTX.chmod(0o600)
@@ -47,22 +47,24 @@ elif mode=='advance':
     c=context()
     for i in range(5):
         v=bundle(c);phase=v['state'].get('lobby',{}).get('phase')
-        if phase=='active':break
+        if phase=='in_play':break
         if phase=='ready_check':
             for seat in c['seats']:req(f'sessions/{c["sid"]}/lobby/ready',{'seatId':seat['seat'],'ready':True},seat['token'])
-        req(f'sessions/{c["sid"]}/lobby/advance',{'managerCode':c['managerCode']},c['host'])
+        req(f'sessions/{c["sid"]}/lobby/advance',{'managerCode':c['managerCode'],'phase':'ready_check' if phase=='character_build' else 'in_play'},c['host'])
     print('Phase',bundle(c)['state'].get('lobby',{}).get('phase'))
 elif mode=='text':
     c=context();seat=c['seats'][int(sys.argv[2])];text=sys.argv[3];n=len(c['interventions'])+1
     v=snapshot(c,f'intervention-{n:02d}-before');start=time.time()
     body={'actorId':seat['actor'],'text':text}
+    if os.environ.get('P11_EXPRESSION'):body['expressionClass']=os.environ['P11_EXPRESSION']
+    if os.environ.get('P11_RECIPIENT'):body['addressedToActorId']=os.environ['P11_RECIPIENT']
     try:r=req(f'sessions/{c["sid"]}/action',body,seat['token'],True);error=None
     except Exception as e:r={};error=str(e)
     row={'index':n,'seat':int(sys.argv[2]),'text':text,'durationSeconds':time.time()-start,'response':r,'error':error}
     c['interventions'].append(row);save_ctx(c);snapshot(c,f'intervention-{n:02d}-after')
     (ROOT/f'intervention-{n:02d}-receipt.json').write_text(json.dumps(row,ensure_ascii=False));print(json.dumps(row,ensure_ascii=False))
 elif mode=='roll':
-    c=context();seat=c['seats'][int(sys.argv[2])];s=bundle(c)['state'];requests=(s.get('diceTray') or {}).get('requests',[])
+    c=context();seat=c['seats'][int(sys.argv[2])];s=bundle(c)['state'];requests=(s.get('rollArbitration') or {}).get('pendingRequests',[])
     own=next((r for r in reversed(requests) if r.get('actorId')==seat['actor'] and r.get('status')=='pending'),None)
     assert own,'No pending roll; never roll automatically or invent an action'
     result=req(f'sessions/{c["sid"]}/roll',{'actorId':seat['actor'],'requestId':own['id'],'formula':own['formula']},seat['token'],True)

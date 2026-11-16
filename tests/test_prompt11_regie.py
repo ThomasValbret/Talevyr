@@ -86,3 +86,14 @@ def test_operator_routes_and_export_are_pure(capture,monkeypatch):
     assert client.post('/api/play/regie/steps/step/annotations',json={'observation':'Vérifier le contexte'},headers=headers).status_code==200
     assert Path(os.environ['DB_PATH']).read_bytes()==before
     assert regie.budget()['attempts']==0
+
+def test_movement_still_requires_grounded_evidence(capture):
+    from branch_demo.state_changes import apply_changes, instruction
+    state={'actors':{'humans':[{'id':'p','name':'Voyageur','type':'human','currentLocation':'Entrée','inventory':[]}],'aiPlayers':[],'npcs':[]},'scene':{'location':'Entrée'}}
+    prompt=instruction(state,'p','Je vais aux archives.')
+    assert 'Evidence is REQUIRED for EVERY row, including move.' in prompt
+    with pytest.raises(ValueError,match='preuve'):
+        apply_changes(state,[{'op':'move','actorId':'p','location':'Archives'}],actor_id='p',action_text='Je vais aux archives.',public_text='Le voyageur rejoint les archives.')
+    assert state['actors']['humans'][0]['currentLocation']=='Entrée'
+    apply_changes(state,[{'op':'move','actorId':'p','location':'Archives','evidence':'Le voyageur rejoint les archives.'}],actor_id='p',action_text='Je vais aux archives.',public_text='Le voyageur rejoint les archives.')
+    assert state['actors']['humans'][0]['currentLocation']=='Archives'
