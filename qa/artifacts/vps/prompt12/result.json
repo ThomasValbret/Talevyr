@@ -741,7 +741,11 @@
     "pid": 235259,
     "unchanged": true
   },
-  "integration": "normal PR pending; no production deployment",
+  "integration": {
+    "pr": "https://github.com/ThomasValbret/Talevyr/pull/12",
+    "path": "normal PR; final SHA and tree equality attested in closing comment",
+    "production_deployment": false
+  },
   "final_preservation": {
     "historical_workspaces_identical": 2,
     "historical_capabilities_preserved": 13,
