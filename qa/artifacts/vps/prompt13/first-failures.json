@@ -20,6 +20,11 @@
       "file": "browser-fixed.log",
       "observed": "mobile cost table overflow",
       "resolution": "contained horizontal scroll, final widths have no page overflow"
+    },
+    {
+      "file": "recovery-before.log",
+      "observed": "recovery of an administratively prepared account left activation status and prevented login",
+      "resolution": "complete the already approved activation; pending free registrations remain pending; failing isolated test on22745c8, eight passing on6636788"
     }
   ]
 }

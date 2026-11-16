@@ -4,10 +4,10 @@ Ne pas employer ces commandes contre talevyr.service ou les anciennes campagnes.
 
 ## État qualifié
 
-Release22745c8e188c89fb41a8aa15991f6d66ad63fbfd sous `/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd`; image approuvée exacte dans `/etc/talevyr-beta/approved-image.json`, root-only directory. Contrôle d’accès `/var/lib/talevyr-beta/control.sqlite`; owner-id requis; code Quentin root-only séparé. Données `/var/lib/talevyr-beta-spaces/UUID/data`, socket `/run/engine.sock`, secret bridge privé distinct. Ne jamais servir ces répertoires en statique.
+Release6636788bc567df5bce67db436a20ab1ec6a5e291 sous `/opt/talevyr-beta-releases/6636788bc567df5bce67db436a20ab1ec6a5e291`; image approuvée exacte dans `/etc/talevyr-beta/approved-image.json`, root-only directory. Contrôle d’accès `/var/lib/talevyr-beta/control.sqlite`; owner-id requis; code Quentin root-only séparé. Données `/var/lib/talevyr-beta-spaces/UUID/data`, socket `/run/engine.sock`, secret bridge privé distinct. Ne jamais servir ces répertoires en statique.
 
 ```sh
-cd /opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd
+cd /opt/talevyr-beta-releases/6636788bc567df5bce67db436a20ab1ec6a5e291
 sudo /opt/talevyr-beta-env/bin/python -m beta.preflight
 curl --fail https://talevyr.intelmusic.tech/healthz
 systemctl status talevyr-beta.service talevyr-beta-controller.timer
@@ -31,7 +31,9 @@ L’installateur vérifie le SHA embarqué dans l’image, garde l’ancien lanc
 
 ## Retour
 
-Un retour de code garde **les bases actuelles**, les appartenances et sessions actuelles. Pour revenir à348f0bb après22745c8, les modules backend et le schéma sont identiques, mais le correctif DOM des coûts est absent : les coûts web ne sont plus une surface acceptable à publier. Utiliser plutôt une maintenance du seul hôte bêta, préserver les données, puis installer le correctif qualifié. Les images/releases antérieures restent reconstructibles et présentes; aucun retour vers l’ancienne production pour jouer.
+Un retour de code garde **les bases actuelles**, les appartenances et sessions actuelles. Repli qualifié22745c8e188c89fb41a8aa15991f6d66ad63fbfd, image `sha256:0bc72224820fbd33342a0d21f377812a10cd188a3766704acd91313a5d74c360` : mêmes schémas, jeu, autorisations et rendu de coûts, mais correction de récupération des comptes préparés absente. Il conserve l’accès par activation normale; ne pas l’utiliser pour prétendre réparer un défaut de ce chemin de récupération ou un défaut moteur commun.
+
+Après sauvegarde et vérification du défaut, le retour de code seul emploie l’installateur de cette release, avec ces deux identifiants exacts. Les volumes et le contrôle d’accès courant sont conservés. Le remplacement de code/conteneur conservant ces données a été répété entre les versions de cette passe; pas de restauration ancienne automatique. Préférer la maintenance du seul hôte bêta si le défaut touche un backend commun. Les anciennes releases/images restent présentes; aucun retour vers l’ancienne production pour jouer.
 
 Pour retirer la publication initiale, préserver le Caddyfile courant, retirer seulement le bloc `talevyr.intelmusic.tech` correspondant exactement à `Caddyfile.fragment`, puis `caddy validate` et `systemctl reload caddy`. Ne pas recopier aveuglément un ancien fichier complet si d’autres hôtes ont changé. Sauvegardes de configuration : `Caddyfile.before-beta` et `Caddyfile.before-security` dans `/var/backups/talevyr/prompt13`. La protection locale du propriétaire historique doit rester, même si le nouveau portail est retiré.
 

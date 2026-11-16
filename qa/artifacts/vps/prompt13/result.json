@@ -1,15 +1,15 @@
 {
   "base": "634a77960a158e1c36cea33201bc7183257dedf9",
-  "applicationSha": "22745c8e188c89fb41a8aa15991f6d66ad63fbfd",
-  "release": "/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd",
-  "image": "sha256:0bc72224820fbd33342a0d21f377812a10cd188a3766704acd91313a5d74c360",
-  "portalPid": 940584,
+  "applicationSha": "6636788bc567df5bce67db436a20ab1ec6a5e291",
+  "release": "/opt/talevyr-beta-releases/6636788bc567df5bce67db436a20ab1ec6a5e291",
+  "image": "sha256:4c68f9e90f1795a3ebb2392290d1e76a3ec4cb172c090f84a112096066b04e3a",
+  "portalPid": 964017,
   "url": "https://talevyr.intelmusic.tech",
   "modules": {
-    "/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd/beta/app.py": "c860a3fa2d3bfb6e300f0d35e0bda1415d0b9fcf190835822c60399e05fc955d",
-    "/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd/beta/store.py": "30b919f56df657cfab629c468e6dc0513f24204e6445fe32791d2377ec2d30f7",
-    "/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd/beta/game_bridge.js": "255e83a1711f80803c8b6e0521fc3f571a67dc3c5c8d578a3846d4b30a4e3333",
-    "/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd/beta/portal.html": "768ecc5baa2e50360c15a6c5232a92fe86b6966dd046270bf2c84c9e3022ab5e"
+    "/opt/talevyr-beta-releases/6636788bc567df5bce67db436a20ab1ec6a5e291/beta/app.py": "d7e7d5487be08de7c2952cac26db85a2cbe665186125704d31f249648e6da5d6",
+    "/opt/talevyr-beta-releases/6636788bc567df5bce67db436a20ab1ec6a5e291/beta/store.py": "30b919f56df657cfab629c468e6dc0513f24204e6445fe32791d2377ec2d30f7",
+    "/opt/talevyr-beta-releases/6636788bc567df5bce67db436a20ab1ec6a5e291/beta/game_bridge.js": "255e83a1711f80803c8b6e0521fc3f571a67dc3c5c8d578a3846d4b30a4e3333",
+    "/opt/talevyr-beta-releases/6636788bc567df5bce67db436a20ab1ec6a5e291/beta/portal.html": "768ecc5baa2e50360c15a6c5232a92fe86b6966dd046270bf2c84c9e3022ab5e"
   },
   "profile": "rpg engines; separate account gateway",
   "spaces": 2,
@@ -33,7 +33,7 @@
     "first owner binding missing/invalid/unreadable fails 503"
   ],
   "qualification": {
-    "accounts": 7,
+    "accounts": 8,
     "A": 1,
     "B": 5,
     "regie": 14,
@@ -46,9 +46,10 @@
     ],
     "browser": "Chromium on VPS, public DNS/HTTPS; no independent external observation",
     "backendEvidenceSha": "348f0bbe891c7c3b1359ae675bbfd7262e5d7b00",
-    "backendUnchangedSinceEvidence": true,
     "finalGameReplayAndAllCostViewsAtApplicationSha": true,
-    "ownerGateOsProcess": "real unprivileged process, file root-owned mode000 plus missing/invalid cases"
+    "ownerGateOsProcess": "real unprivileged process, file root-owned mode000 plus missing/invalid cases",
+    "gameAndCostHandlersUnchangedSinceEvidence": true,
+    "portalDeltaSinceEvidence": "recovery completes already approved activation; pending account stays pending, 8tests"
   },
   "corrections": [
     "fail-closed owner setup; delegates cannot change owner password or delegate",
@@ -56,7 +57,8 @@
     "recovery preserves pending status and revokes old recovery codes",
     "cost lineage survives fiction restoration without copying expenses",
     "cost sharing revocation stored outside fictional snapshots",
-    "cost DOM adapter preserves required element; mobile horizontal table scroll"
+    "cost DOM adapter preserves required element; mobile horizontal table scroll",
+    "protected recovery can complete an already approved activation without validating pending signup"
   ],
   "paidCalls": 0,
   "historicalProduction": {

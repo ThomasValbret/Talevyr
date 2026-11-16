@@ -1,6 +1,6 @@
 # Portail bêta publié — 16 novembre 2026
 
-URL : https://talevyr.intelmusic.tech. Version applicative figée et servie : `22745c8e188c89fb41a8aa15991f6d66ad63fbfd`, archive `/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd`. Base `634a77960a158e1c36cea33201bc7183257dedf9`. Les commits suivants peuvent porter uniquement recettes, sauvegarde et compte rendu : ce SHA applicatif reste distinct du main documentaire.
+URL : https://talevyr.intelmusic.tech. Version applicative figée et servie : `6636788bc567df5bce67db436a20ab1ec6a5e291`, archive `/opt/talevyr-beta-releases/6636788bc567df5bce67db436a20ab1ec6a5e291`. Base `634a77960a158e1c36cea33201bc7183257dedf9`. Les commits suivants peuvent porter uniquement recettes, sauvegarde et compte rendu : ce SHA applicatif reste distinct du main documentaire.
 
 ## Accès de Quentin
 
@@ -17,7 +17,7 @@ Après connexion : Administration des comptes → valider/suspendre les demandes
 Récupération bêta : Quentin émet un code privé depuis l’administration. Pour la récupération du propriétaire lui-même, l’administrateur du VPS utilise la CLI protégée, depuis la release figée, avec une destination privée **nouvelle** :
 
 ```sh
-cd /opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd
+cd /opt/talevyr-beta-releases/6636788bc567df5bce67db436a20ab1ec6a5e291
 sudo /opt/talevyr-beta-env/bin/python -m beta.admin_cli recovery quentin /var/lib/talevyr-beta/quentin-recovery-next
 ```
 
@@ -74,6 +74,6 @@ node qa/beta_costs_browser.cjs
 /opt/talevyr-beta-env/bin/python qa/beta_replay_check.py
 ```
 
-Exécuter les groupes Python dans des processus séparés : l’ancien DB_PATH est importé globalement. A/B et D utilisent leurs répertoires neufs isolés avant import; preuves finales1A+5B,7comptes,14régie+6coûts,4testsJSF et recette D à trois processus. L’initialisation admin du fixture B emploie l’administration locale légitime, sans affaiblir une assertion d’autorité. La preuve backend348f0bb est réutilisée : les changements suivants ne concernent que l’adaptation DOM/CSS des coûts. Rejeu de jeu, provenance, navigateur et quatre vues sont également contrôlés sur22745c8.
+Exécuter les groupes Python dans des processus séparés : l’ancien DB_PATH est importé globalement. A/B et D utilisent leurs répertoires neufs isolés avant import; preuves finales1A+5B,8comptes,14régie+6coûts,4testsJSF et recette D à trois processus. L’initialisation admin du fixture B emploie l’administration locale légitime, sans affaiblir une assertion d’autorité. La preuve backend348f0bb est réutilisée : les changements suivants portent sur le DOM/CSS des coûts puis une condition de récupération des comptes préparés (testée avant/après, huit régressions comptes). Rejeu de jeu, provenance, navigateur et quatre vues sont également contrôlés sur6636788.
 
 Prochaine unité : délégation des financements par partie. Aucun besoin découvert d’inverser cet ordre; Quentin doit d’abord activer son accès et choisir qui valider.
