@@ -18,7 +18,7 @@ PHASES = ('scenario_plan','npc_and_cast','opening_frame','gm_presenter','npc_dir
 def enabled(): return bool(os.environ.get('TALEVYR_REGIE_DB'))
 def utc(): return datetime.now(timezone.utc).isoformat()
 def clean(value):
-    if isinstance(value,dict): return {k:('[expurgé]' if k.lower() in SECRET_KEYS or k.lower().endswith('token') else clean(v)) for k,v in value.items()}
+    if isinstance(value,dict): return {k:('[expurgé]' if (k.lower() in SECRET_KEYS and not (k.lower()=='secret' and value.get('type') in {'npc','human','ai'} and value.get('id'))) or k.lower().endswith('token') else clean(v)) for k,v in value.items()}
     if isinstance(value,(list,tuple)): return [clean(x) for x in value]
     if isinstance(value,str): return re.sub(r'(?i)sk-(?:proj-)?[A-Za-z0-9_-]{12,}|Bearer\s+\S+', '[expurgé]',value)
     return value
@@ -69,7 +69,7 @@ def policy(phase, source=None):
     if base['reasoningEffort'] not in ('none','low','medium'):raise ValueError('Effort non disponible')
     if not 64<=int(base['maxOutputTokens'])<=8192:raise ValueError('Plafond de sortie invalide')
     if not 1<=float(base['requestTimeoutSeconds'])<=1800:raise ValueError('Timeout technique invalide')
-    if base['acceptedWaitSeconds'] is not None and float(base['acceptedWaitSeconds'])<=0:raise ValueError('Attente invalide')
+    if base['acceptedWaitSeconds'] is not None and (not math.isfinite(float(base['acceptedWaitSeconds'])) or float(base['acceptedWaitSeconds'])<=0):raise ValueError('Attente invalide')
     if base['onDeadline']!='hold' or int(base['maxAttempts'])!=1:raise ValueError('Seule une tentative par envoi, échéance en attente sans application automatique')
     return base
 
@@ -178,7 +178,7 @@ def capture_http(app):
 class CaptureMiddleware:
     def __init__(self,app):self.app=app
     async def __call__(self,scope,receive,send):
-        if not enabled() or scope['type']!='http' or not scope['path'].startswith('/api/play/') or '/regie' in scope['path']:
+        if not enabled() or scope['type']!='http' or not scope['path'].startswith('/api/play/') or '/regie' in scope['path'] or scope['path'].startswith('/api/play/settings/'):
             return await self.app(scope,receive,send)
         parts=scope['path'].split('/');sid=parts[4] if len(parts)>4 and parts[3]=='sessions' else ''
         # Only actionable requests and final player projections; no streaming fragments.

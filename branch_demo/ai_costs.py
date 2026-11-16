@@ -66,7 +66,7 @@ def projection(sid,filters=None):
     all_rows=rows
     for key in ('phase','role_id','provider','model','status','connection_alias','served_mode','attempt_id'):
         if filters.get(key):rows=[r for r in rows if r[key]==filters[key]]
-    for name,compare in [('start',lambda a,b:a>=b),('end',lambda a,b:a<=b)]:
+    for name,compare in [('start',lambda a,b:a>=b),('end',lambda a,b:a<b)]:
         if filters.get(name):
             date=datetime.fromisoformat(filters[name].replace('Z','+00:00'));rows=[r for r in rows if compare(datetime.fromisoformat(r['started_utc']),date)]
     def summary(records):return {'estimated_subtotal':sum(r['estimated_cost'] for r in records if r['estimated_cost'] is not None),'reservations':sum(r['reservation'] or 0 for r in records),'unknown_attempts':sum(r['estimated_cost'] is None for r in records),'attempts':len(records),'duration_seconds':sum(r['duration_seconds'] or 0 for r in records)}

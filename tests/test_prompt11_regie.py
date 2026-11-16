@@ -116,3 +116,24 @@ def test_relevant_context_change_stops_late_application(capture,monkeypatch):
         monkeypatch.setattr(regie,'state',lambda sid:{'state':{'scene':{'location':'Ailleurs'}}})
         with pytest.raises(RuntimeError,match='contexte pertinent'):regie.finish_attempt(a,response())
     finally:regie.CURRENT.reset(token)
+
+def test_transport_capture_without_engine_scope(capture,monkeypatch):
+    from branch_demo import providers
+    seen=[]
+    def boundary(url,payload,headers,timeout):
+        seen.append((payload.copy(),timeout));return response()
+    monkeypatch.setattr(providers,'_raw_post_json',boundary)
+    providers._post_json('https://api.openai.com/v1/chat/completions',payload())
+    assert len(seen)==1 and seen[0][0]['service_tier']=='flex'
+    assert regie.budget()['attempts']==1
+    with regie.db() as c:
+        row=c.execute('SELECT payload FROM attempts').fetchone()
+        recorded=json.loads(row['payload']);assert recorded['response']==response()
+        assert 'Authorization' not in recorded['request']
+
+def test_paused_review_never_reserves_or_sends(capture,monkeypatch):
+    monkeypatch.setenv('TALEVYR_INFERENCE_PAUSED','1')
+    from branch_demo.providers import ProviderCallError
+    with pytest.raises(ProviderCallError,match='suspendues'):
+        regie.begin_attempt(payload(),'https://api.openai.com/v1/chat/completions',2)
+    assert regie.budget()['attempts']==0

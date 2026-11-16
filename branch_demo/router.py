@@ -2256,7 +2256,8 @@ def api_ai_cost_attempt(session_id: str, attempt_id: str, request: Request):
     _cost_access(session_id,request)
     row=next((r for r in projection(session_id)['rows'] if r['attempt_id']==attempt_id),None)
     if row is None:raise HTTPException(404,'Tentative introuvable dans cette partie')
-    return row
+    from fastapi.responses import JSONResponse
+    return JSONResponse(row,headers={'Cache-Control':'no-store'})
 
 
 @router.patch('/sessions/{session_id}/ai-cost-sharing')
