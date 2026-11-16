@@ -63,7 +63,7 @@ def activate(b:Activate,req:Request):
     with s.db() as c:
         c.execute('BEGIN IMMEDIATE');r=s.consume(c,b.code,b.kind);u=c.execute('SELECT * FROM users WHERE id=?',(r['target'],)).fetchone()
         if not u or u['status']=='suspended':raise HTTPException(403,'Compte suspendu ou indisponible.')
-        c.execute("UPDATE users SET pwh=?,status=? WHERE id=?",(pwh,('active' if b.kind=='activation' else u['status']),u['id']));c.execute('UPDATE sessions SET revoked=1 WHERE user=?',(u['id'],));s.event(c,u['id'],'password_activation')
+        c.execute("UPDATE users SET pwh=?,status=? WHERE id=?",(pwh,('active' if b.kind=='activation' or u['status']=='activation' else u['status']),u['id']));c.execute('UPDATE sessions SET revoked=1 WHERE user=?',(u['id'],));s.event(c,u['id'],'password_activation')
     return {'activated':True}
 @app.get('/api/beta/me')
 def me(req:Request):

@@ -124,3 +124,16 @@ def test_pending_party_invite_does_not_validate_and_unreadable_owner_is_closed(e
     monkeypatch.setattr(Path,'read_text',unreadable)
     assert p.get('/').status_code==503
     assert p.post('/api/play/admin/configure',json={'password':pw},headers=ph).status_code==503
+
+
+def test_recovery_of_admin_prepared_account_can_finish_activation(env):
+    c,s,h,pw=env
+    prepared=c.post('/api/beta/admin/accounts',json={'name':'prepared_manager','level':'manager'},headers=h).json()
+    issued=c.post('/api/beta/admin/recovery/'+prepared['user'],json={},headers=h).json()
+    assert c.post('/api/beta/activate',json={'kind':'activation','code':prepared['code'],'password':pw},headers=h).status_code==403
+    assert c.post('/api/beta/activate',json={'kind':'recovery','code':issued['code'],'password':pw},headers=h).status_code==200
+    with s.db() as db:
+        row=db.execute('SELECT status,level,super FROM users WHERE id=?',(prepared['user'],)).fetchone()
+        assert row['status']=='active' and row['level']=='manager' and not row['super']
+    assert c.post('/api/beta/login',json={'name':'prepared_manager','password':pw},headers=h).status_code==200
+    assert c.post('/api/beta/activate',json={'kind':'recovery','code':issued['code'],'password':pw},headers=h).status_code==403
