@@ -51,7 +51,7 @@ def projection(sid,filters=None):
                 'cache_write_tokens':d.get('cache_write_tokens'),'cache_write_duration':p.get('usageBreakdown',{}).get('cacheWriteDuration','non capturé'),
                 'output_tokens':usage.get('completion_tokens') if isinstance(usage,dict) else None,
                 'reasoning_tokens':(usage.get('completion_tokens_details') or {}).get('reasoning_tokens') if isinstance(usage,dict) else None,
-                'pricing_date':p.get('pricingDate','non capturé'),'pricing_applied':p.get('pricingApplied','borne Standard conservatrice historique'),
+                'simulation':bool(p.get('simulation',False)),'calculation':p.get('pricingApplied') or 'Borne historique : entrée hors cache lu au plafond 12h Standard .25 USD/M, cache lu .01 USD/M, sortie .50 USD/M; pas une facture','pricing_date':p.get('pricingDate','non capturé'),'pricing_applied':p.get('pricingApplied','borne Standard conservatrice historique'),
                 'rates':p.get('ratesAppliedUSDPerMillion') or p.get('ratesStandardUSDPerMillion'),'compute_cost':'non évalué' if p.get('provider') in ('ollama','lm_studio','llama_cpp') else 'sans objet',
                 'uncertainty':'usage ou coût non connu; réservation conservée' if x['cost'] is None else 'estimation, pas facture; durée de cache selon compteurs disponibles'}
             first=first or row['started_utc'];rows.append(row)

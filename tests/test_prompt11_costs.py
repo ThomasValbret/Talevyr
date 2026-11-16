@@ -74,3 +74,20 @@ def test_native_saved_copy_does_not_copy_expenses(world):
     costs=read(c,copy_sid,copy_host).json();assert costs['summary']['attempts']==0 and costs['summary']['estimated_subtotal']==0
     assert costs['coverage']['provenance']['historical_costs_reallocated'] is False
     assert r.budget()['attempts']==before
+
+def test_only_manager_changes_setting_and_utc_interval_is_shared(world):
+    c,r,(sid,host,player),other,event=world;event(sid,.0001)
+    revision=c.get(f'/api/play/sessions/{sid}',headers={'X-Table-Capability':host}).json()['authority']['revision']
+    denied=c.patch(f'/api/play/sessions/{sid}/ai-cost-sharing',json={'enabled':True},headers={'X-Table-Capability':player,'X-Command-Id':uuid.uuid4().hex,'X-Expected-Revision':str(revision)})
+    assert denied.status_code==403
+    assert read(c,sid,host).json()['sharingEnabled'] is False
+    for v in ['overview','roles','models','journal']:
+        assert read(c,sid,host,v,'?start=2026-11-16T10:00:00Z&end=2026-11-16T10:00:01Z').json()['summary']['attempts']==1
+        assert read(c,sid,host,v,'?end=2026-11-16T10:00:00Z').json()['summary']['attempts']==0
+
+def test_local_api_zero_does_not_invent_hosting_price(world):
+    c,r,(sid,host,player),other,event=world;ident=event(sid,0)
+    with r.db() as db:
+        row=db.execute('SELECT payload FROM attempts WHERE id=?',(ident,)).fetchone();p=json.loads(row[0]);p['provider']='ollama';p['simulation']=True;p['request']['model']=p['response']['model']='local-simulated';db.execute('UPDATE attempts SET payload=? WHERE id=?',(json.dumps(p),ident))
+    row=read(c,sid,host).json()['rows'][0]
+    assert row['estimated_cost']==0 and row['compute_cost']=='non évalué' and row['simulation'] is True

@@ -59,6 +59,7 @@ def test_relevance_not_technical_revision(capture):
 
 def test_scrub_and_final_parameters(capture):
     assert regie.clean({'managerCode':'secret','maxTokens':50})=={'managerCode':'[expurgé]','maxTokens':50}
+    assert regie.clean({'partyCode':{'managerCopyLine':'HOST PRIVATE JOIN PRIVATE'}})['partyCode']['managerCopyLine']=='[expurgé]'
     p=payload();a,t=regie.begin_attempt(p,'https://api.openai.com/v1/chat/completions',2)
     assert p['service_tier']=='flex' and p['reasoning_effort']=='none' and t==90
     assert regie.budget()['attempts']==1
@@ -137,3 +138,16 @@ def test_paused_review_never_reserves_or_sends(capture,monkeypatch):
     with pytest.raises(ProviderCallError,match='suspendues'):
         regie.begin_attempt(payload(),'https://api.openai.com/v1/chat/completions',2)
     assert regie.budget()['attempts']==0
+
+def test_cancel_route_uses_owner_authority(capture,monkeypatch):
+    monkeypatch.setenv('DB_PATH',str(capture/'cancel.sqlite'));monkeypatch.setenv('TALEVYR_SERVER_PROFILE','rpg')
+    from fastapi.testclient import TestClient
+    from main import app
+    from branch_demo.admin import configure_admin_password,login_admin
+    configure_admin_password('cancel-owner-fixture');owner=login_admin('cancel-owner-fixture')['token'];c=TestClient(app)
+    a,_=regie.begin_attempt(payload(),'https://api.openai.com/v1/chat/completions',2)
+    path='/api/play/regie/attempts/'+a+'/cancel'
+    assert c.post(path,headers={'X-Table-Capability':'ordinary-player'}).status_code==403
+    assert c.post(path,headers={'X-Admin-Token':owner}).status_code==200
+    with pytest.raises(RuntimeError,match='annulation'):regie.finish_attempt(a,response())
+    assert regie.budget()['attempts']==1

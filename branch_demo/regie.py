@@ -12,13 +12,13 @@ from pathlib import Path
 
 CURRENT = ContextVar('talevyr_regie', default={})
 CONNECTION_ALIAS = ContextVar('talevyr_connection_alias', default='Connexion non capturée')
-SECRET_KEYS = {'secret','password','passwordhash','token','admintoken','managercode','joincode','apikey','apikeyenv','authorization','x-table-capability','playercapability','operatorcapability'}
+SECRET_KEYS = {'secret','password','passwordhash','token','admintoken','managercode','joincode','managercopyline','playercopyline','hostcode','playercode','apikey','apikeyenv','authorization','x-table-capability','playercapability','operatorcapability'}
 PHASES = ('scenario_plan','npc_and_cast','opening_frame','gm_presenter','npc_director','companion_director','rules_arbiter')
 
 def enabled(): return bool(os.environ.get('TALEVYR_REGIE_DB'))
 def utc(): return datetime.now(timezone.utc).isoformat()
 def clean(value):
-    if isinstance(value,dict): return {k:('[expurgé]' if (k.lower() in SECRET_KEYS and not (k.lower()=='secret' and value.get('type') in {'npc','human','ai'} and value.get('id'))) or k.lower().endswith('token') else clean(v)) for k,v in value.items()}
+    if isinstance(value,dict): return {k:('[expurgé]' if (k.lower() in SECRET_KEYS and not (k.lower()=='secret' and str(value.get('type') or '') in {'npc','human','ai'} and value.get('id'))) or k.lower().endswith('token') else clean(v)) for k,v in value.items()}
     if isinstance(value,(list,tuple)): return [clean(x) for x in value]
     if isinstance(value,str): return re.sub(r'(?i)sk-(?:proj-)?[A-Za-z0-9_-]{12,}|Bearer\s+\S+', '[expurgé]',value)
     return value
@@ -178,7 +178,7 @@ def capture_http(app):
 class CaptureMiddleware:
     def __init__(self,app):self.app=app
     async def __call__(self,scope,receive,send):
-        if not enabled() or scope['type']!='http' or not scope['path'].startswith('/api/play/') or '/regie' in scope['path'] or scope['path'].startswith('/api/play/settings/'):
+        if not enabled() or scope['type']!='http' or not scope['path'].startswith('/api/play/') or '/regie' in scope['path'] or scope['path'].startswith(('/api/play/settings/','/api/play/admin/')):
             return await self.app(scope,receive,send)
         parts=scope['path'].split('/');sid=parts[4] if len(parts)>4 and parts[3]=='sessions' else ''
         # Only actionable requests and final player projections; no streaming fragments.
