@@ -1,5 +1,17 @@
 # Talevyr VPS — release qualifiée et bascule différée
 
+**État au 16 novembre 2026 : bascule locale exécutée et contrôlée.** Le service
+sert a01c4d9 depuis `/var/lib/talevyr/production-v2`, PID 235259 au relevé final.
+La sauvegarde finale est `final-cutover/`. Ne pas rejouer `stage` sur ces
+répertoires existants. Les sections ci-dessous conservent la préparation
+historique; voir `EXECUTE_LOCAL.md` et la preuve `prompt10-20261116/result.json`.
+Pour tout repli ultérieur, invoquer
+`/opt/talevyr-operations/prompt10-20261116/execute_local.py` à la place du
+`switch.py` ci-dessous, avec le même plan et les mêmes options : le stage est
+désormais dans un espace réseau privé, accessible aux seuls probes du contrôleur.
+Après réouverture, aucune restauration ancienne automatique : préserver les
+données postérieures et décider explicitement de toute perte d'écritures.
+
 Cette procédure est préparée et répétée sur copies. **Ne pas exécuter les opérations production durant la passe de préparation.** La release applicative est `a01c4d9140fff3d9e6b718f477be28db13cf4400`; le repli est `b01783db6bcdd07b6d3d269c9b5e7764325eddb1` (A+B+D+E et backend F, avant le dernier libellé web d’absence de passage). Ce repli est reconstructible et essayé : il ne prétend pas reproduire le backend encore en mémoire depuis le 12 novembre.
 
 ## Emplacements effectifs
