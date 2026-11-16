@@ -214,7 +214,7 @@ def create_party(space:str,b:PartyCreate,req:Request):
     result=checked(backend(space,'/api/play/bootstrap','POST',cfg,context={'account':u['id'],'space':space,'party':ident}))
     with s.db() as c:
         c.execute('BEGIN IMMEDIATE');s.membership(c,u,space,True)
-        c.execute("UPDATE parties SET native=?,op=?,status='preparation' WHERE id=? AND native=''",(result['sessionId'],result['operatorCapability']['token'],ident));s.event(c,u['id'],'party_created',space,ident)
+        c.execute("UPDATE parties SET native=?,op=?,status='preparation' WHERE id=? AND native=''",(result['sessionId'],result['operatorCapability']['token'],ident));c.execute('INSERT OR IGNORE INTO party_sources VALUES (?,?)',(ident,result['sessionId']));s.event(c,u['id'],'party_created',space,ident)
     return {'id':ident,'status':'preparation'}
 @app.get('/api/beta/spaces/{space}/parties/{party}')
 def party_detail(space:str,party:str,req:Request):
@@ -321,9 +321,17 @@ async def proxy(space:str,party:str,path:str,req:Request):
     headers={k:req.headers[k] for k in ['X-Command-Id','X-Expected-Revision'] if k in req.headers}
     from urllib.parse import urlencode
     if req.method!='GET':s.throttle('game-write:'+u['id'],60,60)
-    response=await run_in_threadpool(call_party,p,suffix+('?' + urlencode(query) if query else ''),req.method,body,cap=p['op'] if organization else m['cap'],headers=headers,u=u)
-    data=checked(response)
+    if cost and req.method=='GET':
+        with s.db() as c:
+            sources=[row[0] for row in c.execute('SELECT native FROM party_sources WHERE party=?',(party,))]
+        data=checked(await run_in_threadpool(backend,space,'/__beta/costs','POST',{'session':p['native'],'sources':list(set(sources+[p['native']])),'filters':query,'manage':organization,'attempt':suffix.split('/')[-1] if '/attempts/' in suffix else None}))
+    else:
+        response=await run_in_threadpool(call_party,p,suffix+('?' + urlencode(query) if query else ''),req.method,body,cap=p['op'] if organization else m['cap'],headers=headers,u=u)
+        data=checked(response)
     if cost:
+        if req.method=='GET' and 'sharingEnabled' in data:
+            with s.db() as c:policy=c.execute('SELECT cost_sharing FROM party_policy WHERE party=?',(party,)).fetchone()
+            data['sharingEnabled']=bool(policy and policy[0])
         if suffix=='/ai-cost-sharing' and req.method=='PATCH':
             with s.db() as c:
                 c.execute('INSERT INTO party_policy VALUES (?,?) ON CONFLICT(party) DO UPDATE SET cost_sharing=excluded.cost_sharing',(party,int(data.get('sharingEnabled',False))))
@@ -363,7 +371,7 @@ def save(space:str,party:str,b:Command,req:Request):
         if old:return {'id':ident,'slot':old['slot']}
         current=checked(call_party(p,'',u=u));rev=current['authority']['revision'];slot='beta-'+ident
         result=checked(call_party(p,'/save','POST',{'slotName':slot},headers={'X-Command-Id':b.commandId,'X-Expected-Revision':str(rev)},u=u))
-        c.execute('INSERT INTO saves VALUES (?,?,?,?,?)',(ident,party,result['sessionId'],slot,time.time()));s.event(c,u['id'],'game_saved',space,party)
+        c.execute('INSERT INTO saves VALUES (?,?,?,?,?)',(ident,party,result['sessionId'],slot,time.time()));c.execute('INSERT OR IGNORE INTO party_sources VALUES (?,?)',(party,p['native']));s.event(c,u['id'],'game_saved',space,party)
     return {'id':ident,'slot':slot}
 @app.post('/api/beta/spaces/{space}/parties/{party}/restore')
 def restore(space:str,party:str,b:Restore,req:Request):
@@ -374,6 +382,7 @@ def restore(space:str,party:str,b:Restore,req:Request):
         result=checked(call_party(p,'/load-slot','POST',{'slotName':saved['slot'],'sessionId':saved['native']},u=u))
         # Saved fiction has NO authority over the control-plane memberships or sessions.
         oldop=checked(backend(space,'/__beta/operator','POST',{'session':result['sessionId']}))
+        c.executemany('INSERT OR IGNORE INTO party_sources VALUES (?,?)',[(party,p['native']),(party,result['sessionId'])]);
         c.execute('UPDATE parties SET native=?,op=? WHERE id=?',(result['sessionId'],oldop['token'],party));c.execute("UPDATE participants SET cap='' WHERE party=?",(party,));s.event(c,u['id'],'fiction_restored',space,party)
     return {'restored':True}
 class GM(Body):user:str;active:bool=True
@@ -405,7 +414,7 @@ def play(req:Request,space:str,party:str):
     u=user(req);p,m=player_context(u,space,party)
     sp=space_detail(space,req)['space']
     # Full navigation/context boundary; subsequent requests remain bound to this immutable pair.
-    bootstrap={'space':space,'party':party,'native':p['native'],'seat':m['seat'],'actor':m['actor'],'spaceName':sp['name'],'partyName':p['name']}
+    bootstrap={'space':space,'party':party,'native':p['native'],'seat':m['seat'],'actor':m['actor'],'spaceName':sp['name'],'partyName':p['name'],'synthetic':bool(sp['synthetic'])}
     page=(CODE_ROOT/'branch_demo_static/table.html').read_text()
     script=(CODE_ROOT/'beta/game_bridge.js').read_text().replace('/*CONTEXT*/',json.dumps(bootstrap).replace('<','\\u003c'))
     return HTMLResponse(page.replace('<head>','<head><script>'+script+'</script>',1))
@@ -419,6 +428,6 @@ def costs(req:Request,space:str,party:str):
         if not policy or not policy[0]:return HTMLResponse('<html lang="fr"><h1>Partage des coûts désactivé</h1><p>Le gestionnaire peut autoriser cette consultation.</p><a href="/">Retour au portail</a></html>',status_code=403)
     page=(CODE_ROOT/'branch_demo_static/ai-costs.html').read_text()
     page=page.replace("'?session='+encodeURIComponent(s.campaign)+'&view='+view", "'?space="+space+"&party="+party+"&view='+view")
-    context={'space':space,'party':party,'native':p['native'],'seat':m['seat'],'actor':m['actor'],'costs':True}
+    context={'space':space,'party':party,'native':p['native'],'seat':m['seat'],'actor':m['actor'],'costs':True,'synthetic':bool(space_detail(space,req)['space']['synthetic'])}
     script=(CODE_ROOT/'beta/game_bridge.js').read_text().replace('/*CONTEXT*/',json.dumps(context).replace('<','\\u003c'))
     return HTMLResponse(page.replace('<script>','<script>'+script+'</script><script>',1))

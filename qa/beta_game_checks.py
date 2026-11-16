@@ -8,9 +8,10 @@ for key in ['a','b']:
         p=dict(db.execute('SELECT * FROM parties WHERE id=?',(x['party'],)).fetchone());m=dict(db.execute('SELECT * FROM participants WHERE party=? AND user=?',(x['party'],credentials[key]['id'])).fetchone())
     x.update(native=p['native'],actor=m['actor'],seat=m['seat']);engine=base+'/engine/api/play/sessions/'+p['native']
     bio='RECETTE SYNTHÉTIQUE : je cherche les causes avant de prendre une décision.'
-    call(key,engine+'/lobby/bio','POST',{'seatId':m['seat'],'bio':bio})
-    call(key,engine+'/lobby/ready','POST',{'seatId':m['seat'],'ready':True})
-    call(key,base+'/launch','POST',{})
+    if p['status']!='playable':
+        call(key,engine+'/lobby/bio','POST',{'seatId':m['seat'],'bio':bio})
+        call(key,engine+'/lobby/ready','POST',{'seatId':m['seat'],'ready':True})
+        call(key,base+'/launch','POST',{})
     view=call(key,engine+'/view');(R/'qa'/('before-'+key+'.json')).write_text(json.dumps(view))
     # Organizer still has no narrative authority, despite owning this party.
     call(key,base+'/audit',expected=403)

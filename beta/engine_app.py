@@ -23,6 +23,21 @@ async def operator(request:Request):
 @inner.get('/__beta/audit/{sid}')
 def audit(sid:str):return regie.bundle(sid)
 
+@inner.post('/__beta/costs')
+async def cost_projection(request:Request):
+    # This private RPC accepts only the control-plane's verified party lineage.
+    # Same durable attempts and projector as the normal RPG routes, no new ledger.
+    from branch_demo.ai_costs import projection
+    b=await request.json()
+    try:data=projection(b['session'],b.get('filters'),source_ids=b['sources'])
+    except (ValueError,OverflowError):raise HTTPException(422,'Filtres invalides.')
+    if b.get('attempt'):
+        row=next((r for r in data['rows'] if r['attempt_id']==b['attempt']),None)
+        if row is None:raise HTTPException(404,'Tentative introuvable.')
+        return row
+    data['canManage']=bool(b.get('manage'))
+    return data
+
 # Root-controlled fixture only: explicitly labelled, never a browser-selectable provider.
 if os.environ.get('TALEVYR_BETA_TEST_MODE')=='1':
     from qa.beta_provider import provider

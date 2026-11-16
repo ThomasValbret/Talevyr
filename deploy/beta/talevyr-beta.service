@@ -5,7 +5,7 @@ After=network.target
 User=talevyr-beta
 Group=talevyr-beta
 SupplementaryGroups=talevyr-beta-runtime
-WorkingDirectory=/opt/Talevyr-beta
+WorkingDirectory=@RELEASE@
 Environment=TALEVYR_BETA_ROOT=/var/lib/talevyr-beta
 Environment=TALEVYR_BETA_URL=https://talevyr.intelmusic.tech
 EnvironmentFile=/var/lib/talevyr-beta/release.env

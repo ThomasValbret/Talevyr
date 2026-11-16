@@ -24,6 +24,7 @@ def init():
         CREATE TABLE IF NOT EXISTS memberships(space TEXT REFERENCES spaces(id),user TEXT REFERENCES users(id),role TEXT,active INTEGER DEFAULT 1,PRIMARY KEY(space,user));
         CREATE TABLE IF NOT EXISTS parties(id TEXT PRIMARY KEY,space TEXT REFERENCES spaces(id),name TEXT,native TEXT,op TEXT,join_code TEXT,status TEXT,created_by TEXT,request_id TEXT,UNIQUE(space,request_id));
         CREATE TABLE IF NOT EXISTS party_setup(party TEXT PRIMARY KEY REFERENCES parties(id),payload TEXT);
+        CREATE TABLE IF NOT EXISTS party_sources(party TEXT REFERENCES parties(id),native TEXT,PRIMARY KEY(party,native));
         CREATE TABLE IF NOT EXISTS party_policy(party TEXT PRIMARY KEY REFERENCES parties(id),cost_sharing INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS participants(party TEXT REFERENCES parties(id),user TEXT REFERENCES users(id),active INTEGER DEFAULT 1,seat TEXT DEFAULT '',actor TEXT DEFAULT '',cap TEXT DEFAULT '',PRIMARY KEY(party,user));
         CREATE TABLE IF NOT EXISTS gm(party TEXT REFERENCES parties(id),user TEXT REFERENCES users(id),active INTEGER,PRIMARY KEY(party,user));
@@ -31,6 +32,7 @@ def init():
         CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,at REAL,user TEXT,space TEXT,party TEXT,kind TEXT,payload TEXT);
         CREATE TABLE IF NOT EXISTS rate(key TEXT PRIMARY KEY,start REAL,count INTEGER);
         ''')
+        c.execute("INSERT OR IGNORE INTO party_sources SELECT id,native FROM parties WHERE native!=''")
 def password(value):
     if not 12<=len(value)<=256:raise HTTPException(422,'Mot de passe : 12 à 256 caractères.')
     salt=secrets.token_bytes(16);return salt.hex()+':'+hashlib.scrypt(value.encode(),salt=salt,n=16384,r=8,p=1,dklen=64).hex()

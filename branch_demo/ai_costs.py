@@ -28,12 +28,14 @@ def update_sharing(sid,enabled):
     finally:c.close()
     return {'sessionId':sid,'sharingEnabled':bool(enabled)}
 
-def projection(sid,filters=None):
+def projection(sid,filters=None,*,source_ids=None):
     filters=filters or {};s,revision=raw_state(sid);rows=[];first=None;complete=False
     if regie.enabled():
         with regie.db() as c:
-            source=c.execute('SELECT * FROM attempts WHERE sid=? ORDER BY started,id',(sid,)).fetchall()
-            complete=bool(c.execute("SELECT 1 FROM steps WHERE sid=? AND payload LIKE '%/api/play/bootstrap%' LIMIT 1",(sid,)).fetchone())
+            ids=list(dict.fromkeys(source_ids or [sid]))
+            placeholders=','.join('?' for _ in ids)
+            source=c.execute('SELECT * FROM attempts WHERE sid IN ('+placeholders+') ORDER BY started,id',ids).fetchall()
+            complete=bool(c.execute("SELECT 1 FROM steps WHERE sid IN ("+placeholders+") AND payload LIKE '%/api/play/bootstrap%' LIMIT 1",ids).fetchone())
         for x in source:
             p=json.loads(x['payload'])
             if p.get('currency','USD')!='USD':raise ValueError('Devise non prise en charge : aucune conversion implicite')
