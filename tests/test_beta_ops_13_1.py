@@ -7,10 +7,28 @@ import subprocess
 import sys
 from types import SimpleNamespace
 import uuid
+import time
+import pytest
 
 from deploy.beta.backup import perform_backup
 from deploy.beta.install import install_release
 from deploy.beta.ops_runtime import SERVICES
+
+
+@pytest.fixture(autouse=True)
+def controlled_install_readiness_time(monkeypatch):
+    # Only the install module's clock is replaced. No real sleep, service or Docker
+    # call is used by these fixture tests, including persistent startup failures.
+    from deploy.beta import install
+    class Clock:
+        elapsed = 0.0
+        strftime = staticmethod(time.strftime)
+        gmtime = staticmethod(time.gmtime)
+        def monotonic(self):return self.elapsed
+        def sleep(self, seconds):self.elapsed += seconds
+    clock = Clock()
+    monkeypatch.setattr(install, 'time', clock)
+    return clock
 
 
 class FakeRuntime:
@@ -222,3 +240,34 @@ def test_install_unsuccessful_initial_stop_does_not_claim_public_writes_closed(t
     assert proof['observedServices'][SERVICES[2]] is True
     assert not proof['writesSuspended'] and not proof['launchFilesChanged']
     assert json.loads(parts[3].read_text())['sha']=='b'*40
+
+
+def test_install_waits_for_two_transient_identity_failures_before_opening(tmp_path):
+    seen={'count':0,'barriers':[]}
+    def failure(args):
+        if 'beta.preflight' in args:
+            seen['count']+=1
+            seen['barriers'].append((tmp_path/'control/maintenance').exists())
+            return seen['count']<=2
+        return False
+    proof,rt,parts=install_case(tmp_path,failure)
+    assert proof['status']=='ok' and proof['writesReopened']
+    assert seen['count']==3 and seen['barriers']==[True,True,True]
+    assert [a['ready'] for a in proof['readinessAttempts']]==[False,False,True]
+    assert proof['readinessElapsedSeconds']==.5
+    assert proof['errors']==[] # Transient observations are not final failures.
+    assert not (parts[0]/'maintenance').exists()
+    checks=[i for i,a in enumerate(rt.calls) if 'beta.preflight' in a]
+    timer=next(i for i,a in enumerate(rt.calls) if a==('systemctl','start',SERVICES[0]))
+    assert timer>checks[-1]
+
+
+def test_install_persistent_identity_failure_is_bounded_and_never_reopens(tmp_path):
+    proof,rt,parts=install_case(tmp_path,lambda a:'beta.preflight' in a)
+    assert proof['status']=='maintenance' and not proof['writesReopened']
+    assert (parts[0]/'maintenance').exists()
+    assert len(proof['readinessAttempts'])==120
+    assert proof['readinessElapsedSeconds']==proof['readinessTimeoutSeconds']==30
+    assert all(not a['ready'] for a in proof['readinessAttempts'])
+    assert len([e for e in proof['errors'] if e['phase']=='preflight'])==1
+    assert not rt.services[SERVICES[0]] and not rt.services[SERVICES[2]]

@@ -56,3 +56,26 @@ La publication vise uniquement la bêta, après sauvegarde fraîche. Le nouveau 
 En cas d’échec : conserver la maintenance et les données actuelles, corriger/rejouer le candidat qualifié. Ne pas réouvrir une13 writable qui réintroduirait la mutation des slots, et ne pas restaurer automatiquement un ancien contrôle d’accès. Une sauvegarde antérieure ne contient pas les écritures légitimes postérieures. Les versions et configurations antérieures sont conservées; retour sans perte via correction/relancement du code qualifié sur les données actuelles, ou maintenance si le défaut ne permet pas ce retour.
 
 Pas d’ordonnanceur général, pas de tour universel, pas d’élargissement des scénarios fournisseurs. L’incident historique n’est ni confirmé ni infirmé par cette passe. Le financement reste fermé. Le contrat concret suivant est `docs/LOT14_FINANCEMENT_CONTRACT.md`; il inclut la page de régie autorisée des nouvelles parties, avec instant, sources et lignage. Le raccordement de cette page reste à faire : l’API d’audit ne constitue pas une page de consultation livrée.
+
+## Exécution publiée et correctif d’outillage
+
+PR applicative #14 fusionnée normalement : main applicatif `affac899a94ba833bb16fa5cc5ff198ca161b39a`. Bêta effectivement servie sur e97c110, portail PID1350241, deux moteurs RPG sur l’image4d84fd5...; module moteur et ressources vérifiés séparément. Identifiants, biographies et historiques des8+3sessions existantes, droits de comptes et tentatives/réservations de coûts conservés par comparaison avec la sauvegarde fraîche.
+
+Sauvegarde quiescente `/var/backups/talevyr/prompt13/sealed-20261116T224438Z-0e2e2da0`, complète, vérifications d’intégrité et reprise de tous les composants réussies; arrêt/démarrage2,332s. Anciennes copies et données conservées.
+
+Premier préflight de publication refusé : systemd avait rendu la main avant la nouvelle écriture du fichier d’identité. Le contrôle a lu l’ancienPID, a gardé la maintenance et arrêté le candidat **avant toute réouverture**. Même application immuable ensuite démarrée sous maintenance, attente du healthz de la bonne version, préflight strict et identité des deux moteurs vérifiés, puis réouverture le16novembre à22:49:07,232518UTC. Fenêtre d’indisponibilité observée depuis22:46:05,587152UTC :181,645s, distincte des2,332s de sauvegarde. Aucune restauration de données ou repli writable13 n’a été effectué.
+
+L’installateur versionné attend désormais le préflight strict au plus30s, avec tentatives techniques bornées5s et observations transitoires séparées des erreurs finales. Deux échecs transitoires puis succès et un échec persistant sont testés : aucune identité n’est acceptée par défaut. Ce correctif concerne l’outillage, **pas** le SHA applicatif e97c110.61tests ciblés finaux réussis; dont15d’exploitation. La suite n’est pas relancée intégralement pour les seuls rapports.
+
+Outillage corrigé figé : `/opt/talevyr-operations/beta13-1-final/` (SHA dans `.operations-sha`). Pour une future maintenance, utiliser ses `deploy/beta/backup.py` et `deploy/beta/install.py` avec l’interpréteur `/opt/talevyr-beta-env/bin/python`. L’installateur embarqué dans l’archive applicative e97c110 reste conservé pour provenance, mais présente la course de démarrage : ne pas le choisir pour une prochaine bascule.
+
+```sh
+sudo /opt/talevyr-beta-env/bin/python /opt/talevyr-operations/beta13-1-final/deploy/beta/backup.py
+sudo /opt/talevyr-beta-env/bin/python /opt/talevyr-operations/beta13-1-final/deploy/beta/install.py e97c110f73c3dc888f675ca23db589563c4278de sha256:4d84fd5f150dbf7482ed0b0ba4b6c42f6810a192f5b129883fae3ab024a654cc
+```
+
+Ces commandes sont une procédure de maintenance future, pas une nouvelle action demandée maintenant. Toute reprise après échec conserve les écritures présentes. Ni sauvegarde ancienne ni autorisations anciennes ne sont restaurées automatiquement. Pour une panne backend commune, conserver la maintenance et les données; ne pas prétendre que l’ancien13 corrige ce défaut.
+
+Après réouverture : Chromium réel depuis le VPS, DNS public/HTTPS, bureau et390px, connexion, espaces A/B, reprise et quatre vues de coûts fonctionnels sans erreursJS. Aucun parcours authentifié extérieur indépendant revendiqué. Les tests isolés tardifs A/B/E sont distincts de ces consultations publiques. Le staging propre13.1 est arrêté, ses deux conteneurs et volumes sont conservés.
+
+Production historique PID235259 inchangé. Régie historique et site racine conservés. Aucun code ou mot de passe personnel Quentin utilisé; aucune rotation. Financement toujours fermé; zéro appel fournisseur payant ajouté. Dépenses simulées de test explicitement séparées des quinze tentatives historiques.

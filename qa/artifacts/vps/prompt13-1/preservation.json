@@ -1,0 +1,18 @@
+{
+  "existingAccountIdsPreserved": true,
+  "accountAuthorityRowsUnchanged": true,
+  "spaces": [
+    {
+      "space": "ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+      "originalSessions": 8,
+      "idsBiographiesHistoriesPreserved": true,
+      "attemptsAndReservationsUnchanged": true
+    },
+    {
+      "space": "89557f93-20b0-4658-8239-f903805843db",
+      "originalSessions": 3,
+      "idsBiographiesHistoriesPreserved": true,
+      "attemptsAndReservationsUnchanged": true
+    }
+  ]
+}
