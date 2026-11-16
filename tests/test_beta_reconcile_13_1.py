@@ -10,7 +10,10 @@ import uuid
 import pytest
 from beta import store as s
 from beta.reconcile import acknowledge_uncertain, ReconciliationError
-from beta.native_status import command_status_snapshot
+def command_status_snapshot(*args, **kwargs):
+    # The isolated fixture binds db.database.DB_PATH before importing its probe.
+    from beta.native_status import command_status_snapshot as probe
+    return probe(*args, **kwargs)
 
 
 @pytest.fixture

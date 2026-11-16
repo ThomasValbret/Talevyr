@@ -21,6 +21,45 @@ class InstallFailure(RuntimeError):
     pass
 
 
+
+def wait_for_serving_identity(run_command, release, proof, *, timeout_seconds=30.0, interval_seconds=0.25):
+    """Poll the unchanged strict preflight under maintenance, not systemd start state.
+
+    A running unit can precede the application's identity/health readiness. Failed
+    startup observations remain separate from final installation errors; only a
+    complete successful preflight can let the publication barrier be removed.
+    """
+    started = time.monotonic()
+    deadline = started + timeout_seconds
+    proof['readinessAttempts'] = []
+    proof['readinessTimeoutSeconds'] = timeout_seconds
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        result, error = invoke(run_command, [sys.executable, '-m', 'beta.preflight'],
+                               cwd=release, timeout=min(5.0, remaining))
+        ready = error is None and result is not None and result.returncode == 0
+        observation = {'attempt': len(proof['readinessAttempts']) + 1,
+                       'elapsedSeconds': round(time.monotonic() - started, 3),
+                       'ready': ready,
+                       'returncode': result.returncode if result is not None else None}
+        if error:
+            observation['exceptionType'] = error.get('exceptionType')
+        # No stdout/stderr, credentials, private modules or request data are copied
+        # into the transient record. The validator itself is never weakened.
+        proof['readinessAttempts'].append(observation)
+        if ready:
+            proof['readinessElapsedSeconds'] = observation['elapsedSeconds']
+            return True
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        time.sleep(min(interval_seconds, remaining))
+    proof['readinessElapsedSeconds'] = round(time.monotonic() - started, 3)
+    return False
+
+
 def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-beta'),
                     release_root=Path('/opt/talevyr-beta-releases'),
                     backups=Path('/var/backups/talevyr/prompt13'),
@@ -113,10 +152,11 @@ def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-be
         proof['stage'] = 'private-start'
         if not attempt(run_command, ['systemctl', 'start', 'talevyr-beta.service'], proof['errors'], 'start'):
             raise InstallFailure('candidate portal start failed')
-        # The portal serves only non-sensitive healthz while the marker exists.
-        # Actual serving PID/modules/image are verified before data access reopens.
-        if not attempt(run_command, [sys.executable, '-m', 'beta.preflight'], proof['errors'], 'preflight', cwd=release):
-            raise InstallFailure('serving identity preflight failed')
+        # systemctl start acknowledges the unit, not the app's identity file.
+        # The portal still serves only non-sensitive healthz under maintenance.
+        proof['stage'] = 'preflight'
+        if not wait_for_serving_identity(run_command, release, proof):
+            raise InstallFailure('serving identity preflight did not become ready within the bounded wait')
         if publish:
             previous = caddy.read_text()
             shutil.copy2(caddy, backup / 'Caddyfile')
