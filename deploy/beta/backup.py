@@ -89,6 +89,19 @@ def perform_backup(*, root=Path('/var/lib/talevyr-beta'),
                 assert c.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
 
         snapshot(root / 'control.sqlite', backup / 'control/control.sqlite')
+        if (root / 'finance.sqlite').exists():
+            snapshot(root / 'finance.sqlite', backup / 'control/finance.sqlite')
+        # Secrets stay inside this root-only sealed backup, never in QA artifacts.
+        secret_dir=root / 'finance-secrets'
+        if secret_dir.exists():
+            assert secret_dir.is_dir() and not secret_dir.is_symlink()
+            for source in secret_dir.iterdir():
+                assert source.is_file() and not source.is_symlink(), 'Secret symlink requires review'
+                uuid.UUID(source.name)
+                target=backup / 'control/finance-secrets' / source.name
+                target.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+                shutil.copy2(source,target)
+                target.chmod(0o600)
         for name in ('owner-id', 'release.env', 'quentin-activation'):
             p = root / name
             if p.exists():
@@ -129,6 +142,8 @@ def perform_backup(*, root=Path('/var/lib/talevyr-beta'),
     finally:
         # Independent attempts: neither a failing docker start nor a partial stop
         # can skip another engine, the portal, lock release or the timer.
+        if services.get('talevyr-beta-provider.service'):
+            resume_service('talevyr-beta-provider.service')
         for ident, name in containers:
             attempt(run_command, ['docker', 'start', name], proof['errors'], 'resume')
             try:
