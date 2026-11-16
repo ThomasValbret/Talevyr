@@ -60,6 +60,7 @@ def test_relevance_not_technical_revision(capture):
 def test_scrub_and_final_parameters(capture):
     assert regie.clean({'managerCode':'secret','maxTokens':50})=={'managerCode':'[expurgé]','maxTokens':50}
     assert regie.clean({'partyCode':{'managerCopyLine':'HOST PRIVATE JOIN PRIVATE'}})['partyCode']['managerCopyLine']=='[expurgé]'
+    assert set(regie.clean({'tableUrlWithCode':'/table?joinCode=PRIVATE','playerUrlWithCode':'/player?code=PRIVATE','copyLine':'PRIVATE'}).values())=={'[expurgé]'}
     p=payload();a,t=regie.begin_attempt(p,'https://api.openai.com/v1/chat/completions',2)
     assert p['service_tier']=='flex' and p['reasoning_effort']=='none' and t==90
     assert regie.budget()['attempts']==1

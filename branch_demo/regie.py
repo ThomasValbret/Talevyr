@@ -18,7 +18,7 @@ PHASES = ('scenario_plan','npc_and_cast','opening_frame','gm_presenter','npc_dir
 def enabled(): return bool(os.environ.get('TALEVYR_REGIE_DB'))
 def utc(): return datetime.now(timezone.utc).isoformat()
 def clean(value):
-    if isinstance(value,dict): return {k:('[expurgé]' if (k.lower() in SECRET_KEYS and not (k.lower()=='secret' and str(value.get('type') or '') in {'npc','human','ai'} and value.get('id'))) or k.lower().endswith('token') else clean(v)) for k,v in value.items()}
+    if isinstance(value,dict): return {k:('[expurgé]' if (k.lower() in SECRET_KEYS and not (k.lower()=='secret' and str(value.get('type') or '') in {'npc','human','ai'} and value.get('id'))) or (k.lower().endswith('token') or k.lower().endswith('urlwithcode') or k.lower()=='copyline') else clean(v)) for k,v in value.items()}
     if isinstance(value,(list,tuple)): return [clean(x) for x in value]
     if isinstance(value,str): return re.sub(r'(?i)sk-(?:proj-)?[A-Za-z0-9_-]{12,}|Bearer\s+\S+', '[expurgé]',value)
     return value

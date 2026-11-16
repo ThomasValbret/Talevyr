@@ -29,7 +29,7 @@ notes={
 12:('utilisable telle quelle','Après redémarrage, Sable propose une vérification à 02 h 14 sans déplacer Jonah ni décider pour lui.','Continuité de la campagne active vérifiée; le slot a été consulté séparément.','browser-reprise.json et intervention-12-after.json')}
 annotations=[]
 for row in c['interventions']:
-    i=row['index'];matches=[s for s in b['steps'] if (s['payload'].get('request') or {}).get('text')==row['text']] if row.get('kind')!='knowledge_share' else [s for s in b['steps'] if s['payload'].get('path','').endswith('/round/share')]
+    i=row['index'];matches=[s for s in b['steps'] if isinstance(s['payload'].get('request'),dict) and s['payload']['request'].get('text')==row['text']] if row.get('kind')!='knowledge_share' else [s for s in b['steps'] if s['payload'].get('path','').endswith('/round/share')]
     if not matches:continue
     step=matches[-1];grade,observation,hypothesis,evidence=notes[i];prefix=f'Intervention {i:02d} — '
     annotation={'observation':prefix+observation,'expected':'Parcours jouable, audience correcte, conséquences confirmées avant engagement.','severity':grade,'hypothesis':hypothesis,'evidence':evidence+'; step='+step['id']}
