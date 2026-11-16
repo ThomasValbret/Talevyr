@@ -3973,7 +3973,7 @@ function renderCompatibility(data) {
   if (!els.compatibilityView) return;
   if (!rows.length) {
     els.compatibilityView.textContent = data?.complete === false
-      ? 'Les éléments laissés au hasard seront créés ensemble pendant la préparation.'
+      ? 'Les éléments automatiques restent à valider selon le genre et le mode choisis : génération ou bibliothèque compatible. Les choix explicites restent conservés.'
       : 'Les contenus sélectionnés sont compatibles pour commencer.';
     return;
   }
