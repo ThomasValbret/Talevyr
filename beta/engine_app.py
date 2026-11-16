@@ -21,7 +21,10 @@ async def cap(request:Request):
 async def operator(request:Request):
     b=await request.json();return issue_capability(b['session'],role='operator')
 @inner.get('/__beta/audit/{sid}')
-def audit(sid:str):return regie.bundle(sid)
+def audit(sid:str):
+    data=regie.bundle(sid)
+    data.pop('budget',None) # A party-scoped MJ audit does not reveal the space-wide guard.
+    return data
 
 @inner.post('/__beta/costs')
 async def cost_projection(request:Request):

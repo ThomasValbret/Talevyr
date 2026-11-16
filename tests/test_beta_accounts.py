@@ -32,8 +32,12 @@ def test_pending_validation_revocation_and_no_legacy_routes(env):
 def test_invitation_atomic_and_grant_cannot_be_selected_by_form(env):
     c,s,h,pw=env;r=c.post('/api/beta/admin/invitations',json={'level':'manager','hours':1},headers=h);assert r.status_code==200;code=r.json()['code']
     def attempt(n):
-        try:return s.register('simultaneous'+str(n),pw,code)['level']
-        except Exception:return 'denied'
+        from fastapi.testclient import TestClient
+        from beta.app import app
+        with TestClient(app,base_url='https://testserver') as client:
+            r=client.post('/api/beta/register',json={'name':'simultaneous'+str(n),'password':pw,'invitation':code},headers={'Origin':'https://testserver'})
+            assert r.status_code in [200,403]
+            return r.json()['level'] if r.status_code==200 else 'denied'
     with concurrent.futures.ThreadPoolExecutor(2) as pool:results=list(pool.map(attempt,[1,2]))
     assert sorted(results)==['denied','manager']
     r=c.post('/api/beta/register',json={'name':'escalate','password':pw,'level':'manager'},headers=h);assert r.status_code==422
@@ -66,6 +70,8 @@ def test_legacy_admin_public_bootstrap_and_delegate_password(env,monkeypatch,tmp
     assert native.post('/api/play/admin/configure',json={'password':pw}).status_code==403
     admin.configure_admin_password(pw);owner=admin.login_admin(pw)['token'];d=admin.create_delegate_code(owner);delegate=admin.redeem_delegate_code(d['code'])['token']
     with pytest.raises(PermissionError):admin.change_admin_password(delegate,'unauthorized-password')
+    assert native.post('/api/play/admin/change-password',json={'token':delegate,'newPassword':'unauthorized-password'}).status_code==403
+    assert native.post('/api/play/admin/delegate',json={'token':delegate}).status_code==403
     admin._config_path().write_text('invalid JSON')
     with pytest.raises(PermissionError):admin.configure_admin_password('another-password')
     assert native.post('/api/play/admin/configure',json={'password':pw}).status_code==403
@@ -91,3 +97,30 @@ def test_new_recovery_revokes_old_code_without_name_based_authority(env):
     assert c.post('/api/beta/activate',json={'kind':'recovery','code':first,'password':pw},headers=h).status_code==403
     assert c.post('/api/beta/activate',json={'kind':'recovery','code':second,'password':pw},headers=h).status_code==200
     with s.db() as db:row=db.execute('SELECT super,status FROM users WHERE id=?',(u['id'],)).fetchone();assert not row['super'] and row['status']=='pending'
+
+
+def test_pending_party_invite_does_not_validate_and_unreadable_owner_is_closed(env,monkeypatch):
+    c,s,h,pw=env
+    from fastapi.testclient import TestClient
+    from beta.app import app
+    pending=s.register('pending_party_player',pw)
+    with s.db() as db:
+        owner=db.execute('SELECT id FROM users WHERE super=1').fetchone()[0]
+        sp=s.uid();party=s.uid()
+        db.execute("INSERT INTO spaces(id,owner,name,status) VALUES (?,?,?,'queued')",(sp,owner,'isolated'))
+        db.execute("INSERT INTO parties VALUES (?,?,?,?,?,?,?,?,?)",(party,sp,'isolated','','','','preparation',owner,'test-key'))
+        code=s.issue_code(db,'party',target=party,space=sp)
+    p=TestClient(app,base_url='https://testserver');r=p.post('/api/beta/login',json={'name':pending['name'],'password':pw},headers=h);ph={'Origin':h['Origin'],'X-Beta-CSRF':r.json()['csrf']}
+    assert p.post('/api/beta/redeem',json={'code':code},headers=ph).status_code==403
+    with s.db() as db:assert db.execute('SELECT remaining FROM codes WHERE hash=?',(s.digest(code),)).fetchone()[0]==1
+    assert c.patch('/api/beta/admin/users/'+pending['id'],json={'status':'active','level':'player'},headers=h).status_code==200
+    assert p.post('/api/beta/redeem',json={'code':code},headers=ph).status_code==200
+    assert p.post('/api/beta/redeem',json={'code':code},headers=ph).status_code==403
+    from pathlib import Path
+    read=Path.read_text
+    def unreadable(self,*args,**kw):
+        if self==s.ROOT/'owner-id':raise PermissionError('isolated unreadable config')
+        return read(self,*args,**kw)
+    monkeypatch.setattr(Path,'read_text',unreadable)
+    assert p.get('/').status_code==503
+    assert p.post('/api/play/admin/configure',json={'password':pw},headers=ph).status_code==503

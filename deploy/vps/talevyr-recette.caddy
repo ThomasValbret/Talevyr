@@ -1,6 +1,9 @@
 
 # Talevyr Prompt12 — dedicated recipe; no production routing change.
 talevyr-recette.intelmusic.tech {
+    # Legacy owner setup/delegation mutations remain local-only; no owner claim from Internet.
+    @legacy_owner_mutation path /api/play/admin/configure /api/play/admin/change-password /api/play/admin/delegate /api/play/admin/delegate/redeem /api/play/admin/redeem
+    respond @legacy_owner_mutation "Administration locale requise" 403
     @root path /
     redir @root /regie 302
     @foreign_origin {
