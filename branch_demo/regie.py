@@ -26,11 +26,14 @@ def clean(value):
 def db():
     path=Path(os.environ['TALEVYR_REGIE_DB']);path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
     c=sqlite3.connect(path,timeout=30);c.row_factory=sqlite3.Row
+    c.execute('PRAGMA temp_store=MEMORY')
     c.executescript('''CREATE TABLE IF NOT EXISTS snapshots(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS steps(id TEXT PRIMARY KEY,run TEXT,sid TEXT,kind TEXT,started TEXT,ended TEXT,before_id TEXT,after_id TEXT,payload TEXT);
     CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY,run TEXT,step TEXT,sid TEXT,phase TEXT,status TEXT,bound REAL,cost REAL,started TEXT,ended TEXT,payload TEXT,cancelled INTEGER DEFAULT 0);
     CREATE TABLE IF NOT EXISTS annotations(id TEXT PRIMARY KEY,step TEXT,created TEXT,payload TEXT);
-    CREATE TABLE IF NOT EXISTS connection_aliases(reference_hash TEXT PRIMARY KEY, alias TEXT UNIQUE);''')
+    CREATE TABLE IF NOT EXISTS connection_aliases(reference_hash TEXT PRIMARY KEY, alias TEXT UNIQUE);
+    CREATE INDEX IF NOT EXISTS regie_steps_started ON steps(started);
+    CREATE INDEX IF NOT EXISTS regie_attempts_started ON attempts(started);''')
     return c
 
 def identify_connection(provider, reference):
