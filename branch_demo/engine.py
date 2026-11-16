@@ -9933,6 +9933,8 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     _refresh_runtime_systems(state)
     _sync_actor_memory_from_state(state)
     _initial_scene_sketches(state)
+    if config.get('_betaContext'):
+        state.setdefault('meta', {})['betaContext'] = deepcopy(config['_betaContext'])
     _sessions_api().update_session_workspace_state(session['id'], json.dumps(state))
     if staged_launch:
         start_async_preparation_worker(session['id'])

@@ -91,3 +91,15 @@ def test_local_api_zero_does_not_invent_hosting_price(world):
         row=db.execute('SELECT payload FROM attempts WHERE id=?',(ident,)).fetchone();p=json.loads(row[0]);p['provider']='ollama';p['simulation']=True;p['request']['model']=p['response']['model']='local-simulated';db.execute('UPDATE attempts SET payload=? WHERE id=?',(json.dumps(p),ident))
     row=read(c,sid,host).json()['rows'][0]
     assert row['estimated_cost']==0 and row['compute_cost']=='non évalué' and row['simulation'] is True
+
+
+def test_explicit_control_plane_lineage_reuses_attempts_without_reallocation(world):
+    c,r,(sid,host,player),(other,other_host,_),event=world
+    event(sid,.001);event(other,.003)
+    from branch_demo.ai_costs import projection
+    # Only the protected beta RPC supplies a verified stable-party lineage.
+    combined=projection(other,source_ids=[sid,other,sid])
+    assert combined['summary']['estimated_subtotal']==pytest.approx(.004)
+    assert combined['summary']['attempts']==2
+    assert read(c,other,other_host,query='?source_ids='+sid).json()['summary']['estimated_subtotal']==pytest.approx(.003)
+    assert read(c,sid,host).json()['summary']['estimated_subtotal']==pytest.approx(.001)

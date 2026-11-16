@@ -1,0 +1,20 @@
+{
+  "sha": "6636788bc567df5bce67db436a20ab1ec6a5e291",
+  "replayedExistingCommandTwice": true,
+  "cachedCommandRecords": 1,
+  "historyUnchanged": true,
+  "revisionUnchanged": true,
+  "confirmedBiographyExactlyPreserved": true,
+  "playerProjectionContainsHistory": true,
+  "locations": {
+    "playerLocation": null,
+    "sceneLocation": "Val des pèlerins",
+    "lastPassage": {
+      "recorded": false,
+      "location": null,
+      "text": ""
+    }
+  },
+  "realContainerRestartPreviouslyObserved": true,
+  "providerCalls": 0
+}

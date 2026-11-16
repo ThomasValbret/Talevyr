@@ -25,9 +25,9 @@ def _read_config() -> dict[str, Any]:
     try:
         data = json.loads(config_path.read_text(encoding='utf-8'))
     except Exception:
-        return {'configured': False, 'passwordHash': '', 'delegates': []}
-    if not isinstance(data, dict):
-        return {'configured': False, 'passwordHash': '', 'delegates': []}
+        raise PermissionError('Configuration administrative illisible : intervention locale requise.') from None
+    if not isinstance(data, dict) or 'configured' not in data or (data.get('configured') and not data.get('passwordHash')):
+        raise PermissionError('Configuration administrative invalide : intervention locale requise.')
     delegates = [row for row in (data.get('delegates') or []) if isinstance(row, dict)]
     return {
         'configured': bool(data.get('configured')),
@@ -87,7 +87,8 @@ def require_admin(token: str) -> dict[str, Any]:
 
 
 def change_admin_password(token: str, new_password: str) -> dict[str, Any]:
-    require_admin(token)
+    if require_admin(token).get('kind') != 'owner':
+        raise PermissionError('Seul le propriétaire peut modifier son mot de passe.')
     new_password = str(new_password or '')
     if len(new_password) < 4:
         raise ValueError('New admin password must be at least 4 characters long.')
@@ -99,7 +100,8 @@ def change_admin_password(token: str, new_password: str) -> dict[str, Any]:
 
 
 def create_delegate_code(token: str, *, label: str = '') -> dict[str, Any]:
-    require_admin(token)
+    if require_admin(token).get('kind') != 'owner':
+        raise PermissionError('Seul le propriétaire peut émettre une délégation.')
     config = _read_config()
     code = secrets.token_urlsafe(10)
     delegates = [row for row in (config.get('delegates') or []) if isinstance(row, dict)]

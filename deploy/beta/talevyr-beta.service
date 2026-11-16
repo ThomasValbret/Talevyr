@@ -1,0 +1,23 @@
+[Unit]
+Description=Talevyr beta account portal and scoped game gateway
+After=network.target
+[Service]
+User=talevyr-beta
+Group=talevyr-beta
+SupplementaryGroups=talevyr-beta-runtime
+WorkingDirectory=@RELEASE@
+Environment=TALEVYR_BETA_ROOT=/var/lib/talevyr-beta
+Environment=TALEVYR_BETA_URL=https://talevyr.intelmusic.tech
+EnvironmentFile=/var/lib/talevyr-beta/release.env
+ExecStart=/opt/talevyr-beta-env/bin/python -m uvicorn beta.app:app --host 127.0.0.1 --port 18130 --workers 1 --no-access-log --forwarded-allow-ips=127.0.0.1
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/talevyr-beta
+ReadOnlyPaths=/var/lib/talevyr-beta-spaces
+InaccessiblePaths=/var/run/docker.sock /opt/Talevyr /opt/Talevyr-release /var/lib/talevyr/production-v2 /var/lib/talevyr-prompt11
+MemoryMax=768M
+CPUQuota=100%
+[Install]
+WantedBy=multi-user.target

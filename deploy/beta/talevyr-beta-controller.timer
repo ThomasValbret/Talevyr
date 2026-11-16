@@ -1,0 +1,7 @@
+[Unit]
+Description=Poll the bounded Talevyr provisioning queue
+[Timer]
+OnBootSec=10
+OnUnitActiveSec=3
+[Install]
+WantedBy=timers.target

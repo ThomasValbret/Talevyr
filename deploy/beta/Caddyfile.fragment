@@ -1,0 +1,14 @@
+# Additive beta host only. Run beta.preflight before Caddy publication/reload.
+talevyr.intelmusic.tech {
+    request_body {
+        max_size 1MB
+    }
+    header {
+        Cache-Control "no-store"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+    reverse_proxy 127.0.0.1:18130 {
+        flush_interval -1
+    }
+}
