@@ -63,6 +63,8 @@ def projection(sid,filters=None):
                 if receipt.get('path','').endswith('/save') and (receipt.get('response') or {}).get('sessionId')==sid:
                     origin={'reference':'source-'+__import__('hashlib').sha256(step['sid'].encode()).hexdigest()[:12], 'relationship':'copie de sauvegarde', 'historical_costs_reallocated':False,'source':'reçu natif de sauvegarde capturé'}
                     break
+    for row in rows:
+        row['related_attempt_ids']=[other['attempt_id'] for other in rows if row['step_id'] and other['step_id']==row['step_id'] and other['attempt_id']!=row['attempt_id']]
     all_rows=rows
     for key in ('phase','role_id','provider','model','status','connection_alias','served_mode','attempt_id'):
         if filters.get(key):rows=[r for r in rows if r[key]==filters[key]]

@@ -2245,6 +2245,9 @@ def api_ai_costs(session_id: str, view_name: str, request: Request):
     try:data=projection(session_id,{k:v for k,v in request.query_params.items() if k in {'start','end','phase','role_id','provider','model','status','connection_alias','served_mode','attempt_id'}})
     except (ValueError,OverflowError):raise HTTPException(422,'Filtres invalides')
     data['canManage']=cap.role=='operator'
+    if cap.role=='operator':
+        for row in data['rows']:
+            if row.get('step_id'):row['regie_href']='/regie#step-'+row['step_id']
     # No prompts, response bodies, NPC names, settings, private events or credentials
     # are present even for the operator in this accounting projection.
     return JSONResponse(data,headers={'Cache-Control':'no-store'})
