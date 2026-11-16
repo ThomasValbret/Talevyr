@@ -55,6 +55,14 @@ def projection(sid,filters=None):
                 'rates':p.get('ratesAppliedUSDPerMillion') or p.get('ratesStandardUSDPerMillion'),'compute_cost':'non évalué' if p.get('provider') in ('ollama','lm_studio','llama_cpp') else 'sans objet',
                 'uncertainty':'usage ou coût non connu; réservation conservée' if x['cost'] is None else 'estimation, pas facture; durée de cache selon compteurs disponibles'}
             first=first or row['started_utc'];rows.append(row)
+    origin=None
+    if regie.enabled():
+        with regie.db() as c:
+            for step in c.execute("SELECT sid,payload FROM steps WHERE payload LIKE '%/save%' ORDER BY started"):
+                receipt=json.loads(step['payload'])
+                if receipt.get('path','').endswith('/save') and (receipt.get('response') or {}).get('sessionId')==sid:
+                    origin={'reference':'source-'+__import__('hashlib').sha256(step['sid'].encode()).hexdigest()[:12], 'relationship':'copie de sauvegarde', 'historical_costs_reallocated':False,'source':'reçu natif de sauvegarde capturé'}
+                    break
     all_rows=rows
     for key in ('phase','role_id','provider','model','status','connection_alias','served_mode','attempt_id'):
         if filters.get(key):rows=[r for r in rows if r[key]==filters[key]]
@@ -68,7 +76,7 @@ def projection(sid,filters=None):
         if r['estimated_cost'] is not None:total+=r['estimated_cost']
         cumulative.append({'utc':r['started_utc'],'estimated_subtotal':total,'cost_known':r['estimated_cost'] is not None,'attempt_id':r['attempt_id']})
     return {'campaign_id':sid,'revision':revision,'sharingEnabled':bool(s.get('config',{}).get('shareAiCosts',False)),'currency':'USD','summary':summary(rows),
-        'coverage':{'complete_for_this_run':complete,'first_captured_utc':first,'label':'Collecte active avant création; préparation dédiée incluse' if complete else ('Collecte partielle depuis le premier envoi capturé' if all_rows else 'Historique non instrumenté; aucun coût reconstitué'),
+        'coverage':{'provenance':origin,'complete_for_this_run':complete,'first_captured_utc':first,'label':'Collecte active avant création; préparation dédiée incluse' if complete else ('Collecte partielle depuis le premier envoi capturé' if all_rows else 'Historique non instrumenté; aucun coût reconstitué'),
                     'reuse':'Les coûts historiques d’autres campagnes ne sont pas recopiés; aucune clé de répartition inventée.'},
         'filters':filters,'options':{key:sorted({r[key] for r in all_rows}) for key in ('phase','role_id','provider','model','status','connection_alias','served_mode','attempt_id')},
         'rows':rows,'groups':{'role':groups('role'),'phase':groups('phase'),'model':groups('model'),'provider':groups('provider')},'cumulative':cumulative,

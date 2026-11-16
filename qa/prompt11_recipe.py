@@ -73,4 +73,4 @@ elif mode=='save':
     c=context();c['saved']=req(f'sessions/{c["sid"]}/save',{'slotName':'prompt11-continuite'},c['host'],True);save_ctx(c);snapshot(c,'before-shutdown');print('Sauvegarde durable créée')
 elif mode=='resume':
     c=context();c['host']=req(f'sessions/{c["sid"]}/authorize-manager',{'managerCode':c['managerCode']})['operatorCapability']['token'];save_ctx(c)
-    r=req(f'sessions/{c["sid"]}/load-slot',{'slotName':'prompt11-continuite','sessionId':c['saved']['sessionId']},c['host']);snapshot(c,'after-restart');print('Sauvegarde reprise dans le nouveau processus')
+    r=req(f'sessions/{c["sid"]}/load-slot',{'slotName':'prompt11-continuite','sessionId':c['saved']['sessionId']},c['host']);(ROOT/'loaded-slot.json').write_text(json.dumps(r,ensure_ascii=False));snapshot(c,'after-restart');print('Campagne active relue après redémarrage; slot de sauvegarde consulté séparément')

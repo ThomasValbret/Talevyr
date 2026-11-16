@@ -64,3 +64,13 @@ def test_share_revoke_details_exports_and_pure_reads(world):
     assert toggle(c,sid,host,False).status_code==200
     for view in urls:assert read(c,sid,player,view).status_code==403
     assert read(c,other[0],other[1],'attempts/'+ident).status_code==404
+
+def test_native_saved_copy_does_not_copy_expenses(world):
+    c,r,(sid,host,player),other,event=world;event(sid,.003,phase='scenario_plan')
+    before=r.budget()['attempts'];revision=c.get(f'/api/play/sessions/{sid}',headers={'X-Table-Capability':host}).json()['authority']['revision']
+    saved=c.post(f'/api/play/sessions/{sid}/save',json={'slotName':'cost-copy-fixture'},headers={'X-Table-Capability':host,'X-Command-Id':uuid.uuid4().hex,'X-Expected-Revision':str(revision)})
+    assert saved.status_code==200,saved.text
+    copy_sid=saved.json()['sessionId'];copy_host=c.post(f'/api/play/sessions/{copy_sid}/authorize-manager',json={'managerCode':'fixture-host'}).json()['operatorCapability']['token']
+    costs=read(c,copy_sid,copy_host).json();assert costs['summary']['attempts']==0 and costs['summary']['estimated_subtotal']==0
+    assert costs['coverage']['provenance']['historical_costs_reallocated'] is False
+    assert r.budget()['attempts']==before

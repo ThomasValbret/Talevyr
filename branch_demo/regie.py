@@ -111,6 +111,9 @@ def phase_call(fn):
     return wrapped
 
 def begin_attempt(payload, url, timeout):
+    if enabled() and os.environ.get('TALEVYR_INFERENCE_PAUSED')=='1':
+        from branch_demo.providers import ProviderCallError
+        raise ProviderCallError('Recette terminée : les inférences sont suspendues, historique consultable.')
     configured=CURRENT.get().get('policy')
     if configured and payload.get('model','').startswith('gpt-6'):
         payload.update(service_tier=configured['serviceTier'],reasoning_effort=configured['reasoningEffort'])
@@ -226,4 +229,4 @@ def bundle(sid='',run=''):
 def budget():
     with db() as c:
         r=c.execute('SELECT count(*),coalesce(sum(cost),0),coalesce(sum(CASE WHEN cost IS NULL THEN bound ELSE 0 END),0) FROM attempts').fetchone()
-    return {'attempts':r[0],'estimatedUpperUSD':r[1],'outstandingReservationsUSD':r[2],'limitUSD':min(1.,float(os.environ.get('TALEVYR_BUDGET_USD','1'))),'attemptLimit':min(80,int(os.environ.get('TALEVYR_ATTEMPT_LIMIT','80'))),'invoiceKnown':False}
+    return {'attempts':r[0],'estimatedUpperUSD':r[1],'outstandingReservationsUSD':r[2],'limitUSD':min(1.,float(os.environ.get('TALEVYR_BUDGET_USD','1'))),'attemptLimit':min(80,int(os.environ.get('TALEVYR_ATTEMPT_LIMIT','80'))),'invoiceKnown':False,'inferencesPaused':os.environ.get('TALEVYR_INFERENCE_PAUSED')=='1'}
