@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from branch_demo import character_rules as char_rules, character_service as char_service
+from branch_demo import character_rules as char_rules, character_service as char_service, campaign_frame
 
 import hashlib
 import json
@@ -4131,6 +4131,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     )
     user = {
         'task': 'enrich_or_replace_scenario_plan_for_launch_preparation',
+        'campaignFrame': campaign_frame.context(state),
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
             'title': 'short title',
@@ -4365,6 +4366,7 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     )
     user = {
         'task': 'refine_npc_and_cast_for_launch_preparation',
+        'campaignFrame': campaign_frame.context(state),
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
             'npcUpdates': [{'id': 'existing id when possible', 'name': 'npc name', 'role': 'table role', 'voice': 'voice cue', 'hook': 'immediate table hook', 'agenda': 'what the npc wants', 'secret': 'short hidden pressure'}],
@@ -4505,14 +4507,17 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
     )
     user = {
         'task': 'write_opening_frame_for_launch_preparation',
+        'campaignFrame': campaign_frame.context(state),
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
+            'locationRef': {'id': (state.get('campaignFrame') or {}).get('sceneLocationId'), 'label': scene.get('location')},
             'title': 'short scene title',
             'text': '2 or 3 compact paragraphs spoken by the GM at table opening',
             'openingPressure': 'visible pressure',
             'firstChoices': ['choice/question/action offered to players'],
             'memorySeeds': ['short persistent opening fact'],
         },
+        'locationContract': {'locationRef': {'id': (state.get('campaignFrame') or {}).get('sceneLocationId'), 'label': scene.get('location')}, 'rule':'Keep accepted place identity, actors and rules. A different place is an unaccepted proposal, never silently canon. Approved aliases are in campaignFrame.'},
         'currentOpeningFrame': {'title': opening.get('title'), 'text': str(opening.get('text') or '')[:1200], 'location': opening.get('location')},
         'scene': {'location': scene.get('location'), 'objective': scene.get('objective'), 'danger': scene.get('danger')},
         'providerScenarioPlan': prepared.get('providerScenarioPlan') if isinstance(prepared.get('providerScenarioPlan'), dict) else {},
@@ -4574,6 +4579,7 @@ def _apply_provider_opening_frame_branch(state: dict[str, Any]) -> dict[str, Any
         )
         payload = _extract_json_object_from_text(str(result.get('text') or ''))
         provider_opening = _normalize_provider_opening_frame(payload)
+        campaign_frame.validate_opening(state, provider_opening)
         if not _opening_text_usable_for_language(provider_opening.get('text'), (state.get('config') or {}).get('language', 'fr')):
             raise ValueError('La scène reçue ne respecte pas la langue choisie.')
     except Exception as exc:
@@ -4787,6 +4793,7 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
         artifact['connector'] = connector
     else:
         artifact['summary'] = 'Async preparation task checkpointed.'
+    artifact['inputFingerprint'] = campaign_frame.fingerprint(state, task_id)
     tasks[str(task_id)] = artifact
     store['tasks'] = tasks
     store['updatedAt'] = now
@@ -4891,9 +4898,10 @@ def _execute_preparation_checkpoint(state: dict[str, Any], task_id: str, task: d
 
 
 def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool = False, now: datetime | None = None) -> bool:
+    invalidated = campaign_frame.invalidate_changed(state)
     from branch_demo.preparation_choices import active_categories
     if active_categories(state):
-        return False
+        return bool(invalidated)
     prep = state.get('asyncPreparation') if isinstance(state.get('asyncPreparation'), dict) else None
     if not prep or not bool(prep.get('enabled', True)):
         return False
@@ -4902,7 +4910,7 @@ def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool
         return False
     now_dt = now or _utc_dt()
     now_stamp = now_dt.isoformat()
-    changed = False
+    changed = bool(invalidated)
     events = prep.get('events') if isinstance(prep.get('events'), list) else []
 
     for _ in range(3):
@@ -9409,21 +9417,21 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     if auto_generate and not config.get('worldId') and custom_world is None:
         world = generate_world_from_minimal_intent(launch_intent, seed=seed, language=_normalize_language(config.get('language')))
     else:
-        world = resolve_or_inline_selection('worlds', chosen_id=config.get('worldId'), custom_payload=custom_world, randomize=randomize and not config.get('worldId'), rng=rng)
+        world = (resolve_or_inline_selection('worlds', chosen_id=config.get('worldId'), custom_payload=custom_world, rng=rng) if config.get('worldId') or custom_world is not None else campaign_frame.default_pack('worlds', launch_intent['settingGenre'], randomize=randomize, rng=rng))
     effective_ruleset_id = str(config.get('rulesetId') or '')
-    if auto_generate and not effective_ruleset_id and custom_ruleset is None:
+    if not effective_ruleset_id and custom_ruleset is None:
         effective_ruleset_id = recommended_ruleset_id(launch_intent)
     ruleset = resolve_or_inline_selection('rulesets', chosen_id=effective_ruleset_id or config.get('rulesetId'), custom_payload=custom_ruleset, randomize=randomize and not effective_ruleset_id, rng=rng)
-    if config.get('castId') or custom_cast is not None or randomize or ruleset.id not in set(reference_rule_system_ids()):
+    if config.get('castId') or custom_cast is not None:
         cast = resolve_or_inline_selection('casts', chosen_id=config.get('castId'), custom_payload=custom_cast, randomize=randomize and not config.get('castId'), rng=rng)
     else:
-        cast = resolve_affinity_selection('casts', anchors=[world, ruleset], rng=rng)
-    if auto_generate:
+        cast = campaign_frame.default_pack('casts', launch_intent['settingGenre'], anchors=[world, ruleset], randomize=randomize, rng=rng)
+    if auto_generate and not config.get('scenarioId') and custom_scenario is None:
         scenario = generate_scenario_from_minimal_intent(launch_intent, world=world, ruleset_id=ruleset.id, seed=seed, language=_normalize_language(config.get('language')))
-    elif config.get('scenarioId') or custom_scenario is not None or randomize or ruleset.id not in set(reference_rule_system_ids()):
+    elif config.get('scenarioId') or custom_scenario is not None:
         scenario = resolve_or_inline_selection('scenarios', chosen_id=config.get('scenarioId'), custom_payload=custom_scenario, randomize=randomize and not config.get('scenarioId'), rng=rng)
     else:
-        scenario = resolve_affinity_selection('scenarios', anchors=[world, ruleset], rng=rng)
+        scenario = campaign_frame.default_pack('scenarios', launch_intent['settingGenre'], anchors=[world, ruleset], randomize=randomize, rng=rng)
 
     modules = [world.module, ruleset.module, cast.module, scenario.module]
     runtime_settings = materialize_runtime_settings_from_modules(modules, tab_id=DEFAULT_TAB_ID)
@@ -9715,6 +9723,7 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     )
 
     state = {
+        'campaignFrame':campaign_frame.accepted(config, launch_intent, world, ruleset, cast, scenario, {'location':scene_location}, actors),
         'characterCatalog':character_catalog,'partyBlueprint':party_blueprint,
         'version': 'table_vivante_rpg_v6',
         'projectId': project['id'],
@@ -11759,7 +11768,10 @@ def set_lobby_ready(session_id: str, *, seat_id: str, ready: bool) -> dict[str, 
     row = next((r for r in player_readiness(state)['players'] if r['seatId'] == seat_id.strip()), None)
     if not row or not row['assigned']:
         raise ValueError('Une fiche de personnage doit être attribuée avant de confirmer.')
-    if ready:char_service.validate_actor(state,char_service.own_actor(state,seat_id.strip()))
+    if ready:
+        actor = char_service.own_actor(state,seat_id.strip())
+        char_service.validate_actor(state,actor)
+        actor['mechanicalChoiceConfirmation'] = {'roleId':actor.get('characterBuild',{}).get('roleId'),'source':'player_ready_confirmation'}
     flags = lobby.get('ready') if isinstance(lobby.get('ready'), dict) else {}
     flags[seat_id.strip()] = bool(ready)
     lobby['ready'] = flags

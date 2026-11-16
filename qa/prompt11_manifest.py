@@ -1,7 +1,8 @@
 """Prepare a verified source manifest outside the recipe's masked Git directory."""
-import hashlib,json,subprocess
+import hashlib,json,subprocess,os
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];DATA=Path('/var/lib/talevyr-prompt11')
+ROOT=Path(__file__).resolve().parents[1];DATA=Path(os.environ.get('TALEVYR_RECIPE_ROOT','/var/lib/talevyr-prompt11')).resolve()
+assert DATA.is_relative_to('/var/lib/talevyr-prompt11'), 'Recipe manifest must stay in its isolated storage'
 paths=['main.py','branch_demo','branch_demo_static','qa/prompt11_server.py']
 subprocess.run(['git','-C',str(ROOT),'diff','--exit-code','HEAD','--',*paths],check=True)
 files=subprocess.check_output(['git','-C',str(ROOT),'ls-files','--',*paths],text=True).splitlines()

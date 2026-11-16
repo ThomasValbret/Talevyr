@@ -1341,7 +1341,8 @@ function renderSetupTruth() {
   const bits = [];
   bits.push(generated ? 'Un nouveau scénario sera créé à partir de vos paramètres.' : 'Le scénario choisi dans la bibliothèque sera utilisé.');
   const constraints = ['worldId','rulesetId','castId'].map(name => els.setupForm[name]).filter(field => field?.value).map(field => field.selectedOptions?.[0]?.textContent || field.value);
-  if (generated && constraints.length) bits.push(`Éléments imposés à la génération : ${constraints.join(' · ')}. Modifiables dans « Bibliothèque et choix manuels ».`);
+  if (constraints.length) bits.push(`Composants explicitement retenus (mélange volontaire conservé) : ${constraints.join(' · ')}. Modifiables dans « Bibliothèque et choix manuels ».`);
+  bits.push('Sans composant explicite : génération selon le genre en mode généré; sélection compatible en mode bibliothèque. Le métier de la fiche se confirme dans le salon, indépendamment de la biographie.');
   bits.push(gmMode === 'ai_gm' ? 'MJ IA par défaut : l’IA arbitre, narre, joue les PNJ et demande les jets nécessaires.' : `Mode MJ : ${gmMode.replace(/_/g, ' ')}.`);
   bits.push(`${humans} joueur(s) humain(s) rejoignent par /table avec un jeton de partie.`);
   bits.push(`${aiPlayers} PJ/compagnon(s) IA dans la table, distincts du MJ.`);
@@ -3972,7 +3973,7 @@ function renderCompatibility(data) {
   if (!els.compatibilityView) return;
   if (!rows.length) {
     els.compatibilityView.textContent = data?.complete === false
-      ? 'Les éléments laissés au hasard seront créés ensemble pendant la préparation.'
+      ? 'Les éléments automatiques restent à valider selon le genre et le mode choisis : génération ou bibliothèque compatible. Les choix explicites restent conservés.'
       : 'Les contenus sélectionnés sont compatibles pour commencer.';
     return;
   }
@@ -4217,10 +4218,10 @@ async function saveCustomPackToLibrary(kind, sourceId) {
   fillSelect('ruleset-select', state.catalog.rulesets);
   fillSelect('cast-select', state.catalog.casts);
   fillSelect('scenario-select', state.catalog.scenarios);
-  prependAutoOption('world-select', 'Auto · générer ou adapter le monde');
+  prependAutoOption('world-select', 'Auto · cadre selon le genre et le mode choisis');
   prependAutoOption('ruleset-select', 'Auto · règles adaptées au type de jeu');
   prependAutoOption('cast-select', 'Auto · casting adapté à la table');
-  prependAutoOption('scenario-select', 'Auto · non utilisé en génération complète');
+  prependAutoOption('scenario-select', 'Auto · scénario de bibliothèque compatible');
   alert(`Saved to ${kind} library.`);
 }
 
@@ -4231,10 +4232,10 @@ async function loadCatalog() {
   fillSelect('ruleset-select', state.catalog.rulesets);
   fillSelect('cast-select', state.catalog.casts);
   fillSelect('scenario-select', state.catalog.scenarios);
-  prependAutoOption('world-select', 'Aléatoire · créer un monde selon mes paramètres');
+  prependAutoOption('world-select', 'Auto · cadre selon le genre et le mode choisis');
   prependAutoOption('ruleset-select', 'Auto · règles adaptées au type de jeu');
   prependAutoOption('cast-select', 'Auto · personnages adaptés au monde');
-  prependAutoOption('scenario-select', 'Aléatoire · créer un nouveau scénario');
+  prependAutoOption('scenario-select', 'Auto · scénario de bibliothèque compatible');
   fillSelect('provider-select', state.catalog.providers, 'Provider');
   fillSelect('prompt-profile-select', state.catalog.promptProfiles || []);
   fillSelect('gm-mode-select', state.catalog.gmModes || [], 'GM mode');

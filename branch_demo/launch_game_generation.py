@@ -76,7 +76,7 @@ def normalize_launch_intent(config: dict[str, Any] | None) -> dict[str, Any]:
         types = ['adventure']
     setting = str(cfg.get('settingGenre') or 'fantasy').strip().lower().replace('-', '_')
     if setting not in SETTING_TO_WORLD_GENRE:
-        setting = 'fantasy'
+        raise ValueError('Genre non disponible : choisissez un genre proposé ou un cadre personnalisé explicite.')
     era = str(cfg.get('era') or '').strip().lower().replace('-', '_') or ERA_DEFAULTS[setting]
     scenario_mode = str(cfg.get('scenarioMode') or 'library').strip().lower()
     if scenario_mode not in {'generate', 'library'}:

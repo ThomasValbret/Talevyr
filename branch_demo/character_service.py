@@ -45,7 +45,7 @@ def preview(state,actor,body):
     if values is not None:
         if mode!='point_buy' and values!=updated['characterBuild']['allocation']:raise ValueError('La répartition doit respecter le mode fixé par l’hôte.')
         updated=cr.build(actor,rules,ctx,allocation=values,**args)
-    if role==old['roleId'] and species==old['speciesId']:updated['biography']=actor['biography']
+    updated['biography']=actor['biography']  # A mechanical edit never rewrites a confirmed free biography.
     return updated
 
 
@@ -55,6 +55,8 @@ def edit(session_id,seat,body,*,save=False):
     updated=preview(state,actor,body)
     if not save:return {'character':public_sheet(state,updated),'biography':updated['biography']}
     actor.clear();actor.update(updated)
+    from branch_demo.campaign_frame import invalidate_changed
+    invalidate_changed(state)
     state['lobby'].setdefault('ready',{})[seat]=False
     state['lobby'].setdefault('bioNotes',{})[seat]=actor['biography']
     e.upsert_actor_biography(project_id=e.memory_scope(state),actor_id=actor['id'],actor_name=actor['name'],biography=e._actor_memory_text(actor),actor_kind='human')
