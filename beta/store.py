@@ -30,6 +30,10 @@ def init():
         CREATE TABLE IF NOT EXISTS gm(party TEXT REFERENCES parties(id),user TEXT REFERENCES users(id),active INTEGER,PRIMARY KEY(party,user));
         CREATE TABLE IF NOT EXISTS saves(id TEXT PRIMARY KEY,party TEXT REFERENCES parties(id),native TEXT,slot TEXT,created REAL);
         CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,at REAL,user TEXT,space TEXT,party TEXT,kind TEXT,payload TEXT);
+        CREATE TABLE IF NOT EXISTS membership_state(space TEXT,user TEXT,status TEXT,PRIMARY KEY(space,user));
+        CREATE TABLE IF NOT EXISTS party_operations(party TEXT,command TEXT,kind TEXT,native TEXT,user TEXT,payload TEXT,status TEXT,result TEXT,error TEXT,plan TEXT DEFAULT '{}',PRIMARY KEY(party,command));
+        CREATE TABLE IF NOT EXISTS save_bindings(save TEXT,user TEXT,seat TEXT,actor TEXT,PRIMARY KEY(save,user));
+        CREATE TABLE IF NOT EXISTS participant_state(party TEXT,user TEXT,status TEXT,PRIMARY KEY(party,user));
         CREATE TABLE IF NOT EXISTS rate(key TEXT PRIMARY KEY,start REAL,count INTEGER);
         ''')
         c.execute("INSERT OR IGNORE INTO party_sources SELECT id,native FROM parties WHERE native!=''")
@@ -76,13 +80,21 @@ def login(name,pw):
         token=secrets.token_urlsafe(36);csrf=secrets.token_urlsafe(32);c.execute('INSERT INTO sessions VALUES (?,?,?,?,0)',(digest(token),u['id'],csrf,time.time()+43200));event(c,u['id'],'login');return token,csrf,public(u)
 def identity(token):
     with db() as c:
-        r=c.execute('SELECT s.csrf,s.expires,s.revoked,u.* FROM sessions s JOIN users u ON u.id=s.user WHERE s.hash=?',(digest(token),)).fetchone()
+        r=c.execute('SELECT s.hash AS _session,s.csrf,s.expires,s.revoked,u.* FROM sessions s JOIN users u ON u.id=s.user WHERE s.hash=?',(digest(token),)).fetchone()
         if not r or r['revoked'] or r['expires']<time.time() or r['status']=='suspended':raise HTTPException(401,'Session expirée ou révoquée.')
         return dict(r)
 def active(u):
     if u['status']!='active':raise HTTPException(403,'Votre compte attend sa validation.')
+def current(c,u):
+    row=c.execute('SELECT * FROM users WHERE id=?',(u['id'],)).fetchone()
+    if not row:raise HTTPException(401,'Compte indisponible.')
+    if u.get('_session'):
+        session=c.execute('SELECT revoked,expires FROM sessions WHERE hash=?',(u['_session'],)).fetchone()
+        if not session or session['revoked'] or session['expires']<time.time():raise HTTPException(401,'Session révoquée.')
+    fresh=dict(row);active(fresh);return fresh
+
 def membership(c,u,space,organize=False):
-    active(u);m=c.execute('SELECT * FROM memberships WHERE space=? AND user=? AND active=1',(space,u['id'])).fetchone()
+    u=current(c,u);m=c.execute('SELECT * FROM memberships WHERE space=? AND user=? AND active=1',(space,u['id'])).fetchone()
     if not m or (organize and m['role'] not in ['owner','organizer']):raise HTTPException(403,'Accès à cet espace refusé.')
     if organize and m['role']=='owner' and u['level']!='manager':raise HTTPException(403,'Habilitation gestionnaire retirée.')
     return m

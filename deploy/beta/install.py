@@ -1,35 +1,180 @@
-"""Root-only beta release installer. Never touches historical production or its data.
+"""Root-only bounded beta update. No old database restoration or writable fallback.
 Usage: python deploy/beta/install.py SHA sha256:IMAGE [--publish]
-Build only from git archive SHA at /opt/talevyr-beta-releases/SHA beforehand.
+The candidate portal must implement ROOT/maintenance; only healthz remains readable.
 """
-import json,os,re,shutil,subprocess,sys,time
+import fcntl
+import json
+import os
 from pathlib import Path
-assert os.geteuid()==0
-sha,image=sys.argv[1:3];assert re.fullmatch('[a-f0-9]{40}',sha);assert re.fullmatch('sha256:[a-f0-9]{64}',image)
-release=Path('/opt/talevyr-beta-releases')/sha;assert (release/'.release-sha').read_text().strip()==sha
-embedded=subprocess.check_output(['docker','run','--rm','--network','none','--read-only','--entrypoint','cat',image,'/app/.release-sha'],text=True).strip();assert embedded==sha
-backup=Path('/var/backups/talevyr/prompt13')/time.strftime('update-%Y%m%dT%H%M%SZ',time.gmtime());backup.mkdir(parents=True,mode=0o700)
-for p in [Path('/etc/talevyr-beta/approved-image.json'),Path('/var/lib/talevyr-beta/release.env'),Path('/etc/systemd/system/talevyr-beta.service'),Path('/etc/systemd/system/talevyr-beta-controller.service')]:
-    if p.exists():shutil.copy2(p,backup/p.name)
-Path('/etc/talevyr-beta/approved-image.json').write_text(json.dumps({'sha':sha,'image':image}))
-Path('/var/lib/talevyr-beta/release.env').write_text('TALEVYR_APP_SHA='+sha+'\n')
-for name in ['talevyr-beta.service','talevyr-beta-controller.service','talevyr-beta-controller.timer']:
-    Path('/etc/systemd/system',name).write_text((release/'deploy/beta'/name).read_text().replace('@RELEASE@',str(release)))
-subprocess.run(['systemctl','daemon-reload'],check=True);subprocess.run(['systemctl','restart','talevyr-beta.service'],check=True)
-# Explicit replacement preserves all persistent volumes. No old unlabelled containers touched.
-sys.path.insert(0,str(release))
-from beta import store as s
-assert s.configured(),'Owner configuration unavailable: installation stopped'
-with s.db() as c:ids=[r[0] for r in c.execute('SELECT id FROM spaces')]
-for ident in ids:subprocess.run([sys.executable,'-m','beta.controller',ident,'--replace'],cwd=release,check=True)
-subprocess.run([sys.executable,'-m','beta.preflight'],cwd=release,check=True)
-subprocess.run(['systemctl','enable','--now','talevyr-beta.service','talevyr-beta-controller.timer'],check=True)
-if '--publish' in sys.argv:
-    cfg=Path('/etc/caddy/Caddyfile');old=cfg.read_text();shutil.copy2(cfg,backup/'Caddyfile')
-    if '\ntalevyr.intelmusic.tech {' not in old:
-        staged=Path('/etc/caddy/Caddyfile.beta-staged');staged.write_text(old+'\n'+(release/'deploy/beta/Caddyfile.fragment').read_text())
-        subprocess.run(['caddy','validate','--config',str(staged),'--adapter','caddyfile'],check=True)
-        cfg.write_text(staged.read_text())
-        try:subprocess.run(['systemctl','reload','caddy'],check=True)
-        except BaseException:cfg.write_text(old);subprocess.run(['systemctl','reload','caddy'],check=True);raise
-print('Beta release installed; data preserved. Previous launch files:',backup)
+import re
+import shutil
+import sqlite3
+import sys
+import time
+import uuid
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from deploy.beta.ops_runtime import SERVICES, active, attempt, command, docker_info, invoke
+
+
+class InstallFailure(RuntimeError):
+    pass
+
+
+def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-beta'),
+                    release_root=Path('/opt/talevyr-beta-releases'),
+                    backups=Path('/var/backups/talevyr/prompt13'),
+                    policy=Path('/etc/talevyr-beta/approved-image.json'),
+                    units=Path('/etc/systemd/system'), caddy=Path('/etc/caddy/Caddyfile'),
+                    run_command=command):
+    assert os.geteuid() == 0
+    assert re.fullmatch('[a-f0-9]{40}', sha)
+    assert re.fullmatch('sha256:[a-f0-9]{64}', image)
+    release = release_root / sha
+    assert (release / '.release-sha').read_text().strip() == sha
+    # Publication barrier is a required property of this candidate, not a promise
+    # about the previous release. No old portal is started as a writable rollback.
+    app_source = (release / 'beta/app.py').read_text()
+    assert 'maintenance' in app_source, 'Candidate lacks the publication barrier'
+    lock = (root / 'deployment.lock').open('a')
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    stamp = time.strftime('update-%Y%m%dT%H%M%SZ-', time.gmtime()) + uuid.uuid4().hex[:8]
+    backup = backups / stamp
+    backup.mkdir(parents=True, mode=0o700)
+    proof = {'candidate': sha, 'image': image, 'launchBackup': str(backup), 'stage': 'preflight',
+             'errors': [], 'resumed': [], 'writesReopened': False, 'writesSuspended': False, 'launchFilesChanged': False, 'dataRestored': False}
+    old_umask = os.umask(0o077)
+    services = {}
+    containers = []
+    marker = root / 'maintenance'
+    changed = False
+    try:
+        # Owner binding checked from the controlled candidate before stopping any
+        # service or modifying launch files. No personal activation/code is read.
+        check = "from beta import store as s; assert s.configured(), 'Owner configuration unavailable'"
+        result, error = invoke(run_command, [sys.executable, '-c', check], cwd=release)
+        if error or result.returncode:
+            raise InstallFailure('owner configuration unavailable')
+        result, error = invoke(run_command, ['docker', 'run', '--rm', '--network', 'none', '--read-only',
+                                            '--entrypoint', 'cat', image, '/app/.release-sha'])
+        if error or result.returncode or result.stdout.strip() != sha:
+            raise InstallFailure('image provenance mismatch')
+        with sqlite3.connect(root / 'control.sqlite') as c:
+            entries = list(c.execute('SELECT id,status FROM spaces'))
+        for ident, status in entries:
+            uuid.UUID(ident)
+            info = docker_info(run_command, 'talevyr-beta-' + ident)
+            if info is not None:
+                assert info['Config']['Labels'].get('talevyr.beta.space') == ident, 'Foreign container preserved'
+                containers.append((ident, info['State']['Running']))
+            elif status not in ('queued', 'failed'):
+                raise InstallFailure('expected existing space container is absent')
+        services = {name: active(run_command, name) for name in SERVICES}
+        files = [policy, root / 'release.env'] + [units / name for name in SERVICES]
+        for p in files:
+            if p.exists():
+                shutil.copy2(p, backup / p.name)
+        # Durable barrier remains if any subsequent operation fails. On the first
+        # update from13, stopping the old portal is the actual write suspension.
+        marker.write_text(json.dumps({'operation': 'install', 'candidate': sha, 'stage': 'quiescing'}))
+        proof['stage'] = 'quiescing'
+        changed = True
+        stop_errors = len(proof['errors'])
+        for name in SERVICES:
+            if services[name]:
+                attempt(run_command, ['systemctl', 'stop', name], proof['errors'], 'stop')
+        for ident, was_running in containers:
+            if was_running:
+                attempt(run_command, ['docker', 'stop', '--time', '20', 'talevyr-beta-' + ident], proof['errors'], 'stop')
+        if any(active(run_command, name) for name in SERVICES if services[name]):
+            raise InstallFailure('a beta service is still active')
+        for ident, _ in containers:
+            info = docker_info(run_command, 'talevyr-beta-' + ident)
+            if info and info['State']['Running']:
+                raise InstallFailure('a beta engine is still active')
+        proof['writesSuspended'] = True
+        if len(proof['errors']) != stop_errors:
+            # Even if eventually stopped, an abnormal command requires diagnosis.
+            raise InstallFailure('partial stop reported; no launch files changed')
+        proof['stage'] = 'staging'
+        proof['launchFilesChanged'] = True
+        policy.write_text(json.dumps({'sha': sha, 'image': image}))
+        (root / 'release.env').write_text('TALEVYR_APP_SHA=' + sha + '\n')
+        for name in SERVICES:
+            (units / name).write_text((release / 'deploy/beta' / name).read_text().replace('@RELEASE@', str(release)))
+        if not attempt(run_command, ['systemctl', 'daemon-reload'], proof['errors'], 'stage'):
+            raise InstallFailure('daemon reload failed')
+        # Controller is serial and root-only; no control DB transaction is held
+        # across process creation. Missing queued spaces keep their durable intent.
+        for ident, _ in containers:
+            if not attempt(run_command, [sys.executable, '-m', 'beta.controller', ident, '--replace'],
+                           proof['errors'], 'replace', cwd=release):
+                raise InstallFailure('engine replacement failed')
+        proof['stage'] = 'private-start'
+        if not attempt(run_command, ['systemctl', 'start', 'talevyr-beta.service'], proof['errors'], 'start'):
+            raise InstallFailure('candidate portal start failed')
+        # The portal serves only non-sensitive healthz while the marker exists.
+        # Actual serving PID/modules/image are verified before data access reopens.
+        if not attempt(run_command, [sys.executable, '-m', 'beta.preflight'], proof['errors'], 'preflight', cwd=release):
+            raise InstallFailure('serving identity preflight failed')
+        if publish:
+            previous = caddy.read_text()
+            shutil.copy2(caddy, backup / 'Caddyfile')
+            if '\ntalevyr.intelmusic.tech {' not in previous:
+                staged = caddy.with_name('Caddyfile.beta-staged')
+                staged.write_text(previous + '\n' + (release / 'deploy/beta/Caddyfile.fragment').read_text())
+                if not attempt(run_command, ['caddy', 'validate', '--config', str(staged), '--adapter', 'caddyfile'], proof['errors'], 'publish'):
+                    raise InstallFailure('Caddy candidate invalid')
+                caddy.write_text(staged.read_text())
+                if not attempt(run_command, ['systemctl', 'reload', 'caddy'], proof['errors'], 'publish'):
+                    caddy.write_text(previous)
+                    attempt(run_command, ['systemctl', 'reload', 'caddy'], proof['errors'], 'restore-caddy')
+                    raise InstallFailure('Caddy publication failed, prior file restored')
+        proof['stage'] = 'opening'
+        if not attempt(run_command, ['systemctl', 'enable', 'talevyr-beta.service', 'talevyr-beta-controller.timer'], proof['errors'], 'enable'):
+            raise InstallFailure('enable failed')
+        if not attempt(run_command, ['systemctl', 'start', 'talevyr-beta-controller.timer'], proof['errors'], 'resume'):
+            raise InstallFailure('controller timer start failed')
+        if not active(run_command, 'talevyr-beta.service') or not active(run_command, 'talevyr-beta-controller.timer'):
+            raise InstallFailure('a resumed component is not active')
+        marker.unlink()
+        proof.update(stage='published', writesReopened=True, writesSuspended=False, status='ok')
+    except Exception as exc:
+        from branch_demo.regie import clean_technical_error
+        proof['errors'].append({'phase': proof['stage'], 'exceptionType': type(exc).__name__,
+                                'reason': clean_technical_error(exc)})
+        proof['status'] = 'maintenance' if changed else 'not-engaged'
+        if changed:
+            # Never expose mixed engines or the known writable13 checkpoint defect.
+            # Keep both old/new data and launch copies for a root-controlled retry.
+            marker.write_text(json.dumps({'operation': 'install', 'candidate': sha, 'stage': 'failed'}))
+            for name in ('talevyr-beta-controller.timer', 'talevyr-beta-controller.service', 'talevyr-beta.service'):
+                attempt(run_command, ['systemctl', 'stop', name], proof['errors'], 'failure-containment')
+            proof['recovery'] = 'Données actuelles et ancien lancement conservés. Corriger puis relancer un candidat13.1 qualifié; aucune restauration automatique ni repli13 writable.'
+    finally:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+            lock.close()
+        except Exception as exc:
+            proof['errors'].append({'phase': 'unlock', 'exceptionType': type(exc).__name__})
+        os.umask(old_umask)
+    proof['observedServices'] = {}
+    for name in SERVICES:
+        try:
+            proof['observedServices'][name] = active(run_command, name)
+        except Exception as exc:
+            proof['observedServices'][name] = None
+            proof['errors'].append({'phase': 'final-state', 'component': name, 'exceptionType': type(exc).__name__})
+    if changed and proof['status'] != 'ok' and not proof['launchFilesChanged'] and proof['observedServices'].get('talevyr-beta.service'):
+        # An unsuccessful initial stop did not publish candidate code. The old
+        # portal may still ignore the new marker; never claim writes are closed.
+        proof.update(status='not-engaged-existing-service-running', writesSuspended=False)
+    (root / 'qa').mkdir(exist_ok=True, mode=0o700)
+    (root / 'qa/install-proof.json').write_text(json.dumps(proof, indent=2))
+    return proof
+
+
+if __name__ == '__main__':
+    result = install_release(*sys.argv[1:3], publish='--publish' in sys.argv)
+    print(json.dumps(result))
+    raise SystemExit(0 if result['status'] == 'ok' else 1)

@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_delayed_player_attach_a_does_not_block_b_navigation_or_preferences",
+    "properties": [
+      {
+        "name": "isolated_http_response_seconds",
+        "value": "{\"b_action\": 0.01673, \"navigation\": 0.0132, \"preferences\": 0.00961}"
+      }
+    ]
+  }
+]

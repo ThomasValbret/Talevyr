@@ -8,23 +8,24 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel,ConfigDict,Field
 from beta import store as s
+from beta.operations import operation
 s.init();app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 BASE=os.environ.get('TALEVYR_BETA_URL','https://talevyr.intelmusic.tech');COOKIE='__Host-talevyr';CODE_ROOT=Path(__file__).resolve().parents[1]
 # Private provenance written by the actual serving process, from loaded source paths.
 import hashlib
-(s.ROOT/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'modules':{str(CODE_ROOT/f):hashlib.sha256((CODE_ROOT/f).read_bytes()).hexdigest() for f in ['beta/app.py','beta/store.py','beta/game_bridge.js','beta/portal.html']}}))
+(s.ROOT/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'modules':{str(CODE_ROOT/f):hashlib.sha256((CODE_ROOT/f).read_bytes()).hexdigest() for f in ['beta/app.py','beta/store.py','beta/operations.py','beta/game_bridge.js','beta/portal.html']}}))
 class Body(BaseModel):model_config=ConfigDict(extra='forbid')
 class Login(Body):name:str=Field(max_length=40);password:str=Field(max_length=256)
 class Signup(Login):invitation:str=Field(default='',max_length=128)
 class Activate(Body):code:str=Field(max_length=128);password:str=Field(max_length=256);kind:str='activation'
 class Change(Body):oldPassword:str=Field(max_length=256);newPassword:str=Field(max_length=256)
 class Named(Body):name:str=Field(min_length=1,max_length=100)
-class Member(Body):user:str;role:str='player';active:bool=True
+class Member(Body):user:str;role:str='player';active:bool=True;transition:str|None=None
 class Invite(Body):level:str='player';space:str='';hours:int=24
-class AccountUpdate(Body):status:str;level:str='player'
+class AccountUpdate(Body):status:str|None=None;level:str|None=None
 class PartyCreate(Named):requestId:str;humanPlayers:int=Field(default=2,ge=1,le=4);settingGenre:str='fantasy'
 class Command(Body):commandId:str=Field(min_length=8,max_length=80)
-class Restore(Body):saveId:str
+class Restore(Body):saveId:str;commandId:str=Field(default_factory=lambda:uuid.uuid4().hex,min_length=8,max_length=80)
 
 def user(req:Request):
     u=s.identity(req.cookies.get(COOKIE,''))
@@ -39,6 +40,8 @@ def admin(req):
 @app.middleware('http')
 async def boundary(req,call_next):
     if not s.configured():return JSONResponse({'detail':'Administration indisponible. Intervention locale requise.'},status_code=503)
+    if (s.ROOT/'maintenance').exists() and req.url.path!='/healthz':
+        return JSONResponse({'detail':'Mise à jour de la bêta en cours. Vos données sont conservées.'},status_code=503)
     if req.method not in ['GET','HEAD'] and (req.headers.get('origin')!=BASE or not req.headers.get('content-type','').startswith('application/json')):
         return JSONResponse({'detail':'Origine ou format non autorisé.'},status_code=403)
     response=await call_next(req);response.headers['Cache-Control']='no-store';response.headers['Referrer-Policy']='no-referrer';response.headers['X-Content-Type-Options']='nosniff';return response
@@ -97,15 +100,17 @@ def accounts(req:Request):
 @app.patch('/api/beta/admin/users/{ident}')
 def update_account(ident:str,b:AccountUpdate,req:Request):
     u=admin(req)
-    if b.status not in ['active','pending','suspended'] or b.level not in ['player','manager']:raise HTTPException(422,'Statut non disponible.')
+    if (b.status is not None and b.status not in ['active','pending','suspended']) or (b.level is not None and b.level not in ['player','manager']):raise HTTPException(422,'Statut non disponible.')
     with s.db() as c:
         target=c.execute('SELECT * FROM users WHERE id=?',(ident,)).fetchone()
         if not target:raise HTTPException(404,'Compte introuvable.')
+        status=b.status if b.status is not None else target['status'];level=b.level if b.level is not None else target['level']
+        if status==target['status'] and level==target['level']:return {'updated':False}
         if target['super']:raise HTTPException(403,'Le propriétaire ne se suspend pas par ce parcours.')
-        if target['status']=='activation' and b.status=='active' and not target['pwh']:raise HTTPException(409,'Le destinataire doit choisir son mot de passe par activation.')
-        c.execute('UPDATE users SET status=?,level=? WHERE id=?',(b.status,b.level,ident))
-        if b.status!='active':c.execute('UPDATE sessions SET revoked=1 WHERE user=?',(ident,));c.execute('UPDATE codes SET revoked=1 WHERE target=?',(ident,))
-        s.event(c,u['id'],'account_authority_changed',payload={'target':ident,'status':b.status,'level':b.level})
+        if target['status']=='activation' and status=='active' and not target['pwh']:raise HTTPException(409,'Le destinataire doit choisir son mot de passe par activation.')
+        c.execute('UPDATE users SET status=?,level=? WHERE id=?',(status,level,ident))
+        if status!=target['status'] and status!='active':c.execute('UPDATE sessions SET revoked=1 WHERE user=?',(ident,));c.execute('UPDATE codes SET revoked=1 WHERE target=?',(ident,))
+        s.event(c,u['id'],'account_authority_changed',payload={'target':ident,'status':status,'level':level})
     return {'updated':True}
 @app.post('/api/beta/admin/invitations')
 def invite(b:Invite,req:Request):
@@ -160,7 +165,7 @@ def space_detail(space:str,req:Request):
     with s.db() as c:
         m=s.membership(c,u,space);p=c.execute('SELECT id,name,status,error,synthetic FROM spaces WHERE id=?',(space,)).fetchone();manager=m['role'] in ['owner','organizer']
         parties=[dict(x) for x in c.execute('SELECT id,name,status FROM parties WHERE space=? AND (? OR id IN (SELECT party FROM participants WHERE user=? AND active=1))',(space,manager,u['id']))]
-        members=[dict(x) for x in c.execute('SELECT u.id,u.name,m.role,m.active FROM memberships m JOIN users u ON u.id=m.user WHERE m.space=?',(space,))] if manager else []
+        members=[dict(x) for x in c.execute("SELECT u.id,u.name,m.role,m.active,coalesce(ms.status,CASE WHEN m.active THEN 'active' ELSE 'revoked' END) AS authorityState FROM memberships m JOIN users u ON u.id=m.user LEFT JOIN membership_state ms ON ms.space=m.space AND ms.user=m.user WHERE m.space=?",(space,))] if manager else []
     return {'space':dict(p),'role':m['role'],'parties':parties,'members':members,'funding':'SIMULATION fournisseur, aucun appel réel' if p['synthetic'] else 'Aucun financement IA. Préparation locale et règles disponibles; IA et BYOK suspendus.'}
 @app.put('/api/beta/spaces/{space}/members')
 def update_member(space:str,b:Member,req:Request):
@@ -171,7 +176,24 @@ def update_member(space:str,b:Member,req:Request):
         if b.user==owner:raise HTTPException(403,'Le propriétaire reste membre de son espace.')
         target=c.execute('SELECT * FROM users WHERE id=?',(b.user,)).fetchone()
         if not target or target['status']!='active':raise HTTPException(403,'Compte globalement validé requis.')
-        c.execute('INSERT INTO memberships VALUES (?,?,?,?) ON CONFLICT(space,user) DO UPDATE SET role=excluded.role,active=excluded.active',(space,b.user,b.role,int(b.active)));s.event(c,u['id'],'membership_changed',space,payload={'target':b.user,'active':b.active,'role':b.role})
+        old=c.execute('SELECT * FROM memberships WHERE space=? AND user=?',(space,b.user)).fetchone()
+        transition=b.transition or ('grant' if b.active else 'revoke')
+        if transition not in ['grant','suspend','resume','revoke']:raise HTTPException(422,'Transition non disponible.')
+        if transition in ['suspend','resume'] and not old:raise HTTPException(409,'Aucune appartenance à suspendre ou reprendre.')
+        if transition=='grant' and old and not old['active']:
+            state=c.execute('SELECT status FROM membership_state WHERE space=? AND user=?',(space,b.user)).fetchone()
+            if state and state[0]=='suspended':raise HTTPException(409,'Suspension en cours : reprendre explicitement ou révoquer avant une nouvelle attribution.')
+        if transition=='resume':
+            state=c.execute('SELECT status FROM membership_state WHERE space=? AND user=?',(space,b.user)).fetchone()
+            if not state or state[0]!='suspended':raise HTTPException(409,'Une révocation exige une nouvelle attribution explicite.')
+        role=old['role'] if transition in ['suspend','resume'] else b.role
+        enabled=transition in ['grant','resume']
+        c.execute('INSERT INTO memberships VALUES (?,?,?,?) ON CONFLICT(space,user) DO UPDATE SET role=excluded.role,active=excluded.active',(space,b.user,role,int(enabled)))
+        c.execute('INSERT INTO membership_state VALUES (?,?,?) ON CONFLICT(space,user) DO UPDATE SET status=excluded.status',(space,b.user,'active' if enabled else ('suspended' if transition=='suspend' else 'revoked')))
+        if transition=='revoke' or (transition=='grant' and old and not old['active']):
+            c.execute('UPDATE gm SET active=0 WHERE user=? AND party IN (SELECT id FROM parties WHERE space=?)',(b.user,space))
+            c.execute('UPDATE participants SET active=0 WHERE user=? AND party IN (SELECT id FROM parties WHERE space=?)',(b.user,space))
+        s.event(c,u['id'],'membership_changed',space,payload={'target':b.user,'active':enabled,'role':role,'transition':transition})
     return {'updated':True}
 
 def backend(space,path,method='GET',body=None,headers=None,context=None):
@@ -223,7 +245,8 @@ def party_detail(space:str,party:str,req:Request):
         organize=c.execute("SELECT 1 FROM memberships WHERE space=? AND user=? AND active=1 AND role IN ('owner','organizer')",(space,u['id'])).fetchone() is not None
         participants=[dict(x) for x in c.execute('SELECT u.id,u.name,m.active FROM participants m JOIN users u ON u.id=m.user WHERE m.party=?',(party,))] if organize else []
         saves=[dict(x) for x in c.execute('SELECT id,slot,created FROM saves WHERE party=? ORDER BY created DESC',(party,))]
-    return {'id':party,'name':p['name'],'status':p['status'],'organize':organize,'participant':bool(m),'participants':participants,'saves':saves}
+    with s.db() as c:participation=c.execute('SELECT status FROM participant_state WHERE party=? AND user=?',(party,u['id'])).fetchone()
+    return {'participationState':participation[0] if participation else 'ready','id':party,'name':p['name'],'status':p['status'],'organize':organize,'participant':bool(m),'participants':participants,'saves':saves}
 @app.put('/api/beta/spaces/{space}/parties/{party}/participants')
 def participants(space:str,party:str,b:Member,req:Request):
     u=user(req);p,_=s.party_access(u,space,party,organize=True)
@@ -243,48 +266,89 @@ class Redeem(Body):code:str=Field(max_length=128)
 def redeem(b:Redeem,req:Request):
     u=user(req);s.active(u);s.throttle('redeem:'+u['id'])
     with s.db() as c:
-        c.execute('BEGIN IMMEDIATE');r=s.consume(c,b.code,'party');c.execute("INSERT INTO memberships VALUES (?,?,'player',1) ON CONFLICT(space,user) DO UPDATE SET active=1",(r['space'],u['id']));c.execute('INSERT INTO participants(party,user) VALUES (?,?) ON CONFLICT(party,user) DO UPDATE SET active=1',(r['target'],u['id']));s.event(c,u['id'],'party_invite_redeemed',r['space'],r['target'])
+        c.execute('BEGIN IMMEDIATE');r=s.consume(c,b.code,'party')
+        old=c.execute('SELECT * FROM memberships WHERE space=? AND user=?',(r['space'],u['id'])).fetchone()
+        state=c.execute('SELECT status FROM membership_state WHERE space=? AND user=?',(r['space'],u['id'])).fetchone()
+        if state and state[0]=='suspended':raise HTTPException(409,'Appartenance suspendue : reprise explicite par le gestionnaire requise.')
+        role=old['role'] if old and old['active'] else 'player'
+        if old and not old['active']:
+            c.execute('UPDATE gm SET active=0 WHERE user=? AND party IN (SELECT id FROM parties WHERE space=?)',(u['id'],r['space']))
+            c.execute('UPDATE participants SET active=0 WHERE user=? AND party IN (SELECT id FROM parties WHERE space=?)',(u['id'],r['space']))
+        c.execute('INSERT INTO memberships VALUES (?,?,?,1) ON CONFLICT(space,user) DO UPDATE SET role=excluded.role,active=1',(r['space'],u['id'],role))
+        c.execute("INSERT INTO membership_state VALUES (?,?,'active') ON CONFLICT(space,user) DO UPDATE SET status='active'",(r['space'],u['id']))
+        c.execute('INSERT INTO participants(party,user) VALUES (?,?) ON CONFLICT(party,user) DO UPDATE SET active=1',(r['target'],u['id']));s.event(c,u['id'],'party_invite_redeemed',r['space'],r['target'])
     return {'space':r['space'],'party':r['target']}
 @app.post('/api/beta/spaces/{space}/parties/{party}/prepare')
 def prepare(space:str,party:str,req:Request):
-    u=user(req);p,_=s.party_access(u,space,party,organize=True);result=checked(call_party(p,'/preparation/tick','POST',{'forceComplete':True},u=u))
-    # No GM output in the organization projection.
-    progress=result.get('asyncPreparation',{});safe={k:progress.get(k) for k in ['status','percent','completedTaskCount','totalTaskCount','guidance']}
-    phase=checked(call_party(p,'',u=u))['state']['lobby']['phase']
-    status=p['status'] if p['status'] in ['pause','recruitment'] else ('playable' if phase=='in_play' else 'preparation')
-    with s.db() as c:
-        c.execute("UPDATE parties SET status=? WHERE id=?",(status,party));s.event(c,u['id'],'preparation_requested',space,party)
+    u=user(req);p,_=s.party_access(u,space,party,organize=True)
+    key=req.headers.get('X-Command-Id') or uuid.uuid4().hex
+    with operation(u,p,key,'prepare',{},organize=True) as op:
+        if op.cached:return op.cached
+        result=checked(call_party(p,'/preparation/tick','POST',{'forceComplete':True},u=u));op.ack=True
+        progress=result.get('asyncPreparation',{});safe={k:progress.get(k) for k in ['status','percent','completedTaskCount','totalTaskCount','guidance']};safe['operationId']=key
+        phase=checked(call_party(p,'',u=u))['state']['lobby']['phase']
+        status=p['status'] if p['status'] in ['pause','recruitment'] else ('playable' if phase=='in_play' else 'preparation')
+        def finalize(c):
+            c.execute('UPDATE parties SET status=? WHERE id=?',(status,party));s.event(c,u['id'],'preparation_requested',space,party)
+        op.finish(safe,finalize)
     return safe
 
 @app.post('/api/beta/spaces/{space}/parties/{party}/launch')
 def launch(space:str,party:str,req:Request):
-    u=user(req);p,_=s.party_access(u,space,party,organize=True)
-    checked(call_party(p,'/preparation/tick','POST',{'forceComplete':True},u=u))
-    current=checked(call_party(p,'',u=u))
-    checked(call_party(p,'/lobby/advance','POST',{'phase':'in_play','managerCode':current['state']['lobby']['managerCode']},u=u))
-    with s.db() as c:c.execute("UPDATE parties SET status='playable' WHERE id=?",(party,));s.event(c,u['id'],'party_opened',space,party)
-    return {'status':'playable'}
+    u=user(req);p,_=s.party_access(u,space,party,organize=True);key=req.headers.get('X-Command-Id') or uuid.uuid4().hex
+    with operation(u,p,key,'launch',{},organize=True) as op:
+        if op.cached:return op.cached
+        checked(call_party(p,'/preparation/tick','POST',{'forceComplete':True},u=u));op.ack=True
+        current=checked(call_party(p,'',u=u));checked(call_party(p,'/lobby/advance','POST',{'phase':'in_play','managerCode':current['state']['lobby']['managerCode']},u=u))
+        def finalize(c):
+            c.execute("UPDATE parties SET status='playable' WHERE id=?",(party,));s.event(c,u['id'],'party_opened',space,party)
+        result={'status':'playable','operationId':key};op.finish(result,finalize)
+    return result
 
 class PartyState(Body):status:str
 @app.patch('/api/beta/spaces/{space}/parties/{party}/status')
 def party_status(space:str,party:str,b:PartyState,req:Request):
-    u=user(req);s.party_access(u,space,party,organize=True)
+    u=user(req);p,_=s.party_access(u,space,party,organize=True)
     if b.status not in ['pause','recruitment']:raise HTTPException(422,'Utilisez le lancement pour ouvrir la partie.')
-    with s.db() as c:c.execute('UPDATE parties SET status=? WHERE id=?',(b.status,party));s.event(c,u['id'],'party_status_changed',space,party,{'status':b.status})
-    return {'status':b.status}
+    with operation(u,p,req.headers.get('X-Command-Id') or uuid.uuid4().hex,'party-status',{'status':b.status},organize=True) as op:
+        def finalize(c):
+            c.execute('UPDATE parties SET status=? WHERE id=?',(b.status,party));s.event(c,u['id'],'party_status_changed',space,party,{'status':b.status})
+        result={'status':b.status};op.finish(result,finalize)
+    return result
 
-def player_context(u,space,party):
+def player_context(u,space,party,expected_native=None):
     p,m=s.party_access(u,space,party,play=True)
-    if m['cap']:return p,m
+    if expected_native is not None and p['native']!=expected_native:raise HTTPException(409,'Branche remplacée; rechargez votre partie.')
     with s.db() as c:
-        c.execute('BEGIN IMMEDIATE');current=c.execute('SELECT * FROM participants WHERE party=? AND user=?',(party,u['id'])).fetchone()
-        if current['cap']:return p,dict(current)
-        if current['seat']:
-            result=checked(backend(space,'/__beta/capability','POST',{'session':p['native'],'seat':current['seat'],'actor':current['actor']}));seat=current['seat'];actor=current['actor'];cap=result['token']
+        waiting=c.execute('SELECT status FROM participant_state WHERE party=? AND user=?',(party,u['id'])).fetchone()
+    if waiting and waiting[0]=='awaiting_assignment':raise HTTPException(409,'Votre personnage n’est pas attesté dans cette sauvegarde. Réassociation explicite requise auprès du gestionnaire; aucun autre personnage attribué.')
+    if m['cap']:return p,m
+    key='join:'+u['id']+':'+p['native']
+    with operation(u,p,key,'join',{'user':u['id']},play=True) as op:
+        if op.cached:return p,op.cached
+        if m['seat']:
+            result=checked(backend(space,'/__beta/capability','POST',{'session':p['native'],'seat':m['seat'],'actor':m['actor'],'account':u['id']}));seat=m['seat'];actor=m['actor'];cap=result['token']
         else:
             result=checked(call_party(p,'/lobby/join','POST',{'seatName':u['name'],'password':p['join_code']},u=u));seat=result['joinedSeatId'];actor=result['joinedActorId'];cap=result['playerCapability']['token']
-        c.execute('UPDATE participants SET seat=?,actor=?,cap=? WHERE party=? AND user=?',(seat,actor,cap,party,u['id']))
-    return p,{'seat':seat,'actor':actor,'cap':cap}
+        op.ack=True;value={'seat':seat,'actor':actor,'cap':cap}
+        def finalize(c):c.execute('UPDATE participants SET seat=?,actor=?,cap=? WHERE party=? AND user=?',(seat,actor,cap,party,u['id']))
+        op.finish(value,finalize)
+    return p,value
+
+def guarded_engine_call(u,p,suffix,method,body,cap,headers,organize):
+    key=headers.get('X-Command-Id') or uuid.uuid4().hex
+    safe=suffix.split('?')[0] in {'/action','/roll','/roll-request','/arbitrate-intent','/reaction','/advance-ai','/conversation/continue','/turn/skip','/clarification/vote-skip','/table/free-roll-share','/character/ability','/ai-cost-sharing'}
+    with operation(u,p,key,'engine:'+suffix.split('?')[0],{'body':body,'path':suffix},organize=organize,play=not organize,replay_safe=safe) as op:
+        if op.cached is not None:return op.cached
+        with s.db() as c:current=op.check(c)
+        if current['status'] in ['pause','recruitment']:raise HTTPException(409,'Partie en pause ou recrutement.')
+        result=checked(call_party(p,suffix,method,body,cap=cap,headers=headers,u=u));op.ack=True
+        def finalize(c):
+            if suffix=='/ai-cost-sharing':
+                c.execute('INSERT INTO party_policy VALUES (?,?) ON CONFLICT(party) DO UPDATE SET cost_sharing=excluded.cost_sharing',(p['id'],int(result.get('sharingEnabled',False))))
+                s.event(c,u['id'],'cost_sharing_changed',p['space'],p['id'],{'enabled':bool(result.get('sharingEnabled',False))})
+        op.finish(result,finalize)
+        return result
 PLAYER_GET={'/view','/sync','/lobby','/memory','/memory/search','/canonical-consequences','/turn/stream'}
 PLAYER_POST={'/action','/roll','/roll-request','/arbitrate-intent','/reaction','/advance-ai','/conversation/continue','/turn/skip','/clarification/vote-skip','/table/free-roll-share','/lobby/bio','/lobby/ready','/lobby/chat','/lobby/character/preview','/lobby/character/save','/round/question','/round/share','/round/yield','/character/ability'}
 @app.api_route('/api/beta/spaces/{space}/parties/{party}/engine/{path:path}',methods=['GET','POST','PATCH','DELETE'])
@@ -293,6 +357,10 @@ async def proxy(space:str,party:str,path:str,req:Request):
     if any(x in ('.','..') for x in path.split('/')) or '\\' in path or '%' in path:raise HTTPException(403,'Chemin non autorisé.')
     if path=='api/play/catalog' and req.method=='GET':return checked(backend(space,'/api/play/catalog'))
     prefix='api/play/sessions/'+p['native'];suffix=path[len(prefix):] if path.startswith(prefix+'/') else ''
+    if path.startswith('api/play/sessions/') and not suffix:
+        requested=path.split('/')[3]
+        with s.db() as c:old=c.execute('SELECT 1 FROM party_sources WHERE party=? AND native=?',(party,requested)).fetchone()
+        if old and requested!=p['native']:raise HTTPException(409,'Cette branche a été remplacée. Rechargez la partie; aucune commande redirigée.')
     cost=bool(re.fullmatch(r'/ai-costs/(?:overview|roles|models|journal|export\.json|attempts/[a-f0-9]{32})',suffix)) or suffix=='/ai-cost-sharing'
     organization=False
     m=None
@@ -306,7 +374,9 @@ async def proxy(space:str,party:str,path:str,req:Request):
     if cost and not organization:
         with s.db() as c:policy=c.execute('SELECT cost_sharing FROM party_policy WHERE party=?',(party,)).fetchone()
         if not policy or not policy[0]:raise HTTPException(403,'Le partage des coûts est désactivé.')
-    if not organization:p,m=await run_in_threadpool(player_context,u,space,party)
+    if not organization:
+        if cost:p,m=s.party_access(u,space,party,play=True)
+        else:p,m=await run_in_threadpool(player_context,u,space,party,p['native'])
     if suffix=='/turn/stream' and req.method=='GET':
         return await relay_stream(req,u,p,m)
     if req.method!='GET' and p['status'] in ['pause','recruitment']:raise HTTPException(409,'Partie en pause ou recrutement; aucune conséquence engagée.')
@@ -320,22 +390,22 @@ async def proxy(space:str,party:str,path:str,req:Request):
     if suffix=='/view':query.update(actorId=m['actor'],seatId=m['seat'])
     headers={k:req.headers[k] for k in ['X-Command-Id','X-Expected-Revision'] if k in req.headers}
     from urllib.parse import urlencode
-    if req.method!='GET':s.throttle('game-write:'+u['id'],60,60)
+    if req.method!='GET':await run_in_threadpool(s.throttle,'game-write:'+u['id'],60,60)
     if cost and req.method=='GET':
         with s.db() as c:
             sources=[row[0] for row in c.execute('SELECT native FROM party_sources WHERE party=?',(party,))]
         data=checked(await run_in_threadpool(backend,space,'/__beta/costs','POST',{'session':p['native'],'sources':list(set(sources+[p['native']])),'filters':query,'manage':organization,'attempt':suffix.split('/')[-1] if '/attempts/' in suffix else None}))
     else:
-        response=await run_in_threadpool(call_party,p,suffix+('?' + urlencode(query) if query else ''),req.method,body,cap=p['op'] if organization else m['cap'],headers=headers,u=u)
-        data=checked(response)
+        target=suffix+('?' + urlencode(query) if query else '')
+        if req.method!='GET':data=await run_in_threadpool(guarded_engine_call,u,p,target,req.method,body,p['op'] if organization else m['cap'],headers,organization)
+        else:
+            response=await run_in_threadpool(call_party,p,target,req.method,body,cap=m['cap'],headers=headers,u=u);data=checked(response)
+            latest,_=s.party_access(u,space,party,play=True)
+            if latest['native']!=p['native']:raise HTTPException(409,'Réponse d’une ancienne branche écartée. Rechargez la partie.')
     if cost:
         if req.method=='GET' and 'sharingEnabled' in data:
             with s.db() as c:policy=c.execute('SELECT cost_sharing FROM party_policy WHERE party=?',(party,)).fetchone()
             data['sharingEnabled']=bool(policy and policy[0])
-        if suffix=='/ai-cost-sharing' and req.method=='PATCH':
-            with s.db() as c:
-                c.execute('INSERT INTO party_policy VALUES (?,?) ON CONFLICT(party) DO UPDATE SET cost_sharing=excluded.cost_sharing',(party,int(data.get('sharingEnabled',False))))
-                s.event(c,u['id'],'cost_sharing_changed',space,party,{'enabled':bool(data.get('sharingEnabled',False))})
         from branch_demo.regie import clean
         data=clean(data)
         def strip(x):
@@ -356,7 +426,8 @@ async def relay_stream(req,u,p,m):
         try:
             async for chunk in response.aiter_bytes():
                 try:
-                    current=s.identity(req.cookies.get(COOKIE,''));s.party_access(current,p['space'],p['id'],play=True)
+                    current=s.identity(req.cookies.get(COOKIE,''));latest,_=s.party_access(current,p['space'],p['id'],play=True)
+                    if latest['native']!=p['native']:raise HTTPException(409,'Flux d’une ancienne branche.')
                 except HTTPException:
                     yield b'event: error\ndata: {"detail":"Acces revoque"}\n\n';return
                 yield chunk
@@ -366,25 +437,51 @@ async def relay_stream(req,u,p,m):
 @app.post('/api/beta/spaces/{space}/parties/{party}/save')
 def save(space:str,party:str,b:Command,req:Request):
     u=user(req);p,m=s.party_access(u,space,party,play=True);ident=str(uuid.uuid5(uuid.NAMESPACE_URL,party+':'+b.commandId))
-    with s.db() as c:
-        c.execute('BEGIN IMMEDIATE');old=c.execute('SELECT * FROM saves WHERE id=?',(ident,)).fetchone()
-        if old:return {'id':ident,'slot':old['slot']}
-        current=checked(call_party(p,'',u=u));rev=current['authority']['revision'];slot='beta-'+ident
-        result=checked(call_party(p,'/save','POST',{'slotName':slot},headers={'X-Command-Id':b.commandId,'X-Expected-Revision':str(rev)},u=u))
-        c.execute('INSERT INTO saves VALUES (?,?,?,?,?)',(ident,party,result['sessionId'],slot,time.time()));c.execute('INSERT OR IGNORE INTO party_sources VALUES (?,?)',(party,p['native']));s.event(c,u['id'],'game_saved',space,party)
-    return {'id':ident,'slot':slot}
+    with operation(u,p,b.commandId,'save',{},play=True) as op:
+        if op.cached:return op.cached
+        with s.db() as c:
+            old=c.execute('SELECT * FROM saves WHERE id=?',(ident,)).fetchone()
+            if old:
+                result={'id':ident,'slot':old['slot']};op.finish(result);return result
+        if not op.plan:
+            current=checked(call_party(p,'',u=u));rev=current['authority']['revision']
+            with s.db() as c:bindings=[dict(row) for row in c.execute("SELECT user,seat,actor FROM participants WHERE party=? AND seat!='' AND active=1",(party,))]
+            op.prepare({'revision':rev,'slot':'beta-'+ident,'bindings':bindings})
+        slot=op.plan['slot'];result=checked(call_party(p,'/save','POST',{'slotName':slot},headers={'X-Command-Id':b.commandId,'X-Expected-Revision':str(op.plan['revision'])},u=u));op.ack=True
+        def finalize(c):
+            c.execute('INSERT INTO saves VALUES (?,?,?,?,?)',(ident,party,result['sessionId'],slot,time.time()))
+            c.execute('INSERT OR IGNORE INTO party_sources VALUES (?,?)',(party,p['native']))
+            c.executemany('INSERT INTO save_bindings VALUES (?,?,?,?)',[(ident,x['user'],x['seat'],x['actor']) for x in op.plan['bindings']])
+            s.event(c,u['id'],'game_saved',space,party)
+        receipt={'id':ident,'slot':slot};op.finish(receipt,finalize)
+    return receipt
 @app.post('/api/beta/spaces/{space}/parties/{party}/restore')
 def restore(space:str,party:str,b:Restore,req:Request):
     u=user(req);p,_=s.party_access(u,space,party,organize=True)
-    with s.db() as c:
-        c.execute('BEGIN IMMEDIATE');saved=c.execute('SELECT * FROM saves WHERE id=? AND party=?',(b.saveId,party)).fetchone()
-        if not saved:raise HTTPException(404,'Sauvegarde introuvable.')
-        result=checked(call_party(p,'/load-slot','POST',{'slotName':saved['slot'],'sessionId':saved['native']},u=u))
-        # Saved fiction has NO authority over the control-plane memberships or sessions.
+    with operation(u,p,b.commandId,'restore',{'saveId':b.saveId},organize=True) as op:
+        if op.cached:return op.cached
+        if not op.plan:
+            with s.db() as c:saved=c.execute('SELECT * FROM saves WHERE id=? AND party=?',(b.saveId,party)).fetchone()
+            if not saved:raise HTTPException(404,'Sauvegarde introuvable.')
+            op.prepare({'slot':saved['slot'],'checkpoint':saved['native']})
+        result=checked(call_party(p,'/load-slot','POST',{'slotName':op.plan['slot'],'sessionId':op.plan['checkpoint'],'resumeKey':b.commandId},u=u));op.ack=True
         oldop=checked(backend(space,'/__beta/operator','POST',{'session':result['sessionId']}))
-        c.executemany('INSERT OR IGNORE INTO party_sources VALUES (?,?)',[(party,p['native']),(party,result['sessionId'])]);
-        c.execute('UPDATE parties SET native=?,op=? WHERE id=?',(result['sessionId'],oldop['token'],party));c.execute("UPDATE participants SET cap='' WHERE party=?",(party,));s.event(c,u['id'],'fiction_restored',space,party)
-    return {'restored':True}
+        def finalize(c):
+            c.executemany('INSERT OR IGNORE INTO party_sources VALUES (?,?)',[(party,p['native']),(party,result['sessionId'])])
+            c.execute('UPDATE parties SET native=?,op=? WHERE id=?',(result['sessionId'],oldop['token'],party))
+            bindings={row['user']:row for row in c.execute('SELECT * FROM save_bindings WHERE save=?',(b.saveId,))}
+            rows=c.execute('SELECT user FROM participants WHERE party=?',(party,)).fetchall();receipt['waitingParticipantCount']=sum(row['user'] not in bindings for row in rows)
+            for participant in rows:
+                binding=bindings.get(participant['user']);status='ready' if binding else 'awaiting_assignment'
+                c.execute("UPDATE participants SET seat=?,actor=?,cap='' WHERE party=? AND user=?",(binding['seat'] if binding else '',binding['actor'] if binding else '',party,participant['user']))
+                c.execute('INSERT INTO participant_state VALUES (?,?,?) ON CONFLICT(party,user) DO UPDATE SET status=excluded.status',(party,participant['user'],status))
+            s.event(c,u['id'],'fiction_restored',space,party,{'source':op.plan['checkpoint'],'native':result['sessionId']})
+        receipt={'restored':True,'native':result['sessionId'],'checkpointNotice':result.get('checkpointNotice'),'participants':'Les personnages absents du point sauvegardé restent en attente de réassociation.'};op.finish(receipt,finalize)
+    return receipt
+@app.get('/api/beta/spaces/{space}/parties/{party}/operations')
+def operation_status(space:str,party:str,req:Request):
+    u=user(req);s.party_access(u,space,party)
+    with s.db() as c:return {'operations':[dict(row) for row in c.execute('SELECT command,kind,native,status,error FROM party_operations WHERE party=? AND user=? ORDER BY rowid DESC LIMIT 30',(party,u['id']))]}
 class GM(Body):user:str;active:bool=True
 @app.put('/api/beta/admin/parties/{party}/gm')
 def grant_gm(party:str,b:GM,req:Request):
@@ -392,7 +489,7 @@ def grant_gm(party:str,b:GM,req:Request):
     with s.db() as c:
         p=c.execute('SELECT space FROM parties WHERE id=?',(party,)).fetchone();target=c.execute('SELECT * FROM users WHERE id=?',(b.user,)).fetchone()
         if not p or not target:raise HTTPException(404,'Partie ou compte introuvable.')
-        s.membership(c,dict(target),p['space'])
+        if b.active:s.membership(c,dict(target),p['space'])
         c.execute('INSERT INTO gm VALUES (?,?,?) ON CONFLICT(party,user) DO UPDATE SET active=excluded.active',(party,b.user,int(b.active)));s.event(c,u['id'],'human_gm_grant',party=party,payload={'target':b.user,'active':b.active})
     return {'updated':True}
 @app.get('/api/beta/spaces/{space}/parties/{party}/audit')
@@ -405,7 +502,15 @@ def audit(space:str,party:str,req:Request):
             s.membership(c,u,space)
             if not c.execute('SELECT 1 FROM gm WHERE party=? AND user=? AND active=1',(party,u['id'])).fetchone():raise HTTPException(403,'Habilitation MJ distincte requise.')
         s.event(c,u['id'],'narrative_audit_read',space,party)
-    return checked(backend(space,'/__beta/audit/'+p['native']))
+    data=checked(backend(space,'/__beta/audit/'+p['native']))
+    with s.db() as c:
+        fresh=s.current(c,u)
+        if not fresh['super']:
+            s.membership(c,u,space)
+            if not c.execute('SELECT 1 FROM gm WHERE party=? AND user=? AND active=1',(party,u['id'])).fetchone():raise HTTPException(403,'Habilitation MJ retirée.')
+        latest=c.execute('SELECT native FROM parties WHERE id=?',(party,)).fetchone()[0]
+        if latest!=p['native']:raise HTTPException(409,'Audit de branche antérieure; sélectionner explicitement cet historique.')
+    return data
 
 # Assets are code, not data. No credentials, volumes or legacy APIs are statically mounted.
 app.mount('/play-assets',StaticFiles(directory=CODE_ROOT/'branch_demo_static/play-assets'),name='assets')
@@ -423,7 +528,7 @@ def costs(req:Request,space:str,party:str):
     u=user(req)
     try:p,_=s.party_access(u,space,party,organize=True);m={'seat':'','actor':''}
     except HTTPException:
-        p,m=player_context(u,space,party)
+        p,m=s.party_access(u,space,party,play=True)
         with s.db() as c:policy=c.execute('SELECT cost_sharing FROM party_policy WHERE party=?',(party,)).fetchone()
         if not policy or not policy[0]:return HTMLResponse('<html lang="fr"><h1>Partage des coûts désactivé</h1><p>Le gestionnaire peut autoriser cette consultation.</p><a href="/">Retour au portail</a></html>',status_code=403)
     page=(CODE_ROOT/'branch_demo_static/ai-costs.html').read_text()
