@@ -1,0 +1,17 @@
+[Unit]
+Description=Talevyr private Prompt 11 recipe and operator review
+After=network.target
+[Service]
+User=root
+Group=root
+WorkingDirectory=/opt/Talevyr-regie
+EnvironmentFile=/var/lib/talevyr-prompt11/instance.env
+ExecStart=/opt/talevyr-releases/a01c4d9-j20261115/venv/bin/python -m uvicorn qa.prompt11_server:app --app-dir /opt/Talevyr-regie --host 127.0.0.1 --port 18031 --workers 1 --no-access-log
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/talevyr-prompt11
+InaccessiblePaths=/opt/Talevyr /opt/Talevyr-release /var/lib/talevyr/production-v2
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+Restart=no

@@ -107,6 +107,15 @@ def _positive_float(value: Any, fallback: float, low: float, high: float) -> flo
     return max(low, min(high, parsed))
 
 
+def _phase_policies(value):
+    from branch_demo.regie import PHASES, policy
+    if value is None:
+        return {}  # Existing installations retain their provider settings.
+    if not isinstance(value, dict) or any(k not in PHASES for k in value):
+        raise ValueError('Phase de génération inconnue')
+    return {phase: policy(phase, value) for phase in value}
+
+
 def normalize_generation_cost_policy(payload: dict[str, Any] | None) -> dict[str, Any]:
     raw = payload if isinstance(payload, dict) else {}
     profile = str(raw.get('profile') or 'balanced').strip().lower()
@@ -160,10 +169,13 @@ def normalize_generation_cost_policy(payload: dict[str, Any] | None) -> dict[str
         if str(role) not in role_limits:
             role_limits[str(role)] = _positive_int(value, 512, 64, 8192)
     live['roleMaxTokens'] = role_limits
+    if raw.get('phases'):
+        live['maxProviderAttemptsPerRole'] = 1
 
     return {
         'version': GENERATION_COST_POLICY_VERSION,
         'profile': profile,
+        'phases': _phase_policies(raw.get('phases')),
         'preGame': pre,
         'canonicalization': canonicalization,
         'live': live,
@@ -404,7 +416,7 @@ def update_generation_cost_policy(state: dict[str, Any], patch: dict[str, Any]) 
         merged: dict[str, Any] = {'profile': patch.get('profile')}
     else:
         merged = deepcopy(current)
-    for section in ('preGame', 'canonicalization', 'live'):
+    for section in ('preGame', 'canonicalization', 'live', 'phases'):
         if isinstance(patch.get(section), dict):
             merged.setdefault(section, {})
             merged[section].update(deepcopy(patch[section]))
