@@ -20,3 +20,6 @@ branch_demo_content/user_library
 testenv
 js-test-env
 *.zip
+
+.venv*
+.env*

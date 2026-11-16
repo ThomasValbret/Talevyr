@@ -1,0 +1,8 @@
+[Unit]
+Description=Bounded Talevyr beta space controller
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/Talevyr-beta
+Environment=TALEVYR_BETA_ROOT=/var/lib/talevyr-beta
+ExecStart=/opt/talevyr-beta-env/bin/python -m beta.controller
+UMask=0077

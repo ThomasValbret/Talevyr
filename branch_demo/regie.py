@@ -12,7 +12,7 @@ from pathlib import Path
 
 CURRENT = ContextVar('talevyr_regie', default={})
 CONNECTION_ALIAS = ContextVar('talevyr_connection_alias', default='Connexion non capturée')
-SECRET_KEYS = {'secret','password','passwordhash','token','admintoken','managercode','joincode','managercopyline','playercopyline','hostcode','playercode','apikey','apikeyenv','authorization','x-table-capability','playercapability','operatorcapability'}
+SECRET_KEYS = {'secret','password','pwh','cookie','set-cookie','csrf','invitation','activationcode','recoverycode','passwordhash','token','admintoken','managercode','joincode','managercopyline','playercopyline','hostcode','playercode','apikey','apikeyenv','authorization','x-table-capability','playercapability','operatorcapability'}
 PHASES = ('scenario_plan','npc_and_cast','opening_frame','gm_presenter','npc_director','companion_director','rules_arbiter')
 
 def enabled(): return bool(os.environ.get('TALEVYR_REGIE_DB'))
@@ -187,7 +187,7 @@ class CaptureMiddleware:
         # Only actionable requests and final player projections; no streaming fragments.
         tracked=scope['method'] in ('POST','PATCH') or scope['path'].endswith('/view')
         if not tracked:return await self.app(scope,receive,send)
-        headers=dict(scope['headers']);step=uuid.uuid4().hex;before=state(sid);token=CURRENT.set({'sid':sid,'step':step,'command':headers.get(b'x-command-id',b'').decode(),'path':scope['path'],'acceptedAt':utc()})
+        headers=dict(scope['headers']);step=uuid.uuid4().hex;before=state(sid);token=CURRENT.set({'sid':sid,'step':step,'command':headers.get(b'x-command-id',b'').decode(),'path':scope['path'],'acceptedAt':utc(),'beta':scope.get('state',{}).get('beta_context')})
         body=[];result=[];status=0;started=utc()
         async def received():
             event=await receive()
@@ -208,7 +208,7 @@ class CaptureMiddleware:
             if scope['path']=='/api/play/bootstrap' and status==200 and sid:
                 from branch_demo.ai_costs import attach_dedicated
                 attach_dedicated(os.environ.get('TALEVYR_REGIE_RUN','regie'),sid)
-            payload={'request':clean(decode(body)),'response':clean(decode(result)),'status':status,'path':scope['path'],'query':{k:v for k,v in __import__('urllib.parse',fromlist=['parse_qs']).parse_qs(scope.get('query_string',b'').decode()).items() if k in {'actorId','seatId'}},'command':CURRENT.get().get('command'),'applicationSha':os.environ.get('TALEVYR_APP_SHA','non capturé')}
+            payload={'beta':scope.get('state',{}).get('beta_context'),'request':clean(decode(body)),'response':clean(decode(result)),'status':status,'path':scope['path'],'query':{k:v for k,v in __import__('urllib.parse',fromlist=['parse_qs']).parse_qs(scope.get('query_string',b'').decode()).items() if k in {'actorId','seatId'}},'command':CURRENT.get().get('command'),'applicationSha':os.environ.get('TALEVYR_APP_SHA','non capturé')}
             with db() as c:
                 c.execute('INSERT INTO steps VALUES (?,?,?,?,?,?,?,?,?)',(step,os.environ.get('TALEVYR_REGIE_RUN','regie'),sid,scope['method'],started,utc(),put_snapshot(c,before),put_snapshot(c,state(sid)),json.dumps(payload,ensure_ascii=False)))
             CURRENT.reset(token)

@@ -373,8 +373,10 @@ def test_shared_library_writes_require_existing_admin_authority(client, campaign
     assert client.post('/api/play/library/worlds', json={'payload': world_payload, 'adminToken': host_capability}).status_code == 403
     assert not user_library.exists() and not character_library.exists()
 
-    configured = client.post('/api/play/admin/configure', json={'password': 'synthetic-admin-pass'})
-    assert configured.status_code == 200, configured.text
+    # Public first-owner claims are now closed; bootstrap is an explicit local admin operation.
+    assert client.post('/api/play/admin/configure', json={'password': 'synthetic-admin-pass'}).status_code == 403
+    from branch_demo.admin import configure_admin_password
+    configure_admin_password('synthetic-admin-pass')
     login = client.post('/api/play/admin/login', json={'password': 'synthetic-admin-pass'})
     assert login.status_code == 200, login.text
     admin_token = login.json()['token']

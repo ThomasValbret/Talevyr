@@ -731,7 +731,8 @@ def api_play_admin_status():
 
 
 @router.post('/admin/configure')
-def api_play_admin_configure(body: PlayAdminPasswordRequest):
+def api_play_admin_configure(body: PlayAdminPasswordRequest, request: Request):
+    require_local_settings(request, Response())
     try:
         return configure_admin_password(body.password)
     except ValueError as exc:
@@ -954,6 +955,15 @@ def api_play_bootstrap(body: PlayBootstrapRequest, request: Request):
         require_local_settings(request, Response())
     try:
         payload = body.model_dump()
+        # Only the authenticated, private beta bridge can provide this context.
+        beta_context = getattr(request.state, 'beta_context', None)
+        if isinstance(beta_context, dict) and beta_context.get('party'):
+            from db.sessions import list_sessions
+            for previous in reversed(list_sessions()):
+                old_state = json.loads(previous.get('workspace_state') or '{}')
+                if old_state.get('meta', {}).get('betaContext', {}).get('party') == beta_context['party']:
+                    return {'sessionId': previous['id'], 'operatorCapability': issue_capability(previous['id'], role='operator')}
+            payload['_betaContext'] = dict(beta_context)
         payload['_explicitFields'] = sorted(body.model_fields_set)
         validate_references(payload)
         model = str(payload.get('model') or '').strip()
