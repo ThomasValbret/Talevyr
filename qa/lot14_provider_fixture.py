@@ -1,0 +1,35 @@
+"""SIMULATION upstream for the isolated lot14 Docker recipe, never a public mode.
+
+Start ONLY on the recipe's private provider.sock. The real transport performs
+identity, admission, atomic finance, usage storage and application checks. Only
+send_once is replaced; no authority, engine, checkpoint or renderer is patched.
+"""
+import json, os, uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from beta import provider_transport
+from qa.beta_provider import provider
+
+
+def send_once(payload, secret, timeout):
+    assert os.environ.get('TALEVYR_LOT14_SIMULATION') == '1', 'Explicit isolated simulation required'
+    root = Path(os.environ['TALEVYR_BETA_ROOT']).resolve()
+    assert root == Path('/var/lib/talevyr-lot14/stage/control') or str(root).startswith('/var/lib/talevyr-lot14/fixture-'), 'Never point simulation at published beta'
+    assert secret.startswith('SYNTHETIC-LOT14-'), 'No real credentials in simulation'
+    messages=payload.get('messages') or []
+    user='\n'.join(x['content'] for x in messages if x.get('role')=='user')
+    try:task=json.loads(user).get('task','')
+    except (ValueError, AttributeError):task='text'
+    answer=provider(user_prompt=user, provider='openai', model=payload['model'])['text']
+    # Plain narration has no synthetic mechanical success. Canonical resolution
+    # still belongs to the real engine/rules; preparation uses its real validators.
+    encoded=json.dumps(payload,ensure_ascii=False).encode()
+    usage={'prompt_tokens':max(1,len(encoded)//4),'completion_tokens':max(1,len(answer.encode())//4),'total_tokens':max(1,len(encoded)//4)+max(1,len(answer.encode())//4),'prompt_tokens_details':{'cached_tokens':0}}
+    response={'id':'SIMULATED-'+uuid.uuid4().hex,'object':'chat.completion','model':payload['model'],'service_tier':payload.get('service_tier','default'),'choices':[{'index':0,'message':{'role':'assistant','content':answer},'finish_reason':'stop'}],'usage':usage,'_talevyr_simulation':True}
+    log=root/'provider-simulation.jsonl'
+    fd=os.open(log,os.O_WRONLY|os.O_APPEND|os.O_CREAT,0o600)
+    with os.fdopen(fd,'a') as stream:stream.write(json.dumps({'at':datetime.now(timezone.utc).isoformat(),'pid':os.getpid(),'task':task,'simulation':True,'usage':usage,'model':payload['model'],'mode':payload.get('service_tier','default')})+'\n')
+    return response
+
+provider_transport.send_once=send_once
+app=provider_transport.app
