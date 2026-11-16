@@ -1,0 +1,77 @@
+{
+  "kind": "synthetic UI transport fixture, not server authority",
+  "source": "/var/lib/talevyr-beta13-1-qa/ui/before-source.html",
+  "sourceSha256": "768ecc5baa2e50360c15a6c5232a92fe86b6966dd046270bf2c84c9e3022ab5e",
+  "sourceRef": "a0c553df5f3e367d2186983683242d9bf8d1e17b",
+  "mode": "before",
+  "admin": {
+    "initialManagerLevel": "player",
+    "initialPendingStatus": "active",
+    "noChangePayload": {
+      "status": "active",
+      "level": "player"
+    },
+    "suspendManagerPayload": {
+      "status": "suspended",
+      "level": "player"
+    },
+    "pendingLevelPayload": {
+      "status": "active",
+      "level": "manager"
+    }
+  },
+  "late": [
+    {
+      "kind": "invitations",
+      "contextStayedB": true,
+      "invitationNotShownAsB": false,
+      "extraGetPaths": [],
+      "completionNotice": ""
+    },
+    {
+      "kind": "prepare",
+      "contextStayedB": false,
+      "invitationNotShownAsB": true,
+      "extraGetPaths": [
+        "/api/beta/spaces/A/parties/A"
+      ],
+      "completionNotice": "Préparation prête. Chaque joueur peut confirmer sa fiche."
+    },
+    {
+      "kind": "status",
+      "contextStayedB": true,
+      "invitationNotShownAsB": true,
+      "extraGetPaths": [
+        "/api/beta/spaces/A/parties/B"
+      ],
+      "completionNotice": "wrong context"
+    },
+    {
+      "kind": "restore",
+      "contextStayedB": false,
+      "invitationNotShownAsB": true,
+      "extraGetPaths": [
+        "/api/beta/spaces/A/parties/A"
+      ],
+      "completionNotice": "Fiction reprise. Les permissions actuelles restent inchangées."
+    },
+    {
+      "kind": "launch",
+      "contextStayedB": false,
+      "invitationNotShownAsB": true,
+      "extraGetPaths": [
+        "/api/beta/spaces/A/parties/A"
+      ],
+      "completionNotice": ""
+    }
+  ],
+  "anonymousVersion": "Version en cours de lecture",
+  "lateAdminInvitation": {
+    "contextStayedB": true,
+    "codeNotShownAsB": true,
+    "completionNotice": "Cannot set properties of null (setting 'textContent')"
+  },
+  "retainedCodeAfterFreshOrganizationRevocation": true,
+  "loggedOutCodeNotDisplayed": true,
+  "pageErrors": []
+}

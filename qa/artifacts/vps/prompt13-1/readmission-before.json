@@ -1,0 +1,10 @@
+{
+  "mode": "historical isolated reproduction",
+  "source": "/opt/talevyr-beta-releases/6636788bc567df5bce67db436a20ab1ec6a5e291/beta/app.py",
+  "applicationSha": "6636788bc567df5bce67db436a20ab1ec6a5e291",
+  "playerInviteReadmissionRole": "organizer",
+  "narrativeAuditAfterReadmission": 200,
+  "organizationAfterReadmission": 200,
+  "fixedExpectation": "player, audit403, organization403",
+  "providerCalls": 0
+}
