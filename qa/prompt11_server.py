@@ -10,8 +10,11 @@ assert os.environ['TALEVYR_SERVER_PROFILE']=='rpg'
 from branch_demo import content,character_assets
 from core import artifact_registry
 content.USER_LIBRARY_ROOT=DATA/'library';character_assets.USER_ROOT=DATA/'library/character_rosters';artifact_registry.REGISTRY_ROOT=DATA/'registry'
-assert subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip()==os.environ['TALEVYR_APP_SHA']
-subprocess.run(['git','-C',str(ROOT),'diff','--exit-code','HEAD','--','main.py','branch_demo','branch_demo_static'],check=True,stdout=subprocess.DEVNULL)
+manifest=__import__('json').loads((DATA/'source-manifest.json').read_text())
+assert manifest['sha']==os.environ['TALEVYR_APP_SHA'] and manifest['root']==str(ROOT)
+for name,expected in manifest['files'].items():
+    source=ROOT/name
+    assert not source.is_symlink() and hashlib.sha256(source.read_bytes()).hexdigest()==expected,name
 from main import app
 from branch_demo import engine,providers,regie
 assert all(Path(m.__file__).resolve().is_relative_to(ROOT) for m in (engine,providers,regie))
