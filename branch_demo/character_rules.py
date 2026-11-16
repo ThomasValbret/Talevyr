@@ -311,6 +311,8 @@ def cast(actors,rules,ctx,plan,config,seed):
             local=actor_context(ctx,actor); slot=plan['slots'][index] if bucket!='npcs' else {}
             if bucket!='npcs': index+=1
             old=next((r for r in local['roles'] if slug(r['label'])==slug(actor.get('archetype') or actor.get('role'))),None)
+            if actor_id in config.get('_authoredActorIds',[]) and actor_id not in config.get('_importedActorIds',[]) and not old and bucket!='npcs':
+                raise ValueError('Métier du personnage non reconnu : choisissez et confirmez un métier disponible, sans déduire celui-ci de sa biographie.')
             role=next(r for r in ctx['roles'] if r['id']==slot['roleId']) if plan['imposed'] and bucket!='npcs' else old or ctx['roles'][i%len(ctx['roles'])]
             origin=next((s for s in local['species'] if (not role['species'] or s['id'] in role['species']) and s['label']==actor.get('species')),None)
             origin=origin or next(s for s in local['species'] if not role['species'] or s['id'] in role['species'])

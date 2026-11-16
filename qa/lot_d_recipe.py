@@ -26,7 +26,7 @@ def fake(**kw):
     if key=='write_opening_frame' and mode=='interrupt':os._exit(73)
     data={'title':'Le relais','summary':'Le relais ne répond plus; retrouver la cause.', 'tone':'tendu','openingPressure':'La nuit approche.', 'fronts':[{'name':'Relais','pressure':'silence'}], 'beats':[{'label':'Examiner','purpose':'comprendre'}], 'npcHooks':[], 'memorySeeds':['Le relais est silencieux.']}
     if key=='refine_npc_and_cast':data={'npcUpdates':[],'castNotes':['Distribution existante conservée.'],'memorySeeds':[]}
-    if key=='write_opening_frame':data={'title':'Devant le relais','text':'Devant le relais, votre groupe observe la porte close. La nuit approche et le signal reste muet. Vous pouvez examiner la porte pour chercher comment entrer.', 'openingPressure':'La nuit approche.', 'firstChoices':['Examiner la porte','Observer les alentours'],'memorySeeds':[]}
+    if key=='write_opening_frame':data={'locationRef':json.loads(prompt).get('locationContract',{}).get('locationRef'), 'title':'Devant le relais','text':'Devant le relais, votre groupe observe la porte close. La nuit approche et le signal reste muet. Vous pouvez examiner la porte pour chercher comment entrer.', 'openingPressure':'La nuit approche.', 'firstChoices':['Examiner la porte','Observer les alentours'],'memorySeeds':[]}
     return {'text':json.dumps(data,ensure_ascii=False) if key!='probe' else 'OK','provider':kw['provider'],'model':kw['model']}
 engine.call_chat_provider=providers.call_chat_provider=fake
 c=TestClient(main.app)

@@ -18,6 +18,10 @@ _THEME_ALIASES = {
 def _pack_theme(pack: PackRecord | None) -> str:
     if not pack:
         return 'generic'
+    declared = str((pack.game.get('frame') or {}).get('genre') or '')
+    declared_themes = {'fantasy':'fantasy', 'hard_science':'transhuman', 'science_fiction':'transhuman', 'cyberpunk':'transhuman', 'realistic':'urban_noir', 'steampunk':'urban_noir'}
+    if declared in declared_themes:
+        return declared_themes[declared]
     if pack.id in _THEME_ALIASES:
         return _THEME_ALIASES[pack.id]
     hints = [str(v).lower() for v in (pack.module.themeHints or [])]
@@ -26,7 +30,7 @@ def _pack_theme(pack: PackRecord | None) -> str:
         return 'mythos'
     if 'urban_gothic' in joined or 'masquerade' in joined or 'vamp' in joined:
         return 'urban_gothic'
-    if 'transhuman' in joined or 'eclipse' in joined:
+    if any(token in joined for token in ('transhuman', 'eclipse', 'scifi', 'science_fiction', 'hard_science', 'cyberpunk')):
         return 'transhuman'
     if 'grim' in joined and 'sci' in joined:
         return 'grimdark_scifi'

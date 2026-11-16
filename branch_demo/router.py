@@ -274,7 +274,7 @@ class PlayBootstrapRequest(BaseModel):
     rulesetId: str | None = None
     castId: str | None = None
     scenarioId: str | None = None
-    scenarioMode: str = 'library'
+    scenarioMode: Literal['library','generate'] = 'library'
     gameTypes: list[str] | None = None
     settingGenre: str = 'fantasy'
     era: str = ''
@@ -954,6 +954,7 @@ def api_play_bootstrap(body: PlayBootstrapRequest, request: Request):
         require_local_settings(request, Response())
     try:
         payload = body.model_dump()
+        payload['_explicitFields'] = sorted(body.model_fields_set)
         validate_references(payload)
         model = str(payload.get('model') or '').strip()
         gm_mode = str(payload.get('gmMode') or 'ai_gm')
