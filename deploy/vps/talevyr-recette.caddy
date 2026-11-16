@@ -14,7 +14,7 @@ talevyr-recette.intelmusic.tech {
         X-Content-Type-Options "nosniff"
         Referrer-Policy "no-referrer"
     }
-    reverse_proxy 127.0.0.1:18031 {
+    reverse_proxy 127.0.0.1:18032 {
         flush_interval -1
     }
 }
