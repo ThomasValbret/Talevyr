@@ -53,7 +53,16 @@ def health_check():
         connection.execute('SELECT 1 FROM projects LIMIT 1').fetchone()
     return {'status': 'ok', 'release': 'lot13'}
 
+from branch_demo.regie_routes import router as regie_router
+from branch_demo.regie import CaptureMiddleware
+app.add_middleware(CaptureMiddleware)
+
+@app.get('/regie', include_in_schema=False)
+def regie_page():
+    return FileResponse(Path(__file__).parent / 'branch_demo_static' / 'regie.html')
+
 if SERVER_PROFILE == 'rpg':
+    app.include_router(regie_router)
     app.include_router(play_router)
     app.include_router(provider_settings_router)
 else:

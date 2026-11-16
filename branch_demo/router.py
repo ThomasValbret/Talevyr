@@ -344,6 +344,7 @@ class PlayBootstrapRequest(BaseModel):
 
 
 class GenerationCostUpdateRequest(BaseModel):
+    phases: dict[str, Any] | None = None
     profile: str | None = None
     preGame: dict[str, Any] | None = None
     live: dict[str, Any] | None = None

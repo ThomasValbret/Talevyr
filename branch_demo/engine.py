@@ -143,6 +143,7 @@ from branch_demo.npc_runtime import ensure_npc_runtime_state, note_npc_interacti
 import branch_demo.providers as provider_adapter
 from branch_demo.providers import ProviderCallError
 from branch_demo.provider_effect_runtime import durable_call_chat_provider, durable_call_chat_provider_stream
+from branch_demo import regie
 
 
 def call_chat_provider(**kwargs):
@@ -3953,6 +3954,7 @@ def _provider_call_budget(state: dict[str, Any], *, task_id: str, cfg: dict[str,
     })
 
 
+@regie.phase_call
 def _call_chat_provider_with_budget(*, provider: str, model: str, system_prompt: str, user_prompt: str, temperature: float, base_url: str = '', api_key_env: str = '', budget: dict[str, Any] | None = None, state: dict[str, Any] | None = None, task_id: str = '') -> dict[str, Any]:
     budget_row = budget if isinstance(budget, dict) else {}
     kwargs = {
@@ -4885,6 +4887,7 @@ def _execute_preparation_checkpoint(state: dict[str, Any], task_id: str, task: d
     if task.get('status') != 'failed':
         task['status'] = 'done'
         task['executionStatus'] = 'checkpoint_committed'
+        regie.checkpoint(state, task_id)
 
 
 def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool = False, now: datetime | None = None) -> bool:
@@ -6638,6 +6641,7 @@ def _role_runtime_cfg(state: dict[str, Any], role: str) -> dict[str, Any]:
     }
 
 
+@regie.phase_call
 def _call_provider_role(state: dict[str, Any], *, role: str, system_prompt: str, user_prompt: str) -> dict[str, Any]:
     _activate_director_role(state, role)
     resolved = _role_runtime_cfg(state, role)
@@ -6813,6 +6817,7 @@ def _available_role_runtime_candidates(state: dict[str, Any], role: str) -> list
 
 
 
+@regie.phase_call
 def _call_provider_with_runtime_cfg(state: dict[str, Any], *, role: str, cfg: dict[str, Any], system_prompt: str, user_prompt: str, generation_turn_offset: int = 0) -> dict[str, Any]:
     _activate_director_role(state, role)
     system_prompt += '\n' + _language_instruction((state.get('config') or {}).get('language')) + '\nDescribe concrete fictional events. Do not narrate the mood of the real table, fill silence, or append a mandatory menu of choices. Preserve character agency and established facts. Answer the actual question first. Describe only new, observable changes; do not repeatedly lock an already locked door or announce the same danger. Use one or two short paragraphs, no automatic closing list of three options. If no roll was resolved, do not invent a failed risky action, damage, or a successful contested action. A character may ask for information without triggering a crisis. For NPC or companion speech, answer according to their knowledge and motivation, without echoing their previous line.'

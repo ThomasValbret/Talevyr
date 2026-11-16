@@ -58,7 +58,7 @@ def _openai_payload(model, system_prompt, user_prompt, temperature, token_limit,
     return payload
 
 
-def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str] | None = None, timeout: float = 12.0) -> dict[str, Any]:
+def _raw_post_json(url: str, payload: dict[str, Any], headers: dict[str, str] | None = None, timeout: float = 12.0) -> dict[str, Any]:
     data = json.dumps(payload).encode('utf-8')
     request = urllib.request.Request(url, data=data, method='POST')
     request.add_header('Content-Type', 'application/json')
@@ -96,7 +96,7 @@ def _ollama_headers(normalized_provider: str, api_key_env: str | None = None, ba
     return {'Authorization': f'Bearer {api_key}'} if api_key else {}
 
 
-def _post_json_lines(url: str, payload: dict[str, Any], headers: dict[str, str] | None = None, timeout: float = 12.0) -> Iterator[str]:
+def _raw_post_json_lines(url: str, payload: dict[str, Any], headers: dict[str, str] | None = None, timeout: float = 12.0) -> Iterator[str]:
     data = json.dumps(payload).encode('utf-8')
     request = urllib.request.Request(url, data=data, method='POST')
     request.add_header('Content-Type', 'application/json')
@@ -114,6 +114,41 @@ def _post_json_lines(url: str, payload: dict[str, Any], headers: dict[str, str] 
         raise ProviderCallError(str(exc.reason)) from exc
     except (TimeoutError, ValueError):
         raise ProviderCallError('Le flux du fournisseur a été interrompu ou sa réponse est illisible.') from None
+
+
+def _post_json(url, payload, headers=None, timeout=12.0):
+    from branch_demo import regie
+    attempt, timeout = regie.begin_attempt(payload, url, timeout)
+    try:
+        result = _raw_post_json(url, payload, headers, timeout)
+    except Exception as exc:
+        regie.finish_attempt(attempt, error=exc)
+        raise
+    regie.finish_attempt(attempt, response=result)
+    return result
+
+
+def _post_json_lines(url, payload, headers=None, timeout=12.0):
+    from branch_demo import regie
+    attempt, timeout = regie.begin_attempt(payload, url, timeout)
+    chunks = []
+    try:
+        for line in _raw_post_json_lines(url, payload, headers, timeout):
+            if attempt and line.startswith('data:') and line[5:].strip() != '[DONE]':
+                try:
+                    chunks.append(json.loads(line[5:]))
+                except ValueError:
+                    pass
+            yield line
+    except Exception as exc:
+        regie.finish_attempt(attempt, error=exc)
+        raise
+    result = {'chunks': chunks}
+    for chunk in chunks:
+        for key in ('usage', 'model', 'service_tier', 'id'):
+            if chunk.get(key) is not None:
+                result[key] = chunk[key]
+    regie.finish_attempt(attempt, response=result)
 
 
 def _iter_openai_sse_chunks(lines: Iterator[str]) -> Iterator[dict[str, Any]]:
