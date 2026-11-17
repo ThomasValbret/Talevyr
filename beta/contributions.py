@@ -60,7 +60,7 @@ def validate_submission(b):
     if b.audience!=expected:raise HTTPException(422,'Audience incompatible : la scène est partagée avec toute la table; la question de connaissance est privée.')
     fields=SCENE_FIELDS if b.type=='scene' else PRIVATE_FIELDS
     if set(b.payload)-fields or any(not isinstance(v,str) or len(v)>200 for v in b.payload.values()):raise HTTPException(422,'Paramètres de contribution non pris en charge.')
-    if b.type=='scene' and b.payload.get('expressionClass','auto') not in ('auto','conversation','declared_intent'):
+    if b.type=='scene' and b.payload.get('expressionClass','auto') not in ('auto','conversation','roleplay_utterance','table_talk','declared_intent'):
         raise HTTPException(422,'Mode non pris en charge pour la scène. Pour consulter vos connaissances, choisissez la question privée.')
     if b.type=='private_question' and not b.payload.get('topicId') and not b.text.strip().endswith('?'):
         raise HTTPException(422,'La question privée consulte ce que votre personnage sait. Formulez une question terminée par ?; une action mécanique secrète n’est pas prise en charge.')

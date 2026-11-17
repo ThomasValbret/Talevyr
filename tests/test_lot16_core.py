@@ -38,3 +38,17 @@ def test_crashed_dispatch_without_native_receipt_becomes_explicitly_uncertain(in
  assert q['actions']==[]
  process(q);assert q['actions']==[]
  with q['s'].db() as c:assert c.execute('SELECT status FROM party_operations WHERE command=?',(row['native_command'],)).fetchone()[0]=='uncertain'
+
+
+def test_actual_web_speech_classes_are_received_without_reclassification(inbox):
+ q=inbox;q['view']()
+ for kind,text in [('roleplay_utterance','Je dis bonjour au groupe.'),('table_talk','/table Je demande une courte pause.')]:
+  r=q['submit']('native-speech16-'+kind,text=text,payload={'expressionClass':kind})
+  assert r.status_code==201,(kind,r.status_code,r.text)
+ with q['s'].db() as c:
+  rows=c.execute('SELECT type,payload,decided_audience FROM contributions ORDER BY seq').fetchall()
+  assert [(r['type'],json.loads(r['payload'])['expressionClass'],r['decided_audience']) for r in rows]==[('scene','roleplay_utterance','table'),('scene','table_talk','table')]
+ process(q)
+ assert [x['body']['expressionClass'] for x in q['actions']]==['roleplay_utterance','table_talk']
+ assert q['submit']('knowledge-wrong-mode16',text='Que sais-je ?',payload={'expressionClass':'knowledge_question'}).status_code==422
+ assert q['submit']('arbitrary-class16',text='Bonjour.',payload={'expressionClass':'operator_override'}).status_code==422
