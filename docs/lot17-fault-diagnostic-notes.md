@@ -4,7 +4,9 @@
 
 La cinquième contribution réelle, une tentative de réparation sans jet imposé,
 est revenue avec `technical_failure / unconfirmed_mutation` et un avis de
-continuité minimale. Aucune nouvelle tentative financière n’a été enregistrée.
+continuité minimale. Un premier échantillonnage prématuré n’avait pas encore
+retrouvé sa tentative financière : cette inférence a ensuite été réfutée par le
+registre autoritaire, qui l’avait bien conservée (voir la rectification ci-dessous).
 Le reçu natif est un résultat conservé, pas la preuve d’une réparation réussie.
 
 Provenance : SHA servi `04370178c3739c98033474b38a8961b5fd4f445c`, étape
@@ -65,13 +67,39 @@ nouveau répertoire privé à chaque exécution. Elle ne lit ni ne copie le secr
 fournisseur : les fichiers de connexion de sa copie contiennent seulement des
 marqueurs synthétiques. Aucune écriture sur le stage source ni la bêta vivante.
 
-Le défaut original n’est **pas reproduit** par ce replay. Les bases de contrôle
+Le défaut réseau original n’est **pas reproduit** par ce replay. Les bases de contrôle
 et de finance ont été copiées après l’incident, indépendamment : ce replay
 n’atteste pas leurs droits et engagements exacts à l’instant historique. La
-cause du refus initial reste donc inconnue. Il n’existe pas de preuve justifiant
+cause du refus initial n’était donc pas attribuable par ce replay seul. Il n’existe pas de preuve justifiant
 de modifier le contrat sémantique de réparation ou d’affaiblir la garde
 financière. La correction de diagnostic permettra d’attribuer un nouvel
-incident comparable au lieu de le masquer.
+incident comparable au lieu de le masquer. L’identification ultérieure dans le
+registre financier établit néanmoins la cause de cet incident précis.
 
 Preuve expurgée : `qa/artifacts/vps/lot17/repair-transport-replay.json`.
 Coût fournisseur réel de ces contrôles : **0 USD**.
+
+## Rectification — cause financière attestée ultérieurement
+
+La tentative réelle `81cee396377c4aad81a3eb7e715b0e04` correspond exactement à la
+commande `contribution-c33ee12d0e82501d8a56b244fb7d7e4b`, à la fonction
+`gm_presenter` et à l’étape capturée ci-dessus. Début :
+`2026-11-17T11:05:43.128263+00:00` ; fin :
+`2026-11-17T11:05:44.037718+00:00`.
+
+L’erreur expurgée conservée est : « HTTP 429 — Quota ou limite de débit atteint
+chez le fournisseur. » Son état est `uncertain`, son usage n’est pas connu et sa
+réservation prudente de **0,009384 USD** reste détenue. Aucun montant de dépense
+n’est inventé. La tentative d’origine ne doit être ni réémise ni libérée sur la
+seule supposition qu’un HTTP 429 serait gratuit.
+
+L’hypothèse d’une tentative financière absente est donc **réfutée**. Le défaut
+applicatif confirmé est la perte du diagnostic dans le rollback de fiction ;
+le registre financier avait correctement conservé l’erreur et l’engagement.
+Le replay simulé réussi est compatible avec une indisponibilité distante
+transitoire : il ne justifie aucun changement des gardes financières.
+
+La preuve initiale `repair-transport-replay.json` est conservée comme trace de
+la progression du diagnostic, avec son ancienne hypothèse ouverte. La preuve
+complémentaire faisant foi pour la conclusion est
+`qa/artifacts/vps/lot17/repair-refusal-confirmed.json`.
