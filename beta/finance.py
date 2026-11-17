@@ -155,6 +155,10 @@ def finish(ident,response=None,error=None):
         status='completed' if response is not None else 'uncertain'
         c.execute('UPDATE attempts SET status=?,cost=?,ended=?,payload=? WHERE id=?',(status,float(usd(cost)) if cost is not None else None,regie.utc(),json.dumps(regie.clean(p),ensure_ascii=False),ident))
         c.execute('UPDATE financial_context SET cost_nusd=?,application=? WHERE attempt=?',(cost,'eligible' if allowed else 'held',ident))
+    try:
+        from beta.finance_telemetry import queue_attempt
+        queue_attempt(ident) # durable local queue only, never network in the response path
+    except Exception:pass # authority survives; explicit runner can reconcile by attempt ID
     return {'id':ident,'status':status,'applicationAllowed':allowed,'cost':usd(cost) if cost is not None else None}
 
 
@@ -230,6 +234,17 @@ def install(api):
             if old:return public_grant(old)
             ident=str(uuid.uuid4());c.execute('INSERT INTO grants VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(ident,u['id'],key['id'],space,party,json.dumps(roles),json.dumps(models),json.dumps(modes),ceiling,time.time(),expires,'active',1,request))
             return public_grant(c.execute('SELECT * FROM grants WHERE id=?',(ident,)).fetchone())
+    @app.patch('/api/beta/finance/grants/{ident}')
+    async def adjust(ident:str,req:Request):
+        u=api.user(req);b=await req.json()
+        if set(b)-{'ceilingUsd','expiresAt'}:raise HTTPException(422,'Seuls plafond et expiration sont modifiables; nouveau consentement pour une autre portée.')
+        with db() as c:
+            c.execute('BEGIN IMMEDIATE');g=c.execute('SELECT * FROM grants WHERE id=? AND owner=?',(ident,u['id'])).fetchone()
+            if not g:raise HTTPException(404,'Délégation inconnue.')
+            limit=money(b['ceilingUsd']) if 'ceilingUsd' in b else g['ceiling']
+            expiry=(datetime.fromisoformat(b['expiresAt'].replace('Z','+00:00')).timestamp() if b['expiresAt'] else None) if 'expiresAt' in b else g['expires']
+            c.execute('UPDATE grants SET ceiling=?,expires=?,revision=revision+1 WHERE id=?',(limit,expiry,ident))
+        return {'updated':True,'engagementsPreserved':True}
     @app.delete('/api/beta/finance/grants/{ident}')
     def revoke(ident:str,req:Request):
         u=api.user(req)

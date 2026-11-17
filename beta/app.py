@@ -408,7 +408,18 @@ async def proxy(space:str,party:str,path:str,req:Request):
     if cost and req.method=='GET':
         with s.db() as c:
             sources=[row[0] for row in c.execute('SELECT native FROM party_sources WHERE party=?',(party,))]
-        data=checked(await run_in_threadpool(backend,space,'/__beta/costs','POST',{'session':p['native'],'sources':list(set(sources+[p['native']])),'filters':query,'manage':organization,'attempt':suffix.split('/')[-1] if '/attempts/' in suffix else None}))
+        data=checked(await run_in_threadpool(backend,space,'/__beta/costs','POST',{'session':p['native'],'sources':list(set(sources+[p['native']])),'filters':{},'manage':organization,'attempt':None}))
+        from branch_demo.ai_costs import merge_projection
+        try:data=merge_projection(data,finance.spend(party=party)['rows'],query)
+        except (ValueError,OverflowError):raise HTTPException(422,'Filtres de coûts invalides.')
+        fresh,_=s.party_access(u,space,party,organize=organization,play=not organization)
+        if fresh['native']!=p['native']:raise HTTPException(409,'Branche remplacée : rechargez les coûts.')
+        if not organization:
+            with s.db() as cp:sharing=cp.execute('SELECT cost_sharing FROM party_policy WHERE party=?',(party,)).fetchone()
+            if not sharing or not sharing[0]:raise HTTPException(403,'Le partage des coûts a été retiré.')
+        if '/attempts/' in suffix:
+            data=next((r for r in data['rows'] if r['attempt_id']==suffix.split('/')[-1]),None)
+            if data is None:raise HTTPException(404,'Tentative introuvable.')
     else:
         target=suffix+('?' + urlencode(query) if query else '')
         if req.method!='GET':data=await run_in_threadpool(guarded_engine_call,u,p,target,req.method,body,p['op'] if organization else m['cap'],headers,organization)

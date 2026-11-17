@@ -75,7 +75,19 @@ def _configure_financed(sid,b,context):
     state=engine._load_session_state(sid)
     if state.get('meta',{}).get('betaContext',{}).get('party')!=context.get('party'):raise HTTPException(403,'Autre partie interdite.')
     signature=hashlib.sha256(json.dumps(b['policy'],sort_keys=True).encode()).hexdigest()
-    if state.get('meta',{}).get('financingPolicy')==signature:return {'configured':True,'reused':True}
+    if state.get('meta',{}).get('financingPolicy')==signature:
+        tasks=(state.get('asyncPreparation') or {}).get('tasks') or {}
+        if any(t.get('status')=='failed' for t in tasks.values()):
+            # A new explicit prepare command retries only unfinished work.
+            # Its previous command receipt and every paid attempt remain intact.
+            engine._clear_provider_recovery_fault(state,reason='explicit_financed_preparation_retry')
+            engine._reset_preparation_tasks_for_provider_recovery(state)
+            usage=engine.ensure_generation_cost_runtime(state)['preGame']
+            usage['allowanceBaselineCalls']=int(usage.get('calls') or 0)
+            usage['allowanceBaselineTokens']=int(usage.get('requestedTokens') or 0)
+            engine._persist_preparation_checkpoint(state)
+            return {'configured':True,'reused':True,'unfinishedRequeued':True}
+        return {'configured':True,'reused':True}
     # One accounted launch validation; no uncharged/global-key probe or fake token.
     token=regie.CURRENT.set({'sid':sid,'command':b['command']+':provider-validation','phase':'scenario_plan','step':b['command']+':validation','beta':context,'policy':regie.policy('scenario_plan',b['policy'])})
     try:
