@@ -31,3 +31,5 @@ Familles/champs : location_state(condition,accessible), commitment(status). Comp
 ## Preuves et limites
 
 `tests/test_world_consequences_contract.py` exerce réparation complète/partielle/refusée, permissions d'acceptation, parties/limites immuables, événements pertinents, idempotence, rupture privée, condition connue/objective et un second dispositif distinct. `tests/test_lot15_clues_knowledge.py` conserve les garanties de versions/audience. Les nouvelles propositions simulées structurées sont clairement distinctes des réponses originales rejouées ; elles ne prouvent pas qu'un fournisseur réel suivra le contrat. Aucun validateur universel de vérité sémantique n'est revendiqué.
+
+Garde locale complémentaire : une négation personnelle («Je promets rien», «I offer nothing») ne constitue pas une offre. Une nouvelle acceptation attribuée à un PNJ explicitement situé ailleurs n'utilise pas la livraison technique à toute la table comme canal fictionnel. La garde ne prétend pas attester une co-localisation lorsque les positions sont inconnues ; elle ne réécrit aucun engagement ancien ni ses événements ultérieurs.

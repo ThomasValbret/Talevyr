@@ -131,3 +131,14 @@ def test_complete_human_offer_text_is_server_owned_and_preserves_negative_limits
  assert last_reason(s)=='commitment_terms_changed'
  material(s);event=s['canonicalTimeline']['events'][-1]['id'];assert process(s,proposal('fulfilled',evidenceEventIds=[event]),resolution_event_ids=[event])['committed']
  assert s['canonicalFacts']['facts'][key]['value']['offerText']==value['offerText']
+
+
+def test_negative_personal_statement_is_not_an_offer_even_when_model_labels_it_active():
+ s=state();p=proposal(acceptanceEvidenceByActorId={'alice':'Je promets rien','warden':'Intendante accepte cette aide limitée.'})
+ r=cc.process_gm_consequence_proposals(s,[p],public_text='Intendante accepte cette aide limitée.',action_text='Je promets rien.',acting_actor_id='alice',resolved_outcome='accepted',auto_commit_grounded_shared=True)
+ assert not r['committed'];assert last_reason(s)=='commitment_requires_explicit_personal_offer'
+
+
+def test_explicitly_separated_npc_cannot_accept_a_local_personal_offer():
+ s=state();s['actors']['humans'][0]['currentLocation']='Cour';s['actors']['npcs'][0]['currentLocation']='Tour distante'
+ assert not process(s,proposal())['committed'];assert last_reason(s)=='commitment_npc_not_locally_available'

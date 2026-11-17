@@ -901,9 +901,15 @@ def _proposal_authority_guard(state: dict[str, Any], proposal: dict[str, Any], *
                 positive = normalized(without_question_clauses(str(evidence.get(aid) or '')))
                 if not re.search(r"\b(?:je (?:m engage|promets|accepte|propose|peux aider|veux bien)|j offre|i (?:promise|accept|agree|commit|offer|can help))\b",positive):
                     return False, 'commitment_requires_explicit_personal_offer'
-                if re.search(r"\b(?:ne|n)\b.{0,40}\b(?:pas|jamais|aucun)\b|\b(?:not|never|cannot|nous|we|our group)\b",positive):
+                if re.search(r"\b(?:ne|n)\b.{0,40}\b(?:pas|jamais|aucun)\b|\b(?:not|never|cannot|nothing|rien|personne|nous|we|our group)\b",positive):
                     return False, 'commitment_requires_explicit_personal_offer'
             else:
+                # Technical table delivery is not a fictional communication
+                # channel. An explicitly remote NPC cannot accept locally.
+                actor_location = str(actors[acting_actor_id].get('currentLocation') or '')
+                npc_location = str(actors[aid].get('currentLocation') or '')
+                if actor_location and npc_location and _slug(actor_location) != _slug(npc_location):
+                    return False, 'commitment_npc_not_locally_available'
                 from branch_demo.table_intents import normalized, without_question_clauses
                 npc_quote = normalized(without_question_clauses(str(evidence.get(aid) or '')))
                 if (_normalized_evidence_text(actors[aid].get('name')) not in quote
