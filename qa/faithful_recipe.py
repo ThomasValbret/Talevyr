@@ -110,7 +110,7 @@ def configure():
     if not cfg.get('connection'):
         cfg['connection']=call('alice','/finance/connections','POST',{'space':cfg['space'],'provider':'openai','alias':'SIMULATION contributions fidèles — aucune clé réelle','secret':'SYNTHETIC-FAITHFUL-'+secrets.token_urlsafe(24),'ceilingUsd':'1'})['id'];persist()
     if not cfg.get('grant'):
-        catalog=call('alice',pb()+'/financing')['catalog'];grant=call('alice',pb()+'/financing','POST',{'credentialId':cfg['connection'],'requestId':'faithful-consent-'+cfg['party'],'roles':catalog['roles'],'models':['gpt-6-luna'],'modes':['flex'],'ceilingUsd':'0.5'});cfg['grant']=grant['id'];persist()
+        catalog=call('alice',pb()+'/financing')['catalog'];grant=call('alice',pb()+'/financing','POST',{'credentialId':cfg['connection'],'requestId':cfg.get('financingRequestId')or'faithful-consent-'+cfg['party'],'roles':catalog['roles'],'models':['gpt-6-luna'],'modes':['flex'],'ceilingUsd':'0.5'});cfg['grant']=grant['id'];persist()
         for role in catalog['roles']:call('alice',pb()+'/financing','PATCH',{'role':role,'grantId':cfg['grant'],'model':'gpt-6-luna','mode':'flex'})
     return {'space':cfg['space'],'party':cfg['party'],'authority':'Normal invited players and organizer; no operator correction','realProviderAttempts':0}
 
@@ -195,7 +195,7 @@ def collect_browser():
             receipt=row['receipt'].get('contribution',row['receipt']);ident=receipt['id']
             if receipt.get('party') and receipt['party']!=cfg['party']:continue
             current=call(row['who'],pb()+'/contributions/'+ident)
-            known[ident]={'id':ident,'who':row['who'],'text':receipt['text'],'receipt':receipt,'result':current,'browserUtc':data['utc'],'kind':'Actual Chromium input, Codex pilot'}
+            known[ident]={'id':ident,'who':row['who'],'text':receipt['text'],'receipt':receipt,'result':current,'browserUtc':data.get('utc')or data.get('started'),'kind':'Actual Chromium input, Codex pilot'}
     cfg['contributions']=list(known.values());persist()
     return [{'id':x['id'],'who':x['who'],'status':x['result']['status']}for x in known.values()]
 
