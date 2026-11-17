@@ -2103,10 +2103,20 @@ def transition_scene(
     }
 
 
-def reframe_scene(session_id: str, *, location: str = '', objective: str = '', danger: str = '', reason: str = '') -> dict[str, Any]:
+def reframe_scene(session_id: str, *, location: str = '', objective: str = '', danger: str = '', reason: str = '', completion_requirements: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     bundle = get_game_session(session_id)
     state = bundle['state']
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
+    if completion_requirements is not None:
+        from branch_demo.canonical_consequences import canonical_requirement_valid
+        if (not isinstance(completion_requirements, list) or len(completion_requirements)>8
+                or not all(canonical_requirement_valid(row) for row in completion_requirements)):
+            raise ValueError('Conditions canoniques invalides.')
+        for requirement in completion_requirements:
+            known = requirement.get('knownByActorId')
+            if known and known != '$actor' and not _get_actor_by_id(state, known):
+                raise ValueError('Le personnage désigné pour cette condition est absent de la partie.')
+        scene['completionRequirements'] = deepcopy(completion_requirements)
     previous_location = str(scene.get('location') or '').strip()
     next_location = str(location or previous_location or '').strip() or previous_location or 'Unknown place'
     location_changed = next_location != previous_location

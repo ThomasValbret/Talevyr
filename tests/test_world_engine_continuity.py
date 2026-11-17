@@ -102,3 +102,77 @@ def test_retained_fact_event_provenance_outlives_recent_event_index():
     s={'actorBeliefRuntime':{'actors':{'alice':{'eventIds':['recent'], 'facts':{'k':{'sourceEventId':'older-known'}}},'bob':{'eventIds':['private-bob'],'facts':{}}}}}
     assert engine._known_consequence_event_ids(s,'alice')==['recent','older-known']
     assert 'private-bob'not in engine._known_consequence_event_ids(s,'alice')
+
+
+@pytest.mark.parametrize('family',['location_state','commitment'])
+@pytest.mark.parametrize('material',['partial','repaired'])
+def test_later_public_examination_consumes_material_condition_with_same_raw_dice(game,monkeypatch,material,family):
+    from branch_demo.session_authority import issue_capability,authority_snapshot
+    c,sid,cap,actor,state=setup(game,monkeypatch,'OK')
+    state['config']['gmMode']='human_facilitated'
+    state['scene'].update(objective='Vérifier que le dispositif est fonctionnel.',progress=4,clockTarget=5,status='active',threat=0,
+        completionRequirements=[{'family':family,'consequenceId':'sluice' if family=='location_state' else 'repair-agreement','field':'condition' if family=='location_state' else 'status','equals':'repaired' if family=='location_state' else 'fulfilled'}])
+    persist(sid,state);op=issue_capability(sid,role='operator')['token']
+    payload={'family':family,'consequenceId':'sluice' if family=='location_state' else 'repair-agreement','actorId':actor,'summary':'État initial contrôlé pour une interaction ultérieure.',
+             'data':({'locationId':state['scene']['location'],'label':'Écluse','condition':material,'accessible':material=='repaired'} if family=='location_state' else
+                     {'promisorActorId':actor,'beneficiaryActorIds':[state['actors']['npcs'][0]['id']],'text':'Achever une aide limitée','limits':['ce jour uniquement'],'status':'active' if material=='partial' else 'fulfilled'})}
+    r=c.post('/api/play/sessions/'+sid+'/canonical-consequences',json=payload,headers={'X-Table-Capability':op,'X-Command-Id':'world-authored-material-'+material,'X-Expected-Revision':str(authority_snapshot(sid)['revision'])})
+    assert r.status_code==200,r.text
+    r=command(c,sid,cap,'action',{'actorId':actor,'text':'Je cherche à vérifier le fonctionnement du dispositif.'})
+    assert r.status_code==200,r.text
+    pending=engine._pending_roll_requests(engine._load_session_state(sid));assert len(pending)==1
+    consumed=[]
+    class FixedRaw:
+        def randint(self,low,high):consumed.append((low,high,high));return high
+    monkeypatch.setattr(engine.random,'SystemRandom',FixedRaw)
+    old=authority_snapshot(sid)['revision'];body={'actorId':actor,'requestId':pending[0]['id']};key='world-human-dice-'+material
+    r=c.post('/api/play/sessions/'+sid+'/roll',json=body,headers={'X-Table-Capability':cap,'X-Command-Id':key,'X-Expected-Revision':str(old)})
+    assert r.status_code==200,r.text;after=engine._load_session_state(sid)
+    assert consumed and after['scene']['progress']>=5
+    if material=='partial':
+        assert after['scene']['status']=='active' and after['scene']['completionBlockedBy']=='canonical_condition_not_established'
+        assert 'l’objectif reste ouvert' in json.dumps(after['history'],ensure_ascii=False).lower()
+    else:
+        assert after['scene']['status']=='resolved' and not after['scene'].get('completionBlockedBy')
+    before_history=deepcopy(after['history'])
+    replay=c.post('/api/play/sessions/'+sid+'/roll',json=body,headers={'X-Table-Capability':cap,'X-Command-Id':key,'X-Expected-Revision':str(old)})
+    assert replay.status_code==200 and replay.json()['authority']['duplicate']
+    assert engine._load_session_state(sid)['history']==before_history
+    target=engine._get_actor_by_id(after,actor)
+    proof={'family':family,'material':material,'rawDraws':consumed,'ruleRoll':after['lastResolution'].get('roll'),'progress':after['scene']['progress'],'status':after['scene']['status'],'progression':target.get('progression'),'replayNoSecondEffect':True,'provider':'No provider needed for the human-facilitated mechanical comparison'}
+    out=Path(os.environ.get('WORLD_MECHANICAL_PROOF',str(R/'mechanics')));out.mkdir(parents=True,exist_ok=True);(out/(family+'-'+material+'.json')).write_text(json.dumps(proof,ensure_ascii=False,indent=2))
+
+
+def test_completion_conditions_authored_by_operator_api_not_player_or_fixture_only(game,monkeypatch):
+    from branch_demo.session_authority import issue_capability,authority_snapshot
+    c,sid,cap,actor,state=setup(game,monkeypatch,'OK');persist(sid,state)
+    op=issue_capability(sid,role='operator')['token']
+    requirements=[{'family':'commitment','consequenceId':'future-limited-agreement','field':'status','equals':'fulfilled','knownByActorId':'$actor'}]
+    path='/api/play/sessions/'+sid+'/scene/reframe';before=deepcopy(engine._load_session_state(sid))
+    denied=c.post(path,json={'completionRequirements':requirements},headers={'X-Table-Capability':cap})
+    assert denied.status_code==403,denied.text
+    assert engine._load_session_state(sid)==before
+    r=c.post(path,json={'completionRequirements':requirements},headers={'X-Table-Capability':op})
+    assert r.status_code==200,r.text
+    configured=engine._load_session_state(sid);assert configured['scene']['completionRequirements']==requirements
+    assert configured['scene']['progress']==before['scene']['progress'] and configured['turn']==before['turn']
+    for malformed in [[{'family':'possession','consequenceId':'not-this-contract','field':'holder','equals':actor}],[{'family':'location_state','consequenceId':'x','field':'accessible','equals':'yes'}],requirements*9]:
+        bad=c.post(path,json={'completionRequirements':malformed},headers={'X-Table-Capability':op});assert bad.status_code==422,bad.text
+        assert engine._load_session_state(sid)==configured
+    r=c.post(path,json={'reason':'Consultation de cadre sans changement de condition'},headers={'X-Table-Capability':op});assert r.status_code==200
+    assert engine._load_session_state(sid)['scene']['completionRequirements']==requirements
+    r=c.post(path,json={'completionRequirements':[]},headers={'X-Table-Capability':op});assert r.status_code==200
+    assert engine._load_session_state(sid)['scene']['completionRequirements']==[]
+
+
+def test_ambiguous_landmark_gets_actionable_clarification_not_an_invented_move(game,monkeypatch):
+    _,_,_,actor,state=setup(game,monkeypatch,'OK')
+    public='Vous revenez à l’atelier et prenez le temps de saluer les personnes présentes. Elles vous laissent libre de décider de la suite, sans parler pour vos compagnons.'
+    response=public+'<gm_ruling>{"mode":"accept"}</gm_ruling><state_changes>'+json.dumps([{'op':'move','actorId':actor,'location':'Station Sud','evidence':public}],ensure_ascii=False)+'</state_changes>'
+    monkeypatch.setattr(providers,'call_chat_provider',lambda **kw:{'text':response,'provider':kw['provider'],'model':kw['model']})
+    engine._get_actor_by_id(state,actor)['currentLocation']=state['scene']['location']
+    old=engine._get_actor_by_id(state,actor)['currentLocation']
+    text,source,_=engine._produce_gm_response_with_ruling(state,actor=engine._get_actor_by_id(state,actor),actor_name='Alice',action_text='Je retourne à l’atelier.',resolution=engine.TurnResolution('move',None,0,0,'freeform','Déplacement proposé.'))
+    assert source=='fault_containment_minimum_continuity'
+    assert 'Précisez le lieu' in text and 'reste à sa position actuelle' in text
+    assert engine._get_actor_by_id(state,actor)['currentLocation']==old

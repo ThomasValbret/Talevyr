@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field, StrictInt
+from pydantic import BaseModel, Field, StrictInt, field_validator
 
 from branch_demo.content import get_pack, list_catalog, save_user_pack
 from branch_demo.provider_settings import require_local_settings
@@ -447,6 +447,15 @@ class PlaySceneReframeRequest(BaseModel):
     objective: str = ''
     danger: str = ''
     reason: str = ''
+    completionRequirements: list[dict[str, Any]] | None = Field(default=None, max_length=8)
+
+    @field_validator('completionRequirements')
+    @classmethod
+    def bounded_requirements(cls, value):
+        from branch_demo.canonical_consequences import canonical_requirement_valid
+        if value is not None and not all(canonical_requirement_valid(row) for row in value):
+            raise ValueError('Condition canonique invalide ; préciser une famille, une identité, un champ et une valeur autorisés.')
+        return value
 
 
 class PlaySceneTransitionRequest(BaseModel):
@@ -1836,9 +1845,11 @@ def api_play_session_capture_scene_sketch(session_id: str, body: PlaySketchReque
 @router.post('/sessions/{session_id}/scene/reframe')
 def api_play_session_reframe_scene(session_id: str, body: PlaySceneReframeRequest):
     try:
-        return reframe_scene(session_id, location=body.location.strip(), objective=body.objective.strip(), danger=body.danger.strip(), reason=body.reason.strip())
+        return reframe_scene(session_id, location=body.location.strip(), objective=body.objective.strip(), danger=body.danger.strip(), reason=body.reason.strip(), completion_requirements=body.completionRequirements)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.post('/sessions/{session_id}/scene/transition')

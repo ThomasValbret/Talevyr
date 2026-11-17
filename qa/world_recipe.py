@@ -122,13 +122,14 @@ def import_fixture():
         if key in fresh:st[key]=copy.deepcopy(fresh[key])
         else:st.pop(key,None)
     st['meta']=copy.deepcopy(fresh.get('meta')or{});st['tablePacing']={'autoEnabled':False};st['runtimeTurnState']['reactionWindow']={'open':False}
-    st['scene'].update(flowMode='free',progress=0,threat=0,status='active',completionRequirements=[{'family':'location_state','consequenceId':'divider-repair','field':'condition','equals':'repaired'}])
+    st['scene'].update(flowMode='free',progress=0,threat=0,status='active')
     st['config']['gmMode']='ai_gm';st.setdefault('lobby',{})['phase']='in_play'
     path=BASE/'spaces'/cfg['space']/'data/game.sqlite'
     with sqlite3.connect(path)as c:c.execute('UPDATE sessions SET workspace_state=?WHERE id=?',(json.dumps(st,ensure_ascii=False),a['native']))
     with s.db()as c:c.execute("UPDATE parties SET status='playable' WHERE id=?AND native=?",(cfg['party'],a['native']))
     cfg['fixtureImport']={'utc':now(),'source':str(source),'sourceSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'sourceApplication':captured['sha'],'newNative':a['native'],'copiedFictionOnly':True,'freshAuthorityAndPartyPreserved':True,'notNewProviderCampaign':True};persist()
     operator('/generation-cost',{'canonicalization':{'mode':'same_call_bounded','maxProposalsPerGmCall':1,'autoCommitGroundedShared':True}},'world-canonical-policy','PATCH')
+    operator('/scene/reframe',{'completionRequirements':[{'family':'location_state','consequenceId':'divider-repair','field':'condition','equals':'repaired'}]},'world-authored-completion-requirement')
     return{'imported':True,'native':a['native'],'authority':'Fresh accounts, capabilities and seat claims; no copied authorization or delegation','source':'Captured17 contribution6, unchanged at its source','simulation':True}
 
 def action(who,text,key,*,payload=None):
