@@ -1,6 +1,12 @@
 {
   "referenceApp": "See exact applicationSha on each original attempt",
-  "currentBase": "89c63f59542c683461f067384df73d70c097bcbd",
+  "baselineSource": {
+    "sha": "89c63f59542c683461f067384df73d70c097bcbd",
+    "file": "branch_demo/canonical_consequences.py",
+    "sourceSha256": "a6d4104dec75b1d38c7eb855169b1d60206b7f37e1bfbfb5e783501fd68bd8ff",
+    "scope": "Only pure parser and consequence processor on copied state; no old application/service started"
+  },
+  "currentRawReplayEquivalent": true,
   "results": [
     {
       "source": "original real response lot17, replayed without editing",
