@@ -1,0 +1,42 @@
+.................F.....F.....                                            [100%]
+=================================== FAILURES ===================================
+_ test_g_question_without_asserted_action_stays_a_question[Puis-je r\xe9parer la vanne avec ces outils ?] _
+
+text = 'Puis-je réparer la vanne avec ces outils ?'
+
+    @pytest.mark.parametrize('text', [
+        'Puis-je réparer la vanne avec ces outils ?',
+        'Où se trouve le treuil ?',
+    ])
+    def test_g_question_without_asserted_action_stays_a_question(text):
+        result = ti.interpret_contribution(text)
+>       assert result['retainedClass'] == 'roleplay_utterance'
+E       AssertionError: assert 'declared_intent' == 'roleplay_utterance'
+E         
+E         - roleplay_utterance
+E         + declared_intent
+
+tests/test_faithful_intentions.py:111: AssertionError
+_ test_explicit_action_cannot_convert_report_plan_or_question_into_a_done_effect[Puis-je tenter la r\xe9paration ?] _
+
+text = 'Puis-je tenter la réparation ?'
+
+    @pytest.mark.parametrize('text', [
+        'Je dis que j’ai réparé la vanne.',
+        'Je réparerai le treuil demain.',
+        'Puis-je tenter la réparation ?',
+    ])
+    def test_explicit_action_cannot_convert_report_plan_or_question_into_a_done_effect(text):
+        result = ti.interpret_contribution(text, 'declared_intent')
+        assert result['origin'] == 'explicit'
+>       assert result['status'] == 'clarify'
+E       AssertionError: assert 'ready' == 'clarify'
+E         
+E         - clarify
+E         + ready
+
+tests/test_faithful_intentions.py:134: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_faithful_intentions.py::test_g_question_without_asserted_action_stays_a_question[Puis-je r\xe9parer la vanne avec ces outils ?]
+FAILED tests/test_faithful_intentions.py::test_explicit_action_cannot_convert_report_plan_or_question_into_a_done_effect[Puis-je tenter la r\xe9paration ?]
+2 failed, 27 passed in 0.07s
