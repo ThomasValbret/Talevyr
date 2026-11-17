@@ -16,6 +16,14 @@ def send_once(payload, secret, timeout):
     root = Path(os.environ['TALEVYR_BETA_ROOT']).resolve()
     assert root == Path('/var/lib/talevyr-lot14/stage/control') or str(root).startswith('/var/lib/talevyr-lot14/fixture-'), 'Never point simulation at published beta'
     assert secret.startswith('SYNTHETIC-LOT14-'), 'No real credentials in simulation'
+    # Protected root-created fixture marker, never a browser-selectable behavior.
+    # It holds only the next upstream invocation after real financial engagement.
+    marker=root/'hold-next'
+    if marker.exists():
+        marker.unlink()
+        (root/'held-entered').write_text(json.dumps({'pid':os.getpid(),'at':datetime.now(timezone.utc).isoformat(),'simulation':True,'position':'send_once entry after financial engagement'}))
+        import time
+        while not (root/'hold-release').exists():time.sleep(.05)
     messages=payload.get('messages') or []
     user='\n'.join(x['content'] for x in messages if x.get('role')=='user')
     try:task=json.loads(user).get('task','')
