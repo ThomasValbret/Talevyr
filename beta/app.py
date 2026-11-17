@@ -13,7 +13,7 @@ s.init();app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 BASE=os.environ.get('TALEVYR_BETA_URL','https://talevyr.intelmusic.tech');COOKIE='__Host-talevyr';CODE_ROOT=Path(__file__).resolve().parents[1]
 # Private provenance written by the actual serving process, from loaded source paths.
 import hashlib
-(s.ROOT/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'modules':{str(CODE_ROOT/f):hashlib.sha256((CODE_ROOT/f).read_bytes()).hexdigest() for f in ['beta/app.py','beta/store.py','beta/operations.py','beta/game_bridge.js','beta/portal.html','beta/finance.py','beta/finance.html','beta/finance_ui.js','beta/regie_portal.py','beta/regie.html']}}))
+(s.ROOT/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'modules':{str(CODE_ROOT/f):hashlib.sha256((CODE_ROOT/f).read_bytes()).hexdigest() for f in ['beta/app.py','beta/store.py','beta/operations.py','beta/game_bridge.js','beta/portal.html','beta/finance.py','beta/finance.html','beta/finance_ui.js','beta/regie_portal.py','beta/regie.html','beta/contributions.py','beta/contribution_worker.py','beta/contribution_context.py','branch_demo_static/play-assets/table-contributions.js']}}))
 class Body(BaseModel):model_config=ConfigDict(extra='forbid')
 class Login(Body):name:str=Field(max_length=40);password:str=Field(max_length=256)
 class Signup(Login):invitation:str=Field(default='',max_length=128)
@@ -73,7 +73,7 @@ def me(req:Request):
     u=user(req)
     with s.db() as c:
         spaces=[dict(x) for x in c.execute('SELECT p.id,p.name,p.status,p.error,p.synthetic,m.role FROM spaces p JOIN memberships m ON p.id=m.space WHERE m.user=? AND m.active=1',(u['id'],))]
-    return {'user':s.public(u),'csrf':u['csrf'],'spaces':spaces,'version':os.environ.get('TALEVYR_APP_SHA','development'),'limits':['Bêta : contributions concurrentes parfois refusées409; canaux privés distants non qualifiés.','Sans délégation explicite : aucune IA réelle. Les ateliers enrichis ne sont pas ouverts.']}
+    return {'user':s.public(u),'csrf':u['csrf'],'spaces':spaces,'version':os.environ.get('TALEVYR_APP_SHA','development'),'limits':['Bêta : contributions reçues durablement; résolution sérialisée, questions privées limitées aux connaissances. Canaux privés distants non qualifiés.','Sans délégation explicite : aucune IA réelle. Les ateliers enrichis ne sont pas ouverts.']}
 @app.post('/api/beta/logout')
 def logout(req:Request):
     u=user(req)
@@ -427,6 +427,9 @@ async def proxy(space:str,party:str,path:str,req:Request):
             response=await run_in_threadpool(call_party,p,target,req.method,body,cap=m['cap'],headers=headers,u=u);data=checked(response)
             latest,_=s.party_access(u,space,party,play=True)
             if latest['native']!=p['native']:raise HTTPException(409,'Réponse d’une ancienne branche écartée. Rechargez la partie.')
+            if suffix=='/view':
+                from beta.contributions import cache_view
+                await run_in_threadpool(cache_view,u,p,m,data)
     if cost:
         if req.method=='GET' and 'sharingEnabled' in data:
             with s.db() as c:policy=c.execute('SELECT cost_sharing FROM party_policy WHERE party=?',(party,)).fetchone()
@@ -568,3 +571,6 @@ finance.install(sys.modules[__name__])
 
 from beta import regie_portal
 regie_portal.install(sys.modules[__name__])
+
+from beta import contributions
+contributions.install(__import__(__name__,fromlist=['app']))

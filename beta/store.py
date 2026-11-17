@@ -37,6 +37,8 @@ def init():
         CREATE TABLE IF NOT EXISTS rate(key TEXT PRIMARY KEY,start REAL,count INTEGER);
         ''')
         c.execute("INSERT OR IGNORE INTO party_sources SELECT id,native FROM parties WHERE native!=''")
+        from beta.contributions import ensure_schema
+        ensure_schema(c)
 def password(value):
     if not 12<=len(value)<=256:raise HTTPException(422,'Mot de passe : 12 à 256 caractères.')
     salt=secrets.token_bytes(16);return salt.hex()+':'+hashlib.scrypt(value.encode(),salt=salt,n=16384,r=8,p=1,dklen=64).hex()
