@@ -12,11 +12,13 @@ EXPECTED=Path('/var/lib/talevyr-lot14/stage/control')
 assert Path(os.environ['TALEVYR_BETA_ROOT']).resolve()==EXPECTED
 from beta import store as s
 assert s.ROOT.resolve()==EXPECTED
+assert s.SPACES_ROOT.resolve()==EXPECTED.parent/'spaces', 'Never provision against beta volumes'
 import httpx
 URL=os.environ.get('TALEVYR_LOT14_RECIPE_URL','http://127.0.0.1:18134')
 ORIGIN=os.environ.get('TALEVYR_BETA_URL','https://lot14-stage.talevyr.invalid')
 assert URL.startswith('http://127.0.0.1:')
-parser=argparse.ArgumentParser();parser.add_argument('--restart-provider',default='');args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--restart-provider',default='');parser.add_argument('--attempt-label',default='initial');args=parser.parse_args()
+assert re.fullmatch('[a-z0-9-]{1,40}',args.attempt_label)
 if args.restart_provider:assert args.restart_provider=='talevyr-lot14-provider-test.service'
 private=s.ROOT/'qa-accounts.json'
 assert private.exists(),'Root must provision isolated synthetic admin first, not personal Quentin.'
@@ -57,6 +59,7 @@ def private_admission(ctx, account, command, expected):
 def write_private():
     private.write_text(json.dumps(credentials));private.chmod(0o600)
 
+assert httpx.get(URL+'/healthz').json()['sha']==os.environ['TALEVYR_APP_SHA'], 'Serving portal differs from candidate'
 login('a')
 for key,level in [('b','manager'),('player','player')]:
     if key not in credentials:
@@ -73,19 +76,29 @@ for key in ['a','b']:
     # reports that no funding has been selected yet.
     party=call(key,'/spaces/'+sp+'/parties','POST',{'name':'SIMULATION LOT14 '+key,'requestId':'lot14-main-'+key,'humanPlayers':1,'settingGenre':'fantasy','gmMode':'ai_gm'})['id'];pb='/spaces/'+sp+'/parties/'+party
     ctx=page_context(key,sp,party);context[key]={**ctx,'base':pb}
-    connection=call(key,'/finance/connections','POST',{'space':sp,'provider':'openai','alias':'Connexion simulée '+key,'secret':'SYNTHETIC-LOT14-'+secrets.token_urlsafe(24),'ceilingUsd':'1'})
-    before=ledger()
-    private_admission(ctx,credentials[key]['id'],'lot14-without-grant-'+key,409)
-    assert ledger()==before
-    funding=call(key,pb+'/financing');assert funding['status']=='sans financement'
-    grant=call(key,pb+'/financing','POST',{'credentialId':connection['id'],'requestId':'lot14-consent-'+key,'roles':funding['catalog']['roles'],'models':['gpt-6-luna'],'modes':['flex','default'],'ceilingUsd':'0.50'})
+    overview=call(key,'/finance')
+    prior=next((g for g in overview['grants'] if g['party']==party and g['state']=='active'),None)
+    funding=call(key,pb+'/financing')
+    if prior:
+        grant=prior;connection={'id':grant['credential']}
+    else:
+        connection=call(key,'/finance/connections','POST',{'space':sp,'provider':'openai','alias':'Connexion simulée '+key,'secret':'SYNTHETIC-LOT14-'+secrets.token_urlsafe(24),'ceilingUsd':'1'})
+        before=ledger()
+        private_admission(ctx,credentials[key]['id'],'lot14-without-grant-'+key,409)
+        assert ledger()==before
+        assert funding['status']=='sans financement'
+        grant=call(key,pb+'/financing','POST',{'credentialId':connection['id'],'requestId':'lot14-consent-'+key,'roles':funding['catalog']['roles'],'models':['gpt-6-luna'],'modes':['flex','default'],'ceilingUsd':'0.50'})
     for role in grant['roles']:call(key,pb+'/financing','PATCH',{'role':role,'grantId':grant['id'],'model':'gpt-6-luna','mode':'flex'})
     context[key].update(connection=connection['id'],grant=grant['id'])
+    (s.ROOT/'lot14-context.json').write_text(json.dumps(context))
     # Server chooses the actual execution role; no browser role overrides provider I/O.
     for n in range(5):
-        progress=call(key,pb+'/prepare','POST',{},extra={'X-Command-Id':'lot14-prepare-'+key+'-'+str(n)})
+        progress=call(key,pb+'/prepare','POST',{},extra={'X-Command-Id':'lot14-prepare-'+key+'-'+args.attempt_label+'-'+str(n)})
         if progress.get('status')=='done':break
     assert progress.get('status')=='done',progress
+    with sqlite3.connect(s.ROOT/'finance.sqlite') as c:
+        phases={r[0] for r in c.execute("SELECT f.phase FROM financial_context f JOIN attempts a ON a.id=f.attempt WHERE f.party=? AND a.status='completed'",(party,))}
+    assert {'scenario_plan','npc_and_cast','opening_frame'}<=phases, ('Preparation did not use guarded transport',phases)
     e=pb+'/engine/api/play/sessions/'+ctx['native']
     bio='BIOGRAPHIE CONFIRMÉE LOT14 '+key+' — j’observe avant de décider.'
     call(key,e+'/lobby/bio','POST',{'seatId':ctx['seat'],'bio':bio});call(key,e+'/lobby/ready','POST',{'seatId':ctx['seat'],'ready':True});call(key,pb+'/launch','POST',{},extra={'X-Command-Id':'lot14-launch-'+key})
@@ -125,5 +138,8 @@ for key in ['a','b']:
     private_admission(current,credentials[key]['id'],'lot14-after-revocation-'+key,403)
 assert ledger()==cost_at_save
 assert all(x['state']=='revoked' for x in call('a','/finance')['grants'])
-proof.update(realDockerEngines=2,actionIdempotent=True,saveAndTwoRestoresCostStable=True,branches=branches,regieCapturedInstants=len(regie['steps']),regieHistoricalInstants=len(old['steps']),organizerRegieRefused=403,networkNoneAndNoKeys=True,replacementPreservesState=True,transportRestart=bool(args.restart_provider),estimatedOwnSpend=spend['estimatedUsd'],reservationsOwn=spend['reservationsUsd'],centralAttemptCount=len(cost_at_save),allRecipeGrantsRevoked=True)
+simulation_events=[json.loads(line) for line in (s.ROOT/'provider-simulation.jsonl').read_text().splitlines()]
+assert len(simulation_events)==len(cost_at_save), 'Every real simulated transport must match one authoritative attempt'
+assert all(x['simulation'] for x in simulation_events)
+proof.update(upstreamSimulationCalls=len(simulation_events),realDockerEngines=2,actionIdempotent=True,saveAndTwoRestoresCostStable=True,branches=branches,regieCapturedInstants=len(regie['steps']),regieHistoricalInstants=len(old['steps']),organizerRegieRefused=403,networkNoneAndNoKeys=True,replacementPreservesState=True,transportRestart=bool(args.restart_provider),estimatedOwnSpend=spend['estimatedUsd'],reservationsOwn=spend['reservationsUsd'],centralAttemptCount=len(cost_at_save),allRecipeGrantsRevoked=True)
 (s.ROOT/'lot14-context.json').write_text(json.dumps(context));(s.ROOT/'lot14-result.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2));print(json.dumps(proof,ensure_ascii=False))

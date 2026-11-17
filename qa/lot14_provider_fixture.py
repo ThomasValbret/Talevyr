@@ -21,6 +21,13 @@ def send_once(payload, secret, timeout):
     try:task=json.loads(user).get('task','')
     except (ValueError, AttributeError):task='text'
     answer=provider(user_prompt=user, provider='openai', model=payload['model'])['text']
+    if 'enrich_or_replace_scenario_plan' in task:
+        generated=json.loads(answer)
+        generated.update(hiddenTruth='Le mécanisme du signal est simplement grippé; les habitants peuvent le réparer ensemble.',
+                         objective='Comprendre pourquoi le signal est interrompu et choisir si l’on souhaite aider.',
+                         leadWeb=[{'id':'signal_observer','playerView':'Le mécanisme de la tour peut être observé depuis la place.','hiddenMeaning':'Le grippage est visible sans ouvrir une serrure.','front':'Veilleurs'},
+                                  {'id':'signal_question','playerView':'Les veilleurs savent quand le signal a cessé.','hiddenMeaning':'Ils ont entendu le mécanisme se bloquer.','front':'Veilleurs'}])
+        answer=json.dumps(generated,ensure_ascii=False)
     # Plain narration has no synthetic mechanical success. Canonical resolution
     # still belongs to the real engine/rules; preparation uses its real validators.
     encoded=json.dumps(payload,ensure_ascii=False).encode()
