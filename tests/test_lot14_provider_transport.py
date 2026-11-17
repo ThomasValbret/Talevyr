@@ -66,6 +66,7 @@ def test_completed_receipt_rechecks_application_without_new_transport(finance):
 
 def test_unauthenticated_instance_and_cross_space_refused(tmp_path,monkeypatch,finance):
     monkeypatch.setattr(transport.store,'SPACES_ROOT',tmp_path)
+    monkeypatch.setattr(transport.store,'ROOT',tmp_path/'isolated-control')
     space='00000000-0000-4000-8000-000000000001'
     (tmp_path/space).mkdir();(tmp_path/space/'bridge').write_text('a'*64)
     body={'context':{k:'example' for k in transport.CONTEXT_FIELDS},'payload':{}}
