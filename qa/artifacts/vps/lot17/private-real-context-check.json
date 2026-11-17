@@ -1,0 +1,2512 @@
+{
+  "kind": "ONE REAL post-fix GM context check after labelled captured preparation, not another played campaign",
+  "sha": "611e40acf634036fe979f56b7df490ad859f94ff",
+  "party": "e6cb11f6-beb8-4f08-b83b-d96d3c4f487c",
+  "space": "dce07b56-c6ca-44a2-b06e-0c212d4faef0",
+  "native": "9efd68bd-e722-4bfd-af05-be73c12769a5",
+  "actor": "player_human_1",
+  "sourceParty": "349d9b15-ff5b-4bcc-8d88-f69cd3ea5b33",
+  "grant": "28995848-1bd9-438b-95c5-eb2cc4864f45",
+  "connection": "92911d8e-9492-4d87-a6e2-6456d538c10e",
+  "globalConnectionCeilingUsd": "1",
+  "grantCeilingUsd": "0.05",
+  "startedUtc": "2026-11-17T12:21:02.410000+00:00",
+  "priorProof": "/var/lib/talevyr-lot17/stage/control/private-verification-reconciled.json",
+  "sourcePreparation": "Captured REAL responses replayed as SIMULATION; opening place reference explicitly adapted to the new accepted frame.",
+  "sourceAttempts": {
+    "scenario_plan": "6d615f91e6414758a802cc82d478f063",
+    "npc_and_cast": "ae23739e913440619a0ce573d068a282",
+    "opening_frame": "ef14b81a210d48159c8ee9118b4aca77"
+  },
+  "prepareReconciledWithSameCommand": true,
+  "harnessFailuresRetained": [
+    "wrapper directory denied before transport; zero financial attempts",
+    "public mechanical summary was mistakenly included in private-content absence assertion; preparation completed with four simulated zero-cost attempts"
+  ],
+  "privateProjectionMessage": "Aucun élément privé validé pour ce scénario.",
+  "biographyPreserved": true,
+  "oldPrivateHashesChecked": [
+    "dc9692ea43cb7facf5d2c0968f412455cb42e4736dacee7beb9fe7c3e1d7f98f",
+    "db204c61d01b459a2073bcfcc7c1bf4ee67629c1e197df365e4374ece1fea9e7",
+    "e2aad232bf16a5bf1c09f7b1d8b46dbffa630e1097f682aa16ef180bd54cf0e2",
+    "283f9b27e381b7c6302c74cd39e46193cc3ce551248d14188d5cfc68f5dff27b",
+    "7a358919b630859f18cb8438ce0237c2d8c8e4e61e81757dd5ec3e6584135625",
+    "97b156ed7407232c89ab0b2f47944631e08ab8c496ecd7e459c3912b83a6dea1",
+    "0a4884cbebd9e8c488c6a2e4f2b6e3957257a2881cff00ed54597254b9c13d10",
+    "24bc510c2b03d18b66d185c8d9caaf06e01f52118a290e0c4bf84299d04d9f27",
+    "5c8cab8e174380f5837bb980d276077d564d829edea84d897b78450d41033c04",
+    "9c856a44780f9b557fbb6a8af5463102586e4a090a66d0bb2feb220968528d04",
+    "9428d180111f088ce9ee051a99081abcc5d766957c423318009e6af31457194c"
+  ],
+  "ledgerBefore": {
+    "count": 32,
+    "knownNusd": 14667385,
+    "reservedNusd": 18827750,
+    "unknown": 2
+  },
+  "status": "failed",
+  "consumerWasActive": true,
+  "projectionClean": true,
+  "command": {
+    "id": "lot17-private-real-final-e8017ea78e3e4406bd6a39cef2bb8ce0",
+    "revision": 0,
+    "path": "/spaces/dce07b56-c6ca-44a2-b06e-0c212d4faef0/parties/e6cb11f6-beb8-4f08-b83b-d96d3c4f487c/engine/api/play/sessions/9efd68bd-e722-4bfd-af05-be73c12769a5/action",
+    "body": {
+      "actorId": "player_human_1",
+      "text": "Je salue les habitants et demande ce qui peut être discuté ensemble, sans prendre d’engagement ni décider pour quelqu’un.",
+      "expressionClass": "declared_intent"
+    }
+  },
+  "durationSeconds": 3.6405098880641162,
+  "receipt": {
+    "sessionId": "9efd68bd-e722-4bfd-af05-be73c12769a5",
+    "projectId": "d1062176-0d0a-48c7-b63f-95b0f457da41",
+    "projectName": "JDR Demo — VÉRIFICATION17 — privé après préparation (rejeu puis un appel réel)",
+    "authority": {
+      "revision": 1,
+      "commandId": "lot17-private-real-final-e8017ea78e3e4406bd6a39cef2bb8ce0",
+      "commandType": "SubmitIntent",
+      "duplicate": false
+    },
+    "state": {
+      "version": "table_vivante_rpg_v6",
+      "projectId": "d1062176-0d0a-48c7-b63f-95b0f457da41",
+      "sessionId": "9efd68bd-e722-4bfd-af05-be73c12769a5",
+      "meta": {
+        "campaignName": "VÉRIFICATION17 — privé après préparation (rejeu puis un appel réel)",
+        "language": "fr",
+        "launchIntent": {
+          "version": "minimal_launch_intent_v1",
+          "gameTypes": [
+            "adventure"
+          ],
+          "settingGenre": "fantasy",
+          "era": "medieval",
+          "scenarioMode": "generate",
+          "generationProfile": "balanced",
+          "humanPlayers": 1,
+          "aiPlayers": 0
+        },
+        "ruleSystemId": "graphwrite_adventure"
+      },
+      "config": {
+        "humanPlayers": 1,
+        "aiPlayers": 0,
+        "gmMode": "ai_gm",
+        "language": "fr",
+        "scenarioMode": "generate",
+        "launchIntent": {
+          "version": "minimal_launch_intent_v1",
+          "gameTypes": [
+            "adventure"
+          ],
+          "settingGenre": "fantasy",
+          "era": "medieval",
+          "scenarioMode": "generate",
+          "generationProfile": "balanced",
+          "humanPlayers": 1,
+          "aiPlayers": 0
+        }
+      },
+      "ruleSystem": {
+        "id": "graphwrite_adventure",
+        "label": "Graphwrite Adventure",
+        "mode": "structured",
+        "family": "d20",
+        "resolutionModel": "roll_high_vs_dc",
+        "primaryDie": "d20",
+        "initiative": "structured",
+        "turnEconomy": "single_action_plus_reaction",
+        "actionCatalog": true,
+        "freeformIntent": "fallback",
+        "opposedChecks": true,
+        "gmAuthority": {
+          "mayWaiveRoll": true,
+          "mayModifyDifficulty": true,
+          "mayModifyOutcome": true,
+          "defaultRulingAuthority": "adaptive"
+        },
+        "situationalModifier": {
+          "min": -5,
+          "max": 5,
+          "default": 0
+        },
+        "difficultyScale": {
+          "trivial": 0,
+          "easy": 8,
+          "routine": 10,
+          "standard": 12,
+          "hard": 15,
+          "severe": 18,
+          "extreme": 22
+        },
+        "modifierDoctrine": "sheet_modifier_plus_bounded_situational_modifier; GM may add/remove situational bonus or waive the check when fiction settles it",
+        "cooperation": {
+          "model": "temporary_edges",
+          "edgeScale": {
+            "minor": 1,
+            "major": 2,
+            "stackCap": 3
+          },
+          "assist": "grant +2 to the target next relevant check",
+          "protect": "grant +2 to the target next defend/resist check on a clean success; +1 on mixed",
+          "position": "maneuver/sneak may create a short-lived favorable or exposed position",
+          "advantageDoctrine": "edges are bounded situational modifiers under GM ruling, not automatic fiction overrides"
+        },
+        "actions": {
+          "move": {
+            "label": "Move",
+            "stat": "agility",
+            "skill": "athletics",
+            "dc": 0,
+            "targetPolicy": "none",
+            "roll": false,
+            "costs": {
+              "movement": 1
+            }
+          },
+          "attack": {
+            "label": "Attack",
+            "stat": "might",
+            "skill": "combat",
+            "dc": 12,
+            "targetPolicy": "other_actor",
+            "roll": true,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "defend": {
+            "label": "Defend",
+            "stat": "grit",
+            "skill": "resistance",
+            "dc": 11,
+            "targetPolicy": "self_or_other",
+            "roll": true,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "maneuver": {
+            "label": "Maneuver",
+            "stat": "agility",
+            "skill": "athletics",
+            "dc": 12,
+            "targetPolicy": "optional",
+            "roll": true,
+            "costs": {
+              "actions": 1,
+              "movement": 1
+            }
+          },
+          "assist": {
+            "label": "Assist",
+            "stat": "presence",
+            "skill": "support",
+            "dc": 10,
+            "targetPolicy": "other_actor",
+            "roll": false,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "interact": {
+            "label": "Interact",
+            "stat": "wits",
+            "skill": "general",
+            "dc": 10,
+            "targetPolicy": "optional",
+            "roll": false,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "observe": {
+            "label": "Observe",
+            "stat": "wits",
+            "skill": "perception",
+            "dc": 10,
+            "targetPolicy": "none",
+            "roll": false,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "search": {
+            "label": "Search",
+            "stat": "wits",
+            "skill": "investigation",
+            "dc": 12,
+            "targetPolicy": "optional",
+            "roll": true,
+            "semanticOutcome": true,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "study": {
+            "label": "Study",
+            "stat": "wits",
+            "skill": "investigation",
+            "dc": 12,
+            "targetPolicy": "optional",
+            "roll": true,
+            "semanticOutcome": true,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "sneak": {
+            "label": "Sneak",
+            "stat": "agility",
+            "skill": "stealth",
+            "dc": 13,
+            "targetPolicy": "optional",
+            "roll": true,
+            "costs": {
+              "actions": 1,
+              "movement": 1
+            }
+          },
+          "parley": {
+            "label": "Parley",
+            "stat": "presence",
+            "skill": "social",
+            "dc": 11,
+            "targetPolicy": "other_actor",
+            "roll": true,
+            "semanticOutcome": true,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "resist": {
+            "label": "Resist",
+            "stat": "grit",
+            "skill": "resistance",
+            "dc": 12,
+            "targetPolicy": "none",
+            "roll": true,
+            "costs": {
+              "reactions": 1
+            }
+          },
+          "recover": {
+            "label": "Recover",
+            "stat": "grit",
+            "skill": "survival",
+            "dc": 10,
+            "targetPolicy": "self_or_none",
+            "roll": true,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "protect": {
+            "label": "Protect",
+            "stat": "grit",
+            "skill": "combat",
+            "dc": 11,
+            "targetPolicy": "other_actor",
+            "roll": true,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "cast_power": {
+            "label": "Use power",
+            "stat": "wits",
+            "skill": "occult",
+            "dc": 13,
+            "targetPolicy": "any_actor_or_scene",
+            "roll": true,
+            "semanticOutcome": true,
+            "costs": {
+              "actions": 1
+            }
+          },
+          "freeform": {
+            "label": "Freeform",
+            "stat": "wits",
+            "skill": "general",
+            "dc": 12,
+            "targetPolicy": "optional",
+            "roll": "gm_decides",
+            "costs": {
+              "actions": 1
+            }
+          }
+        },
+        "outcomes": {
+          "critical": {
+            "progress": 2,
+            "threat": 0
+          },
+          "success": {
+            "progress": 1,
+            "threat": 0
+          },
+          "mixed": {
+            "progress": 1,
+            "threat": 1
+          },
+          "failure": {
+            "progress": 0,
+            "threat": 1
+          },
+          "mishap": {
+            "progress": 0,
+            "threat": 2
+          }
+        },
+        "version": "rule_system_contract_v2",
+        "referenceSystem": true
+      },
+      "actors": {
+        "humans": [
+          {
+            "id": "player_human_1",
+            "name": "Mira Fen",
+            "role": "player character",
+            "type": "human",
+            "actorCategory": "player_human",
+            "actorCategoryLabel": "Human PC",
+            "actorKind": "human",
+            "actorAlignment": "party",
+            "actorImportance": "player",
+            "controlMode": "human",
+            "swapCompatibleWith": [
+              "player_ai"
+            ],
+            "controlSwapReady": true,
+            "voice": "steady",
+            "temperament": "",
+            "archetype": "Guerrier",
+            "look": "scarred",
+            "species": "Humain",
+            "portraitSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 240 240\">\n  <rect width=\"240\" height=\"240\" fill=\"#1f140c\" />\n  <rect x=\"18\" y=\"18\" width=\"204\" height=\"204\" rx=\"10\" fill=\"none\" stroke=\"#b36a2e\" stroke-width=\"2\" stroke-dasharray=\"6 4\" />\n  <circle cx=\"120\" cy=\"92\" r=\"40\" fill=\"#f7e6b5\" stroke=\"#3f2d1f\" stroke-width=\"4\" />\n  <path d=\"M78 168 C95 145,145 145,162 168 L162 208 L78 208 Z\" fill=\"#b36a2e\" stroke=\"#3f2d1f\" stroke-width=\"4\" />\n  <path d=\"M94 88 Q120 58 146 88\" fill=\"none\" stroke=\"#3f2d1f\" stroke-width=\"4\" />\n  <circle cx=\"104\" cy=\"96\" r=\"4\" fill=\"#3f2d1f\" /><circle cx=\"136\" cy=\"96\" r=\"4\" fill=\"#3f2d1f\" />\n  <path d=\"M108 116 Q120 126 132 116\" fill=\"none\" stroke=\"#3f2d1f\" stroke-width=\"3\" />\n  <text x=\"120\" y=\"34\" font-family=\"monospace\" font-size=\"16\" text-anchor=\"middle\" fill=\"#b36a2e\">Guerrier</text>\n  <text x=\"120\" y=\"226\" font-family=\"monospace\" font-size=\"14\" text-anchor=\"middle\" fill=\"#f7e6b5\">scarred · Humain</text>\n  <text x=\"120\" y=\"152\" font-family=\"monospace\" font-size=\"22\" text-anchor=\"middle\" fill=\"#3f2d1f\">MF</text>\n</svg>",
+            "stats": {
+              "might": 2,
+              "agility": 1,
+              "grit": 1,
+              "wits": 0,
+              "presence": 0
+            },
+            "derivedStats": {
+              "might": 14,
+              "agility": 12,
+              "grit": 13,
+              "wits": 11,
+              "presence": 11
+            },
+            "rulesProfile": {
+              "id": "graphwrite_adventure",
+              "label": "Graphwrite Adventure",
+              "family": "d20",
+              "resolutionModel": "roll_high_vs_dc",
+              "targetNumberStyle": "gm_adjustable_dc",
+              "primaryDie": "d20",
+              "supportDice": [
+                "d2",
+                "d4",
+                "d6",
+                "d8",
+                "d10",
+                "d12"
+              ],
+              "initiativeFormula": "1d20+0",
+              "advancementModel": "light_milestones",
+              "genreFit": [
+                "adventure",
+                "dungeon_expedition",
+                "structured_play"
+              ],
+              "characterColumns": [
+                "attributes",
+                "perks",
+                "skills",
+                "powers"
+              ],
+              "attributeLabel": "Attributes",
+              "attributes": {
+                "scale": "score_1_20",
+                "cap": 20,
+                "labels": [
+                  "Strength",
+                  "Dexterity",
+                  "Constitution",
+                  "Intelligence",
+                  "Wisdom",
+                  "Charisma"
+                ],
+                "derivedRule": "modifier = floor((score-10)/2)",
+                "influencedBy": [
+                  "species",
+                  "background",
+                  "age"
+                ]
+              },
+              "perkLabel": "Perks / feats",
+              "perkScale": {
+                "cap": 3,
+                "advancement": "choice_every_4_levels"
+              },
+              "skillLabel": "Skills",
+              "skillScale": {
+                "mode": "bonus",
+                "cap": 10,
+                "linkedAttributeMultiplier": 2
+              },
+              "powerLabel": "Spells / class powers",
+              "powerScale": {
+                "mode": "active_features",
+                "cap": 5
+              },
+              "resourceTracks": [
+                {
+                  "id": "health",
+                  "label": "Health",
+                  "kind": "harm_track",
+                  "default": 8
+                },
+                {
+                  "id": "survival",
+                  "label": "Supply / survival",
+                  "kind": "pressure_track",
+                  "default": 3
+                }
+              ],
+              "ancestryFamilies": [
+                "fantasy"
+              ],
+              "defaultSpecies": [
+                "Human",
+                "Elf",
+                "Dwarf",
+                "Halfling",
+                "Half-Elf",
+                "Orc",
+                "Fair Folk"
+              ],
+              "sheetPrinciple": "A compact structured action sheet whose modifiers and targets remain subject to the GM ruling for the current fiction.",
+              "rulesetId": "graphwrite_adventure",
+              "rulesetTitle": "Graphwrite Adventure",
+              "sceneTags": [
+                "graphwrite",
+                "structured",
+                "d20",
+                "adventure"
+              ],
+              "diceExpression": "1d20"
+            },
+            "rulesSheet": {
+              "version": "talevyr_sheet_v1",
+              "columns": [
+                "attributes",
+                "skills",
+                "perks",
+                "powers"
+              ],
+              "family": "d20",
+              "profileId": "graphwrite_adventure",
+              "profileLabel": "Graphwrite Adventure",
+              "attributes": [
+                {
+                  "id": "strength",
+                  "name": "Force",
+                  "stat": "might",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 14,
+                  "originBonus": 0,
+                  "value": 14
+                },
+                {
+                  "id": "dexterity",
+                  "name": "Adresse",
+                  "stat": "agility",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 12,
+                  "originBonus": 0,
+                  "value": 12
+                },
+                {
+                  "id": "constitution",
+                  "name": "Endurance",
+                  "stat": "grit",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 13,
+                  "originBonus": 0,
+                  "value": 13
+                },
+                {
+                  "id": "intelligence",
+                  "name": "Analyse",
+                  "stat": "wits",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 11,
+                  "originBonus": 0,
+                  "value": 11
+                },
+                {
+                  "id": "wisdom",
+                  "name": "Vigilance",
+                  "stat": "wits",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 11,
+                  "originBonus": 0,
+                  "value": 11
+                },
+                {
+                  "id": "charisma",
+                  "name": "Présence",
+                  "stat": "presence",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 11,
+                  "originBonus": 0,
+                  "value": 11
+                }
+              ],
+              "skills": [
+                {
+                  "id": "combat",
+                  "name": "Armes",
+                  "stat": "might",
+                  "attributeId": "strength",
+                  "attributeContribution": 2,
+                  "training": 2,
+                  "perkBonus": 1,
+                  "value": 5,
+                  "cap": 10
+                },
+                {
+                  "id": "athletics",
+                  "name": "Athlétisme",
+                  "stat": "agility",
+                  "attributeId": "dexterity",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                },
+                {
+                  "id": "perception",
+                  "name": "Vigilance",
+                  "stat": "wits",
+                  "attributeId": "wisdom",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "investigation",
+                  "name": "Savoirs",
+                  "stat": "wits",
+                  "attributeId": "intelligence",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "stealth",
+                  "name": "Discrétion",
+                  "stat": "agility",
+                  "attributeId": "dexterity",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                },
+                {
+                  "id": "social",
+                  "name": "Négociation",
+                  "stat": "presence",
+                  "attributeId": "charisma",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "survival",
+                  "name": "Survie",
+                  "stat": "grit",
+                  "attributeId": "wisdom",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "resistance",
+                  "name": "Résistance",
+                  "stat": "grit",
+                  "attributeId": "constitution",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                },
+                {
+                  "id": "support",
+                  "name": "Entraide",
+                  "stat": "presence",
+                  "attributeId": "charisma",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "special",
+                  "name": "Arts du monde",
+                  "stat": "wits",
+                  "attributeId": "intelligence",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                }
+              ],
+              "perks": [
+                {
+                  "id": "profession_training",
+                  "name": "Apprentissage — Armes",
+                  "skillId": "combat",
+                  "bonus": 1,
+                  "rank": 1,
+                  "description": "Bonus de 1 déjà inclus dans cette compétence."
+                }
+              ],
+              "powers": [
+                {
+                  "id": "focused_expertise",
+                  "name": "Concentration — Armes",
+                  "skillId": "combat",
+                  "kind": "technique",
+                  "bonus": 1,
+                  "cost": 1,
+                  "description": "Renforce le prochain jet de cette compétence. Réserve dépensée à l’activation, une seule capacité en attente."
+                }
+              ],
+              "resourceTracks": [
+                {
+                  "id": "health",
+                  "label": "Health",
+                  "kind": "harm_track",
+                  "default": 8,
+                  "current": 8,
+                  "max": 8
+                },
+                {
+                  "id": "survival",
+                  "label": "Supply / survival",
+                  "kind": "pressure_track",
+                  "default": 3,
+                  "current": 3,
+                  "max": 3
+                },
+                {
+                  "id": "character_effort",
+                  "label": "Effort",
+                  "kind": "ability_track",
+                  "current": 2,
+                  "max": 2
+                }
+              ],
+              "activeAbility": null,
+              "creation": {
+                "budget": 24,
+                "minimums": {
+                  "strength": 12,
+                  "dexterity": 8,
+                  "constitution": 10,
+                  "intelligence": 8,
+                  "wisdom": 8,
+                  "charisma": 8
+                },
+                "level": 1
+              },
+              "ruleGame": {
+                "ruleContract": {
+                  "family": "d20"
+                }
+              },
+              "context": {
+                "worldId": "generated_world_3106179",
+                "scenarioId": "generated_scenario_3106179",
+                "setting": "fantasy"
+              }
+            },
+            "level": 1,
+            "resources": [
+              {
+                "id": "health",
+                "label": "Health",
+                "kind": "harm_track",
+                "default": 8,
+                "current": 8,
+                "max": 8
+              },
+              {
+                "id": "survival",
+                "label": "Supply / survival",
+                "kind": "pressure_track",
+                "default": 3,
+                "current": 3,
+                "max": 3
+              },
+              {
+                "id": "character_effort",
+                "label": "Effort",
+                "kind": "ability_track",
+                "current": 2,
+                "max": 2
+              }
+            ],
+            "runtimeEffects": [],
+            "inventory": [
+              "matériel de voyage"
+            ],
+            "equipment": {
+              "equipped": [
+                "matériel de voyage"
+              ],
+              "bag": []
+            },
+            "locationAnchors": [],
+            "intrigueAnchors": [],
+            "harm": 0,
+            "maxHarm": 4,
+            "initiativeBonus": 1,
+            "tags": [
+              "fantasy",
+              "guerrier",
+              "player_human"
+            ],
+            "policy": "search",
+            "biography": "VÉRIFICATION TECHNIQUE17 : je garde mes choix personnels et demande avant de m’engager; mon histoire ne change pas avec la préparation.",
+            "biographyPayload": {},
+            "playerFacingSummary": "Guerrier · Humain · Les terres des serments",
+            "socialPosture": {},
+            "conditions": [],
+            "wounds": [],
+            "progression": {
+              "level": 1,
+              "xp": 0,
+              "advances": 0,
+              "spentAdvances": 0
+            },
+            "biographyPrompts": [],
+            "relationshipSeeds": [],
+            "sheetPolicy": {
+              "tableStyleMode": "heroic_adventure",
+              "authorshipMode": "player_authored_only",
+              "provisionMode": "player_selected",
+              "relationshipMode": "thin_acquaintance",
+              "secretObjectiveMode": "optional_private",
+              "secretRevealMode": "player_timed",
+              "privateBriefingMode": "light",
+              "relationshipDramaMode": "standard",
+              "simpleCharacterProfile": "cooperative_open",
+              "personalHistoryMode": "optional",
+              "personalHistoryIntensity": "standard",
+              "adversityMode": "disabled",
+              "adversityIntensity": "light",
+              "adversityScope": "isolated",
+              "playerBiographySubmissionMode": "full_biography",
+              "biographySubmissionPolicy": {
+                "mode": "full_biography",
+                "validatedBeforeWrite": true,
+                "allowed": true,
+                "maxChars": 4000
+              },
+              "sheetLocked": false,
+              "supportsPlayerStatsChoice": true
+            },
+            "biographyFrame": "",
+            "scenarioBond": {
+              "publicBrief": "À la Marche du Nord, la réparation d’un vieux banc de partage des eaux offre aux habitants l’occasion de réorganiser l’irrigation des vergers voisins. Une nouvelle rigole pourrait alimenter davantage de jardins, mais son tracé, son entretien et les droits d’usage restent à convenir. Les personnages peuvent aider à réparer l’ouvrage, faciliter les discussions ou proposer une autre répartition, sans devoir accepter de responsabilité."
+            },
+            "mechanicalChoiceConfirmation": {
+              "roleId": "guerrier",
+              "source": "player_ready_confirmation"
+            }
+          }
+        ],
+        "aiPlayers": [],
+        "npcs": [
+          {
+            "id": "npc_1",
+            "name": "Aster Quill",
+            "role": "witness",
+            "type": "npc",
+            "actorCategory": "npc_major_support",
+            "actorCategoryLabel": "Major NPC · support",
+            "actorKind": "npc",
+            "actorAlignment": "support",
+            "actorImportance": "major",
+            "controlMode": "backend",
+            "swapCompatibleWith": [],
+            "controlSwapReady": false,
+            "voice": "Calme, précise, attentive aux mots employés.",
+            "temperament": "steady",
+            "archetype": "witness",
+            "look": "",
+            "species": "Humain",
+            "portraitSvg": "",
+            "stats": {
+              "might": 1,
+              "agility": 0,
+              "grit": 1,
+              "wits": 1,
+              "presence": 0
+            },
+            "derivedStats": {
+              "might": 12,
+              "agility": 11,
+              "grit": 12,
+              "wits": 13,
+              "presence": 11
+            },
+            "rulesProfile": {
+              "id": "graphwrite_adventure",
+              "label": "Graphwrite Adventure",
+              "family": "d20",
+              "resolutionModel": "roll_high_vs_dc",
+              "targetNumberStyle": "gm_adjustable_dc",
+              "primaryDie": "d20",
+              "supportDice": [
+                "d2",
+                "d4",
+                "d6",
+                "d8",
+                "d10",
+                "d12"
+              ],
+              "initiativeFormula": "1d20+0",
+              "advancementModel": "light_milestones",
+              "genreFit": [
+                "adventure",
+                "dungeon_expedition",
+                "structured_play"
+              ],
+              "characterColumns": [
+                "attributes",
+                "perks",
+                "skills",
+                "powers"
+              ],
+              "attributeLabel": "Attributes",
+              "attributes": {
+                "scale": "score_1_20",
+                "cap": 20,
+                "labels": [
+                  "Strength",
+                  "Dexterity",
+                  "Constitution",
+                  "Intelligence",
+                  "Wisdom",
+                  "Charisma"
+                ],
+                "derivedRule": "modifier = floor((score-10)/2)",
+                "influencedBy": [
+                  "species",
+                  "background",
+                  "age"
+                ]
+              },
+              "perkLabel": "Perks / feats",
+              "perkScale": {
+                "cap": 3,
+                "advancement": "choice_every_4_levels"
+              },
+              "skillLabel": "Skills",
+              "skillScale": {
+                "mode": "bonus",
+                "cap": 10,
+                "linkedAttributeMultiplier": 2
+              },
+              "powerLabel": "Spells / class powers",
+              "powerScale": {
+                "mode": "active_features",
+                "cap": 5
+              },
+              "resourceTracks": [
+                {
+                  "id": "health",
+                  "label": "Health",
+                  "kind": "harm_track",
+                  "default": 8
+                },
+                {
+                  "id": "survival",
+                  "label": "Supply / survival",
+                  "kind": "pressure_track",
+                  "default": 3
+                }
+              ],
+              "ancestryFamilies": [
+                "fantasy"
+              ],
+              "defaultSpecies": [
+                "Human",
+                "Elf",
+                "Dwarf",
+                "Halfling",
+                "Half-Elf",
+                "Orc",
+                "Fair Folk"
+              ],
+              "sheetPrinciple": "A compact structured action sheet whose modifiers and targets remain subject to the GM ruling for the current fiction.",
+              "rulesetId": "graphwrite_adventure",
+              "rulesetTitle": "Graphwrite Adventure",
+              "sceneTags": [
+                "graphwrite",
+                "structured",
+                "d20",
+                "adventure"
+              ],
+              "diceExpression": "1d20"
+            },
+            "rulesSheet": {
+              "version": "talevyr_sheet_v1",
+              "columns": [
+                "attributes",
+                "skills",
+                "perks",
+                "powers"
+              ],
+              "family": "d20",
+              "profileId": "graphwrite_adventure",
+              "profileLabel": "Graphwrite Adventure",
+              "attributes": [
+                {
+                  "id": "strength",
+                  "name": "Force",
+                  "stat": "might",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 12,
+                  "originBonus": 0,
+                  "value": 12
+                },
+                {
+                  "id": "dexterity",
+                  "name": "Adresse",
+                  "stat": "agility",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 11,
+                  "originBonus": 0,
+                  "value": 11
+                },
+                {
+                  "id": "constitution",
+                  "name": "Endurance",
+                  "stat": "grit",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 12,
+                  "originBonus": 0,
+                  "value": 12
+                },
+                {
+                  "id": "intelligence",
+                  "name": "Analyse",
+                  "stat": "wits",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 13,
+                  "originBonus": 0,
+                  "value": 13
+                },
+                {
+                  "id": "wisdom",
+                  "name": "Vigilance",
+                  "stat": "wits",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 13,
+                  "originBonus": 0,
+                  "value": 13
+                },
+                {
+                  "id": "charisma",
+                  "name": "Présence",
+                  "stat": "presence",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 11,
+                  "originBonus": 0,
+                  "value": 11
+                }
+              ],
+              "skills": [
+                {
+                  "id": "combat",
+                  "name": "Armes",
+                  "stat": "might",
+                  "attributeId": "strength",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                },
+                {
+                  "id": "athletics",
+                  "name": "Athlétisme",
+                  "stat": "agility",
+                  "attributeId": "dexterity",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "perception",
+                  "name": "Vigilance",
+                  "stat": "wits",
+                  "attributeId": "wisdom",
+                  "attributeContribution": 1,
+                  "training": 2,
+                  "perkBonus": 1,
+                  "value": 4,
+                  "cap": 10
+                },
+                {
+                  "id": "investigation",
+                  "name": "Savoirs",
+                  "stat": "wits",
+                  "attributeId": "intelligence",
+                  "attributeContribution": 1,
+                  "training": 2,
+                  "perkBonus": 0,
+                  "value": 3,
+                  "cap": 10
+                },
+                {
+                  "id": "stealth",
+                  "name": "Discrétion",
+                  "stat": "agility",
+                  "attributeId": "dexterity",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "social",
+                  "name": "Négociation",
+                  "stat": "presence",
+                  "attributeId": "charisma",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "survival",
+                  "name": "Survie",
+                  "stat": "grit",
+                  "attributeId": "wisdom",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                },
+                {
+                  "id": "resistance",
+                  "name": "Résistance",
+                  "stat": "grit",
+                  "attributeId": "constitution",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                },
+                {
+                  "id": "support",
+                  "name": "Entraide",
+                  "stat": "presence",
+                  "attributeId": "charisma",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "special",
+                  "name": "Arts du monde",
+                  "stat": "wits",
+                  "attributeId": "intelligence",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                }
+              ],
+              "perks": [
+                {
+                  "id": "profession_training",
+                  "name": "Apprentissage — Vigilance",
+                  "skillId": "perception",
+                  "bonus": 1,
+                  "rank": 1,
+                  "description": "Bonus de 1 déjà inclus dans cette compétence."
+                }
+              ],
+              "powers": [
+                {
+                  "id": "focused_expertise",
+                  "name": "Concentration — Vigilance",
+                  "skillId": "perception",
+                  "kind": "technique",
+                  "bonus": 1,
+                  "cost": 1,
+                  "description": "Renforce le prochain jet de cette compétence. Réserve dépensée à l’activation, une seule capacité en attente."
+                }
+              ],
+              "resourceTracks": [
+                {
+                  "id": "health",
+                  "label": "Health",
+                  "kind": "harm_track",
+                  "default": 8,
+                  "current": 8,
+                  "max": 8
+                },
+                {
+                  "id": "survival",
+                  "label": "Supply / survival",
+                  "kind": "pressure_track",
+                  "default": 3,
+                  "current": 3,
+                  "max": 3
+                },
+                {
+                  "id": "character_effort",
+                  "label": "Effort",
+                  "kind": "ability_track",
+                  "current": 2,
+                  "max": 2
+                }
+              ],
+              "activeAbility": null,
+              "creation": {
+                "budget": 24,
+                "minimums": {
+                  "strength": 8,
+                  "dexterity": 8,
+                  "constitution": 10,
+                  "intelligence": 12,
+                  "wisdom": 8,
+                  "charisma": 8
+                },
+                "level": 1
+              },
+              "ruleGame": {
+                "ruleContract": {
+                  "family": "d20"
+                }
+              },
+              "context": {
+                "worldId": "generated_world_3106179",
+                "scenarioId": "generated_scenario_3106179",
+                "setting": "fantasy"
+              }
+            },
+            "level": 1,
+            "resources": [
+              {
+                "id": "health",
+                "label": "Health",
+                "kind": "harm_track",
+                "default": 8,
+                "current": 8,
+                "max": 8
+              },
+              {
+                "id": "survival",
+                "label": "Supply / survival",
+                "kind": "pressure_track",
+                "default": 3,
+                "current": 3,
+                "max": 3
+              },
+              {
+                "id": "character_effort",
+                "label": "Effort",
+                "kind": "ability_track",
+                "current": 2,
+                "max": 2
+              }
+            ],
+            "runtimeEffects": [],
+            "inventory": [
+              "matériel de voyage"
+            ],
+            "equipment": {
+              "equipped": [
+                "matériel de voyage"
+              ],
+              "bag": []
+            },
+            "locationAnchors": [],
+            "intrigueAnchors": [],
+            "harm": 0,
+            "maxHarm": 4,
+            "initiativeBonus": 0,
+            "tags": [
+              "world_bound_npc"
+            ],
+            "policy": "",
+            "biography": "Aster Quill a grandi près de la Marche du Nord et conserve les notes de répartition laissées par sa mère. Il y a trois ans, elle a aidé deux foyers à partager un puits après une saison sèche ; depuis, elle vérifie que les accords restent lisibles pour tous. Elle est venue au repas avec son matériel de voyage pour consulter les marques du banc et souhaite éviter qu’un nouveau tracé efface les droits des petites parcelles.",
+            "biographyPayload": {
+              "origin": "Marais du miroir",
+              "socialPosition": "border household child",
+              "institutionalTie": "Crown road office",
+              "formativeEvent": "carried the wrong relic across a border",
+              "presentObligation": "is bound by an old promise",
+              "fear": "old pacts waking again",
+              "leverage": "oath testimony",
+              "relationToFaction": "Cour des cendres",
+              "relationToFront": "Dette locale",
+              "scenarioIntersection": "They intersect the scenario now because La carte du convoi montre deux accès à Pont des serments, dont un passage effacé à la main. around Marche du Nord.",
+              "wantsFromPCs": "deniable help that keeps their name out of the record",
+              "hidesFromPCs": "They hide how directly Dette locale profits from their silence.",
+              "voiceCues": "speaks in careful oath-language",
+              "worldTheme": "fantasy",
+              "worldDependence": "Marais du miroir; Crown road office; Dette locale.",
+              "summaryText": "Aster Quill comes from Marais du miroir as a border household child tied to Crown road office. They were shaped when they carried the wrong relic across a border and now is bound by an old promise. They fear old pacts waking again, conceal that they once carried a forbidden relic, and keep leverage through oath testimony. Right now they need the PCs because They intersect the scenario now because La carte du convoi montre deux accès à Pont des serments, dont un passage effacé à la main. around Marche du Nord.. They want deniable help that keeps their name out of the record but hide this: They hide how directly Dette locale profits from their silence.. Voice cues: speaks in careful oath-language."
+            },
+            "playerFacingSummary": "witness · Humain · Les terres des serments",
+            "socialPosture": {},
+            "conditions": [],
+            "wounds": [],
+            "progression": {
+              "level": 1,
+              "xp": 0,
+              "advances": 0,
+              "spentAdvances": 0
+            },
+            "scenarioBond": {
+              "publicBrief": "À la Marche du Nord, la réparation d’un vieux banc de partage des eaux offre aux habitants l’occasion de réorganiser l’irrigation des vergers voisins. Une nouvelle rigole pourrait alimenter davantage de jardins, mais son tracé, son entretien et les droits d’usage restent à convenir. Les personnages peuvent aider à réparer l’ouvrage, faciliter les discussions ou proposer une autre répartition, sans devoir accepter de responsabilité."
+            },
+            "npcFrame": {
+              "version": "v161",
+              "actorId": "npc_1",
+              "actorCategory": "npc_major_support",
+              "actorAlignment": "support",
+              "sourceKind": "structural",
+              "templateId": "tpl_field_witness_01",
+              "relationRole": "ally",
+              "moralColor": "unknown",
+              "simulationTier": "major",
+              "dramaticFunctions": [
+                "witness",
+                "relay"
+              ],
+              "identity": {
+                "name": "Aster Quill",
+                "socialRole": "witness",
+                "presenceDetail": "Aster Quill a grandi près de la Marche du Nord et conserve les notes de répartition laissées par sa mère",
+                "mannerOfSpeech": "Calme, précise, attentive aux mots employés.",
+                "presenceMode": "steady"
+              },
+              "voiceModel": {
+                "register": "Calme, précise, attentive aux mots employés.",
+                "density": "measured",
+                "frankness": "partial",
+                "evasiveness": "medium",
+                "pressureResponse": "frays",
+                "tableUse": "gm_mediated_voice"
+              },
+              "postureModel": {
+                "attitude": "shaken",
+                "pressureState": "fearful",
+                "dominantLeverage": "knowledge",
+                "stakeLevel": "high"
+              },
+              "knowledgePocket": {
+                "publicKnown": [
+                  "Aster Quill a grandi près de la Marche du Nord et conserve les notes de répartition laissées par sa mère"
+                ],
+                "privatelyKnown": [],
+                "hiddenBehind": [
+                  "once carried a forbidden relic"
+                ]
+              },
+              "investigationProfile": {
+                "active": true,
+                "clueVector": "eyewitness shard",
+                "disclosureMode": "partial",
+                "revealCost": "attention",
+                "falseLeadRisk": "medium",
+                "gmUse": "The witness should move the inquiry by giving a fragment players can act on immediately."
+              },
+              "groupProfile": {
+                "active": true,
+                "formation": "cluster",
+                "countEstimate": 2,
+                "sizeBand": "small",
+                "cohesion": "frayed",
+                "pressureMode": "panic",
+                "primaryUse": "survival",
+                "gmUse": "Treat frightened survivors as one fragile node before splitting them into individual voices."
+              },
+              "frontProfile": {
+                "active": true,
+                "factionName": "Cour des cendres",
+                "frontName": "The dead will not stay negotiated.",
+                "pressureVector": "fragmented testimony drags the scene toward the truth",
+                "loyaltyMode": "institutional",
+                "competingFactionName": "street rumor",
+                "competingFrontName": "A logistical failure is masking a political purge.",
+                "competitionMode": "confused overlap",
+                "gmUse": "Let witness pressure embody the front instead of keeping it abstract."
+              },
+              "coalitionProfile": {
+                "active": false,
+                "coalitionStyle": "institutional",
+                "preferredPartnerIds": [],
+                "preferredPartnerNames": [],
+                "coalitionBasis": "temporary alignment under pressure",
+                "durationHint": "one scene unless pressure changes",
+                "gmUse": "Let fronts close ranks briefly when pressure rises, instead of escalating every face separately.",
+                "ruptureTriggers": [
+                  "public exposure",
+                  "visible fear",
+                  "competing orders"
+                ],
+                "secrecyTolerance": "medium"
+              },
+              "rumorProfile": {
+                "active": true,
+                "defaultScope": "local",
+                "institutionName": "support",
+                "localityName": "Val des pèlerins",
+                "institutionalChannels": [
+                  "guard posts",
+                  "clerks",
+                  "superiors"
+                ],
+                "localChannels": [
+                  "market talk",
+                  "dock whispers",
+                  "street witnesses"
+                ],
+                "crossScopeContamination": "porous",
+                "institutionalLeakChance": "medium",
+                "localEchoChance": "high",
+                "gmUse": "Decide whether a rumor spreads through offices or through the street before narrating who reacts."
+              },
+              "credibilityProfile": {
+                "active": true,
+                "baseCredibility": "high",
+                "reasons": [
+                  "direct access"
+                ],
+                "publicWeight": "institutional standing",
+                "contradictionTolerance": "low",
+                "exposureSensitivity": "medium",
+                "fearSensitivity": "medium",
+                "pressureSensitivity": "medium",
+                "gmUse": "Rank witnesses by access, motive, and stability before deciding which contradiction the table should trust."
+              },
+              "locationAnchors": [
+                "Val des pèlerins",
+                "Verger de verre"
+              ],
+              "initiativeHooks": [
+                {
+                  "hookId": "hook_revelation_1",
+                  "kind": "revelation",
+                  "label": "Witness buckles",
+                  "trigger": "Give up a concrete shard of what happened around A logistical failure is masking a political purge..",
+                  "gmUse": "Embodied clue release instead of summary exposition.",
+                  "tableUse": "surface_as_incarnated_beat",
+                  "urgency": "medium",
+                  "preferredBeatProfile": "offer",
+                  "costHint": "truth attracts attention",
+                  "sceneUse": "investigation"
+                },
+                {
+                  "hookId": "hook_request_help_2",
+                  "kind": "request_help",
+                  "label": "Needs protection first",
+                  "trigger": "Ask the table to secure them before they speak openly about territory.",
+                  "gmUse": "Trade information for immediate action.",
+                  "tableUse": "surface_as_incarnated_beat",
+                  "urgency": "high",
+                  "preferredBeatProfile": "invitation",
+                  "costHint": "time pressure",
+                  "sceneUse": "survival"
+                }
+              ],
+              "relationMemory": {
+                "interactionCount": 0,
+                "firstSeenSceneNo": 1,
+                "lastSceneNo": 0,
+                "linkedActorIds": [],
+                "trustLabel": "unknown",
+                "relationCharge": "neutral",
+                "lastMeaningfulEvent": "",
+                "recentSignals": [],
+                "actorFocusCounts": {},
+                "dominantActorId": "",
+                "dominantActorName": "",
+                "dominantActorCount": 0,
+                "indirectAwarenessCount": 0,
+                "lastIndirectSummary": ""
+              },
+              "relationWeb": {
+                "active": true,
+                "propagationMode": "rumor",
+                "visibility": "light",
+                "publicitySensitivity": "high",
+                "statusSpreadBias": "crowd_weighted",
+                "linkedNpcIds": [
+                  "npc_2"
+                ],
+                "linkedNpcNames": [
+                  "Marshal Thorn"
+                ],
+                "sharedBasis": [
+                  "shared_place, shared_faction, shared_front"
+                ],
+                "lastPropagationSceneNo": 0,
+                "lastPropagationSummary": ""
+              },
+              "promotion": {
+                "promoted": false,
+                "originalSimulationTier": "major",
+                "promotedFromActorCategory": "npc_major_support",
+                "promotionCount": 0
+              },
+              "stateFlags": []
+            },
+            "currentLocation": "Pont des serments",
+            "worldContinuity": {
+              "currentLocationId": "pont_des_serments",
+              "currentLocationName": "Pont des serments",
+              "presence": "present",
+              "lifeStatus": "alive"
+            },
+            "biographySource": "scenario_preparation",
+            "narrativeRole": "Témoin des anciens accords et gardienne de notes",
+            "providerNpcHook": "Elle propose de montrer les marques gravées sur le banc et ses notes sur les anciens tours d’eau.",
+            "providerAgenda": "Aider les habitants à comprendre les usages passés sans décider à leur place.",
+            "providerSecret": "Ses notes se contredisent sur un ancien droit de passage ; elle ignore s’il s’agit d’une erreur ou d’un accord oublié.",
+            "providerCastBinding": {
+              "status": "provider_enriched",
+              "appliedAt": "2026-11-17T12:17:12Z",
+              "provider": "openai",
+              "model": "gpt-6-luna",
+              "budget": {
+                "version": "provider_call_budget_v1",
+                "taskId": "npc_and_cast",
+                "providerFamily": "cloud_api",
+                "timeoutSeconds": 60.0,
+                "maxTokens": 900,
+                "speedProfile": "slow",
+                "localModelFriendly": false,
+                "streamingCapable": true,
+                "guidance": "Preparation provider calls are bounded but long enough for local models; failure suspends preparation for recovery instead of silently replacing the provider output.",
+                "generationCostProfile": "balanced",
+                "generationPhase": "preGame"
+              }
+            },
+            "sheetPolicy": {
+              "playerBiographySubmissionMode": "full_biography",
+              "biographySubmissionPolicy": {
+                "mode": "full_biography",
+                "allowed": true,
+                "maxChars": 4000,
+                "validatedBeforeWrite": true
+              }
+            }
+          },
+          {
+            "id": "npc_2",
+            "name": "Marshal Thorn",
+            "role": "pressure agent",
+            "type": "npc",
+            "actorCategory": "npc_major_support",
+            "actorCategoryLabel": "Major NPC · support",
+            "actorKind": "npc",
+            "actorAlignment": "support",
+            "actorImportance": "major",
+            "controlMode": "backend",
+            "swapCompatibleWith": [],
+            "controlSwapReady": false,
+            "voice": "Posé, direct, soucieux de rester équitable.",
+            "temperament": "standard",
+            "archetype": "pressure agent",
+            "look": "",
+            "species": "Humain",
+            "portraitSvg": "",
+            "stats": {
+              "might": 1,
+              "agility": 0,
+              "grit": 1,
+              "wits": 1,
+              "presence": 0
+            },
+            "derivedStats": {
+              "might": 12,
+              "agility": 11,
+              "grit": 12,
+              "wits": 13,
+              "presence": 11
+            },
+            "rulesProfile": {
+              "id": "graphwrite_adventure",
+              "label": "Graphwrite Adventure",
+              "family": "d20",
+              "resolutionModel": "roll_high_vs_dc",
+              "targetNumberStyle": "gm_adjustable_dc",
+              "primaryDie": "d20",
+              "supportDice": [
+                "d2",
+                "d4",
+                "d6",
+                "d8",
+                "d10",
+                "d12"
+              ],
+              "initiativeFormula": "1d20+0",
+              "advancementModel": "light_milestones",
+              "genreFit": [
+                "adventure",
+                "dungeon_expedition",
+                "structured_play"
+              ],
+              "characterColumns": [
+                "attributes",
+                "perks",
+                "skills",
+                "powers"
+              ],
+              "attributeLabel": "Attributes",
+              "attributes": {
+                "scale": "score_1_20",
+                "cap": 20,
+                "labels": [
+                  "Strength",
+                  "Dexterity",
+                  "Constitution",
+                  "Intelligence",
+                  "Wisdom",
+                  "Charisma"
+                ],
+                "derivedRule": "modifier = floor((score-10)/2)",
+                "influencedBy": [
+                  "species",
+                  "background",
+                  "age"
+                ]
+              },
+              "perkLabel": "Perks / feats",
+              "perkScale": {
+                "cap": 3,
+                "advancement": "choice_every_4_levels"
+              },
+              "skillLabel": "Skills",
+              "skillScale": {
+                "mode": "bonus",
+                "cap": 10,
+                "linkedAttributeMultiplier": 2
+              },
+              "powerLabel": "Spells / class powers",
+              "powerScale": {
+                "mode": "active_features",
+                "cap": 5
+              },
+              "resourceTracks": [
+                {
+                  "id": "health",
+                  "label": "Health",
+                  "kind": "harm_track",
+                  "default": 8
+                },
+                {
+                  "id": "survival",
+                  "label": "Supply / survival",
+                  "kind": "pressure_track",
+                  "default": 3
+                }
+              ],
+              "ancestryFamilies": [
+                "fantasy"
+              ],
+              "defaultSpecies": [
+                "Human",
+                "Elf",
+                "Dwarf",
+                "Halfling",
+                "Half-Elf",
+                "Orc",
+                "Fair Folk"
+              ],
+              "sheetPrinciple": "A compact structured action sheet whose modifiers and targets remain subject to the GM ruling for the current fiction.",
+              "rulesetId": "graphwrite_adventure",
+              "rulesetTitle": "Graphwrite Adventure",
+              "sceneTags": [
+                "graphwrite",
+                "structured",
+                "d20",
+                "adventure"
+              ],
+              "diceExpression": "1d20"
+            },
+            "rulesSheet": {
+              "version": "talevyr_sheet_v1",
+              "columns": [
+                "attributes",
+                "skills",
+                "perks",
+                "powers"
+              ],
+              "family": "d20",
+              "profileId": "graphwrite_adventure",
+              "profileLabel": "Graphwrite Adventure",
+              "attributes": [
+                {
+                  "id": "strength",
+                  "name": "Force",
+                  "stat": "might",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 12,
+                  "originBonus": 0,
+                  "value": 12
+                },
+                {
+                  "id": "dexterity",
+                  "name": "Adresse",
+                  "stat": "agility",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 11,
+                  "originBonus": 0,
+                  "value": 11
+                },
+                {
+                  "id": "constitution",
+                  "name": "Endurance",
+                  "stat": "grit",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 12,
+                  "originBonus": 0,
+                  "value": 12
+                },
+                {
+                  "id": "intelligence",
+                  "name": "Analyse",
+                  "stat": "wits",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 13,
+                  "originBonus": 0,
+                  "value": 13
+                },
+                {
+                  "id": "wisdom",
+                  "name": "Vigilance",
+                  "stat": "wits",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 13,
+                  "originBonus": 0,
+                  "value": 13
+                },
+                {
+                  "id": "charisma",
+                  "name": "Présence",
+                  "stat": "presence",
+                  "min": 8,
+                  "max": 18,
+                  "step": 1,
+                  "base": 11,
+                  "originBonus": 0,
+                  "value": 11
+                }
+              ],
+              "skills": [
+                {
+                  "id": "combat",
+                  "name": "Armes",
+                  "stat": "might",
+                  "attributeId": "strength",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                },
+                {
+                  "id": "athletics",
+                  "name": "Athlétisme",
+                  "stat": "agility",
+                  "attributeId": "dexterity",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "perception",
+                  "name": "Vigilance",
+                  "stat": "wits",
+                  "attributeId": "wisdom",
+                  "attributeContribution": 1,
+                  "training": 2,
+                  "perkBonus": 1,
+                  "value": 4,
+                  "cap": 10
+                },
+                {
+                  "id": "investigation",
+                  "name": "Savoirs",
+                  "stat": "wits",
+                  "attributeId": "intelligence",
+                  "attributeContribution": 1,
+                  "training": 2,
+                  "perkBonus": 0,
+                  "value": 3,
+                  "cap": 10
+                },
+                {
+                  "id": "stealth",
+                  "name": "Discrétion",
+                  "stat": "agility",
+                  "attributeId": "dexterity",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "social",
+                  "name": "Négociation",
+                  "stat": "presence",
+                  "attributeId": "charisma",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "survival",
+                  "name": "Survie",
+                  "stat": "grit",
+                  "attributeId": "wisdom",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                },
+                {
+                  "id": "resistance",
+                  "name": "Résistance",
+                  "stat": "grit",
+                  "attributeId": "constitution",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                },
+                {
+                  "id": "support",
+                  "name": "Entraide",
+                  "stat": "presence",
+                  "attributeId": "charisma",
+                  "attributeContribution": 0,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 0,
+                  "cap": 10
+                },
+                {
+                  "id": "special",
+                  "name": "Arts du monde",
+                  "stat": "wits",
+                  "attributeId": "intelligence",
+                  "attributeContribution": 1,
+                  "training": 0,
+                  "perkBonus": 0,
+                  "value": 1,
+                  "cap": 10
+                }
+              ],
+              "perks": [
+                {
+                  "id": "profession_training",
+                  "name": "Apprentissage — Vigilance",
+                  "skillId": "perception",
+                  "bonus": 1,
+                  "rank": 1,
+                  "description": "Bonus de 1 déjà inclus dans cette compétence."
+                }
+              ],
+              "powers": [
+                {
+                  "id": "focused_expertise",
+                  "name": "Concentration — Vigilance",
+                  "skillId": "perception",
+                  "kind": "technique",
+                  "bonus": 1,
+                  "cost": 1,
+                  "description": "Renforce le prochain jet de cette compétence. Réserve dépensée à l’activation, une seule capacité en attente."
+                }
+              ],
+              "resourceTracks": [
+                {
+                  "id": "health",
+                  "label": "Health",
+                  "kind": "harm_track",
+                  "default": 8,
+                  "current": 8,
+                  "max": 8
+                },
+                {
+                  "id": "survival",
+                  "label": "Supply / survival",
+                  "kind": "pressure_track",
+                  "default": 3,
+                  "current": 3,
+                  "max": 3
+                },
+                {
+                  "id": "character_effort",
+                  "label": "Effort",
+                  "kind": "ability_track",
+                  "current": 2,
+                  "max": 2
+                }
+              ],
+              "activeAbility": null,
+              "creation": {
+                "budget": 24,
+                "minimums": {
+                  "strength": 8,
+                  "dexterity": 8,
+                  "constitution": 10,
+                  "intelligence": 12,
+                  "wisdom": 8,
+                  "charisma": 8
+                },
+                "level": 1
+              },
+              "ruleGame": {
+                "ruleContract": {
+                  "family": "d20"
+                }
+              },
+              "context": {
+                "worldId": "generated_world_3106179",
+                "scenarioId": "generated_scenario_3106179",
+                "setting": "fantasy"
+              }
+            },
+            "level": 1,
+            "resources": [
+              {
+                "id": "health",
+                "label": "Health",
+                "kind": "harm_track",
+                "default": 8,
+                "current": 8,
+                "max": 8
+              },
+              {
+                "id": "survival",
+                "label": "Supply / survival",
+                "kind": "pressure_track",
+                "default": 3,
+                "current": 3,
+                "max": 3
+              },
+              {
+                "id": "character_effort",
+                "label": "Effort",
+                "kind": "ability_track",
+                "current": 2,
+                "max": 2
+              }
+            ],
+            "runtimeEffects": [],
+            "inventory": [
+              "matériel de voyage"
+            ],
+            "equipment": {
+              "equipped": [
+                "matériel de voyage"
+              ],
+              "bag": []
+            },
+            "locationAnchors": [],
+            "intrigueAnchors": [],
+            "harm": 0,
+            "maxHarm": 4,
+            "initiativeBonus": 0,
+            "tags": [
+              "world_bound_npc"
+            ],
+            "policy": "",
+            "biography": "Marshal Thorn coordonne les travaux communs de la Marche du Nord. Lors d’une réparation précédente, des outils prêtés ont disparu et il a dû répondre seul aux réclamations. Il connaît Aster depuis plusieurs saisons et respecte son expérience, mais préfère que les responsables soient nommés avant de modifier un ouvrage commun. Il est venu avec son matériel de voyage, entre deux visites aux hameaux.",
+            "biographyPayload": {
+              "origin": "Marche du Nord",
+              "socialPosition": "shrine apprentice",
+              "institutionalTie": "Caravane de verre",
+              "formativeEvent": "survived a failed oath expedition",
+              "presentObligation": "owes an oath to a road office",
+              "fear": "failing the road under their watch",
+              "leverage": "family reputation",
+              "relationToFaction": "Cour des cendres",
+              "relationToFront": "Route qui se referme",
+              "scenarioIntersection": "They intersect the scenario now because Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi. around Marche du Nord.",
+              "wantsFromPCs": "deniable help that keeps their name out of the record",
+              "hidesFromPCs": "They hide that they are tied to Cour des cendres.",
+              "voiceCues": "speaks in careful oath-language",
+              "worldTheme": "fantasy",
+              "worldDependence": "Marche du Nord; Caravane de verre; Route qui se referme.",
+              "summaryText": "Marshal Thorn comes from Marche du Nord as a shrine apprentice tied to Caravane de verre. They were shaped when they survived a failed oath expedition and now owes an oath to a road office. They fear failing the road under their watch, conceal that they protected the wrong fugitive, and keep leverage through family reputation. Right now they need the PCs because They intersect the scenario now because Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi. around Marche du Nord.. They want deniable help that keeps their name out of the record but hide this: They hide that they are tied to Cour des cendres.. Voice cues: speaks in careful oath-language."
+            },
+            "playerFacingSummary": "pressure agent · Humain · Les terres des serments",
+            "socialPosture": {},
+            "conditions": [],
+            "wounds": [],
+            "progression": {
+              "level": 1,
+              "xp": 0,
+              "advances": 0,
+              "spentAdvances": 0
+            },
+            "scenarioBond": {
+              "publicBrief": "À la Marche du Nord, la réparation d’un vieux banc de partage des eaux offre aux habitants l’occasion de réorganiser l’irrigation des vergers voisins. Une nouvelle rigole pourrait alimenter davantage de jardins, mais son tracé, son entretien et les droits d’usage restent à convenir. Les personnages peuvent aider à réparer l’ouvrage, faciliter les discussions ou proposer une autre répartition, sans devoir accepter de responsabilité."
+            },
+            "npcFrame": {
+              "version": "v161",
+              "actorId": "npc_2",
+              "actorCategory": "npc_major_support",
+              "actorAlignment": "support",
+              "sourceKind": "structural",
+              "templateId": "tpl_pressure_agent_02",
+              "relationRole": "antagonist",
+              "moralColor": "ambiguous",
+              "simulationTier": "major",
+              "dramaticFunctions": [
+                "pressure",
+                "front_face",
+                "obstacle"
+              ],
+              "identity": {
+                "name": "Marshal Thorn",
+                "socialRole": "pressure agent",
+                "presenceDetail": "Marshal Thorn coordonne les travaux communs de la Marche du Nord",
+                "mannerOfSpeech": "Posé, direct, soucieux de rester équitable.",
+                "presenceMode": "standard"
+              },
+              "voiceModel": {
+                "register": "Posé, direct, soucieux de rester équitable.",
+                "density": "brief",
+                "frankness": "guarded",
+                "evasiveness": "medium",
+                "pressureResponse": "hardens",
+                "tableUse": "gm_mediated_voice"
+              },
+              "postureModel": {
+                "attitude": "wary",
+                "pressureState": "tense",
+                "dominantLeverage": "position",
+                "stakeLevel": "medium"
+              },
+              "knowledgePocket": {
+                "publicKnown": [
+                  "Marshal Thorn coordonne les travaux communs de la Marche du Nord"
+                ],
+                "privatelyKnown": [],
+                "hiddenBehind": [
+                  "protected the wrong fugitive"
+                ]
+              },
+              "investigationProfile": {
+                "active": false,
+                "clueVector": "partial lead",
+                "disclosureMode": "priced",
+                "revealCost": "exposure",
+                "falseLeadRisk": "low",
+                "gmUse": "Keep clues embodied: move the inquiry through a person, not a detached fact block."
+              },
+              "groupProfile": {
+                "active": true,
+                "formation": "line",
+                "countEstimate": 4,
+                "sizeBand": "small",
+                "cohesion": "trained",
+                "pressureMode": "containment",
+                "primaryUse": "combat",
+                "gmUse": "Run gatekeepers as a readable formation before resolving individuals."
+              },
+              "frontProfile": {
+                "active": true,
+                "factionName": "Cour des cendres",
+                "frontName": "The dead will not stay negotiated.",
+                "pressureVector": "seal access and make the front physically felt",
+                "loyaltyMode": "institutional",
+                "competingFactionName": "local dissent",
+                "competingFrontName": "A logistical failure is masking a political purge.",
+                "competitionMode": "open contest",
+                "gmUse": "Make guards the face of the faction before abstract escalation."
+              },
+              "coalitionProfile": {
+                "active": true,
+                "coalitionStyle": "institutional",
+                "preferredPartnerIds": [],
+                "preferredPartnerNames": [],
+                "coalitionBasis": "temporary alignment under pressure",
+                "durationHint": "one scene unless pressure changes",
+                "gmUse": "Let fronts close ranks briefly when pressure rises, instead of escalating every face separately.",
+                "ruptureTriggers": [
+                  "public exposure",
+                  "visible fear",
+                  "competing orders"
+                ],
+                "secrecyTolerance": "medium"
+              },
+              "rumorProfile": {
+                "active": true,
+                "defaultScope": "institutional",
+                "institutionName": "support",
+                "localityName": "Cour des cendres",
+                "institutionalChannels": [
+                  "guard posts",
+                  "clerks",
+                  "superiors"
+                ],
+                "localChannels": [
+                  "market talk",
+                  "dock whispers",
+                  "street witnesses"
+                ],
+                "crossScopeContamination": "porous",
+                "institutionalLeakChance": "medium",
+                "localEchoChance": "high",
+                "gmUse": "Decide whether a rumor spreads through offices or through the street before narrating who reacts."
+              },
+              "credibilityProfile": {
+                "active": false,
+                "baseCredibility": "low",
+                "reasons": [
+                  "fear",
+                  "distance",
+                  "hearsay"
+                ],
+                "publicWeight": "institutional standing",
+                "contradictionTolerance": "medium",
+                "exposureSensitivity": "medium",
+                "fearSensitivity": "medium",
+                "pressureSensitivity": "medium",
+                "gmUse": "Rank witnesses by access, motive, and stability before deciding which contradiction the table should trust."
+              },
+              "locationAnchors": [
+                "Cour des cendres",
+                "Val des pèlerins"
+              ],
+              "initiativeHooks": [
+                {
+                  "hookId": "hook_warning_1",
+                  "kind": "warning",
+                  "label": "Barrier hardens",
+                  "trigger": "Warn the table away from the visible route into Val des pèlerins.",
+                  "gmUse": "Use them to embody obstruction before combat.",
+                  "tableUse": "surface_as_incarnated_beat",
+                  "urgency": "medium",
+                  "preferredBeatProfile": "pressure",
+                  "costHint": "delay or exposure",
+                  "sceneUse": "gatekeeping"
+                },
+                {
+                  "hookId": "hook_threat_2",
+                  "kind": "threat",
+                  "label": "Pressure turns personal",
+                  "trigger": "Make the current pressure around territory land on a named actor.",
+                  "gmUse": "Escalate the scene through a face, not a floating threat.",
+                  "tableUse": "surface_as_incarnated_beat",
+                  "urgency": "high",
+                  "preferredBeatProfile": "pressure",
+                  "costHint": "harm or loss",
+                  "sceneUse": "combat or coercion"
+                }
+              ],
+              "relationMemory": {
+                "interactionCount": 0,
+                "firstSeenSceneNo": 1,
+                "lastSceneNo": 0,
+                "linkedActorIds": [],
+                "trustLabel": "unknown",
+                "relationCharge": "neutral",
+                "lastMeaningfulEvent": "",
+                "recentSignals": [],
+                "actorFocusCounts": {},
+                "dominantActorId": "",
+                "dominantActorName": "",
+                "dominantActorCount": 0,
+                "indirectAwarenessCount": 0,
+                "lastIndirectSummary": ""
+              },
+              "relationWeb": {
+                "active": true,
+                "propagationMode": "alarm",
+                "visibility": "public",
+                "publicitySensitivity": "high",
+                "statusSpreadBias": "officer_first",
+                "linkedNpcIds": [
+                  "npc_1"
+                ],
+                "linkedNpcNames": [
+                  "Aster Quill"
+                ],
+                "sharedBasis": [
+                  "shared_place, shared_faction, shared_front"
+                ],
+                "lastPropagationSceneNo": 0,
+                "lastPropagationSummary": ""
+              },
+              "promotion": {
+                "promoted": false,
+                "originalSimulationTier": "major",
+                "promotedFromActorCategory": "npc_major_support",
+                "promotionCount": 0
+              },
+              "stateFlags": []
+            },
+            "currentLocation": "Pont des serments",
+            "worldContinuity": {
+              "currentLocationId": "pont_des_serments",
+              "currentLocationName": "Pont des serments",
+              "presence": "present",
+              "lifeStatus": "alive"
+            },
+            "biographySource": "scenario_preparation",
+            "narrativeRole": "Agent chargé de faire respecter les décisions du hameau",
+            "providerNpcHook": "Il demande aux personnages s’ils souhaitent examiner le banc, écouter les jardiniers ou simplement observer la discussion.",
+            "providerAgenda": "Obtenir une proposition compréhensible, ou maintenir les usages actuels si personne ne souhaite en changer.",
+            "providerSecret": "Il craint qu’on lui attribue la responsabilité d’un accord qu’il n’a pas le pouvoir de trancher.",
+            "providerCastBinding": {
+              "status": "provider_enriched",
+              "appliedAt": "2026-11-17T12:17:12Z",
+              "provider": "openai",
+              "model": "gpt-6-luna",
+              "budget": {
+                "version": "provider_call_budget_v1",
+                "taskId": "npc_and_cast",
+                "providerFamily": "cloud_api",
+                "timeoutSeconds": 60.0,
+                "maxTokens": 900,
+                "speedProfile": "slow",
+                "localModelFriendly": false,
+                "streamingCapable": true,
+                "guidance": "Preparation provider calls are bounded but long enough for local models; failure suspends preparation for recovery instead of silently replacing the provider output.",
+                "generationCostProfile": "balanced",
+                "generationPhase": "preGame"
+              }
+            },
+            "sheetPolicy": {
+              "playerBiographySubmissionMode": "full_biography",
+              "biographySubmissionPolicy": {
+                "mode": "full_biography",
+                "allowed": true,
+                "maxChars": 4000,
+                "validatedBeforeWrite": true
+              }
+            }
+          }
+        ]
+      },
+      "scene": {
+        "location": "Pont des serments",
+        "objective": "Saisir l’occasion de contribuer à la réparation du banc ou d’aider les habitants à décider comment répartir l’eau et les responsabilités.",
+        "danger": "",
+        "progress": 0,
+        "threat": 0,
+        "clockTarget": 5,
+        "status": "active",
+        "round": 1,
+        "turnOrder": [
+          {
+            "actorId": "player_human_1",
+            "name": "Mira Fen",
+            "kind": "human",
+            "score": 21,
+            "rollFormula": "1d20",
+            "rolls": [
+              20
+            ],
+            "bonus": 1
+          },
+          {
+            "actorId": "npc_2",
+            "name": "Marshal Thorn",
+            "kind": "npc",
+            "score": 14,
+            "rollFormula": "1d20",
+            "rolls": [
+              14
+            ],
+            "bonus": 0
+          },
+          {
+            "actorId": "npc_1",
+            "name": "Aster Quill",
+            "kind": "npc",
+            "score": 9,
+            "rollFormula": "1d20",
+            "rolls": [
+              9
+            ],
+            "bonus": 0
+          }
+        ],
+        "turnCursor": 1,
+        "flowMode": "free",
+        "flowLabel": "Free scene",
+        "activeActorId": "npc_2",
+        "activeActorName": "Marshal Thorn",
+        "runtimePhase": "awaiting_action",
+        "reactionWindow": {
+          "open": false,
+          "trigger": "",
+          "sourceActorId": "",
+          "eligibleActorIds": [],
+          "consumedByActorId": "",
+          "reason": "",
+          "maxReactions": 1
+        }
+      },
+      "history": [
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Un repas simple réunit quelques habitants autour du vieux banc de partage des eaux. Aster Quill vous accueille et propose de vous montrer les marques gravées, tandis que Marshal Thorn vous laisse le temps de vous installer. Les outils sont posés à proximité ; la pierre fendue et une rigole basse, aujourd’hui comblée, sont visibles depuis la table.\n\nLes jardiniers discutent tranquillement de leurs besoins : certains aimeraient essayer la rigole, d’autres préfèrent conserver les tours d’eau actuels. Aucune décision ne presse. Vous pouvez vous présenter, écouter les habitants, examiner le banc ou parler d’autre chose avant de choisir si vous souhaitez vous impliquer.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "opening_scene_frame",
+            "title": "Un repas près du banc",
+            "location": "Pont des serments",
+            "motif": "",
+            "beatSeedId": "",
+            "beatSeedFamily": "opening",
+            "certainty": "provider_framed"
+          },
+          "source": "opening_scene_frame"
+        },
+        {
+          "type": "gm",
+          "speaker": "MJ",
+          "text": "Mira Fen tente une action.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "kind": "action_broadcast",
+            "specific": false,
+            "status": "can"
+          },
+          "source": "table_broadcast"
+        },
+        {
+          "type": "player",
+          "speaker": "Mira Fen",
+          "text": "Je salue les habitants et demande ce qui peut être discuté ensemble, sans prendre d’engagement ni décider pour quelqu’un.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "actionId": "freeform",
+            "targetActorId": "",
+            "targetActorName": "",
+            "actorId": "player_human_1"
+          },
+          "source": ""
+        },
+        {
+          "type": "gm",
+          "speaker": "GM",
+          "text": "Aster Quill accueille votre question et précise que les habitants peuvent discuter du tracé de la rigole, des tours d’eau et de la répartition de son entretien. Certains jardiniers souhaitent essayer la rigole pour alimenter davantage de jardins ; d’autres préfèrent conserver les tours actuels. Marshal Thorn ajoute qu’on peut aussi réparer le banc sans modifier ces usages. Personne ne vous demande de trancher.\n\nLa conversation reste ouverte : les habitants sont prêts à entendre les propositions de chacun.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "sourceActorId": "player_human_1"
+          },
+          "source": "director_stack:openai"
+        },
+        {
+          "type": "system",
+          "speaker": "Outcome",
+          "text": "Mira Fen tente Je salue les habitants et demande ce qui peut être discuté ensemble, sans prendre d’engagement ni décider pour quelqu’un.. Aucun changement mécanique n’est imposé à ce stade. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+          "visibility": "shared",
+          "actorIds": [],
+          "seatIds": [],
+          "details": {
+            "messageClass": "physical_resolution",
+            "actionKind": "freeform",
+            "targetActorId": "",
+            "targetActorName": "",
+            "beatSeedId": "",
+            "certainty": "explicit"
+          },
+          "source": ""
+        }
+      ],
+      "diceTray": {
+        "history": [],
+        "lastRoll": null
+      },
+      "lobby": {
+        "phase": "in_play",
+        "updatedAt": "2026-11-17T12:17:13Z"
+      }
+    }
+  },
+  "failure": "Captured actual GM request still contains one old provisional reasonToRemain in the initial compiled promptDossier systemPrompt; the actor itself and projection are clean.",
+  "revocation": {
+    "revoked": true,
+    "releasedUnsent": 0,
+    "engaged": "Les tentatives engagées peuvent encore coûter."
+  },
+  "providerRestored": true,
+  "consumerRestored": true,
+  "mainPartyContextPreserved": true,
+  "endedUtc": "2026-11-17T12:21:08.438086+00:00",
+  "ledgerAfter": {
+    "count": 33,
+    "knownNusd": 16260635,
+    "reservedNusd": 18827750,
+    "unknown": 2
+  },
+  "realContext": {
+    "attempt": "f5aa758f31054ed5ae8d888c50d770f4",
+    "status": "completed",
+    "phase": "gm_presenter",
+    "model": "gpt-6-luna",
+    "mode": "default",
+    "requestSha256": "bf5a7a0f9417755d573e167934d91f1be4b032fe6eabd393b9043f42dd56eda6",
+    "diagnosticArchiveAbsent": true,
+    "oldPrivateValuesAbsent": false,
+    "usage": {
+      "prompt_tokens": 6067,
+      "completion_tokens": 153,
+      "total_tokens": 6220,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 6064,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "costNusd": 1593250,
+    "boundNusd": 8723750,
+    "response": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Aster Quill accueille votre question et précise que les habitants peuvent discuter du tracé de la rigole, des tours d’eau et de la répartition de son entretien. Certains jardiniers souhaitent essayer la rigole pour alimenter davantage de jardins ; d’autres préfèrent conserver les tours actuels. Marshal Thorn ajoute qu’on peut aussi réparer le banc sans modifier ces usages. Personne ne vous demande de trancher.\n\nLa conversation reste ouverte : les habitants sont prêts à entendre les propositions de chacun. <gm_ruling>{\"mode\":\"accept\",\"outcome\":\"final\",\"progressDelta\":0,\"threatDelta\":0,\"reason\":\"Question ordinaire, informations disponibles sans obstacle.\"}</gm_ruling><state_changes>[]</state_changes>",
+          "refusal": null,
+          "annotations": []
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  },
+  "simulationAttempts": [
+    {
+      "id": "f0bca5056c814ce7a4ce294290186cd4",
+      "phase": "scenario_plan",
+      "costNusd": 0
+    },
+    {
+      "id": "a6e1626442534bbc98c0e2516393f5f9",
+      "phase": "scenario_plan",
+      "costNusd": 0
+    },
+    {
+      "id": "96f898ba17ae441f99abec8ee1da9ab9",
+      "phase": "npc_and_cast",
+      "costNusd": 0
+    },
+    {
+      "id": "c7805208a65349eeaedad747ed45493e",
+      "phase": "opening_frame",
+      "costNusd": 0
+    }
+  ],
+  "actualTransportCount": 1,
+  "unchangedMainRecipeParty": true,
+  "wireMatchEvidence": {
+    "field": "biographyPayload.reasonToRemain",
+    "source": "compiled bootstrap promptDossier.systemPrompt / Stay pressure",
+    "valueSha256": "24bc510c2b03d18b66d185c8d9caaf06e01f52118a290e0c4bf84299d04d9f27",
+    "excerptBefore": "Lead lanes: lead_map; lead_survivor; lead_site; Character frame: player_selected / player_authored_only; Table style: heroic_adventure; Stay pressure:",
+    "interpretation": "Incomplete invalidation of the same preparation cache; no narrative diagnostic archive injection. Not a supplier invention."
+  },
+  "recipeSha256": "37af89faf54b3c79aac3982da10755ce8e69fb2bb3bc036e880a7ffdbd63cf78"
+}
