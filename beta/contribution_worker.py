@@ -68,11 +68,19 @@ def reconcile(api,row):
         update(row['seq'],'uncertain','Issue engagée à vérifier; droits ou branche modifiés. Aucun renvoi automatique.')
         return
     env=json.loads(row['envelope'] or '{}')
-    if not env:return
+    if not env:
+        update(row['seq'],'uncertain','Enveloppe engagée non attestée; intervention nécessaire, aucun renvoi automatique.');mark_operation_uncertain(row);return
     try:
         receipt=api.checked(api.backend(row['space'],'/__beta/contribution-receipt','POST',{'session':row['native'],'command':row['native_command'],'actor':row['actor'],'capability':env['capability']}))
-    except (HTTPException,httpx.HTTPError,KeyError):return
-    if receipt.get('commandStatus')!='completed':return
+    except (HTTPException,httpx.HTTPError,KeyError):
+        update(row['seq'],'uncertain','Le reçu du traitement ne peut pas être vérifié; aucun renvoi automatique.');mark_operation_uncertain(row);return
+    if receipt.get('commandStatus')!='completed':
+        # A durable dispatch marker proves admission, not continuing execution.
+        # Missing, abandoned or merely running SQL metadata after a process
+        # restart cannot attest that the original transport is still alive.
+        update(row['seq'],'uncertain','Issue du traitement non confirmée par un reçu achevé; aucun renvoi automatique.')
+        mark_operation_uncertain(row)
+        return
     try:
         fresh(row)
         from branch_demo.regie import clean

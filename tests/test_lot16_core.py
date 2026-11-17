@@ -25,3 +25,16 @@ def test_posted_access_secret_is_scrubbed_before_storage_and_native_send(inbox):
  with q['s'].db() as c:row=dict(c.execute('SELECT * FROM contributions').fetchone())
  assert 'SYNTHETIC_RAW_ACCESS_SECRET16' not in json.dumps(row)
  process(q);assert 'SYNTHETIC_RAW_ACCESS_SECRET16' not in json.dumps(q['actions'])
+
+
+def test_crashed_dispatch_without_native_receipt_becomes_explicitly_uncertain(inbox):
+ q=inbox;q['view']();r=q['submit']('dispatch-crash-no-receipt16');assert r.status_code==201
+ with q['s'].db() as c:
+  row=dict(c.execute('SELECT * FROM contributions').fetchone());cap=c.execute('SELECT cap FROM participants WHERE party=? AND user=?',(q['party'],row['user'])).fetchone()[0]
+  c.execute("UPDATE contributions SET status='dispatching',envelope=? WHERE seq=?",(json.dumps({'capability':cap,'body':{'actorId':row['actor'],'text':row['text']},'headers':{'X-Command-Id':row['native_command'],'X-Expected-Revision':'1'}}),row['seq']))
+  c.execute("INSERT INTO party_operations(party,command,kind,native,user,payload,status) VALUES (?,?,?,?,?,?,'running')",(row['party'],row['native_command'],'contribution:scene',row['native'],row['user'],'{}'))
+ process(q)
+ assert receipt(q,'dispatch-crash-no-receipt16').json()['status']=='uncertain'
+ assert q['actions']==[]
+ process(q);assert q['actions']==[]
+ with q['s'].db() as c:assert c.execute('SELECT status FROM party_operations WHERE command=?',(row['native_command'],)).fetchone()[0]=='uncertain'
