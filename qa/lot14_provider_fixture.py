@@ -33,3 +33,12 @@ def send_once(payload, secret, timeout):
 
 provider_transport.send_once=send_once
 app=provider_transport.app
+
+@app.on_event('startup')
+def simulation_identity():
+    import hashlib
+    assert os.environ.get('TALEVYR_LOT14_SIMULATION') == '1'
+    path=Path(__file__).resolve()
+    root=Path(os.environ['TALEVYR_BETA_ROOT'])/'transport'
+    root.mkdir(mode=0o750,exist_ok=True)
+    (root/'simulation-identity.json').write_text(json.dumps({'pid':os.getpid(),'mode':'SIMULATION-UPSTREAM-ONLY','source':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'paidCalls':0}))
