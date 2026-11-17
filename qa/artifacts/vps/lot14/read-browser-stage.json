@@ -1,0 +1,29 @@
+{
+  "sha": "c8be04b7cf511594f67183da633da6cac6fb72dd",
+  "observation": "Chromium on VPS, actual isolated HTTPS localhost; internal test cert accepted, no request rewriting or mock API",
+  "mutations": "Only legitimate login/session creation; game, funding and sharing unchanged",
+  "paidCalls": 0,
+  "results": [
+    {
+      "who": "b",
+      "width": 1280,
+      "ownSpend": true,
+      "campaignCostViews": 4,
+      "regieAndNarrativeExports": 403
+    },
+    {
+      "who": "b",
+      "width": 390,
+      "ownSpend": true,
+      "campaignCostViews": 4,
+      "regieAndNarrativeExports": 403
+    },
+    {
+      "who": "player",
+      "ownSpendAttempts": 0,
+      "costsAndExportsAfterRevocation": 403,
+      "otherFunderGrantsHidden": true,
+      "regieAndNarrativeExports": 403
+    }
+  ]
+}
