@@ -1,0 +1,11 @@
+{
+  "sha": "8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+  "publicRpgHandler": "/scene/reframe",
+  "operatorSetOmittedPreserveClearAndReset": true,
+  "playerOrganizerDenied": 403,
+  "noGeneration": true,
+  "noActorTurnOrProgressMutation": true,
+  "criteriaNotFixtureOnly": true,
+  "source": "/opt/talevyr-beta-releases/8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+  "data": "Isolated imported-fiction recipe only"
+}

@@ -1,0 +1,117 @@
+{
+  "sha": "bf815394da28c9ac372b5165a6e3f9c76355a678",
+  "explicitHumanRoll": true,
+  "rawRoll": {
+    "formula": "1d20",
+    "count": 1,
+    "sides": 20,
+    "modifier": 0,
+    "rolls": [
+      18
+    ],
+    "total": 18,
+    "natural": 18,
+    "source": "backend_authoritative_roll",
+    "label": "parley",
+    "band": "failure"
+  },
+  "socialResolution": {
+    "kind": "social_opposed_resolution",
+    "resolutionKind": "opposed_check",
+    "attemptSubtype": "negotiation",
+    "attemptKind": "social_attempt",
+    "rulesetId": "graphwrite_adventure",
+    "rulesetFamily": "d20",
+    "comparisonMode": "opposed_total",
+    "margin": -2,
+    "publicReference": "visible_tray_result",
+    "targetSocialPosture": {
+      "attitude": "favorable",
+      "pressureState": "fearful",
+      "dominantLever": "duty",
+      "commitmentStrength": "fanatic",
+      "stakesLevel": "high",
+      "detailLevel": "major",
+      "source": "derived_plus_canonical_relationship",
+      "canonicalRelationship": {
+        "trust": 1,
+        "stance": "warm",
+        "conflict": "",
+        "source": "commitment_fulfilled"
+      }
+    },
+    "postureAdjustment": {
+      "totalModifier": 2,
+      "reasons": [
+        "attitude:favorable:-1",
+        "pressure:fearful:-1",
+        "commitment:fanatic:+2",
+        "stakes:high:+2"
+      ]
+    },
+    "offenseProfile": {
+      "actorId": "player_human_1",
+      "actorName": "Bram Drake",
+      "stat": "presence",
+      "skill": "communication",
+      "modifier": 0,
+      "formula": "1d20",
+      "visibility": "public"
+    },
+    "defenseProfile": {
+      "actorId": "npc_1",
+      "actorName": "Aster Quill",
+      "stat": "wits",
+      "skill": "resolve",
+      "baseModifier": 1,
+      "postureModifier": 2,
+      "modifier": 3,
+      "formula": "1d20+3",
+      "visibility": "secret_gm",
+      "resolution": "backend_secret_roll"
+    },
+    "offenseRoll": {
+      "formula": "1d20",
+      "count": 1,
+      "sides": 20,
+      "modifier": 0,
+      "rolls": [
+        18
+      ],
+      "total": 18,
+      "natural": 18,
+      "source": "backend_authoritative_roll",
+      "label": "parley",
+      "band": "failure"
+    },
+    "defenseRoll": {
+      "visibility": "secret_gm",
+      "requestId": "rq_5c04cbac89114f0caed0e230c3c25f44",
+      "entryId": "roll_4_20_8618",
+      "formula": "1d20+3",
+      "band": ""
+    },
+    "narrativeTranslation": {
+      "band": "failure",
+      "margin": -2,
+      "stakes": "social_leverage",
+      "responseShape": "hold_position",
+      "informationYield": "none",
+      "complianceLevel": "none",
+      "resistanceMode": "guarded",
+      "counterPressure": "resist_and_reframe",
+      "gmHandle": "Keep the target’s position intact and push pressure back onto the table.",
+      "worldResponseConstraint": "The negotiation should fail for now.",
+      "promptCue": "Aster Quill reacts through hold position. GM handle: Keep the target’s position intact and push pressure back onto the table. Counter-pressure: resist and reframe."
+    },
+    "targetName": "Aster Quill"
+  },
+  "result": {
+    "outcome": "failure",
+    "totalProgressDelta": 0,
+    "totalThreatDelta": 1,
+    "xpGained": null
+  },
+  "supplier": "Simulation; success not forced",
+  "realProviderAttempts": 0
+}

@@ -13,7 +13,7 @@ try{
  for(const who of phase==='regie'?['admin']:['alice','bob']){
   const saved=root+'/browser-'+who+'-session.json',context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1280,height:900},...(fs.existsSync(saved)?{storageState:saved}:{})}),page=await context.newPage();
   context.on('request',r=>network.push({method:r.method(),path:new URL(r.url()).pathname}));page.on('pageerror',error=>errors.push(error.message));
-  const health=await(await context.request.get(url+'/healthz')).json();assert.equal(health.sha,cfg.sha);
+  const health=await(await context.request.get(url+'/healthz')).json();assert.equal(health.sha,cfg.servingSha||cfg.sha);
   await page.goto(url);if(await page.locator('#login').isVisible()){await page.locator('#login input[name=name]').fill(accounts[who].name);await page.locator('#login input[name=password]').fill(accounts[who].password);await page.locator('#login button').click();await page.locator('#login').waitFor({state:'detached'});}
   if(phase==='regie'){
    assert(fs.existsSync(root+'/regie-selection.json'),'Select recorded branch/step IDs explicitly before browser inspection');
@@ -28,13 +28,13 @@ try{
     }
    }
   }else{
-   await page.goto(url+'/play?space='+cfg.space+'&party='+cfg.party);await page.locator('#beta-contributions').waitFor();
+   await page.goto(url+'/play?space='+cfg.space+'&party='+cfg.party);await page.locator('#beta-contributions').waitFor();await page.locator('button[data-table-pane=knowledge]').click();
    // The real client controls apply its projection; wait for its native render.
    await page.locator('#known-world-consequence-list .known-world-consequence').first().waitFor({timeout:30000});
    for(const width of[1280,390]){
     await page.setViewportSize({width,height:900});await page.locator('button[data-table-pane=knowledge]').click();
     await page.locator('#known-world-consequences').scrollIntoViewIfNeeded();
-    for(const summary of await page.locator('#known-world-consequence-list details:not([open]) > summary').all())await summary.click();
+    for(const details of await page.locator('#known-world-consequence-list details').all()){if(await details.getAttribute('open')===null)await details.locator('summary').click();}
     const text=await page.locator('#known-world-consequences').innerText();
     for(const required of expectations[who]?.contains||[])assert(text.includes(required),'Missing expected known value: '+required);
     for(const forbidden of expectations[who]?.excludes||[])assert(!text.includes(forbidden),'Forbidden value reached '+who);
@@ -46,6 +46,6 @@ try{
   await context.storageState({path:saved});fs.chmodSync(saved,0o600);await context.close();
  }
  assert.equal(errors.length,0,errors.join(';'));assert(network.filter(r=>r.method==='POST').every(r=>r.path==='/api/beta/login'),'Read-only browser must not issue game/AI commands');
- const proof={utc:new Date().toISOString(),phase,label,sha:cfg.sha,kind:'Actual Codex-operated Chromium on isolated VPS loopback; supplier simulation separate; no exterior human qualification',rows,errors,denials,network:{count:network.length,postPaths:[...new Set(network.filter(r=>r.method==='POST').map(r=>r.path))],gameOrGenerationRequests:0},realProviderAttempts:0};
+ const proof={utc:new Date().toISOString(),phase,label,sha:cfg.servingSha||cfg.sha,kind:'Actual Codex-operated Chromium on isolated VPS loopback; supplier simulation separate; no exterior human qualification',rows,errors,denials,network:{count:network.length,postPaths:[...new Set(network.filter(r=>r.method==='POST').map(r=>r.path))],gameOrGenerationRequests:0},realProviderAttempts:0};
  save(root+'/browser-'+label+'.json',proof);console.log(JSON.stringify({label,phase,rows:rows.map(r=>({who:r.who,width:r.width,step:r.step,overflow:r.overflow})),denials:denials.length,errors,realProviderAttempts:0}));
 }finally{await browser.close()}})().catch(error=>{let text=String(error);for(const account of Object.values(accounts))text=text.replaceAll(account.password,'[expurgé]');console.error(text);process.exitCode=1});
