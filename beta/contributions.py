@@ -140,7 +140,10 @@ def consult(u,space,party,ident=None):
             row=c.execute('SELECT * FROM contributions WHERE party=? AND id=? AND user=?',(party,ident,u['id'])).fetchone()
             if not row:raise HTTPException(404,'Contribution introuvable.')
             return public_row(row,p['native'])
-        rows=c.execute('SELECT * FROM contributions WHERE party=? AND user=? ORDER BY seq DESC LIMIT 100',(party,u['id'])).fetchall()
+        # Admission bounds open entries to20 per author. Preserve all of them
+        # alongside the latest100 rows, so a long wait cannot disappear behind
+        # later completed questions. Old closed details remain addressable.
+        rows=c.execute("SELECT * FROM contributions WHERE party=? AND user=? AND (status IN ('received','waiting','dispatching','uncertain') OR seq IN (SELECT seq FROM contributions WHERE party=? AND user=? ORDER BY seq DESC LIMIT 100)) ORDER BY seq DESC",(party,u['id'],party,u['id'])).fetchall()
         return {'contributions':[public_row(row,p['native']) for row in rows]}
 
 def cancel(u,space,party,ident):

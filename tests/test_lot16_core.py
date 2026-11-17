@@ -52,3 +52,19 @@ def test_actual_web_speech_classes_are_received_without_reclassification(inbox):
  assert [x['body']['expressionClass'] for x in q['actions']]==['roleplay_utterance','table_talk']
  assert q['submit']('knowledge-wrong-mode16',text='Que sais-je ?',payload={'expressionClass':'knowledge_question'}).status_code==422
  assert q['submit']('arbitrary-class16',text='Bonjour.',payload={'expressionClass':'operator_override'}).status_code==422
+
+
+def test_old_open_receipt_remains_listed_after_more_than_100_closed_entries(inbox):
+ q=inbox;q['view']();r=q['submit']('old-open-receipt16',text='Mon intention attend encore.');assert r.status_code==201
+ with q['s'].db() as c:
+  source=dict(c.execute('SELECT * FROM contributions').fetchone());source.pop('seq')
+  # Explicit lifecycle metadata fixtures only: no native command, game effect,
+  # provider attempt or fictional event is fabricated by these closed rows.
+  for index in range(101):
+   row={**source,'id':'closed-metadata16-'+str(index),'type':'private_question','text':'Question synthétique déjà close.','status':'done','reason':'FIXTURE CLOSED METADATA ONLY','native_command':'closed-fixture-native16-'+str(index),'request':'closed-fixture-request16-'+str(index),'requested_audience':'private_self','decided_audience':'private_self'}
+   columns=list(row);c.execute('INSERT INTO contributions('+','.join(columns)+') VALUES ('+','.join('?' for _ in columns)+')',[row[k] for k in columns])
+ first=q['c'].get(q['pb']+'/contributions');assert first.status_code==200
+ rows=first.json()['contributions'];assert any(x['id']=='old-open-receipt16' and x['status']=='received' and x['text']=='Mon intention attend encore.' for x in rows)
+ assert len(rows)<=120 and len(rows)==101
+ assert rows==sorted(rows,key=lambda x:x['seq'],reverse=True)
+ assert q['actions']==[]
