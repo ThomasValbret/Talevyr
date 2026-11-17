@@ -27,7 +27,7 @@ roles={
 '/opt/Talevyr-lot15':'Indices/connaissances/mouvement15 ; propres preuves, histoire intégrée.',
 '/opt/Talevyr-lot16':'Réception durable16 ; propres preuves, histoire intégrée.',
 '/opt/Talevyr-lot17':'Scénario/continuité17 ; HEAD89c63f5, mêmes fichiers applicatifs que3b1 qualifié.',
-'/opt/talevyr-beta-env':'Python3.14.4 partagé par portails/transports/consommateurs bêta et recettes ;31 distributions observées.',
+'/opt/talevyr-beta-env':'Python 3.14.4 partagé par portails/transports/consommateurs bêta et recettes ;31 distributions observées.',
 '/opt/talevyr-beta-releases':'27 copies sans Git en sous-dossiers, comparées réellement aux blobs Git ;3b1 sert bêta/recette17,3bd sert recettes14.',
 '/opt/talevyr-releases':'Trois releases serveur(app+source.tar+manifest+venv final), dépôt de22 wheels ;a01 actif, b017 repli documenté.',
 '/opt/talevyr-operations':'Neuf ensembles d’outillage/QA, certains avec manifestes ; copie13.1 composite et wrappers de simulations distincts.',
@@ -57,11 +57,11 @@ def version(r):
  if c:
   if not c.get('objectAvailable'):return 'Référence '+str(c.get('reference'))+' absente'
   return str(c['reference'])[:10]+f" :Δapp{c['applicationChangeCount']},−{c['applicationMissingCount']},+{c['applicationAddedCount']} ; {c['sensitiveNotHashed']}sens.noncomparés"
- if r['path'].endswith('/venv')or r['path']=='/opt/talevyr-beta-env':return 'Python3.14.4 (métadonnées), pas déduction de modules chargés'
+ if r['path'].endswith('/venv')or r['path']=='/opt/talevyr-beta-env':return 'Python 3.14.4 (métadonnées), pas déduction de modules chargés'
  return 'Mixte/voir enfants ou non attestée'
 def local(r):
  g=r.get('git');c=r.get('physicalComparison')
- if g:return f"index{g['stagedCount']}(modes{g.get('stagedModeOnlyCount',0)}) ; suivisnoncommités{g['trackedUncommittedCount']} ; non-suivis{g['untrackedCount']} ; ignorés{g['ignoredEntriesCount']}entrées"
+ if g:return f"index {g['stagedCount']} (modes seuls {g.get('stagedModeOnlyCount',0)}) ; suivis modifiés {g['trackedUncommittedCount']} ; non suivis {g['untrackedCount']} ; entrées ignorées {g['ignoredEntriesCount']}"
  if c:return f"{c['differentTrackedNonSensitive']}fichiersdiff.,{c['missingTrackedNonSensitive']}absents ; horsréf.{c['newUntrackedCount']} ; configs/données réservées"
  return 'Métadonnées seulement ; fichiers sensibles non comparés'
 def proof(r):
@@ -93,7 +93,7 @@ Référence de comparaison : `origin/main` **{REF}**, récupérée une fois par 
 ## Résultat utile immédiatement
 
 - `/opt/Talevyr` n’est pas le code actuellement servi par la bêta. Son `.git` est le dépôt commun ; HEAD local 1c39a10c est ancien. Ses **1508 changements indexés comprennent 1501 changements de mode seulement** et 7 autres (configuration/documentation/journaux/runtime). Le contenu de `branch_demo/engine.py` est identique au blob de son HEAD : ne pas appeler ces 1508 entrées un ensemble de correctifs source. Rien n’a été réinitialisé.
-- Les autres dossiers `/opt/Talevyr-*` sont des **worktrees réellement rattachés** à ce dépôt commun, pas 21 clones supposés. Tous leurs HEAD/branches/index/états physiques sont établis individuellement. L’ancien nom `/opt/Talevyr-release` désigne lui aussi un worktree.
+- Les autres dossiers `/opt/Talevyr-*` sont des **worktrees réellement rattachés** à ce dépôt commun, pas des clones autonomes supposés. Tous leurs HEAD/branches/index/états physiques sont établis individuellement. L’ancien nom `/opt/Talevyr-release` désigne lui aussi un worktree.
 - Les releases sous `/opt/talevyr-beta-releases/<SHA>` sont des **copies sans Git**, comparées fichier par fichier aux blobs disponibles, sans faire confiance au nom ni à `.release-sha` seul. Le contenu applicatif des 27 copies correspond à la référence hors fichiers sensibles non comparés ; leurs données/configurations/caches horsGit ne deviennent pas équivalents pour autant.
 - Des recettes restent actives :14(quatre services portail/transport,3moteurs,TLSlocal),17(portail/consommateur/Caddy,1moteur ; transport arrêté),12publique. Un **ancien serveur manuel8001** tourne depuis le 11 novembre dans `/opt/Talevyr-gameplay` avec `/opt/Talevyr/.venv`. Ne supprimer ni cet environnement ni ce worktree ; modules chargés de ce processus **non attestés**.
 - `/var/lib/talevyr-lot14` contient aussi une ancienne copie de code : le manifeste y annoncebc8, mais **11 fichiers applicatifs diffèrent physiquement**. La présence de ce manifeste ne qualifie pas cette copie. Les conteneurs14 utilisent l’image58efd/source 3bd distincte.
@@ -122,7 +122,7 @@ L’interpréteur, le cwd, une variableSHA et le HEAD sur disque sont des indice
 
 | Usage | Processus/écoute observés | Origine attestée | Données et dépendances |
 |---|---|---|---|
-| Bêta actuelle | portail 2909593,transport 2909410,consommateur 2909595 ;127.0.0.1:18130 ;2Docker | PID des3services et empreintes11/5/5modules,3b1c553 ; moteurs namespacePID1 reliés aux hostPID Docker et engine.py dans leur rootfs | release3b1, venvbêta, `/var/lib/talevyr-beta`, volumesbeta-spaces ; Dockerrootfslectureseule/réseaunone, socketsprivés |
+| Bêta actuelle | portail 2909593,transport 2909410,consommateur 2909595 ;127.0.0.1:18130 ;2Docker | PID des3services et empreintes11/5/5modules,3b1c553 ; moteurs namespace PID 1 reliés aux hostPID Docker et engine.py dans leur rootfs | release3b1, venvbêta, `/var/lib/talevyr-beta`, volumesbeta-spaces ; Dockerrootfslectureseule/réseaunone, socketsprivés |
 | Production historique | PID 235259,127.0.0.1:8000 | identitéPID 235259,a01c4d9,8 module_origins et empreintes concordantes | app+venv a01,production-v2 ; dépendances finales identifiées |
 | Recette12 publique | PID628222,127.0.0.1:18032 | **Modules vivants non attestés** ; cwd/copie 6463exacte etvariableSHA concordent seulement comme indices | copie 6463,venva01,`/var/lib/talevyr-prompt11/prompt12-review` |
 | Recettes14 | portails1575850/1575852 sur18134/18135,transports1579776/1575387,TLS1515272,3Docker | attestations desportails/transports3bd1909 et moteurs / image 58efd ; contextesstage/réeldistincts | `/var/lib/talevyr-lot14/stage` et`real`, beta-env ; ne pas confondre avec copie de code à la racinevarlib |
@@ -161,7 +161,7 @@ La référence main 89c63f5 contient par ascendance19des23HEADobservés (le nomb
 
 ## Stockage : mesures et doubles comptes
 ''')
-parts.append(f"/opt dans ce périmètre : **{x['storage']['uniqueOptLogicalBytes']:,}octets logiques** et **{x['storage']['uniqueOptAllocatedBytes']:,}octets alloués** après déduplication globale `(device,inode)` ; méthode`lstat`, sans suivrelesliens. {x['storage']['hardlinkedInodesAcrossListedPaths']}inode de fichier à plusieurs chemins détecté parmi les racinesoptobservées. Les parents/enfants des tableaux ne se somment pas. Les liens comptent leur propre entrée, jamais leur cible une seconde fois.\n")
+parts.append(f"/opt dans ce périmètre : **{x['storage']['uniqueOptLogicalBytes']:,}octets logiques** et **{x['storage']['uniqueOptAllocatedBytes']:,}octets alloués** après déduplication globale `(device,inode)` ; méthode`lstat`, sans suivrelesliens. {x['storage']['hardlinkedInodesAcrossListedPaths']}inode de fichier à plusieurs chemins détecté parmi les racines /opt observées. Les parents/enfants des tableaux ne se somment pas. Les liens comptent leur propre entrée, jamais leur cible une seconde fois.\n")
 parts.append('''
 L’allocation est`st_blocks×512`, pas une promesse d’espace récupérable. Les fichiers clairsemés et l’arrondi aux blocs expliquent une partie des écarts ; les extents partagés/reflinks ne sont pas mesurés indépendamment. Le stockage communGit est déjà inclus unefois. Les archives peuvent contenir la seule version d’une preuve ou de données sensibles : aucun tri n’est effectué ici.
 
