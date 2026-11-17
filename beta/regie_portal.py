@@ -40,6 +40,47 @@ def authorize(u, space, party, branch=''):
         return dict(p), sorted(sources), chosen
 
 
+
+def financial_captures(space, party, branch):
+    """Read the authoritative attempts in place, never mirror or initialize them."""
+    import sqlite3
+    path = s.ROOT / 'finance.sqlite'
+    if not path.exists():
+        return []
+    with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as c:
+        c.row_factory = sqlite3.Row
+        rows = c.execute('SELECT a.* FROM attempts a JOIN financial_context f ON f.attempt=a.id '
+                         'WHERE f.space=? AND f.party=? AND f.native=? ORDER BY a.started,a.id',
+                         (space, party, branch)).fetchall()
+    captures = []
+    for row in rows:
+        record = dict(row)
+        record['payload'] = json.loads(record['payload'])
+        captures.append(record)
+    return captures
+
+
+def merge_captures(data, attempts):
+    data = {**data, 'steps': list(data.get('steps', []))}
+    all_attempts = {x['id']: x for x in data.get('attempts', [])}
+    all_attempts.update({x['id']: x for x in attempts})
+    data['attempts'] = list(all_attempts.values())
+    step_ids = {x['id'] for x in data['steps']}
+    # Provider validation probes have a durable attempt but no fictional state
+    # snapshot. They remain examinable without fabricating a historical world.
+    for attempt in attempts:
+        if attempt.get('step') and attempt['step'] not in step_ids:
+            data['steps'].append({'id': attempt['step'], 'sid': attempt['sid'], 'run': attempt['run'],
+                                  'kind': 'transport autoritaire — état historique non capturé',
+                                  'started': attempt['started'], 'ended': attempt.get('ended'),
+                                  'before_id': None, 'after_id': None,
+                                  'payload': {'attemptId': attempt['id'], 'capture': 'Requête/réponse du transport; aucun état fictionnel capturé pour cet instant.',
+                                              'applicationSha': attempt['payload'].get('applicationSha', 'non capturé')}})
+            step_ids.add(attempt['step'])
+    data['steps'].sort(key=lambda x: (x.get('started') or '', x['id']))
+    return data
+
+
 def select_bundle(data, run='', step=''):
     """Filter captured records and their exact snapshots, never read live fiction."""
     steps = [x for x in data.get('steps', []) if not run or x.get('run') == run]
@@ -50,7 +91,8 @@ def select_bundle(data, run='', step=''):
     ids = {x['id'] for x in steps}
     snapshots = {key: data.get('snapshots', {}).get(key, {'capture': 'non capturé'})
                  for x in steps for key in (x.get('before_id'), x.get('after_id')) if key}
-    attempts = [x for x in data.get('attempts', []) if (not run or x.get('run') == run) and (not step or x.get('step') in ids)]
+    references = {x.get('payload', {}).get('attemptId') for x in steps}
+    attempts = [x for x in data.get('attempts', []) if (not run or x.get('run') == run) and (not step or x.get('step') in ids or x.get('id') in references)]
     return {**{k: v for k, v in data.items() if k not in {'budget', 'steps', 'attempts', 'snapshots', 'annotations'}},
             'steps': steps, 'attempts': attempts, 'snapshots': snapshots,
             'annotations': [x for x in data.get('annotations', []) if x.get('step') in ids]}
@@ -92,12 +134,15 @@ def install(api):
         if not branch and latest['native'] != chosen:
             raise HTTPException(409, 'La branche courante a changé. Sélectionnez explicitement la branche historique.')
         from branch_demo.regie import clean
-        result = select_bundle(data, run, step)
+        result = select_bundle(merge_captures(data, financial_captures(space, party, chosen)), run, step)
         result['context'] = {'space': space, 'party': party, 'partyName': latest['name'],
                              'branch': chosen, 'currentBranch': latest['native'], 'branches': now_sources,
                              'run': run, 'step': step, 'historical': chosen != latest['native']}
         result['captureNotice'] = 'États historiques capturés uniquement. Une absence signifie non capturé; aucune reconstruction depuis le présent.'
         result['browserObservation'] = 'Non attestée par ces captures serveur; consulter les preuves de recette distinctes.'
+        final, _, _ = authorize(u, space, party, chosen)
+        if not branch and final['native'] != chosen:
+            raise HTTPException(409, 'La branche courante a changé pendant la lecture.')
         return clean(result)
 
     @api.app.get('/regie', response_class=HTMLResponse)

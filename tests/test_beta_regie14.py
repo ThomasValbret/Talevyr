@@ -123,3 +123,35 @@ def test_private_annotation_rejects_other_source_and_preserves_fiction(tmp_path,
     with regie.db() as c:
         raw=c.execute('SELECT payload FROM annotations WHERE id=?',(result['id'],)).fetchone()[0]
     assert 'le roi ment' in raw and 'SYNTHETICSECRET12345' not in raw
+
+def test_central_attempts_join_same_ledger_scoped_and_exported_without_write(captures):
+    world,calls,_=captures;c,s,h,users,spaces,parties,api,rpc=world
+    import sqlite3,json
+    from branch_demo import regie
+    path=s.ROOT/'finance.sqlite'
+    with regie.db(path) as db:
+        db.execute('CREATE TABLE financial_context(attempt TEXT,space TEXT,party TEXT,native TEXT)')
+        for ident,party,source,step in [('central',parties['a'],'native-a','step1'),('probe',parties['a'],'native-a','probe-step'),('other-party',parties['b'],'native-a','step1'),('other-branch',parties['a'],'native-older','step1')]:
+            db.execute('INSERT INTO attempts(id,run,step,sid,phase,status,bound,cost,started,payload) VALUES (?,?,?,?,?,?,?,?,?,?)',(ident,'run1',step,source,'scenario_plan','completed',.02,.001,'2026-11-16T10:00:00Z',json.dumps({'request':{'messages':[{'content':'actual captured '+ident}],'authorization':'Bearer SECRET-MARKER'},'response':{'text':'real response '+ident},'applicationSha':'capture-sha'})))
+            db.execute('INSERT INTO financial_context VALUES (?,?,?,?)',(ident,spaces['a'],party,source))
+    before=path.stat().st_mtime_ns
+    pb=base(spaces['a'],parties['a'])+'/regie'
+    data=c.get(pb,params={'branch':'native-a','step':'step1'}).json()
+    assert {x['id'] for x in data['attempts']}=={'attempt1','central'}
+    assert next(x for x in data['attempts'] if x['id']=='central')['cost']==.001
+    assert 'other-party' not in str(data) and 'other-branch' not in str(data)
+    probe=c.get(pb,params={'branch':'native-a','step':'probe-step'}).json()
+    assert probe['steps'][0]['before_id'] is None and probe['snapshots']=={}
+    assert probe['attempts'][0]['id']=='probe'
+    exported=c.get(pb+'/export.json',params={'branch':'native-a'});assert exported.status_code==200
+    assert 'SECRET-MARKER' not in exported.text
+    assert path.stat().st_mtime_ns==before
+    with sqlite3.connect(path) as db:assert db.execute('SELECT count(*) FROM attempts').fetchone()[0]==4
+
+def test_transport_capture_links_central_attempt_with_different_step_identifier():
+    from beta.regie_portal import select_bundle,merge_captures
+    data={'steps':[{'id':'transport-snapshot','run':'r','sid':'s','started':'2026-11-16T10:00:00Z','before_id':'before','after_id':'after','payload':{'attemptId':'central-attempt'}}], 'snapshots':{'before':{'revision':1},'after':{'revision':1}},'annotations':[]}
+    attempt={'id':'central-attempt','run':'r','sid':'s','step':'http-command-step','started':'2026-11-16T10:00:00Z','payload':{}}
+    result=select_bundle(merge_captures(data,[attempt]),step='transport-snapshot')
+    assert [x['id'] for x in result['attempts']]==['central-attempt']
+    assert list(result['snapshots'])==['before','after']
