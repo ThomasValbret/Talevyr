@@ -95,6 +95,9 @@ def invalidate_changed(state):
     for task,keys in {'scenario_plan':['providerScenarioPlan'], 'npc_and_cast':['providerNpcCast'], 'opening_frame':['providerOpeningFrame']}.items():
         if task in changed:
             for key in keys:prepared.pop(key,None)
+    if 'scenario_plan' in changed:
+        from branch_demo.prepared_objectives import invalidate
+        invalidate(state)
     if 'opening_frame' in changed:
         opening=state.get('openingSceneFrame') or {}
         opening.pop('providerOverlay',None);opening.pop('providerBinding',None)

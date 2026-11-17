@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from branch_demo import character_rules as char_rules, character_service as char_service, campaign_frame
+from branch_demo import character_rules as char_rules, character_service as char_service, campaign_frame, prepared_objectives
 
 import hashlib
 import json
@@ -4208,6 +4208,8 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'beats': [{'label': 'beat label', 'purpose': 'what it tests or reveals'}],
             'npcHooks': ['short hook'],
             'memorySeeds': ['short persistent fact'],
+            'completionRequirements': [{'family':'location_state','consequenceId':'stable-material-id','field':'condition','equals':'repaired'}],
+            'consequenceReferences': [{'family':'location_state','consequenceId':'stable-material-id','locationId':'an exact accepted campaignFrame location id','label':'readable mechanism name'}],
             'characterBriefs': [{'id': 'existing character id from charactersToPrepare', 'biography': '80-1600 characters: a concrete past event, a specific reason to be here and a relationship grounded in this world; respect the supplied profession and equipment', 'motivation': 'one distinct practical personal goal, no secret of another character'}],
         },
         'world': {'id': world.get('id'), 'title': world.get('title'), 'summary': world.get('summary')},
@@ -4232,6 +4234,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'give NPCs different practical motives, concrete answers and actions; avoid endless ominous warnings or withholding every clue',
             'include at least two usable ways forward and consequences that change established facts rather than repeating pressure',
             'use only available character abilities and provide alternate routes when a specialist is absent',
+            'Only when the objective really depends on a material condition: define its optional completionRequirements and consequenceReferences together. Use stable lowercase hyphenated IDs; reference accepted location IDs. A future reference is not an already established material fact. For open/social/exploration objectives omit both fields. Do not prescribe a single action or force participation.',
         ],
     }
     from branch_demo.launch_round import opening_instruction
@@ -11146,6 +11149,7 @@ _PLAYER_VIEW_SENSITIVE_KEYS = {
     'actorBeliefRuntime',
     'canonicalConsequenceLedger',
     'canonicalConsequenceProposals',
+    'preparedObjective', 'completionRequirements', 'consequenceReferences',
     'generationCostRuntime',
     'sceneOpportunityRuntime',
     'characterDevelopmentRuntime',
@@ -24734,6 +24738,7 @@ def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, act
         + f"Retrieved memory (derived index, non-authoritative):\n{memory_text or '[no retrieved memory]'}\n"
         + temporal_frame + '\n'
         + _durable_world_prompt_frame(state, str(actor.get('id') or ''), action_text)
+        + prepared_objectives.gm_context(state)
         + world_continuity_frame + '\n'
         + prep_line
         + scenario_reservoir

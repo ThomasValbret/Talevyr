@@ -177,6 +177,8 @@ def replace_generated_plan(state, plan):
     leads = [deepcopy(r) for r in raw.get('leadWeb', []) if isinstance(r, dict) and str(r.get('playerView') or '').strip()]
     if not truth or len(leads) < 2 or not str(raw.get('objective') or '').strip():
         raise ValueError('Le scénario généré doit contenir une situation cohérente, un objectif et au moins deux pistes concrètes. Relancez la préparation.')
+    from branch_demo.prepared_objectives import validate, install
+    objective_contract = validate(state, raw)
     from branch_demo.characters import invalidate_bootstrap_private_frames
     invalidate_bootstrap_private_frames(state)
     prepared = state['preparedScenario']
@@ -228,6 +230,7 @@ def replace_generated_plan(state, plan):
     scenario = state.setdefault('content', {}).setdefault('scenario', {})
     scenario.update(title=plan.get('title') or scenario.get('title'), summary=scene['preparedSummary'])
     refresh_accepted_scenario_prompts(state, plan)
+    install(state, objective_contract)
     # These are pre-play caches, not a played world's memories. Rebuild them
     # from the authored baseline so a future revisit cannot revive old fiction.
     from branch_demo.engine import _initial_world_memory
