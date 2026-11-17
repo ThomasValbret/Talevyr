@@ -1,0 +1,374 @@
+{
+  "phase": "staging",
+  "utc": "2026-11-17T14:44:59.317528+00:00",
+  "initialManifestUtc": "2026-11-17T14:29:54.897439+00:00",
+  "topLevelNow": [
+    "/opt/Talevyr",
+    "/opt/Talevyr-beta",
+    "/opt/Talevyr-beta-13-1",
+    "/opt/Talevyr-cutover",
+    "/opt/Talevyr-gameplay",
+    "/opt/Talevyr-lot-a",
+    "/opt/Talevyr-lot-b",
+    "/opt/Talevyr-lot-d",
+    "/opt/Talevyr-lot-e",
+    "/opt/Talevyr-lot-f",
+    "/opt/Talevyr-lot-j",
+    "/opt/Talevyr-lot-j-ops",
+    "/opt/Talevyr-lot14",
+    "/opt/Talevyr-lot15",
+    "/opt/Talevyr-lot16",
+    "/opt/Talevyr-lot17",
+    "/opt/Talevyr-openai",
+    "/opt/Talevyr-prompt12",
+    "/opt/Talevyr-regie",
+    "/opt/Talevyr-release",
+    "/opt/Talevyr-ui-pr",
+    "/opt/talevyr-beta-env",
+    "/opt/talevyr-beta-releases",
+    "/opt/talevyr-operations",
+    "/opt/talevyr-recipes",
+    "/opt/talevyr-releases",
+    "/opt/talevyr-worktrees"
+  ],
+  "newTopLevelEntries": [],
+  "newLocations": [
+    {
+      "path": "/opt/talevyr-beta-releases/b82177666d296cab025330e05852a838c9b13d8f",
+      "nature": "nouvelle release/copie sansGit, creee par voletB",
+      "size": {
+        "logicalBytes": 24538555,
+        "allocatedBytes": 29364224,
+        "files": 1973,
+        "symlinks": 0,
+        "errors": [],
+        "knownFilesChangedDuringRead": 0,
+        "method": "lstat without symlink follow, device/inode dedup per root; parent-child sizes are NOT additive"
+      },
+      "usage": "candidat de recette ou candidat qualifie selon preuve B; pas deduit du nom",
+      "decision": "donnees ou preuves uniques : preserver",
+      "uncertainty": "Les versions intermediaires peuvent contenir un defaut reproduit; ne pas les presenter toutes comme qualifiees.",
+      "physicalComparison": {
+        "reference": "b82177666d296cab025330e05852a838c9b13d8f",
+        "objectAvailable": true,
+        "same": 1966,
+        "changed": [],
+        "missing": [],
+        "sensitiveExcluded": 3,
+        "modeDifferences": 0,
+        "applicationDifferences": [],
+        "scope": "Byte comparison of non-sensitive tracked files; outside-reference data/config/archives remain unqualified"
+      }
+    },
+    {
+      "path": "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678",
+      "nature": "nouvelle release/copie sansGit, creee par voletB",
+      "size": {
+        "logicalBytes": 25415231,
+        "allocatedBytes": 30257152,
+        "files": 1982,
+        "symlinks": 0,
+        "errors": [],
+        "knownFilesChangedDuringRead": 0,
+        "method": "lstat without symlink follow, device/inode dedup per root; parent-child sizes are NOT additive"
+      },
+      "usage": "candidat de recette ou candidat qualifie selon preuve B; pas deduit du nom",
+      "decision": "donnees ou preuves uniques : preserver",
+      "uncertainty": "Les versions intermediaires peuvent contenir un defaut reproduit; ne pas les presenter toutes comme qualifiees.",
+      "physicalComparison": {
+        "reference": "bf815394da28c9ac372b5165a6e3f9c76355a678",
+        "objectAvailable": true,
+        "same": 1975,
+        "changed": [],
+        "missing": [],
+        "sensitiveExcluded": 3,
+        "modeDifferences": 0,
+        "applicationDifferences": [],
+        "scope": "Byte comparison of non-sensitive tracked files; outside-reference data/config/archives remain unqualified"
+      }
+    },
+    {
+      "path": "/var/lib/talevyr-world-consequences",
+      "nature": "stage/recette et donnees synthetiques voletB; comptes/finances/diagnostics separes",
+      "size": {
+        "logicalBytes": 108427419,
+        "allocatedBytes": 108605440,
+        "files": 78,
+        "symlinks": 0,
+        "errors": [],
+        "knownFilesChangedDuringRead": 0,
+        "method": "lstat without symlink follow, device/inode dedup per root; parent-child sizes are NOT additive"
+      },
+      "usage": "unites world + Docker rattaches explicitement; aucun secret ou contenu metier exporte",
+      "decision": "actif : conserver",
+      "uncertainty": "Donnees de recette actives/changeantes, captures0USDsimulees selon preuveB; aucune inference physique depuis un fichierSQLite seul."
+    }
+  ],
+  "countInitialLocations": 97,
+  "countNewDetailedLocations": 3,
+  "units": [
+    {
+      "ActiveState": "active",
+      "SubState": "running",
+      "FragmentPath": "/etc/systemd/system/talevyr-beta.service",
+      "DropInPaths": "",
+      "MainPID": "2909593",
+      "ExecMainStartTimestamp": "Tue 2026-11-17 13:10:24 UTC",
+      "IPAddressDeny": "",
+      "WorkingDirectory": "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+      "User": "talevyr-beta",
+      "RestrictAddressFamilies": "~",
+      "unit": "talevyr-beta.service",
+      "processCwd": "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+      "processExe": "/usr/bin/python3.14"
+    },
+    {
+      "ActiveState": "active",
+      "SubState": "running",
+      "FragmentPath": "/etc/systemd/system/talevyr-beta-provider.service",
+      "DropInPaths": "",
+      "MainPID": "2909410",
+      "ExecMainStartTimestamp": "Tue 2026-11-17 13:10:21 UTC",
+      "IPAddressDeny": "",
+      "WorkingDirectory": "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+      "User": "talevyr-beta",
+      "RestrictAddressFamilies": "~",
+      "unit": "talevyr-beta-provider.service",
+      "processCwd": "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+      "processExe": "/usr/bin/python3.14"
+    },
+    {
+      "ActiveState": "active",
+      "SubState": "running",
+      "FragmentPath": "/etc/systemd/system/talevyr-beta-contributions.service",
+      "DropInPaths": "",
+      "MainPID": "2909595",
+      "ExecMainStartTimestamp": "Tue 2026-11-17 13:10:24 UTC",
+      "IPAddressDeny": "",
+      "WorkingDirectory": "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+      "User": "talevyr-beta",
+      "RestrictAddressFamilies": "~",
+      "unit": "talevyr-beta-contributions.service",
+      "processCwd": "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+      "processExe": "/usr/bin/python3.14"
+    },
+    {
+      "ActiveState": "active",
+      "SubState": "running",
+      "FragmentPath": "/etc/systemd/system/talevyr-world-portal-test.service",
+      "DropInPaths": "",
+      "MainPID": "3085874",
+      "ExecMainStartTimestamp": "Tue 2026-11-17 14:44:51 UTC",
+      "IPAddressDeny": "",
+      "WorkingDirectory": "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678",
+      "User": "talevyr-beta",
+      "RestrictAddressFamilies": "~",
+      "unit": "talevyr-world-portal-test.service",
+      "processCwd": "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678",
+      "processExe": "/usr/bin/python3.14"
+    },
+    {
+      "ActiveState": "active",
+      "SubState": "running",
+      "FragmentPath": "/etc/systemd/system/talevyr-world-provider-test.service",
+      "DropInPaths": "",
+      "MainPID": "3085790",
+      "ExecMainStartTimestamp": "Tue 2026-11-17 14:44:49 UTC",
+      "IPAddressDeny": "::/0 0.0.0.0/0",
+      "WorkingDirectory": "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678",
+      "User": "talevyr-beta",
+      "RestrictAddressFamilies": "AF_UNIX",
+      "unit": "talevyr-world-provider-test.service",
+      "processCwd": "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678",
+      "processExe": "/usr/bin/python3.14"
+    },
+    {
+      "ActiveState": "active",
+      "SubState": "running",
+      "FragmentPath": "/etc/systemd/system/talevyr-world-contributions-test.service",
+      "DropInPaths": "",
+      "MainPID": "3085875",
+      "ExecMainStartTimestamp": "Tue 2026-11-17 14:44:51 UTC",
+      "IPAddressDeny": "",
+      "WorkingDirectory": "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678",
+      "User": "talevyr-beta",
+      "RestrictAddressFamilies": "~",
+      "unit": "talevyr-world-contributions-test.service",
+      "processCwd": "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678",
+      "processExe": "/usr/bin/python3.14"
+    },
+    {
+      "ActiveState": "active",
+      "SubState": "running",
+      "FragmentPath": "/etc/systemd/system/talevyr-world-caddy-test.service",
+      "DropInPaths": "",
+      "MainPID": "3067107",
+      "ExecMainStartTimestamp": "Tue 2026-11-17 14:34:28 UTC",
+      "IPAddressDeny": "",
+      "WorkingDirectory": "/var/lib/talevyr-world-consequences/stage/caddy",
+      "User": "",
+      "RestrictAddressFamilies": "~",
+      "unit": "talevyr-world-caddy-test.service",
+      "processCwd": "/var/lib/talevyr-world-consequences/stage/caddy",
+      "processExe": "/usr/bin/caddy"
+    }
+  ],
+  "newRecipeContainers": [
+    {
+      "name": "talevyr-beta-383ce74b-5d38-44a0-afcf-c958b45bec9d",
+      "id": "1b53ff343b172bcac598c80a6c23e49155f4c1b794a51443bc9065c8ee8ccdb8",
+      "image": "sha256:c69dfcfe696a6bc1ca1916a2cba88c336dd2180c4441264a7fcb44ecff7add0b",
+      "running": true,
+      "hostPid": 3085858,
+      "startedAt": "2026-11-17T14:44:49.576076188Z",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/var/lib/talevyr-world-consequences/stage/spaces/383ce74b-5d38-44a0-afcf-c958b45bec9d/data",
+          "Destination": "/data",
+          "RW": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/lib/talevyr-world-consequences/stage/control/transport",
+          "Destination": "/run/provider",
+          "RW": false
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/lib/talevyr-world-consequences/stage/spaces/383ce74b-5d38-44a0-afcf-c958b45bec9d/run",
+          "Destination": "/run/talevyr",
+          "RW": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/lib/talevyr-world-consequences/stage/spaces/383ce74b-5d38-44a0-afcf-c958b45bec9d/bridge",
+          "Destination": "/run/secrets/bridge",
+          "RW": false
+        }
+      ],
+      "networkMode": "none",
+      "readOnlyRootfs": true,
+      "memoryBytes": 805306368,
+      "startupIdentity": {
+        "sha": "bf815394da28c9ac372b5165a6e3f9c76355a678",
+        "pid": 1,
+        "profile": "rpg",
+        "engine": "/app/branch_demo/engine.py",
+        "engineSha256": "38ea298cd52fd09a26a020e178c5bcfe87201c08901fe761c4cf1ffc09ccd53f",
+        "path": "/var/lib/talevyr-world-consequences/stage/spaces/383ce74b-5d38-44a0-afcf-c958b45bec9d/data/identity.json",
+        "moduleMatches": {}
+      },
+      "processRootEngineMatchesStartup": true
+    }
+  ],
+  "identities": [
+    {
+      "sha": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+      "pid": 2909593,
+      "path": "/var/lib/talevyr-beta/identity.json",
+      "moduleMatches": {
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/app.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/store.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/operations.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/finance.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/regie_portal.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/contributions.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/contribution_worker.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/contribution_context.py": true
+      },
+      "matchesServingPid": true,
+      "unit": "talevyr-beta.service",
+      "active": "active"
+    },
+    {
+      "sha": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+      "pid": 2909410,
+      "module": "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/provider_transport.py",
+      "moduleSha256": "26f7f199b4d662c19ef6010fcf87bb445675ad5b218f1d761ba358aa5d217f45",
+      "path": "/var/lib/talevyr-beta/transport/identity.json",
+      "moduleMatches": {
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/finance.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/store.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/branch_demo/regie.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/branch_demo/providers.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/provider_transport.py": true
+      },
+      "matchesServingPid": true,
+      "unit": "talevyr-beta-provider.service",
+      "active": "active"
+    },
+    {
+      "sha": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+      "pid": 2909595,
+      "path": "/var/lib/talevyr-beta/contribution-worker-identity.json",
+      "moduleMatches": {
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/contribution_worker.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/contributions.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/store.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/operations.py": true,
+        "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/beta/contribution_context.py": true
+      },
+      "matchesServingPid": true,
+      "unit": "talevyr-beta-contributions.service",
+      "active": "active"
+    },
+    {
+      "sha": "bf815394da28c9ac372b5165a6e3f9c76355a678",
+      "pid": 3085874,
+      "path": "/var/lib/talevyr-world-consequences/stage/control/identity.json",
+      "moduleMatches": {
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/app.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/store.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/operations.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/finance.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/regie_portal.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/contributions.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/contribution_worker.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/contribution_context.py": true
+      },
+      "matchesServingPid": true,
+      "unit": "talevyr-world-portal-test.service",
+      "active": "active"
+    },
+    {
+      "sha": "bf815394da28c9ac372b5165a6e3f9c76355a678",
+      "pid": 3085790,
+      "module": "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/provider_transport.py",
+      "moduleSha256": "26f7f199b4d662c19ef6010fcf87bb445675ad5b218f1d761ba358aa5d217f45",
+      "path": "/var/lib/talevyr-world-consequences/stage/control/transport/identity.json",
+      "moduleMatches": {
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/finance.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/store.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/branch_demo/regie.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/branch_demo/providers.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/provider_transport.py": true
+      },
+      "matchesServingPid": true,
+      "unit": "talevyr-world-provider-test.service",
+      "active": "active"
+    },
+    {
+      "sha": "bf815394da28c9ac372b5165a6e3f9c76355a678",
+      "pid": 3085875,
+      "path": "/var/lib/talevyr-world-consequences/stage/control/contribution-worker-identity.json",
+      "moduleMatches": {
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/contribution_worker.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/contributions.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/store.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/operations.py": true,
+        "/opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678/beta/contribution_context.py": true
+      },
+      "matchesServingPid": true,
+      "unit": "talevyr-world-contributions-test.service",
+      "active": "active"
+    }
+  ],
+  "writesByInventory": "Only this expurgated metadata file; creation/start/update of these services and releases belongs to the explicitly authorized product voletB.",
+  "oldObservationsPreserved": true,
+  "oldDataOrSecretsRead": false,
+  "appsImported": false,
+  "providerCallsByInventory": 0,
+  "cleanupPerformed": false,
+  "referenceFreshness": "Fixed initial main89c63f5 plus local Git object of each newly discovered release; no fetch by this tool."
+}

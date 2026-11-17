@@ -271,3 +271,39 @@ Aucun candidat n’a été nettoyé ni déplacé. La présence d’un commitfusi
 - Ce document clôt l’inventaire conservatoire, pas un audit sémantique de toutes les anciennes versions. LevoletBdispose d’une base 89c63f5vérifiée dans le groupeworktrees ; son candidat final et sa publication se qualifient séparément. G2demeure refusée/nonacquise,0 USDd’inférence supplémentaire.
 
 Reproduire le relevé passif : `python3 qa/vps_physical_inventory.py` puis `python3 qa/vps_inventory_report.py` puis `python3 qa/vps_inventory_markdown.py`. Sorties expurgées sous`qa/artifacts/vps/inventory-20261117/`; listes privées de cheminsGit et instantané initial sous`/var/lib/talevyr-inventory-20261117/`(rootseulement). Une nouvelle observation doit conserver l’ancienne et nommer seschangements ; pas defetchglobal des clones ni d’importd’anciennesapplications.
+
+
+## Additif ciblé staging — 2026-11-17T14:44:59.317528+00:00
+
+Le relevé initial ci-dessus est conservé. Ces créations/démarrages/remplacements relèvent du **volet B autorisé**, pas de commandes de modification de l’inventaire. Aucun nouvel emplacement Talevyr directement à la racine de /opt : []. Périmètre complémentaire : nouvelles releases imbriquées et données/recette world ; les volumes ne se somment pas aux parents. Métadonnées : `qa/artifacts/vps/inventory-20261117/delta-staging-20261117T144459317528Z.json`.
+
+
+| Chemin | Nature | Volume logique/alloué | Version vérifiée | État local | Usage actuel | Contenu unique | Preuves applicables | Décision proposée | Incertitudes |
+|---|---|---|---|---|---|---|---|---|---|
+
+| /opt/talevyr-beta-releases/b82177666d296cab025330e05852a838c9b13d8f | nouvelle release/copie sansGit, creee par voletB | 23.40/28.00MiB | b82177666d296cab025330e05852a838c9b13d8f ; 0 différences app, 0 ajouts app | Hors Git ; source comparée si objet disponible | Aucun processus actuel identifié à cet instant | Source intermédiaire/finale ou données de recette à préserver | Provenance physique et identités seulement ; qualification produit distincte | donnees ou preuves uniques : preserver | Les versions intermediaires peuvent contenir un defaut reproduit; ne pas les presenter toutes comme qualifiees. |
+
+| /opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678 | nouvelle release/copie sansGit, creee par voletB | 24.24/28.86MiB | bf815394da28c9ac372b5165a6e3f9c76355a678 ; 0 différences app, 0 ajouts app | Hors Git ; source comparée si objet disponible | talevyr-world-portal-test.service; talevyr-world-provider-test.service; talevyr-world-contributions-test.service | Source intermédiaire/finale ou données de recette à préserver | Provenance physique et identités seulement ; qualification produit distincte | donnees ou preuves uniques : preserver | Les versions intermediaires peuvent contenir un defaut reproduit; ne pas les presenter toutes comme qualifiees. |
+
+| /var/lib/talevyr-world-consequences | stage/recette et donnees synthetiques voletB; comptes/finances/diagnostics separes | 103.40/103.57MiB | Données/configuration privées non comparées | Hors Git ; source comparée si objet disponible | talevyr-world-caddy-test.service | Source intermédiaire/finale ou données de recette à préserver | Provenance physique et identités seulement ; qualification produit distincte | actif : conserver | Donnees de recette actives/changeantes, captures0USDsimulees selon preuveB; aucune inference physique depuis un fichierSQLite seul. |
+
+
+Bêta observée lors de cet additif : 3b1c5530327ee6a9edb458c2ca50347ae14b0f0f ; PID 2909593. **1 Docker world**, réseau/rootfs et montages sélectionnés dans la preuve. Les anciennes qualifications restent liées à leurs captures ; une identité saine n’est pas une preuve des deux chaînes causales. Références temporelles distinctes : état initial, staging en cours et publication finale. Aucun nouvel appel fournisseur par l’inventaire.
+
+
+## Additif ciblé staging — 2026-11-17T14:46:54.776021+00:00
+
+Le relevé initial ci-dessus est conservé. Ces créations/démarrages/remplacements relèvent du **volet B autorisé**, pas de commandes de modification de l’inventaire. Aucun nouvel emplacement Talevyr directement à la racine de /opt : []. Périmètre complémentaire : nouvelles releases imbriquées et données/recette world ; les volumes ne se somment pas aux parents. Métadonnées : `qa/artifacts/vps/inventory-20261117/delta-staging-20261117T144654776021Z.json`.
+
+
+| Chemin | Nature | Volume logique/alloué | Version vérifiée | État local | Usage actuel | Contenu unique | Preuves applicables | Décision proposée | Incertitudes |
+|---|---|---|---|---|---|---|---|---|---|
+
+| /opt/talevyr-beta-releases/b82177666d296cab025330e05852a838c9b13d8f | nouvelle release/copie sansGit, creee par voletB | 23.40/28.00MiB | b82177666d296cab025330e05852a838c9b13d8f ; 0 différences app, 0 ajouts app | Hors Git ; source comparée si objet disponible | Aucun processus actuel identifié à cet instant | Source intermédiaire/finale ou données de recette à préserver | Provenance physique et identités seulement ; qualification produit distincte | donnees ou preuves uniques : preserver | Les versions intermediaires peuvent contenir un defaut reproduit; ne pas les presenter toutes comme qualifiees. |
+
+| /opt/talevyr-beta-releases/bf815394da28c9ac372b5165a6e3f9c76355a678 | nouvelle release/copie sansGit, creee par voletB | 24.24/28.86MiB | bf815394da28c9ac372b5165a6e3f9c76355a678 ; 0 différences app, 0 ajouts app | Hors Git ; source comparée si objet disponible | talevyr-world-portal-test.service; talevyr-world-provider-test.service; talevyr-world-contributions-test.service | Source intermédiaire/finale ou données de recette à préserver | Provenance physique et identités seulement ; qualification produit distincte | donnees ou preuves uniques : preserver | Les versions intermediaires peuvent contenir un defaut reproduit; ne pas les presenter toutes comme qualifiees. |
+
+| /var/lib/talevyr-world-consequences | stage/recette et donnees synthetiques voletB; comptes/finances/diagnostics separes | 381.98/382.36MiB | Données/configuration privées non comparées | Hors Git ; source comparée si objet disponible | talevyr-world-caddy-test.service | Source intermédiaire/finale ou données de recette à préserver | Provenance physique et identités seulement ; qualification produit distincte | actif : conserver | Donnees de recette actives/changeantes, captures0USDsimulees selon preuveB; aucune inference physique depuis un fichierSQLite seul. |
+
+
+Bêta observée lors de cet additif : 3b1c5530327ee6a9edb458c2ca50347ae14b0f0f ; PID 2909593. **1 Docker world**, réseau/rootfs et montages sélectionnés dans la preuve. Les anciennes qualifications restent liées à leurs captures ; une identité saine n’est pas une preuve des deux chaînes causales. Références temporelles distinctes : état initial, staging en cours et publication finale. Aucun nouvel appel fournisseur par l’inventaire.
