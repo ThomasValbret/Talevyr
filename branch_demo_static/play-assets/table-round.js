@@ -20,11 +20,53 @@
     const id=row.attributedToActorId;if(id){const roster=Object.values(state.live.view?.state?.actors||{}).filter(Array.isArray).flat();const name=roster.find(a=>a.id===id)?.name;if(name)label+=' · '+say('selon ','according to ')+name;}
     return label;
   }
+  function renderKnownWorldConsequences(bundle) {
+    const list=$('known-world-consequence-list');if(!list)return;
+    list.replaceChildren();
+    // The server supplies the character's known versions. A stale projection
+    // must never be relabelled as the next character's knowledge.
+    const projection=state.live.view;
+    const matching=!!currentActorId() && bundle?.actorId===currentActorId()
+      && (!projection?.sessionId || projection.sessionId===currentSessionId())
+      && (!projection?.view?.actorId || projection.view.actorId===currentActorId());
+    const rows=matching && Array.isArray(bundle.records)
+      ?bundle.records.filter(row=>['location_state','commitment'].includes(row?.family) && row.value && typeof row.value==='object'):[];
+    function add(parent,tag,text,className='') {
+      const element=document.createElement(tag);element.textContent=text;if(className)element.className=className;parent.append(element);return element;
+    }
+    if(!rows.length){add(list,'p',matching?say('Aucun état matériel ni engagement connu n’est disponible.','No known material state or commitment is available.'):say('Informations du personnage indisponibles ou en attente.','Character information is unavailable or pending.'),'hint');return;}
+    const roster=Object.values(state.live.view?.state?.actors||{}).filter(Array.isArray).flat();
+    const terms=value=>(typeof value==='string'?[value]:Array.isArray(value)?value.filter(v=>typeof v==='string'):[]).filter(v=>v.trim()).slice(0,6);
+    for(const row of rows){
+      const value=row.value,details=document.createElement('details');details.className='recent-item known-world-consequence';list.append(details);
+      if(row.family==='location_state'){
+        add(details,'summary',value.label || say('Lieu connu','Known place'));
+        const labels={stable:['Stable','Stable'],damaged:['Endommagé','Damaged'],partial:['Réparation partielle','Partially repaired'],partially_repaired:['Réparation partielle','Partially repaired'],repaired:['Réparé','Repaired'],restored:['Rétabli','Restored'],functional:['Fonction rétablie','Function restored'],operational:['Fonction rétablie','Function restored'],destroyed:['Détruit','Destroyed'],blocked:['Bloqué','Blocked']};
+        const condition=typeof value.condition==='string'?value.condition:'';
+        add(details,'p',say('État : ','State: ')+(labels[condition]?say(...labels[condition]):condition || say('non précisé','unspecified')));
+        add(details,'p',value.accessible===true?say('Accès possible.','Access is possible.'):value.accessible===false?say('Accès fermé.','Access is closed.'):say('Accès non précisé.','Access is unspecified.'));
+        for(const text of terms(value.transformations))add(details,'p',text);
+      }else{
+        add(details,'summary',value.text || value.label || say('Engagement connu','Known commitment'));
+        const labels={offered:['Offre — pas encore acceptée','Offer — not yet accepted'],active:['Accepté — à accomplir','Accepted — not yet fulfilled'],fulfilled:['Accompli','Fulfilled'],broken:['Rompu','Broken'],cancelled:['Annulé','Cancelled']};
+        add(details,'p',labels[value.status]?say(...labels[value.status]):say('État non précisé','State unspecified'));
+        const promisor=roster.find(actor=>actor.id===value.promisorActorId)?.name;
+        if(promisor)add(details,'p',say('Engagement de : ','Commitment by: ')+promisor);
+        if(typeof value.offerText==='string' && value.offerText.trim())add(details,'p',say('Offre enregistrée — texte d’origine : ','Recorded offer — original contribution: ')+value.offerText);
+        for(const [field,label] of [['limits',say('Limite : ','Limit: ')],['conditions',say('Condition : ','Condition: ')],['scope',say('Portée : ','Scope: ')]]){
+          for(const text of terms(value[field]))add(details,'p',label+text);
+        }
+      }
+      add(details,'p',say('Version connue de votre personnage.','Version known by your character.'),'hint');
+    }
+  }
   function renderKnowledge() {
     const nextContext=currentSessionId()+':'+currentActorId();
     if(nextContext!==privateContext) { $('knowledge-question').value='';knowledgeSignature='';privateContext=nextContext; }
     const k=state.live.view?.view?.knowledge || {entries:[],answers:[]};
-    const signature=JSON.stringify(k);if(signature===knowledgeSignature)return;knowledgeSignature=signature;
+    const consequences=state.live.view?.view?.canonicalConsequences;
+    const signature=JSON.stringify([k,consequences,state.live.view?.sessionId,state.live.view?.view?.actorId,fr()]);if(signature===knowledgeSignature)return;knowledgeSignature=signature;
+    renderKnownWorldConsequences(consequences);
     $('knowledge-entries').innerHTML=k.entries.map(r=>`<details class="knowledge-entry"><summary>${escapeHtml(r.title)}</summary><p class="knowledge-source">${escapeHtml(knowledgeSource(r))}</p><p>${escapeHtml(r.text).replace(/\n/g,'<br/>')}</p><button type="button" class="secondary small-button" data-knowledge-topic="${escapeHtml(r.id)}">${say('Interroger ce sujet','Ask about this topic')}</button></details>`).join('');
     $('knowledge-answers').innerHTML=k.answers.slice().reverse().map(r=>`<article class="knowledge-answer"><span class="private-tag">${say('Privé · MJ','Private · GM')}</span><h4>${escapeHtml(r.question)}</h4><p>${escapeHtml(r.answer).replace(/\n/g,'<br/>')}</p>${r.evidence?.length?`<button type="button" class="secondary small-button" data-share-knowledge="${escapeHtml(r.id)}">${say('Dire cela au groupe','Tell the group')}</button>`:''}</article>`).join('');
     for(const button of document.querySelectorAll('[data-knowledge-topic]'))button.onclick=()=>ask(button.dataset.knowledgeTopic);

@@ -1,0 +1,70 @@
+{
+  "family": "location_state",
+  "material": "partial",
+  "rawDraws": [
+    [
+      1,
+      6,
+      6
+    ],
+    [
+      1,
+      6,
+      6
+    ]
+  ],
+  "ruleRoll": {
+    "formula": "2d6+3",
+    "count": 2,
+    "sides": 6,
+    "modifier": 3,
+    "rolls": [
+      6,
+      6
+    ],
+    "total": 15,
+    "natural": null,
+    "source": "backend_authoritative_roll",
+    "label": "search",
+    "ruleCheckProposal": {
+      "version": "rule_check_proposal_v1",
+      "rulesetId": "graphwrite_edge",
+      "ruleSystemId": "graphwrite_edge",
+      "mode": "structured_light",
+      "actionId": "search",
+      "actionLabel": "Freeform",
+      "stat": "wits",
+      "skill": "investigation",
+      "formula": "2d6+3",
+      "difficulty": "10+ strong · 7-9 mixed · 6- failure",
+      "baseModifier": 3,
+      "situationalModifier": 0,
+      "totalModifier": 3,
+      "rollPolicy": "gm_decides",
+      "targetPolicy": "optional",
+      "semanticOutcome": false,
+      "targetNumber": null,
+      "successThreshold": null,
+      "requiredSuccesses": null,
+      "gmMayWaiveRoll": true,
+      "gmMayModifyDifficulty": true,
+      "gmMayModifyOutcome": true,
+      "truth": "rules_proposal_not_canon_until_gm_ruling_and_resolution",
+      "modifierSource": "skill:investigation",
+      "label": "search",
+      "visibility": "public",
+      "reason": "Recherche d’un indice difficile à repérer : le résultat dépend du jet indiqué. En cas d’échec, la tentative peut être refusée ou compliquée ; une blessure exige un danger physique. Lancez les dés quand vous êtes prêt."
+    },
+    "band": "strong"
+  },
+  "progress": 5,
+  "status": "active",
+  "progression": {
+    "level": 1,
+    "xp": 1,
+    "advances": 0,
+    "spentAdvances": 0
+  },
+  "replayNoSecondEffect": true,
+  "provider": "No provider needed for the human-facilitated mechanical comparison"
+}

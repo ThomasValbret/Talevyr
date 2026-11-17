@@ -1,0 +1,40 @@
+✔ missing or unmatched knowledge stays unavailable and never supplies a default repair (101.894688ms)
+✔ partial material state, access restriction and useful transformation are readable (29.281532ms)
+✔ accepted, offered, fulfilled and broken commitments have distinct meanings (27.403383ms)
+✔ only projected records and projected actor names are read, no hidden global truth (17.209468ms)
+✔ generated labels, conditions, scopes and terms are escaped before rendering (14.971086ms)
+✔ a changed consequence rerenders even when other knowledge does not change (18.388239ms)
+✔ seat or branch context changes clear a stale character bundle before showing new data (24.961744ms)
+✔ ordinary reads do not send commands, affect drafts or expose absent access as open (14.331339ms)
+✔ a late projection from another branch is unavailable even for the same character (15.995512ms)
+✔ composer receives202 durably without calling native action or claiming resolution (109.823741ms)
+✔ private mode refuses unsupported action, never falls back to table audience (33.075745ms)
+✔ knowledge topic is received privately; sharing and dice keep native controls (25.079551ms)
+✔ lost acknowledgement keeps exactly the same envelope and original revision on retry (21.77748ms)
+✔ saturation refuses admission and preserves the draft (22.513884ms)
+✔ a late acknowledgement cannot enter another actor/branch context (18.546959ms)
+✔ revoked access removes private results and author-scoped drafts do not cross accounts (43.858551ms)
+✔ results and wait reasons are readable, escaped and cancellation is explicit (20.389344ms)
+✔ a next draft survives a slow acknowledgement and rapid double click stays one admission (17.834503ms)
+✔ reconnection restores the author draft and original unconfirmed request without sending it (40.092931ms)
+✔ received contributions remain outside the native scene loading visibility gate (28.214979ms)
+✔ server historical flag prevents stale-page results from refreshing the current branch (14.259219ms)
+✔ stale intention is explicitly reread, edited and linked without resending the original (23.664994ms)
+✔ reread failure keeps stale receipt without creating a confirmation draft (22.63683ms)
+✔ a late reread cannot transplant an old intention to another actor or branch (18.359826ms)
+✔ reconsidering never overwrites another draft or offers an uncertain resend (18.290622ms)
+✔ host handoff without a player capability asks to join instead of polling protected views (2.083719ms)
+✔ activity starts and finishes without undeclared viewData / syncData (1.245142ms)
+✔ a rapid second submit issues only one command (1.770956ms)
+✔ accepting a declaration clears only the submitted text (0.640288ms)
+✔ successful submission clears the unchanged draft (0.759807ms)
+✔ failed submission keeps the text and releases the send lock (0.733458ms)
+✔ a requested roll cannot be submitted twice while waiting (0.924376ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 735.347996

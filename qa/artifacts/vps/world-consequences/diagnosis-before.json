@@ -1,0 +1,144 @@
+{
+  "referenceApp": "See exact applicationSha on each original attempt",
+  "baselineSource": {
+    "sha": "89c63f59542c683461f067384df73d70c097bcbd",
+    "file": "branch_demo/canonical_consequences.py",
+    "sourceSha256": "a6d4104dec75b1d38c7eb855169b1d60206b7f37e1bfbfb5e783501fd68bd8ff",
+    "scope": "Only pure parser and consequence processor on copied state; no old application/service started"
+  },
+  "currentRawReplayEquivalent": true,
+  "results": [
+    {
+      "source": "original real response lot17, replayed without editing",
+      "attemptId": "5dcc5776ea70467fa6503b1e2d17aea2",
+      "applicationSha": "04370178c3739c98033474b38a8961b5fd4f445c",
+      "command": "contribution-3c8264a5a86355f7a60ae0197430e823",
+      "label": "appui_partiel",
+      "rawResponse": "Tu remets l’appui en place avec les cales, sans toucher aux marques. La pierre cesse de basculer sous la pression de ta main ; elle est stabilisée, mais le joint reste à reprendre avant de rouvrir l’eau. Aster examine l’alignement et acquiesce : l’appui peut tenir pendant que vous préparez la suite de la réparation.\n\nLes deux jardiniers attendent près de la rigole, prêts à suivre le tour d’eau convenu une fois le banc remis en état. <gm_ruling>{\"mode\":\"accept\",\"outcome\":\"final\",\"progressDelta\":0,\"threatDelta\":0,\"reason\":\"L’appui est stabilisé avec les outils et cales disponibles.\"}</gm_ruling><state_changes>[]</state_changes>",
+      "rawSha256": "c89e55d3fb5d200ffcc571c7968a1697751f22edf7f8b3824eeaa522270078a7",
+      "sentContextContract": {
+        "canonicalInstructionPresent": true,
+        "locationFamilyMentioned": true,
+        "conversationTextOnlyInstruction": false,
+        "canonicalTagMentioned": true
+      },
+      "parser": {
+        "stateChanges": [],
+        "gmRuling": {
+          "mode": "accept",
+          "outcome": "final",
+          "progressDelta": 0,
+          "threatDelta": 0,
+          "reason": "L’appui est stabilisé avec les outils et cales disponibles."
+        },
+        "canonicalProposals": []
+      },
+      "decision": {
+        "queued": [],
+        "committed": []
+      },
+      "canonicalBeforeHash": "45c7ec74bffb03ca7d9f5277f21ac76604b7b4b5cea6b1a85416812fed1231cb",
+      "canonicalAfterHash": "45c7ec74bffb03ca7d9f5277f21ac76604b7b4b5cea6b1a85416812fed1231cb",
+      "canonicalUnchanged": true,
+      "firstMissingLink": "No canonical_consequences block emitted despite generic optional instruction; parser and validator never receive a material/commitment proposal.",
+      "scope": "This auxiliary replay does not recreate the original command or claim the model will emit a fixed schema."
+    },
+    {
+      "source": "original real response lot17, replayed without editing",
+      "attemptId": "f5fe3acb15194dc8affede1e2f3ee1f0",
+      "applicationSha": "04370178c3739c98033474b38a8961b5fd4f445c",
+      "command": "contribution-c1b4d88c4df85424abf0be000750ffc5",
+      "label": "joint_annonce_repare",
+      "rawResponse": "Tu reprends le joint sans déplacer les cales ni recouvrir les anciennes marques. Le mortier fourni comble la fissure autour de l’appui ; tant que l’eau reste fermée, il prend sans être emporté. Le banc est maintenant réparé, mais les marques d’usage demeurent visibles et ne règlent pas à elles seules les limites actuelles des jardins.\n\nAster vérifie le joint du bout d’une spatule, puis se tourne vers les jardiniers. « On peut suivre le tour d’eau comme convenu. On verra ce que les marques indiquent, sans les prendre pour une décision déjà prise. » Les deux habitants se rapprochent de la rigole.\n\n<gm_ruling>{\"mode\":\"accept\",\"outcome\":\"final\",\"progressDelta\":0,\"threatDelta\":0,\"reason\":\"Le joint est repris avec le mortier fourni et l’eau fermée.\"}</gm_ruling>\n<state_changes>[]</state_changes>",
+      "rawSha256": "fd6066fc6353f37774d65f6405b9e8c2009f97b862127e16ba139c97c071a75d",
+      "sentContextContract": {
+        "canonicalInstructionPresent": true,
+        "locationFamilyMentioned": true,
+        "conversationTextOnlyInstruction": false,
+        "canonicalTagMentioned": true
+      },
+      "parser": {
+        "stateChanges": [],
+        "gmRuling": {
+          "mode": "accept",
+          "outcome": "final",
+          "progressDelta": 0,
+          "threatDelta": 0,
+          "reason": "Le joint est repris avec le mortier fourni et l’eau fermée."
+        },
+        "canonicalProposals": []
+      },
+      "decision": {
+        "queued": [],
+        "committed": []
+      },
+      "canonicalBeforeHash": "45c7ec74bffb03ca7d9f5277f21ac76604b7b4b5cea6b1a85416812fed1231cb",
+      "canonicalAfterHash": "45c7ec74bffb03ca7d9f5277f21ac76604b7b4b5cea6b1a85416812fed1231cb",
+      "canonicalUnchanged": true,
+      "firstMissingLink": "No canonical_consequences block emitted despite generic optional instruction; parser and validator never receive a material/commitment proposal.",
+      "scope": "This auxiliary replay does not recreate the original command or claim the model will emit a fixed schema."
+    },
+    {
+      "source": "original real response lot17, replayed without editing",
+      "attemptId": "fa6d961da933469aaa2ca81b2a2de2e4",
+      "applicationSha": "04370178c3739c98033474b38a8961b5fd4f445c",
+      "command": "contribution-0a9054800ba055c3aa956a70c020f86a",
+      "label": "offre_aide_limitee_acceptee",
+      "rawResponse": "Aster observe le canal bas, puis acquiesce. « Oui, si tu gardes le tracé. Les jardiniers peuvent t’indiquer où la terre s’accumule ; pour l’entretien régulier, nous en parlerons tous ensemble après. » Un des jardiniers se place près de la rigole pour te montrer les dépôts.",
+      "rawSha256": "3eb331c6332de5bab1dfe44ad02618996a34a14c72bef54bd006a274d3a99159",
+      "sentContextContract": {
+        "canonicalInstructionPresent": false,
+        "locationFamilyMentioned": false,
+        "conversationTextOnlyInstruction": true,
+        "canonicalTagMentioned": false
+      },
+      "parser": {
+        "stateChanges": null,
+        "gmRuling": {},
+        "canonicalProposals": []
+      },
+      "decision": {
+        "queued": [],
+        "committed": []
+      },
+      "canonicalBeforeHash": "45c7ec74bffb03ca7d9f5277f21ac76604b7b4b5cea6b1a85416812fed1231cb",
+      "canonicalAfterHash": "45c7ec74bffb03ca7d9f5277f21ac76604b7b4b5cea6b1a85416812fed1231cb",
+      "canonicalUnchanged": true,
+      "firstMissingLink": "Conversation orchestration asks for text only, not canonical proposals; current conversation caller also consumes only text.",
+      "scope": "This auxiliary replay does not recreate the original command or claim the model will emit a fixed schema."
+    },
+    {
+      "source": "original real response lot17, replayed without editing",
+      "attemptId": "986b6c510f3e4065a5028671d616044c",
+      "applicationSha": "f9a8f2c7b26d546349ba1221e23a98efb4fdcae1",
+      "command": "contribution-6a21ab8666215a249046dfb6c5aaacb9",
+      "label": "note_travaux_pas_entretien",
+      "rawResponse": "Aster vous tend la note. « Oui. Tes travaux sont marqués comme terminés, et je ne t’ai pas inscrit à l’entretien régulier. Le jardinier a proposé de s’en charger ; je l’ai noté comme responsable, pas comme quelqu’un que tu engagerais. »",
+      "rawSha256": "69494e56b224647f5b5ac3db04b0baf338198a869a3388b39f30584fbdb539cf",
+      "sentContextContract": {
+        "canonicalInstructionPresent": false,
+        "locationFamilyMentioned": false,
+        "conversationTextOnlyInstruction": true,
+        "canonicalTagMentioned": false
+      },
+      "parser": {
+        "stateChanges": null,
+        "gmRuling": {},
+        "canonicalProposals": []
+      },
+      "decision": {
+        "queued": [],
+        "committed": []
+      },
+      "canonicalBeforeHash": "45c7ec74bffb03ca7d9f5277f21ac76604b7b4b5cea6b1a85416812fed1231cb",
+      "canonicalAfterHash": "45c7ec74bffb03ca7d9f5277f21ac76604b7b4b5cea6b1a85416812fed1231cb",
+      "canonicalUnchanged": true,
+      "firstMissingLink": "Conversation orchestration asks for text only, not canonical proposals; current conversation caller also consumes only text.",
+      "scope": "This auxiliary replay does not recreate the original command or claim the model will emit a fixed schema."
+    }
+  ],
+  "qualification": "Exact captured response auxiliary-parser replay; no semantic inference of repair state from prose.",
+  "engagementLimit": "Unnamed gardener is not an existing actor: only player_human_1,player_human_2,npc_1,npc_2. His offer is not accepted or fulfilled by the final note.",
+  "providerCalls": 0,
+  "historicalWrites": 0
+}

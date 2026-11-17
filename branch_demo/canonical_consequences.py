@@ -203,7 +203,7 @@ def _apply_commitment_relationship_implications(
     if not promisor or not beneficiaries:
         return
     cost_level = str(commitment.get('costLevel') or 'none')
-    trusted_cost_context = not str(source or '').startswith('gm_same_call_proposal')
+    trusted_cost_context = not str(source or '').startswith('gm_same_call')
     # A fulfilled commitment that demonstrably cost the promisor something can
     # move trust faster than a trivial promise.  Do not accept a same-call GM
     # proposal's self-declared cost as evidence for this bonus.
@@ -591,6 +591,10 @@ def consequence_proposal_instruction(max_items: int = 1) -> str:
             'A genuinely new, narratively established element may receive a new stable consequenceId; reuse its identity for updates. '
             'Supported families: commitment, possession, injury, clue, relationship, npc_status, location_state. '
             'For family clue, data.label is required; data.text carries useful content. '
+            'Material repairs use location_state with stable identity, condition, accessibility and transformations; never infer a completed repair from a mere attempt. Partial resolution cannot restore full function. '
+            'Commitments retain promisorActorId, beneficiaryActorIds, text, limits, conditions and an explicit fulfillmentCondition or breachCondition. '
+            'Use offered until authorized parties explicitly accept; active requires acceptedByActorIds and exact acceptanceEvidenceByActorId. Never accept or promise for another human. '
+            'Fulfilled/broken requires a later relevant canonical evidenceEventIds, not just prose; acceptance is not completion. '
             'Other minimum data: commitment{promisorActorId,text}, possession{itemLabel,holderActorId}, injury{actorId}, '
             'relationship{actorIds:[two existing IDs]}, npc_status{npcId}, location_state{locationId}. '
             'An information clue cannot grant movement, possession, statistics, harm, progress or rewards. '
@@ -710,8 +714,12 @@ def _grounded_proposal_shape_valid(state: dict[str, Any], proposal: dict[str, An
     if not str(proposal.get('consequenceId') or '').strip():
         return False, 'missing_stable_consequence_id'
     if family == 'commitment':
-        aid = str(data.get('promisorActorId') or proposal.get('actorId') or '')
-        return bool(aid in actors and str(data.get('text') or '').strip()), 'invalid_commitment_shape'
+        # A transition references its accepted canonical terms by stable ID.
+        # Do not force a provider to repeat (and risk rewriting) those terms.
+        previous = (((state.get('canonicalFacts') or {}).get('facts') or {}).get(canonical_consequence_key('commitment',proposal['consequenceId'])) or {}).get('value')
+        effective = {**previous, **data} if isinstance(previous,dict) else data
+        aid = str(effective.get('promisorActorId') or proposal.get('actorId') or '')
+        return bool(aid in actors and str(effective.get('text') or '').strip()), 'invalid_commitment_shape'
     if family == 'possession':
         holder = str(data.get('holderActorId') or data.get('ownerActorId') or '')
         return bool(str(data.get('itemLabel') or '').strip() and holder in actors), 'invalid_possession_shape'
@@ -739,6 +747,217 @@ def _grounded_proposal_shape_valid(state: dict[str, Any], proposal: dict[str, An
     return False, 'unsupported_shape'
 
 
+# A deliberately small condition contract, shared by durable world consumers.
+_REQUIREMENT_FIELDS = {'location_state': {'condition', 'accessible'}, 'commitment': {'status'}}
+
+
+def canonical_requirement_valid(requirement: Any) -> bool:
+    """Pure bounded shape validation for an explicitly authored condition."""
+    if not isinstance(requirement, dict) or set(requirement) - {'family','consequenceId','field','equals','knownByActorId'}:
+        return False
+    family = requirement.get('family')
+    field = requirement.get('field')
+    if not isinstance(family,str) or not isinstance(field,str) or family not in _REQUIREMENT_FIELDS or field not in _REQUIREMENT_FIELDS[family]:
+        return False
+    cid = requirement.get('consequenceId')
+    if not isinstance(cid, str) or not cid.strip() or len(cid)>160 or 'equals' not in requirement:
+        return False
+    expected = requirement['equals']
+    if type(expected) not in (str, bool, int, float, type(None)):
+        return False
+    if isinstance(expected, float):
+        import math
+        if not math.isfinite(expected): return False
+    if field == 'accessible' and type(expected) is not bool:
+        return False
+    if field in {'status','condition'} and (not isinstance(expected,str) or not expected):
+        return False
+    return requirement.get('knownByActorId') is None or isinstance(requirement.get('knownByActorId'), str)
+
+
+def canonical_requirement_met(state: dict[str, Any], requirement: Any, *, actor_id: str = '') -> bool:
+    """Read a typed canonical condition, optionally from a known actor version.
+
+    `knownByActorId` is an existing actor ID or '$actor' for the caller. Its
+    absence deliberately requests objective world state. No read bootstraps a
+    timeline and no expression, property path or arbitrary comparison executes.
+    """
+    if not canonical_requirement_valid(requirement):
+        return False
+    family, field, cid, expected = (requirement[k]for k in ('family','field','consequenceId','equals'))
+    key = canonical_consequence_key(family, cid)
+    known_actor = requirement.get('knownByActorId')
+    if known_actor == '$actor': known_actor = actor_id
+    if requirement.get('knownByActorId') and (not known_actor or known_actor not in _actors(state)):
+        return False
+    if known_actor:
+        record = ((((state.get('actorBeliefRuntime') or {}).get('actors') or {}).get(known_actor) or {}).get('facts') or {}).get(key) or {}
+    else:
+        record = (((state.get('canonicalFacts') or {}).get('facts') or {}).get(key) or {})
+    value = record.get('value') if isinstance(record,dict) else None
+    return isinstance(value,dict) and field in value and type(value[field]) is type(expected) and value[field] == expected
+
+
+def _proposal_authority_guard(state: dict[str, Any], proposal: dict[str, Any], *, action_text: str,
+                              public_text: str, acting_actor_id: str, resolved_outcome: str,
+                              resolution_event_ids: list[str]) -> tuple[bool, str]:
+    """Bounded same-call material/promise gates; explicit operator API is separate."""
+    family = proposal.get('family')
+    if family not in {'location_state','commitment'}:
+        return True, ''
+    actors = _actors(state)
+    if acting_actor_id not in actors:
+        return False, 'missing_execution_actor'
+    data = proposal.get('data') or {}
+    predecessor = (((state.get('canonicalFacts') or {}).get('facts') or {}).get(canonical_consequence_key(family,proposal.get('consequenceId'))) or {})
+    if predecessor and predecessor.get('visibility','shared') != 'shared':
+        # Merging a private predecessor into a shared same-call row would also
+        # publish terms/details omitted from the new proposal. Keep the
+        # explicit authorized private update/sharing paths instead.
+        return False, 'private_consequence_requires_explicit_commit'
+    outcome = str(resolved_outcome or '').casefold().strip()
+    success = outcome in {'accepted','success','critical success','strong success','critical_success','strong_success'}
+    partial = outcome in {'partial','partial success','partial_success','mixed'}
+    if family == 'location_state':
+        if proposal.get('actorId') and proposal.get('actorId') != acting_actor_id:
+            return False, 'material_actor_mismatch'
+        if data.get('actorId') and data.get('actorId') != acting_actor_id:
+            return False, 'material_actor_mismatch'
+        scene = state.get('scene') or {}
+        locations = {str(scene.get(k) or '') for k in ['locationId','location']}
+        for runtime_key in ['worldMemory','worldContinuityRuntime']:
+            runtime = state.get(runtime_key) or {}
+            for key,row in (runtime.get('locations') or {}).items():
+                locations.add(str(key))
+                if isinstance(row,dict):
+                    locations.update(str(row.get(k) or '')for k in ['id','locationId','locationName','name'])
+        for row in (state.get('campaignFrame') or {}).get('locations') or []:
+            if isinstance(row,dict):locations.update(str(row.get(k) or '')for k in ['id','name','label'])
+        if _slug(data.get('locationId'),'') not in {_slug(v,'')for v in locations if v}:
+            return False, 'material_location_not_established'
+        if not success and not partial:
+            return False, 'material_change_without_resolved_authority'
+        condition = str(data.get('condition') or '').casefold().strip()
+        if not condition:
+            return False, 'material_condition_missing'
+        if partial and (data.get('accessible') is True or condition in {'repaired','restored','functional','operational','stable','intact','ready'}):
+            return False, 'partial_resolution_cannot_restore_full_function'
+        if partial and not (condition.startswith('partial') or condition in {'damaged','blocked','unusable','incomplete','unstable','degraded'}):
+            return False, 'partial_resolution_requires_incomplete_condition'
+        if 'accessible' in data and type(data['accessible']) is not bool:
+            return False, 'invalid_location_accessibility'
+        if 'condition' in data and (not isinstance(data['condition'],str) or not data['condition'].strip()):
+            return False, 'invalid_location_condition'
+        if 'transformations' in data and (not isinstance(data['transformations'],list) or any(not isinstance(t,str) for t in data['transformations'])):
+            return False, 'invalid_location_transformations'
+        return True, ''
+    cid = str(proposal.get('consequenceId') or '')
+    previous = ((((state.get('canonicalFacts') or {}).get('facts') or {}).get(canonical_consequence_key('commitment',cid))) or {})
+    old = previous.get('value') if isinstance(previous.get('value'),dict) else {}
+    merged = {**old, **data}
+    promisor = str(merged.get('promisorActorId') or proposal.get('actorId') or '')
+    beneficiaries = merged.get('beneficiaryActorIds')
+    if not isinstance(beneficiaries,list) or not beneficiaries or any(not isinstance(a,str) or a not in actors or a==promisor for a in beneficiaries):
+        return False, 'invalid_commitment_parties'
+    if promisor not in actors:
+        return False, 'invalid_commitment_promisor'
+    if not isinstance(merged.get('text'),str) or not merged['text'].strip():
+        return False, 'invalid_commitment_terms'
+    status = str(merged.get('status') or '')
+    if status not in {'offered','active','fulfilled','broken'}:
+        return False, 'invalid_commitment_status'
+    old_status = str(old.get('status') or '')
+    if old_status in {'fulfilled','broken'} and status != old_status:
+        return False, 'terminal_commitment_requires_explicit_review'
+    # The model cannot alter the deal while announcing that it was accepted or
+    # completed. A changed deal needs a distinct explicit offer/identity.
+    for field in ['promisorActorId','beneficiaryActorIds','text','limits','conditions','fulfillmentCondition','breachCondition','offerText']:
+        if old and field in data and data[field] != old.get(field):
+            return False, 'commitment_terms_changed'
+    for field in ['limits','conditions']:
+        if field in merged and (not isinstance(merged[field],list) or any(not isinstance(x,str)for x in merged[field])):
+            return False, 'invalid_commitment_limits'
+    if old_status in {'active','fulfilled','broken'}:
+        for field in ['acceptedByActorIds','acceptanceEvidenceByActorId']:
+            if field in data and data[field] != old.get(field):
+                return False, 'commitment_acceptance_changed'
+    if old_status in {'fulfilled','broken'}:
+        # A repeated identical assertion is harmless; changing a concluded deal
+        # requires explicit review, not a second consequence or trust award.
+        if any(data[k] != old.get(k) for k in data if k != 'acceptedAtSeq'):
+            return False, 'terminal_commitment_requires_explicit_review'
+        return True, ''
+    humans = {aid for aid,row in actors.items() if row.get('type')=='human' or row.get('actorKind')=='human' or aid in {str(a.get('id')) for a in ((state.get('actors')or{}).get('humans')or[])}}
+    if promisor in humans and promisor != acting_actor_id and (not old or status != old_status):
+        return False, 'cannot_commit_another_human'
+    if status == 'offered':
+        if old_status and old_status != 'offered':
+            return False, 'accepted_commitment_cannot_become_offer'
+        return True, ''
+    if status == 'active':
+        if old_status=='active': return True, ''
+        accepted = merged.get('acceptedByActorIds')
+        if not isinstance(accepted,list) or any(not isinstance(a,str)for a in accepted) or set(accepted) != {promisor,*beneficiaries}:
+            return False, 'commitment_acceptance_missing'
+        if any(aid in humans and aid != acting_actor_id for aid in accepted):
+            return False, 'cannot_accept_for_another_human'
+        evidence = merged.get('acceptanceEvidenceByActorId')
+        if not isinstance(evidence,dict): return False, 'commitment_acceptance_missing'
+        for aid in accepted:
+            quote = _normalized_evidence_text(evidence.get(aid))
+            haystack = _normalized_evidence_text(action_text if aid in humans else public_text)
+            if len(quote)<8 or quote not in haystack:
+                return False, 'commitment_acceptance_not_grounded'
+            if aid in humans:
+                from branch_demo.table_intents import normalized, without_question_clauses
+                # A voluntary offer may be accepted in its explicit personal
+                # scope; no magic acceptance formula and no group delegation.
+                if quote not in _normalized_evidence_text(without_question_clauses(action_text)):
+                    return False, 'commitment_requires_explicit_personal_offer'
+                positive = normalized(without_question_clauses(str(evidence.get(aid) or '')))
+                if not re.search(r"\b(?:je (?:m engage|promets|accepte|propose|peux aider|veux bien)|j offre|i (?:promise|accept|agree|commit|offer|can help))\b",positive):
+                    return False, 'commitment_requires_explicit_personal_offer'
+                if re.search(r"\b(?:ne|n)\b.{0,40}\b(?:pas|jamais|aucun)\b|\b(?:not|never|cannot|nothing|rien|personne|nous|we|our group)\b",positive):
+                    return False, 'commitment_requires_explicit_personal_offer'
+            else:
+                # Technical table delivery is not a fictional communication
+                # channel. An explicitly remote NPC cannot accept locally.
+                actor_location = str(actors[acting_actor_id].get('currentLocation') or '')
+                npc_location = str(actors[aid].get('currentLocation') or '')
+                if actor_location and npc_location and _slug(actor_location) != _slug(npc_location):
+                    return False, 'commitment_npc_not_locally_available'
+                from branch_demo.table_intents import normalized, without_question_clauses
+                npc_quote = normalized(without_question_clauses(str(evidence.get(aid) or '')))
+                if (_normalized_evidence_text(actors[aid].get('name')) not in quote
+                        or not re.search(r'\b(?:accepte|acquiesce|accord|accepts?|agrees?|consents?)\b',npc_quote)
+                        or re.search(r'\b(?:ne|n)\b.{0,40}\b(?:pas|jamais)\b|\b(?:not|never|refuse|refuses)\b',npc_quote)):
+                    return False, 'commitment_npc_acceptance_not_attributed'
+        return True, ''
+    if old_status!='active':
+        return False, 'commitment_was_not_accepted'
+    condition = merged.get('fulfillmentCondition' if status=='fulfilled' else 'breachCondition')
+    if not isinstance(condition,dict) or not canonical_requirement_met(state,condition,actor_id=acting_actor_id):
+        return False, 'commitment_condition_not_established'
+    supplied = data.get('evidenceEventIds')
+    if not isinstance(supplied,list):return False, 'commitment_event_evidence_missing'
+    authorized = set(str(e)for e in resolution_event_ids)
+    condition_key = canonical_consequence_key(condition['family'],condition['consequenceId'])
+    facts = state.get('canonicalFacts') or {}
+    versions = list((facts.get('facts')or{}).values())+list(facts.get('versions')or[])
+    accepted_seq = int(old.get('acceptedAtSeq') or previous.get('validFromSeq') or 0)
+    for event in (state.get('canonicalTimeline')or{}).get('events')or[]:
+        if event.get('id')not in authorized or event.get('id')not in supplied or int(event.get('seq')or 0)<=accepted_seq:
+            continue
+        if event.get('visibility','shared')!='shared':
+            continue  # same-call shared outcome cannot publish a private basis
+        if condition_key not in event.get('factKeys',[]):continue
+        version=next((v for v in versions if v.get('key')==condition_key and v.get('validFromEventId')==event['id']),None)
+        val=(version or{}).get('value')or{}
+        if isinstance(val,dict) and condition['field']in val and type(val[condition['field']])is type(condition['equals']) and val[condition['field']]==condition['equals']:
+            return True, ''
+    return False, 'commitment_event_evidence_not_relevant'
+
+
 def process_gm_consequence_proposals(
     state: dict[str, Any],
     proposals: list[dict[str, Any]],
@@ -747,6 +966,9 @@ def process_gm_consequence_proposals(
     action_text: str = '',
     auto_commit_grounded_shared: bool = False,
     source: str = 'gm_same_call_proposal',
+    acting_actor_id: str = '',
+    resolved_outcome: str = '',
+    resolution_event_ids: list[str] | None = None,
 ) -> dict[str, Any]:
     """Queue proposals and optionally commit only exact-grounded shared rows.
 
@@ -799,7 +1021,32 @@ def process_gm_consequence_proposals(
             if not source_name or source_name not in public_haystack:
                 live['reviewReason']='source_attribution_not_in_published_account'
                 continue
+        allowed, authority_reason = _proposal_authority_guard(
+            state, live, action_text=action_text, public_text=public_text,
+            acting_actor_id=acting_actor_id, resolved_outcome=resolved_outcome,
+            resolution_event_ids=resolution_event_ids or [],
+        )
+        if not allowed:
+            live['reviewReason'] = authority_reason
+            continue
         grounded_data = deepcopy(live.get('data') or {})
+        if family == 'location_state' and 'accessible' not in grounded_data:
+            previous_location = (((state.get('canonicalFacts') or {}).get('facts') or {}).get(canonical_consequence_key('location_state',live.get('consequenceId'))) or {}).get('value') or {}
+            grounded_data['accessible'] = previous_location.get('accessible',False)
+        if family == 'commitment':
+            grounded_data.pop('acceptedAtSeq',None)  # server-owned, never model chosen
+            grounded_data.pop('offerText',None)
+            previous_commitment = (((state.get('canonicalFacts') or {}).get('facts') or {}).get(canonical_consequence_key('commitment',live.get('consequenceId'))) or {}).get('value') or {}
+            promisor = str(grounded_data.get('promisorActorId') or previous_commitment.get('promisorActorId') or '')
+            human_ids = {str(a.get('id')) for a in ((state.get('actors') or {}).get('humans') or [])}
+            if not previous_commitment and promisor in human_ids:
+                # Retain the complete actual contribution, including explicit
+                # limits omitted by a model's short quote or summary.
+                grounded_data['offerText'] = str(action_text or '')
+        if family == 'commitment' and grounded_data.get('status') == 'active':
+            prior = (((state.get('canonicalFacts') or {}).get('facts') or {}).get(canonical_consequence_key('commitment',live.get('consequenceId'))) or {}).get('value') or {}
+            if prior.get('status') != 'active':
+                grounded_data['acceptedAtSeq'] = int((state.get('canonicalTimeline') or {}).get('nextSeq') or 1)
         # Same-call GM metadata may establish grounded world consequences, but it
         # may never auto-promote a psychological adaptation.  Durable development
         # signals require deterministic/operator canonical authority.
@@ -809,7 +1056,7 @@ def process_gm_consequence_proposals(
             family=str(live.get('family') or ''),
             consequence_id=str(live.get('consequenceId') or ''),
             summary=str(live.get('summary') or ''),
-            actor_id=str(live.get('actorId') or ''),
+            actor_id=acting_actor_id if family == 'location_state' else str(live.get('actorId') or ''),
             target_actor_ids=[str(v) for v in (live.get('targetActorIds') or []) if str(v)],
             visibility='shared',
             visible_actor_ids=[],

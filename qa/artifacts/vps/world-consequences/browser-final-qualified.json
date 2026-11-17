@@ -1,0 +1,110 @@
+{
+  "utc": "2026-11-17T15:20:39.385Z",
+  "phase": "observe",
+  "label": "final-qualified",
+  "sha": "8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+  "kind": "Actual Codex-operated Chromium on isolated VPS loopback; supplier simulation separate; no exterior human qualification",
+  "rows": [
+    {
+      "who": "alice",
+      "width": 1280,
+      "kind": "Actual authenticated player known-state DOM",
+      "text": "État des lieux et engagements connus\n\nSelon les informations acquises par votre personnage. Une offre n’est pas une acceptation ; une acceptation n’est pas un accomplissement.\n\nAide ponctuelle au banc de partage\n\nAccompli\n\nEngagement de : Bram Drake\n\nOffre enregistrée — texte d’origine : Je peux aider aujourd’hui à remettre l’appui puis le joint en état, sans modifier les marques et sans entretien régulier.\n\nLimite : aujourd’hui\n\nLimite : sans entretien régulier\n\nCondition : sans modifier les marques\n\nVersion connue de votre personnage.\n\nBanc de partage\n\nÉtat : Réparé\n\nAccès possible.\n\nAppui stabilisé ; joint repris ; fonction rétablie\n\nVersion connue de votre personnage.",
+      "expected": {
+        "contains": [
+          "Banc de partage",
+          "Réparé",
+          "Aide ponctuelle au banc de partage",
+          "Accompli",
+          "sans entretien régulier"
+        ]
+      },
+      "overflow": false
+    },
+    {
+      "who": "alice",
+      "width": 390,
+      "kind": "Actual authenticated player known-state DOM",
+      "text": "État des lieux et engagements connus\n\nSelon les informations acquises par votre personnage. Une offre n’est pas une acceptation ; une acceptation n’est pas un accomplissement.\n\nAide ponctuelle au banc de partage\n\nAccompli\n\nEngagement de : Bram Drake\n\nOffre enregistrée — texte d’origine : Je peux aider aujourd’hui à remettre l’appui puis le joint en état, sans modifier les marques et sans entretien régulier.\n\nLimite : aujourd’hui\n\nLimite : sans entretien régulier\n\nCondition : sans modifier les marques\n\nVersion connue de votre personnage.\n\nBanc de partage\n\nÉtat : Réparé\n\nAccès possible.\n\nAppui stabilisé ; joint repris ; fonction rétablie\n\nVersion connue de votre personnage.",
+      "expected": {
+        "contains": [
+          "Banc de partage",
+          "Réparé",
+          "Aide ponctuelle au banc de partage",
+          "Accompli",
+          "sans entretien régulier"
+        ]
+      },
+      "overflow": false
+    },
+    {
+      "who": "bob",
+      "width": 1280,
+      "kind": "Actual authenticated player known-state DOM",
+      "text": "État des lieux et engagements connus\n\nSelon les informations acquises par votre personnage. Une offre n’est pas une acceptation ; une acceptation n’est pas un accomplissement.\n\nAide ponctuelle au banc de partage\n\nAccompli\n\nEngagement de : Bram Drake\n\nOffre enregistrée — texte d’origine : Je peux aider aujourd’hui à remettre l’appui puis le joint en état, sans modifier les marques et sans entretien régulier.\n\nLimite : aujourd’hui\n\nLimite : sans entretien régulier\n\nCondition : sans modifier les marques\n\nVersion connue de votre personnage.\n\nBanc de partage\n\nÉtat : Réparé\n\nAccès possible.\n\nAppui stabilisé ; joint repris ; fonction rétablie\n\nVersion connue de votre personnage.",
+      "expected": {
+        "contains": [
+          "Banc de partage",
+          "Réparé",
+          "Aide ponctuelle au banc de partage",
+          "Accompli"
+        ]
+      },
+      "overflow": false
+    },
+    {
+      "who": "bob",
+      "width": 390,
+      "kind": "Actual authenticated player known-state DOM",
+      "text": "État des lieux et engagements connus\n\nSelon les informations acquises par votre personnage. Une offre n’est pas une acceptation ; une acceptation n’est pas un accomplissement.\n\nAide ponctuelle au banc de partage\n\nAccompli\n\nEngagement de : Bram Drake\n\nOffre enregistrée — texte d’origine : Je peux aider aujourd’hui à remettre l’appui puis le joint en état, sans modifier les marques et sans entretien régulier.\n\nLimite : aujourd’hui\n\nLimite : sans entretien régulier\n\nCondition : sans modifier les marques\n\nVersion connue de votre personnage.\n\nBanc de partage\n\nÉtat : Réparé\n\nAccès possible.\n\nAppui stabilisé ; joint repris ; fonction rétablie\n\nVersion connue de votre personnage.",
+      "expected": {
+        "contains": [
+          "Banc de partage",
+          "Réparé",
+          "Aide ponctuelle au banc de partage",
+          "Accompli"
+        ]
+      },
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "denials": [
+    {
+      "who": "alice",
+      "path": "/regie",
+      "status": 403
+    },
+    {
+      "who": "alice",
+      "path": "/regie/export.json",
+      "status": 403
+    },
+    {
+      "who": "alice",
+      "path": "/regie/export.html",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "path": "/regie",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "path": "/regie/export.json",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "path": "/regie/export.html",
+      "status": 403
+    }
+  ],
+  "network": {
+    "count": 40,
+    "postPaths": [],
+    "gameOrGenerationRequests": 0
+  },
+  "realProviderAttempts": 0
+}
