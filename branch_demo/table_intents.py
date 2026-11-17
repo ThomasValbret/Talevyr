@@ -157,6 +157,7 @@ EXPRESSION_MODES = {'auto','declared_intent','roleplay_utterance','table_talk'}
 def social_aim(text):
     """An expressed attempt to influence, not a quotation of a past result."""
     raw=re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"',' ',str(text))
+    raw=without_question_clauses(raw)
     value=normalized(raw)
     if re.search(r'\b(demain|plus tard|reparerai|aurais|avais|avait|ai convaincu|ai persuade)\b',value):return False
     return bool(contains_terms(asserted_text(raw),VERBS['parley']) or re.search(
@@ -182,9 +183,11 @@ def interpret_contribution(text, mode='auto', *, legacy_class=None):
     ooc=raw.strip().lower().startswith(('/ooc','/table','/meta','[ooc]'))or(raw.strip().startswith('((')and raw.strip().endswith('))'))
     if mode=='table_talk'or ooc:out.update(proposedClass='table_talk',retainedClass='table_talk');return out
     clauses=re.split(r'[.!?;\n]|\b(?:puis(?!-je\b)|ensuite|mais)\b',outside,flags=re.I)
-    actions=[];reported=False;future=False
+    temporal_scope=bool(re.match(r'\s*(?:demain|plus tard|un jour)\b',normalized(outside)))
+    actions=[];reported=False;future=temporal_scope
     for clause in clauses:
         v=normalized(clause)
+        if temporal_scope and not re.search(r'\b(?:maintenant|aujourd hui)\b',v):continue
         if re.search(r'\bje (?:dis|lui dis|raconte|explique|affirme|declare)|\bj ai (?:repare|termine|ouvert)|\bje (?:suis|crois|pense)\b',v):
             reported=True;continue
         if re.search(r'\b(?:demain|plus tard|voudrais|pourrais|devrais)\b|\b(?:je|j) (?:[a-z]+(?:erai|irai|erais|irais)|ferai|ferais|irai|irais|serai|serais|aurai|aurais)\b',v):
@@ -196,14 +199,14 @@ def interpret_contribution(text, mode='auto', *, legacy_class=None):
         if re.search(r'\b(?:je|j) (?!ai |avais |aurai |aurais |serai |serais |etais |suis )(?:(?:me|te|le|la|les|lui|vous|leur) )?[a-z]+\b',v):actions.append(clause.strip(' ,'))
     if reported and not out['spokenText']:out['spokenText']=[raw]
     social=social_aim(raw)
-    ambiguous=bool(re.search(r'\b(?:je pourrais|je devrais|si je|peut etre|peut etre que)\b',value))and not re.search(r'\b(?:demain|plus tard)\b',value)
+    ambiguous=bool(re.search(r'\b(?:je pourrais|je devrais|si (?:je|tu|vous|on)|peut etre|peut etre que)\b',value))and not re.search(r'\b(?:demain|plus tard)\b',value)
     # A direct question is a request to answer, not an asserted material act.
     question='?'in raw and not actions and not social
     if social:
         out.update(proposedClass='declared_intent',retainedClass='declared_intent',intentionText=raw)
     elif mode=='roleplay_utterance':
         out['spokenText']=out['spokenText']or[raw]
-    elif (mode=='declared_intent'and(reported or future or question)and not actions)or ambiguous:
+    elif (mode=='declared_intent'and(reported or future or question or out['spokenText'])and not actions)or ambiguous:
         out.update(status='clarify',question='Souhaitez-vous expliquer ou évoquer cette action, ou la tenter maintenant ?')
     elif actions:
         out.update(proposedClass='declared_intent',retainedClass='declared_intent',intentionText=' ; '.join(actions))

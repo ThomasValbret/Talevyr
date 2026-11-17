@@ -166,3 +166,23 @@ def test_legacy_received_class_has_non_attested_origin_without_inventing_a_mode(
 def test_invalid_mode_is_not_silently_normalized():
     with pytest.raises(ValueError):
         ti.interpret_contribution('Je reprends le joint.', 'owner_override')
+
+
+@pytest.mark.parametrize('text', [
+ 'Que dois-je dire pour la convaincre ?',
+ 'Comment pourrais-je procéder pour le convaincre ?',
+])
+@pytest.mark.parametrize('mode', ['auto','roleplay_utterance'])
+def test_review_social_question_is_not_an_executed_influence(text,mode):
+ r=ti.interpret_contribution(text,mode)
+ assert r['retainedClass']=='roleplay_utterance'
+ assert not ti.social_aim(text)
+
+
+def test_review_quoted_action_and_conditional_remain_unexecuted():
+ assert ti.interpret_contribution('« Je répare la vanne. »','declared_intent')['status']=='clarify'
+ for mode in ('auto','declared_intent'):
+  r=ti.interpret_contribution('Demain, je répare la vanne puis je teste le mécanisme.',mode)
+  assert r['retainedClass']!='declared_intent' or r['status']=='clarify'
+  r=ti.interpret_contribution('Si tu apportes les pièces, je répare la vanne.',mode)
+  assert r['status']=='clarify' and not r['intentionText']
