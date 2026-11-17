@@ -102,7 +102,7 @@ def configure():
     if not cfg.get('connection'):
         cfg['connection']=call('alice','/finance/connections','POST',{'space':cfg['space'],'provider':'openai','alias':'SIMULATION ordinaire — aucune clé réelle','secret':'SYNTHETIC-ORDINARY-'+secrets.token_urlsafe(24),'ceilingUsd':'1'})['id'];persist()
     if not cfg.get('grant'):
-        catalog=call('alice',pb()+'/financing')['catalog'];grant=call('alice',pb()+'/financing','POST',{'credentialId':cfg['connection'],'requestId':'ordinary-explicit-simulated-consent','roles':catalog['roles'],'models':['gpt-6-luna'],'modes':['flex'],'ceilingUsd':'0.5'});cfg['grant']=grant['id'];persist()
+        catalog=call('alice',pb()+'/financing')['catalog'];grant=call('alice',pb()+'/financing','POST',{'credentialId':cfg['connection'],'requestId':'ordinary-consent-'+cfg['party'],'roles':catalog['roles'],'models':['gpt-6-luna'],'modes':['flex'],'ceilingUsd':'0.5'});cfg['grant']=grant['id'];persist()
         for role in catalog['roles']:call('alice',pb()+'/financing','PATCH',{'role':role,'grantId':cfg['grant'],'model':'gpt-6-luna','mode':'flex'})
     return {'space':cfg['space'],'party':cfg['party'],'authority':'Normal invited players and organizer; no operator correction','realProviderAttempts':0}
 
@@ -179,11 +179,13 @@ def collect_browser():
     known={r['id']:r for r in cfg.get('contributions',[])}
     for path in sorted(ROOT.glob('browser-*.json')):
         data=json.loads(path.read_text())
+        if data.get('party') and data['party']!=cfg['party']:continue
         for row in data.get('rows',[]):
             if row.get('action')=='actual browser save':
                 cfg.setdefault('saves',{})['browser-save']=row['result'];continue
             if row.get('action')!='actual browser contribution':continue
             receipt=row['receipt'].get('contribution',row['receipt']);ident=receipt['id']
+            if receipt.get('party') and receipt['party']!=cfg['party']:continue
             current=call(row['who'],pb()+'/contributions/'+ident)
             known[ident]={'id':ident,'who':row['who'],'text':receipt['text'],'receipt':receipt,'result':current,'browserUtc':data['utc'],'kind':'Actual Chromium input, Codex pilot'}
     cfg['contributions']=list(known.values());persist()

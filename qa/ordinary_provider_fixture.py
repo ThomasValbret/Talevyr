@@ -49,6 +49,7 @@ def preparation_response(payload,selected):
             'hiddenTruth':'Le problème est matériel et ordinaire; aucune conspiration ne dicte les choix des personnages.',
             'objective':objective,'openingLocation':place['name'],
             'leadWeb':[{'id':'observe-work','playerView':'Le mécanisme est à portée d’observation.','hiddenMeaning':'On peut distinguer le réglage et la vérification.','front':'Le chantier'}, {'id':'ask-workers','playerView':'Les travailleurs peuvent décrire les précautions ordinaires.','hiddenMeaning':'La coopération peut éviter une méthode dangereuse.','front':'Les convoyeurs'}],
+            'completionMode':'canonical_requirements',
             'completionRequirements':[{'family':'location_state','consequenceId':cid,'field':'condition','equals':'repaired'}],
             'consequenceReferences':[{'family':'location_state','consequenceId':cid,'locationId':place['id'],'label':label}]}
         if selected.get('invalidReference'):data['consequenceReferences'][0]['locationId']='unaccepted-private-place'
