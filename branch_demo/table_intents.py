@@ -63,12 +63,24 @@ VERBS = {
 }
 
 
+def asserted_route_movement(text):
+    """Two ordinary first-person present verbs with an explicit destination.
+
+    This is an intention hint, never arrival evidence. Reuse the assertion
+    filter so questions, plans, negations and reported speech stay excluded.
+    """
+    value=' '.join(asserted_text(text).split())
+    return bool(re.search(
+        r'\bje (?:me deplace|me dirige)(?: (?:calmement|prudemment|lentement|rapidement|directement))? '
+        r'(?:jusqu (?:a|au|aux)|vers|a|au|aux|en direction de) [a-z0-9]',value))
+
+
 def intent_kind(text):
     value = asserted_text(text)
     for kind, terms in VERBS.items():
         if contains_terms(value, terms):
             return kind
-    return 'freeform'
+    return 'move' if asserted_route_movement(text) else 'freeform'
 
 
 def uncertain_action(text):
