@@ -13,3 +13,10 @@ Contrat commun fixé avant implémentation :
 - Après panne : reçue reste disponible; enveloppe préparée sans envoi attesté peut attendre; dispatch engagé/issue inconnue ne se renvoie pas aveuglément. Interroger le reçu natif en lecture seule : completed permet retrouver le résultat; running/abandoned/non attesté conserve l’incertitude. Aucune réservation financière inconnue libérée. Résultat revalidé avant livraison. Les diagnostics relient contribution, commande et tentatives sans recopier de fiction dans les coûts.
 
 Propriété des fichiers : intégrateur moteur/RPC/autorité/diagnostic et exploitation; pisteA beta/contributions.py, beta/contribution_worker.py, beta/app.py, beta/store.py; pisteB beta/game_bridge.js et module UI dédié; pisteC tests/recettes et preuves. Les interfaces partagées sont annoncées avant changement.
+
+Ajustements démontrés pendant qualification :
+- Les classes publiques natives `roleplay_utterance` et `table_talk` sont préservées, avec `declared_intent` et les formes compatibles; une classe privée explicite n’est pas acceptée en scène. Le premier enum de prototype les refusait422; test avant/après conservé.
+- Le suivi reste visible sans attendre le chargement de la scène moteur. Un reçu historique n’ouvre ni ne rafraîchit la branche courante, même depuis une page cliente obsolète.
+- La liste conserve tous les reçus ouverts (maximum20 par auteur), en plus de100 récents, maximum120; aucun reçu lent ne disparaît derrière les résultats plus récents. Les clôtures plus anciennes restent accessibles par identifiant.
+- Les secrets techniques reconnus sont expurgés avant la persistance et le dispatch, avec indication au joueur. La demande originale n’est conservée que comme empreinte de comparaison; les mots de passe fictionnels ordinaires ne sont pas effacés indistinctement.
+- Si un envoi engagé n’a pas de reçu natif achevé attesté après reprise, son état devient explicitement incertain, sans réémission. Les copies de fiction ne restaurent pas la réception, les droits ou les délégations.
