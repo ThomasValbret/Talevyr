@@ -1,0 +1,139 @@
+{
+  "simulation": true,
+  "realProviderAttempts": 0,
+  "act": {
+    "pid": 2188865,
+    "moduleOrigins": {
+      "main": "/opt/Talevyr-lot15/main.py",
+      "branch_demo.engine": "/opt/Talevyr-lot15/branch_demo/engine.py",
+      "branch_demo.providers": "/opt/Talevyr-lot15/branch_demo/providers.py",
+      "branch_demo.regie": "/opt/Talevyr-lot15/branch_demo/regie.py"
+    },
+    "contentHashes": {
+      "main.py": "66bd8252f57fef58f65e82ef01c5f8d825cc02002360aaaa09069c25da62f720",
+      "branch_demo/engine.py": "13051f640fad8fbcee04abdc01649c5c8d51279df2a82248910e37016beb95f9",
+      "branch_demo/providers.py": "d631a07d8ff206cb3d74d5036cecb2c833a92bd9ebce6a9d3fb1eca67e014a93",
+      "branch_demo/regie.py": "4c52bffa4a607c51cbf1d5dff80be7ffb563e25ead890171505590896a6d57a8"
+    },
+    "sessionId": "0375ca54-725d-4cb4-a97c-6c3eab6dad19",
+    "supplierBoundaryCalls": 3,
+    "realProviderAttempts": 0,
+    "clueCommittedFromSameSupplierResponse": true,
+    "acquisitionReplayNoEffectOrInference": true,
+    "aliceV1BeforeShare": true,
+    "realAssembledContextV1Only": true,
+    "explicitShareV2": true,
+    "shareReplayNoSecondEvent": true,
+    "wrongActorRefused": 403,
+    "playerCannotCommitPrivateCanonical": 403,
+    "regieCapturedInstants": [
+      "937bfb4b82a84357a1bab769051be1c8",
+      "f96d7a5c7a0a4a6d967b08d7ae793bae"
+    ],
+    "historicalSnapshotV1NotReconstructedFromV2": true,
+    "checkpoint": "9d4a0bf7-1f0b-44fd-86c2-fc432af342f4"
+  },
+  "resume": {
+    "pid": 2188935,
+    "moduleOrigins": {
+      "main": "/opt/Talevyr-lot15/main.py",
+      "branch_demo.engine": "/opt/Talevyr-lot15/branch_demo/engine.py",
+      "branch_demo.providers": "/opt/Talevyr-lot15/branch_demo/providers.py",
+      "branch_demo.regie": "/opt/Talevyr-lot15/branch_demo/regie.py"
+    },
+    "contentHashes": {
+      "main.py": "66bd8252f57fef58f65e82ef01c5f8d825cc02002360aaaa09069c25da62f720",
+      "branch_demo/engine.py": "13051f640fad8fbcee04abdc01649c5c8d51279df2a82248910e37016beb95f9",
+      "branch_demo/providers.py": "d631a07d8ff206cb3d74d5036cecb2c833a92bd9ebce6a9d3fb1eca67e014a93",
+      "branch_demo/regie.py": "4c52bffa4a607c51cbf1d5dff80be7ffb563e25ead890171505590896a6d57a8"
+    },
+    "sessionId": "49403e07-8858-4d1c-a57b-1b42de77909d",
+    "supplierBoundaryCalls": 1,
+    "realProviderAttempts": 0,
+    "originalSession": "0375ca54-725d-4cb4-a97c-6c3eab6dad19",
+    "checkpoint": "9d4a0bf7-1f0b-44fd-86c2-fc432af342f4",
+    "freshSession": "49403e07-8858-4d1c-a57b-1b42de77909d",
+    "savedClueIdentityAndBeliefsPreserved": true,
+    "sourceBranchPreserved": true,
+    "canonicalClueKnownRequirementSatisfied": true,
+    "scene": {
+      "objective": "Confirmer la provenance du registre acquis",
+      "location": "Mosswatch Outpost",
+      "progress": 5,
+      "clockTarget": 5,
+      "status": "resolved",
+      "completionRequiredClue": {
+        "actorId": "player_human_1",
+        "consequenceId": "register"
+      }
+    },
+    "actorIdentityBiographyPreserved": true,
+    "drawsConsumed": [
+      {
+        "low": 1,
+        "high": 20,
+        "raw": 19
+      },
+      {
+        "low": 1,
+        "high": 20,
+        "raw": 19
+      }
+    ],
+    "authoritativeRoll": {
+      "formula": "1d20",
+      "count": 1,
+      "sides": 20,
+      "modifier": 0,
+      "rolls": [
+        19
+      ],
+      "total": 19,
+      "natural": 19,
+      "source": "backend_authoritative_roll",
+      "label": "search",
+      "ruleCheckProposal": {
+        "version": "rule_check_proposal_v1",
+        "rulesetId": "graphwrite_adventure",
+        "ruleSystemId": "graphwrite_adventure",
+        "mode": "structured",
+        "actionId": "search",
+        "actionLabel": "Search",
+        "stat": "wits",
+        "skill": "general",
+        "formula": "1d20",
+        "difficulty": "12",
+        "baseModifier": 0,
+        "situationalModifier": 0,
+        "totalModifier": 0,
+        "rollPolicy": true,
+        "targetPolicy": "optional",
+        "semanticOutcome": true,
+        "targetNumber": null,
+        "successThreshold": null,
+        "requiredSuccesses": null,
+        "gmMayWaiveRoll": true,
+        "gmMayModifyDifficulty": true,
+        "gmMayModifyOutcome": true,
+        "truth": "rules_proposal_not_canon_until_gm_ruling_and_resolution",
+        "modifierSource": "skill:investigation",
+        "label": "search",
+        "visibility": "public",
+        "reason": "Tentative incertaine : le résultat dépend du jet indiqué. En cas d’échec, la tentative peut être refusée ou compliquée ; une blessure exige un danger physique. Lancez les dés quand vous êtes prêt."
+      },
+      "dc": 12,
+      "band": "success"
+    },
+    "progressionAfterUse": {
+      "level": 1,
+      "xp": 3,
+      "advances": 0,
+      "spentAdvances": 0
+    },
+    "rollReplayNoEffectOrInference": true,
+    "outsideRefused": 401,
+    "readOnlyProjection": true,
+    "pidDifferent": true
+  },
+  "freshProcess": true
+}
