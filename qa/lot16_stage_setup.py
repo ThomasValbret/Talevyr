@@ -12,7 +12,7 @@ BASE=Path('/var/lib/talevyr-lot16/stage');CONTROL=BASE/'control';assert not BASE
 assert subprocess.check_output(['docker','image','inspect',IMAGE,'--format','{{.Id}}'],text=True).strip()==IMAGE
 for port in (18137,18437):
  r=subprocess.run(['ss','-ltn','sport','=',':'+str(port)],capture_output=True,text=True,check=True);assert len(r.stdout.strip().splitlines())<=1,'Recipe port occupied'
-outer=BASE.parent;outer.mkdir(exist_ok=True);os.chown(outer,0,10001);outer.chmod(0o710);BASE.mkdir(mode=0o751)
+outer=BASE.parent;outer.mkdir(exist_ok=True);os.chown(outer,0,10001);outer.chmod(0o710);BASE.mkdir(mode=0o751);BASE.chmod(0o751)
 for path,uid,gid,mode in [(CONTROL,10001,10001,0o700),(BASE/'spaces',0,10001,0o751),(CONTROL/'transport',10001,10001,0o750),(BASE/'units',0,0,0o700),(BASE/'caddy',0,0,0o700)]:path.mkdir(parents=True,exist_ok=True);os.chown(path,uid,gid);path.chmod(mode)
 policy=BASE/'approved-image.json';policy.write_text(json.dumps({'sha':SHA,'image':IMAGE}));policy.chmod(0o600)
 os.environ.update(TALEVYR_BETA_ROOT=str(CONTROL),TALEVYR_BETA_SPACES=str(BASE/'spaces'),TALEVYR_BETA_TRANSPORT_ROOT=str(CONTROL/'transport'),TALEVYR_BETA_IMAGE_POLICY=str(policy),TALEVYR_APP_SHA=SHA,TALEVYR_BETA_URL='https://localhost:18437',DB_PATH=str(CONTROL/'unused.sqlite'),TALEVYR_REGIE_DB=str(CONTROL/'unused-regie.sqlite'),TALEVYR_CREDENTIALS_FILE=str(CONTROL/'unused-credentials.json'),TALEVYR_SERVER_PROFILE='rpg',TALEVYR_INFERENCE_PAUSED='1')
@@ -27,14 +27,17 @@ with s.db() as c:
 accounts=CONTROL/'qa-accounts.json';accounts.write_text(json.dumps({'admin':{'name':'quentin','password':pw}}));accounts.chmod(0o600)
 for p in CONTROL.rglob('*'):
  if p.is_file():os.chown(p,10001,10001)
-ops=Path('/opt/talevyr-operations/lot16-qa');ops.mkdir(parents=True,exist_ok=True);wrapper=ops/'lot16_supplier.py';assert not wrapper.exists();shutil.copy2(Path(__file__).with_name('lot16_provider_fixture.py'),wrapper);wrapper.chmod(0o644)
+ops=Path('/opt/talevyr-operations/lot16-qa');ops.mkdir(parents=True,exist_ok=True);ops.chmod(0o755);wrapper=ops/'lot16_supplier.py';assert not wrapper.exists();shutil.copy2(Path(__file__).with_name('lot16_provider_fixture.py'),wrapper);wrapper.chmod(0o644)
 environment='\n'.join('Environment='+k+'='+os.environ[k] for k in ('TALEVYR_APP_SHA','TALEVYR_BETA_ROOT','TALEVYR_BETA_SPACES','TALEVYR_BETA_TRANSPORT_ROOT','TALEVYR_BETA_IMAGE_POLICY','TALEVYR_BETA_URL'))+'\nEnvironment=TALEVYR_LOT16_SIMULATION=1'
 common='[Unit]\nDescription=Isolated Talevyr Lot16 qualification\n[Service]\nUser=talevyr-beta\nGroup=talevyr-beta-runtime\nSupplementaryGroups=talevyr-beta\nWorkingDirectory='+str(SOURCE)+'\n'+environment+'\nUMask=0007\nNoNewPrivileges=yes\n'
 commands={'provider':'/opt/talevyr-beta-env/bin/python -m uvicorn lot16_supplier:app --app-dir '+str(ops)+' --uds '+str(CONTROL/'transport/provider.sock')+' --workers 1 --no-access-log --no-proxy-headers','portal':'/opt/talevyr-beta-env/bin/python -m uvicorn beta.app:app --host 127.0.0.1 --port 18137 --workers 1 --no-access-log --no-proxy-headers','contributions':'/opt/talevyr-beta-env/bin/python -m beta.contribution_worker'}
 units=[]
 for role,command in commands.items():
  name='talevyr-lot16-'+role+'-test.service';path=Path('/etc/systemd/system')/name;assert not path.exists();text=common+'ExecStart='+command+'\n';path.write_text(text);(BASE/'units'/name).write_text(text);units.append(name)
-caddy=BASE/'caddy/Caddyfile';caddy.write_text('{\n admin off\n}\nhttps://localhost:18437 {\n bind 127.0.0.1\n tls internal\n reverse_proxy 127.0.0.1:18137\n}\n')
+cert=BASE/'caddy/cert.pem';key=BASE/'caddy/key.pem'
+subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','2','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost,IP:127.0.0.1','-keyout',str(key),'-out',str(cert)],check=True,capture_output=True)
+key.chmod(0o600)
+caddy=BASE/'caddy/Caddyfile';caddy.write_text('{\n admin off\n auto_https off\n}\nhttps://localhost:18437 {\n bind 127.0.0.1\n tls '+str(cert)+' '+str(key)+'\n reverse_proxy 127.0.0.1:18137\n}\n')
 subprocess.run(['caddy','validate','--config',str(caddy),'--adapter','caddyfile'],check=True,capture_output=True,env={**os.environ,'XDG_DATA_HOME':str(BASE/'caddy/data'),'XDG_CONFIG_HOME':str(BASE/'caddy/config')})
 name='talevyr-lot16-caddy-test.service';path=Path('/etc/systemd/system')/name;assert not path.exists();text='[Unit]\nDescription=Isolated Lot16 loopback HTTPS fixture\n[Service]\nWorkingDirectory='+str(BASE/'caddy')+'\nEnvironment=XDG_DATA_HOME='+str(BASE/'caddy/data')+'\nEnvironment=XDG_CONFIG_HOME='+str(BASE/'caddy/config')+'\nExecStart=/usr/bin/caddy run --config '+str(caddy)+' --adapter caddyfile\nNoNewPrivileges=yes\nUMask=0077\n';path.write_text(text);(BASE/'units'/name).write_text(text);units.append(name)
 subprocess.run(['systemctl','daemon-reload'],check=True);subprocess.run(['systemctl','start',*units],check=True)
