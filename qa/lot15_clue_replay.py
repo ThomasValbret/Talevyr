@@ -7,7 +7,7 @@ from pathlib import Path
 source=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve()
 assert out.is_relative_to(Path('/var/lib/talevyr-lot15')) and not out.exists()
 run=out.parent/'replay-runtime';run.mkdir(parents=True,exist_ok=True,mode=0o700)
-os.environ.update(DB_PATH=str(run/'game.sqlite'),TALEVYR_REGIE_DB=str(run/'diagnostics.sqlite'),TALEVYR_BETA_ROOT=str(run/'control'),TALEVYR_BETA_TRANSPORT_ROOT=str(run/'transport'),TALEVYR_INFERENCE_PAUSED='1',TALEVYR_CREDENTIALS_FILE=str(run/'no-credentials.json'))
+os.environ.update(DB_PATH=str(run/'game.sqlite'),TALEVYR_REGIE_DB=str(run/'diagnostics.sqlite'),TALEVYR_BETA_ROOT=str(run/'control'),TALEVYR_BETA_SPACES=str(run/'spaces'),TALEVYR_BETA_TRANSPORT_ROOT=str(run/'transport'),TALEVYR_INFERENCE_PAUSED='1',TALEVYR_CREDENTIALS_FILE=str(run/'no-credentials.json'))
 repo=Path(__file__).resolve().parents[1];sys.path.insert(0,str(repo))
 from branch_demo import canonical_consequences as cc
 assert Path(cc.__file__).resolve().is_relative_to(repo)

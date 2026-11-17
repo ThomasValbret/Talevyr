@@ -6,7 +6,7 @@ from pathlib import Path
 repo=Path(__file__).resolve().parents[1];run=Path(sys.argv[1]).resolve()
 assert run.is_relative_to(Path('/var/lib/talevyr-lot15')) and not run.exists(), 'Fresh isolated path required'
 run.mkdir(parents=True,mode=0o700)
-os.environ.update(DB_PATH=str(run/'game.sqlite'),TALEVYR_REGIE_DB=str(run/'diagnostics.sqlite'),TALEVYR_BETA_ROOT=str(run/'control'),TALEVYR_BETA_TRANSPORT_ROOT=str(run/'transport'),TALEVYR_CREDENTIALS_FILE=str(run/'no-credentials.json'),TALEVYR_SERVER_PROFILE='rpg',TALEVYR_INFERENCE_PAUSED='1')
+os.environ.update(DB_PATH=str(run/'game.sqlite'),TALEVYR_REGIE_DB=str(run/'diagnostics.sqlite'),TALEVYR_BETA_ROOT=str(run/'control'),TALEVYR_BETA_SPACES=str(run/'spaces'),TALEVYR_BETA_TRANSPORT_ROOT=str(run/'transport'),TALEVYR_CREDENTIALS_FILE=str(run/'no-credentials.json'),TALEVYR_SERVER_PROFILE='rpg',TALEVYR_INFERENCE_PAUSED='1')
 sys.path.insert(0,str(repo))
 from fastapi.testclient import TestClient
 from main import app

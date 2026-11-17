@@ -2,7 +2,7 @@
 import copy,json,os
 from pathlib import Path
 RUN=Path('/var/lib/talevyr-lot15/tests-clues')/str(os.getpid());RUN.mkdir(parents=True,exist_ok=True,mode=0o700)
-os.environ.update(DB_PATH=str(RUN/'game.sqlite'),TALEVYR_REGIE_DB=str(RUN/'diagnostics.sqlite'),TALEVYR_BETA_ROOT=str(RUN/'control'),TALEVYR_BETA_TRANSPORT_ROOT=str(RUN/'transport'),TALEVYR_CREDENTIALS_FILE=str(RUN/'no-credentials.json'),TALEVYR_INFERENCE_PAUSED='1')
+os.environ.update(DB_PATH=str(RUN/'game.sqlite'),TALEVYR_REGIE_DB=str(RUN/'diagnostics.sqlite'),TALEVYR_BETA_ROOT=str(RUN/'control'),TALEVYR_BETA_SPACES=str(RUN/'spaces'),TALEVYR_BETA_TRANSPORT_ROOT=str(RUN/'transport'),TALEVYR_CREDENTIALS_FILE=str(RUN/'no-credentials.json'),TALEVYR_INFERENCE_PAUSED='1')
 from branch_demo import canonical_consequences as cc
 from branch_demo import temporal_memory as tm
 
