@@ -111,6 +111,8 @@ def replace_generated_plan(state, plan):
     leads = [deepcopy(r) for r in raw.get('leadWeb', []) if isinstance(r, dict) and str(r.get('playerView') or '').strip()]
     if not truth or len(leads) < 2 or not str(raw.get('objective') or '').strip():
         raise ValueError('Le scénario généré doit contenir une situation cohérente, un objectif et au moins deux pistes concrètes. Relancez la préparation.')
+    from branch_demo.characters import invalidate_bootstrap_private_frames
+    invalidate_bootstrap_private_frames(state)
     prepared = state['preparedScenario']
     prepared.update(hiddenTruth=truth, leadWeb=leads[:6], fronts=deepcopy(plan.get('fronts') or []),
                     narrativeBeats=[{'name': r['label'], 'purpose': r['purpose']} for r in plan.get('beats', [])],

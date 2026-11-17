@@ -961,6 +961,7 @@ def _normalize_actor(source: dict[str, Any] | None, *, fallback_id: str, fallbac
         'biographyPayload': deepcopy(source.get('biographyPayload') or {}),
         'playerFacingSummary': str(source.get('playerFacingSummary') or ''),
         'privateBriefing': deepcopy(source.get('privateBriefing') or {}),
+        'bootstrapPrivateFrame': deepcopy(source.get('bootstrapPrivateFrame') or {}),
         'privateHandout': str(source.get('privateHandout') or ''),
         'privateObjective': str(source.get('privateObjective') or ''),
         'secret': str(source.get('secret') or ''),
@@ -1322,6 +1323,7 @@ def _apply_character_frame_to_players(state: dict[str, Any], *, seed_offset: int
         adversity_intensity=adversity_intensity,
         adversity_scope=adversity_scope,
         player_biography_submission_mode=player_biography_submission_mode,
+        provisional_scenario=(state.get('config') or {}).get('scenarioMode') == 'generate',
     )
     originals={a['id']:a for a in humans if a.get('characterBuild')}
     for row in applied['players']:
@@ -9487,11 +9489,15 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     character_control = _character_control_config(config, scenario)
     if requested_players is not None:
         human_players = _normalize_generated_actor_rows(requested_players, actor_kind='human', ruleset_pack=ruleset, shared_inventory=shared_inventory)[:6]
+        # Provenance is minted by our frame builder, never asserted by an
+        # authored roster/asset supplied at campaign creation.
+        for actor in human_players:actor.pop('bootstrapPrivateFrame', None)
     else:
         generated_players = generate_characters(world_pack=world, ruleset_pack=ruleset, count=requested_humans, role_type='player', seed=seed + 101)
         human_players = _normalize_generated_actor_rows(generated_players, actor_kind='human', ruleset_pack=ruleset, shared_inventory=shared_inventory)
     human_players = apply_player_character_frame(
         players=human_players,
+        provisional_scenario=launch_intent.get('scenarioMode') == 'generate',
         world_pack=world,
         scenario_pack=scenario,
         seed=seed + 211,
@@ -11077,6 +11083,7 @@ def get_game_session(session_id: str) -> dict[str, Any]:
 
 
 _PLAYER_VIEW_SENSITIVE_KEYS = {
+    'bootstrapPrivateFrame',
     'characterTemplate','gameSnapshot','characterCatalog','partyBlueprint','characterBuild','privateHook',
     'apiKeyEnv',
     'agenda',
