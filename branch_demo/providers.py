@@ -138,6 +138,7 @@ def _controlled_post_json(url, payload, timeout):
     payload.update(service_tier=policy['serviceTier'], reasoning_effort=policy['reasoningEffort'])
     payload['max_completion_tokens'] = min(int(payload.get('max_completion_tokens') or policy['maxOutputTokens']),int(policy['maxOutputTokens']))
     context = {k:str(beta.get(k) or '') for k in ('space','party','account')}
+    if beta.get('contribution'):context['contribution']=str(beta['contribution'])[:80]
     context.update(sid=str(ctx.get('sid') or ''), command=str(ctx.get('command') or ''), phase=phase,
                    run=os.environ.get('TALEVYR_REGIE_RUN',''),step=str(ctx.get('step') or ''),timeoutSeconds=float(policy['requestTimeoutSeconds']))
     class UnixConnection(http.client.HTTPConnection):

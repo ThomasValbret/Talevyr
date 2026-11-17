@@ -14,7 +14,7 @@ import time
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from deploy.beta.ops_runtime import SERVICES, active, attempt, command, docker_info
+from deploy.beta.ops_runtime import SERVICES, stop_order, active, attempt, command, docker_info
 
 
 def perform_backup(*, root=Path('/var/lib/talevyr-beta'),
@@ -64,7 +64,7 @@ def perform_backup(*, root=Path('/var/lib/talevyr-beta'),
             assert info['Config']['Labels'].get('talevyr.beta.space') == ident, 'Foreign container preserved'
             if info['State']['Running']:
                 containers.append((ident, name))
-        for name in SERVICES:
+        for name in stop_order():
             if services[name]:
                 attempt(run_command, ['systemctl', 'stop', name], proof['errors'], 'stop')
         for ident, name in containers:
@@ -171,6 +171,8 @@ def perform_backup(*, root=Path('/var/lib/talevyr-beta'),
                     proof['errors'].append({'phase': 'resume-status', 'space': ident, 'exceptionType': type(exc).__name__})
         if services['talevyr-beta.service']:
             resume_service('talevyr-beta.service')
+        if services.get('talevyr-beta-contributions.service'):
+            resume_service('talevyr-beta-contributions.service')
         # Release the controller lock before independently resuming any initial
         # oneshot/controller task and its timer.
         try:

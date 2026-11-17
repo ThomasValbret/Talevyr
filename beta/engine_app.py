@@ -32,6 +32,21 @@ def command_status(sid:str, command:str):
     try:return _command_status(sid, command)
     except KeyError:raise HTTPException(404,'Session introuvable.')
 
+@inner.post('/__beta/contribution-context')
+def contribution_context(body:dict):
+    from beta.native_status import contribution_context_snapshot
+    try:return contribution_context_snapshot(body['session'],body['actor'],body['type'],body.get('payload') or {})
+    except KeyError:raise HTTPException(404,'Session introuvable.')
+    except ValueError as exc:raise HTTPException(422,str(exc))
+
+@inner.post('/__beta/contribution-receipt')
+def contribution_receipt(body:dict):
+    from beta.native_status import contribution_receipt_snapshot
+    from branch_demo.session_authority import AuthorityError
+    try:return contribution_receipt_snapshot(body['session'],body['command'],body['actor'],body['capability'])
+    except KeyError:raise HTTPException(404,'Session introuvable.')
+    except AuthorityError:raise HTTPException(403,'Reçu non autorisé pour ce personnage.')
+
 @inner.post('/__beta/operator')
 async def operator(request:Request):
     b=await request.json();return issue_capability(b['session'],role='operator')
@@ -115,6 +130,7 @@ class Guard:
             if scope['type']=='websocket':return await send({'type':'websocket.close','code':1008})
             return await JSONResponse({'detail':'Passerelle authentifiée requise.'},status_code=403)(scope,receive,send)
         scope.setdefault('state',{})['beta_context']={k:headers.get(('x-beta-'+k).encode(),b'').decode() for k in ['account','space','party']}
+        scope['state']['beta_context']['contribution']=headers.get(b'x-contribution-id',b'').decode()[:80]
         if headers.get(b'x-beta-policy'):
             scope['state']['beta_context']['policy']=json.loads(headers[b'x-beta-policy'])
         if scope.get('path')=='/api/play/bootstrap' and scope.get('method')=='POST':

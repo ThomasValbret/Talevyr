@@ -65,8 +65,10 @@ def infer(body: dict, request: Request):
     if set(body) != {'context','payload'} or not isinstance(body['context'],dict) or not isinstance(body['payload'],dict):
         raise HTTPException(422, 'Contrat de transport invalide.')
     context = body['context']
-    if set(context) - (CONTEXT_FIELDS | {'timeoutSeconds'}) or any(not isinstance(context.get(k),str) or not context[k] or len(context[k])>200 for k in CONTEXT_FIELDS):
+    if set(context) - (CONTEXT_FIELDS | {'timeoutSeconds','contribution'}) or any(not isinstance(context.get(k),str) or not context[k] or len(context[k])>200 for k in CONTEXT_FIELDS):
         raise HTTPException(422, 'Contexte serveur incomplet.')
+    if 'contribution' in context and (not isinstance(context['contribution'],str) or not 8<=len(context['contribution'])<=80):
+        raise HTTPException(422,'Référence de contribution invalide.')
     timeout=context.get('timeoutSeconds',180)
     if isinstance(timeout,bool) or not isinstance(timeout,(int,float)) or not 1<=timeout<=1800:
         raise HTTPException(422,'Timeout technique invalide.')

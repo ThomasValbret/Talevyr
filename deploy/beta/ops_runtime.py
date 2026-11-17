@@ -2,7 +2,11 @@
 import json
 import subprocess
 
-SERVICES = ('talevyr-beta-controller.timer', 'talevyr-beta-controller.service', 'talevyr-beta.service', 'talevyr-beta-provider.service')
+SERVICES = ('talevyr-beta-controller.timer', 'talevyr-beta-controller.service', 'talevyr-beta.service', 'talevyr-beta-provider.service', 'talevyr-beta-contributions.service')
+
+def stop_order():
+    """Stop admission consumers before their transports, retaining tuple API."""
+    return ('talevyr-beta-contributions.service',)+SERVICES[:-1]
 
 
 def command(args, **kwargs):

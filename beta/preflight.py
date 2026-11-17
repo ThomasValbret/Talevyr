@@ -31,8 +31,15 @@ for module,digest in transport_identity['modules'].items():
     assert hashlib.sha256(Path(module).read_bytes()).hexdigest()==digest
 assert transport_identity['endpoint']=='openai-text-only' and transport_identity['retries']==0
 assert (s.ROOT/'transport/provider.sock').is_socket()
+worker_identity=json.loads((s.ROOT/'contribution-worker-identity.json').read_text())
+worker_pid=int(subprocess.check_output(['systemctl','show',os.environ.get('TALEVYR_BETA_CONTRIBUTIONS_UNIT','talevyr-beta-contributions.service'),'--property=MainPID','--value']))
+assert worker_identity['pid']==worker_pid and worker_identity['sha']==release.name
+assert Path('/proc/'+str(worker_pid)+'/cwd').resolve()==release
+for module,digest in worker_identity['modules'].items():
+    assert Path(module).resolve().is_relative_to(release)
+    assert hashlib.sha256(Path(module).read_bytes()).hexdigest()==digest
 if (s.ROOT/'finance.sqlite').exists():
     import sqlite3
     with sqlite3.connect('file:'+str(s.ROOT/'finance.sqlite')+'?mode=ro',uri=True) as financial:
         assert financial.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
-print(json.dumps({'ready':True,'sha':release.name,'portalPid':pid,'transportPid':transport_pid,'image':policy['image'],'ownerBinding':True,'productionModified':False}))
+print(json.dumps({'ready':True,'sha':release.name,'portalPid':pid,'transportPid':transport_pid,'contributionWorkerPid':worker_pid,'image':policy['image'],'ownerBinding':True,'productionModified':False}))

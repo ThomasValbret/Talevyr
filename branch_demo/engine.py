@@ -11199,7 +11199,7 @@ def _player_state_projection(state: dict[str, Any]) -> dict[str, Any]:
     public_scene = {
         key: deepcopy(scene.get(key))
         for key in (
-            'location', 'objective', 'danger', 'progress', 'threat', 'clockTarget',
+            'id', 'location', 'objective', 'danger', 'progress', 'threat', 'clockTarget',
             'status', 'round', 'turnOrder', 'turnCursor', 'flowMode', 'flowLabel',
             'activeActorId', 'activeActorName', 'runtimePhase', 'reactionWindow',
         )

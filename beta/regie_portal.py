@@ -60,6 +60,24 @@ def financial_captures(space, party, branch):
     return captures
 
 
+def contribution_captures(space, party, branch):
+    """Present control-plane lifecycle, never a reconstructed fictional instant.
+
+    Called only inside the narrative-authorized bundle. Deliberately excludes
+    dispatch envelopes, capabilities and private configuration references.
+    """
+    import sqlite3
+    path=s.ROOT/'control.sqlite'
+    with sqlite3.connect(path.as_uri()+'?mode=ro',uri=True) as c:
+        c.row_factory=sqlite3.Row
+        if not c.execute("SELECT 1 FROM sqlite_master WHERE name='contributions'").fetchone():return []
+        fields='id,native,user,actor,type,text,submitted_revision,requested_audience,decided_audience,received,updated,status,reason,native_command,dispatch_started,finished,observed_context'
+        rows=[]
+        for r in c.execute('SELECT '+fields+' FROM contributions WHERE space=? AND party=? AND native=? ORDER BY seq',(space,party,branch)):
+            item=dict(r);observed=json.loads(item.pop('observed_context') or '{}');item['actorLabel']=str(observed.get('actorLabel') or 'non capturé');rows.append(item)
+        return rows
+
+
 def merge_captures(data, attempts):
     data = {**data, 'steps': list(data.get('steps', []))}
     all_attempts = {x['id']: x for x in data.get('attempts', [])}
@@ -145,6 +163,8 @@ def install(api):
             raise HTTPException(409, 'La branche courante a changé. Sélectionnez explicitement la branche historique.')
         from branch_demo.regie import clean
         result = select_bundle(merge_captures(data, financial_captures(space, party, chosen)), run, step)
+        result['contributions']=contribution_captures(space,party,chosen)
+        result['contributionNotice']='Journal durable de réception et état actuel du traitement, hors fiction. Ce panneau ne reconstruit pas un état fictionnel au point sélectionné; les commandes relient les captures natives et tentatives.'
         result['context'] = {'space': space, 'party': party, 'partyName': latest['name'],
                              'branch': chosen, 'currentBranch': latest['native'], 'branches': now_sources,
                              'run': run, 'step': step, 'historical': chosen != latest['native']}
