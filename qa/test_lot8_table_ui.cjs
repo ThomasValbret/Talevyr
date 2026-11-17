@@ -40,14 +40,12 @@ test('human roll wait is distinguished from a provider pause',()=>{const h=fixtu
  h.view.tablePacing={autoEnabled:true,reason:'roll'};h.w.dispatchEvent(new h.w.Event('talevyr:context'));
  assert.match(h.d.querySelector('#table-pacing-status').textContent,/jet est attendu/);
 }finally{h.close();}});
-test('free text questions route to speech; announced attacks remain actions',()=>{
+test('free text preserves Auto until the authoritative server interpretation',()=>{
  const vm=require('node:vm'),source=fs.readFileSync(path.join(__dirname,'../branch_demo_static/play-assets/table.js'),'utf8');
- const fn=source.slice(source.indexOf('function inferDeclarationExpressionClass('),source.indexOf('\nfunction populateDeclarationActorSelect'));
- const ctx={};vm.createContext(ctx);vm.runInContext(fn,ctx);
- assert.equal(ctx.inferDeclarationExpressionClass('Bob, tu viens avec moi ?'),'roleplay_utterance');
- assert.equal(ctx.inferDeclarationExpressionClass('Où est la sortie ?'),'roleplay_utterance');
- assert.equal(ctx.inferDeclarationExpressionClass('Je tente de forcer la porte.'),'declared_intent');
- assert.equal(ctx.inferDeclarationExpressionClass('/ooc je reviens'),'table_talk');
+ const fn=source.slice(source.indexOf('function declarationScenePayload('),source.indexOf('\nfunction populateDeclarationActorSelect'));
+ const ctx={state:{ui:{assistedDeclaration:false}},els:{expressionClass:{value:'auto'}}};vm.createContext(ctx);vm.runInContext(fn,ctx);
+ for(const text of ['Bob, tu viens avec moi ?','Où est la sortie ?','Je tente de forcer la porte.','/ooc je reviens']){const p=ctx.declarationScenePayload(text);assert.equal(p.expressionMode,'auto');assert.equal(p.expressionClass,'auto');}
+ ctx.els.expressionClass.value='declared_intent';assert.equal(ctx.declarationScenePayload('Je tente de forcer la porte.').expressionMode,'declared_intent');
 });
 test('late polling never moves the session revision backwards',()=>{
  const vm=require('node:vm'),source=fs.readFileSync(path.join(__dirname,'../branch_demo_static/play-assets/table.js'),'utf8');

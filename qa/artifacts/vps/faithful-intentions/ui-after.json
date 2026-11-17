@@ -1,18 +1,19 @@
 {
   "kind": "targeted_js_dom_and_orchestration",
-  "executedAt": "2026-11-17T19:33:40.264301+00:00",
+  "executedAt": "2026-11-17T19:34:23.109262+00:00",
   "sourceRoot": "/opt/talevyr-worktrees/faithful-intentions",
   "base": "dfc447325e6edc34c045ba2b62c132620dd550a2",
-  "command": "NODE_PATH=/tmp/talevyr-qa-jsdom26/node_modules node --test qa/test_table_ui.cjs qa/test_lot16_contributions_ui.cjs qa/test_lot_f_locations.cjs qa/test_lot17_regie_lazy.cjs",
-  "tests": 39,
-  "passed": 39,
+  "command": "NODE_PATH=/tmp/talevyr-qa-jsdom26/node_modules node --test qa/test_table_ui.cjs qa/test_lot16_contributions_ui.cjs qa/test_lot8_table_ui.cjs qa/test_lot_f_locations.cjs qa/test_lot17_regie_lazy.cjs",
+  "tests": 47,
+  "passed": 47,
   "failed": 0,
   "sha256": {
     "branch_demo_static/play-assets/table.js": "5e3d071943d3a78c3f9a261c9a2017245c4f0f874697531861bfa1d0e744664e",
     "branch_demo_static/play-assets/table-contributions.js": "2c21cd94bd4e54c1f99d3c85306ccc52d3bc7ffad8317736f69297851672ad21",
     "branch_demo_static/table.html": "252d476db20d481d760318768ae9079d9cd5759a81321beb20c7a3310887a2c7",
     "qa/test_table_ui.cjs": "8e2e6e218f4f40b26727c481d87214798d320cc75ff5bd11d6daf6c38b18bac4",
-    "qa/test_lot16_contributions_ui.cjs": "e7702e81ff1b430376b0bd37709530267be32d0123f2e3b85c5aee371140978f"
+    "qa/test_lot16_contributions_ui.cjs": "ca03cb0b04dd37a31d415388e47cb8edd0cd84c4d73313c133a396b448cbff41",
+    "qa/test_lot8_table_ui.cjs": "3b1676692bb775706e4b212b31cfcab85118944bd0c2eec67fb9a424633a25a9"
   },
   "limits": [
     "JSDOM, not real browser observation",

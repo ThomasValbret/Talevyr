@@ -9,7 +9,7 @@ function fixture({storage,account='alice',server}={}){
  let session='native-1',actor='actor-'+account,refreshes=0,nativePosts=0,n=0;const calls=[];
  const rows=server||[],ctx={space:'A',party:'P',native:session,actor,seat:'seat-'+account,partyName:'La partie de test'};
  w.state={authorityRevision:7,live:{view:{authority:{revision:3},view:{knowledge:{entries:[],answers:[]}}}},ui:{assistedDeclaration:false}};
- w.currentSessionId=()=>session;w.currentActorId=()=>actor;w.inferDeclarationExpressionClass=()=> 'roleplay_utterance';w.refreshLiveMirror=()=>{refreshes++;return Promise.resolve()};
+ w.currentSessionId=()=>session;w.currentActorId=()=>actor;w.refreshLiveMirror=()=>{refreshes++;return Promise.resolve()};
  w.setInterval=()=>1;w.clearInterval=()=>{};Object.defineProperty(w.crypto,'randomUUID',{value:()=>`stable-${account}-${++n}`});
  d.getElementById('table-send-declaration').addEventListener('click',()=>nativePosts++);d.getElementById('knowledge-ask').onclick=()=>nativePosts++;
  let handler=async(url,options={})=>{
