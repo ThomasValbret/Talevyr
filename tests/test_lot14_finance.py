@@ -77,3 +77,125 @@ def test_financier_does_not_receive_narrative_or_other_financier(funded):
     assert users['member131'][1].get('/api/beta/finance').json()['spend']['rows']==[]
     public=c.get('/api/beta/finance').text
     assert 'synthetic-opaque-key' not in public and 'Même intention' not in public
+
+
+def admit_participant(w, name='member131'):
+    c,s,h,users,spaces,parties,api,rpc=w
+    uid,client,headers=users[name]
+    assert c.put('/api/beta/spaces/'+spaces['a']+'/members',json={'user':uid,'role':'player','active':True},headers=h).status_code==200
+    assert c.put(base(spaces['a'],parties['a'])+'/participants',json={'user':uid,'active':True},headers=h).status_code==200
+    return uid,client,headers
+
+
+def test_completed_receipt_cannot_be_reassigned_to_another_active_participant(funded):
+    w,f,key,g,ctx,payload=funded
+    uid,client,headers=admit_participant(w)
+    from beta.provider_transport import execute
+    sends=[]
+    def sender(*args):
+        sends.append(1)
+        return {'choices':[{'message':{'content':'Résultat du premier acteur'}}],'usage':{'prompt_tokens':2,'completion_tokens':1},'service_tier':'flex'}
+    first=execute(ctx,payload,sender)
+    with pytest.raises(HTTPException) as exc:
+        execute({**ctx,'account':uid},payload,sender)
+    assert exc.value.status_code in (403,409)
+    assert len(sends)==1
+    with f.db() as db:
+        rows=list(db.execute('SELECT attempt,account FROM financial_context'))
+    assert len(rows)==1 and rows[0]['attempt']==first['attemptId'] and rows[0]['account']==ctx['account']
+
+
+def test_lower_ceiling_preserves_engagement_and_blocks_new_admission(funded):
+    w,f,key,g,ctx,payload=funded;c,s,h,*_=w
+    ident=f.reserve(ctx,payload)['id'];f.engage(ident)
+    original=f.spend(owner=ctx['account'])['reservationsUsd']
+    changed=c.patch('/api/beta/finance/grants/'+g,json={'ceilingUsd':'0.000000001'},headers=h)
+    assert changed.status_code==200 and changed.json()['engagementsPreserved'] is True
+    assert f.spend(owner=ctx['account'])['reservationsUsd']==original
+    with pytest.raises(HTTPException) as exc:f.reserve({**ctx,'command':'after-lowered-cap'},payload)
+    assert exc.value.status_code==409
+    f.finish(ident,response={'usage':{'prompt_tokens':2,'completion_tokens':1},'service_tier':'flex'})
+    after=f.spend(owner=ctx['account'])
+    assert __import__('decimal').Decimal(after['estimatedUsd'])==__import__('decimal').Decimal('0.0000005') and after['reservationsUsd']=='0'
+    assert len(after['rows'])==1
+    with pytest.raises(HTTPException):f.reserve({**ctx,'command':'after-known-cost'},payload)
+
+
+@pytest.mark.parametrize('withdrawal',['account','membership','participation'])
+def test_revocation_before_engagement_blocks_transport(funded,withdrawal):
+    w,f,key,g,ctx,payload=funded;c,s,h,*_=w
+    uid,client,headers=admit_participant(w)
+    ident=f.reserve({**ctx,'account':uid},payload)['id']
+    if withdrawal=='account':
+        result=c.patch('/api/beta/admin/users/'+uid,json={'status':'suspended'},headers=h)
+    elif withdrawal=='membership':
+        result=c.put('/api/beta/spaces/'+ctx['space']+'/members',json={'user':uid,'role':'player','active':False},headers=h)
+    else:
+        result=c.put(base(ctx['space'],ctx['party'])+'/participants',json={'user':uid,'active':False},headers=h)
+    assert result.status_code==200
+    with pytest.raises(HTTPException) as exc:f.engage(ident)
+    assert exc.value.status_code in (401,403)
+    assert f.get_attempt(ident)['status']=='reserved'
+    with f.db() as db:assert db.execute('SELECT count(*) FROM attempts').fetchone()[0]==1
+
+
+def test_copy_does_not_duplicate_history_or_delegations(funded):
+    w,f,key,g,ctx,payload=funded;c,s,h,*_=w
+    ident=f.reserve(ctx,payload)['id'];f.engage(ident);f.finish(ident,response={'usage':{'prompt_tokens':2,'completion_tokens':1},'service_tier':'flex'})
+    before=f.spend(owner=ctx['account']);copy=s.uid()
+    with s.db() as cp:
+        cp.execute('INSERT INTO parties SELECT ?,space,?, ?,op,join_code,status,created_by,? FROM parties WHERE id=?',(copy,'Copie synthétique','copied-native','copy-request-14',ctx['party']))
+        cp.execute('INSERT INTO participants(party,user,active) VALUES (?,?,1)',(copy,ctx['account']))
+        cp.execute('INSERT INTO party_sources VALUES (?,?)',(copy,'copied-native'))
+    assert f.spend(party=copy)['rows']==[]
+    with pytest.raises(HTTPException) as exc:f.reserve({**ctx,'party':copy,'sid':'copied-native'},payload)
+    assert exc.value.status_code==409
+    assert f.spend(owner=ctx['account'])==before
+    with f.db() as db:
+        assert db.execute('SELECT count(*) FROM grants WHERE party=?',(copy,)).fetchone()[0]==0
+        assert db.execute('SELECT count(*) FROM attempts').fetchone()[0]==1
+
+
+def test_same_funder_two_instances_have_distinct_credentials_and_scopes(funded):
+    w,f,key_a,g_a,ctx,payload=funded;c,s,h,users,spaces,parties,*_=w
+    owner_b,client_b,headers_b=users['ownerb131']
+    assert client_b.put('/api/beta/spaces/'+spaces['b']+'/members',json={'user':ctx['account'],'role':'player','active':True},headers=headers_b).status_code==200
+    bp=base(spaces['b'],parties['b'])
+    assert client_b.put(bp+'/participants',json={'user':ctx['account'],'active':True},headers=headers_b).status_code==200
+    # Redeposition of the same synthetic secret is an independent act/identity.
+    key_b=c.post('/api/beta/finance/connections',json={'space':spaces['b'],'provider':'openai','alias':'Autre instance synthétique','secret':'synthetic-opaque-key-NOT-REAL','ceilingUsd':'1'},headers=h)
+    assert key_b.status_code==200 and key_b.json()['id']!=key_a
+    body={'credentialId':key_b.json()['id'],'roles':['gm_presenter'],'models':['gpt-6-luna'],'modes':['flex'],'ceilingUsd':'1','requestId':'independent-consent-b'}
+    grant_b=c.post(bp+'/financing',json=body,headers=h);assert grant_b.status_code==200
+    assert c.post(bp+'/financing',json={**body,'credentialId':key_a,'requestId':'cross-scope-consent'},headers=h).status_code==403
+    assert client_b.patch(bp+'/financing',json={'role':'gm_presenter','grantId':g_a},headers=headers_b).status_code==403
+    assert client_b.patch(bp+'/financing',json={'role':'gm_presenter','grantId':grant_b.json()['id']},headers=headers_b).status_code==200
+    one=f.reserve(ctx,payload)
+    two=f.reserve({**ctx,'space':spaces['b'],'party':parties['b'],'sid':'native-b'},payload)
+    assert one['id']!=two['id']
+    with f.db() as db:
+        refs={r['space']:r['credential'] for r in db.execute('SELECT space,credential FROM financial_context')}
+    assert refs=={spaces['a']:key_a,spaces['b']:key_b.json()['id']}
+    assert len(f.spend(owner=ctx['account'])['rows'])==2
+
+
+def test_no_sqlite_transaction_spans_provider_network(funded):
+    import sqlite3,time
+    w,f,key,g,ctx,payload=funded;c,s,h,users,spaces,parties,*_=w
+    from beta.provider_transport import execute
+    observed={}
+    def sender(*args):
+        started=time.monotonic()
+        # Independent connections would fail promptly if admission retained a
+        # writer transaction while this simulated upstream is executing.
+        for path in [s.ROOT/'control.sqlite',f.path()]:
+            with sqlite3.connect(path,timeout=.25) as db:
+                db.execute('BEGIN IMMEDIATE')
+                if path.name=='control.sqlite':db.execute('UPDATE users SET preferences=? WHERE id=?',(json.dumps({'language':'en'}),ctx['account']))
+        other=users['ownerb131'][1].get(base(spaces['b'],parties['b']))
+        assert other.status_code==200
+        observed['seconds']=time.monotonic()-started
+        return {'usage':{'prompt_tokens':2,'completion_tokens':1},'service_tier':'flex'}
+    result=execute(ctx,payload,sender)
+    assert result['applicationAllowed'] is True and observed['seconds']<.5
+    with s.db() as cp:assert json.loads(cp.execute('SELECT preferences FROM users WHERE id=?',(ctx['account'],)).fetchone()[0])=={'language':'en'}
