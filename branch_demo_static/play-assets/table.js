@@ -987,16 +987,15 @@ function declarationActorRows() {
   return rows;
 }
 
-function inferDeclarationExpressionClass(text, addressedToActorId = '', mechanicalTargetId = '') {
-  const original = String(text || '').trim();
-  const lower = original.toLowerCase();
-  if (mechanicalTargetId) return 'declared_intent';
-  if (lower.startsWith('/ooc') || lower.startsWith('/table') || lower.startsWith('/meta') || lower.startsWith('[ooc]') || (lower.startsWith('((') && lower.endsWith('))'))) return 'table_talk';
-  const looksLikeSpeech = original.startsWith('"') || original.startsWith('«') || lower.startsWith('je dis') || lower.startsWith("j'dis") || lower.startsWith('i say') || /^(?:[a-zÀ-ſ][a-zÀ-ſ0-9 _'’-]{0,40}:\s)/i.test(original);
-  const looksMechanical = /(j'essaie|j essaie|je tente|i try|i attempt|j'interroge|je questionne|j'attaque|j utilise|j'utilise|j'examine|je fouille|je crochette)/.test(lower);
-  if ((looksLikeSpeech || original.includes('?') || /^[a-zÀ-ſ][a-zÀ-ſ0-9 _'’-]{0,40},\s/i.test(original)) && !looksMechanical) return 'roleplay_utterance';
-  if (addressedToActorId && !looksMechanical) return 'roleplay_utterance';
-  return 'declared_intent';
+function declarationScenePayload(text) {
+  // Interpretation has one server owner. Auto is never silently converted into
+  // an explicit speech/action choice by this browser.
+  const selected = String(els.expressionClass?.value || 'auto');
+  const expressionMode = ['auto', 'declared_intent', 'roleplay_utterance', 'table_talk'].includes(selected) ? selected : 'auto';
+  const assisted = Boolean(state.ui.assistedDeclaration);
+  const addressedToActorId = assisted ? String(els.addressedActor?.value || '') : '';
+  const targetActorId = assisted && ['auto', 'declared_intent'].includes(expressionMode) ? String(els.mechanicalTarget?.value || '') : '';
+  return { expressionMode, expressionClass: 'auto', addressedToActorId, targetActorId };
 }
 
 function populateDeclarationActorSelect(selectEl, options, placeholder) {
@@ -1022,21 +1021,20 @@ function applyDeclarationAidState() {
   const enabled = Boolean(state.ui.assistedDeclaration);
   if (els.assistedDeclarationEnabled) els.assistedDeclarationEnabled.checked = enabled;
   setHidden(els.assistedDeclarationFields, !enabled);
-  const text = String(els.declarationInput?.value || '').trim();
-  const addressedToActorId = String(els.addressedActor?.value || '');
-  const mechanicalTargetId = String(els.mechanicalTarget?.value || '');
-  const selectedMode = String(els.expressionClass?.value || 'auto');
-  const effectiveMode = selectedMode === 'auto' ? inferDeclarationExpressionClass(text, addressedToActorId, mechanicalTargetId) : selectedMode;
+  const mode = declarationScenePayload(String(els.declarationInput?.value || '')).expressionMode;
+  const addressedToActorId = enabled ? String(els.addressedActor?.value || '') : '';
+  const mechanicalTargetId = enabled ? String(els.mechanicalTarget?.value || '') : '';
   const addressedLabel = addressedToActorId ? ` Destinataire : ${els.addressedActor?.selectedOptions?.[0]?.textContent || addressedToActorId}.` : '';
-  const targetLabel = mechanicalTargetId ? ` Cible : ${els.mechanicalTarget?.selectedOptions?.[0]?.textContent || mechanicalTargetId}.` : '';
+  const targetLabel = mechanicalTargetId && ['auto', 'declared_intent'].includes(mode) ? ` Cible : ${els.mechanicalTarget?.selectedOptions?.[0]?.textContent || mechanicalTargetId}.` : '';
+  const hints = {
+    auto: 'Auto : le texte sera interprété au dépôt. Si son sens change matériellement ce qui doit être tenté, une précision vous sera demandée avant traitement.',
+    declared_intent: 'Action / tentative : vous annoncez ce que votre personnage essaie. Les règles peuvent demander un jet, ou résoudre sans jet ; ce choix ne donne ni réussite ni progression.',
+    roleplay_utterance: 'Parole en jeu : votre personnage parle. Persuader, menacer, négocier ou accepter un engagement reste soumis aux règles et validations de la partie.',
+    table_talk: 'Hors jeu : vous vous adressez aux personnes autour de la table, sans décrire une action de votre personnage.'
+  };
   if (els.assistedDeclarationHint) {
-    els.assistedDeclarationHint.textContent = !enabled
-      ? 'Mode simple : texte libre seulement. Le portail laisse le moteur inférer parole, réplique ou tentative.'
-      : effectiveMode === 'table_talk'
-        ? `Mode assisté actif : la ligne partira comme parole de table publique, sans effet mécanique direct.${addressedLabel}`
-        : effectiveMode === 'roleplay_utterance'
-          ? `Mode assisté actif : la ligne partira comme parole en jeu publique. Le moteur pourra encore arbitrer ensuite si la scène lui donne un enjeu social.${addressedLabel}`
-          : `Mode assisté actif : la ligne partira comme tentative/action. Le MJ pourra demander un jet ou résoudre selon les règles.${addressedLabel}${targetLabel}`;
+    const hint = hints[mode] + addressedLabel + targetLabel;
+    if (els.assistedDeclarationHint.textContent !== hint) els.assistedDeclarationHint.textContent = hint;
   }
   if (els.sendDeclaration) {
     const repeat = state.live.view?.view?.clarification?.pending?.viewerCanRepeat;
@@ -2397,16 +2395,11 @@ async function generateBiographies() {
 async function submitDeclaration() {
   const sid = currentSessionId();
   const actorId = currentActorId();
-  const text = String(els.declarationInput.value || '').trim();
-  if (!sid || !actorId || !text || state.declarationPending) return;
+  const text = String(els.declarationInput.value || '');
+  if (!sid || !actorId || !text.trim() || state.declarationPending) return;
   state.declarationPending = true;
   els.sendDeclaration.setAttribute('aria-busy', 'true');
-  const assisted = Boolean(state.ui.assistedDeclaration);
-  const selectedMode = String(els.expressionClass?.value || 'auto');
-  const addressedToActorId = assisted ? String(els.addressedActor?.value || '') : '';
-  const mechanicalTargetId = assisted ? String(els.mechanicalTarget?.value || '') : '';
-  const expressionClass = assisted && selectedMode !== 'auto' ? selectedMode : inferDeclarationExpressionClass(text, addressedToActorId, mechanicalTargetId);
-  const payload = { actorId, text, expressionClass, addressedToActorId, targetActorId: expressionClass === 'declared_intent' ? mechanicalTargetId : '' };
+  const payload = { actorId, text, ...declarationScenePayload(text) };
   startTurnStream();
   els.sendDeclaration.disabled = true;
   setTableActionStatus('pending', 'Déclaration envoyée', 'Le monde répond. Votre texte reste ici tant que la table ne l’a pas accepté.');
@@ -2418,7 +2411,7 @@ async function submitDeclaration() {
       activityLabel: 'Le monde répond…',
     });
     // Preserve a next declaration typed while this request was in flight.
-    if (String(els.declarationInput.value || '').trim() === text) els.declarationInput.value = '';
+    if (String(els.declarationInput.value || '') === text && JSON.stringify({actorId, text, ...declarationScenePayload(text)}) === JSON.stringify(payload)) els.declarationInput.value = '';
     window.dispatchEvent(new CustomEvent('talevyr:declaration-accepted'));
     if (submitted.knowledge) {
       document.querySelector('[data-table-pane="knowledge"]')?.click();

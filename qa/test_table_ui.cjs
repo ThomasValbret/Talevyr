@@ -52,13 +52,13 @@ function declarationHarness() {
   const c = {state:{ui:{assistedDeclaration:false},live:{},declarationPending:false},
     els:{declarationInput:{value:'Je parle au gardien.'},sendDeclaration:{disabled:false,setAttribute:noop}},
     currentSessionId:()=> 'test-session', currentActorId:()=> 'actor-1',
-    inferDeclarationExpressionClass:()=> 'declared_intent', startTurnStream:noop,
+    startTurnStream:noop,
     setTableActionStatus:noop, applyDeclarationAidState:noop,
     refreshLiveMirror:async()=>{}, console:{error:noop},
     window:{setTimeout:noop,dispatchEvent:noop}, CustomEvent:class {},
     getJson:()=>{calls++;return result;},
   };
-  load(c, ['submitDeclaration']);
+  load(c, ['declarationScenePayload','submitDeclaration']);
   return {c, resolve, reject, calls:()=>calls};
 }
 test('a rapid second submit issues only one command', async () => {
@@ -110,4 +110,17 @@ test('material completion label consumes only an authorized completed projection
  const c={};load(c,['materialObjectiveStatus']);
  assert.equal(c.materialObjectiveStatus({state:{scene:{status:'resolved',completionReason:'validated_material_effect'}}}),'Objectif accompli : effet matériel vérifié');
  for(const scene of [{status:'active',completionReason:'validated_material_effect'},{status:'resolved'},{status:'active',preparedObjective:{secret:'not displayed'}}])assert.equal(c.materialObjectiveStatus({state:{scene}}),'');
+});
+
+test('browser carries requested mode without inferring class from punctuation or vocabulary',()=>{
+ const c={state:{ui:{assistedDeclaration:false}},els:{expressionClass:{value:'auto'}}};load(c,['declarationScenePayload']);
+ for(const text of ['Avec les précautions expliquées sur place, je reprends le joint de la vanne sans déplacer les repères, en conservant la cale pendant le travail.','Je reprends le joint de la vanne sans déplacer les repères, en conservant la cale pendant le travail.','Après avoir vérifié les appuis, je remets la courroie en tension.','Je préviens le groupe : « Je m’en occupe », puis je cale le support.','Demain, si le temps le permet, je regarderai le treuil.']){const p=c.declarationScenePayload(text);assert.equal(p.expressionMode,'auto');assert.equal(p.expressionClass,'auto');}
+ c.els.expressionClass.value='declared_intent';assert.equal(c.declarationScenePayload('').expressionMode,'declared_intent');
+ c.state.ui.assistedDeclaration=true;c.els.addressedActor={value:'addressed'};c.els.mechanicalTarget={value:'target'};
+ for(const mode of ['auto','declared_intent']){c.els.expressionClass.value=mode;assert.equal(c.declarationScenePayload('').targetActorId,'target');}
+ c.els.expressionClass.value='roleplay_utterance';const p=c.declarationScenePayload('');assert.equal(p.addressedToActorId,'addressed');assert.equal(p.targetActorId,'');
+});
+
+test('native acknowledgement preserves an unchanged text whose requested mode changed',async()=>{
+ const h=declarationHarness();h.c.els.expressionClass={value:'declared_intent'};const first=h.c.submitDeclaration();h.c.els.expressionClass.value='roleplay_utterance';h.resolve({});await first;assert.equal(h.c.els.declarationInput.value,'Je parle au gardien.');
 });

@@ -10,11 +10,12 @@
     const scope=[account.id,ctx.space,ctx.party,ctx.native,ctx.actor].map(encodeURIComponent).join(':');
     const draftKey='talevyr:contribution-draft:'+scope,pendingKey='talevyr:contribution-pending:'+scope;
     let active=true,busy=false,polling=false,firstContext=false,timer=0,rows=[],generation=0,refreshing=false,renderSignature="";
-    let draft={mode:'scene',sceneText:'',privateText:'',knowledgeText:''},pending=[];
+    let draft={mode:'scene',expressionMode:'auto',sceneText:'',privateText:'',knowledgeText:''},pending=[];
     const read=key=>{try{return JSON.parse(storage.getItem(key)||'null')}catch(_){return null}};
     const write=(key,value)=>{try{storage.setItem(key,JSON.stringify(value));return true}catch(_){return false}};
     const saved=read(draftKey);if(saved && typeof saved==='object')draft={...draft,...saved};
     if(!['scene','private_question'].includes(draft.mode))draft.mode='scene';
+    if(!['auto','declared_intent','roleplay_utterance','table_talk'].includes(draft.expressionMode))draft.expressionMode='auto';
     const stored=read(pendingKey);if(Array.isArray(stored))pending=stored.filter(e=>e && e.native===ctx.native && e.actorId===ctx.actor && typeof e.id==='string');
     function nativeState(){try{return state}catch(_){return null}}
     function sameContext(){
@@ -40,15 +41,17 @@
     const list=node(panel,'div',undefined,{id:'beta-contribution-list'});
     if(question){const qhelp=node(question.parentElement,'p','Question privée : uniquement ce que votre personnage peut savoir. Ce mode ne permet pas une action mécanique secrète. Votre texte et la réponse sont réservés à vous et aux habilitations MJ/audit. Partager une réponse reste une action distincte.',{class:'hint',id:'beta-private-question-help'});question.setAttribute('aria-describedby',qhelp.id);}
     function message(text){if(status.textContent!==text)status.textContent=text;}
-    function saveDraft(){if(!active)return;draft[draft.mode==='scene'?'sceneText':'privateText']=input.value;if(question)draft.knowledgeText=question.value;write(draftKey,draft)}
-    function restoreDraft(){input.value=String(draft[draft.mode==='scene'?'sceneText':'privateText']||'');if(question)question.value=String(draft.knowledgeText||'')}
+    function saveDraft(){if(!active)return;draft.expressionMode=String($('table-expression-class')?.value||draft.expressionMode||'auto');draft[draft.mode==='scene'?'sceneText':'privateText']=input.value;if(question)draft.knowledgeText=question.value;write(draftKey,draft)}
+    function restoreDraft(){input.value=String(draft[draft.mode==='scene'?'sceneText':'privateText']||'');if(question)question.value=String(draft.knowledgeText||'');if($('table-expression-class'))$('table-expression-class').value=draft.expressionMode;try{applyDeclarationAidState()}catch(_){}}
     function renderReconsideration(){
       reconsideration.replaceChildren();reconsideration.hidden=!draft.supersedes;
       if(!draft.supersedes)return;
       const original=rows.find(r=>r.id===draft.supersedes);
-      node(reconsideration,'strong','Intention à réexaminer avant un nouvel envoi');
+      const question=original?.interpretation?.question;
+      node(reconsideration,'strong',question?'Intention à préciser avant un nouvel envoi':'Intention à réexaminer avant un nouvel envoi');
       node(reconsideration,'p',original?.text||'Texte initial conservé dans votre reçu d’origine.');
-      node(reconsideration,'p','La situation ou le contexte de cet envoi a changé. Relisez la table, puis confirmez ce texte ou adaptez-le ci-dessous. L’intention initiale reste conservée; cette décision créera un nouvel envoi lié, sans rejouer l’ancienne commande.');
+      node(reconsideration,'p',question?'Choisissez Parole ou Action, ou précisez votre texte, puis confirmez ce nouvel envoi. Rien n’a encore été exécuté ; le reçu et le texte d’origine restent conservés.':'La situation ou le contexte de cet envoi a changé. Relisez la table, puis confirmez ce texte ou adaptez-le ci-dessous. L’intention initiale reste conservée; cette décision créera un nouvel envoi lié, sans rejouer l’ancienne commande.');
+      if(question)node(reconsideration,'p',question);
       for(const change of draft.reconsiderationChanges||[])node(reconsideration,'p',change);
       if(original?.originalKnownPosition)node(reconsideration,'p','Votre position connue lors du dépôt : '+original.originalKnownPosition);
       const position=draft.reconsiderationPosition;
@@ -80,12 +83,14 @@
       help.textContent=mode.value==='private_question'?'Privé : question sur le savoir de votre personnage, pas une action secrète. Votre réponse ne sera pas partagée sans une action distincte.':'Audience : toute la table par le parcours normal de la scène, même si vous vous adressez à un personnage précis. La réception seule ne publie pas encore une conséquence.';
       if(active){send.disabled=busy||!valid||!input.value.trim();send.textContent=draft.supersedes?'Confirmer cette intention adaptée':mode.value==='private_question'?'Déposer la question privée':'Déposer à la table';send.setAttribute('aria-busy',String(busy));input.disabled=!valid;}
       const aids=$('table-declaration-aids');if(aids)aids.hidden=mode.value==='private_question';
+      const nature=$('table-intention-mode');if(nature)nature.hidden=mode.value==='private_question';
+      if($('table-expression-class'))$('table-expression-class').disabled=!active||mode.value==='private_question';
       if($('knowledge-ask'))$('knowledge-ask').disabled=busy||!valid;
     }
     function relinquish(text){
       if(!active)return;active=false;generation++;clearInterval(timer);input.value='';input.disabled=true;send.disabled=true;
       if(question)question.value='';for(const id of ['knowledge-entries','knowledge-answers'])$(id)?.replaceChildren();
-      rows=[];list.replaceChildren();reconsideration.replaceChildren();reconsideration.hidden=true;mode.disabled=true;message(text);
+      rows=[];list.replaceChildren();reconsideration.replaceChildren();reconsideration.hidden=true;mode.disabled=true;if($('table-expression-class'))$('table-expression-class').disabled=true;message(text);
     }
     function parseDate(value){const d=new Date(typeof value==='number'?value*1000:value);return Number.isFinite(d.getTime())?d:null}
     function formatDate(value){const d=parseDate(value);return d?new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'long'}).format(d):'Date non disponible'}
@@ -100,6 +105,7 @@
         node(details,'summary',(LABELS[row.status]||'État à vérifier')+' · '+(row.type==='private_question'?'Question privée':'Contribution à la table'));
         node(details,'p',row.text);node(details,'p',(row.actorLabel||row.actorName)?('Personnage : '+(row.actorLabel||row.actorName)):(row.actorId===ctx.actor?'Votre personnage associé à cet envoi.':'Personnage antérieurement associé : aucune réattribution à votre personnage actuel.'));node(details,'p',row.audience?.label||(row.type==='private_question'?'Privée : auteur et habilitations MJ/audit.':'Audience : table.'));
         if(row.historicalBranch || row.native!==ctx.native)node(details,'p',row.historicalBranch?'Branche antérieure : cet envoi ne sera pas réattribué à votre branche actuelle.':'Autre branche : ce résultat reste lié à son contexte d’origine, pas à cette page.');
+        if(row.type==='scene'&&row.interpretation){const i=row.interpretation,labels={auto:'Auto',declared_intent:'Action / tentative',roleplay_utterance:'Parole en jeu',table_talk:'Parole hors jeu'};node(details,'p',i.origin==='legacy_non_attested'?'Le mode choisi n’a pas été conservé pour cet ancien envoi.':'Votre choix : '+(labels[i.mode]||'à vérifier')+'.');if(i.retainedClass)node(details,'p','Traitement retenu : '+(labels[i.retainedClass]||'à préciser')+'.');if(i.question)node(details,'p',i.question);}
         node(details,'time','Reçue le '+formatDate(row.receivedAt));if(row.contentRedacted)node(details,'p','Des secrets techniques ont été expurgés avant l’enregistrement. Le texte enregistré ci-dessus est celui transmis au moteur.');if(row.reason)node(details,'p',row.reason);
         const text=resultText(row);if(text){node(details,'h4',row.type==='private_question'?'Réponse privée':'Résultat ou décision');node(details,'p',text);}
         if(row.status==='done'&&!row.historicalBranch&&row.native===ctx.native){const b=node(details,'button',row.type==='private_question'?'Consulter mes savoirs':'Consulter le récit et les dés',{type:'button',class:'secondary'});b.onclick=()=>{document.querySelector('[data-table-pane="'+(row.type==='private_question'?'knowledge':'story')+'"]')?.click();if(sameContext()&&row.native===ctx.native)requestNativeRefresh();};}
@@ -108,7 +114,7 @@
         if(row.supersedes)node(details,'p','Nouvelle intention liée au reçu initial : '+row.supersedes);
         if(row.supersededBy)node(details,'p','Intention reprise explicitement dans le reçu : '+row.supersededBy+'. Son texte initial reste conservé ici.');
         if(row.status==='needs_confirmation'){
-          if(row.canReformulate&&row.actorId===ctx.actor){const b=node(details,'button','Relire la situation puis adapter',{type:'button',class:'secondary'});b.onclick=()=>void reconsider(row,b);}
+          if(row.canReformulate&&row.actorId===ctx.actor){const b=node(details,'button',row.interpretation?.question?'Préciser mon intention':'Relire la situation puis adapter',{type:'button',class:'secondary'});b.onclick=()=>void reconsider(row,b);}
           else if(!row.supersededBy)node(details,'p','Conservez ce reçu. Une demande déjà engagée ou liée à un autre personnage ne peut pas être confirmée ni rejouée depuis ce bouton.');
         }
         if(row.status==='uncertain')node(details,'p','Ne renvoyez pas une nouvelle commande : le service doit réconcilier le reçu existant. Aucun nouvel appel n’est lancé par cette consultation.');
@@ -135,8 +141,8 @@
       finally{polling=false;}
     }
     function clearAcknowledged(envelope){
-      if(mode.value===envelope.type && input.value.trim()===envelope.text && (envelope.type!=='scene'||JSON.stringify(scenePayload(envelope.text))===JSON.stringify(envelope.payload))){input.value='';if(envelope.supersedes===draft.supersedes)clearReconsideration();window.dispatchEvent(new CustomEvent('talevyr:declaration-accepted'));}
-      if(envelope.type==='private_question' && question?.value.trim()===envelope.text)question.value='';
+      if(mode.value===envelope.type && input.value===envelope.text && (envelope.type!=='scene'||JSON.stringify(scenePayload(envelope.text))===JSON.stringify(envelope.payload))){input.value='';if(envelope.supersedes===draft.supersedes)clearReconsideration();window.dispatchEvent(new CustomEvent('talevyr:declaration-accepted'));}
+      if(envelope.type==='private_question' && question?.value===envelope.text)question.value='';
       saveDraft();renderReconsideration();updateControls();
     }
     async function transmit(envelope){
@@ -153,18 +159,19 @@
       }finally{busy=false;if(active){updateControls();void poll()}}
     }
     function scenePayload(text){
+      if(typeof declarationScenePayload==='function')return declarationScenePayload(text);
+      // Compatibility with a standalone durable client: carry only the same
+      // control choice, never attempt another classification of the text.
       const s=nativeState(),assisted=Boolean(s?.ui?.assistedDeclaration),selected=String($('table-expression-class')?.value||'auto');
-      const addressed=assisted?String($('table-addressed-actor')?.value||''):'';const target=assisted?String($('table-mechanical-target')?.value||''):'';
-      let expressionClass=assisted&&selected!=='auto'?selected:'';
-      try{expressionClass||=inferDeclarationExpressionClass(text,addressed,target)}catch(_){expressionClass='roleplay_utterance'}
-      return {expressionClass,addressedToActorId:addressed,targetActorId:expressionClass==='declared_intent'?target:''};
+      const expressionMode=['auto','declared_intent','roleplay_utterance','table_talk'].includes(selected)?selected:'auto';
+      return {expressionMode,expressionClass:'auto',addressedToActorId:assisted?String($('table-addressed-actor')?.value||''):'',targetActorId:assisted&&['auto','declared_intent'].includes(expressionMode)?String($('table-mechanical-target')?.value||''):''};
     }
     async function submit(type=mode.value,topicId='',fromKnowledge=false){
       if(!sameContext()){message('Votre contexte de personnage a changé. Rouvrez cette partie depuis le portail; aucun envoi redirigé.');return}
       if(busy)return;
-      const text=String(fromKnowledge?(question?.value.trim()||(topicId?'Que sais-je sur ce sujet ?':'')):input.value.trim());
-      if(!text)return;
-      if(type==='private_question'&&!topicId&&!text.endsWith('?')){message('Ce mode attend une question sur vos connaissances. Ajoutez une question explicite; aucune conversion en action publique.');return}
+      const text=String(fromKnowledge?(question?.value||(topicId?'Que sais-je sur ce sujet ?':'')):input.value);
+      if(!text.trim())return;
+      if(type==='private_question'&&!topicId&&!text.trim().endsWith('?')){message('Ce mode attend une question sur vos connaissances. Ajoutez une question explicite; aucune conversion en action publique.');return}
       const rev=!fromKnowledge&&draft.supersedes?draft.reconsiderationRevision:revision();if(!Number.isInteger(rev)||rev<0){message('Lisez d’abord la projection de votre personnage. Votre brouillon est conservé.');return}
       saveDraft();const payload=type==='private_question'?(topicId?{topicId}:{}):scenePayload(text);
       const supersedes=fromKnowledge?'':String(draft.supersedes||'');
@@ -185,6 +192,7 @@
         const reviewedRevision=current?.authority?.revision;
         if(!Number.isInteger(reviewedRevision)||reviewedRevision<0)throw Error('Projection non attestée');
         draft.mode=row.type;mode.value=row.type;draft.supersedes=row.id;
+        if(row.type==='scene')draft.expressionMode=['auto','declared_intent','roleplay_utterance','table_talk'].includes(row.interpretation?.mode)?row.interpretation.mode:'auto';
         draft.reconsiderationRevision=reviewedRevision;
         draft.reconsiderationPosition=String(current?.view?.locations?.playerLocation||'');
         draft.reconsiderationChanges=knownChanges(row,current);
@@ -200,6 +208,7 @@
       catch(e){if(active&&generation===cycle)message(e.message)}finally{if(active)button.disabled=false}
     }
     mode.onchange=()=>{saveDraft();draft.mode=mode.value;restoreDraft();saveDraft();updateControls()};
+    $('table-expression-class')?.addEventListener('change',()=>{saveDraft();updateControls()});
     input.addEventListener('input',()=>{saveDraft();updateControls()});question?.addEventListener('input',saveDraft);
     document.addEventListener('click',event=>{
       const t=event.target.closest?.('#table-send-declaration,#knowledge-ask,[data-knowledge-topic]');if(!t)return;
