@@ -1,0 +1,93 @@
+{
+  "servingSha": "f37706289a72e84f16e1ce20448d49dc63f8e239",
+  "mainCase": "573da6ed-4dc0-4984-97e4-c4bacdce49d6",
+  "instants": [
+    {
+      "step": "87729d354976452ea85a010d9886419c",
+      "branch": "127fc835-5cb9-436a-a619-cf53f937bf1f",
+      "label": "accepted-preparation",
+      "capturedSha": "ea9e947d441125c02f27a4f3694dd86109ac0e66",
+      "command": "404c5faf7ad845fa9e2815939be6b2c8"
+    },
+    {
+      "step": "0adb197b75ed4171a0a57d7bb8d8915c",
+      "branch": "127fc835-5cb9-436a-a619-cf53f937bf1f",
+      "label": "partial",
+      "capturedSha": "ea9e947d441125c02f27a4f3694dd86109ac0e66",
+      "command": "contribution-5b4e3de76b38510b99ecfaf146a2b2c7"
+    },
+    {
+      "step": "ec06cc0a67ec4857a05c55b08ab53dc1",
+      "branch": "127fc835-5cb9-436a-a619-cf53f937bf1f",
+      "label": "complete",
+      "capturedSha": "ea9e947d441125c02f27a4f3694dd86109ac0e66",
+      "command": "contribution-a0dba2a7035a5ee798156eff69938883"
+    }
+  ],
+  "privateExports": [
+    {
+      "path": "/var/lib/talevyr-ordinary-preparation/stage/control/exports/ordinary-main/accepted-preparation.json",
+      "bytes": 1299014,
+      "sha256": "806f4c4c7b0ae24c41626881ad142d550c1f09a567c0fd2d884fa4722d871b63"
+    },
+    {
+      "path": "/var/lib/talevyr-ordinary-preparation/stage/control/exports/ordinary-main/accepted-preparation.html",
+      "bytes": 1379183,
+      "sha256": "edc4a31d9f2e727b887bbbc0908b152f8ed98ac5d56824674758c3f73bc89ac2"
+    },
+    {
+      "path": "/var/lib/talevyr-ordinary-preparation/stage/control/exports/ordinary-main/partial.json",
+      "bytes": 2317794,
+      "sha256": "bfe08fd02faecc97402a52b310d082362abdb1ba0be4520c696bbebb779596e2"
+    },
+    {
+      "path": "/var/lib/talevyr-ordinary-preparation/stage/control/exports/ordinary-main/partial.html",
+      "bytes": 2453829,
+      "sha256": "c435692c5a1be1bd05af2214653ceef4e28a2aa564bd07dafb0ef60501447b49"
+    },
+    {
+      "path": "/var/lib/talevyr-ordinary-preparation/stage/control/exports/ordinary-main/complete.json",
+      "bytes": 2410296,
+      "sha256": "69c36b9cc44c6080dfec583bb0f8ebf84064f690738d9c17b28b4981a39397c2"
+    },
+    {
+      "path": "/var/lib/talevyr-ordinary-preparation/stage/control/exports/ordinary-main/complete.html",
+      "bytes": 2551819,
+      "sha256": "4497e0e0818711390d9bd2b3136a4b470131f98045a9b940114faa9b2e53b7ea"
+    }
+  ],
+  "denials": [
+    {
+      "who": "alice",
+      "path": "/regie",
+      "status": 403
+    },
+    {
+      "who": "alice",
+      "path": "/regie/export.json",
+      "status": 403
+    },
+    {
+      "who": "alice",
+      "path": "/regie/export.html",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "path": "/regie",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "path": "/regie/export.json",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "path": "/regie/export.html",
+      "status": 403
+    }
+  ],
+  "noInferenceOrGameMutation": true,
+  "historicalContentNotReconstructed": true
+}
