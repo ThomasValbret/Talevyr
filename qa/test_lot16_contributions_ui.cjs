@@ -84,3 +84,8 @@ test('received contributions remain outside the native scene loading visibility 
  f.rows.push({id:'waiting-context',user:'alice',native:f.ctx.native,actorId:f.ctx.actor,text:'Texte durable pendant le chargement',type:'scene',status:'waiting',receivedAt:1700000000,reason:'Autre résolution en cours.'});await f.ui.poll();assert(panel.textContent.includes('Texte durable pendant le chargement'));assert(scene.classList.contains('hidden'),'reading the receipt does not force a scene projection open');
  }finally{f.close()}
 });
+
+test('server historical flag prevents stale-page results from refreshing the current branch',async()=>{
+ const f=fixture();try{await tick();f.rows.push({id:'historical-id',user:'alice',native:f.ctx.native,actorId:f.ctx.actor,historicalBranch:true,text:'Intention de la branche initiale',type:'scene',status:'done',receivedAt:1700000000,resultSummary:'Ancien résultat conservé.'});await f.ui.poll();assert.equal(f.refreshes,0);const panel=f.d.getElementById('beta-contribution-list');assert(panel.textContent.includes('Branche antérieure'));assert(panel.textContent.includes('Aucune ouverture'));assert(![...panel.querySelectorAll('button')].some(b=>b.textContent.includes('Consulter le récit')));
+ }finally{f.close()}
+});

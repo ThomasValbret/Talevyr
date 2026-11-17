@@ -65,10 +65,11 @@
         const details=node(a,'details',undefined,{'data-contribution':row.id});details.open=opened.has(row.id)||row.status==='uncertain'||row.status==='needs_confirmation';
         node(details,'summary',(LABELS[row.status]||'État à vérifier')+' · '+(row.type==='private_question'?'Question privée':'Contribution à la table'));
         node(details,'p',row.text);node(details,'p',(row.actorLabel||row.actorName)?('Personnage : '+(row.actorLabel||row.actorName)):(row.actorId===ctx.actor?'Votre personnage associé à cet envoi.':'Personnage antérieurement associé : aucune réattribution à votre personnage actuel.'));node(details,'p',row.audience?.label||(row.type==='private_question'?'Privée : auteur et habilitations MJ/audit.':'Audience : table.'));
-        if(row.native!==ctx.native)node(details,'p','Branche antérieure : cet envoi ne sera pas réattribué à votre branche actuelle.');
+        if(row.historicalBranch || row.native!==ctx.native)node(details,'p',row.historicalBranch?'Branche antérieure : cet envoi ne sera pas réattribué à votre branche actuelle.':'Autre branche : ce résultat reste lié à son contexte d’origine, pas à cette page.');
         node(details,'time','Reçue le '+formatDate(row.receivedAt));if(row.contentRedacted)node(details,'p','Des secrets techniques ont été expurgés avant l’enregistrement. Le texte enregistré ci-dessus est celui transmis au moteur.');if(row.reason)node(details,'p',row.reason);
         const text=resultText(row);if(text){node(details,'h4',row.type==='private_question'?'Réponse privée':'Résultat ou décision');node(details,'p',text);}
-        if(row.status==='done'){const b=node(details,'button',row.type==='private_question'?'Consulter mes savoirs':'Consulter le récit et les dés',{type:'button',class:'secondary'});b.onclick=()=>{document.querySelector('[data-table-pane="'+(row.type==='private_question'?'knowledge':'story')+'"]')?.click();if(sameContext()&&row.native===ctx.native)requestNativeRefresh();};}
+        if(row.status==='done'&&!row.historicalBranch&&row.native===ctx.native){const b=node(details,'button',row.type==='private_question'?'Consulter mes savoirs':'Consulter le récit et les dés',{type:'button',class:'secondary'});b.onclick=()=>{document.querySelector('[data-table-pane="'+(row.type==='private_question'?'knowledge':'story')+'"]')?.click();if(sameContext()&&row.native===ctx.native)requestNativeRefresh();};}
+        if(row.status==='done'&&(row.historicalBranch||row.native!==ctx.native))node(details,'p','Résultat conservé dans sa branche d’origine. Aucune ouverture ni actualisation automatique de la branche courante.');
         if(row.canCancel){const b=node(details,'button','Annuler avant traitement',{type:'button',class:'secondary'});b.onclick=()=>void cancel(row,b);}
         if(row.status==='needs_confirmation')node(details,'p','Relisez la situation. Pour formuler une intention adaptée, créez volontairement une nouvelle contribution; l’ancienne reste conservée.');
         if(row.status==='uncertain')node(details,'p','Ne renvoyez pas une nouvelle commande : le service doit réconcilier le reçu existant. Aucun nouvel appel n’est lancé par cette consultation.');
@@ -89,7 +90,7 @@
         const previous=new Map(rows.map(r=>[r.id,r.status]));rows=Array.isArray(value.contributions)?value.contributions:[];
         const acknowledged=pending.filter(e=>rows.some(r=>r.id===e.id));for(const e of acknowledged)clearAcknowledged(e);pending=pending.filter(e=>!rows.some(r=>r.id===e.id));write(pendingKey,pending);render();
         message('Suivi actualisé. Les envois reçus restent conservés pendant l’attente; aucun délai de jeu n’est imposé.');
-        if(rows.some(r=>r.native===ctx.native&&r.status==='done'&&previous.get(r.id)!=='done'))requestNativeRefresh();
+        if(rows.some(r=>r.native===ctx.native&&!r.historicalBranch&&r.status==='done'&&previous.get(r.id)!=='done'))requestNativeRefresh();
       }catch(e){if(active&&generation===cycle)message('Suivi indisponible : '+e.message+' Les envois non confirmés gardent leur identifiant.');}
       finally{polling=false;}
     }
