@@ -12525,14 +12525,14 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
                             and bool(requested_change(text)) and not resolution.roll
                             and not total_progress and not total_threat and not item_effect and not harm_effect)
     if unconfirmed_mutation and isinstance(pre_mutation_state, dict):
-        failed_state = state
+        # Capture these diagnostics before clearing state: an alias would point
+        # to the restored dictionary and silently erase the new fault/counters.
+        failed_diagnostics = {key:deepcopy(state[key]) for key in ('runtimeFaultContainment', 'generationCostRuntime') if key in state}
         state.clear()
         state.update(pre_mutation_state)
         # Keep observability for the provider failure while rolling back every
         # game-state mutation, including turn/budget advancement and memories.
-        for key in ('runtimeFaultContainment', 'generationCostRuntime'):
-            if key in failed_state:
-                state[key] = deepcopy(failed_state[key])
+        state.update(failed_diagnostics)
         if not history_logged:
             _append_history(state, _history_event('player', actor_name, visible_action_text or text, details={'actorId': actor_id, 'requestId': request_id, 'technicalFailure': True}))
         _append_history(state, _history_event('gm', 'MJ', gm_text, details={'actorId': actor_id, 'requestId': request_id, 'technicalFailure': True}, source=gm_source))
