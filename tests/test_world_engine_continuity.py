@@ -22,6 +22,9 @@ def setup(game,monkeypatch,response):
     state['config']['generationCostPolicy']=policy
     state['generationCostPolicy']=policy
     state['scene'].update(status='active',threat=0,progress=0)
+    # Technical fixture: establish this acting character's local presence, not
+    # a scene fallback for every actor. Normal opening proof is separate.
+    engine._get_actor_by_id(state,actor)['currentLocation']=state['scene']['location']
     def supplier(**kw):return {'text':response,'provider':kw['provider'],'model':kw['model']}
     monkeypatch.setattr(providers,'call_chat_provider',supplier)
     monkeypatch.setattr(engine,'call_chat_provider',lambda **kw:engine.durable_call_chat_provider(providers.call_chat_provider,**kw))

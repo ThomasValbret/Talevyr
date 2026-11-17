@@ -321,3 +321,7 @@ Un seul worktree lié supplémentaire : `/opt/talevyr-worktrees/ordinary-prepara
 Les copies et images partagent leurs dépendances avec la base qualifiée inchangée ; aucune somme de tailles n'est annoncée comme récupérable. Fournisseur et consommateur de recette arrêtés après révocation des quatre délégations SIM ; portail/Caddy de consultation maintenus sur loopback18140/18440. Aucun service historique8000/8001/recette12 modifié. La sauvegarde finale de bêta, distincte de ces snapshots, est référencée dans la preuve de publication de ce lot.
 
 Publication de cette unité : f377062 est actif en bêta (portail3416487/transport3416298/consommateur3416489, deux imagesf88a7392 attestées). Jeu de sauvegarde protégé supplémentaire `/var/backups/talevyr/prompt13/sealed-20261117T174047Z-a16bf00f/`, six bases restaurées pour contrôle ; source et données de repli préservées. État daté17novembre17:43UTC, détails dansordinary-preparation/publication.json ; les constats de l'inventaire initial ne sont pas remplacés ni généralisés à cette version. Aucun nettoyage effectué.
+
+## Implantation complémentaire — contributions fidèles
+
+17novembre2026 : nouveau worktree lié `/opt/talevyr-worktrees/faithful-intentions`, branche `codex/faithful-intentions`, base dfc4473 vérifiée après fetch du seul dépôt commun. Les worktrees antérieurs, notamment leurs qa/runtime non suivis, restent intacts. Ce complément ne rouvre pas l'inventaire conservatoire ; seuls releases/stage/backup de cette mission seront ajoutés avec leurs preuves datées.

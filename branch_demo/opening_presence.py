@@ -39,6 +39,11 @@ def _places(state):
             label = str(place.get('locationName') or place.get('name') or place.get('label') or '')
             if ident and label and not any(p['id'] == ident for p in result):
                 result.append({'id': ident, 'label': label, 'aliases': []})
+    # Legacy fixtures/states can carry an explicit scene identity/name pair.
+    # This resolves a place identity only; it never supplies an actor position.
+    scene = state.get('scene') or {}
+    if not result and scene.get('locationId') and scene.get('location'):
+        result.append({'id': str(scene['locationId']), 'label': str(scene['location']), 'aliases': []})
     return result
 
 

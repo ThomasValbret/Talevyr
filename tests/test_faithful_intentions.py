@@ -72,6 +72,8 @@ def test_c_report_or_quote_is_not_an_asserted_current_material_attempt(text):
 
 @pytest.mark.parametrize('text', [
     'Je réparerai la vanne demain si tu apportes les pièces.',
+    'Je rétablirai la circulation.',
+    'Je réparerais le treuil avec des pièces.',
     'Demain, si le temps le permet, je regarderai le treuil.',
     'Si tu apportes les pièces demain, je répare la vanne.',
 ])

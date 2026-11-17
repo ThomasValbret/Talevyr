@@ -9,11 +9,11 @@ from fastapi import HTTPException,Request
 from pydantic import BaseModel,ConfigDict,Field
 from beta import store as s
 
-OPEN=('received','waiting','dispatching','uncertain')
+OPEN=('received','waiting','dispatching','uncertain','needs_confirmation')
 CANCELLABLE=('received','waiting')
 LIMIT_AUTHOR=20
 LIMIT_PARTY=100
-SCENE_FIELDS={'expressionClass','addressedToActorId','targetActorId','actionId'}
+SCENE_FIELDS={'expressionMode','expressionClass','addressedToActorId','targetActorId','actionId'}
 PRIVATE_FIELDS={'topicId'}
 
 class Submission(BaseModel):
@@ -47,7 +47,7 @@ def ensure_schema(c):
     # Serialize the schema check and ALTERs; the caller commits this short lock.
     c.execute('BEGIN IMMEDIATE')
     columns={r[1] for r in c.execute('PRAGMA table_info(contributions)')}
-    for name,definition in [('redacted','INTEGER DEFAULT 0'),('supersedes',"TEXT NOT NULL DEFAULT ''"),('superseded_by',"TEXT NOT NULL DEFAULT ''")]:
+    for name,definition in [('redacted','INTEGER DEFAULT 0'),('supersedes',"TEXT NOT NULL DEFAULT ''"),('superseded_by',"TEXT NOT NULL DEFAULT ''"),('interpretation',"TEXT")]:
         if name not in columns:c.execute('ALTER TABLE contributions ADD COLUMN '+name+' '+definition)
 
 def actor_access(c,u,space,party,*,bound=True):
@@ -66,6 +66,8 @@ def validate_submission(b):
     if b.audience!=expected:raise HTTPException(422,'Audience incompatible : la scène est partagée avec toute la table; la question de connaissance est privée.')
     fields=SCENE_FIELDS if b.type=='scene' else PRIVATE_FIELDS
     if set(b.payload)-fields or any(not isinstance(v,str) or len(v)>200 for v in b.payload.values()):raise HTTPException(422,'Paramètres de contribution non pris en charge.')
+    if b.type=='scene' and b.payload.get('expressionMode','auto') not in ('auto','declared_intent','roleplay_utterance','table_talk'):
+        raise HTTPException(422,'Choix Action/Parole non pris en charge.')
     if b.type=='scene' and b.payload.get('expressionClass','auto') not in ('auto','conversation','roleplay_utterance','table_talk','declared_intent'):
         raise HTTPException(422,'Mode non pris en charge pour la scène. Pour consulter vos connaissances, choisissez la question privée.')
     if b.type=='private_question' and not b.payload.get('topicId') and not b.text.strip().endswith('?'):
@@ -118,6 +120,7 @@ def public_row(row,current_native):
             'audience':{'requested':row['requested_audience'],'decided':row['decided_audience'],'label':'Toute la table' if row['decided_audience']=='table' else 'Vous et les personnes habilitées MJ'},
             'receivedAt':row['received'],'updatedAt':row['updated'],'status':row['status'],'reason':row['reason'],
             'nativeCommandId':row['native_command'],'result':result,'resultSummary':result_summary(row,result) if row['status']=='done' else '',
+            'interpretation':json.loads(row['interpretation']) if 'interpretation' in row.keys() and row['interpretation'] else None,
             'contentRedacted':bool(row['redacted']),'canCancel':row['status'] in CANCELLABLE or can_reformulate(row),'historicalBranch':row['native']!=current_native,
             'supersedes':row['supersedes'],'supersededBy':row['superseded_by'],'canReformulate':can_reformulate(row),
             'originalKnownPosition':json.loads(row['observed_context']).get('actorLocation'),
@@ -150,10 +153,20 @@ def submit(u,space,party,b):
             if original['actor']!=b.actorId:raise HTTPException(403,'Une intention ne peut pas être réattribuée à un autre personnage.')
             if original['type']!=b.type or original['decided_audience']!=b.audience:raise HTTPException(409,'La reprise conserve le type et l’audience de l’intention d’origine. Aucun partage implicite.')
         slots=','.join('?' for _ in OPEN)
-        if c.execute(f'SELECT count(*) FROM contributions WHERE party=? AND user=? AND status IN ({slots})',(party,u['id'],*OPEN)).fetchone()[0]>=LIMIT_AUTHOR or c.execute(f'SELECT count(*) FROM contributions WHERE party=? AND status IN ({slots})',(party,*OPEN)).fetchone()[0]>=LIMIT_PARTY:
+        # Replacing an unengaged clarification swaps one occupied slot atomically.
+        author_count=c.execute(f"SELECT count(*) FROM contributions WHERE party=? AND user=? AND length(superseded_by)=0 AND status IN ({slots}) AND id<>?",(party,u['id'],*OPEN,b.supersedes or '')).fetchone()[0]
+        party_count=c.execute(f"SELECT count(*) FROM contributions WHERE party=? AND length(superseded_by)=0 AND status IN ({slots}) AND id<>?",(party,*OPEN,b.supersedes or '')).fetchone()[0]
+        if author_count>=LIMIT_AUTHOR or party_count>=LIMIT_PARTY:
             raise HTTPException(429,'Boîte de réception pleine. Votre brouillon est conservé; annulez une contribution en attente ou attendez sa résolution.')
         native='contribution-'+uuid.uuid5(uuid.NAMESPACE_URL,space+':'+party+':'+u['id']+':'+b.id).hex
         c.execute('INSERT INTO contributions(id,space,party,native,user,actor,type,text,payload,request,submitted_revision,observed_context,requested_audience,decided_audience,received,updated,status,reason,native_command,redacted) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(b.id,space,party,b.native,u['id'],b.actorId,b.type,text,canonical(payload),request,b.revision,cached['payload'],b.audience,b.audience,now,now,'received','Reçue durablement; traitement à venir.'+(' Secrets techniques expurgés avant enregistrement.' if redacted else ''),native,int(redacted)))
+        if b.type=='scene':
+            from branch_demo.table_intents import interpret_contribution
+            decision=interpret_contribution(text,payload.get('expressionMode','auto'),legacy_class=payload.get('expressionClass') if 'expressionMode' not in payload else None)
+            payload['expressionClass']=decision['retainedClass']
+            clarify=decision['status']=='clarify'
+            c.execute('UPDATE contributions SET interpretation=?,payload=?,status=?,reason=? WHERE party=? AND id=?',
+                      (canonical(decision),canonical(payload),'needs_confirmation' if clarify else 'received',decision['question'] if clarify else 'Reçue durablement; traitement à venir.',party,b.id))
         if b.supersedes:
             c.execute('UPDATE contributions SET supersedes=? WHERE party=? AND id=?',(b.supersedes,party,b.id))
             c.execute('UPDATE contributions SET superseded_by=?,updated=? WHERE seq=?',(b.id,now,original['seq']))
@@ -170,7 +183,7 @@ def consult(u,space,party,ident=None):
         # Admission bounds open entries to20 per author. Preserve all of them
         # alongside the latest100 rows, so a long wait cannot disappear behind
         # later completed questions. Old closed details remain addressable.
-        rows=c.execute("SELECT * FROM contributions WHERE party=? AND user=? AND (status IN ('received','waiting','dispatching','uncertain') OR seq IN (SELECT seq FROM contributions WHERE party=? AND user=? ORDER BY seq DESC LIMIT 100)) ORDER BY seq DESC",(party,u['id'],party,u['id'])).fetchall()
+        rows=c.execute("SELECT * FROM contributions WHERE party=? AND user=? AND (status IN ('received','waiting','dispatching','uncertain') OR (status='needs_confirmation' AND length(superseded_by)=0) OR seq IN (SELECT seq FROM contributions WHERE party=? AND user=? ORDER BY seq DESC LIMIT 100)) ORDER BY seq DESC",(party,u['id'],party,u['id'])).fetchall()
         return {'contributions':[public_row(row,p['native']) for row in rows]}
 
 def cancel(u,space,party,ident):
