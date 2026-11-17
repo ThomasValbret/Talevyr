@@ -751,13 +751,8 @@ def _grounded_proposal_shape_valid(state: dict[str, Any], proposal: dict[str, An
 _REQUIREMENT_FIELDS = {'location_state': {'condition', 'accessible'}, 'commitment': {'status'}}
 
 
-def canonical_requirement_met(state: dict[str, Any], requirement: Any, *, actor_id: str = '') -> bool:
-    """Read a typed canonical condition, optionally from a known actor version.
-
-    `knownByActorId` is an existing actor ID or '$actor' for the caller. Its
-    absence deliberately requests objective world state. No read bootstraps a
-    timeline and no expression, property path or arbitrary comparison executes.
-    """
+def canonical_requirement_valid(requirement: Any) -> bool:
+    """Pure bounded shape validation for an explicitly authored condition."""
     if not isinstance(requirement, dict) or set(requirement) - {'family','consequenceId','field','equals','knownByActorId'}:
         return False
     family = requirement.get('family')
@@ -777,11 +772,22 @@ def canonical_requirement_met(state: dict[str, Any], requirement: Any, *, actor_
         return False
     if field in {'status','condition'} and (not isinstance(expected,str) or not expected):
         return False
+    return requirement.get('knownByActorId') is None or isinstance(requirement.get('knownByActorId'), str)
+
+
+def canonical_requirement_met(state: dict[str, Any], requirement: Any, *, actor_id: str = '') -> bool:
+    """Read a typed canonical condition, optionally from a known actor version.
+
+    `knownByActorId` is an existing actor ID or '$actor' for the caller. Its
+    absence deliberately requests objective world state. No read bootstraps a
+    timeline and no expression, property path or arbitrary comparison executes.
+    """
+    if not canonical_requirement_valid(requirement):
+        return False
+    family, field, cid, expected = (requirement[k]for k in ('family','field','consequenceId','equals'))
     key = canonical_consequence_key(family, cid)
     known_actor = requirement.get('knownByActorId')
     if known_actor == '$actor': known_actor = actor_id
-    if known_actor is not None and not isinstance(known_actor,str):
-        return False
     if requirement.get('knownByActorId') and (not known_actor or known_actor not in _actors(state)):
         return False
     if known_actor:

@@ -174,3 +174,23 @@ def test_material_shared_update_never_merges_a_private_predecessor():
  s=state();cc.apply_canonical_consequence(s,family='location_state',consequence_id='sluice',data={'locationId':'cour','condition':'damaged','hiddenDetail':'SECRET_MATERIAL_DETAIL'},visibility='actors',visible_actor_ids=['alice'],source='explicit_operator_private_fixture')
  before=copy.deepcopy(s['canonicalFacts']);assert not material(s)['committed'];assert last_reason(s)=='private_consequence_requires_explicit_commit'
  assert s['canonicalFacts']==before and 'SECRET_MATERIAL_DETAIL'not in json.dumps(cc.consequence_summary(s,actor_id='bob'))
+
+
+def test_requirement_authoring_shape_is_distinct_from_current_truth_and_is_read_only():
+ s=state();before=copy.deepcopy(s);future={'family':'location_state','consequenceId':'future-device','field':'condition','equals':'repaired'}
+ assert cc.canonical_requirement_valid(future)
+ assert not cc.canonical_requirement_met(s,future)
+ scoped=dict(future,knownByActorId='$actor');assert cc.canonical_requirement_valid(scoped)
+ assert not cc.canonical_requirement_met(s,scoped) and not cc.canonical_requirement_met(s,scoped,actor_id='outsider')
+ assert s==before
+
+
+def test_authoring_shape_does_not_resolve_actor_identity_or_current_truth():
+ s=state();req={'family':'commitment','consequenceId':'future-deal','field':'status','equals':'fulfilled'}
+ for scope in [{},[],['alice']]:
+  bad=dict(req,knownByActorId=scope);assert not cc.canonical_requirement_valid(bad);assert not cc.canonical_requirement_met(s,bad)
+ assert cc.canonical_requirement_valid(dict(req,knownByActorId='alice'))
+ # Actor existence is checked by the configuring handler/runtime, never inferred
+ # by pure shape validation or from a missing current consequence.
+ assert cc.canonical_requirement_valid(dict(req,knownByActorId='outsider'))
+ assert not cc.canonical_requirement_met(s,dict(req,knownByActorId='outsider'))
