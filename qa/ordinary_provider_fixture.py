@@ -30,7 +30,7 @@ def preparation_response(payload,selected):
     cid,label,detail=('sluice-latch','Vanne de répartition','une vanne dont la tringlerie est désalignée') if variant=='sluice' else ('hoist-brake','Frein du treuil','un treuil dont le frein ne tient plus la charge')
     frame=(request.get('campaignFrame')or{}).get('accepted')or{}
     place=next(p for p in frame['locations']if p['id']==frame['sceneLocationId'])
-    objective='Rétablir '+label.lower()+' pour permettre la reprise du travail, ou choisir une autre aide.'
+    objective='Rendre '+label.lower()+' utilisable pour reprendre le travail, par une méthode librement choisie.'
     task=request['task']
     if task=='enrich_or_replace_scenario_plan_for_launch_preparation':
         data={'title':'Le travail en suspens','summary':'À '+place['name']+', les habitants vous montrent '+detail+'. Le travail commun attend une intervention prudente; chacun peut proposer sa méthode ou refuser.',
@@ -50,7 +50,7 @@ def preparation_response(payload,selected):
         data={'npcUpdates':[{'id':row['id'],'name':('Lise Morel'if i==0 else 'Aubin Vernet'),'role':row.get('role','Habitant'),'voice':'Directe et concrète'if i==0 else'Calme et pratique','hook':'Expliquer les précautions'if i==0 else'Discuter la reprise du travail','agenda':'Un ouvrage sûr'if i==0 else'Une organisation librement acceptée','secret':''}for i,row in enumerate(request.get('currentNpcs',[])[:2])], 'castNotes':['Intérêts distincts sans engagement imposé aux PJ.'],'memorySeeds':[]}
     elif task=='write_opening_frame_for_launch_preparation':
         ref=request['locationContract']['locationRef'];names=request.get('npcNames')or['Une travailleuse','Un convoyeur']
-        data={'locationRef':ref,'title':'Un travail à reprendre','text':'À '+ref['label']+', '+names[0]+' vous montre '+detail+'. Un appui provisoire peut stabiliser l’ensemble, mais ne suffira pas à rétablir sa fonction. Les outils ordinaires et les précautions sont expliqués sur place.\n\nVous pouvez observer, demander une aide, essayer une intervention ou décliner. Après une réparation, il faudra vérifier que le mécanisme remplit sa fonction avant de reprendre le travail. Personne ne décide à votre place.', 'openingPressure':'Le travail attend une solution utilisable, sans échéance artificielle.','firstChoices':['Observer le mécanisme','Demander les précautions','Proposer une intervention prudente'], 'memorySeeds':['La stabilisation provisoire n’est pas une réparation complète.']}
+        data={'locationRef':ref,'title':'Un travail à reprendre','text':'À '+ref['label']+', '+names[0]+' vous montre '+detail+'. Un appui provisoire peut stabiliser l’ensemble, mais ne suffira pas à rétablir sa fonction. Les outils ordinaires et les précautions sont expliqués sur place.\n\nVous pouvez observer, demander une aide, essayer une intervention ou décliner. Après une réparation, il faudra vérifier que le mécanisme remplit sa fonction avant de reprendre le travail. Personne ne décide à votre place.', 'openingPressure':'Le travail attend une solution utilisable, sans échéance artificielle.','firstChoices':['Observer le mécanisme','Demander les précautions','Proposer un réglage, une pièce de remplacement ou une autre intervention prudente','Décliner cette aide sans être engagé à la place du personnage'], 'memorySeeds':['La stabilisation provisoire n’est pas une réparation complète.']}
     else:raise AssertionError('Unsupported provider task; select an explicit new fixture')
     return json.dumps(data,ensure_ascii=False)
 
