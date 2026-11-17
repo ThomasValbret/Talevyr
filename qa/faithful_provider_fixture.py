@@ -102,6 +102,12 @@ def send_once(payload,secret,timeout):
     # No import or invocation of the real transport, SDK, fallback or preparation
     # generator. The systemd fixture unit independently forbids INET sockets.
     answer=preparation_response(payload,selected)if selected.get('mode')=='preparation'else selected['text'];inp=max(1,len(json.dumps(payload,ensure_ascii=False).encode())//4);out=max(1,len(answer.encode())//4)
+    if selected.get('nextText'):
+        assert isinstance(selected['nextText'],str)and selected['nextText'].strip()
+        following={k:v for k,v in selected.items()if k not in {'barrier','nextText','mode'}}
+        following.update(text=selected['nextText'],source=str(selected.get('source',''))+'; predetermined subsequent provider reply')
+        temp=fixture.with_name('supplier-response.next-'+uuid.uuid4().hex+'.json')
+        temp.write_text(json.dumps(following,ensure_ascii=False));os.chmod(temp,0o600);os.replace(temp,fixture)
     response={'id':'SIMULATED-FAITHFUL-'+uuid.uuid4().hex,'object':'chat.completion','model':payload['model'],'service_tier':payload.get('service_tier','default'),'choices':[{'index':0,'message':{'role':'assistant','content':answer},'finish_reason':'stop'}],'usage':{'prompt_tokens':inp,'completion_tokens':out,'total_tokens':inp+out,'prompt_tokens_details':{'cached_tokens':0}},'_talevyr_simulation':True}
     with (ROOT/'supplier-simulation.jsonl').open('a')as f:
         f.write(json.dumps(clean({'utc':datetime.now(timezone.utc).isoformat(),'simulation':True,'realProviderAttempts':0,'fixtureKind':selected['kind'],'fixtureSource':selected.get('source','explicit protected fixture'),'request':payload,'response':response}),ensure_ascii=False)+'\n')

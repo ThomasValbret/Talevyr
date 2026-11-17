@@ -35,8 +35,8 @@ for unit in units:
 # Pin the independently identified supplier-only wrapper too. Application code
 # still comes from the release named by policy and each service's real cwd.
 wrapper=BASE/'tools/faithful_provider_fixture.py';shutil.copy2(wrapper,backup/'faithful_provider_fixture.py');shutil.copy2(BASE/'provider-wrapper.json',backup/'provider-wrapper.json')
-assert(source/'qa/faithful_provider_fixture.py').is_file();shutil.copyfile(source/'qa/faithful_provider_fixture.py',wrapper);wrapper.chmod(0o644)
-(BASE/'provider-wrapper.json').write_text(json.dumps({'frozenPath':str(wrapper),'sha256':hashlib.sha256(wrapper.read_bytes()).hexdigest(),'sourceRelease':new,'applicationSha':new,'scope':'Provider send_once double only'},indent=2))
+wrapper_source=Path(__file__).resolve().with_name('faithful_provider_fixture.py');assert wrapper_source.is_file()and not wrapper_source.is_symlink();shutil.copyfile(wrapper_source,wrapper);wrapper.chmod(0o644)
+(BASE/'provider-wrapper.json').write_text(json.dumps({'frozenPath':str(wrapper),'sha256':hashlib.sha256(wrapper.read_bytes()).hexdigest(),'sourceRepositoryFile':str(wrapper_source),'applicationSha':new,'scope':'Provider send_once double only'},indent=2))
 subprocess.run(['systemctl','daemon-reload'],check=True);subprocess.run(['systemctl','start','talevyr-faithful-provider-test.service'],check=True)
 env={**os.environ,'TALEVYR_APP_SHA':new,'TALEVYR_BETA_ROOT':str(ROOT),'TALEVYR_BETA_SPACES':str(BASE/'spaces'),'TALEVYR_BETA_TRANSPORT_ROOT':str(ROOT/'transport'),'TALEVYR_BETA_IMAGE_POLICY':str(BASE/'approved-image.json')}
 for ident in spaces:subprocess.run(['/opt/talevyr-beta-env/bin/python','-m','beta.controller',ident,'--replace'],cwd=source,env=env,check=True,capture_output=True)

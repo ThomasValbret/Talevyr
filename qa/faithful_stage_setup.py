@@ -26,7 +26,7 @@ for path,uid,gid,mode in [(CONTROL,10001,10001,0o700),(BASE/'spaces',0,10001,0o7
 policy=BASE/'approved-image.json';policy.write_text(json.dumps({'sha':SHA,'image':IMAGE}));policy.chmod(0o600)
 # The QA provider wrapper is an independently pinned artifact, including when
 # serving an unchanged historical application that predates this harness.
-tools=BASE/'tools';tools.mkdir(mode=0o755);wrapper=tools/'faithful_provider_fixture.py';shutil.copyfile(WRAPPER_SOURCE,wrapper);wrapper.chmod(0o644)
+tools=BASE/'tools';tools.mkdir(mode=0o755);tools.chmod(0o755);wrapper=tools/'faithful_provider_fixture.py';shutil.copyfile(WRAPPER_SOURCE,wrapper);wrapper.chmod(0o644)
 wrapper_proof={'sourceRepositoryFile':str(WRAPPER_SOURCE),'frozenPath':str(wrapper),'sha256':hashlib.sha256(wrapper.read_bytes()).hexdigest(),'applicationSha':SHA,'scope':'Only provider_transport.send_once is doubled; beta application imports from the pinned release'}
 (BASE/'provider-wrapper.json').write_text(json.dumps(wrapper_proof,indent=2))
 env={'TALEVYR_BETA_ROOT':str(CONTROL),'TALEVYR_BETA_SPACES':str(BASE/'spaces'),'TALEVYR_BETA_TRANSPORT_ROOT':str(CONTROL/'transport'),'TALEVYR_BETA_IMAGE_POLICY':str(policy),'TALEVYR_APP_SHA':SHA,'TALEVYR_BETA_URL':'https://localhost:18441','DB_PATH':str(CONTROL/'unused.sqlite'),'TALEVYR_REGIE_DB':str(CONTROL/'unused-regie.sqlite'),'TALEVYR_CREDENTIALS_FILE':str(CONTROL/'no-real-credentials.json'),'TALEVYR_SERVER_PROFILE':'rpg','TALEVYR_INFERENCE_PAUSED':'1','PYTHONDONTWRITEBYTECODE':'1'}

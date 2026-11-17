@@ -67,7 +67,7 @@ def snapshot(label):
     assert re.fullmatch('[a-zA-Z0-9_.-]{1,100}',label)
     value={'utc':now(),'sha':SHA,'kind':'New normal campaign, explicitly simulated supplier preparation and actions','views':{who:clean(view(who))for who in ['alice','bob']},'canonical':clean(native_state()),'ledger':ledger()};path=ROOT/'captures'/(label+'.json');write(path,value);cfg['captures'].append(str(path));persist();return value
 
-def select_response(text,*,kind='simulated_proposal',source='Explicit protected supplier fixture',barrier=None):
+def select_response(text,*,kind='simulated_proposal',source='Explicit protected supplier fixture',barrier=None,next_text=None):
     assert kind in ['captured_replay','simulated_proposal','synthetic_probe']and isinstance(text,str)and text.strip()
     selected={'kind':kind,'source':source,'text':text}
     if barrier:
@@ -75,6 +75,8 @@ def select_response(text,*,kind='simulated_proposal',source='Explicit protected 
         gates=ROOT/'supplier-barriers';gates.mkdir(mode=0o700,exist_ok=True);os.chown(gates,10001,10001)
         gate=gates/barrier;gate.mkdir(mode=0o700,exist_ok=False);os.chown(gate,10001,10001)
         selected['barrier']=barrier;cfg['activeBarrier']=barrier;persist()
+    if next_text:
+        assert isinstance(next_text,str)and next_text.strip();selected['nextText']=next_text
     write(ROOT/'supplier-response.json',selected,service_readable=True)
 
 def init():
@@ -186,10 +188,10 @@ def collect_browser():
     for path in sorted(ROOT.glob('browser-*.json')):
         data=json.loads(path.read_text())
         if data.get('party') and data['party']!=cfg['party']:continue
-        for row in data.get('rows',[]):
+        for row in [*data.get('rows',[]),*data.get('events',[])]:
             if row.get('action')=='actual browser save':
                 cfg.setdefault('saves',{})['browser-save']=row['result'];continue
-            if row.get('action')not in ['actual browser contribution','actual browser clarification successor']:continue
+            if row.get('action')not in ['actual browser contribution','actual browser clarification successor','actual concurrent browser contribution']:continue
             receipt=row['receipt'].get('contribution',row['receipt']);ident=receipt['id']
             if receipt.get('party') and receipt['party']!=cfg['party']:continue
             current=call(row['who'],pb()+'/contributions/'+ident)
