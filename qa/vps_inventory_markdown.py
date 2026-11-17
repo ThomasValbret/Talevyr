@@ -1,5 +1,5 @@
 """Render conservative Markdown from the expurgated physical manifest."""
-import json,collections,os
+import json,collections,os,re
 from pathlib import Path
 BASE=Path(__file__).resolve().parents[1];x=json.loads((BASE/'qa/artifacts/vps/inventory-20261117/manifest.json').read_text());REF=x['reference']['main'];rows=x['locations'];by={r['path']:r for r in rows}
 for r in rows:
@@ -203,10 +203,28 @@ for dp in sorted((BASE/'qa/artifacts/vps/inventory-20261117').glob('delta-*.json
  parts.append('| Chemin | Nature | Volume logique/alloué | Version vérifiée | État local | Usage actuel | Contenu unique | Preuves applicables | Décision proposée | Incertitudes |\n|---|---|---|---|---|---|---|---|---|---|')
  for r in d['newLocations']:
   pc=r.get('physicalComparison');v=(pc.get('reference','?')+' ; '+str(len(pc.get('applicationDifferences',[])))+' différences app, '+(str(len(pc['applicationAdded']))if'applicationAdded'in pc else'non capturé')+' ajouts app')if pc else 'Données/configuration privées non comparées'
-  usages=[u['unit'] for u in d['units'] if str(u.get('WorkingDirectory','')).startswith(r['path']+'/')or u.get('WorkingDirectory')==r['path']]
-  use='; '.join(usages)or('Docker world + données stage'if r['path'].startswith('/var/lib/')else'Aucun processus actuel identifié à cet instant')
-  parts.append('| '+' | '.join(esc(val)for val in [r['path'],r['nature'],size(r),v,'Hors Git ; source comparée si objet disponible',use,'Source intermédiaire/finale ou données de recette à préserver','Provenance physique et identités seulement ; qualification produit distincte',r['decision'],r['uncertainty']])+' |')
+  refs=[u for u in d['units'] if str(u.get('WorkingDirectory','')).startswith(r['path']+'/')or u.get('WorkingDirectory')==r['path']]
+  active=[u['unit']+' (PID '+str(u.get('MainPID'))+')'for u in refs if u.get('ActiveState')=='active']
+  inactive=[u['unit']for u in refs if u.get('ActiveState')!='active']
+  use=('Actifs : '+'; '.join(active))if active else('Docker world + données stage'if r['path'].startswith('/var/lib/')else'Aucun processus vivant identifié à cet instant')
+  if inactive:use+=' ; dépendances configurées INACTIVES : '+'; '.join(inactive)
+  unique='Source intermédiaire/finale ou données de recette à préserver'
+  evidence='Provenance physique et identités seulement ; qualification produit distincte'
+  if r['path'].endswith('8252c14fc2602f2cdfad89ab8e7ab624c90b88a1')and d.get('productPublicationProof'):
+   evidence='Final825 seulement : équivalence applicative et publication attestées dans qa/artifacts/vps/world-consequences/publication.json ; pas qualification des intermédiaires'
+  if r['path'].startswith('/var/backups/'):
+   use=r['usage'];unique='Jeu privé de sauvegarde bêta ; sous-ensemble du parent déjà inventorié'
+   evidence='Preuve opérationnelle de sauvegarde et backup-verification.json ; aucune lecture métier par l’inventaire'
+  parts.append('| '+' | '.join(esc(val)for val in [r['path'],r['nature'],size(r),v,'Hors Git ; source comparée si objet disponible',use,unique,evidence,r['decision'],r['uncertainty']])+' |')
  served=[i for i in d['identities']if i['unit']=='talevyr-beta.service'];parts.append('\nBêta observée lors de cet additif : '+str(served[0].get('sha')if served else 'non attestée')+' ; PID '+str(served[0].get('pid')if served else '?')+'. **'+str(len(d['newRecipeContainers']))+' Docker world**, réseau/rootfs et montages sélectionnés dans la preuve. Les anciennes qualifications restent liées à leurs captures ; une identité saine n’est pas une preuve des deux chaînes causales. Références temporelles distinctes : état initial, staging en cours et publication finale. Aucun nouvel appel fournisseur par l’inventaire.\n')
+published=sorted((BASE/'qa/artifacts/vps/inventory-20261117').glob('delta-published-*.json'))
+if published:
+ d=json.loads(published[-1].read_text());allpaths={r['path']for r in rows};extra={r['path']for r in d['newLocations']};backups={p for p in extra if p.startswith('/var/backups/')};maincount=len(allpaths|(extra-backups));detailed=len(allpaths|extra);copies=sum(Path(p).parent==Path('/opt/talevyr-beta-releases')for p in allpaths|extra)
+ title='# Cartographie physique conservatoire du VPS Talevyr\n'
+ summary='\n**Bilan final après publication** ('+d['utc']+') : **'+str(maincount)+' emplacements inventoriés hors nouveau sous-jeu de sauvegarde**, **'+str(detailed)+' chemins détaillés en incluant ce sous-jeu**, **'+str(len(d['topLevelNow']))+' entrées directement dans /opt**, **'+str(copies)+' copies bêta**. Les97emplacements initiaux et leurs observations restent datés et conservés ci-dessous. La bêta finale sert8252c14 ; main applicatif15f3d92 (équivalence attestée par la preuve produit), tandis que89c63f5reste la référence historique du premier relevé. Aucune nouvelle racine de lot ajoutée directement dans/opt.\n'
+ parts[0]=parts[0].replace(title,title+summary,1)
+ parts.append('## Précision sur le jeu de sauvegarde final\n\nLe relevé metadata à15:32constate34fichiers présents (manifest compris), alors que le manifest de création et la preuve d’exploitation listent37entrées. Les quatre entrées absentes sont les deuxWAL annoncés de0octet et deuxSHM de32768octets des copies de moteurs ; le manifest lui-même est hors de sa propre liste. Une inspection SQLite en lecture seule a ensuite recréé ces annexes (38fichiers observés), sans perte d’un fichier principal. La vérification ciblée du mainteneur confirme sixbases scellées et sixcopies restaurées intègres, toutes leurs lignes égales et les fichiers principaux conformes. Source : `qa/artifacts/vps/world-consequences/backup-verification.json`. Ce décompte physique transitoire ne démontre pas une perte de données ni une corruption ; l’inventaire ne réécrit pas la sauvegarde. Aucun nouveau stop ou rétablissement n’a été exécuté par cet inventaire.\n')
 # Correct count rather than embedding assumptions in a report.
 ancestor=sum((r.get('git')or{}).get('headIsAncestorOfMain',False)for r in rows);parts=[s.replace('ascendance19des23HEAD',f'ascendance{ancestor}des23HEAD')for s in parts]
-(BASE/'docs/coordination/VPS_INVENTORY.md').write_text('\n\n'.join(parts));(OUT:=(BASE/'qa/artifacts/vps/inventory-20261117/manifest.json')).write_text(json.dumps(x,ensure_ascii=False,indent=2));print({'document':str(BASE/'docs/coordination/VPS_INVENTORY.md'),'rows':len(rows),'topLevel':len(x['topLevelPaths']),'ancestors':ancestor})
+rendered='\n\n'.join(parts);rendered=re.sub(r'(?m)(\|[^\n]*\|)\n(?:[ \t]*\n)+(?=\|)',r'\1\n',rendered)
+(BASE/'docs/coordination/VPS_INVENTORY.md').write_text(rendered);(OUT:=(BASE/'qa/artifacts/vps/inventory-20261117/manifest.json')).write_text(json.dumps(x,ensure_ascii=False,indent=2));print({'document':str(BASE/'docs/coordination/VPS_INVENTORY.md'),'rows':len(rows),'topLevel':len(x['topLevelPaths']),'ancestors':ancestor})

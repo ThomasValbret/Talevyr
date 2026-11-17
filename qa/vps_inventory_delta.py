@@ -1,5 +1,5 @@
 """Bounded read-only additions after the initial physical inventory.
-Usage: python3 qa/vps_inventory_delta.py staging|published
+Usage: python3 qa/vps_inventory_delta.py staging|published [SEALED_BETA_BACKUP]
 Only new release children, the explicitly authorized world recipe, and serving
 identity deltas are read. No app import, restart, API call or inference.
 """
@@ -93,6 +93,18 @@ for p in Path('/opt/talevyr-beta-releases').iterdir():
  locations.append(d)
 data=Path('/var/lib/talevyr-world-consequences')
 if data.exists():locations.append({'path':str(data),'nature':'stage/recette et donnees synthetiques voletB; comptes/finances/diagnostics separes','size':size(data),'usage':'unites world + Docker rattaches explicitement; aucun secret ou contenu metier exporte','decision':'actif : conserver','uncertainty':'Donnees de recette actives/changeantes, captures0USDsimulees selon preuveB; aucune inference physique depuis un fichierSQLite seul.'})
+# Optional fresh sealed backup requested explicitly by the coordinator. Metadata
+# only: no database/auth payload or hash of a secret is read or exported.
+if len(sys.argv)>2:
+ backup=Path(sys.argv[2]);assert phase=='published' and backup.parent==Path('/var/backups/talevyr/prompt13') and backup.name.startswith('sealed-') and backup.is_dir()
+ b={'path':str(backup),'nature':'nouvelle sauvegarde beta privee et restauree pour controle; metadonnees seulement','size':size(backup),'usage':'jeu final pris avant publication B; parent /var/backups/talevyr deja compte, ne pas sommer','decision':'donnees ou preuves uniques : preserver','uncertainty':'Aucune base ni autorisation inspectee ou exportee; integrite seulement selon preuve operationnelle attribuee.'}
+ report=Path('/var/lib/talevyr-world-consequences/publication/backup.json')
+ if report.is_file():
+  try:source=json.loads(report.read_text())
+  except ValueError:source={}
+  b['operationalProofMetadata']={k:source.get(k)for k in ['backup','status','files','bytes','allSqliteIntegrity','coherence','backupComplete','recoveryRequired']}
+  b['operationalProofSource']=str(report)
+ locations.append(b)
 identities=[]
 for root,prefix in [(Path('/var/lib/talevyr-beta'),'talevyr-beta'),(data/'stage/control','talevyr-world')]:
  for role,file in [('portal','identity.json'),('provider','transport/identity.json'),('contributions','contribution-worker-identity.json')]:
