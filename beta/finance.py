@@ -92,7 +92,7 @@ def bound(payload):
     if set(payload)-allowed or payload.get('stream'):raise HTTPException(422,'Transport texte borné uniquement.')
     messages=payload.get('messages')
     if not isinstance(messages,list) or any(not isinstance(m,dict) or not isinstance(m.get('content'),str) or m.get('role') not in ['system','user','assistant'] for m in messages):raise HTTPException(422,'Messages texte requis.')
-    size=len(json.dumps(payload,ensure_ascii=False).encode());out=payload.get('max_completion_tokens')
+    size=len(json.dumps(payload).encode('utf-8'));out=payload.get('max_completion_tokens')
     if size>64000 or not isinstance(out,int) or not 64<=out<=8192:raise HTTPException(422,'Requête ou sortie hors borne qualifiée.')
     # Every UTF-8 byte may be a token + conservative framing. Below long-context threshold.
     return (size+4096)*250+out*500+1000
@@ -106,6 +106,8 @@ def reserve(context,payload):
     amount=bound(payload)
     with admission_db() as c:
         g,credential=validate(c,ctx,payload)
+        author=c.execute('SELECT account FROM financial_context WHERE party=? AND native=? AND command=? LIMIT 1',(ctx['party'],ctx['sid'],ctx['command'])).fetchone()
+        if author and author[0]!=ctx['account']:raise HTTPException(409,'Cette commande appartient à un autre auteur; aucune nouvelle tentative.')
         prior=c.execute("SELECT 1 FROM financial_context f JOIN attempts a ON a.id=f.attempt WHERE f.space=? AND f.party=? AND f.native=? AND f.command=? AND f.phase=? AND f.request_hash!=? AND a.status IN ('reserved','engaged','uncertain')",(ctx['space'],ctx['party'],ctx['sid'],ctx['command'],ctx['phase'],request_hash)).fetchone()
         if prior:raise HTTPException(409,'Une tentative de cette commande a une issue non confirmée. Aucun nouvel envoi.')
         old=c.execute('SELECT a.* FROM attempts a JOIN financial_context f ON f.attempt=a.id WHERE f.request_key=?',(key,)).fetchone()
@@ -141,7 +143,8 @@ def finish(ident,response=None,error=None):
         r=c.execute('SELECT a.*,f.context FROM attempts a JOIN financial_context f ON a.id=f.attempt WHERE a.id=?',(ident,)).fetchone()
         if not r or r['status'] not in ['engaged','uncertain']:raise HTTPException(409,'État de tentative incompatible.')
         p=json.loads(r['payload']);ctx=json.loads(r['context']);usage=(response or {}).get('usage');cost=None
-        if isinstance(usage,dict) and all(isinstance(usage.get(k),int) and usage[k]>=0 for k in ['prompt_tokens','completion_tokens']):
+        served=(response or {}).get('service_tier')
+        if served in ['flex','default'] and isinstance(usage,dict) and all(isinstance(usage.get(k),int) and usage[k]>=0 for k in ['prompt_tokens','completion_tokens']):
             total,out=usage['prompt_tokens'],usage['completion_tokens'];cached=(usage.get('prompt_tokens_details') or {}).get('cached_tokens',0)
             if isinstance(cached,int) and 0<=cached<=total:
                 flex=response.get('service_tier')=='flex';cost=int((Decimal(total-cached)*Decimal('125' if flex else '250')+Decimal(cached)*Decimal('5' if flex else '10')+Decimal(out)*Decimal('250' if flex else '500')).to_integral_value(rounding=ROUND_CEILING))
@@ -151,6 +154,8 @@ def finish(ident,response=None,error=None):
         # Admission can finish after revocation, but no silent narrative application.
         f=c.execute('SELECT grant_id FROM financial_context WHERE attempt=?',(ident,)).fetchone();g=c.execute('SELECT state FROM grants WHERE id=?',(f[0],)).fetchone()
         if not g or g[0]!='active':allowed=False
+        full_grant=c.execute('SELECT modes FROM grants WHERE id=?',(f[0],)).fetchone()
+        if response is not None and (served not in json.loads(full_grant[0]) if full_grant else True):allowed=False
         p.update(simulation=bool((response or {}).get('_talevyr_simulation')),response=regie.clean(response),usage=usage,error=regie.clean_technical_error(error) if error else None,applicationAllowed=allowed,servedModel=(response or {}).get('model'),servedTier=(response or {}).get('service_tier'))
         status='completed' if response is not None else 'uncertain'
         c.execute('UPDATE attempts SET status=?,cost=?,ended=?,payload=? WHERE id=?',(status,float(usd(cost)) if cost is not None else None,regie.utc(),json.dumps(regie.clean(p),ensure_ascii=False),ident))

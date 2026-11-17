@@ -166,7 +166,7 @@ def space_detail(space:str,req:Request):
         m=s.membership(c,u,space);p=c.execute('SELECT id,name,status,error,synthetic FROM spaces WHERE id=?',(space,)).fetchone();manager=m['role'] in ['owner','organizer']
         parties=[dict(x) for x in c.execute('SELECT id,name,status FROM parties WHERE space=? AND (? OR id IN (SELECT party FROM participants WHERE user=? AND active=1))',(space,manager,u['id']))]
         members=[dict(x) for x in c.execute("SELECT u.id,u.name,m.role,m.active,coalesce(ms.status,CASE WHEN m.active THEN 'active' ELSE 'revoked' END) AS authorityState FROM memberships m JOIN users u ON u.id=m.user LEFT JOIN membership_state ms ON ms.space=m.space AND ms.user=m.user WHERE m.space=?",(space,))] if manager else []
-    return {'space':dict(p),'role':m['role'],'parties':parties,'members':members,'funding':'SIMULATION fournisseur, aucun appel réel' if p['synthetic'] else 'Aucun financement IA. Préparation locale et règles disponibles; IA et BYOK suspendus.'}
+    return {'space':dict(p),'role':m['role'],'parties':parties,'members':members,'funding':'Données synthétiques; voir le financement et les coûts effectifs de chaque partie.' if p['synthetic'] else 'Aucune clé globale. Le financement se règle explicitement par partie.'}
 @app.put('/api/beta/spaces/{space}/members')
 def update_member(space:str,b:Member,req:Request):
     u=user(req)
