@@ -186,3 +186,11 @@ def test_review_quoted_action_and_conditional_remain_unexecuted():
   assert r['retainedClass']!='declared_intent' or r['status']=='clarify'
   r=ti.interpret_contribution('Si tu apportes les pièces, je répare la vanne.',mode)
   assert r['status']=='clarify' and not r['intentionText']
+
+
+def test_played_mixed_report_excerpt_does_not_label_later_action_as_spoken():
+ text='Je dis que la cale doit rester en place, puis je reprends le joint de la vanne et vérifie son fonctionnement.'
+ r=ti.interpret_contribution(text)
+ assert r['retainedClass']=='declared_intent' and 'reprends le joint' in r['intentionText']
+ assert r['spokenText']==['Je dis que la cale doit rester en place']
+ assert all('reprends le joint' not in part for part in r['spokenText'])

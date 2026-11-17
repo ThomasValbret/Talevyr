@@ -184,12 +184,12 @@ def interpret_contribution(text, mode='auto', *, legacy_class=None):
     if mode=='table_talk'or ooc:out.update(proposedClass='table_talk',retainedClass='table_talk');return out
     clauses=re.split(r'[.!?;\n]|\b(?:puis(?!-je\b)|ensuite|mais)\b',outside,flags=re.I)
     temporal_scope=bool(re.match(r'\s*(?:demain|plus tard|un jour)\b',normalized(outside)))
-    actions=[];reported=False;future=temporal_scope
+    actions=[];reported=False;reported_parts=[];future=temporal_scope
     for clause in clauses:
         v=normalized(clause)
         if temporal_scope and not re.search(r'\b(?:maintenant|aujourd hui)\b',v):continue
         if re.search(r'\bje (?:dis|lui dis|raconte|explique|affirme|declare)|\bj ai (?:repare|termine|ouvert)|\bje (?:suis|crois|pense)\b',v):
-            reported=True;continue
+            reported=True;reported_parts.append(clause.strip(' ,'));continue
         if re.search(r'\b(?:demain|plus tard|voudrais|pourrais|devrais)\b|\b(?:je|j) (?:[a-z]+(?:erai|irai|erais|irais)|ferai|ferais|irai|irais|serai|serais|aurai|aurais)\b',v):
             future=True;continue
         if '?'in raw and len(clauses)<=2 and not re.search(r'\b(?:puis(?!-je\b)|ensuite|mais)\b',raw,re.I):continue
@@ -197,7 +197,7 @@ def interpret_contribution(text, mode='auto', *, legacy_class=None):
         # First-person present assertion, independent of a preamble/comma or a
         # closed list of repair verbs. Stated/quoted/future clauses above stay out.
         if re.search(r'\b(?:je|j) (?!ai |avais |aurai |aurais |serai |serais |etais |suis )(?:(?:me|te|le|la|les|lui|vous|leur) )?[a-z]+\b',v):actions.append(clause.strip(' ,'))
-    if reported and not out['spokenText']:out['spokenText']=[raw]
+    if reported and not out['spokenText']:out['spokenText']=reported_parts
     social=social_aim(raw)
     ambiguous=bool(re.search(r'\b(?:je pourrais|je devrais|si (?:je|tu|vous|on)|peut etre|peut etre que)\b',value))and not re.search(r'\b(?:demain|plus tard)\b',value)
     # A direct question is a request to answer, not an asserted material act.
