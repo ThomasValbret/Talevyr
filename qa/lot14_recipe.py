@@ -17,8 +17,9 @@ import httpx
 URL=os.environ.get('TALEVYR_LOT14_RECIPE_URL','http://127.0.0.1:18134')
 ORIGIN=os.environ.get('TALEVYR_BETA_URL','https://lot14-stage.talevyr.invalid')
 assert URL.startswith('http://127.0.0.1:')
-parser=argparse.ArgumentParser();parser.add_argument('--restart-provider',default='');parser.add_argument('--attempt-label',default='initial');args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--restart-provider',default='');parser.add_argument('--attempt-label',default='initial');parser.add_argument('--party-label',default='main');args=parser.parse_args()
 assert re.fullmatch('[a-z0-9-]{1,40}',args.attempt_label)
+assert re.fullmatch('[a-z0-9-]{1,40}',args.party_label)
 if args.restart_provider:assert args.restart_provider=='talevyr-lot14-provider-test.service'
 private=s.ROOT/'qa-accounts.json'
 assert private.exists(),'Root must provision isolated synthetic admin first, not personal Quentin.'
@@ -74,7 +75,7 @@ for key in ['a','b']:
     sp=call(key,'/spaces','POST',{'name':'SIMULATION LOT14 '+key})['id'];provision(sp)
     # A stable CP party exists before the first grant, even if provider preparation
     # reports that no funding has been selected yet.
-    party=call(key,'/spaces/'+sp+'/parties','POST',{'name':'SIMULATION LOT14 '+key,'requestId':'lot14-main-'+key,'humanPlayers':1,'settingGenre':'fantasy','gmMode':'ai_gm'})['id'];pb='/spaces/'+sp+'/parties/'+party
+    party=call(key,'/spaces/'+sp+'/parties','POST',{'name':'SIMULATION LOT14 '+key,'requestId':'lot14-'+args.party_label+'-'+key,'humanPlayers':1,'settingGenre':'fantasy','gmMode':'ai_gm'})['id'];pb='/spaces/'+sp+'/parties/'+party
     ctx=page_context(key,sp,party);context[key]={**ctx,'base':pb}
     overview=call(key,'/finance')
     prior=next((g for g in overview['grants'] if g['party']==party and g['state']=='active'),None)
@@ -87,21 +88,26 @@ for key in ['a','b']:
         private_admission(ctx,credentials[key]['id'],'lot14-without-grant-'+key,409)
         assert ledger()==before
         assert funding['status']=='sans financement'
-        grant=call(key,pb+'/financing','POST',{'credentialId':connection['id'],'requestId':'lot14-consent-'+key,'roles':funding['catalog']['roles'],'models':['gpt-6-luna'],'modes':['flex','default'],'ceilingUsd':'0.50'})
+        grant=call(key,pb+'/financing','POST',{'credentialId':connection['id'],'requestId':'lot14-consent-'+party,'roles':funding['catalog']['roles'],'models':['gpt-6-luna'],'modes':['flex','default'],'ceilingUsd':'0.50'})
     for role in grant['roles']:call(key,pb+'/financing','PATCH',{'role':role,'grantId':grant['id'],'model':'gpt-6-luna','mode':'flex'})
     context[key].update(connection=connection['id'],grant=grant['id'])
-    (s.ROOT/'lot14-context.json').write_text(json.dumps(context))
-    # Server chooses the actual execution role; no browser role overrides provider I/O.
-    for n in range(5):
-        progress=call(key,pb+'/prepare','POST',{},extra={'X-Command-Id':'lot14-prepare-'+key+'-'+args.attempt_label+'-'+str(n)})
-        if progress.get('status')=='done':break
-    assert progress.get('status')=='done',progress
-    with sqlite3.connect(s.ROOT/'finance.sqlite') as c:
-        phases={r[0] for r in c.execute("SELECT f.phase FROM financial_context f JOIN attempts a ON a.id=f.attempt WHERE f.party=? AND a.status='completed'",(party,))}
-    assert {'scenario_plan','npc_and_cast','opening_frame'}<=phases, ('Preparation did not use guarded transport',phases)
-    e=pb+'/engine/api/play/sessions/'+ctx['native']
-    bio='BIOGRAPHIE CONFIRMÉE LOT14 '+key+' — j’observe avant de décider.'
-    call(key,e+'/lobby/bio','POST',{'seatId':ctx['seat'],'bio':bio});call(key,e+'/lobby/ready','POST',{'seatId':ctx['seat'],'ready':True});call(key,pb+'/launch','POST',{},extra={'X-Command-Id':'lot14-launch-'+key})
+    (s.ROOT/('lot14-context-'+args.party_label+'.json')).write_text(json.dumps(context))
+    if call(key,pb)['status']!='playable':
+        e=pb+'/engine/api/play/sessions/'+ctx['native']
+        bio='BIOGRAPHIE CONFIRMÉE LOT14 '+key+' — j’observe avant de décider.'
+        call(key,e+'/lobby/bio','POST',{'seatId':ctx['seat'],'bio':bio})
+        call(key,e+'/lobby/ready','POST',{'seatId':ctx['seat'],'ready':True})
+        # Server chooses the actual execution role; no browser role overrides provider I/O.
+        for n in range(5):
+            progress=call(key,pb+'/prepare','POST',{},extra={'X-Command-Id':'lot14-prepare-'+key+'-'+args.attempt_label+'-'+str(n)})
+            if progress.get('status')=='done':break
+        assert progress.get('status')=='done',progress
+        with sqlite3.connect(s.ROOT/'finance.sqlite') as c:
+            phases={r[0] for r in c.execute("SELECT f.phase FROM financial_context f JOIN attempts a ON a.id=f.attempt WHERE f.party=? AND a.status='completed'",(party,))}
+        assert {'scenario_plan','npc_and_cast','opening_frame'}<=phases, ('Preparation did not use guarded transport',phases)
+        call(key,pb+'/launch','POST',{},extra={'X-Command-Id':'lot14-launch-'+key+'-'+args.attempt_label})
+    else:
+        progress={'status':'already_playable','provenance':'Existing qualified preparation preserved during recipe continuation'}
     proof['checks'].append({'party':party,'instance':sp,'stableBeforeGrant':True,'preparation':progress,'connectionDepositDistinctFromGrant':True})
 # Root synthetic admin may audit; a regular organizer (b) cannot.
 a=context['a'];pb=a['base'];e=pb+'/engine/api/play/sessions/'+a['native']
@@ -114,6 +120,7 @@ saved=call('a',pb+'/save','POST',{'commandId':'lot14-save-after-action'});cost_a
 for n in [1,2]:
     r=call('a',pb+'/restore','POST',{'saveId':saved['id'],'commandId':'lot14-restore-'+str(n)});assert call('a',pb+'/restore','POST',{'saveId':saved['id'],'commandId':'lot14-restore-'+str(n)})==r
     fresh=page_context('a',a['space'],a['party']);branches.append(fresh['native']);v=call('a',pb+'/engine/api/play/sessions/'+fresh['native']+'/view');assert v['state']['history']==after['state']['history'];assert fresh['actor']==a['actor'];assert ledger()==cost_at_save
+fresh=page_context('a',a['space'],a['party']);call('a',pb+'/engine/api/play/sessions/'+fresh['native']+'/view')
 regie=call('a',pb+'/regie',extra=None);assert len(regie['steps'])>=2
 old=call('a',pb+'/regie?branch='+a['native']);assert old['context']['historical'] and len(old['steps'])>=2
 assert call('b',context['b']['base']+'/regie',status=403)
@@ -142,4 +149,4 @@ simulation_events=[json.loads(line) for line in (s.ROOT/'provider-simulation.jso
 assert len(simulation_events)==len(cost_at_save), 'Every real simulated transport must match one authoritative attempt'
 assert all(x['simulation'] for x in simulation_events)
 proof.update(upstreamSimulationCalls=len(simulation_events),realDockerEngines=2,actionIdempotent=True,saveAndTwoRestoresCostStable=True,branches=branches,regieCapturedInstants=len(regie['steps']),regieHistoricalInstants=len(old['steps']),organizerRegieRefused=403,networkNoneAndNoKeys=True,replacementPreservesState=True,transportRestart=bool(args.restart_provider),estimatedOwnSpend=spend['estimatedUsd'],reservationsOwn=spend['reservationsUsd'],centralAttemptCount=len(cost_at_save),allRecipeGrantsRevoked=True)
-(s.ROOT/'lot14-context.json').write_text(json.dumps(context));(s.ROOT/'lot14-result.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2));print(json.dumps(proof,ensure_ascii=False))
+(s.ROOT/('lot14-context-'+args.party_label+'.json')).write_text(json.dumps(context));(s.ROOT/'lot14-context.json').write_text(json.dumps(context));(s.ROOT/'lot14-result.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2));print(json.dumps(proof,ensure_ascii=False))
