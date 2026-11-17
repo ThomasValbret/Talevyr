@@ -2,6 +2,9 @@
 import os,json,secrets,asyncio,hashlib
 from pathlib import Path
 DATA=Path('/data');os.environ.update(DB_PATH=str(DATA/'game.sqlite'),TALEVYR_SERVER_PROFILE='rpg',TALEVYR_REGIE_DB=str(DATA/'diagnostics.sqlite'),TALEVYR_REGIE_RUN='beta-'+os.environ['TALEVYR_SPACE_ID'],TALEVYR_CREDENTIALS_FILE=str(DATA/'credentials.json'),TALEVYR_INFERENCE_PAUSED='1')
+# Only the controlled private transport can unpause a funded engine. No key is installed.
+if os.environ.get('TALEVYR_PROVIDER_SOCKET'):
+    os.environ['TALEVYR_INFERENCE_PAUSED']='0'
 from branch_demo import content,character_assets
 from core import artifact_registry
 content.USER_LIBRARY_ROOT=DATA/'library';character_assets.USER_ROOT=DATA/'library/characters';artifact_registry.REGISTRY_ROOT=DATA/'registry'
@@ -38,6 +41,14 @@ def audit(sid:str):
     data.pop('budget',None) # A party-scoped MJ audit does not reveal the space-wide guard.
     return data
 
+@inner.post('/__beta/audit/{sid}/annotations')
+async def audit_annotation(sid:str, request:Request):
+    # Current party authority is checked in the control-plane, never inferred
+    # from organization or funding. The Guard authenticates this private RPC.
+    from beta.regie_portal import Annotation, record_annotation
+    b=await request.json()
+    return record_annotation(sid, Annotation(branch=sid, **b))
+
 @inner.post('/__beta/costs')
 async def cost_projection(request:Request):
     # This private RPC accepts only the control-plane's verified party lineage.
@@ -53,8 +64,32 @@ async def cost_projection(request:Request):
     data['canManage']=bool(b.get('manage'))
     return data
 
+@inner.post('/__beta/finance-configure')
+async def finance_configure(request:Request):
+    b=await request.json();context=request.state.beta_context
+    if not os.environ.get('TALEVYR_PROVIDER_SOCKET'):raise HTTPException(409,'Transport indisponible.')
+    return _configure_financed(b['session'],b,context)
+
+@engine.session_guard
+def _configure_financed(sid,b,context):
+    state=engine._load_session_state(sid)
+    if state.get('meta',{}).get('betaContext',{}).get('party')!=context.get('party'):raise HTTPException(403,'Autre partie interdite.')
+    signature=hashlib.sha256(json.dumps(b['policy'],sort_keys=True).encode()).hexdigest()
+    if state.get('meta',{}).get('financingPolicy')==signature:return {'configured':True,'reused':True}
+    # One accounted launch validation; no uncharged/global-key probe or fake token.
+    token=regie.CURRENT.set({'sid':sid,'command':b['command']+':provider-validation','phase':'scenario_plan','step':b['command']+':validation','beta':context,'policy':regie.policy('scenario_plan',b['policy'])})
+    try:
+        from branch_demo.providers import validate_provider_for_ai_mj
+        probe=validate_provider_for_ai_mj(provider='openai',model=b['policy']['scenario_plan']['model'],base_url='https://api.openai.com/v1')
+    finally:regie.CURRENT.reset(token)
+    engine._apply_recovery_provider_to_runtime(state,provider='openai',model=b['policy']['scenario_plan']['model'],base_url='https://api.openai.com/v1')
+    state['config']['gmMode']=b['gmMode'];state['config']['generationCostPolicy']={'phases':b['policy']}
+    state.setdefault('meta',{})['financingPolicy']=signature
+    engine._persist_preparation_checkpoint(state)
+    return {'configured':True,'probeAccounted':True}
+
 # Root-controlled fixture only: explicitly labelled, never a browser-selectable provider.
-if os.environ.get('TALEVYR_BETA_TEST_MODE')=='1':
+if os.environ.get('TALEVYR_BETA_TEST_MODE')=='1' and not os.environ.get('TALEVYR_PROVIDER_SOCKET'):
     from qa.beta_provider import provider
     from branch_demo import providers
     engine.call_chat_provider=providers.call_chat_provider=provider
@@ -68,9 +103,11 @@ class Guard:
             if scope['type']=='websocket':return await send({'type':'websocket.close','code':1008})
             return await JSONResponse({'detail':'Passerelle authentifiée requise.'},status_code=403)(scope,receive,send)
         scope.setdefault('state',{})['beta_context']={k:headers.get(('x-beta-'+k).encode(),b'').decode() for k in ['account','space','party']}
+        if headers.get(b'x-beta-policy'):
+            scope['state']['beta_context']['policy']=json.loads(headers[b'x-beta-policy'])
         if scope.get('path')=='/api/play/bootstrap' and scope.get('method')=='POST':
             async with self.bootstrap_lock:
                 return await self.inner(scope,receive,send)
         return await self.inner(scope,receive,send)
 app=Guard(inner)
-(DATA/'identity.json').write_text(json.dumps({'sha':os.environ['TALEVYR_APP_SHA'],'space':os.environ['TALEVYR_SPACE_ID'],'pid':os.getpid(),'profile':'rpg','engine':engine.__file__,'engineSha256':hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),'simulation':os.environ.get('TALEVYR_BETA_TEST_MODE')=='1'}))
+(DATA/'identity.json').write_text(json.dumps({'sha':os.environ['TALEVYR_APP_SHA'],'space':os.environ['TALEVYR_SPACE_ID'],'pid':os.getpid(),'profile':'rpg','engine':engine.__file__,'engineSha256':hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),'syntheticSpace':os.environ.get('TALEVYR_BETA_TEST_MODE')=='1','simulation':os.environ.get('TALEVYR_BETA_TEST_MODE')=='1' and not os.environ.get('TALEVYR_PROVIDER_SOCKET'),'controlledTransport':bool(os.environ.get('TALEVYR_PROVIDER_SOCKET'))}))
