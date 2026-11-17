@@ -1,0 +1,14 @@
+{
+  "servedSha": "c8be04b7cf511594f67183da633da6cac6fb72dd",
+  "browser": "Actual Chromium 390px, isolated HTTPS real OpenAI campaign; no new inference",
+  "before": {
+    "viewport": 390,
+    "documentWidth": 429,
+    "offendingSelector": "#connection_alias",
+    "selectWidth": 401.375
+  },
+  "cause": "Real non-secret connection alias has a wider intrinsic select size than the short simulation alias.",
+  "fix": "Clamp only cost filter labels and child selects/inputs; preserve horizontal scrolling of detailed tables.",
+  "paidCallsDuringBrowsing": 0,
+  "preservedFailure": "Private real-browser-c8-alias-failure.log and costs-before-390.png; no costs or campaign reset."
+}
