@@ -813,6 +813,15 @@ def _required_clue_known(state: dict[str, Any], requirement: dict[str, Any], act
 
 
 
+
+def _known_consequence_event_ids(state: dict[str, Any], actor_id: str) -> list[str]:
+    """Retained fact provenance survives eviction from the recent event index."""
+    known = (((state.get('actorBeliefRuntime') or {}).get('actors') or {}).get(actor_id) or {})
+    return list(dict.fromkeys([str(e) for e in known.get('eventIds') or [] if e] +
+        [str(f.get('sourceEventId')) for f in (known.get('facts') or {}).values()
+         if isinstance(f, dict) and f.get('sourceEventId')]))
+
+
 def _durable_world_prompt_frame(state: dict[str, Any], actor_id: str, action_text: str) -> str:
     """Bounded selection from the actor's existing versioned consequences.
 
@@ -13800,6 +13809,13 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
         responder = None
     content_signals = _conversation_content_signals(text, player_intent=player_intent, actor=actor, responder=responder)
     responder_role = 'npc_director' if isinstance(responder, dict) and str(responder.get('type') or '') == 'npc' else 'companion_director'
+    from branch_demo.table_intents import normalized, without_question_clauses
+    offer_declaration = normalized(without_question_clauses(text))
+    personal_offer = bool(re.search(r"\b(?:je (?:m engage|promets|accepte|propose|peux aider|veux bien)|j offre|i (?:promise|accept|agree|commit|offer|can help))\b", offer_declaration))
+    # A personal offer can establish an obligation only through the GM's
+    # existing validated proposal path, never an NPC line acting for the group.
+    if personal_offer and isinstance(responder, dict) and responder.get('type') != 'human':
+        responder = None
     recipient_first = bool(
         isinstance(responder, dict)
         and bool(explicit_recipient_id)
@@ -13837,7 +13853,17 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
         max_facts=5,
         actor_id=str((actor or {}).get('id') or ''),
     )
-    retry = prompt + '\nReturn one concise paragraph answering the actual question. No mandatory closing question, no JSON, no bullets. Do not copy a previous answer; explicitly acknowledge unchanged known facts if asked again.'
+    prompt += _durable_world_prompt_frame(state, str((actor or {}).get('id') or ''), text)
+    conversation_capture = consequence_capture_policy(state)
+    conversation_limit = int(conversation_capture.get('maxProposalsPerGmCall') or 0) if conversation_capture.get('mode') == 'same_call_bounded' else 0
+    if conversation_limit > 0:
+        from branch_demo.canonical_consequences import consequence_proposal_instruction
+        prompt += '\n' + consequence_proposal_instruction(conversation_limit)
+        public_roster = _player_state_projection(state).get('actors') or {}
+        prompt += '\nPublic actor references: ' + json.dumps([{'id':a.get('id'),'name':a.get('name')} for rows in public_roster.values() if isinstance(rows,list) for a in rows if isinstance(a,dict)], ensure_ascii=False)
+        prompt += ('\nCONVERSATION ONLY: propose only a commitment offered or expressly accepted in this exchange, or a justified transition using an existing known canonical event. '
+                   'Do not propose material, possession, injury, statistics or movement effects here. Preserve the complete personal offer and all limits; never commit another human or the group. An offer alone is not an acceptance or fulfillment.')
+    retry = prompt + '\nReturn one concise public paragraph. No mandatory closing question or bullets. Keep a necessary commitment proposal block separate from the prose. Do not copy a previous answer; explicitly acknowledge unchanged known facts if asked again.'
     gm_text = ''
     gm_source = 'conversation_not_needed_recipient_first' if recipient_first else ''
     if not recipient_first:
@@ -13845,6 +13871,31 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
         if gm_result.get('ok'):
             gm_text = str(gm_result.get('text') or '').strip()
             gm_source = f"conversation_provider:{gm_result.get('provider') or gm_result.get('source') or 'provider'}"
+            proposals = gm_result.get('auxiliaryConsequenceProposals') or []
+            if proposals:
+                acting_id = str((actor or {}).get('id') or '')
+                context = {'acting_actor_id':acting_id, 'resolved_outcome':'accepted',
+                           'resolution_event_ids':_known_consequence_event_ids(state, acting_id)}
+                trial = deepcopy(state)
+                review = process_gm_consequence_proposals(trial, proposals, public_text=gm_text, action_text=text,
+                    auto_commit_grounded_shared=bool(conversation_capture.get('autoCommitGroundedShared')), **context)
+                queued_ids = {row['id'] for row in review.get('queued', [])}
+                committed_ids = {row['id'] for row in review.get('committed', [])}
+                valid = bool(queued_ids) and queued_ids == committed_ids and all(p.get('family') == 'commitment' for p in proposals)
+                from branch_demo.regie import capture_validation
+                capture_validation(kind='conversation_commitment_preview',decision='accepted_preview' if valid else 'rejected',
+                    reason='' if valid else 'conversation_commitment_not_confirmed',proposal=proposals,
+                    context={'actingActorId':acting_id,'decisions':(trial.get('canonicalConsequenceProposals') or {}).get('rows') or []})
+                if valid:
+                    process_gm_consequence_proposals(state, proposals, public_text=gm_text, action_text=text,
+                        auto_commit_grounded_shared=True, **context)
+                else:
+                    gm_text = ('L’engagement proposé n’a pas été confirmé. Aucune nouvelle obligation ni conséquence n’est enregistrée ; votre offre reste disponible pour clarification.' if _is_french(state) else
+                               'The proposed commitment was not confirmed. No new obligation or consequence is recorded; your offer remains available for clarification.')
+                    gm_source = 'conversation_commitment_unconfirmed'
+            elif personal_offer and conversation_limit:
+                gm_text += ('\n\nCette offre n’est pas enregistrée comme un engagement accepté. Aucune nouvelle obligation n’est appliquée.' if _is_french(state) else
+                            '\n\nThis offer is not recorded as an accepted commitment. No new obligation is applied.')
         else:
             gm_text = _minimum_continuity_text_from_state(state)
             gm_source = 'conversation_fallback'
@@ -13876,6 +13927,8 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             f"Responder private secret: {str(responder.get('secret') or '')[:220]}\n"
             f"Recent context visible to this responder:\n{responder_recent or '[none]'}\n"
             f"{responder_temporal_frame}\n"
+            + _durable_world_prompt_frame(state, str(responder.get('id') or ''), text)
+            +
             f"{responder_development_frame}\n"
             f"{responder_behavior_frame}\n"
             "Stay inside this character's knowledge. Agreement is optional: refusal, disagreement, hesitation or a counterproposal are valid when they fit the character. "
@@ -24290,7 +24343,7 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
                 'acting_actor_id': acting_id,
                 'resolved_outcome': (str(resolution.outcome) if resolution.roll else
                     'accepted' if ruling.get('valid', True) and ruling.get('mode') == 'accept' and (gm_result.get('auxiliaryGmRuling') or {}).get('mode') == 'accept' else str(resolution.outcome)),
-                'resolution_event_ids': list((((state.get('actorBeliefRuntime') or {}).get('actors') or {}).get(acting_id) or {}).get('eventIds') or []),
+                'resolution_event_ids': _known_consequence_event_ids(state, acting_id),
             }
             # A declared technical repair of an explicitly conditioned target
             # needs its structured result. No phrase-to-world truth inference.

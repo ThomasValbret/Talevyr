@@ -70,3 +70,35 @@ def test_known_durable_facts_selected_outside_recent_log_without_private_latest_
     frame=engine._durable_world_prompt_frame(state,actor,'Je vérifie la pompe ancienne.')
     assert 'old-pump'in frame and 'repaired'in frame and first['event']['id']in frame
     assert 'SECRET_POMPE_V2'not in frame and 'SECRET_POMPE_V2'not in text
+
+
+def test_personal_offer_in_ordinary_speech_reaches_canonical_pipeline(game,monkeypatch):
+    c,sid,cap,actor,state=setup(game,monkeypatch,'OK');npc=state['actors']['npcs'][0]
+    offer='Je peux aider aujourd’hui, sans prendre en charge un entretien régulier.'
+    public=npc['name']+' accepte cette aide limitée à aujourd’hui, sans entretien régulier.'
+    row={'family':'commitment','consequenceId':'limited-help','evidence':public,'data':{'promisorActorId':actor,'beneficiaryActorIds':[npc['id']],'text':'Aide ponctuelle','status':'active','limits':['aujourd’hui','sans entretien régulier'],'acceptedByActorIds':[actor,npc['id']],'acceptanceEvidenceByActorId':{actor:offer,npc['id']:public}}}
+    response=public+'<canonical_consequences>'+json.dumps([row],ensure_ascii=False)+'</canonical_consequences>';prompts=[]
+    def supplier(**kw):
+        prompts.append(kw['user_prompt']);return {'text':response,'provider':kw['provider'],'model':kw['model']}
+    monkeypatch.setattr(providers,'call_chat_provider',supplier);persist(sid,state)
+    budgets=deepcopy(state['runtimeTurnState']['actors'][actor]['currentBudgets'])
+    r=command(c,sid,cap,'action',{'actorId':actor,'text':offer,'expressionClass':'roleplay_utterance','addressedToActorId':npc['id']})
+    assert r.status_code==200,r.text
+    after=engine._load_session_state(sid)
+    fact=after['canonicalConsequenceLedger']['records']['consequence.commitment.limited-help']['value']
+    assert fact['status']=='active' and fact['offerText']==offer and fact['limits']==row['data']['limits']
+    assert after['runtimeTurnState']['actors'][actor]['currentBudgets']==budgets
+    assert any('CONVERSATION ONLY' in p and '<canonical_consequences>'in p for p in prompts)
+    view=c.get('/api/play/sessions/'+sid+'/view',params={'actorId':actor},headers={'X-Table-Capability':cap})
+    assert view.status_code==200 and 'limited-help' in view.text
+    starting_count=len(prompts)
+    # The native command receipt is authoritative, not an implicit new request.
+    replay=c.post('/api/play/sessions/'+sid+'/action',json={'actorId':actor,'text':offer,'expressionClass':'roleplay_utterance','addressedToActorId':npc['id']},headers={'X-Table-Capability':cap,'X-Command-Id':r.json()['authority']['commandId'],'X-Expected-Revision':str(r.json()['authority']['revision']-1)})
+    assert replay.status_code==200 and replay.json()['authority']['duplicate'] is True
+    assert len(prompts)==starting_count
+
+
+def test_retained_fact_event_provenance_outlives_recent_event_index():
+    s={'actorBeliefRuntime':{'actors':{'alice':{'eventIds':['recent'], 'facts':{'k':{'sourceEventId':'older-known'}}},'bob':{'eventIds':['private-bob'],'facts':{}}}}}
+    assert engine._known_consequence_event_ids(s,'alice')==['recent','older-known']
+    assert 'private-bob'not in engine._known_consequence_event_ids(s,'alice')
