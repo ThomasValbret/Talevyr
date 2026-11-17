@@ -199,3 +199,10 @@ def test_no_sqlite_transaction_spans_provider_network(funded):
     result=execute(ctx,payload,sender)
     assert result['applicationAllowed'] is True and observed['seconds']<.5
     with s.db() as cp:assert json.loads(cp.execute('SELECT preferences FROM users WHERE id=?',(ctx['account'],)).fetchone()[0])=={'language':'en'}
+
+def test_simulated_unknown_usage_keeps_pre_send_provenance(funded,monkeypatch):
+    w,f,key,g,ctx,payload=funded
+    monkeypatch.setenv('TALEVYR_LOT14_SIMULATION','1')
+    ident=f.reserve(ctx,payload)['id'];f.engage(ident);f.finish(ident,error=TimeoutError('simulated interruption'))
+    row=f.spend(owner=ctx['account'])['rows'][0]
+    assert row['simulation'] is True and row['costUsd'] is None and row['reservationUsd'] is not None

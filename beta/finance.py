@@ -161,7 +161,7 @@ def finish(ident,response=None,error=None):
             p['pricingApplied']='Estimation haute '+served+'; entrée hors cache lu à la borne écriture12h lorsque non distinguée, sortie totale raisonnement inclus'
             d=usage.get('prompt_tokens_details') or {}
             p['usageBreakdown']={'ordinaryInput':'non capturé' if 'cache_write_tokens' not in d else max(0,total-cached-int(d['cache_write_tokens'])),'cacheRead':cached,'cacheWrite':d.get('cache_write_tokens','non capturé'),'cacheWriteDuration':'non capturé','outputTotal':out,'reasoningSubset':(usage.get('completion_tokens_details') or {}).get('reasoning_tokens','non capturé')}
-        p.update(simulation=bool((response or {}).get('_talevyr_simulation')),response=regie.clean(response),usage=usage,error=regie.clean_technical_error(error) if error else None,applicationAllowed=allowed,servedModel=(response or {}).get('model'),servedTier=(response or {}).get('service_tier'))
+        p.update(simulation=bool(p.get('simulation') or (response or {}).get('_talevyr_simulation')),response=regie.clean(response),usage=usage,error=regie.clean_technical_error(error) if error else None,applicationAllowed=allowed,servedModel=(response or {}).get('model'),servedTier=(response or {}).get('service_tier'))
         status='completed' if response is not None else 'uncertain'
         c.execute('UPDATE attempts SET status=?,cost=?,ended=?,payload=? WHERE id=?',(status,float(usd(cost)) if cost is not None else None,regie.utc(),json.dumps(regie.clean(p),ensure_ascii=False),ident))
         c.execute('UPDATE financial_context SET cost_nusd=?,application=? WHERE attempt=?',(cost,'eligible' if allowed else 'held',ident))
