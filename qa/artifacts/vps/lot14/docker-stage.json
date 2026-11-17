@@ -19,7 +19,8 @@
       "network": "none",
       "noKeys": true,
       "canonicalHistoryMatchesCheckpoint": true,
-      "organizerRegieRefused": false
+      "organizerRegieRefused": null,
+      "checkpointRestorationExercised": true
     },
     {
       "party": "c4d8d7db-eff5-45a4-a378-ba32186e34fb",
@@ -34,8 +35,9 @@
       "image": "sha256:53a16612fab3c112fc852ddf259ee5b83dd2c27a82a6a10349534138b50efe2f",
       "network": "none",
       "noKeys": true,
-      "canonicalHistoryMatchesCheckpoint": false,
-      "organizerRegieRefused": true
+      "canonicalHistoryMatchesCheckpoint": null,
+      "organizerRegieRefused": 403,
+      "checkpointRestorationExercised": false
     }
   ],
   "centralAttempts": 21,
