@@ -235,7 +235,7 @@ def create_party(space:str,b:PartyCreate,req:Request):
     # response is recovered by the engine's canonical betaContext, not a new game.
     with s.db() as c:
         setup=json.loads(c.execute('SELECT payload FROM party_setup WHERE party=?',(ident,)).fetchone()[0])
-    cfg={'campaignName':setup['name'],'humanPlayers':setup['humanPlayers'],'aiPlayers':setup.get('aiPlayers',0),'settingGenre':setup['settingGenre'],'scenarioMode':'generate','language':setup['language'],'gmMode':'human_gm','provider':'openai','model':'gpt-6-luna','baseUrl':'https://api.openai.com/v1','stagedLaunch':True,'asyncPreparationSpeed':'slow','setupVoteCategories':[],'embeddingPlan':{'enabled':False},'managerCode':secrets.token_urlsafe(32),'joinCode':join,'seed':time.time_ns()%10000000}
+    cfg={'campaignName':setup['name'],'humanPlayers':setup['humanPlayers'],'aiPlayers':setup.get('aiPlayers',0),'settingGenre':setup['settingGenre'],'scenarioMode':'generate','language':setup['language'],'gmMode':setup.get('gmMode','human_gm'),'provider':'openai','model':'' if setup.get('gmMode')=='ai_gm' else 'gpt-6-luna','baseUrl':'https://api.openai.com/v1','stagedLaunch':True,'asyncPreparationSpeed':'slow','setupVoteCategories':[],'embeddingPlan':{'enabled':False},'managerCode':secrets.token_urlsafe(32),'joinCode':join,'seed':time.time_ns()%10000000}
     result=checked(backend(space,'/api/play/bootstrap','POST',cfg,context={'account':u['id'],'space':space,'party':ident}))
     with s.db() as c:
         c.execute('BEGIN IMMEDIATE');s.membership(c,u,space,True)
@@ -356,7 +356,7 @@ def guarded_engine_call(u,p,suffix,method,body,cap,headers,organize):
         if op.cached is not None:return op.cached
         with s.db() as c:current=op.check(c)
         if current['status'] in ['pause','recruitment']:raise HTTPException(409,'Partie en pause ou recrutement.')
-        result=checked(call_party(p,suffix,method,body,cap=cap,headers=headers,u=u));op.ack=True
+        result=checked(call_party(p,suffix,method,body,cap=cap,headers={**headers,'X-Command-Id':key},u=u));op.ack=True
         def finalize(c):
             if suffix=='/ai-cost-sharing':
                 c.execute('INSERT INTO party_policy VALUES (?,?) ON CONFLICT(party) DO UPDATE SET cost_sharing=excluded.cost_sharing',(p['id'],int(result.get('sharingEnabled',False))))

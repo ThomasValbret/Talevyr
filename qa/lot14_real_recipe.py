@@ -140,10 +140,12 @@ class Recipe:
         if progress and progress.get('status')=='done':
             self.command('launch',self.base+'/launch',{});self.snapshot('opening');return {'status':'playable','preparation':progress}
         return {'status':'stopped at bounded preparation limit','progress':progress,'policy':'At most three preparation commands; review captures before any further decision'}
-    def text(self,text):
+    def text(self,text,expression_class=""):
         completed=len(self.ctx['contributions']);assert completed<6,'Six contributions reached; no extra campaign'
         game=self.context();v=self.snapshot('contribution-'+str(completed+1)+'-before')
-        key='contribution-'+str(completed+1);body={'actorId':game['actor'],'text':text};started=utc();ledger_before=self.ledger()
+        key='contribution-'+str(completed+1);body={'actorId':game['actor'],'text':text}
+        if expression_class:body['expressionClass']=expression_class
+        started=utc();ledger_before=self.ledger()
         try:receipt=self.command(key,self.engine()+'/action',body);error=None
         except Exception as exc:receipt=None;error=self.error(str(exc))
         after=self.snapshot(key+'-after');ledger_after=self.ledger();before_state=v.get('state') or {};after_state=after.get('state') or {}
@@ -157,9 +159,12 @@ class Recipe:
         if own.get('formula'):body['formula']=own['formula']
         result=self.command('roll-'+own['id'],self.engine()+'/roll',body);self.snapshot('after-roll-'+own['id']);return self.clean(result)
     def save(self):
-        if self.ctx.get('saved'):return {'saved':self.ctx['saved'],'status':'original receipt retained'}
-        before=self.snapshot('before-save');result=self.command('save',self.base+'/save',{'commandId':'lot14-real-save-'+self.ctx['party']})
-        self.ctx['saved']=result;self.ctx['historyAtSave']=hashlib.sha256(json.dumps(before.get('state',{}).get('history'),sort_keys=True,ensure_ascii=False).encode()).hexdigest();self.ctx['ledgerAtSave']=self.ledger();self.persist();return result
+        count=len(self.ctx['contributions'])
+        if self.ctx.get('saved') and self.ctx.get('saveContributionCount')==count:return {'saved':self.ctx['saved'],'status':'original receipt retained'}
+        before=self.snapshot('before-save-'+str(count))
+        result=self.command('save-after-'+str(count),self.base+'/save',{'commandId':'lot14-real-save-'+self.ctx['party']+'-'+str(count)})
+        if self.ctx.get('saved'):self.ctx.setdefault('previousSaves',[]).append(self.ctx['saved'])
+        self.ctx['saved']=result;self.ctx['saveContributionCount']=count;self.ctx['historyAtSave']=hashlib.sha256(json.dumps(before.get('state',{}).get('history'),sort_keys=True,ensure_ascii=False).encode()).hexdigest();self.ctx['ledgerAtSave']=self.ledger();self.persist();return result
     def restart(self):
         assert self.ctx.get('saved'),'Save before an actual isolated engine restart'
         sp=self.ctx['space'];assert re.fullmatch('[a-f0-9-]{36}',sp)
@@ -206,10 +211,10 @@ def gameplan(view,actor_id,index):
     return {'contributionIndex':index+1,'suggestion':suggestions[min(index,5)],'actor':me,'presentProjectedNpcs':visible_npcs,'locations':locations,'objectives':objectives,'lastHistory':(state.get('history') or [])[-4:],'instruction':'Choose actual free text from this captured situation. Never count this suggestion or a die trigger as another human contribution.'}
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('mode',choices=['init','prepare','status','suggest','text','roll','save','restart','resume','revoke','report']);parser.add_argument('text',nargs='?');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('mode',choices=['init','prepare','status','suggest','text','roll','save','restart','resume','revoke','report']);parser.add_argument('text',nargs='?');parser.add_argument('--expression-class',choices=['declared_intent','roleplay_utterance'],default='');args=parser.parse_args()
     recipe=Recipe()
     try:
-        if args.mode=='text':assert args.text,'Supply the contribution chosen after inspecting actual state';result=recipe.text(args.text)
+        if args.mode=='text':assert args.text,'Supply the contribution chosen after inspecting actual state';result=recipe.text(args.text,args.expression_class)
         else:result=getattr(recipe,args.mode)()
         print(json.dumps(recipe.clean(result),ensure_ascii=False))
     finally:recipe.client.close()
