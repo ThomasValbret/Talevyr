@@ -1,0 +1,97 @@
+{
+  "utc": "2026-11-17T13:05:15.293Z",
+  "sha": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+  "before": {
+    "pid": 2859393,
+    "startedAt": "2026-11-17T12:44:10.264665357Z",
+    "restartCount": 0,
+    "oomKilled": false,
+    "memoryLimitBytes": 805306368,
+    "rssKiB": 206680
+  },
+  "results": [
+    {
+      "width": 1280,
+      "branch": "13baa7da-4910-44f7-98d9-1ed69e8ab3ec",
+      "instants": [
+        "f0e6d3a09f034bfd952089fc6d0f7508",
+        "27fcdf51896d48448e269de2b19318b4"
+      ],
+      "timelineCount": 181,
+      "loadedSteps": 1,
+      "snapshots": 2,
+      "jsonExportCurrentStep": true,
+      "htmlExportCurrentStep": true,
+      "offlineOtherInstantExplicitlyNotIncluded": true,
+      "offlineExternalRequests": 0,
+      "overflow": false,
+      "observation": "actual authenticated Chromium on VPS loopback; no interception, not an external human trial"
+    },
+    {
+      "width": 390,
+      "branch": "13baa7da-4910-44f7-98d9-1ed69e8ab3ec",
+      "instants": [
+        "f0e6d3a09f034bfd952089fc6d0f7508",
+        "27fcdf51896d48448e269de2b19318b4"
+      ],
+      "timelineCount": 181,
+      "loadedSteps": 1,
+      "snapshots": 2,
+      "jsonExportCurrentStep": true,
+      "htmlExportCurrentStep": true,
+      "offlineOtherInstantExplicitlyNotIncluded": true,
+      "offlineExternalRequests": 0,
+      "overflow": false,
+      "observation": "actual authenticated Chromium on VPS loopback; no interception, not an external human trial"
+    }
+  ],
+  "denials": [
+    {
+      "who": "alice",
+      "suffix": "/regie",
+      "status": 403
+    },
+    {
+      "who": "alice",
+      "suffix": "/regie/export.json",
+      "status": 403
+    },
+    {
+      "who": "alice",
+      "suffix": "/regie/export.html",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "suffix": "/regie",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "suffix": "/regie/export.json",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "suffix": "/regie/export.html",
+      "status": 403
+    }
+  ],
+  "after": {
+    "pid": 2859393,
+    "startedAt": "2026-11-17T12:44:10.264665357Z",
+    "restartCount": 0,
+    "oomKilled": false,
+    "memoryLimitBytes": 805306368,
+    "rssKiB": 206640
+  },
+  "errors": [],
+  "networkObservation": {
+    "requests": 24,
+    "postPaths": [
+      "/api/beta/login"
+    ],
+    "gameplayOrGenerationRequests": 0
+  },
+  "providerCallsByThisRecipe": 0
+}
