@@ -1,0 +1,204 @@
+{
+  "kind": "real first generation retained",
+  "applicationSha": "a65098ec43a459b1ad7efa648fbb0c0433917cca",
+  "party": "349d9b15-ff5b-4bcc-8d88-f69cd3ea5b33",
+  "attempts": [
+    {
+      "attemptId": "ed423f0b08f44a2987983dd8b25eddd9",
+      "phase": "scenario_plan",
+      "status": "completed",
+      "started": "2026-11-17T10:52:03.706223+00:00",
+      "ended": "2026-11-17T10:52:11.412709+00:00",
+      "modelRequested": "gpt-6-luna",
+      "modeRequested": "flex",
+      "modelServed": "gpt-6-luna",
+      "modeServed": "flex",
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 78,
+        "completion_tokens": 21,
+        "total_tokens": 99,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "sha": "a65098ec43a459b1ad7efa648fbb0c0433917cca",
+      "requestHash": "21826437f9ff02e37c72d4454c3381bf10525512373b88e095a295a8fc3a00b4"
+    },
+    {
+      "attemptId": "6d615f91e6414758a802cc82d478f063",
+      "phase": "scenario_plan",
+      "status": "completed",
+      "started": "2026-11-17T10:52:12.057322+00:00",
+      "ended": "2026-11-17T10:52:57.646677+00:00",
+      "modelRequested": "gpt-6-luna",
+      "modeRequested": "flex",
+      "modelServed": "gpt-6-luna",
+      "modeServed": "flex",
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 3287,
+        "completion_tokens": 1500,
+        "total_tokens": 4787,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3284,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "sha": "a65098ec43a459b1ad7efa648fbb0c0433917cca",
+      "requestHash": "e21e35168a387322fc1e97af16ac8fb191ad97b80af45402299604cbf4c65f6e"
+    },
+    {
+      "attemptId": "ae23739e913440619a0ce573d068a282",
+      "phase": "npc_and_cast",
+      "status": "completed",
+      "started": "2026-11-17T10:52:57.899650+00:00",
+      "ended": "2026-11-17T10:53:17.838509+00:00",
+      "modelRequested": "gpt-6-luna",
+      "modeRequested": "flex",
+      "modelServed": "gpt-6-luna",
+      "modeServed": "flex",
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 3013,
+        "completion_tokens": 355,
+        "total_tokens": 3368,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3010,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "sha": "a65098ec43a459b1ad7efa648fbb0c0433917cca",
+      "requestHash": "0f537260dfa109e84c52945b5b9ec30a9b74a8cfb0dbd3a6186649d3623bdac3"
+    },
+    {
+      "attemptId": "8c2904ad2465492180830c5fa5266009",
+      "phase": "opening_frame",
+      "status": "completed",
+      "started": "2026-11-17T10:53:18.332472+00:00",
+      "ended": "2026-11-17T10:53:32.495350+00:00",
+      "modelRequested": "gpt-6-luna",
+      "modeRequested": "flex",
+      "modelServed": "gpt-6-luna",
+      "modeServed": "flex",
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 4523,
+        "completion_tokens": 396,
+        "total_tokens": 4919,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 4520,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "sha": "a65098ec43a459b1ad7efa648fbb0c0433917cca",
+      "requestHash": "ce48881d1addc5e28baa0338fe300e1a08f8f046f75733be7f6e4c3b878c5551",
+      "rawResponse": {
+        "locationRef": {
+          "id": "marche_du_nord",
+          "label": "Le banc de partage des eaux, près des jardins de la Marche du Nord."
+        },
+        "title": "Un repas près du banc",
+        "text": "Un repas simple réunit quelques habitants près du vieux banc de partage des eaux. Aster Quill vous accueille avec ses notes à portée de main ; Marshal Thorn, posé, vous laisse le temps de vous installer. Les conversations vont bon train autour des récoltes, des routes et des travaux du hameau.\n\nQuand le banc et ses marques gravées viennent dans la conversation, Aster propose de montrer ce qu’elle sait des anciens tours d’eau. Thorn évoque la réparation à prévoir et la rigole basse, sans demander à personne de s’en charger. Les jardiniers ont des besoins différents, mais rien n’exige qu’une décision soit prise ce soir.\n\nVous pouvez vous présenter, écouter les habitants, examiner le banc ou la rigole, poser des questions sur les usages, ou parler d’autre chose. Vous êtes libres de vous impliquer, de suggérer une solution ou de simplement profiter du repas.",
+        "openingPressure": "Les habitants souhaitent échanger sur la réparation du banc et l’usage de l’eau, mais aucune décision ni aucun engagement n’est attendu sur-le-champ.",
+        "firstChoices": [
+          "Vous présenter et faire connaissance avec Aster, Thorn ou les jardiniers.",
+          "Demander à Aster de montrer ses notes et d’expliquer les marques du banc.",
+          "Examiner le banc ou repérer la rigole basse avec les habitants.",
+          "Écouter les différents besoins, proposer une autre approche ou rester simplement au repas."
+        ],
+        "memorySeeds": [
+          "Aster conserve des notes contradictoires sur un ancien droit de passage.",
+          "Thorn préfère des décisions claires, mais accepte qu’aucun changement ne soit décidé.",
+          "La pierre du banc et la rigole basse peuvent être examinées sans qu’un engagement soit pris."
+        ]
+      },
+      "requestReference": {
+        "locationRef": {
+          "id": "marche_du_nord",
+          "label": "Le banc de partage des eaux, près des jardins de la Marche du Nord."
+        },
+        "rule": "Keep accepted place identity, actors and rules. A different place is an unaccepted proposal, never silently canon. Approved aliases are in campaignFrame."
+      },
+      "accepted": [
+        {
+          "id": "marche_du_nord",
+          "name": "Marche du Nord",
+          "aliases": []
+        },
+        {
+          "id": "marais_du_miroir",
+          "name": "Marais du miroir",
+          "aliases": []
+        },
+        {
+          "id": "puits_lunaire",
+          "name": "Puits lunaire",
+          "aliases": []
+        }
+      ],
+      "validation": "Libellé de lieu non reconnu",
+      "effectApplied": false
+    }
+  ],
+  "steps": {
+    "world_context": {
+      "status": "done",
+      "effectApplied": true
+    },
+    "rules_context": {
+      "status": "done",
+      "effectApplied": true
+    },
+    "scenario_plan": {
+      "status": "done",
+      "effectApplied": true
+    },
+    "npc_and_cast": {
+      "status": "done",
+      "effectApplied": true
+    },
+    "memory_seed": {
+      "status": "done",
+      "effectApplied": true
+    },
+    "opening_frame": {
+      "status": "failed",
+      "effectApplied": false
+    }
+  },
+  "cause": "opening prompt copied mutable scene.location while accepted campaignFrame retained a different label; model followed supplied reference, validator correctly refused",
+  "costKnownUsd": "0.001930625",
+  "reservationsUsd": "0",
+  "paidAttempts": 4,
+  "publicationsOrLiveChanges": false
+}
