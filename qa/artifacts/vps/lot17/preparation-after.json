@@ -1,0 +1,35 @@
+{
+  "kind": "isolated deterministic tests; only the provider is doubled in the native preparation handler test",
+  "base": "9207896732902ba1b84ddb60f999d5337cf0eef2",
+  "files": {
+    "beta/app.py": "64cbf8f1b145923c5c2c11926c202d9d3c567b0a2504fede89660c408803523d",
+    "beta/portal.html": "2b6f65d3774f34e56d83b80db4fa4c4dfb328cc2e7f226516e2dd794d6162e01",
+    "branch_demo/engine.py": "da9baf3541909d506aea5999573b075725ab18e37f6de36cd38e3d89feb09b16",
+    "branch_demo/campaign_frame.py": "2a15f074fcf4eb3bdda18e4d82f8e2949944b9a9ef2f431e2d62148372941c9d",
+    "tests/test_lot17_preparation.py": "65deab529186b8ddb482d07bcf31dc0e3819842f74965225e5a17c35dc2847c9"
+  },
+  "commands": [
+    {
+      "command": "/opt/talevyr-beta-env/bin/python -m pytest -q tests/test_lot17_preparation.py",
+      "result": "5 passed; authenticated portal brief persisted, all three actual provider prompt builders, native bootstrap and preparation handlers, idempotence, length/enum/extra-field rejection, phase gating and selective fingerprint"
+    },
+    {
+      "command": "/opt/talevyr-beta-env/bin/python -m pytest -q tests/test_lot17_preparation.py tests/test_beta_13_1.py tests/test_beta_13_1_transitions.py",
+      "result": "17 passed at the intermediate 3-case version of the preparation tests"
+    },
+    {
+      "command": "/opt/talevyr-beta-env/bin/python -m pytest -q tests/test_lot17_preparation.py tests/test_prompt12_campaign_frame.py",
+      "result": "12 passed at the intermediate 4-case version of the preparation tests"
+    },
+    {
+      "command": "NODE_PATH=/tmp/talevyr-qa-jsdom26/node_modules node qa/beta_13_1_ui.cjs",
+      "result": "passed; source DOM fixture, no visual observation"
+    }
+  ],
+  "paidAttempts": 0,
+  "limits": [
+    "A deterministic fresh-generation routing proof does not qualify a real model response.",
+    "Existing historical drafts without brief retain their fingerprints. New brief invalidates scenario_plan and dependent tasks, never world/rules.",
+    "No forced provider call policy: existing economy policy remains valid and disables provider preparation."
+  ]
+}

@@ -1,6 +1,7 @@
 """Public beta portal. Organization is not narrative authority. Engine API denied by default."""
 import json,os,secrets,time,uuid,re
 from pathlib import Path
+from typing import Literal
 import httpx
 from fastapi import FastAPI,Request,HTTPException
 from fastapi.responses import JSONResponse,HTMLResponse,FileResponse,StreamingResponse
@@ -23,7 +24,14 @@ class Named(Body):name:str=Field(min_length=1,max_length=100)
 class Member(Body):user:str;role:str='player';active:bool=True;transition:str|None=None
 class Invite(Body):level:str='player';space:str='';hours:int=24
 class AccountUpdate(Body):status:str|None=None;level:str|None=None
-class PartyCreate(Named):requestId:str;humanPlayers:int=Field(default=2,ge=1,le=4);settingGenre:str='fantasy';gmMode:str='human_gm';aiPlayers:int=Field(default=0,ge=0,le=1)
+class PartyCreate(Named):
+    requestId:str
+    humanPlayers:int=Field(default=2,ge=1,le=4)
+    settingGenre:str='fantasy'
+    gmMode:str='human_gm'
+    aiPlayers:int=Field(default=0,ge=0,le=1)
+    prepNotes:str=Field(default='',max_length=1500)
+    openingStyle:Literal['standard','social','mission','journey','mystery','crisis','scenario']='standard'
 class Command(Body):commandId:str=Field(min_length=8,max_length=80)
 class Restore(Body):saveId:str;commandId:str=Field(default_factory=lambda:uuid.uuid4().hex,min_length=8,max_length=80)
 
@@ -236,6 +244,7 @@ def create_party(space:str,b:PartyCreate,req:Request):
     with s.db() as c:
         setup=json.loads(c.execute('SELECT payload FROM party_setup WHERE party=?',(ident,)).fetchone()[0])
     cfg={'campaignName':setup['name'],'humanPlayers':setup['humanPlayers'],'aiPlayers':setup.get('aiPlayers',0),'settingGenre':setup['settingGenre'],'scenarioMode':'generate','language':setup['language'],'gmMode':setup.get('gmMode','human_gm'),'provider':'openai','model':'' if setup.get('gmMode')=='ai_gm' else 'gpt-6-luna','baseUrl':'https://api.openai.com/v1','stagedLaunch':True,'asyncPreparationSpeed':'slow','setupVoteCategories':[],'embeddingPlan':{'enabled':False},'managerCode':secrets.token_urlsafe(32),'joinCode':join,'seed':time.time_ns()%10000000}
+    cfg.update(prepNotes=setup.get('prepNotes',''),openingStyle=setup.get('openingStyle','standard'))
     result=checked(backend(space,'/api/play/bootstrap','POST',cfg,context={'account':u['id'],'space':space,'party':ident}))
     with s.db() as c:
         c.execute('BEGIN IMMEDIATE');s.membership(c,u,space,True)

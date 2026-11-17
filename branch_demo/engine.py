@@ -4150,6 +4150,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     user = {
         'task': 'enrich_or_replace_scenario_plan_for_launch_preparation',
         'campaignFrame': campaign_frame.context(state),
+        'tableBrief': str(config.get('prepNotes') or '').strip()[:1500],
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
             'title': 'short title',
@@ -4385,6 +4386,7 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     user = {
         'task': 'refine_npc_and_cast_for_launch_preparation',
         'campaignFrame': campaign_frame.context(state),
+        'tableBrief': str(config.get('prepNotes') or '').strip()[:1500],
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
             'npcUpdates': [{'id': 'existing id when possible', 'name': 'npc name', 'role': 'table role', 'voice': 'voice cue', 'hook': 'immediate table hook', 'agenda': 'what the npc wants', 'secret': 'short hidden pressure'}],
@@ -4526,6 +4528,7 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
     user = {
         'task': 'write_opening_frame_for_launch_preparation',
         'campaignFrame': campaign_frame.context(state),
+        'tableBrief': str(config.get('prepNotes') or '').strip()[:1500],
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
             'locationRef': {'id': (state.get('campaignFrame') or {}).get('sceneLocationId'), 'label': scene.get('location')},
@@ -9805,6 +9808,7 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
         },
         'config': {
             'openingStyle': str(config.get('openingStyle') or 'scenario'),
+            'prepNotes': prep_notes,
             'validateNarrationBeforeDisplay': True,
             'imposedCharacters':imposed_characters,
             'startingLevel':int(config.get('startingLevel') or 1),

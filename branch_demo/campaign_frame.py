@@ -66,7 +66,12 @@ def fingerprint(state, task):
     content=state.get('content') or {}; frame=state.get('campaignFrame') or {}
     if task=='world_context': value=content.get('world')
     elif task=='rules_context': value=content.get('ruleset')
-    elif task=='scenario_plan':value={'world':content.get('world'),'rules':content.get('ruleset'),'scenario':content.get('scenario'),'choices':frame.get('choices')}
+    elif task=='scenario_plan':
+        value={'world':content.get('world'),'rules':content.get('ruleset'),'scenario':content.get('scenario'),'choices':frame.get('choices')}
+        # Preserve existing fingerprints for drafts without a brief. A new or
+        # changed explicit brief invalidates only this plan and its dependants.
+        brief=str((state.get('config') or {}).get('prepNotes') or '').strip()[:1500]
+        if brief:value['tableBrief']=brief
     else:
         value={'plan':fingerprint(state,'scenario_plan'),'cast':content.get('cast'),'characters':context(state)['characters']}
         if task=='opening_frame':value.update(location=frame.get('sceneLocationId'),style=state.get('config',{}).get('openingStyle'))
