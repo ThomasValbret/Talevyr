@@ -1,7 +1,7 @@
 {
   "base": "dfc447325e6edc34c045ba2b62c132620dd550a2",
-  "utc": "2026-11-17T19:24:35.700Z",
-  "kind": "Actual table.js and durable scenePayload functions in isolated VM; authenticated server receipt reproduction is separate",
+  "utc": "2026-11-17T19:25:03.245Z",
+  "kind": "Actual base Git-blob table.js and durable scenePayload functions in isolated VM; no old app is started; authenticated server receipt reproduction is separate",
   "sourceHashes": {
     "table": "fe44d74d4343b3ee487db0fb095a1d3699acd20d5aae3b067580eb50cfd9a821",
     "durable": "72a1b45b57e3a4cf4206a268ccb0c1472db77ec30e385103abc7d3ef050c27ea"

@@ -2,8 +2,9 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),crypto=require('crypto'),path=require('path');
 const root=path.resolve(__dirname,'..');
-const source=fs.readFileSync(path.join(root,'branch_demo_static/play-assets/table.js'),'utf8');
-const durable=fs.readFileSync(path.join(root,'branch_demo_static/play-assets/table-contributions.js'),'utf8');
+const {execFileSync}=require('child_process'),base='dfc447325e6edc34c045ba2b62c132620dd550a2';
+const source=execFileSync('git',['show',base+':branch_demo_static/play-assets/table.js'],{cwd:root,encoding:'utf8'});
+const durable=execFileSync('git',['show',base+':branch_demo_static/play-assets/table-contributions.js'],{cwd:root,encoding:'utf8'});
 const infer=source.match(/function inferDeclarationExpressionClass\([\s\S]*?\n\}/)[0];
 const payload=durable.match(/    function scenePayload\(text\)\{[\s\S]*?\n    \}/)[0];
 const context={mode:'auto',assisted:false,nativeState:()=>({ui:{assistedDeclaration:context.assisted}}),$:id=>({value:id==='table-expression-class'?context.mode:''})};
@@ -24,5 +25,5 @@ const rows=corpus.map(([id,text,expected])=>({id,text,requestedMode:'auto',expec
 assert.equal(rows[0].browserClass,'roleplay_utterance');assert.equal(rows[1].browserClass,'declared_intent');
 context.assisted=true;context.mode='declared_intent';const explicit=JSON.parse(JSON.stringify(context.scenePayload(corpus[1][1])));context.mode='auto';const automatic=JSON.parse(JSON.stringify(context.scenePayload(corpus[1][1])));
 assert.deepEqual(explicit,automatic);
-const proof={base:'dfc447325e6edc34c045ba2b62c132620dd550a2',utc:new Date().toISOString(),kind:'Actual table.js and durable scenePayload functions in isolated VM; authenticated server receipt reproduction is separate',sourceHashes:{table:crypto.createHash('sha256').update(source).digest('hex'),durable:crypto.createHash('sha256').update(durable).digest('hex')},rows,originLoss:{explicitActionPayload:explicit,automaticPayload:automatic,identical:true,reason:'Only expressionClass survives, no requested mode or automatic/explicit provenance'},heldOutNotExecuted:['Après avoir vérifié les appuis, je remets la courroie en tension.','Je préviens le groupe : « Je m’en occupe », puis je cale le support.','Demain, si le temps le permet, je regarderai le treuil.'],providerCalls:0,servicesStarted:0};
+const proof={base:'dfc447325e6edc34c045ba2b62c132620dd550a2',utc:new Date().toISOString(),kind:'Actual base Git-blob table.js and durable scenePayload functions in isolated VM; no old app is started; authenticated server receipt reproduction is separate',sourceHashes:{table:crypto.createHash('sha256').update(source).digest('hex'),durable:crypto.createHash('sha256').update(durable).digest('hex')},rows,originLoss:{explicitActionPayload:explicit,automaticPayload:automatic,identical:true,reason:'Only expressionClass survives, no requested mode or automatic/explicit provenance'},heldOutNotExecuted:['Après avoir vérifié les appuis, je remets la courroie en tension.','Je préviens le groupe : « Je m’en occupe », puis je cale le support.','Demain, si le temps le permet, je regarderai le treuil.'],providerCalls:0,servicesStarted:0};
 fs.writeFileSync(path.join(root,'qa/artifacts/vps/faithful-intentions/ui-before.json'),JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify({corpus:rows.length,historical:{withPrelude:rows[0].browserClass,withoutPrelude:rows[1].browserClass},explicitAndAutomaticWireIdentical:true,providerCalls:0}));
