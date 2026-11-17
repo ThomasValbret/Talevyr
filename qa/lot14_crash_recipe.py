@@ -11,7 +11,7 @@ ROOT=Path('/var/lib/talevyr-lot14/stage/control');SPACES=ROOT.parent/'spaces'
 assert Path(os.environ['TALEVYR_BETA_ROOT']).resolve()==ROOT
 assert Path(os.environ['TALEVYR_BETA_SPACES']).resolve()==SPACES
 UNIT='talevyr-lot14-provider-test.service';URL='http://127.0.0.1:18134'
-ORIGIN=os.environ['TALEVYR_BETA_URL'];assert ORIGIN=='https://lot14-stage.talevyr.invalid'
+ORIGIN=os.environ['TALEVYR_BETA_URL'];assert ORIGIN in {'https://lot14-stage.talevyr.invalid','https://localhost:18434'}
 credentials=json.loads((ROOT/'qa-accounts.json').read_text())
 parties=json.loads((ROOT/'lot14-context.json').read_text())
 assert not (ROOT/'lot14-crash-result.json').exists(),'Completed crash recipe retained; do not repeat mutations.'
