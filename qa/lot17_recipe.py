@@ -127,9 +127,9 @@ def main():
  if action=='collect-browser':
   added=[]
   known={r['id'] for r in cfg['contributions']}
-  for file in sorted(ROOT.glob('browser-text-*.json')):
+  for file in sorted(ROOT.glob('browser-*.json')):
    for row in json.loads(file.read_text()).get('rows',[]):
-    if row.get('action')!='actual browser contribution':continue
+    if row.get('action') not in ['actual browser contribution','actual browser reconsideration']:continue
     receipt=row['receipt'].get('contribution',row['receipt']);ident=receipt['id'];who=row['who']
     if ident in known:continue
     current=call(who,pb()+'/contributions/'+ident)
@@ -155,12 +155,12 @@ def main():
    time.sleep(.5)
   row.update(result=clean(r),resultSeconds=time.monotonic()-start);persist();snapshot('contribution-'+str(len(cfg['contributions'])));return row
  if action=='roll':
-  who=sys.argv[2];v=view(who);requests=v.get('state',{}).get('rollArbitration',{}).get('pendingRequests',[]);r=next(x for x in reversed(requests) if x.get('actorId')==cfg[who]['actor'] and x.get('status')=='pending');body={'actorId':cfg[who]['actor'],'requestId':r['id']}
+  who=sys.argv[2];v=view(who);requests=v.get('view',{}).get('pendingRollRequests',[]) or v.get('state',{}).get('rollArbitration',{}).get('pendingRequests',[]);r=next(x for x in reversed(requests) if x.get('actorId')==cfg[who]['actor'] and x.get('status')=='pending');body={'actorId':cfg[who]['actor'],'requestId':r['id']}
   if r.get('formula'):body['formula']=r['formula']
   old=view(who);key='roll-'+r['id'];assert key not in cfg['commands'];cfg['commands'][key]={'id':'lot17-'+uuid.uuid4().hex,'revision':old['authority']['revision']};persist()
   result=call(who,ep(who)+'/roll','POST',body,headers={'X-Command-Id':cfg['commands'][key]['id'],'X-Expected-Revision':str(old['authority']['revision'])});cfg['commands'][key]['receipt']=clean(result);persist();snapshot(key);return clean(result)
  if action=='save':
-  snapshot('before-save-'+str(len(cfg['contributions'])));r=command('save-'+str(len(cfg['contributions'])),'alice',pb()+'/save',{'commandId':'lot17-save-'+uuid.uuid4().hex});cfg.setdefault('saves',[]).append(r);persist();return r
+  snapshot('before-save-'+str(len(cfg['contributions'])));r=command('save-'+str(len(cfg['contributions'])),'alice',pb()+'/save',cfg['commands'].get('save-'+str(len(cfg['contributions'])),{}).get('body') or {'commandId':'lot17-save-'+uuid.uuid4().hex});cfg.setdefault('saves',[]).append(r);persist();return r
  if action=='restore':
   save=cfg['saves'][int(sys.argv[2]) if len(sys.argv)>2 else -1];r=command('restore-'+uuid.uuid4().hex,'alice',pb()+'/restore',{'saveId':save['id'],'commandId':'lot17-restore-'+uuid.uuid4().hex});cfg['episode']='C';persist();snapshot('after-restore-'+str(len(cfg['captures'])));return r
  if action=='restart':
@@ -168,10 +168,28 @@ def main():
   beforePids={role:subprocess.check_output(['systemctl','show','-p','MainPID','--value','talevyr-lot17-'+role+'-test.service'],text=True).strip() for role in ['portal','provider','contributions']};beforeEngine=subprocess.check_output(['docker','inspect','--format','{{.State.Pid}}','talevyr-beta-'+sp],text=True).strip()
   subprocess.run(['systemctl','stop','talevyr-lot17-contributions-test.service','talevyr-lot17-portal-test.service','talevyr-lot17-provider-test.service'],check=True)
   subprocess.run(['docker','restart','talevyr-beta-'+sp],check=True,capture_output=True)
-  subprocess.run(['systemctl','start','talevyr-lot17-provider-test.service','talevyr-lot17-portal-test.service','talevyr-lot17-contributions-test.service'],check=True);cfg['episode']='B';cfg.setdefault('restarts',[]).append({'utc':now(),'beforePids':beforePids,'afterPids':{role:subprocess.check_output(['systemctl','show','-p','MainPID','--value','talevyr-lot17-'+role+'-test.service'],text=True).strip()for role in ['portal','provider','contributions']},'beforeEngine':beforeEngine,'afterEngine':subprocess.check_output(['docker','inspect','--format','{{.State.Pid}}','talevyr-beta-'+sp],text=True).strip()});persist();return {'status':'actual own components and Docker restarted; no game command on read','restart':cfg['restarts'][-1]}
+  subprocess.run(['systemctl','start','talevyr-lot17-provider-test.service','talevyr-lot17-portal-test.service','talevyr-lot17-contributions-test.service'],check=True);cfg['episode']='B'
+  deadline=time.monotonic()+20
+  while True:
+   try:
+    h=httpx.get(URL+'/healthz',verify=False,timeout=2,trust_env=False)
+    if h.status_code==200 and h.json().get('sha')==SHA:break
+   except (httpx.HTTPError,ValueError):pass
+   assert time.monotonic()<deadline,'Own portal startup not ready; do not send a game command'
+   time.sleep(.2)
+  cfg.setdefault('restarts',[]).append({'utc':now(),'beforePids':beforePids,'afterPids':{role:subprocess.check_output(['systemctl','show','-p','MainPID','--value','talevyr-lot17-'+role+'-test.service'],text=True).strip()for role in ['portal','provider','contributions']},'beforeEngine':beforeEngine,'afterEngine':subprocess.check_output(['docker','inspect','--format','{{.State.Pid}}','talevyr-beta-'+sp],text=True).strip()});persist();return {'status':'actual own components and Docker restarted; no game command on read','restart':cfg['restarts'][-1]}
+ if action=='reconcile-operation':
+  key=sys.argv[2];old=cfg['commands'][key]
+  assert key.startswith(('restore-','save-')) and old['path'].endswith(('/restore','/save')),'Only explicitly idempotent non-inference operations'
+  before=ledger();result=call(old['who'],old['path'],'POST',old['body'],headers={'X-Command-Id':old['id']});old['receipt']=clean(result);old['reconciledUtc']=now();persist();assert before==ledger(),'A save/restore must not infer'
+  if key.startswith('restore-'):cfg['episode']='C';persist();snapshot('restore-reconciled')
+  return {'operation':key,'sameCommand':old['body']['commandId'],'receipt':result,'noInference':True}
  if action=='costs':return ledger()
  if action=='revoke':
-  r=call('alice','/finance/grants/'+cfg['grant'],'DELETE');cfg['revokedUtc']=now();persist();return r
+  results=[]
+  for ident in dict.fromkeys([cfg['grant']]+([cfg['standardGrant']] if cfg.get('standardGrant') else [])):
+   results.append(call('alice','/finance/grants/'+ident,'DELETE',{}))
+  cfg['revokedUtc']=now();persist();return {'revoked':results}
  raise ValueError('Unknown recipe command')
 if __name__=='__main__':
  try:

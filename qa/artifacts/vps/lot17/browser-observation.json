@@ -1,0 +1,35 @@
+{
+  "kind": "actual Chromium on VPS, no interceptions; Codex pilot, not two independent humans",
+  "widths": [
+    1280,
+    390
+  ],
+  "creationAndFirstTwoContributions": "real browser inputs",
+  "reconsideration": "actual fresh projection and explicit adapted submit; immutable original text",
+  "roll": "pilot explicitly accepted search request, real button; raw9,modifier0,total9,DC12,failure",
+  "finalRead": "actual authorized DOM and screenshots after normal restore, no generation, sourceproviderstopped",
+  "errors": [],
+  "overflow": false,
+  "rootVisuallyInspected": [
+    "reprise-issue-mobile.png",
+    "intention-a-relire.png"
+  ],
+  "files": [
+    {
+      "path": "qa/artifacts/vps/lot17/screenshots/creation.png",
+      "sha256": "26cb32ac3f06922910c52573c1c584cc0a49f9ceafc1720e2f5ab63b1e7d833b"
+    },
+    {
+      "path": "qa/artifacts/vps/lot17/screenshots/intention-a-relire.png",
+      "sha256": "fe25aa0e17ef8b777f520e0c58acd108704bc4277a37aa83d489e55f5b6e28d8"
+    },
+    {
+      "path": "qa/artifacts/vps/lot17/screenshots/reprise-issue-mobile.png",
+      "sha256": "1e5f8cfca4f73a2a1d53babe6a4fff556b7d7dcb90f4ea7ad9b2227c19971f45"
+    },
+    {
+      "path": "qa/artifacts/vps/lot17/screenshots/reprise-bureau.png",
+      "sha256": "0ad6f27234cf97c12b1f6c63e2a93d9780f1736098bcc8067ee5e60c484161e1"
+    }
+  ]
+}

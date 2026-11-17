@@ -1,0 +1,90 @@
+{
+  "checkpoint": "77ee49b1-c536-598f-8014-35c136ee7223",
+  "sameParty": "349d9b15-ff5b-4bcc-8d88-f69cd3ea5b33",
+  "A": {
+    "native": "88cb7c13-0783-4a2e-b224-fa507f4417f3",
+    "result": "Retour «au banc» non confirmé; clarification reçue comme technique et jetwits/general12 demandé. Pilote refuse ce jet faute obstacle décrit. Aucun déplacement inventé.",
+    "locations": {
+      "alice": {
+        "playerLocation": "Marche du Nord",
+        "sceneLocation": "jardin bas",
+        "lastPassage": {
+          "recorded": false,
+          "location": null,
+          "text": ""
+        }
+      },
+      "bob": {
+        "playerLocation": "jardin bas",
+        "sceneLocation": "jardin bas",
+        "lastPassage": {
+          "recorded": false,
+          "location": null,
+          "text": ""
+        }
+      }
+    },
+    "mechanics": {
+      "revision": 6,
+      "pendingRolls": [
+        {
+          "id": "rq_9015bd2432d1416f92755741ceff46ac",
+          "actorId": "player_human_2",
+          "label": "use_technique",
+          "status": "pending",
+          "difficulty": "12",
+          "stat": "wits",
+          "skill": "general"
+        }
+      ],
+      "lastResolution": {
+        "phase": "arbitration",
+        "status": "deferred",
+        "actionKind": null,
+        "outcome": null,
+        "actionText": null
+      },
+      "turn": 10
+    }
+  },
+  "B": {
+    "native": "c24ac147-fc20-426d-960b-d76535d7c686",
+    "result": "Examen local distinct, jetsearch/investigation12 demandé et accepté explicitement par le pilote. GesteChromium puisdébrut9,total9,échec. Pasdecausede sécheresse affirmée; aucune terre remuée.",
+    "locations": {
+      "alice": {
+        "playerLocation": "Marche du Nord",
+        "sceneLocation": "jardin bas",
+        "lastPassage": {
+          "recorded": false,
+          "location": null,
+          "text": ""
+        }
+      },
+      "bob": {
+        "playerLocation": "jardin bas",
+        "sceneLocation": "jardin bas",
+        "lastPassage": {
+          "recorded": false,
+          "location": null,
+          "text": ""
+        }
+      }
+    },
+    "mechanics": {
+      "revision": 2,
+      "pendingRolls": [],
+      "lastResolution": {
+        "phase": "action",
+        "status": null,
+        "actionKind": "search",
+        "outcome": "failure",
+        "actionText": null
+      },
+      "turn": 11
+    }
+  },
+  "observedDifference": "A reste en attente d’une résolution que le pilote ne juge pas adaptée; B produit un échec de recherche compréhensible et clôt son jet. Positions identiques. Pas de preuve de deux conséquences différées/accès distincts.",
+  "verdict": "dégradé : comparaison conservée, pas succès mécanique fabriqué. Classification du retour/mapping de destination à améliorer.",
+  "notControlled": "Nouvelles générations variables; aucun déAconsommé, donc pas comparaison de réussite avec hasardidentique.",
+  "costs": "Même registre et plafond cumulés, aucune copie de délégation ou dépense historique."
+}

@@ -10,6 +10,9 @@ old=json.loads((BASE/'approved-image.json').read_text())['sha'];assert old!=new
 source=Path('/opt/talevyr-beta-releases')/new;assert (source/'.release-sha').read_text().strip()==new
 assert subprocess.check_output(['docker','image','inspect',image,'--format','{{.Id}}'],text=True).strip()==image
 units=['talevyr-lot17-'+role+'-test.service' for role in ('contributions','portal','provider')]
+consumer_status=subprocess.run(['systemctl','is-active','--quiet',units[0]],capture_output=True).returncode
+assert consumer_status in (0,3),'Unknown consumer state: do not change the stage'
+consumer_was_active=consumer_status==0
 with sqlite3.connect('file:'+str(ROOT/'control.sqlite')+'?mode=ro',uri=True) as c:spaces=[x[0] for x in c.execute('SELECT id FROM spaces')]
 backup=BASE/'snapshots'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ');backup.mkdir(parents=True,mode=0o700)
 (ROOT/'maintenance').write_text('Own17 stage code update; data preserved')
@@ -31,7 +34,7 @@ for unit in units:
 subprocess.run(['systemctl','daemon-reload'],check=True);subprocess.run(['systemctl','start','talevyr-lot17-provider-test.service'],check=True)
 env={**os.environ,'TALEVYR_APP_SHA':new,'TALEVYR_BETA_ROOT':str(ROOT),'TALEVYR_BETA_SPACES':str(BASE/'spaces'),'TALEVYR_BETA_TRANSPORT_ROOT':str(ROOT/'transport'),'TALEVYR_BETA_IMAGE_POLICY':str(BASE/'approved-image.json')}
 for ident in spaces:subprocess.run(['/opt/talevyr-beta-env/bin/python','-m','beta.controller',ident,'--replace'],cwd=source,env=env,check=True,capture_output=True)
-subprocess.run(['systemctl','start','talevyr-lot17-portal-test.service','talevyr-lot17-contributions-test.service'],check=True)
+subprocess.run(['systemctl','start','talevyr-lot17-portal-test.service']+(['talevyr-lot17-contributions-test.service'] if consumer_was_active else []),check=True)
 (ROOT/'maintenance').unlink()
-proof={'old':old,'new':new,'image':image,'spacesPreserved':spaces,'backup':str(backup),'sqliteIntegrity':'ok','files':checks,'scope':'Own17 stage only, no data restoration'}
+proof={'old':old,'new':new,'image':image,'spacesPreserved':spaces,'backup':str(backup),'sqliteIntegrity':'ok','files':checks,'consumerWasActive':consumer_was_active,'consumerPausePreserved':not consumer_was_active,'scope':'Own17 stage only, no data restoration'}
 (backup/'result.json').write_text(json.dumps(proof,indent=2));print(json.dumps(proof))

@@ -1,0 +1,129 @@
+{
+  "appSha": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+  "source": "/opt/Talevyr-lot17",
+  "moduleOrigins": "B asserts app import origin; each test group uses this checkout with explicit isolated environment before imports",
+  "files": {
+    "beta/app.py": "64cbf8f1b145923c5c2c11926c202d9d3c567b0a2504fede89660c408803523d",
+    "beta/contribution_worker.py": "067e737d4019ddf276b385ea9ec6d30ccc12c57ff4c830c3712780d23836391c",
+    "beta/contributions.py": "383ccfbc9f5b98643d3da08192af20593f8b5c3035532655e1cad5de6dcac445",
+    "beta/engine_app.py": "ae11abe76101b23fc8b83717cdfb96b33e57fd75a46036d52740a2d4065c85df",
+    "beta/portal.html": "2b6f65d3774f34e56d83b80db4fa4c4dfb328cc2e7f226516e2dd794d6162e01",
+    "beta/regie.html": "b19e6a655d31126a7a419711f90420b72da42f676016b89326a152cfdb88a91b",
+    "beta/regie_portal.py": "643fe28ae8e90e86afd148a71986243b54f104e975efb2ff12e12ad13660de56",
+    "branch_demo/campaign_frame.py": "2a15f074fcf4eb3bdda18e4d82f8e2949944b9a9ef2f431e2d62148372941c9d",
+    "branch_demo/characters.py": "b200c64d33c7328c1eac0aa2e898f37978a35f57d2ea94b2e026d1149050fd19",
+    "branch_demo/engine.py": "4cf827860a3416934ec5fb58caa6960e9ebd9bf334d5e1c2a4304d71ec0ded52",
+    "branch_demo/narrative_focus.py": "169d8a6f0ebeca8eeb68d979a958e593408bf09d8e4e08ce3bf4541b64ada3f5",
+    "branch_demo/regie.py": "fd0cfee73531e14edceb7926c62f024966e4246b1d4093de1a2987c69fa24459",
+    "branch_demo/state_changes.py": "483310d1c6104b74c4b692216163c7c236cb40e0341d9e12f6e678d88bcb47ca",
+    "branch_demo/table_intents.py": "40c171f709a90f833e7c904540353f69d33e471109e3ed21a7bae5c28ccf7f41",
+    "branch_demo_static/play-assets/table-contributions.js": "72a1b45b57e3a4cf4206a268ccb0c1472db77ec30e385103abc7d3ef050c27ea"
+  },
+  "realProviderCalls": 0,
+  "results": [
+    {
+      "group": "17-and-exposed",
+      "command": [
+        "/opt/talevyr-beta-env/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_lot17_asserted_movement.py",
+        "tests/test_lot17_branch_reason.py",
+        "tests/test_lot17_dossier_context.py",
+        "tests/test_lot17_fault_observability.py",
+        "tests/test_lot17_intention_recovery.py",
+        "tests/test_lot17_opening_reference.py",
+        "tests/test_lot17_preparation.py",
+        "tests/test_lot17_private_frame.py",
+        "tests/test_lot17_regie_lazy.py",
+        "tests/test_lot17_technical_fallback.py",
+        "tests/test_lot16_acceptance.py",
+        "tests/test_beta_13_1_transitions.py",
+        "tests/test_lot14_finance.py",
+        "tests/test_lot14_provider_transport.py",
+        "tests/test_lot15_movement.py",
+        "tests/test_beta_regie14.py"
+      ],
+      "returncode": 0,
+      "seconds": 29.97,
+      "summary": [
+        "156 passed, 3 warnings in 29.29s"
+      ],
+      "log": "/var/lib/talevyr-lot17/final-checks/20261117T125230Z/17-and-exposed/output.log",
+      "logSha256": "c1b98f704b04cb8502143d99371adb1f30dd097308d7c04be67a7223210cead7"
+    },
+    {
+      "group": "A",
+      "command": [
+        "/opt/talevyr-beta-env/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_talevyr_vps_regressions.py",
+        "-k",
+        "partial_seizure_at_full_acquisition_clock_requires_canonical_effect or partial_result_still_advances_a_non_acquisition_objective_with_cost"
+      ],
+      "returncode": 0,
+      "seconds": 8.9,
+      "summary": [
+        "2 passed, 67 deselected, 1 warning in 8.35s"
+      ],
+      "log": "/var/lib/talevyr-lot17/final-checks/20261117T125230Z/A/output.log",
+      "logSha256": "3cff2cb8095a10d85cb6c188b5d57d48ab86173d95d968c62de75b771679f5dd"
+    },
+    {
+      "group": "B",
+      "command": [
+        "/opt/talevyr-beta-env/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_lot_b_rpg_authority_boundary.py"
+      ],
+      "returncode": 0,
+      "seconds": 11.38,
+      "summary": [
+        "5 passed, 1 warning in 10.84s"
+      ],
+      "log": "/var/lib/talevyr-lot17/final-checks/20261117T125230Z/B/output.log",
+      "logSha256": "9ea56b2e451d6b2c576c6efc46ad3c7b38404f62fd4f4475449c7134aaa710a3"
+    },
+    {
+      "group": "D",
+      "command": [
+        "/opt/talevyr-beta-env/bin/python",
+        "qa/lot_d_recipe.py",
+        "/var/lib/talevyr-lot17/final-checks/20261117T125230Z/D/recipe"
+      ],
+      "returncode": 0,
+      "seconds": 8.14,
+      "summary": [],
+      "log": "/var/lib/talevyr-lot17/final-checks/20261117T125230Z/D/output.log",
+      "logSha256": "7ba05d819e3a95aaaebc91f7dabb9abb6d3251be5a77387c98046d62cce799f5"
+    },
+    {
+      "group": "F-and-contributions",
+      "command": [
+        "node",
+        "--test",
+        "qa/test_lot_f_locations.cjs",
+        "qa/test_table_ui.cjs",
+        "qa/test_lot6_table_ui.cjs",
+        "qa/test_lot10_table_ui.cjs",
+        "qa/test_lot12_table_ui.cjs",
+        "qa/test_lot16_contributions_ui.cjs",
+        "qa/test_lot17_regie_lazy.cjs"
+      ],
+      "returncode": 0,
+      "seconds": 1.12,
+      "summary": [],
+      "log": "/var/lib/talevyr-lot17/final-checks/20261117T125230Z/F-and-contributions/output.log",
+      "logSha256": "721064a52548ca20b9a7a3c75504f78cb65ec407530bea87e79f110f2854e283"
+    }
+  ],
+  "historicalBaselineLimits": "Existing v281six exception unchanged; lobby missingcap andv214alternate legacyfixture compared separately, not included as newexceptions."
+}
