@@ -1,0 +1,19 @@
+{
+  "beforeReference": "428f68ce6cee80647a4fbbc7cc23359e84103be6",
+  "before": {
+    "fixture": "One genuinely admitted author contribution remains received;101 later closed rows are explicitly synthetic lifecycle metadata, no fabricated game/provider effects.",
+    "observed": "GET list returned100latest rows and hid the older received contribution.",
+    "test": "test_old_open_receipt_remains_listed_after_more_than_100_closed_entries",
+    "logSha256": "233715062d082d7d5f0edef6e490089af85f7d9a3fa90c97f03d3565de34c5ac"
+  },
+  "correction": "All current-author OPEN statuses union latest100rows, sorted server sequence descending. Admission maximum20open bounds response<=120; detail route unchanged. No silent expiry and no pagination subsystem.",
+  "after": {
+    "coreAndAcceptancePassed": 17,
+    "oldReceiptVisibleWithExactTextAndState": true,
+    "rows": 101,
+    "nativeActions": 0,
+    "logSha256": "ad0de7d47a414b7bfd75a892106302f1b7d181ac6078b01cf62be1af7fb643f0"
+  },
+  "realProviderCalls": 0,
+  "isolation": "Every runtime/identity/control/transport path set under /var/lib/talevyr-lot16 before imports; authenticated control-plane API, labelled engine RPC fixture; no business mutation on list."
+}

@@ -1,0 +1,93 @@
+{
+  "sha": "1a6a221ed78bb02ada68d6088a0a5954b4a9815c",
+  "realProviderAttempts": 0,
+  "receivedBeforeRestart": {
+    "id": "restart-received16",
+    "seq": 4,
+    "space": "050915ce-e4de-4c4f-88f1-e1dbf97eb148",
+    "party": "f0b1dcaf-276e-4f26-9c33-a171337f40b0",
+    "native": "05034f7c-04e7-4cfd-b1cf-5015d64308a2",
+    "actorId": "player_human_2",
+    "actorLabel": "Bob",
+    "type": "private_question",
+    "text": "Que sais-je de cette annotation ?",
+    "revision": 4,
+    "audience": {
+      "requested": "private_self",
+      "decided": "private_self",
+      "label": "Vous et les personnes habilitées MJ"
+    },
+    "receivedAt": 1794903476.934583,
+    "updatedAt": 1794903476.934583,
+    "status": "received",
+    "reason": "Reçue durablement; traitement à venir.",
+    "nativeCommandId": "contribution-0f3163c6445f555aa09a42d29a5dee1a",
+    "result": null,
+    "resultSummary": "",
+    "contentRedacted": false,
+    "canCancel": true,
+    "historicalBranch": false
+  },
+  "receiptAfterPortalRestart": {
+    "id": "restart-received16",
+    "seq": 4,
+    "space": "050915ce-e4de-4c4f-88f1-e1dbf97eb148",
+    "party": "f0b1dcaf-276e-4f26-9c33-a171337f40b0",
+    "native": "05034f7c-04e7-4cfd-b1cf-5015d64308a2",
+    "actorId": "player_human_2",
+    "actorLabel": "Bob",
+    "type": "private_question",
+    "text": "Que sais-je de cette annotation ?",
+    "revision": 4,
+    "audience": {
+      "requested": "private_self",
+      "decided": "private_self",
+      "label": "Vous et les personnes habilitées MJ"
+    },
+    "receivedAt": 1794903476.934583,
+    "updatedAt": 1794903476.934583,
+    "status": "received",
+    "reason": "Reçue durablement; traitement à venir.",
+    "nativeCommandId": "contribution-0f3163c6445f555aa09a42d29a5dee1a",
+    "result": null,
+    "resultSummary": "",
+    "contentRedacted": false,
+    "canCancel": true,
+    "historicalBranch": false
+  },
+  "resultAfterWorkerRestart": {
+    "id": "restart-received16",
+    "seq": 4,
+    "space": "050915ce-e4de-4c4f-88f1-e1dbf97eb148",
+    "party": "f0b1dcaf-276e-4f26-9c33-a171337f40b0",
+    "native": "05034f7c-04e7-4cfd-b1cf-5015d64308a2",
+    "actorId": "player_human_2",
+    "actorLabel": "Bob",
+    "type": "private_question",
+    "text": "Que sais-je de cette annotation ?",
+    "revision": 4,
+    "audience": {
+      "requested": "private_self",
+      "decided": "private_self",
+      "label": "Vous et les personnes habilitées MJ"
+    },
+    "receivedAt": 1794903476.934583,
+    "updatedAt": 1794903477.9004714,
+    "status": "done",
+    "reason": "Traitement terminé; consultez le résultat et les éventuelles demandes de la table.",
+    "nativeCommandId": "contribution-0f3163c6445f555aa09a42d29a5dee1a",
+    "resultRetainedPrivately": true,
+    "resultSummary": "Annotation privée16 — V2_PRIVATE16 : la note porte un paraphe différent.",
+    "contentRedacted": false,
+    "canCancel": false,
+    "historicalBranch": false
+  },
+  "portalOldPid": 2368691,
+  "portalNewPid": 2375905,
+  "providerAttemptsUnchanged": true,
+  "actualComponentsRestarted": [
+    "portal",
+    "contributions-worker"
+  ],
+  "privateProofSha256": "aef63d2d26d88db36afd9d1adeb9c183686c88284c2abdeece29842e2903b97a"
+}

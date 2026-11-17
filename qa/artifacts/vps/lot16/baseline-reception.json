@@ -1,0 +1,62 @@
+{
+  "base": "8d5dcb7f92f28285fbb6e1fa33e6791dc1722a62",
+  "moduleOrigins": {
+    "beta.app": "/var/lib/talevyr-lot16/baseline-source/beta/app.py",
+    "beta.store": "/var/lib/talevyr-lot16/baseline-source/beta/store.py"
+  },
+  "moduleHashes": {
+    "beta/app.py": "33386b79d832cfa3cb42f07057b27ba734d3a7627a1d29e9bed6c7867bf44975",
+    "beta/operations.py": "e81fb49c0c5fe02e490dc45308233215b0a499e5aa5e99b17d721eb5529029ef"
+  },
+  "qualification": "Real portal accounts/sessions/authority/SQLite; explicitly simulated engine RPC barrier. Rejection precedes engine dispatch; no native engine or provider behavior claimed.",
+  "scenario": "Alice blocked inside RPC; Bob posts before release.",
+  "aliceStatus": 200,
+  "bobStatus": 409,
+  "bobDetail": {
+    "detail": "Une opération est en cours dans cette partie. Les autres espaces restent disponibles."
+  },
+  "bobText": "BOB16 texte reçu attendu",
+  "bobOperationPersisted": false,
+  "operationRowsDuringBarrier": [
+    {
+      "command": "baseline-alice16",
+      "kind": "engine:/action",
+      "user": "c86e2913-be5f-4d8b-a74b-eda88a4189fb",
+      "native": "native-a",
+      "status": "running",
+      "payload": "{\"body\": {\"actorId\": \"alice\", \"text\": \"ALICE16 traitement suspendu\"}, \"path\": \"/action\"}"
+    }
+  ],
+  "engineCalls": [
+    {
+      "space": "605734c1-4d1a-496c-bd4f-a9a2a6c06083",
+      "actor": "alice",
+      "command": "baseline-alice16"
+    },
+    {
+      "space": "a55e0d8d-c683-4203-af4c-754d4de4b8c9",
+      "actor": "bob-b",
+      "command": "baseline-other16"
+    }
+  ],
+  "canonicalFixtureDuringBarrier": {
+    "a": [],
+    "b": [
+      "B16 indépendante"
+    ]
+  },
+  "canonicalFixtureAfter": {
+    "a": [
+      "ALICE16 traitement suspendu"
+    ],
+    "b": [
+      "B16 indépendante"
+    ]
+  },
+  "bobAckSeconds": 0.006893,
+  "navigationStatus": 200,
+  "navigationSeconds": 0.005814,
+  "otherPartyStatus": 200,
+  "otherPartySeconds": 0.011505,
+  "realProviderAttempts": 0
+}

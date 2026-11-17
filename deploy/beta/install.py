@@ -14,7 +14,7 @@ import time
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from deploy.beta.ops_runtime import SERVICES, active, attempt, command, docker_info, invoke
+from deploy.beta.ops_runtime import SERVICES, stop_order, active, attempt, command, docker_info, invoke
 
 
 class InstallFailure(RuntimeError):
@@ -119,7 +119,7 @@ def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-be
         proof['stage'] = 'quiescing'
         changed = True
         stop_errors = len(proof['errors'])
-        for name in SERVICES:
+        for name in stop_order():
             if services[name]:
                 attempt(run_command, ['systemctl', 'stop', name], proof['errors'], 'stop')
         for ident, was_running in containers:
@@ -158,6 +158,8 @@ def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-be
         proof['stage'] = 'private-start'
         if not attempt(run_command, ['systemctl', 'start', 'talevyr-beta.service'], proof['errors'], 'start'):
             raise InstallFailure('candidate portal start failed')
+        if not attempt(run_command, ['systemctl', 'start', 'talevyr-beta-contributions.service'], proof['errors'], 'start-consumer'):
+            raise InstallFailure('contribution consumer start failed')
         # systemctl start acknowledges the unit, not the app's identity file.
         # The portal still serves only non-sensitive healthz under maintenance.
         proof['stage'] = 'preflight'
@@ -177,11 +179,11 @@ def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-be
                     attempt(run_command, ['systemctl', 'reload', 'caddy'], proof['errors'], 'restore-caddy')
                     raise InstallFailure('Caddy publication failed, prior file restored')
         proof['stage'] = 'opening'
-        if not attempt(run_command, ['systemctl', 'enable', 'talevyr-beta.service', 'talevyr-beta-provider.service', 'talevyr-beta-controller.timer'], proof['errors'], 'enable'):
+        if not attempt(run_command, ['systemctl', 'enable', 'talevyr-beta.service', 'talevyr-beta-provider.service', 'talevyr-beta-contributions.service', 'talevyr-beta-controller.timer'], proof['errors'], 'enable'):
             raise InstallFailure('enable failed')
         if not attempt(run_command, ['systemctl', 'start', 'talevyr-beta-controller.timer'], proof['errors'], 'resume'):
             raise InstallFailure('controller timer start failed')
-        if not all(active(run_command, name) for name in ('talevyr-beta.service','talevyr-beta-provider.service','talevyr-beta-controller.timer')):
+        if not all(active(run_command, name) for name in ('talevyr-beta.service','talevyr-beta-provider.service','talevyr-beta-contributions.service','talevyr-beta-controller.timer')):
             raise InstallFailure('a resumed component is not active')
         marker.unlink()
         proof.update(stage='published', writesReopened=True, writesSuspended=False, status='ok')
@@ -194,7 +196,7 @@ def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-be
             # Never expose mixed engines or the known writable13 checkpoint defect.
             # Keep both old/new data and launch copies for a root-controlled retry.
             marker.write_text(json.dumps({'operation': 'install', 'candidate': sha, 'stage': 'failed'}))
-            for name in SERVICES:
+            for name in stop_order():
                 attempt(run_command, ['systemctl', 'stop', name], proof['errors'], 'failure-containment')
             proof['recovery'] = 'Données actuelles et ancien lancement conservés. Corriger puis relancer un candidat qualifié conservant le registre financier et les droits courants; aucune restauration automatique ni repli13 writable.'
     finally:
