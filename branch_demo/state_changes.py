@@ -6,7 +6,7 @@ or grant a power. Updates are validated on a copy before any are committed.
 from copy import deepcopy
 import json
 import re
-from branch_demo.table_intents import asserted_text, normalized, intent_kind, without_question_clauses
+from branch_demo.table_intents import asserted_text, normalized, intent_kind, without_question_clauses, asserted_route_movement
 
 
 def actors(state):
@@ -60,7 +60,7 @@ def grounded_seizure_request(state, actor_id, text):
 
 def _movement_requested(text):
     """Recognize asserted travel while leaving questions, negations and plans alone."""
-    if intent_kind(text) == 'move':
+    if intent_kind(text) == 'move' or asserted_route_movement(text):
         return True
     raw = re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"', ' ', str(text or ''))
     raw = without_question_clauses(raw)

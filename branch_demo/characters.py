@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import random
 from copy import deepcopy
 from typing import Any
@@ -1011,6 +1012,46 @@ def _build_relationships(actors: list[dict[str, Any]], *, world_pack: PackRecord
     return relations
 
 
+BOOTSTRAP_PRIVATE_FIELDS = ('biographyPayload', 'biographyPrompts', 'biographyFrame', 'privateObjective', 'secretRevelationPlan', 'privateBriefing', 'privateHandout', 'relationshipSeeds', 'relationshipArcSeeds', 'playerFacingSummary')
+
+
+def private_frame_hash(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def invalidate_bootstrap_private_frames(state):
+    """Discard only attested, untouched provisional derivatives before play.
+
+    This does not author a replacement past or alter acquired knowledge. Missing
+    provenance is never guessed for legacy drafts or historical campaigns.
+    """
+    if state.get('config', {}).get('scenarioMode') != 'generate' or state.get('lobby', {}).get('phase') == 'in_play' or int(state.get('turn') or 0) > 0:
+        return []
+    changed = []
+    for actor in state.get('actors', {}).get('humans', []):
+        marker = actor.get('bootstrapPrivateFrame') or {}
+        if marker.get('source') != 'bootstrap_player_frame_v1' or marker.get('status') != 'provisional' or marker.get('confirmed'):
+            continue
+        if actor.get('characterBuild', {}).get('slot', {}).get('privateHook'):
+            continue
+        archived = {}
+        for field, fingerprint in marker.get('fields', {}).items():
+            if field in BOOTSTRAP_PRIVATE_FIELDS and field in actor and private_frame_hash(actor[field]) == fingerprint:
+                archived[field] = deepcopy(actor[field])
+                actor[field] = {} if isinstance(actor[field], dict) else [] if isinstance(actor[field], list) else ''
+        if not archived:
+            continue
+        text = 'Aucun élément privé validé pour ce scénario.' if state.get('config', {}).get('language', 'fr') == 'fr' else 'No private material has been validated for this scenario.'
+        if 'privateBriefing' in archived:
+            actor['privateBriefing'] = {'mode': 'none', 'status': 'not_prepared', 'summaryText': text, 'handoutText': text}
+        if 'privateHandout' in archived:
+            actor['privateHandout'] = text
+        actor['bootstrapPrivateFrame'] = {**marker, 'status': 'invalidated_by_accepted_plan', 'fields': {}}
+        state.setdefault('preparationArtifacts', {}).setdefault('events', []).append({'kind': 'bootstrap_private_frame_invalidated', 'actorId': actor['id'], 'source': deepcopy(marker), 'archived': archived, 'reason': 'Le plan accepté remplace le scénario provisoire; aucun nouveau passé privé n’a été inventé.'})
+        changed.append(actor['id'])
+    return changed
+
+
 def apply_player_character_frame(
     *,
     players: list[dict[str, Any]],
@@ -1032,6 +1073,7 @@ def apply_player_character_frame(
     adversity_scope: str = 'isolated',
     player_biography_submission_mode: str = 'full_biography',
     preserve_existing_bios: bool = True,
+    provisional_scenario: bool = False,
 ) -> dict[str, Any]:
     rows = [deepcopy(row) for row in players]
     effective_relationship_mode = _relationship_mode_value(relationship_mode, provision_mode)
@@ -1052,6 +1094,8 @@ def apply_player_character_frame(
 
     frame_summary: list[str] = []
     for idx, actor in enumerate(rows):
+        original_private = {key: deepcopy(actor[key]) for key in BOOTSTRAP_PRIVATE_FIELDS if key in actor}
+        previous_frame = deepcopy(actor.get('bootstrapPrivateFrame') or {})
         payload = build_player_biography_payload(
             world_pack=world_pack,
             scenario_pack=scenario_pack,
@@ -1136,6 +1180,26 @@ def apply_player_character_frame(
             actor['biographyFrame'] = biography_text
             if existing and preserve_existing_bios:
                 actor['biography'] = existing
+        if provisional_scenario:
+            if previous_frame.get('status') == 'invalidated_by_accepted_plan' or previous_frame.get('confirmed'):
+                # A later biography/character edit must not resurrect the old
+                # bootstrap story after the actual plan was accepted.
+                for key in BOOTSTRAP_PRIVATE_FIELDS:
+                    if key in original_private:actor[key] = original_private[key]
+                    else:actor.pop(key, None)
+                actor['bootstrapPrivateFrame'] = previous_frame
+            else:
+                hashes = {}
+                for key in BOOTSTRAP_PRIVATE_FIELDS:
+                    old = original_private.get(key)
+                    generated = previous_frame.get('source') == 'bootstrap_player_frame_v1' and previous_frame.get('fields', {}).get(key) == private_frame_hash(old)
+                    if old and not generated:
+                        # Explicitly supplied/edited private content is not an
+                        # unconfirmed bootstrap derivative.
+                        actor[key] = old
+                    elif key in actor:
+                        hashes[key] = private_frame_hash(actor[key])
+                actor['bootstrapPrivateFrame'] = {'source': 'bootstrap_player_frame_v1', 'status': 'provisional', 'scenarioId': str(getattr(scenario_pack, 'id', '') or ''), 'fields': hashes}
         frame_summary.append(f"{actor.get('name')}: {actor.get('playerFacingSummary')}")
 
     return {

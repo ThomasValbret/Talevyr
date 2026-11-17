@@ -270,8 +270,10 @@ def checkpoint(state_value, task_id):
     with db() as c:
         snap=put_snapshot(c,{'state':state_value});c.execute('INSERT INTO steps VALUES (?,?,?,?,?,?,?,?,?)',(step,os.environ.get('TALEVYR_REGIE_RUN','regie'),sid,'checkpoint:'+task_id,utc(),utc(),snap,snap,json.dumps({'checkpoint':task_id,'applicationSha':os.environ.get('TALEVYR_APP_SHA','non capturé')})))
 
-def bundle(sid='',run=''):
-    if not enabled():return {'available':False,'reason':'Capture non activée'}
+def bundle(sid='',run='',*,compact=False,step=''):
+    if not enabled():
+        return {'available':False,'reason':'Capture non activée',**({'captureMode':'selected_instant_v1','steps':[],'attempts':[],'snapshots':{},'annotations':[]} if compact else {})}
+    if compact:return selected_bundle(sid,run,step)
     with db() as c:
         steps=[dict(x) for x in c.execute('SELECT * FROM steps WHERE (?="" OR sid=?) AND (?="" OR run=?) ORDER BY started',(sid,sid,run,run))]
         attempts=[dict(x) for x in c.execute('SELECT * FROM attempts WHERE (?="" OR sid=?) AND (?="" OR run=?) ORDER BY started',(sid,sid,run,run))]
@@ -279,6 +281,40 @@ def bundle(sid='',run=''):
         snapshots={key:json.loads(c.execute('SELECT payload FROM snapshots WHERE id=?',(key,)).fetchone()[0]) for x in steps for key in (x['before_id'],x['after_id'])}
     for x in steps+attempts+annotations:x['payload']=json.loads(x['payload'])
     return clean({'available':True,'steps':steps,'attempts':attempts,'snapshots':snapshots,'annotations':annotations,'budget':budget(),'truth':'Données capturées; observation navigateur à consulter séparément. Aucun raisonnement interne du modèle.'})
+
+
+def selected_bundle(sid,run='',step=''):
+    """Read an index plus one captured instant; never decode the whole archive.
+
+    SQL extracts only small provenance fields for navigation. Payload/snapshot
+    decoding happens after selection, including deduplication of before/after.
+    A missing native step may be an authoritative financial-only capture, which
+    the portal joins without fabricating a fictional snapshot.
+    """
+    with db() as c:
+        where='WHERE sid=? AND (?="" OR run=?)'
+        columns='id,run,sid,kind,started,ended,before_id,after_id'
+        provenance="json_object('path',json_extract(payload,'$.path'),'checkpoint',json_extract(payload,'$.checkpoint'),'command',json_extract(payload,'$.command'),'applicationSha',json_extract(payload,'$.applicationSha'),'attemptId',json_extract(payload,'$.attemptId'))"
+        rows=c.execute('SELECT '+columns+",CASE WHEN json_valid(payload) THEN "+provenance+" ELSE '{}' END AS payload FROM steps "+where+' ORDER BY started,id',(sid,run,run))
+        steps=[{**dict(r),'payload':json.loads(r['payload']),'captureLoaded':False} for r in rows]
+        selected=next((r for r in steps if r['id']==step),None) if step else (steps[-1] if steps else None)
+        snapshots={};annotations=[];attempts=[]
+        if selected:
+            selected['payload']=json.loads(c.execute('SELECT payload FROM steps WHERE id=? AND sid=?',(selected['id'],sid)).fetchone()[0]);selected['captureLoaded']=True
+            for key in {selected['before_id'],selected['after_id']}-{None,''}:
+                row=c.execute('SELECT payload FROM snapshots WHERE id=?',(key,)).fetchone()
+                if row:snapshots[key]=json.loads(row[0])
+            annotations=[{**dict(r),'payload':json.loads(r['payload'])} for r in c.execute('SELECT * FROM annotations WHERE step=? ORDER BY created',(selected['id'],))]
+        reference=(selected or {}).get('payload',{}).get('attemptId') or ''
+        for row in c.execute('SELECT id,run,step,sid,phase,status,bound,cost,started,ended FROM attempts '+where+' ORDER BY started,id',(sid,run,run)):
+            item={**dict(row),'payload':{},'captureLoaded':False}
+            if selected and (item['step']==selected['id'] or item['id']==reference):
+                item['payload']=json.loads(c.execute('SELECT payload FROM attempts WHERE id=?',(item['id'],)).fetchone()[0]);item['captureLoaded']=True
+            attempts.append(item)
+        runs=[r[0] for r in c.execute('SELECT DISTINCT run FROM steps WHERE sid=? ORDER BY run',(sid,)) if r[0]]
+    return clean({'available':True,'captureMode':'selected_instant_v1','selectedStep':selected['id'] if selected else '',
+                  'steps':steps,'attempts':attempts,'snapshots':snapshots,'annotations':annotations,'runs':runs,
+                  'truth':'Index historique et un seul instant chargé; aucune reconstruction depuis le présent.'})
 
 def budget():
     with db() as c:

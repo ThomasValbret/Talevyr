@@ -26,6 +26,7 @@ class Submission(BaseModel):
     revision:int=Field(ge=0)
     payload:dict=Field(default_factory=dict)
     audience:str
+    supersedes:str=Field(default='',max_length=80,pattern=r'^[A-Za-z0-9_-]*$')
 
 def canonical(value):return json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(',',':'))
 def ensure_schema(c):
@@ -42,7 +43,12 @@ def ensure_schema(c):
       CREATE TABLE IF NOT EXISTS contribution_views(
         party TEXT,user TEXT,native TEXT,revision INTEGER,actor TEXT,payload TEXT,created REAL,
         PRIMARY KEY(party,user,native,revision));''')
-    if 'redacted' not in {r[1] for r in c.execute('PRAGMA table_info(contributions)')}:c.execute('ALTER TABLE contributions ADD COLUMN redacted INTEGER DEFAULT 0')
+    # Portal and consumer may start together against the same existing store.
+    # Serialize the schema check and ALTERs; the caller commits this short lock.
+    c.execute('BEGIN IMMEDIATE')
+    columns={r[1] for r in c.execute('PRAGMA table_info(contributions)')}
+    for name,definition in [('redacted','INTEGER DEFAULT 0'),('supersedes',"TEXT NOT NULL DEFAULT ''"),('superseded_by',"TEXT NOT NULL DEFAULT ''")]:
+        if name not in columns:c.execute('ALTER TABLE contributions ADD COLUMN '+name+' '+definition)
 
 def actor_access(c,u,space,party,*,bound=True):
     s.membership(c,u,space)
@@ -99,6 +105,11 @@ def result_summary(row,result):
         if resolution.get('message'):return str(resolution['message'])[:2000]
     return 'Contribution traitée. Consultez sa conséquence ou la demande du MJ dans la table.'
 
+def can_reformulate(row):
+    # An explicit retry belongs to a fresh command, never to an envelope that
+    # might already have crossed the transport boundary.
+    return row['status']=='needs_confirmation' and row['dispatch_started'] is None and not row['envelope'] and not row['superseded_by']
+
 def public_row(row,current_native):
     from branch_demo.regie import clean
     result=clean(json.loads(row['result'])) if row['result'] else None
@@ -107,10 +118,17 @@ def public_row(row,current_native):
             'audience':{'requested':row['requested_audience'],'decided':row['decided_audience'],'label':'Toute la table' if row['decided_audience']=='table' else 'Vous et les personnes habilitées MJ'},
             'receivedAt':row['received'],'updatedAt':row['updated'],'status':row['status'],'reason':row['reason'],
             'nativeCommandId':row['native_command'],'result':result,'resultSummary':result_summary(row,result) if row['status']=='done' else '',
-            'contentRedacted':bool(row['redacted']),'canCancel':row['status'] in CANCELLABLE,'historicalBranch':row['native']!=current_native}
+            'contentRedacted':bool(row['redacted']),'canCancel':row['status'] in CANCELLABLE or can_reformulate(row),'historicalBranch':row['native']!=current_native,
+            'supersedes':row['supersedes'],'supersededBy':row['superseded_by'],'canReformulate':can_reformulate(row),
+            'originalKnownPosition':json.loads(row['observed_context']).get('actorLocation'),
+            'contextAtDeposit':dependencies(json.loads(row['observed_context']),row['actor'],row['type'],json.loads(row['payload']))}
 
 def submit(u,space,party,b):
-    validate_submission(b);request=hashlib.sha256(canonical(b.model_dump()).encode()).hexdigest();now=time.time()
+    validate_submission(b)
+    # Preserve hashes of pre-lot17 envelopes when the optional link is absent.
+    request_body=b.model_dump()
+    if not b.supersedes:request_body.pop('supersedes')
+    request=hashlib.sha256(canonical(request_body).encode()).hexdigest();now=time.time()
     from branch_demo.regie import clean
     text=clean(b.text);payload=clean(b.payload);redacted=text!=b.text or payload!=b.payload
     with s.db() as c:
@@ -125,11 +143,20 @@ def submit(u,space,party,b):
         if b.actorId!=m['actor']:raise HTTPException(403,'Autre personnage interdit.')
         cached=c.execute('SELECT * FROM contribution_views WHERE party=? AND user=? AND native=? AND revision=? AND actor=?',(party,u['id'],b.native,b.revision,b.actorId)).fetchone()
         if not cached:raise HTTPException(409,'Relisez votre projection avant le dépôt : son contexte n’est pas attesté.')
+        if b.supersedes:
+            original=c.execute('SELECT * FROM contributions WHERE party=? AND id=? AND user=?',(party,b.supersedes,u['id'])).fetchone()
+            if not original:raise HTTPException(404,'Intention d’origine introuvable.')
+            if not can_reformulate(original):raise HTTPException(409,'Cette intention ne peut pas être reprise : elle a déjà été engagée, annulée ou remplacée. Conservez son reçu; aucun renvoi automatique.')
+            if original['actor']!=b.actorId:raise HTTPException(403,'Une intention ne peut pas être réattribuée à un autre personnage.')
+            if original['type']!=b.type or original['decided_audience']!=b.audience:raise HTTPException(409,'La reprise conserve le type et l’audience de l’intention d’origine. Aucun partage implicite.')
         slots=','.join('?' for _ in OPEN)
         if c.execute(f'SELECT count(*) FROM contributions WHERE party=? AND user=? AND status IN ({slots})',(party,u['id'],*OPEN)).fetchone()[0]>=LIMIT_AUTHOR or c.execute(f'SELECT count(*) FROM contributions WHERE party=? AND status IN ({slots})',(party,*OPEN)).fetchone()[0]>=LIMIT_PARTY:
             raise HTTPException(429,'Boîte de réception pleine. Votre brouillon est conservé; annulez une contribution en attente ou attendez sa résolution.')
         native='contribution-'+uuid.uuid5(uuid.NAMESPACE_URL,space+':'+party+':'+u['id']+':'+b.id).hex
         c.execute('INSERT INTO contributions(id,space,party,native,user,actor,type,text,payload,request,submitted_revision,observed_context,requested_audience,decided_audience,received,updated,status,reason,native_command,redacted) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(b.id,space,party,b.native,u['id'],b.actorId,b.type,text,canonical(payload),request,b.revision,cached['payload'],b.audience,b.audience,now,now,'received','Reçue durablement; traitement à venir.'+(' Secrets techniques expurgés avant enregistrement.' if redacted else ''),native,int(redacted)))
+        if b.supersedes:
+            c.execute('UPDATE contributions SET supersedes=? WHERE party=? AND id=?',(b.supersedes,party,b.id))
+            c.execute('UPDATE contributions SET superseded_by=?,updated=? WHERE seq=?',(b.id,now,original['seq']))
         row=c.execute('SELECT * FROM contributions WHERE party=? AND id=?',(party,b.id)).fetchone()
         return public_row(row,p['native'])
 
@@ -152,8 +179,8 @@ def cancel(u,space,party,ident):
         row=c.execute('SELECT * FROM contributions WHERE party=? AND id=? AND user=?',(party,ident,u['id'])).fetchone()
         if not row:raise HTTPException(404,'Contribution introuvable.')
         if row['status']=='cancelled':return public_row(row,p['native'])
-        if row['status'] not in CANCELLABLE:raise HTTPException(409,'Traitement déjà engagé : son annulation et l’effacement d’un effet ne sont pas garantis.')
-        c.execute("UPDATE contributions SET status='cancelled',reason='Annulée avant traitement.',updated=? WHERE seq=? AND status IN ('received','waiting')",(time.time(),row['seq']))
+        if row['status'] not in CANCELLABLE and not can_reformulate(row):raise HTTPException(409,'Traitement déjà engagé ou intention remplacée : son annulation et l’effacement d’un effet ne sont pas garantis.')
+        c.execute("UPDATE contributions SET status='cancelled',reason='Annulée avant traitement.',updated=? WHERE seq=?",(time.time(),row['seq']))
         return public_row(c.execute('SELECT * FROM contributions WHERE seq=?',(row['seq'],)).fetchone(),p['native'])
 
 def install(api):

@@ -1,0 +1,111 @@
+{
+  "base": "a65098e",
+  "attempt": "8c2904ad2465492180830c5fa5266009",
+  "kind": "real captured OpenAI response; no replay transport",
+  "model": "gpt-6-luna",
+  "mode": "flex",
+  "acceptedPlace": {
+    "id": "marche_du_nord",
+    "name": "Marche du Nord",
+    "aliases": []
+  },
+  "requestLocationRef": {
+    "id": "marche_du_nord",
+    "label": "Le banc de partage des eaux, près des jardins de la Marche du Nord."
+  },
+  "rawResponse": {
+    "locationRef": {
+      "id": "marche_du_nord",
+      "label": "Le banc de partage des eaux, près des jardins de la Marche du Nord."
+    },
+    "title": "Un repas près du banc",
+    "text": "Un repas simple réunit quelques habitants près du vieux banc de partage des eaux. Aster Quill vous accueille avec ses notes à portée de main ; Marshal Thorn, posé, vous laisse le temps de vous installer. Les conversations vont bon train autour des récoltes, des routes et des travaux du hameau.\n\nQuand le banc et ses marques gravées viennent dans la conversation, Aster propose de montrer ce qu’elle sait des anciens tours d’eau. Thorn évoque la réparation à prévoir et la rigole basse, sans demander à personne de s’en charger. Les jardiniers ont des besoins différents, mais rien n’exige qu’une décision soit prise ce soir.\n\nVous pouvez vous présenter, écouter les habitants, examiner le banc ou la rigole, poser des questions sur les usages, ou parler d’autre chose. Vous êtes libres de vous impliquer, de suggérer une solution ou de simplement profiter du repas.",
+    "openingPressure": "Les habitants souhaitent échanger sur la réparation du banc et l’usage de l’eau, mais aucune décision ni aucun engagement n’est attendu sur-le-champ.",
+    "firstChoices": [
+      "Vous présenter et faire connaissance avec Aster, Thorn ou les jardiniers.",
+      "Demander à Aster de montrer ses notes et d’expliquer les marques du banc.",
+      "Examiner le banc ou repérer la rigole basse avec les habitants.",
+      "Écouter les différents besoins, proposer une autre approche ou rester simplement au repas."
+    ],
+    "memorySeeds": [
+      "Aster conserve des notes contradictoires sur un ancien droit de passage.",
+      "Thorn préfère des décisions claires, mais accepte qu’aucun changement ne soit décidé.",
+      "La pierre du banc et la rigole basse peuvent être examinées sans qu’un engagement soit pris."
+    ]
+  },
+  "sceneLocationAfterPlan": "Le banc de partage des eaux, près des jardins de la Marche du Nord.",
+  "providerPlanOpeningLocation": "Le banc de partage des eaux, près des jardins de la Marche du Nord.",
+  "validationFailure": "Libellé de lieu non reconnu : choisissez le nom accepté ou un alias explicitement autorisé.",
+  "cause": "The engine supplied a descriptive label as the required reference after applying provider openingLocation outside the accepted frame; the model copied it.",
+  "reproductionState": {
+    "scene": {
+      "location": "Le banc de partage des eaux, près des jardins de la Marche du Nord."
+    },
+    "campaignFrame": {
+      "sceneLocationId": "marche_du_nord",
+      "locations": [
+        {
+          "id": "marche_du_nord",
+          "name": "Marche du Nord",
+          "aliases": []
+        },
+        {
+          "id": "marais_du_miroir",
+          "name": "Marais du miroir",
+          "aliases": []
+        },
+        {
+          "id": "puits_lunaire",
+          "name": "Puits lunaire",
+          "aliases": []
+        }
+      ]
+    },
+    "preparedScenario": {
+      "providerScenarioPlan": {
+        "raw": {
+          "openingLocation": "Le banc de partage des eaux, près des jardins de la Marche du Nord."
+        }
+      }
+    },
+    "openingSceneFrame": {
+      "location": "Le banc de partage des eaux, près des jardins de la Marche du Nord.",
+      "title": "Le banc des trois eaux",
+      "text": "À la Marche du Nord, la réparation d’un vieux banc de partage des eaux offre aux habitants l’occasion de réorganiser l’irrigation des vergers voisins. Une nouvelle rigole pourrait alimenter davantage de jardins, mais son tracé, son entretien et les droits d’usage restent à convenir. Les personnages peuvent aider à réparer l’ouvrage, faciliter les discussions ou proposer une autre répartition, sans devoir accepter de responsabilité."
+    },
+    "actors": {
+      "humans": [
+        {
+          "id": "player_human_1",
+          "name": "Bram Drake",
+          "biography": "Je suis une voyageuse habituée à réparer les choses utiles et à tenir mes engagements. Je viens chercher un passage et du travail; je refuse de parler au nom de mes compagnons."
+        },
+        {
+          "id": "player_human_2",
+          "name": "Soren Voss",
+          "biography": "J’ai convoyé des vivres pour de petites communautés. Une promesse rompue m’a appris à demander des preuves avant de m’engager. Je veux négocier équitablement et garder mes compagnons libres de leurs choix."
+        }
+      ],
+      "aiPlayers": [],
+      "npcs": [
+        {
+          "id": "npc_1",
+          "name": "Aster Quill",
+          "biography": "Aster Quill a grandi près de la Marche du Nord et conserve les notes de répartition laissées par sa mère. Il y a trois ans, elle a aidé deux foyers à partager un puits après une saison sèche ; depuis, elle vérifie que les accords restent lisibles pour tous. Elle est venue au repas avec son matériel de voyage pour consulter les marques du banc et souhaite éviter qu’un nouveau tracé efface les droits des petites parcelles.",
+          "currentLocation": "Le banc de partage des eaux, près des jardins de la Marche du Nord."
+        },
+        {
+          "id": "npc_2",
+          "name": "Marshal Thorn",
+          "biography": "Marshal Thorn coordonne les travaux communs de la Marche du Nord. Lors d’une réparation précédente, des outils prêtés ont disparu et il a dû répondre seul aux réclamations. Il connaît Aster depuis plusieurs saisons et respecte son expérience, mais préfère que les responsables soient nommés avant de modifier un ouvrage commun. Il est venu avec son matériel de voyage, entre deux visites aux hameaux.",
+          "currentLocation": "Le banc de partage des eaux, près des jardins de la Marche du Nord."
+        }
+      ]
+    },
+    "lobby": {
+      "phase": "ready_check"
+    },
+    "turn": 0
+  },
+  "reproductionStateCoverage": "Minimal captured fields needed by the validator and pre-play provenance guard; full original snapshots retained privately at the recipe source."
+}

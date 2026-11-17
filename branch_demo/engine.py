@@ -961,6 +961,7 @@ def _normalize_actor(source: dict[str, Any] | None, *, fallback_id: str, fallbac
         'biographyPayload': deepcopy(source.get('biographyPayload') or {}),
         'playerFacingSummary': str(source.get('playerFacingSummary') or ''),
         'privateBriefing': deepcopy(source.get('privateBriefing') or {}),
+        'bootstrapPrivateFrame': deepcopy(source.get('bootstrapPrivateFrame') or {}),
         'privateHandout': str(source.get('privateHandout') or ''),
         'privateObjective': str(source.get('privateObjective') or ''),
         'secret': str(source.get('secret') or ''),
@@ -1322,6 +1323,7 @@ def _apply_character_frame_to_players(state: dict[str, Any], *, seed_offset: int
         adversity_intensity=adversity_intensity,
         adversity_scope=adversity_scope,
         player_biography_submission_mode=player_biography_submission_mode,
+        provisional_scenario=(state.get('config') or {}).get('scenarioMode') == 'generate',
     )
     originals={a['id']:a for a in humans if a.get('characterBuild')}
     for row in applied['players']:
@@ -4150,6 +4152,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     user = {
         'task': 'enrich_or_replace_scenario_plan_for_launch_preparation',
         'campaignFrame': campaign_frame.context(state),
+        'tableBrief': str(config.get('prepNotes') or '').strip()[:1500],
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
             'title': 'short title',
@@ -4385,6 +4388,7 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     user = {
         'task': 'refine_npc_and_cast_for_launch_preparation',
         'campaignFrame': campaign_frame.context(state),
+        'tableBrief': str(config.get('prepNotes') or '').strip()[:1500],
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
             'npcUpdates': [{'id': 'existing id when possible', 'name': 'npc name', 'role': 'table role', 'voice': 'voice cue', 'hook': 'immediate table hook', 'agenda': 'what the npc wants', 'secret': 'short hidden pressure'}],
@@ -4517,6 +4521,9 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
     opening = state.get('openingSceneFrame') if isinstance(state.get('openingSceneFrame'), dict) else {}
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
     actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
+    frame = state.get('campaignFrame') or {}
+    accepted_place = next((p for p in frame.get('locations', []) if p.get('id') == frame.get('sceneLocationId')), {})
+    location_ref = {'id': frame.get('sceneLocationId'), 'label': accepted_place.get('name', scene.get('location'))}
     npc_names = [str(row.get('name') or '') for row in (actors.get('npcs') or [])[:6] if isinstance(row, dict) and str(row.get('name') or '')]
     system = (
         'Tu es MJ présentateur pour une table de JDR papier assistée par IA. '
@@ -4526,16 +4533,17 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
     user = {
         'task': 'write_opening_frame_for_launch_preparation',
         'campaignFrame': campaign_frame.context(state),
+        'tableBrief': str(config.get('prepNotes') or '').strip()[:1500],
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
-            'locationRef': {'id': (state.get('campaignFrame') or {}).get('sceneLocationId'), 'label': scene.get('location')},
+            'locationRef': deepcopy(location_ref),
             'title': 'short scene title',
             'text': '2 or 3 compact paragraphs spoken by the GM at table opening',
             'openingPressure': 'visible pressure',
             'firstChoices': ['choice/question/action offered to players'],
             'memorySeeds': ['short persistent opening fact'],
         },
-        'locationContract': {'locationRef': {'id': (state.get('campaignFrame') or {}).get('sceneLocationId'), 'label': scene.get('location')}, 'rule':'Keep accepted place identity, actors and rules. A different place is an unaccepted proposal, never silently canon. Approved aliases are in campaignFrame.'},
+        'locationContract': {'locationRef': deepcopy(location_ref), 'allowedLabels': [location_ref['label'], *accepted_place.get('aliases', [])], 'rule':'Copy locationRef.id exactly. Copy locationRef.label exactly, or use only an explicitly listed allowedLabels value. Do not replace the label with a description, a sub-location or an invented alias. Put descriptive details in text. A different place requires a separate proposal and validation; it is never silently canon.'},
         'currentOpeningFrame': {'title': opening.get('title'), 'text': str(opening.get('text') or '')[:1200], 'location': opening.get('location')},
         'scene': {'location': scene.get('location'), 'objective': scene.get('objective'), 'danger': scene.get('danger')},
         'providerScenarioPlan': prepared.get('providerScenarioPlan') if isinstance(prepared.get('providerScenarioPlan'), dict) else {},
@@ -4604,6 +4612,8 @@ def _apply_provider_opening_frame_branch(state: dict[str, Any]) -> dict[str, Any
         recovery = _record_provider_recovery_fault(state, task_id='opening_frame', reason=str(exc), provider_cfg=cfg, role='gm_presenter', stage='opening_frame_preparation')
         return {'status': 'failed_recoverable', 'reason': str(exc)[:500], 'recovery': recovery}
 
+    from branch_demo.narrative_focus import reconcile_preplay_opening_location
+    reconcile_preplay_opening_location(state)
     opening = state.get('openingSceneFrame') if isinstance(state.get('openingSceneFrame'), dict) else {}
     opening['providerOverlay'] = deepcopy(provider_opening)
     opening['providerBinding'] = {'status': 'provider_enriched', 'appliedAt': _utc_stamp(), 'provider': str(cfg.get('provider') or ''), 'model': str(cfg.get('model') or ''), 'slotId': str(cfg.get('slotId') or ''), 'budget': deepcopy(budget)}
@@ -6788,17 +6798,11 @@ def _remember_playable_continuity(state: dict[str, Any], *, anchor: dict[str, An
 
 
 def _minimum_continuity_text_from_state(state: dict[str, Any], *, anchor: dict[str, Any] | None = None, failure_reason: str = '') -> str:
-    runtime_fault = _runtime_fault_containment_state(state)
-    chosen_anchor = anchor if isinstance(anchor, dict) and anchor else runtime_fault.get('lastPlayableContinuityAnchor')
-    if not isinstance(chosen_anchor, dict) or not chosen_anchor:
-        chosen_anchor = build_playable_continuity_anchor(
-            state=state,
-            actor_name='The table',
-            action_text='',
-            outcome='mixed success',
-            guidance='',
-        )
-    return render_minimum_continuity_output(chosen_anchor, french=_is_french(state), failure_reason=failure_reason)
+    # A service failure is not an event, a danger or a decision by a character.
+    # Its technical reason belongs to diagnostics, not to fictional narration.
+    if _is_french(state):
+        return 'Le MJ n’a pas pu confirmer la réponse à votre contribution. Votre texte reste enregistré ; consultez son état dans le suivi avant de poursuivre. Cette indisponibilité n’ajoute aucun événement à la scène. Les résultats déjà validés restent conservés.'
+    return 'The GM could not confirm a response to your contribution. Your text remains recorded; check its status before continuing. This service interruption adds no event to the scene. Previously validated results remain preserved.'
 
 
 
@@ -9479,11 +9483,15 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     character_control = _character_control_config(config, scenario)
     if requested_players is not None:
         human_players = _normalize_generated_actor_rows(requested_players, actor_kind='human', ruleset_pack=ruleset, shared_inventory=shared_inventory)[:6]
+        # Provenance is minted by our frame builder, never asserted by an
+        # authored roster/asset supplied at campaign creation.
+        for actor in human_players:actor.pop('bootstrapPrivateFrame', None)
     else:
         generated_players = generate_characters(world_pack=world, ruleset_pack=ruleset, count=requested_humans, role_type='player', seed=seed + 101)
         human_players = _normalize_generated_actor_rows(generated_players, actor_kind='human', ruleset_pack=ruleset, shared_inventory=shared_inventory)
     human_players = apply_player_character_frame(
         players=human_players,
+        provisional_scenario=launch_intent.get('scenarioMode') == 'generate',
         world_pack=world,
         scenario_pack=scenario,
         seed=seed + 211,
@@ -9805,6 +9813,7 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
         },
         'config': {
             'openingStyle': str(config.get('openingStyle') or 'scenario'),
+            'prepNotes': prep_notes,
             'validateNarrationBeforeDisplay': True,
             'imposedCharacters':imposed_characters,
             'startingLevel':int(config.get('startingLevel') or 1),
@@ -11068,6 +11077,7 @@ def get_game_session(session_id: str) -> dict[str, Any]:
 
 
 _PLAYER_VIEW_SENSITIVE_KEYS = {
+    'bootstrapPrivateFrame',
     'characterTemplate','gameSnapshot','characterCatalog','partyBlueprint','characterBuild','privateHook',
     'apiKeyEnv',
     'agenda',
@@ -12202,10 +12212,10 @@ def _sync_scene_runtime_from_turn_state(state: dict[str, Any]) -> dict[str, Any]
 
 def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str, requested_roll: dict[str, Any] | None, resolved_roll: dict[str, Any] | None = None, explicit_action_id: str = '', resolved_action_hint: str = '', target_actor_id: str = '', legality: dict[str, Any] | None = None, history_logged: bool = False, request_id: str = '', arbitration_decision: dict[str, Any] | None = None, player_intent: dict[str, Any] | None = None, roll_request: dict[str, Any] | None = None, roll_visibility: str = 'public', tray_entry: dict[str, Any] | None = None, ai_response_context: dict[str, Any] | None = None, display_text: str = '', social_defense: dict[str, Any] | None = None) -> dict[str, Any]:
     from branch_demo.state_changes import requested_change
-    # Mutation attempts need an exact rollback point: a provider outage must not
-    # spend the actor's turn or leave partial mechanics behind when no mutation
-    # was authoritatively confirmed. Ordinary dialogue avoids this state copy.
-    pre_mutation_state = deepcopy(state) if requested_change(text) else None
+    # Unresolved declarations need an exact rollback point: an outage must not
+    # consume a freeform action or invent partial fiction. Settled rolls and
+    # actual engine effects remain protected by the completion guard below.
+    pre_mutation_state = deepcopy(state) if requested_change(text) or resolved_roll is None else None
     actor = _get_actor_by_id(state, actor_id)
     actor_name = str((actor or {}).get('name') or 'Player')
     scene = state['scene']
@@ -12512,30 +12522,30 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         str((_game_behavior_policy(state) or {}).get('adjudicationMode') or '') == 'narrative_first'
         and str(gm_source or '').startswith('director_stack:')
     )
-    unconfirmed_mutation = (gm_source == 'fault_containment_minimum_continuity'
-                            and bool(requested_change(text)) and not resolution.roll
-                            and not total_progress and not total_threat and not item_effect and not harm_effect)
-    if unconfirmed_mutation and isinstance(pre_mutation_state, dict):
-        failed_state = state
+    unconfirmed_response = (gm_source == 'fault_containment_minimum_continuity'
+                            and (bool(requested_change(text)) or resolution.action_kind in {'freeform','conversation','table_talk'})
+                            and not resolution.roll and not total_progress and not total_threat and not item_effect and not harm_effect)
+    if unconfirmed_response and isinstance(pre_mutation_state, dict):
+        # Capture these diagnostics before clearing state: an alias would point
+        # to the restored dictionary and silently erase the new fault/counters.
+        failed_diagnostics = {key:deepcopy(state[key]) for key in ('runtimeFaultContainment', 'generationCostRuntime') if key in state}
         state.clear()
         state.update(pre_mutation_state)
         # Keep observability for the provider failure while rolling back every
         # game-state mutation, including turn/budget advancement and memories.
-        for key in ('runtimeFaultContainment', 'generationCostRuntime'):
-            if key in failed_state:
-                state[key] = deepcopy(failed_state[key])
+        state.update(failed_diagnostics)
         if not history_logged:
             _append_history(state, _history_event('player', actor_name, visible_action_text or text, details={'actorId': actor_id, 'requestId': request_id, 'technicalFailure': True}))
         _append_history(state, _history_event('gm', 'MJ', gm_text, details={'actorId': actor_id, 'requestId': request_id, 'technicalFailure': True}, source=gm_source))
         state['lastResolution'] = {
-            'phase': 'technical_failure', 'status': 'unconfirmed_mutation',
+            'phase': 'technical_failure', 'status': 'unconfirmed_mutation' if requested_change(text) else 'unconfirmed_response',
             'actionNotConsumed': True, 'requestId': str(request_id or ''),
             'actionText': visible_action_text or text,
             'message': gm_text,
         }
         _touch_table_sync(state, kind='action_error')
         return state['lastResolution']
-    physical_resolution = None if unconfirmed_mutation else _physical_resolution_translation(state=state, actor_name=actor_name, action_text=text, action_kind=resolution.action_kind, actor_id=actor_id, target_actor_id=target_actor_id, pre_mutation_state=pre_mutation_state, resolution=resolution, total_progress=total_progress, total_threat=total_threat, scene=scene, previous_status=previous_status, item_effect=item_effect, harm_effect=harm_effect)
+    physical_resolution = _physical_resolution_translation(state=state, actor_name=actor_name, action_text=text, action_kind=resolution.action_kind, actor_id=actor_id, target_actor_id=target_actor_id, pre_mutation_state=pre_mutation_state, resolution=resolution, total_progress=total_progress, total_threat=total_threat, scene=scene, previous_status=previous_status, item_effect=item_effect, harm_effect=harm_effect)
     if isinstance(physical_resolution, dict) and str(physical_resolution.get('summaryText') or '').strip():
         physical_seed = _select_seed_from_kit(state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}, 'consequence', profile=str(physical_resolution.get('worldChange') or ''))
         _append_history(state, _history_event('system', 'Outcome', str(physical_resolution.get('summaryText') or ''), details={'messageClass': 'physical_resolution', 'actionKind': resolution.action_kind, 'targetActorId': target_actor_id, 'targetActorName': _resolve_actor_name(state, target_actor_id) if target_actor_id else '', 'beatSeedId': str(physical_seed.get('id') or ''), 'certainty': str(physical_resolution.get('certainty') or 'explicit')}))
@@ -13798,8 +13808,8 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             gm_text = str(gm_result.get('text') or '').strip()
             gm_source = f"conversation_provider:{gm_result.get('provider') or gm_result.get('source') or 'provider'}"
         else:
-            gm_text = ('Le MJ n’a pas pu produire de réponse. Votre message est conservé, sans nouvelle conséquence. Vérifiez le modèle côté hôte ou réessayez.' if _is_french(state) else 'The GM could not produce a response. Your message is saved without a new consequence. Check the host model settings or retry.')
-            gm_source = f"conversation_fallback:{gm_result.get('reason') or 'no_provider'}"
+            gm_text = _minimum_continuity_text_from_state(state)
+            gm_source = 'conversation_fallback'
     if gm_text:
         _append_history(state, _history_event('gm', 'MJ', gm_text, details={'messageClass': 'conversation_reaction', 'trigger': trigger, 'expressionClass': expression_class, 'sourceActorId': str((actor or {}).get('id') or ''), 'sourceActorName': actor_name, 'responderActorId': str((responder or {}).get('id') or ''), 'responderActorName': str((responder or {}).get('name') or ''), 'providerSource': gm_source}, source=gm_source))
 
@@ -16276,7 +16286,7 @@ def _build_prompt_dossier(*, language: str, world: PackRecord, ruleset: PackReco
         'Let a healthy scene breathe: over-intervention risk is a reason to stay lighter, not to add another decorative GM push.',
     ])
 
-    return {
+    dossier = {
         'profileId': prompt_profile.id if prompt_profile else DEFAULT_PROMPT_PROFILE_ID,
         'profileTitle': prompt_profile.title if prompt_profile else 'Structured AI GM',
         'summary': str((guidance or {}).get('summary') or ''),
@@ -16311,6 +16321,9 @@ def _build_prompt_dossier(*, language: str, world: PackRecord, ruleset: PackReco
         'scenarioGenerationPlanText': generation_plan_text,
         'beatSeedKitText': beat_seed_kit_text,
     }
+    from branch_demo.narrative_focus import bind_bootstrap_scenario_prompts
+    bind_bootstrap_scenario_prompts(dossier, prepared_scenario, custom_sections)
+    return dossier
 
 
 def _build_hidden_engine_plan(*, prompt_dossier: dict[str, Any], provider_settings: dict[str, Any], gm_mode: str, director_stack: dict[str, Any]) -> dict[str, Any]:
@@ -24304,10 +24317,7 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
             degraded=True,
         )
         return fallback_text, 'engine_resolved_effect_fallback', default_ruling
-    if requested_change(action_text):
-        fallback_text = ("Le MJ n’a pas pu confirmer cette tentative. Aucun déplacement ni transfert d’objet n’a été enregistré. Vous pouvez la reformuler ou réessayer." if _is_french(state) else "The GM could not confirm this attempt. No movement or item transfer was recorded. You can rephrase or retry.")
-    else:
-        fallback_text = _minimum_continuity_text_from_state(state, anchor=continuity_anchor, failure_reason=fallback_reason)
+    fallback_text = _minimum_continuity_text_from_state(state, anchor=continuity_anchor, failure_reason=fallback_reason)
     _record_runtime_fault_event(
         state,
         role='gm_presenter',

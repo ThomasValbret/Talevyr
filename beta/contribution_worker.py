@@ -51,7 +51,7 @@ def fresh(row):
         u=c.execute('SELECT * FROM users WHERE id=?',(row['user'],)).fetchone()
         if not u:raise HTTPException(403,'Auteur indisponible.')
         u=dict(u);p,m=actor_access(c,u,row['space'],row['party'])
-        if p['native']!=row['native']:raise HTTPException(409,'La branche a changé; cette contribution reste attachée à son ancienne branche.')
+        if p['native']!=row['native']:raise HTTPException(409,{'code':'restored_branch','message':'Une reprise de sauvegarde a remplacé la version de la partie. Votre texte reste conservé; aucun traitement n’a été engagé.'})
         if m['actor']!=row['actor']:raise HTTPException(409,'Le personnage associé a changé. Confirmez une nouvelle intention.')
         return u,p,m
 
@@ -115,7 +115,8 @@ def process_row(api,row):
         # neither authority nor a native revision exemption.
         u,p,m=fresh(row)
     except HTTPException as exc:
-        update(row['seq'],'needs_confirmation' if exc.status_code<500 else 'waiting', 'Vos droits, votre personnage ou la branche ont changé; traitement non engagé.' if exc.status_code<500 else 'Moteur temporairement indisponible; contribution conservée.');return
+        reason = exc.detail['message'] if isinstance(exc.detail,dict) and exc.detail.get('code')=='restored_branch' else ('Vos droits, votre personnage ou la branche ont changé; traitement non engagé.' if exc.status_code<500 else 'Moteur temporairement indisponible; contribution conservée.')
+        update(row['seq'],'needs_confirmation' if exc.status_code<500 else 'waiting',reason);return
     except httpx.HTTPError:
         update(row['seq'],'waiting','Moteur temporairement indisponible; contribution conservée.');return
     suffix='/action' if row['type']=='scene' else '/round/question'

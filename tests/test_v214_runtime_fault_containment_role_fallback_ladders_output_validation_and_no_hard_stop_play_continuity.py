@@ -143,9 +143,11 @@ def test_gm_presenter_falls_back_to_minimum_continuity_when_all_slots_fail(monke
     text, source = engine._produce_gm_response(base_state, actor=None, actor_name='Seat Alpha', action_text='forces the lock', resolution=resolution)
 
     assert source == 'fault_containment_minimum_continuity'
-    assert 'get inside' in text
-    assert 'armed sentries' in text
-    assert '?' in text
+    # Provider unavailability is a service notice, not a fresh fictional beat.
+    assert 'contribution' in text
+    assert 'get inside' not in text and 'armed sentries' not in text
+    assert 'timeout' not in text and '?' not in text
+    assert 'recorded' in text or 'enregistré' in text
     fault = base_state['runtimeFaultContainment']
     assert fault['lastPlayableTableOutput'] == text
     assert any(event['status'] == 'degraded_minimum_continuity' for event in fault['recentEvents'])

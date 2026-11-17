@@ -41,7 +41,7 @@ def authorize(u, space, party, branch=''):
 
 
 
-def financial_captures(space, party, branch):
+def financial_captures(space, party, branch, *, compact=False, run='', step='', references=()):
     """Read the authoritative attempts in place, never mirror or initialize them."""
     import sqlite3
     path = s.ROOT / 'finance.sqlite'
@@ -49,14 +49,20 @@ def financial_captures(space, party, branch):
         return []
     with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as c:
         c.row_factory = sqlite3.Row
-        rows = c.execute('SELECT a.* FROM attempts a JOIN financial_context f ON f.attempt=a.id '
+        columns="a.id,a.run,a.step,a.sid,a.phase,a.status,a.bound,a.cost,a.started,a.ended,json_object('applicationSha',json_extract(a.payload,'$.applicationSha')) AS payload" if compact else 'a.*'
+        rows = c.execute('SELECT '+columns+' FROM attempts a JOIN financial_context f ON f.attempt=a.id '
                          'WHERE f.space=? AND f.party=? AND f.native=? ORDER BY a.started,a.id',
                          (space, party, branch)).fetchall()
-    captures = []
-    for row in rows:
-        record = dict(row)
-        record['payload'] = json.loads(record['payload'])
-        captures.append(record)
+        captures = []
+        for row in rows:
+            record = dict(row)
+            if compact:
+                record['captureLoaded']=False
+                if (not run or record['run']==run) and (record['step']==step or record['id'] in references):
+                    record['payload']=c.execute('SELECT payload FROM attempts WHERE id=?',(record['id'],)).fetchone()[0]
+                    record['captureLoaded']=True
+            record['payload'] = json.loads(record['payload'])
+            captures.append(record)
     return captures
 
 
@@ -92,6 +98,7 @@ def merge_captures(data, attempts):
                                   'kind': 'transport autoritaire — état historique non capturé',
                                   'started': attempt['started'], 'ended': attempt.get('ended'),
                                   'before_id': None, 'after_id': None,
+                                  'captureLoaded':attempt.get('captureLoaded',True),
                                   'payload': {'attemptId': attempt['id'], 'capture': 'Requête/réponse du transport; aucun état fictionnel capturé pour cet instant.',
                                               'applicationSha': attempt['payload'].get('applicationSha', 'non capturé')}})
             step_ids.add(attempt['step'])
@@ -115,6 +122,25 @@ def select_bundle(data, run='', step=''):
             'steps': steps, 'attempts': attempts, 'snapshots': snapshots,
             'annotations': [{**x, 'payload': clean_annotation_payload(x.get('payload', {}))}
                             for x in data.get('annotations', []) if x.get('step') in ids]}
+
+
+def selected_instant(data,run='',step=''):
+    """Compact server response: one detail and a lightweight complete index."""
+    rows=[x for x in data.get('steps',[]) if not run or x.get('run')==run]
+    selected=step or data.get('selectedStep') or (rows[-1]['id'] if rows else '')
+    chosen=next((x for x in rows if x['id']==selected),None)
+    if step and chosen is None:raise HTTPException(404,'Instant non capturé dans cette branche/exécution.')
+    refs={chosen.get('payload',{}).get('attemptId')} if chosen else set()
+    attempts=[x for x in data.get('attempts',[]) if chosen and (x.get('step')==selected or x['id'] in refs) and (not run or x.get('run')==run)]
+    keys={chosen.get('before_id'),chosen.get('after_id')}-{None,''} if chosen else set()
+    timeline=[{k:v for k,v in row.items() if k!='payload'}|{'payload':{k:v for k,v in row.get('payload',{}).items() if k in ('path','checkpoint','command','applicationSha','attemptId')}} for row in rows]
+    return {**{k:v for k,v in data.items() if k not in ('steps','attempts','snapshots','annotations','budget')},
+            'timeline':timeline,'selectedStep':chosen['id'] if chosen else '',
+            'steps':[chosen] if chosen else [],'attempts':attempts,'attemptCount':sum(not run or a.get('run')==run for a in data.get('attempts',[])),
+            'runs':sorted(set(data.get('runs',[]))|{a['run'] for a in data.get('attempts',[]) if a.get('run')}),
+            'snapshots':{key:value for key,value in data.get('snapshots',{}).items() if key in keys},
+            'annotations':[{**a,'payload':clean_annotation_payload(a.get('payload',{}))} for a in data.get('annotations',[]) if a.get('step')==selected],
+            'exportScope':'Un instant détaillé et son index chronologique; les autres états capturés ne sont pas inclus dans cet export.'}
 
 
 
@@ -157,18 +183,25 @@ def install(api):
     def bundle(req, space, party, branch='', run='', step=''):
         u = api.user(req)
         p, sources, chosen = authorize(u, space, party, branch)
-        data = api.checked(api.backend(space, '/__beta/audit/' + chosen))
+        if len(run)>200 or len(step)>160:raise HTTPException(422,'Filtre de capture invalide.')
+        from urllib.parse import urlencode
+        data = api.checked(api.backend(space, '/__beta/audit/' + chosen+'?'+urlencode({'compact':'true','run':run,'step':step})))
         latest, now_sources, _ = authorize(u, space, party, chosen)
         if not branch and latest['native'] != chosen:
             raise HTTPException(409, 'La branche courante a changé. Sélectionnez explicitement la branche historique.')
         from branch_demo.regie import clean
-        result = select_bundle(merge_captures(data, financial_captures(space, party, chosen)), run, step)
+        compact=data.get('captureMode')=='selected_instant_v1'
+        selected=step or data.get('selectedStep','')
+        refs=tuple(x.get('payload',{}).get('attemptId') for x in data.get('steps',[]) if x['id']==selected and isinstance(x.get('payload',{}).get('attemptId'),str))
+        attempts=financial_captures(space,party,chosen,compact=compact,run=run,step=selected,references=refs)
+        merged=merge_captures(data,attempts)
+        result = selected_instant(merged,run,step) if compact else select_bundle(merged,run,step)
         result['contributions']=contribution_captures(space,party,chosen)
         result['contributionNotice']='Journal durable de réception et état actuel du traitement, hors fiction. Ce panneau ne reconstruit pas un état fictionnel au point sélectionné; les commandes relient les captures natives et tentatives.'
         result['context'] = {'space': space, 'party': party, 'partyName': latest['name'],
                              'branch': chosen, 'currentBranch': latest['native'], 'branches': now_sources,
-                             'run': run, 'step': step, 'historical': chosen != latest['native']}
-        result['captureNotice'] = 'États historiques capturés uniquement. Une absence signifie non capturé; aucune reconstruction depuis le présent.'
+                             'run': run, 'step': result.get('selectedStep',step), 'historical': chosen != latest['native']}
+        result['captureNotice'] = 'États historiques capturés uniquement. '+('Un seul instant est chargé; les autres restent consultables dans l’index. ' if compact else '')+'Aucune reconstruction depuis le présent.'
         result['browserObservation'] = 'Non attestée par ces captures serveur; consulter les preuves de recette distinctes.'
         final, _, _ = authorize(u, space, party, chosen)
         if not branch and final['native'] != chosen:
