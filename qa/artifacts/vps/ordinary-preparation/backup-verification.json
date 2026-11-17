@@ -1,0 +1,41 @@
+{
+  "backup": "/var/backups/talevyr/prompt13/sealed-20261117T174047Z-a16bf00f",
+  "restoredCopy": "/var/lib/talevyr-beta-restore-check/20261117T174047Z-a16bf00f",
+  "databases": [
+    {
+      "path": "control/finance.sqlite",
+      "integrity": "ok",
+      "allRowsEqualRestoredCopy": true
+    },
+    {
+      "path": "control/control.sqlite",
+      "integrity": "ok",
+      "allRowsEqualRestoredCopy": true
+    },
+    {
+      "path": "spaces/89557f93-20b0-4658-8239-f903805843db/data/game.sqlite",
+      "integrity": "ok",
+      "allRowsEqualRestoredCopy": true
+    },
+    {
+      "path": "spaces/89557f93-20b0-4658-8239-f903805843db/data/diagnostics.sqlite",
+      "integrity": "ok",
+      "allRowsEqualRestoredCopy": true
+    },
+    {
+      "path": "spaces/ce15b9d7-3684-4c28-96c0-d98a5cc498a9/data/game.sqlite",
+      "integrity": "ok",
+      "allRowsEqualRestoredCopy": true
+    },
+    {
+      "path": "spaces/ce15b9d7-3684-4c28-96c0-d98a5cc498a9/data/diagnostics.sqlite",
+      "integrity": "ok",
+      "allRowsEqualRestoredCopy": true
+    }
+  ],
+  "allSixDatabases": true,
+  "recordedWalFilesEmpty": true,
+  "noLiveDataReadOrRestoredByThisCheck": true,
+  "manifestSha256": "7a9d9a130c780935c4497e39524179d7c37c53e5a8ce5e04894f5744c531878d",
+  "sidecars": "Transient sealed WAL/SHM counts are not a claim of durable storage volume; no active WAL ignored."
+}

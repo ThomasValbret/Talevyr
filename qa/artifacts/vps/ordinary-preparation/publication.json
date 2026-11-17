@@ -1,0 +1,188 @@
+{
+  "utc": "2026-11-17T17:42:04.207202+00:00",
+  "base": "445596e1f4b8f2f60188aa1f8b259a68488679e3",
+  "qualifiedApplication": "f37706289a72e84f16e1ce20448d49dc63f8e239",
+  "mergedMain": "c22eb566b873c34e3eedd0a494f9c00e71b36685",
+  "pr": "https://github.com/ThomasValbret/Talevyr/pull/26",
+  "release": "/opt/talevyr-beta-releases/f37706289a72e84f16e1ce20448d49dc63f8e239",
+  "image": "sha256:f88a739252d790c6099dd668a53a5a332c99e5db54b16b62ec36f2e988090066",
+  "frozenApplicationFilesVerifiedAgainstGit": 178,
+  "identity": {
+    "portal": {
+      "pid": 3416487,
+      "sha": "f37706289a72e84f16e1ce20448d49dc63f8e239",
+      "cwd": "/opt/talevyr-beta-releases/f37706289a72e84f16e1ce20448d49dc63f8e239",
+      "pidMatches": true,
+      "moduleHashesMatch": true,
+      "startedUtc": "Tue 2026-11-17 17:41:22 UTC"
+    },
+    "transport": {
+      "pid": 3416298,
+      "sha": "f37706289a72e84f16e1ce20448d49dc63f8e239",
+      "cwd": "/opt/talevyr-beta-releases/f37706289a72e84f16e1ce20448d49dc63f8e239",
+      "pidMatches": true,
+      "moduleHashesMatch": true,
+      "startedUtc": "Tue 2026-11-17 17:41:19 UTC"
+    },
+    "consumer": {
+      "pid": 3416489,
+      "sha": "f37706289a72e84f16e1ce20448d49dc63f8e239",
+      "cwd": "/opt/talevyr-beta-releases/f37706289a72e84f16e1ce20448d49dc63f8e239",
+      "pidMatches": true,
+      "moduleHashesMatch": true,
+      "startedUtc": "Tue 2026-11-17 17:41:22 UTC"
+    }
+  },
+  "engines": [
+    {
+      "space": "89557f93-20b0-4658-8239-f903805843db",
+      "image": "sha256:f88a739252d790c6099dd668a53a5a332c99e5db54b16b62ec36f2e988090066",
+      "sha": "f37706289a72e84f16e1ce20448d49dc63f8e239",
+      "pid": 3416452,
+      "network": "none",
+      "readOnlyRootfs": true,
+      "noApiKeyEnv": true,
+      "moduleAndResourceHashes": {
+        "branch_demo/engine.py": "874e31796ab7166b6d699b23e11dcc03496f66809eae437ed32fa47e7ae1ccf5",
+        "branch_demo/canonical_consequences.py": "7d5874a6f340eaca9070e82e2f61003f1d4c45eb61eee289b36a474ddf801292",
+        "branch_demo/router.py": "f30bc002c7ced495915eecd0e409286f947c13e3638e2ad2556b4c85241a97e8",
+        "branch_demo_static/play-assets/table-round.js": "76e5b71756b3e5fa0567122e092b103c96afba12eadd3784eb79e3604b6ad9af",
+        "branch_demo_static/table.html": "d01c0b78a826c314dbbfb5f23a1ceea269b46ddc2860f83dd2a88a4b2bd78ebb",
+        "branch_demo/prepared_objectives.py": "9cf887f0d05687a372453da96d4c290c73ad1c5b7368b96c3c0c5f455ad48bc4",
+        "branch_demo/narrative_focus.py": "92add11ab32cc2b68baa35a2cb1440c9b394b7e66a3a953ab6feae9c94b4c2f1",
+        "branch_demo/world_continuity.py": "8859e0a84daec0b4bcb73280d04666f112fe1c4989dc3a024c2757d653819861",
+        "branch_demo_static/play-assets/table.js": "fe44d74d4343b3ee487db0fb095a1d3699acd20d5aae3b067580eb50cfd9a821"
+      }
+    },
+    {
+      "space": "ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+      "image": "sha256:f88a739252d790c6099dd668a53a5a332c99e5db54b16b62ec36f2e988090066",
+      "sha": "f37706289a72e84f16e1ce20448d49dc63f8e239",
+      "pid": 3416368,
+      "network": "none",
+      "readOnlyRootfs": true,
+      "noApiKeyEnv": true,
+      "moduleAndResourceHashes": {
+        "branch_demo/engine.py": "874e31796ab7166b6d699b23e11dcc03496f66809eae437ed32fa47e7ae1ccf5",
+        "branch_demo/canonical_consequences.py": "7d5874a6f340eaca9070e82e2f61003f1d4c45eb61eee289b36a474ddf801292",
+        "branch_demo/router.py": "f30bc002c7ced495915eecd0e409286f947c13e3638e2ad2556b4c85241a97e8",
+        "branch_demo_static/play-assets/table-round.js": "76e5b71756b3e5fa0567122e092b103c96afba12eadd3784eb79e3604b6ad9af",
+        "branch_demo_static/table.html": "d01c0b78a826c314dbbfb5f23a1ceea269b46ddc2860f83dd2a88a4b2bd78ebb",
+        "branch_demo/prepared_objectives.py": "9cf887f0d05687a372453da96d4c290c73ad1c5b7368b96c3c0c5f455ad48bc4",
+        "branch_demo/narrative_focus.py": "92add11ab32cc2b68baa35a2cb1440c9b394b7e66a3a953ab6feae9c94b4c2f1",
+        "branch_demo/world_continuity.py": "8859e0a84daec0b4bcb73280d04666f112fe1c4989dc3a024c2757d653819861",
+        "branch_demo_static/play-assets/table.js": "fe44d74d4343b3ee487db0fb095a1d3699acd20d5aae3b067580eb50cfd9a821"
+      }
+    }
+  ],
+  "backup": {
+    "backup": "/var/backups/talevyr/prompt13/sealed-20261117T174047Z-a16bf00f",
+    "backupComplete": true,
+    "status": "ok",
+    "files": 37,
+    "errors": [],
+    "warnings": [],
+    "resumed": [
+      {
+        "component": "talevyr-beta-provider.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-89557f93-20b0-4658-8239-f903805843db",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-contributions.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-controller.timer",
+        "running": true
+      }
+    ],
+    "restoredIntegrityCheck": "/var/lib/talevyr-beta-restore-check/20261117T174047Z-a16bf00f",
+    "allSqliteIntegrity": "ok",
+    "coherence": "beta writers verified quiescent together",
+    "manifestSha256": "7a9d9a130c780935c4497e39524179d7c37c53e5a8ce5e04894f5744c531878d",
+    "bytes": 187306183
+  },
+  "installation": {
+    "stage": "published",
+    "writesReopened": true,
+    "readinessElapsedSeconds": 0.738,
+    "errors": [],
+    "dataRestored": false,
+    "launchBackup": "/var/backups/talevyr/prompt13/update-20261117T174117Z-a1709cbf"
+  },
+  "preservation": {
+    "control": true,
+    "finance": true,
+    "engines": true,
+    "historicalPids": true
+  },
+  "nativeSessions": 11,
+  "historicalPids": {
+    "talevyr.service": "235259",
+    "talevyr-prompt12.service": "628222"
+  },
+  "public": {
+    "/": {
+      "status": 200,
+      "bodyMatchesFrozenPortal": true
+    },
+    "/healthz": {
+      "status": 200
+    },
+    "/api/beta/me": {
+      "status": 401
+    },
+    "/admin": {
+      "status": 404
+    },
+    "/play-assets/table.js": {
+      "status": 200,
+      "bodyMatchesFrozenResource": true
+    },
+    "/play-assets/table-round.js": {
+      "status": 200,
+      "bodyMatchesFrozenResource": true
+    },
+    "/play-assets/table-contributions.js": {
+      "status": 200,
+      "bodyMatchesFrozenResource": true
+    }
+  },
+  "publicObservation": "VPS using actual public DNS and TLS verification; no authenticated exterior-client observation",
+  "availability": {
+    "measurement": "Local HTTP / sampled every250ms; not guaranteed Internet outage duration",
+    "windows": [
+      {
+        "firstUnavailableUtc": "2026-11-17T17:40:48.161870+00:00",
+        "lastUnavailableUtc": "2026-11-17T17:40:50.419845+00:00",
+        "nextObservedAvailableUtc": "2026-11-17T17:40:50.670636+00:00",
+        "sampledSeconds": 2.509,
+        "observations": 10
+      },
+      {
+        "firstUnavailableUtc": "2026-11-17T17:41:18.098245+00:00",
+        "lastUnavailableUtc": "2026-11-17T17:41:23.631771+00:00",
+        "nextObservedAvailableUtc": "2026-11-17T17:41:23.884255+00:00",
+        "sampledSeconds": 5.786,
+        "observations": 23
+      }
+    ]
+  },
+  "newRealAttempts": 0,
+  "betaFinancialAttemptsUnchanged": true,
+  "noGrantsCreated": true,
+  "noDataRestoration": true,
+  "scope": "Only beta publication; stage simulations are kept outside live data"
+}
