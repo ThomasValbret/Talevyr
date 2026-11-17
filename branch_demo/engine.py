@@ -14284,8 +14284,8 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     actor_type = str((actor or {}).get('type') or 'human')
     from branch_demo.state_changes import validate_power
     validate_power(state, actor or {}, original_text, explicit_action_id)
-    if actor and actor.get('currentLocation'):
-        state['scene']['location'] = actor['currentLocation']
+    # A declaration is not a movement or a scene transition.
+    # Validated state_changes remains the authority for actual arrivals.
     from branch_demo.table_round import focus_actor, activity
     if actor_type == 'human':
         activity(session_id, actor_id, typing=False)
@@ -24449,6 +24449,11 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
                     state['canonicalConsequenceProposals'] = diagnostic
                     notice = ('L’effet matériel ou l’engagement proposé n’a pas été confirmé. L’état antérieur reste en vigueur ; votre contribution est conservée.' if _is_french(state) else
                               'The proposed world effect or commitment was not confirmed. The previous state remains in force; your contribution is saved.')
+                    presence_reasons = {row.get('reviewReason') for row in diagnostic.get('rows', []) if row.get('id') in batch_ids}
+                    if 'material_actor_position_unknown' in presence_reasons:
+                        notice = ('La position de votre personnage n’est pas établie. Faites-la préciser dans la partie avant cette intervention locale ; aucun effet matériel n’est enregistré.' if _is_french(state) else 'Your character’s position is not established. Establish it in play before this local intervention; no material effect is recorded.')
+                    elif 'material_actor_not_at_location' in presence_reasons:
+                        notice = ('Votre personnage n’est pas présent au lieu de cette intervention. Aucun effet matériel à distance n’est enregistré ; votre contribution est conservée.' if _is_french(state) else 'Your character is not present at the intervention location. No remote material effect is recorded; your contribution is retained.')
                     _record_runtime_fault_event(state, role='gm_presenter', status='invalid_output', stage='canonical_consequence_validation', reason='canonical_condition_not_confirmed', degraded=True)
                     return notice, 'fault_containment_minimum_continuity', default_ruling
             if mutation_context:

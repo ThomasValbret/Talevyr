@@ -45,3 +45,23 @@ def test_social_parole_retains_opposition_and_no_free_success(game,monkeypatch):
  assert pi['socialAttemptCandidate'] and ar['rollRequired'], json.dumps(ar,ensure_ascii=False)
  assert ar['status']=='requires_resolution'
  assert 'socialResolutionFrame' in ar or 'socialResolutionFrame' in pi
+
+@pytest.mark.parametrize('position',['elsewhere',None])
+def test_public_local_material_effect_requires_presence_without_scene_teleport(game,monkeypatch,position):
+ c,sid,cap,aid,state=setup(game,monkeypatch,'placeholder')
+ actor=engine._get_actor_by_id(state,aid)
+ if position:actor['currentLocation']='Un autre lieu établi'
+ else:actor.pop('currentLocation',None)
+ location=state['scene']['location'];response=material_response(location)
+ monkeypatch.setattr(providers,'call_chat_provider',lambda **kw:{'text':response,'provider':kw['provider'],'model':kw['model']})
+ persist(sid,state);before=deepcopy(state)
+ r=command(c,sid,cap,'action',{'actorId':aid,'text':'Avec précaution, je reprends le joint sans déplacer les repères.','expressionMode':'auto','expressionClass':'auto'})
+ assert r.status_code==200,r.text
+ after=engine._load_session_state(sid)
+ assert after['scene']['location']==location
+ assert engine._get_actor_by_id(after,aid).get('currentLocation')==actor.get('currentLocation')
+ assert after.get('canonicalFacts')==before.get('canonicalFacts')
+ assert after['lastResolution']['status']=='unconfirmed_response'
+ visible=json.dumps(after['history'][len(before['history']):],ensure_ascii=False)
+ assert ('n’est pas présent'if position else'n’est pas établie') in visible
+ assert 'écoulement fonctionne de nouveau' not in visible
