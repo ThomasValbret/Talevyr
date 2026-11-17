@@ -540,3 +540,13 @@ Recette OpenAI dédiée : six contributions pilotées par Codex,8tentatives Luna
 Crash réel du transport de simulation : A conserve0,0049815USD simulé de réservation incertaine, B répond1,054s, navigation/préférences restent disponibles; redémarrage et rejeu sans nouvel envoi. Cette réservation n'appartient pas au budget réel. Historiques du prompt11 conservés à leur source. Aucun code d'activation personnel Quentin utilisé, aucune rotation, aucune modification de production historique ou de recette historique.
 
 Publication et main effectifs consignés dans l'entrée suivante après fusion normale, sauvegarde fraîche et préflight strict. Aucun financement par défaut ne sera créé.
+
+## 17 novembre 2026 — Lot14 intégré et bêta publiée
+
+PR#16 fusionnée, main fonctionnel1246128a648b92b391b58162ccf04e26f3b731d3. Bêta `https://talevyr.intelmusic.tech` effectivement sur **bc8f08f4a194e13585f7e038f69efb3dced5ca0c**, portailPID1608164, transportPID1607976, imageaf267326… et deux moteurs vérifiés. Sauvegarde scellée `sealed-20261117T010018Z-2424de9d`, intégrité et égalité des11sessions/biographies/historiques/révisions et droits CP démontrées. Aucun financement par défaut.
+
+Premier préflight a correctement gardé la maintenance face à une identité technique écrite au mauvais ROOT par un test. Fichier archivé, isolation du test corrigée,8tests sans toucher l'identité vivante; même application publiée sans restauration. Maintenance locale environ195s (fin bornée par preuve de succès, sonde180s terminée avant réouverture). Rapport complet `docs/LOT14_FINANCEMENT.md`, preuve `qa/artifacts/vps/lot14/publication.json`.122tests globaux ciblés et8du correctif d'isolation; A/B6, F4 et D trois processus conservés.
+
+Chromium public authentifié depuisVPS bureau390/1280 : portail/finance/bonsassets/refusnarratifs, aucun financement implicite. Régie et quatre vues sur vraie campagne exercées en HTTPS privé; accès externe authentifié non observé. Coût réel supplémentaire estimé0,004484125USD,8tentatives,0réservation,8ACKChiasme; recettes révoquées. Staging conserve32tentatives simulées dont1issue incertaine; ce n'est pas une dépense OpenAI.
+
+Production historique235259, recette historique628222 et Caddy inchangés. Compte/activation personnels Quentin non utilisés. Worktrees, archives et sauvegardes conservés. Le lot14 est clos dans ce périmètre, sans vente de crédits, benchmark ou ateliers enrichis. Prochain travail : indices/propositions canoniques, puis contributions/audiences; aucune nouvelle campagne ou inférence lancée après clôture.
