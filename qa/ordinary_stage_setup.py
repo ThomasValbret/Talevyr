@@ -2,7 +2,7 @@
 Usage: python qa/ordinary_stage_setup.py SHA sha256:IMAGE --start-after-qualified-freeze
 Does not read a personal activation, historical key, live DB or live unit.
 """
-import hashlib,json,os,re,secrets,socket,subprocess,sys
+import hashlib,json,os,re,secrets,socket,subprocess,sys,time
 from pathlib import Path
 assert os.geteuid()==0;os.umask(0o077)
 assert len(sys.argv)==4 and sys.argv[3]=='--start-after-qualified-freeze'
@@ -52,5 +52,16 @@ subprocess.run(['caddy','validate','--config',str(caddy),'--adapter','caddyfile'
 name='talevyr-ordinary-caddy-test.service';text='[Unit]\nDescription=Isolated ordinary-preparation loopback HTTPS\n[Service]\nWorkingDirectory='+str(BASE/'caddy')+'\nEnvironment=XDG_DATA_HOME='+str(BASE/'caddy/data')+'\nEnvironment=XDG_CONFIG_HOME='+str(BASE/'caddy/config')+'\nExecStart=/usr/bin/caddy run --config '+str(caddy)+' --adapter caddyfile\nNoNewPrivileges=yes\nUMask=0077\n'
 (Path('/etc/systemd/system')/name).write_text(text);(BASE/'units'/name).write_text(text);units.append(name)
 subprocess.run(['systemctl','daemon-reload'],check=True);subprocess.run(['systemctl','start',*units],check=True)
+# A started unit is not yet an accepting ASGI server; wait on this own stage only.
+import httpx
+deadline=time.monotonic()+30
+while True:
+    try:
+        response=httpx.get('https://localhost:18440/healthz',verify=False,trust_env=False,timeout=1)
+        if response.status_code==200 and response.json().get('sha')==SHA and (CONTROL/'transport/provider.sock').exists():break
+    except (httpx.HTTPError,ValueError):pass
+    assert time.monotonic()<deadline,'Own isolated stage not ready; preserve launch files for diagnosis'
+    time.sleep(.2)
+
 proof={'sha':SHA,'image':IMAGE,'source':str(SOURCE),'stage':str(BASE),'units':units,'ports':{'backend':18140,'httpsLoopback':18440},'realProviderAttempts':0,'supplier':'Only explicit protected response replay; provider unit has AF_UNIX only','syntheticAdminOnly':True,'historicalOrBetaModified':False}
 (CONTROL/'setup-proof.json').write_text(json.dumps(proof,indent=2));print(json.dumps(proof))

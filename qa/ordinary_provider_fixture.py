@@ -24,6 +24,12 @@ def preparation_response(payload,selected):
         try: candidate=json.loads(str(message.get('content')or''))
         except (ValueError,TypeError):continue
         if isinstance(candidate,dict) and candidate.get('task'):request=candidate
+    if request is None:
+        # The existing normal finance setup performs an accounted server probe
+        # before preparation. This is a separate explicitly simulated function.
+        probe=any(m.get('role')=='user' and str(m.get('content')or'').startswith('Provider validation probe.')for m in payload.get('messages',[]))
+        assert probe,'Select an explicit game-action fixture; this preparation fixture serves only known tasks and the normal launch probe'
+        return 'Une communauté vous accueille autour d’un travail ordinaire à reprendre, sans décider à votre place.'
     assert request is not None,'Preparation fixture cannot serve a game action'
     variant=selected.get('variant','sluice')
     assert variant in ['sluice','hoist']
