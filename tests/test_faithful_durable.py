@@ -51,3 +51,13 @@ def test_capacity_counts_clarifications_but_replacement_does_not_leak_old_slots(
  assert r.status_code==201,r.text
  assert receipt(q,'ambiguous-one').json()['supersededBy']=='replacement-at-capacity'
  assert q['submit']('ambiguous-four',text='Je pourrais examiner le joint.',payload={'expressionMode':'auto'}).status_code==429
+
+
+def test_authorized_regie_links_recorded_mode_without_dispatch_envelope(inbox):
+ from beta.regie_portal import contribution_captures
+ q=inbox;r=q['submit']('regie-mode-proof',text=TEXT,payload={'expressionMode':'auto'})
+ assert r.status_code==201
+ rows=contribution_captures(q['sp'],q['party'],'native-a')
+ found=next(row for row in rows if row['id']=='regie-mode-proof')
+ assert found['interpretation']==r.json()['interpretation']
+ assert not ({'capability','envelope','payload','request'} & found.keys())

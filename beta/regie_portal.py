@@ -78,9 +78,14 @@ def contribution_captures(space, party, branch):
         c.row_factory=sqlite3.Row
         if not c.execute("SELECT 1 FROM sqlite_master WHERE name='contributions'").fetchone():return []
         fields='id,native,user,actor,type,text,submitted_revision,requested_audience,decided_audience,received,updated,status,reason,native_command,dispatch_started,finished,observed_context'
+        columns={row[1]for row in c.execute('PRAGMA table_info(contributions)')}
+        for field in ('interpretation','supersedes','superseded_by'):
+            if field in columns:fields+=','+field
         rows=[]
         for r in c.execute('SELECT '+fields+' FROM contributions WHERE space=? AND party=? AND native=? ORDER BY seq',(space,party,branch)):
-            item=dict(r);observed=json.loads(item.pop('observed_context') or '{}');item['actorLabel']=str(observed.get('actorLabel') or 'non capturé');rows.append(item)
+            item=dict(r);observed=json.loads(item.pop('observed_context') or '{}');item['actorLabel']=str(observed.get('actorLabel') or 'non capturé')
+            item['interpretation']=json.loads(item['interpretation']) if item.get('interpretation') else None
+            rows.append(item)
         return rows
 
 
