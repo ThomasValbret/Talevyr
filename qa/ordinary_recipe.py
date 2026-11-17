@@ -180,6 +180,8 @@ def collect_browser():
     for path in sorted(ROOT.glob('browser-*.json')):
         data=json.loads(path.read_text())
         for row in data.get('rows',[]):
+            if row.get('action')=='actual browser save':
+                cfg.setdefault('saves',{})['browser-save']=row['result'];continue
             if row.get('action')!='actual browser contribution':continue
             receipt=row['receipt'].get('contribution',row['receipt']);ident=receipt['id']
             current=call(row['who'],pb()+'/contributions/'+ident)
