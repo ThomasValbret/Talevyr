@@ -1,0 +1,18 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_existing_commitment_accepts_status_only_transition_without_repeating_terms _
+tests/test_world_consequences_contract.py:150: in test_existing_commitment_accepts_status_only_transition_without_repeating_terms
+    assert process(s,p,resolution_event_ids=[event])['committed']
+E   assert []
+____ test_status_only_cannot_create_a_new_or_rewrite_an_existing_commitment ____
+tests/test_world_consequences_contract.py:161: in test_status_only_cannot_create_a_new_or_rewrite_an_existing_commitment
+    assert not process(s,p)['committed'];assert last_reason(s)=='commitment_terms_changed'
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert 'invalid_commitment_shape' == 'commitment_terms_changed'
+E     
+E     - commitment_terms_changed
+E     + invalid_commitment_shape
+=========================== short test summary info ============================
+FAILED tests/test_world_consequences_contract.py::test_existing_commitment_accepts_status_only_transition_without_repeating_terms
+FAILED tests/test_world_consequences_contract.py::test_status_only_cannot_create_a_new_or_rewrite_an_existing_commitment
+2 failed, 16 deselected in 0.07s

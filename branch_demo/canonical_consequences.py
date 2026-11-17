@@ -714,8 +714,12 @@ def _grounded_proposal_shape_valid(state: dict[str, Any], proposal: dict[str, An
     if not str(proposal.get('consequenceId') or '').strip():
         return False, 'missing_stable_consequence_id'
     if family == 'commitment':
-        aid = str(data.get('promisorActorId') or proposal.get('actorId') or '')
-        return bool(aid in actors and str(data.get('text') or '').strip()), 'invalid_commitment_shape'
+        # A transition references its accepted canonical terms by stable ID.
+        # Do not force a provider to repeat (and risk rewriting) those terms.
+        previous = (((state.get('canonicalFacts') or {}).get('facts') or {}).get(canonical_consequence_key('commitment',proposal['consequenceId'])) or {}).get('value')
+        effective = {**previous, **data} if isinstance(previous,dict) else data
+        aid = str(effective.get('promisorActorId') or proposal.get('actorId') or '')
+        return bool(aid in actors and str(effective.get('text') or '').strip()), 'invalid_commitment_shape'
     if family == 'possession':
         holder = str(data.get('holderActorId') or data.get('ownerActorId') or '')
         return bool(str(data.get('itemLabel') or '').strip() and holder in actors), 'invalid_possession_shape'
@@ -799,6 +803,12 @@ def _proposal_authority_guard(state: dict[str, Any], proposal: dict[str, Any], *
     if acting_actor_id not in actors:
         return False, 'missing_execution_actor'
     data = proposal.get('data') or {}
+    predecessor = (((state.get('canonicalFacts') or {}).get('facts') or {}).get(canonical_consequence_key(family,proposal.get('consequenceId'))) or {})
+    if predecessor and predecessor.get('visibility','shared') != 'shared':
+        # Merging a private predecessor into a shared same-call row would also
+        # publish terms/details omitted from the new proposal. Keep the
+        # explicit authorized private update/sharing paths instead.
+        return False, 'private_consequence_requires_explicit_commit'
     outcome = str(resolved_outcome or '').casefold().strip()
     success = outcome in {'accepted','success','critical success','strong success','critical_success','strong_success'}
     partial = outcome in {'partial','partial success','partial_success','mixed'}

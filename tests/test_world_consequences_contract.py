@@ -142,3 +142,35 @@ def test_negative_personal_statement_is_not_an_offer_even_when_model_labels_it_a
 def test_explicitly_separated_npc_cannot_accept_a_local_personal_offer():
  s=state();s['actors']['humans'][0]['currentLocation']='Cour';s['actors']['npcs'][0]['currentLocation']='Tour distante'
  assert not process(s,proposal())['committed'];assert last_reason(s)=='commitment_npc_not_locally_available'
+
+
+def test_existing_commitment_accepts_status_only_transition_without_repeating_terms():
+ s=state();assert process(s,proposal())['committed'];material(s);event=s['canonicalTimeline']['events'][-1]['id']
+ p={'family':'commitment','consequenceId':'limited-repair','evidence':'Intendante accepte cette aide limitée.','data':{'status':'fulfilled','evidenceEventIds':[event]}}
+ assert process(s,p,resolution_event_ids=[event])['committed']
+ value=s['canonicalFacts']['facts'][cc.canonical_consequence_key('commitment','limited-repair')]['value']
+ assert value['status']=='fulfilled' and value['text']==terms()['text'] and value['limits']==terms()['limits']
+ assert value['offerText']=='Je peux aider aujourd’hui ; je ne promets pas un entretien régulier.'
+ before=len(s['canonicalTimeline']['events']);assert process(s,p,resolution_event_ids=[event])['committed'];assert len(s['canonicalTimeline']['events'])==before
+
+
+def test_status_only_cannot_create_a_new_or_rewrite_an_existing_commitment():
+ p={'family':'commitment','consequenceId':'unoffered','evidence':'Intendante accepte cette aide limitée.','data':{'status':'active'}}
+ s=state();assert not process(s,p)['committed'];assert last_reason(s)=='invalid_commitment_shape'
+ process(s,proposal());p['consequenceId']='limited-repair';p['data']={'status':'fulfilled','text':'Un entretien permanent imposé.'}
+ assert not process(s,p)['committed'];assert last_reason(s)=='commitment_terms_changed'
+
+
+def test_shared_status_update_never_publishes_an_existing_private_deal():
+ s=state();data=terms();data.update(status='active',text='SECRET_PRIVATE_DEAL')
+ cc.apply_canonical_consequence(s,family='commitment',consequence_id='limited-repair',data=data,visibility='actors',visible_actor_ids=['alice'],source='explicit_operator_private_fixture')
+ material(s);event=s['canonicalTimeline']['events'][-1]['id'];before=copy.deepcopy(s['canonicalFacts'])
+ p={'family':'commitment','consequenceId':'limited-repair','evidence':'Intendante accepte cette aide limitée.','data':{'status':'fulfilled','evidenceEventIds':[event]}}
+ assert not process(s,p,resolution_event_ids=[event])['committed'];assert last_reason(s)=='private_consequence_requires_explicit_commit'
+ assert s['canonicalFacts']==before and 'SECRET_PRIVATE_DEAL'not in json.dumps(cc.consequence_summary(s,actor_id='warden'))
+
+
+def test_material_shared_update_never_merges_a_private_predecessor():
+ s=state();cc.apply_canonical_consequence(s,family='location_state',consequence_id='sluice',data={'locationId':'cour','condition':'damaged','hiddenDetail':'SECRET_MATERIAL_DETAIL'},visibility='actors',visible_actor_ids=['alice'],source='explicit_operator_private_fixture')
+ before=copy.deepcopy(s['canonicalFacts']);assert not material(s)['committed'];assert last_reason(s)=='private_consequence_requires_explicit_commit'
+ assert s['canonicalFacts']==before and 'SECRET_MATERIAL_DETAIL'not in json.dumps(cc.consequence_summary(s,actor_id='bob'))

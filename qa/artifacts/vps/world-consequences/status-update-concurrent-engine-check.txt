@@ -1,0 +1,24 @@
+...................................FF                                    [100%]
+=================================== FAILURES ===================================
+_ test_later_public_examination_consumes_material_condition_with_same_raw_dice[partial] _
+tests/test_world_engine_continuity.py:118: in test_later_public_examination_consumes_material_condition_with_same_raw_dice
+    assert r.status_code==200,r.text
+E   AssertionError: {"detail":"This action is not currently available to the actor."}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+_ test_later_public_examination_consumes_material_condition_with_same_raw_dice[repaired] _
+tests/test_world_engine_continuity.py:118: in test_later_public_examination_consumes_material_condition_with_same_raw_dice
+    assert r.status_code==200,r.text
+E   AssertionError: {"detail":"This action is not currently available to the actor."}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+=============================== warnings summary ===============================
+../../talevyr-beta-env/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_world_engine_continuity.py::test_later_public_examination_consumes_material_condition_with_same_raw_dice[partial]
+FAILED tests/test_world_engine_continuity.py::test_later_public_examination_consumes_material_condition_with_same_raw_dice[repaired]
+2 failed, 35 passed, 1 warning in 11.86s
