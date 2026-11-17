@@ -4208,6 +4208,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'beats': [{'label': 'beat label', 'purpose': 'what it tests or reveals'}],
             'npcHooks': ['short hook'],
             'memorySeeds': ['short persistent fact'],
+            'completionMode': 'canonical_requirements only for an objective exactly established by these material conditions; otherwise clock_and_requirements or omit',
             'completionRequirements': [{'family':'location_state','consequenceId':'stable-material-id','field':'condition','equals':'repaired'}],
             'consequenceReferences': [{'family':'location_state','consequenceId':'stable-material-id','locationId':'an exact accepted campaignFrame location id','label':'readable mechanism name'}],
             'characterBriefs': [{'id': 'existing character id from charactersToPrepare', 'biography': '80-1600 characters: a concrete past event, a specific reason to be here and a relationship grounded in this world; respect the supplied profession and equipment', 'motivation': 'one distinct practical personal goal, no secret of another character'}],
@@ -4238,6 +4239,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
         ],
     }
     if config.get('scenarioMode') != 'generate':
+        user['requiredJsonShape'].pop('completionMode', None)
         user['requiredJsonShape'].pop('completionRequirements', None)
         user['requiredJsonShape'].pop('consequenceReferences', None)
     from branch_demo.launch_round import opening_instruction
@@ -11260,7 +11262,7 @@ def _player_state_projection(state: dict[str, Any]) -> dict[str, Any]:
         key: deepcopy(scene.get(key))
         for key in (
             'id', 'location', 'objective', 'danger', 'progress', 'threat', 'clockTarget',
-            'status', 'round', 'turnOrder', 'turnCursor', 'flowMode', 'flowLabel',
+            'status', 'completionReason', 'round', 'turnOrder', 'turnCursor', 'flowMode', 'flowLabel',
             'activeActorId', 'activeActorName', 'runtimePhase', 'reactionWindow',
         )
         if key in scene
@@ -12541,16 +12543,22 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
     material_objective_unmet = (requirements is not None and
                                (not isinstance(requirements, list) or len(requirements) > 8
                                 or not all(canonical_requirement_met(state, r, actor_id=actor_id) for r in requirements)))
+    canonical_objective_mode = prepared_objectives.canonical_mode(state)
+    if canonical_objective_mode and not prepared_objectives.established(state, actor_id):
+        material_objective_unmet = True
+    canonical_objective_ready = gm_source != 'fault_containment_minimum_continuity' and prepared_objectives.ready(state, actor_id, resolution.outcome)
+    clock_ready = scene['progress'] >= scene.get('clockTarget', 4)
+    objective_ready = canonical_objective_ready if canonical_objective_mode else clock_ready
     if not material_objective_unmet and scene.get('completionBlockedBy') == 'canonical_condition_not_established':
         scene.pop('completionBlockedBy', None)
-    if scene['progress'] >= scene.get('clockTarget', 4) and material_objective_unmet:
+    if (clock_ready or objective_ready) and material_objective_unmet:
         scene['status'] = 'active'
         scene['completionBlockedBy'] = 'canonical_condition_not_established'
         _append_history(state, _history_event('system', 'Table',
             'Votre progression est conservée. La condition matérielle ou l’engagement requis n’est pas encore établi ; l’objectif reste ouvert.' if _is_french(state) else
             'Your progress is preserved. The required world condition or commitment is not yet established; the objective remains open.',
             details={'reason':'canonical_condition_not_established'}))
-    elif scene['progress'] >= scene.get('clockTarget', 4) and clue_objective_unmet:
+    elif objective_ready and clue_objective_unmet:
         # The examination can progress and earn action XP; it cannot claim a
         # knowledge-dependent completion using an unknown/rejected clue or Bob's
         # private current value. No clue IDs/private labels enter player prose.
@@ -12559,7 +12567,7 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         _append_history(state,_history_event('system','Table',
             'La progression de l’examen est conservée, mais l’information requise n’a pas encore été acquise ou partagée avec le personnage concerné. L’objectif reste ouvert.',
             details={'reason':'canonical_clue_not_known'}))
-    elif scene['progress'] >= scene.get('clockTarget', 4) and acquisition_objective_unmet:
+    elif objective_ready and acquisition_objective_unmet:
         # A full scene clock cannot stand in for the concrete acquisition the
         # objective names. Keep the scene actionable until the canonical
         # possession consequence is validated (a partial roll may still add
@@ -12574,8 +12582,10 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
                      'actorId':str(required_possession.get('actorId') or ''),
                      'consequenceId':str(required_possession.get('consequenceId') or '')},
         ))
-    elif scene['progress'] >= scene.get('clockTarget', 4):
+    elif objective_ready:
         scene['status'] = 'resolved'
+        if canonical_objective_ready:
+            scene['completionReason'] = 'validated_material_effect'
         scene.pop('completionBlockedBy', None)
         scene.pop('completionRequiredPossession', None)
         _append_history(state, _history_event('system', 'Table', 'L’objectif est atteint. La scène se conclut en votre faveur ; ses conséquences restent dans le monde.' if _is_french(state) else 'The objective is secured. The scene resolves in your favor, though consequences may linger.'))

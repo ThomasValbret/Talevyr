@@ -2072,6 +2072,11 @@ async function voteSkipClarification() {
   await refreshLiveMirror({ silent: true });
 }
 
+function materialObjectiveStatus(viewData) {
+  const scene = viewData?.state?.scene || {};
+  return scene.status === 'resolved' && scene.completionReason === 'validated_material_effect' ? 'Objectif accompli : effet matériel vérifié' : '';
+}
+
 function renderLiveMirror(viewData, syncData) {
   state.live.view = viewData;
   state.live.sync = syncData;
@@ -2098,7 +2103,8 @@ function renderLiveMirror(viewData, syncData) {
   const clockLabel = String(clock.label || (clock.dayIndex ? `Jour ${clock.dayIndex} · ${String(clock.hour || 0).padStart(2, '0')}:${String(clock.minute || 0).padStart(2, '0')}` : '') || 'Temps suspendu').replace(/^Day\b/, 'Jour');
   const strict = document.body.dataset.sceneMode === 'round_strict';
   const status = loop.viewerPendingRollCount ? 'Un jet vous attend' : loop.viewerCanReact ? 'Vous pouvez réagir' : !strict ? 'Parole ouverte' : loop.viewerIsActive ? 'À vous de jouer' : `Main à ${loop.activeDisplayName || loop.activeActorName || 'la table'}`;
-  els.liveMirrorSummary.innerHTML = `<span class="tabletop-scene-location">Lieu de la scène : ${escapeHtml(locations.sceneLocation || 'Lieu inconnu')}</span><span>${escapeHtml(clockLabel)}</span><span>Scène ${Number(currentScene.sequence || 1)}${strict ? ` · round ${Number(loop.round || 1)}` : ''}</span><b>${escapeHtml(status)}</b>`;
+  const objectiveStatus = materialObjectiveStatus(viewData);
+  els.liveMirrorSummary.innerHTML = `<span class="tabletop-scene-location">Lieu de la scène : ${escapeHtml(locations.sceneLocation || 'Lieu inconnu')}</span><span>${escapeHtml(clockLabel)}</span><span>Scène ${Number(currentScene.sequence || 1)}${strict ? ` · round ${Number(loop.round || 1)}` : ''}</span><b>${escapeHtml(status)}</b>${objectiveStatus ? `<span>${escapeHtml(objectiveStatus)}</span>` : ''}`;
 
   const liveHint = actorId
     ? 'Décrivez librement ce que votre personnage dit, observe ou tente.'

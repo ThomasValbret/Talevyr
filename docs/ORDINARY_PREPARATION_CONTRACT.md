@@ -15,3 +15,10 @@ La projection n'affiche que les versions connues, avec libellés et narration ; 
 Recette : création et préparation depuis l'interface normale, deux comptes synthétiques, propositions à la seule frontière transport, actions partielles puis complètes et usage ultérieur ; autre mécanisme/autres identités en témoin ; vrai redémarrage et sauvegarde/restauration normale, rejeu sans second effet/coût. Aucune importation de fiction, modification SQL métier ni appel opérateur correcteur. Initialisation administrative isolée et comparaisons techniques séparées explicitement annoncées. Navigateur bureau/mobile avec saisies réelles distinctes des seuls contrôles API. Fournisseur réel et qualité narrative non qualifiés.
 
 Périmètre qualifié : mode généré, défaut actuel du portail bêta. Les enrichissements de scénarios de bibliothèque ne reçoivent pas une promesse de raccordement non implémentée ; leur comportement existant est préservé.
+
+
+## Révision motivée avant nouvel essai — clôture matérielle explicite
+
+Le premier parcours valide est conservé : réparation complète validée mais horloge encore0/5 ; les contrôles suivants ajoutent des jets qui ne prouvent pas davantage la remise en état. Aucun seuil, dé ou condition de cette partie n'est réécrit.
+
+La nouvelle préparation peut annoncer explicitement `completionMode: canonical_requirements`. Ce mode exige au moins une condition matérielle définie et signifie que son établissement autorisé, connu du personnage qui agit, suffit à l'objectif concret lors d'une résolution valide. Le compteur de progression n'est pas rempli artificiellement. La prime de clôture existante s'applique une fois, l'XP d'action reste celle des règles. Échec de résolution, état partiel, fait privé inconnu, simple offre ou rafraîchissement ne clôturent pas. Le mode absent conserve exactement la règle historique horloge+conditions ; aucun ancien objectif migré. Les préparations ouvertes n'ont aucune obligation d'employer ce mode. Nouvelle recette ordinaire distincte après qualification, pas d'ajout après coup dans la partie antérieure.

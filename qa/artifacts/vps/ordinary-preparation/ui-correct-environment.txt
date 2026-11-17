@@ -1,0 +1,36 @@
+✔ composer receives202 durably without calling native action or claiming resolution (122.79901ms)
+✔ private mode refuses unsupported action, never falls back to table audience (36.5144ms)
+✔ knowledge topic is received privately; sharing and dice keep native controls (27.658326ms)
+✔ lost acknowledgement keeps exactly the same envelope and original revision on retry (17.254936ms)
+✔ saturation refuses admission and preserves the draft (20.376713ms)
+✔ a late acknowledgement cannot enter another actor/branch context (26.259973ms)
+✔ revoked access removes private results and author-scoped drafts do not cross accounts (33.100481ms)
+✔ results and wait reasons are readable, escaped and cancellation is explicit (33.22627ms)
+✔ a next draft survives a slow acknowledgement and rapid double click stays one admission (20.462583ms)
+✔ reconnection restores the author draft and original unconfirmed request without sending it (40.585671ms)
+✔ received contributions remain outside the native scene loading visibility gate (25.301685ms)
+✔ server historical flag prevents stale-page results from refreshing the current branch (23.037064ms)
+✔ stale intention is explicitly reread, edited and linked without resending the original (36.015355ms)
+✔ reread failure keeps stale receipt without creating a confirmation draft (19.946874ms)
+✔ a late reread cannot transplant an old intention to another actor or branch (18.246514ms)
+✔ reconsidering never overwrites another draft or offers an uncertain resend (19.333586ms)
+✔ three locations come only from the shared contract, never narrative or scene fallback (0.597202ms)
+✔ a later player move never rewrites the historical passage (0.126921ms)
+✔ equal player and scene locations retain both meanings (0.075655ms)
+✔ unknown position, no passage and unknown passage place remain distinct (0.07895ms)
+✔ host handoff without a player capability asks to join instead of polling protected views (1.981704ms)
+✔ activity starts and finishes without undeclared viewData / syncData (1.064319ms)
+✔ a rapid second submit issues only one command (1.66644ms)
+✔ accepting a declaration clears only the submitted text (0.773309ms)
+✔ successful submission clears the unchanged draft (0.788692ms)
+✔ failed submission keeps the text and releases the send lock (0.617563ms)
+✔ a requested roll cannot be submitted twice while waiting (0.924437ms)
+✔ material completion label consumes only an authorized completed projection (0.769674ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 771.308541
