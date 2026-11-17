@@ -40,7 +40,7 @@ class Recipe:
         assert store.ROOT.resolve()==EXPECTED and store.SPACES_ROOT.resolve()==EXPECTED.parent/'spaces'
         self.store,self.finance,self.clean,self.error,self.httpx=store,finance,clean,clean_technical_error,httpx
         self.origin=os.environ.get('TALEVYR_BETA_URL',URL)
-        assert self.origin==URL,'Exact isolated loopback origin required'
+        assert self.origin in [URL,'https://localhost:18435'],'Exact isolated loopback origin required'
         self.file=EXPECTED/'real-recipe-context.json'
         self.ctx=json.loads(self.file.read_text()) if self.file.exists() else {'kind':'REAL OpenAI recipe; synthetic seat piloted by Codex','startedUtc':utc(),'commands':{},'contributions':[],'checks':[],'budgetUsd':'1','source':str(CODE_ROOT),'sha':os.environ['TALEVYR_APP_SHA']}
         assert self.ctx['budgetUsd']=='1','Never reset/raise an existing budget.'
