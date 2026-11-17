@@ -51,8 +51,9 @@ def contribution_receipt(body:dict):
 async def operator(request:Request):
     b=await request.json();return issue_capability(b['session'],role='operator')
 @inner.get('/__beta/audit/{sid}')
-def audit(sid:str):
-    data=regie.bundle(sid)
+def audit(sid:str,run:str='',step:str='',compact:bool=True):
+    if len(run)>200 or len(step)>160:raise HTTPException(422,'Filtre de capture invalide.')
+    data=regie.bundle(sid,run,compact=compact,step=step)
     data.pop('budget',None) # A party-scoped MJ audit does not reveal the space-wide guard.
     return data
 
