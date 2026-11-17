@@ -1,0 +1,32 @@
+{
+  "utc": "2026-11-17T19:52:52.982337+00:00",
+  "reviewedApplication": "3bfc237e9b144a4e9be861e7422023bc05c9f09d",
+  "reviewScope": [
+    "cf47f45 corrections of four original probes, no new language campaign",
+    "3bfc237 declaration does not move scene and local material presence failures stay unconfirmed"
+  ],
+  "verdict": "No remaining blocker found in this bounded scope",
+  "checks": [
+    {
+      "command": "python3 -m pytest -q tests/test_faithful_intentions.py",
+      "result": "36 passed in 0.08s"
+    },
+    {
+      "command": "/opt/talevyr-beta-env/bin/python -m pytest -q tests/test_faithful_native.py",
+      "result": "10 passed in 11.01s; 1 existing httpx deprecation warning"
+    }
+  ],
+  "sourceSha256": {
+    "branch_demo/table_intents.py": "22af4bc0c898b5e8041a9b444f180da14ac99f6ab6708c78321edce9b781746e",
+    "branch_demo/engine.py": "6f47d042e7fbe9dbd2f38a66d6fe50232b4ec10592c916209d2e68130d6a023a",
+    "tests/test_faithful_intentions.py": "69217f014974de50f70a3d7c59174937e24fddf8366c01671a2fa54ff55eaa35",
+    "tests/test_faithful_native.py": "6e56c25b12e0015f14e5442779d575852677aeff47d7ec60577e119b4fb542fe"
+  },
+  "limits": [
+    "No new provider qualification",
+    "No service state changed",
+    "No new phrases beyond original probes",
+    "API tests run with synthetic isolated paths set before imports"
+  ],
+  "providerCostUSD": 0
+}
