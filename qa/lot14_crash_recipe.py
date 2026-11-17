@@ -105,6 +105,7 @@ try:
         time.sleep(.05)
     assert identity['pid']==pid() and pid()!=old_pid
     proof['transportRestart']={'beforePid':old_pid,'afterPid':pid(),'actualProcessChanged':True}
+    first=future.result(timeout=40)
     # Same admitted private request: no re-send after uncertainty. Private bridge
     # is consumed only in this root recipe, never placed into the exported proof.
     original_payload=json.loads(original['payload'])
@@ -113,7 +114,6 @@ try:
         repeated=transport.post('/infer',json={'context':json.loads(original['context']),'payload':original_payload['request']},headers={'X-Beta-Bridge':(SPACES/ctx['a']['space']/'bridge').read_text().strip()})
     assert repeated.status_code==409 and count_sends()==before_repeat and {r['id'] for r in rows()}==before_ids
     proof['privateReplay']={'status':409,'newTransports':0,'newAttempts':0}
-    first=future.result(timeout=40)
     before_ids={r['id'] for r in rows()};before_repeat=count_sends()
     replay=clients['a'].post(URL+'/api/beta'+engine('a')+'/action',json=body,headers={**heads['a'],**command_headers})
     assert replay.status_code in [first.status_code,409] and count_sends()==before_repeat and {r['id'] for r in rows()}==before_ids
@@ -122,6 +122,15 @@ try:
     final=next(r for r in rows(commands['a']) if r['id']==original['id'])
     assert final['cost_nusd'] is None and final['bound_nusd']==original['bound_nusd'] and final['status'] in ['engaged','uncertain']
     proof.update(reservationAfterRevocation={k:final[k] for k in ['id','status','cost_nusd','bound_nusd']},allNewGrantsRevoked=True,heldSeconds=time.monotonic()-started,endedUtc=datetime.datetime.now(datetime.timezone.utc).isoformat(),result='passed')
+except Exception as exc:
+    proof.update(result='failed',errorType=type(exc).__name__,endedUtc=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    (ROOT/'lot14-crash-failure.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2))
+    # Only this recipe's two synthetic grants are revoked; existing grants and
+    # every outstanding engagement remain untouched.
+    for who in ['a','b']:
+        try:api(who,'/finance/grants/'+grants[who],'DELETE',{})
+        except Exception:pass
+    raise
 finally:
     if not future.done() and not crashed:(ROOT/'hold-release').write_text('Release own fixture after recipe error')
     pool.shutdown(wait=False)
