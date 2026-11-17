@@ -1,0 +1,60 @@
+{
+  "sha": "3bd1909d5b22481ccfb90a59cb517f0ac2e5afbf",
+  "source": "/opt/talevyr-beta-releases/3bd1909d5b22481ccfb90a59cb517f0ac2e5afbf",
+  "simulation": "Upstream only; genuine portal, two Docker engines, finance and game handlers",
+  "paidCalls": 0,
+  "startedUtc": "2026-11-17T00:49:01.657467+00:00",
+  "engagedBeforeCrash": {
+    "id": "ba1e5aaa033a4c36823ed57b7c822644",
+    "status": "engaged",
+    "cost_nusd": null,
+    "bound_nusd": 4981500
+  },
+  "whileAHeld": {
+    "portalSeconds": 0.004541562870144844,
+    "preferencesSeconds": 0.006293901242315769,
+    "otherInstanceContributionSeconds": 1.0543334810063243
+  },
+  "otherInstanceContributionStatus": 200,
+  "otherInstanceAttempts": [
+    {
+      "id": "6c60ab00f9134719a389c9318ff751ae",
+      "status": "completed",
+      "cost_nusd": 869000,
+      "bound_nusd": 8503000
+    }
+  ],
+  "retainedAfterStop": {
+    "id": "ba1e5aaa033a4c36823ed57b7c822644",
+    "status": "engaged",
+    "cost_nusd": null,
+    "bound_nusd": 4981500
+  },
+  "transportRestart": {
+    "beforePid": 1576587,
+    "afterPid": 1579776,
+    "actualProcessChanged": true
+  },
+  "privateReplay": {
+    "status": 409,
+    "newTransports": 0,
+    "newAttempts": 0
+  },
+  "normalCommandReplay": {
+    "firstStatus": 200,
+    "repeatStatus": 200,
+    "newAttempts": 0,
+    "newTransports": 0,
+    "commandId": "lot14-crash-a-4ecdb3e9d97441f68b7fc2268899da88"
+  },
+  "reservationAfterRevocation": {
+    "id": "ba1e5aaa033a4c36823ed57b7c822644",
+    "status": "engaged",
+    "cost_nusd": null,
+    "bound_nusd": 4981500
+  },
+  "allNewGrantsRevoked": true,
+  "heldSeconds": 4.213938440196216,
+  "endedUtc": "2026-11-17T00:49:06.360490+00:00",
+  "result": "passed"
+}
