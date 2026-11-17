@@ -88,3 +88,11 @@ Les observations Chromium sont **effectuées sur le VPS**, deux contextes authen
 ## Prochaine priorité unique
 
 Faire passer les **modifications durables du monde et engagements acceptés** du récit aux conséquences canoniques existantes, avec retour clair lorsqu'une proposition n'a pas été appliquée. Le banc réparé et l'entretien limité ont animé cette partie, mais leur portée mécanique reste trop faible. Ce chantier aurait plus d'effet sur la continuité de jeu qu'un changement général de modèle. Pas de nouvelle mémoire, ordonnanceur, benchmark ou campagne supplémentaire dans ce lot.
+
+## Intégration et publication effectives
+
+[PR#22](https://github.com/ThomasValbret/Talevyr/pull/22) fusionnée normalement ; main fonctionnel `fafe6dd542de8c1aac15e740a61035d6351356af`. Application bêta servie **3b1c5530327ee6a9edb458c2ca50347ae14b0f0f**, identique au contenu applicatif fusionné. Portail2909593, transport2909410, consommateur2909595, deux moteurs RPG keyless/networknone image928bff95 ; identités de processus et fichiers/resources concordants.
+
+Sauvegarde fraîche protégée `/var/backups/talevyr/prompt13/sealed-20261117T130959Z-7a49c96a`,37fichiers et copies SQLite restaurées intègres. Aucune restauration de données ; mêmes comptes/droits,11sessions canoniques, BIO/historiques, sauvegardes et registre financier bêta. Fenêtres locales échantillonnées du17novembreUTC :13:09:59.822→13:10:05.370 (sauvegarde≈5,532s), puis13:10:19.860→13:10:25.908 (bascule≈6,044s). Service disponible entre elles. Services historiques235259/628222 préservés. Aucune inférence ou délégation créée par la publication ;32tentatives de recette restent hors bêta.
+
+URL : https://talevyr.intelmusic.tech . Accueil/TLS public et refus anonymes observés depuis le VPS. Outil extérieur inaccessible : aucune qualification authentifiée extérieure revendiquée. Preuves : `publication.json`. Les modifications suivantes purement documentaires ne nécessitent pas de nouveau déploiement.
