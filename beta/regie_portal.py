@@ -95,8 +95,16 @@ def select_bundle(data, run='', step=''):
     attempts = [x for x in data.get('attempts', []) if (not run or x.get('run') == run) and (not step or x.get('step') in ids or x.get('id') in references)]
     return {**{k: v for k, v in data.items() if k not in {'budget', 'steps', 'attempts', 'snapshots', 'annotations'}},
             'steps': steps, 'attempts': attempts, 'snapshots': snapshots,
-            'annotations': [x for x in data.get('annotations', []) if x.get('step') in ids]}
+            'annotations': [{**x, 'payload': clean_annotation_payload(x.get('payload', {}))}
+                            for x in data.get('annotations', []) if x.get('step') in ids]}
 
+
+
+
+def clean_annotation_payload(payload):
+    from branch_demo import regie
+    return regie.clean({key: regie.clean_technical_error(value) if isinstance(value, str) else regie.clean(value)
+                        for key, value in payload.items()})
 
 
 def record_annotation(sid, body):
@@ -107,7 +115,9 @@ def record_annotation(sid, body):
         if not c.execute('SELECT 1 FROM steps WHERE id=? AND sid=?', (body.step, sid)).fetchone():
             raise HTTPException(404, 'Instant non capturé dans cette branche.')
         key = uuid.uuid4().hex
-        payload = regie.clean(body.model_dump(exclude={'branch', 'step'}))
+        # Annotation fields are explicit technical diagnostics, unlike fictional
+        # actor prose in snapshots. Scrub labelled access values before writing.
+        payload = clean_annotation_payload(body.model_dump(exclude={'branch', 'step'}))
         c.execute('INSERT INTO annotations VALUES (?,?,?,?)',
                   (key, body.step, regie.utc(), json.dumps(payload, ensure_ascii=False)))
     return {'id': key, 'step': body.step, 'branch': sid}

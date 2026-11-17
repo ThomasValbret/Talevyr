@@ -115,14 +115,15 @@ def test_private_annotation_rejects_other_source_and_preserves_fiction(tmp_path,
     from fastapi import HTTPException
     with regie.db() as c:
         c.execute('INSERT INTO steps(id,sid) VALUES (?,?)',('captured-step','native-a'))
-    body=Annotation(branch='native-a',step='captured-step',observation='Secret fictionnel : le roi ment. sk-proj-SYNTHETICSECRET12345')
+    body=Annotation(branch='native-a',step='captured-step',observation='Secret fictionnel : le roi ment. sk-proj-SYNTHETICSECRET12345 X-Beta-Bridge: OPAQUE-BRIDGE-TEST', evidence='Cookie: OPAQUE-COOKIE-TEST', hypothesis='Authorization: Basic OPAQUE-BASIC-TEST')
     with pytest.raises(HTTPException) as error:record_annotation('native-b',body)
     assert error.value.status_code==404
     with regie.db() as c:assert c.execute('SELECT count(*) FROM annotations').fetchone()[0]==0
     result=record_annotation('native-a',body)
     with regie.db() as c:
         raw=c.execute('SELECT payload FROM annotations WHERE id=?',(result['id'],)).fetchone()[0]
-    assert 'le roi ment' in raw and 'SYNTHETICSECRET12345' not in raw
+    assert 'le roi ment' in raw
+    assert all(marker not in raw for marker in ['SYNTHETICSECRET12345','OPAQUE-BRIDGE-TEST','OPAQUE-COOKIE-TEST','OPAQUE-BASIC-TEST'])
 
 def test_central_attempts_join_same_ledger_scoped_and_exported_without_write(captures):
     world,calls,_=captures;c,s,h,users,spaces,parties,api,rpc=world
@@ -155,3 +156,11 @@ def test_transport_capture_links_central_attempt_with_different_step_identifier(
     result=select_bundle(merge_captures(data,[attempt]),step='transport-snapshot')
     assert [x['id'] for x in result['attempts']]==['central-attempt']
     assert list(result['snapshots'])==['before','after']
+
+def test_historical_annotation_export_scrubs_technical_cookie_without_fiction_loss():
+    from beta.regie_portal import select_bundle
+    data={'steps':[{'id':'s','run':'r'}], 'snapshots':{},'annotations':[{'id':'legacy','step':'s','payload':{'observation':'Le roi ment. Cookie: OPAQUE-LEGACY-TEST','hypothesis':'La porte du palais reste fermée.'}}]}
+    result=select_bundle(data)
+    assert 'OPAQUE-LEGACY-TEST' not in str(result)
+    assert 'Le roi ment' in str(result) and 'La porte du palais' in str(result)
+    assert 'OPAQUE-LEGACY-TEST' in str(data), 'Read expurgation must not silently rewrite historical stored records.'
