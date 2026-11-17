@@ -824,6 +824,10 @@ def _proposal_authority_guard(state: dict[str, Any], proposal: dict[str, Any], *
         if data.get('actorId') and data.get('actorId') != acting_actor_id:
             return False, 'material_actor_mismatch'
         scene = state.get('scene') or {}
+        for reference in (scene.get('preparedObjective') or {}).get('references') or []:
+            if reference.get('consequenceId') == proposal.get('consequenceId') and reference.get('family') == family:
+                if data.get('locationId') != reference.get('locationId'):
+                    return False, 'prepared_material_reference_mismatch'
         locations = {str(scene.get(k) or '') for k in ['locationId','location']}
         for runtime_key in ['worldMemory','worldContinuityRuntime']:
             runtime = state.get(runtime_key) or {}

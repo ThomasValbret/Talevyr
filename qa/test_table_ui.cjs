@@ -105,3 +105,9 @@ test('a requested roll cannot be submitted twice while waiting', async () => {
   assert.equal(calls,1); release({}); await first;
   assert.equal(c.state.rollPending,false);
 });
+
+test('material completion label consumes only an authorized completed projection', () => {
+ const c={};load(c,['materialObjectiveStatus']);
+ assert.equal(c.materialObjectiveStatus({state:{scene:{status:'resolved',completionReason:'validated_material_effect'}}}),'Objectif accompli : effet matériel vérifié');
+ for(const scene of [{status:'active',completionReason:'validated_material_effect'},{status:'resolved'},{status:'active',preparedObjective:{secret:'not displayed'}}])assert.equal(c.materialObjectiveStatus({state:{scene}}),'');
+});

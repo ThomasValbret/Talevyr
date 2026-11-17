@@ -1,0 +1,11 @@
+{
+  "historicalAttemptsExact": 36,
+  "realAttemptsPreserved": 32,
+  "simulationAttemptsPreserved": 4,
+  "knownEstimatedNusd": 20317665,
+  "unknownReservedNusd": 18827750,
+  "unknownAttempts": 2,
+  "G2Retried": false,
+  "newProviderCallsByThisCheck": 0,
+  "credentialRead": false
+}

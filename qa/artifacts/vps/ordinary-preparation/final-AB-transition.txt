@@ -1,0 +1,534 @@
+..........F..EE..EEE                                                     [100%]
+==================================== ERRORS ====================================
+____ ERROR at setup of test_rpg_profile_closes_generic_graphwrite_surfaces _____
+
+client = <starlette.testclient.TestClient object at 0x71a347496490>
+
+    @pytest.fixture(scope='module')
+    def campaigns(client):
+>       c1 = _create_campaign(client, 'B synthetic campaign C1', 2, 61001)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_lot_b_rpg_authority_boundary.py:90:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/test_lot_b_rpg_authority_boundary.py:58: in _create_campaign
+    response = client.post('/api/play/bootstrap', json={
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:1144: in post
+    return self.request(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:928: in send
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:922: in send
+    response.read()
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/usr/lib/python3.14/contextlib.py:627: in close
+    self.__exit__(None, None, None)
+/usr/lib/python3.14/contextlib.py:619: in __exit__
+    raise exc
+/usr/lib/python3.14/contextlib.py:604: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/applications.py:1194: in __call__
+    await super().__call__(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+branch_demo/regie.py:236: in __call__
+    return await self.app(scope,receive,send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:2811: in app
+    await route.handle(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:1839: in handle
+    await self.original_router.handle(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:2894: in handle
+    await included_router._handle_selected(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:1865: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:1328: in handle
+    await effective_context.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:166: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:152: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:745: in app
+    raw_response = await run_endpoint_function(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:374: in run_endpoint_function
+    return await run_in_threadpool(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/telemetry/_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+branch_demo/router.py:1027: in api_play_bootstrap
+    operator = issue_capability(session['sessionId'], role='operator')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+session_id = 'd8258fff-434f-4d15-94d7-066593a12973', role = 'operator'
+seat_id = '', actor_id = '', scopes = None
+
+    def issue_capability(
+        session_id: str,
+        *,
+        role: str,
+        seat_id: str = '',
+        actor_id: str = '',
+        scopes: tuple[str, ...] | list[str] | None = None,
+    ) -> dict[str, Any]:
+        capability_id = str(uuid.uuid4())
+        token = secrets.token_urlsafe(36)
+        normalized_scopes = tuple(scopes or (OPERATOR_SCOPES if role == 'operator' else PLAYER_SCOPES))
+        conn = get_db()
+        try:
+            exists = conn.execute('SELECT 1 FROM sessions WHERE id = ?', (session_id,)).fetchone()
+            if exists is None:
+>               raise AuthorityNotFound('play session not found')
+E               branch_demo.session_authority.AuthorityNotFound: play session not found
+
+branch_demo/session_authority.py:120: AuthorityNotFound
+__ ERROR at setup of test_two_campaigns_seat_and_host_authority_and_gameplay ___
+
+client = <starlette.testclient.TestClient object at 0x71a347496490>
+
+    @pytest.fixture(scope='module')
+    def campaigns(client):
+>       c1 = _create_campaign(client, 'B synthetic campaign C1', 2, 61001)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_lot_b_rpg_authority_boundary.py:90:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/test_lot_b_rpg_authority_boundary.py:58: in _create_campaign
+    response = client.post('/api/play/bootstrap', json={
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:1144: in post
+    return self.request(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:928: in send
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:922: in send
+    response.read()
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/usr/lib/python3.14/contextlib.py:627: in close
+    self.__exit__(None, None, None)
+/usr/lib/python3.14/contextlib.py:619: in __exit__
+    raise exc
+/usr/lib/python3.14/contextlib.py:604: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/applications.py:1194: in __call__
+    await super().__call__(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+branch_demo/regie.py:236: in __call__
+    return await self.app(scope,receive,send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:2811: in app
+    await route.handle(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:1839: in handle
+    await self.original_router.handle(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:2894: in handle
+    await included_router._handle_selected(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:1865: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:1328: in handle
+    await effective_context.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:166: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:152: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:745: in app
+    raw_response = await run_endpoint_function(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:374: in run_endpoint_function
+    return await run_in_threadpool(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/telemetry/_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+branch_demo/router.py:1027: in api_play_bootstrap
+    operator = issue_capability(session['sessionId'], role='operator')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+session_id = 'd8258fff-434f-4d15-94d7-066593a12973', role = 'operator'
+seat_id = '', actor_id = '', scopes = None
+
+    def issue_capability(
+        session_id: str,
+        *,
+        role: str,
+        seat_id: str = '',
+        actor_id: str = '',
+        scopes: tuple[str, ...] | list[str] | None = None,
+    ) -> dict[str, Any]:
+        capability_id = str(uuid.uuid4())
+        token = secrets.token_urlsafe(36)
+        normalized_scopes = tuple(scopes or (OPERATOR_SCOPES if role == 'operator' else PLAYER_SCOPES))
+        conn = get_db()
+        try:
+            exists = conn.execute('SELECT 1 FROM sessions WHERE id = ?', (session_id,)).fetchone()
+            if exists is None:
+>               raise AuthorityNotFound('play session not found')
+E               branch_demo.session_authority.AuthorityNotFound: play session not found
+
+branch_demo/session_authority.py:120: AuthorityNotFound
+_ ERROR at setup of test_shared_library_writes_require_existing_admin_authority _
+
+client = <starlette.testclient.TestClient object at 0x71a347496490>
+
+    @pytest.fixture(scope='module')
+    def campaigns(client):
+>       c1 = _create_campaign(client, 'B synthetic campaign C1', 2, 61001)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_lot_b_rpg_authority_boundary.py:90:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/test_lot_b_rpg_authority_boundary.py:58: in _create_campaign
+    response = client.post('/api/play/bootstrap', json={
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:1144: in post
+    return self.request(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:928: in send
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:922: in send
+    response.read()
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/usr/lib/python3.14/contextlib.py:627: in close
+    self.__exit__(None, None, None)
+/usr/lib/python3.14/contextlib.py:619: in __exit__
+    raise exc
+/usr/lib/python3.14/contextlib.py:604: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/applications.py:1194: in __call__
+    await super().__call__(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+branch_demo/regie.py:236: in __call__
+    return await self.app(scope,receive,send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:2811: in app
+    await route.handle(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:1839: in handle
+    await self.original_router.handle(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:2894: in handle
+    await included_router._handle_selected(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:1865: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:1328: in handle
+    await effective_context.app(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:166: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:152: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:745: in app
+    raw_response = await run_endpoint_function(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/routing.py:374: in run_endpoint_function
+    return await run_in_threadpool(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/telemetry/_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+branch_demo/router.py:1027: in api_play_bootstrap
+    operator = issue_capability(session['sessionId'], role='operator')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+session_id = 'd8258fff-434f-4d15-94d7-066593a12973', role = 'operator'
+seat_id = '', actor_id = '', scopes = None
+
+    def issue_capability(
+        session_id: str,
+        *,
+        role: str,
+        seat_id: str = '',
+        actor_id: str = '',
+        scopes: tuple[str, ...] | list[str] | None = None,
+    ) -> dict[str, Any]:
+        capability_id = str(uuid.uuid4())
+        token = secrets.token_urlsafe(36)
+        normalized_scopes = tuple(scopes or (OPERATOR_SCOPES if role == 'operator' else PLAYER_SCOPES))
+        conn = get_db()
+        try:
+            exists = conn.execute('SELECT 1 FROM sessions WHERE id = ?', (session_id,)).fetchone()
+            if exists is None:
+>               raise AuthorityNotFound('play session not found')
+E               branch_demo.session_authority.AuthorityNotFound: play session not found
+
+branch_demo/session_authority.py:120: AuthorityNotFound
+_ ERROR at setup of test_partial_seizure_at_full_acquisition_clock_requires_canonical_effect _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71a347fa09d0>
+
+    @pytest.fixture
+    def game(monkeypatch):
+        Path(os.environ['DB_PATH']).unlink(missing_ok=True);init_db()
+        monkeypatch.setattr(engine,'start_async_preparation_worker',lambda *_:None)
+        monkeypatch.setattr(engine,'_tick_async_preparation_state',lambda *a,**k:False)
+        monkeypatch.setattr(engine,'call_chat_provider',lambda **k:{'text':'Une porte s’ouvre.'})
+        monkeypatch.delenv('GRAPHWRITE_RPG_TRUSTED_LOCAL_LEGACY',raising=False)
+>       created=engine.create_game_session(PlayBootstrapRequest(campaignName='Lot 5',humanPlayers=2,aiPlayers=1,
+            language='fr',scenarioMode='generate',settingGenre='hard_science',gmMode='human_gm',
+            stagedLaunch=True,waitForPlayers=True,managerCode='manager-5',joinCode='join-5',
+            characterAuthorshipMode='ai_assisted_partial',playerBiographySubmissionMode='full_biography',seed=779).model_dump())
+
+tests/test_talevyr_lot5_integration.py:25:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+branch_demo/engine.py:9793: in create_game_session
+    project = _projects_api().create_project(project_payload['name'], json.dumps(project_payload), None, None)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'JDR Demo — Lot 5'
+data = '{"name": "JDR Demo \\u2014 Lot 5", "nodes": [], "edges": [], "customStateSchema": [], "graphBindings": [], "isAsync":...ission"}, "saveSlots": [{"name": "autosave", "kind": "initial", "sessionId": null, "note": "Initial campaign slot"}]}}'
+parent_project_id = None, parent_node_id = None
+
+    def create_project(name: str, data: str = "{}", parent_project_id: str | None = None, parent_node_id: str | None = None) -> dict:
+        pid = str(uuid.uuid4())
+        conn = get_db()
+>       conn.execute(
+            "INSERT INTO projects (id, name, data, parent_project_id, parent_node_id) VALUES (?, ?, ?, ?, ?)",
+            (pid, name, data, parent_project_id, parent_node_id),
+        )
+E       sqlite3.OperationalError: no such table: projects
+
+db/projects.py:24: OperationalError
+_ ERROR at setup of test_partial_result_still_advances_a_non_acquisition_objective_with_cost _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71a3470b4b90>
+
+    @pytest.fixture
+    def game(monkeypatch):
+        Path(os.environ['DB_PATH']).unlink(missing_ok=True);init_db()
+        monkeypatch.setattr(engine,'start_async_preparation_worker',lambda *_:None)
+        monkeypatch.setattr(engine,'_tick_async_preparation_state',lambda *a,**k:False)
+        monkeypatch.setattr(engine,'call_chat_provider',lambda **k:{'text':'Une porte s’ouvre.'})
+        monkeypatch.delenv('GRAPHWRITE_RPG_TRUSTED_LOCAL_LEGACY',raising=False)
+>       created=engine.create_game_session(PlayBootstrapRequest(campaignName='Lot 5',humanPlayers=2,aiPlayers=1,
+            language='fr',scenarioMode='generate',settingGenre='hard_science',gmMode='human_gm',
+            stagedLaunch=True,waitForPlayers=True,managerCode='manager-5',joinCode='join-5',
+            characterAuthorshipMode='ai_assisted_partial',playerBiographySubmissionMode='full_biography',seed=779).model_dump())
+
+tests/test_talevyr_lot5_integration.py:25:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+branch_demo/engine.py:9793: in create_game_session
+    project = _projects_api().create_project(project_payload['name'], json.dumps(project_payload), None, None)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'JDR Demo — Lot 5'
+data = '{"name": "JDR Demo \\u2014 Lot 5", "nodes": [], "edges": [], "customStateSchema": [], "graphBindings": [], "isAsync":...ission"}, "saveSlots": [{"name": "autosave", "kind": "initial", "sessionId": null, "note": "Initial campaign slot"}]}}'
+parent_project_id = None, parent_node_id = None
+
+    def create_project(name: str, data: str = "{}", parent_project_id: str | None = None, parent_node_id: str | None = None) -> dict:
+        pid = str(uuid.uuid4())
+        conn = get_db()
+>       conn.execute(
+            "INSERT INTO projects (id, name, data, parent_project_id, parent_node_id) VALUES (?, ?, ?, ?, ?)",
+            (pid, name, data, parent_project_id, parent_node_id),
+        )
+E       sqlite3.OperationalError: no such table: projects
+
+db/projects.py:24: OperationalError
+=================================== FAILURES ===================================
+__________ test_authoritative_transition_route_and_public_projection ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1985/test_authoritative_transition_0')
+
+    def test_authoritative_transition_route_and_public_projection(tmp_path: Path) -> None:
+        client = _fresh_client(tmp_path)
+        bundle = _bootstrap(client)
+        session_id = bundle['sessionId']
+        denied = client.post(f'/api/play/sessions/{session_id}/scene/transition', json={'location': 'Pont des Cendres'})
+>       assert denied.status_code == 428
+E       assert 401 == 428
+E        +  where 401 = <Response [401 Unauthorized]>.status_code
+
+tests/test_v296_inter_scene_world_persistence.py:382: AssertionError
+=============================== warnings summary ===============================
+../../talevyr-beta-env/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_v296_inter_scene_world_persistence.py::test_authoritative_transition_route_and_public_projection
+ERROR tests/test_lot_b_rpg_authority_boundary.py::test_rpg_profile_closes_generic_graphwrite_surfaces
+ERROR tests/test_lot_b_rpg_authority_boundary.py::test_two_campaigns_seat_and_host_authority_and_gameplay
+ERROR tests/test_lot_b_rpg_authority_boundary.py::test_shared_library_writes_require_existing_admin_authority
+ERROR tests/test_talevyr_vps_regressions.py::test_partial_seizure_at_full_acquisition_clock_requires_canonical_effect
+ERROR tests/test_talevyr_vps_regressions.py::test_partial_result_still_advances_a_non_acquisition_objective_with_cost
+1 failed, 14 passed, 67 deselected, 1 warning, 5 errors in 3.82s

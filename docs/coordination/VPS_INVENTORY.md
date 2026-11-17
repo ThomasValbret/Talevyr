@@ -301,3 +301,21 @@ Bêta observée lors de cet additif : 3b1c5530327ee6a9edb458c2ca50347ae14b0f0f ;
 ## Précision sur le jeu de sauvegarde final
 
 Le relevé metadata à15:32constate34fichiers présents (manifest compris), alors que le manifest de création et la preuve d’exploitation listent37entrées. Les quatre entrées absentes sont les deuxWAL annoncés de0octet et deuxSHM de32768octets des copies de moteurs ; le manifest lui-même est hors de sa propre liste. Une inspection SQLite en lecture seule a ensuite recréé ces annexes (38fichiers observés), sans perte d’un fichier principal. La vérification ciblée du mainteneur confirme sixbases scellées et sixcopies restaurées intègres, toutes leurs lignes égales et les fichiers principaux conformes. Source : `qa/artifacts/vps/world-consequences/backup-verification.json`. Ce décompte physique transitoire ne démontre pas une perte de données ni une corruption ; l’inventaire ne réécrit pas la sauvegarde. Aucun nouveau stop ou rétablissement n’a été exécuté par cet inventaire.
+
+## Implantation complémentaire — préparation ordinaire, 17 novembre 2026
+
+Un seul worktree lié supplémentaire : `/opt/talevyr-worktrees/ordinary-preparation`, branche `codex/ordinary-preparation`, base445596e vérifiée après fetch du seul dépôt commun. Les observations antérieures restent closes et datées. Recette prévue séparée sous `/var/lib/talevyr-ordinary-preparation/stage`, ports loopback18140/18440, aucune donnée ou service historique déplacé. Les releases figées et identités de recette/publication seront attestées dans le rapport de cette unité ; pas de nouvel inventaire général.
+
+### Références figées de cette unité (sans nouvel inventaire général)
+
+| Chemin ajouté | Nature et provenance | Usage / conservation |
+|---|---|---|
+| `/opt/talevyr-worktrees/ordinary-preparation` | Worktree lié au dépôt commun, base445596e ; branchecodex/ordinary-preparation | Travail et preuves de ce lot ; conserver. |
+| `/opt/talevyr-beta-releases/ae4955a19ffe4c719adb5587dbc8c19feb1f1b1a` | Archive Git figée initiale, construction réseau désactivé échouée faute de cache dépendances | Source intermédiaire, pas une instance qualifiée. |
+| `/opt/talevyr-beta-releases/a9481eec5772596d9fbc7a76357a3c44f21afe80` | Archive figée ; première recette isolée, défaut du double de probe conservé | Preuve de harnais ; ne pas qualifier comme parcours abouti. |
+| `/opt/talevyr-beta-releases/871450efb5eb60b7dbc7c89cbb9741c2649c3550` | Application identique àa948, fixture probe corrigée ; imagebb71ac5b | Partie témoin de l'insuffisance du compteur pour un objectif matériel ; données conservées. |
+| `/opt/talevyr-beta-releases/ea9e947d441125c02f27a4f3694dd86109ac0e66` | Mode matériel explicite qualifié, image59ad2ba3 | Chaîne ordinaire principale ; résumé XP ensuite corrigé, ancien reçu préservé. |
+| `/opt/talevyr-beta-releases/f37706289a72e84f16e1ce20448d49dc63f8e239` | Candidat final figé, imagef88a7392 ; arbre applicatif et modules vérifiés | Recette finale et publication bêta séparément attestées dansordinary-preparation/publication.json. |
+| `/var/lib/talevyr-ordinary-preparation` | Stage, snapshots, captures, essais synthétiques, exports privés, preuves de publication | Données uniques à préserver ; aucune campagne ou clé historique importée. |
+
+Les copies et images partagent leurs dépendances avec la base qualifiée inchangée ; aucune somme de tailles n'est annoncée comme récupérable. Fournisseur et consommateur de recette arrêtés après révocation des quatre délégations SIM ; portail/Caddy de consultation maintenus sur loopback18140/18440. Aucun service historique8000/8001/recette12 modifié. La sauvegarde finale de bêta, distincte de ces snapshots, est référencée dans la preuve de publication de ce lot.

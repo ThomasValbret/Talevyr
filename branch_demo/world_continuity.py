@@ -1201,6 +1201,8 @@ def transition_world_scene(
         destination['sceneIds'].append(scene_id)
     if location_changed and not first_visit:
         runtime['stats']['locationRevisits'] = int(runtime['stats'].get('locationRevisits') or 0) + 1
+    from branch_demo.prepared_objectives import invalidate as invalidate_prepared_objective
+    invalidate_prepared_objective(state)
     scene = state.setdefault('scene', {})
     scene['id'] = scene_id
     scene['location'] = destination_name
