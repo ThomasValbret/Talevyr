@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import json
 import sys
 from pathlib import Path
 
@@ -9,7 +10,8 @@ from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-TEST_DB = Path('/tmp/graphwrite_rpg_v282_consequences_cost.db')
+TEST_DB = Path(os.environ.get('TALEVYR_TEST_RUNTIME_DIR', str(ROOT / 'qa/runtime/v282'))) / 'consequences_cost.db'
+TEST_DB.parent.mkdir(parents=True, exist_ok=True)
 TEST_DB.unlink(missing_ok=True)
 os.environ['DB_PATH'] = str(TEST_DB)
 os.environ.pop('GRAPHWRITE_RPG_TRUSTED_LOCAL_LEGACY', None)
@@ -345,7 +347,8 @@ def test_v282_same_gm_call_can_queue_bounded_proposal_without_canonicalizing_it(
     resolution = engine.TurnResolution(action_kind='parley', roll=None, progress_delta=1, threat_delta=0, outcome='success', guidance='The guard yields.')
     text, _source = engine._produce_gm_response(state, actor=human, actor_name=human['name'], action_text='Je promets de revenir avant minuit.', resolution=resolution)
     assert '<canonical_consequences>' not in text
-    assert 'Le garde accepte' in text
+    assert 'Le garde accepte' not in text
+    assert 'n’a pas été confirmé' in text
     proposals = ((state.get('canonicalConsequenceProposals') or {}).get('rows') or [])
     assert len(proposals) == 1
     assert proposals[0]['family'] == 'commitment'
@@ -371,7 +374,7 @@ def test_v282_grounded_shared_same_call_proposal_can_be_committed_by_kernel(monk
         'campaignName': 'v282 grounded same-call',
         'humanPlayers': 1,
         'aiPlayers': 0,
-        'npcEnabled': False,
+        'npcEnabled': True,
         'stagedLaunch': False,
         'gmMode': 'ai_gm',
         'provider': 'ollama',
@@ -383,19 +386,23 @@ def test_v282_grounded_shared_same_call_proposal_can_be_committed_by_kernel(monk
     })
     state = created['state']
     human = state['actors']['humans'][0]
+    npc = state['actors']['npcs'][0]
+    npc['currentLocation'] = state['scene']['location']
     calls: list[str] = []
 
     def fake_provider(**kwargs):
         calls.append(str(kwargs.get('user_prompt') or ''))
         return {
-            'text': (
-                'Le garde accepte la parole donnée et ouvre le passage. '
-                '<canonical_consequences>[{"family":"commitment","consequenceId":"return-before-midnight",'
-                '"summary":"Promesse de retour.","evidence":"Je promets de revenir avant minuit.",'
-                '"actorId":"' + human['id'] + '","visibility":"shared","data":{'
-                '"promisorActorId":"' + human['id'] + '","text":"Revenir avant minuit.","status":"active"}}]'
-                '</canonical_consequences>'
-            ),
+            'text': npc['name'] + ' accepte la promesse de retour avant minuit, sans engager les autres personnages. '
+                + '<canonical_consequences>' + json.dumps([{
+                    'family':'commitment','consequenceId':'return-before-midnight',
+                    'summary':'Promesse personnelle de retour.', 'evidence':'Je promets de revenir avant minuit.',
+                    'actorId':human['id'],'visibility':'shared',
+                    'data':{'promisorActorId':human['id'],'beneficiaryActorIds':[npc['id']],
+                        'text':'Revenir avant minuit.','status':'active','limits':['avant minuit'],
+                        'acceptedByActorIds':[human['id'],npc['id']],
+                        'acceptanceEvidenceByActorId':{human['id']:'Je promets de revenir avant minuit.',npc['id']:npc['name']+' accepte la promesse de retour avant minuit'}}
+                }],ensure_ascii=False) + '</canonical_consequences>',
             'provider': 'qa',
             'model': 'qa-model',
         }
@@ -406,7 +413,7 @@ def test_v282_grounded_shared_same_call_proposal_can_be_committed_by_kernel(monk
         state, actor=human, actor_name=human['name'],
         action_text='Je promets de revenir avant minuit.', resolution=resolution,
     )
-    assert 'Le garde accepte' in text
+    assert npc['name'] + ' accepte' in text
     assert '<canonical_consequences>' not in text
     fact = state['canonicalFacts']['facts']['consequence.commitment.return-before-midnight']
     assert fact['value']['status'] == 'active'
@@ -494,5 +501,5 @@ def test_v282_attempted_physical_action_text_cannot_ground_world_change_by_itsel
     )
     assert 'consequence.location_state.north-door' not in state['canonicalFacts']['facts']
     row = ((state.get('canonicalConsequenceProposals') or {}).get('rows') or [])[0]
-    assert row['status'] == 'pending'
+    assert row['status'] == 'rejected'
     assert row['reviewReason'] == 'missing_exact_grounding_evidence'

@@ -1,0 +1,19 @@
+BASELINE_MODULE /opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f/branch_demo/engine.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_rejected_material_proposal_never_publishes_its_success __________
+tests/test_world_engine_continuity.py:43: in test_rejected_material_proposal_never_publishes_its_success
+    assert source=='fault_containment_minimum_continuity'
+E   AssertionError: assert 'director_stack:ollama' == 'fault_contai...um_continuity'
+E     
+E     - fault_containment_minimum_continuity
+E     + director_stack:ollama
+=============================== warnings summary ===============================
+../../talevyr-beta-env/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_world_engine_continuity.py::test_rejected_material_proposal_never_publishes_its_success
+1 failed, 1 warning in 1.72s

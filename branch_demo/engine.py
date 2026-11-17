@@ -812,6 +812,30 @@ def _required_clue_known(state: dict[str, Any], requirement: dict[str, Any], act
                 and str(value.get('status') or '') in {'discovered','confirmed','verified'})
 
 
+
+def _durable_world_prompt_frame(state: dict[str, Any], actor_id: str, action_text: str) -> str:
+    """Bounded selection from the actor's existing versioned consequences.
+
+    This is context selection, never a second memory or a reconstruction from
+    the world's current private value. It does not mutate fiction.
+    """
+    if not actor_id:
+        return ''
+    records = [r for r in consequence_summary(state, actor_id=actor_id, max_items=10000).get('records', [])
+               if r.get('family') in {'location_state', 'commitment'}]
+    query = set(re.findall(r'[^\W_]{3,}', str(action_text or '').casefold()))
+    def relevance(row):
+        value = row.get('value') or {}
+        words = set(re.findall(r'[^\W_]{3,}', ' '.join(str(value.get(k) or '') for k in ('label','text','locationId')).casefold()))
+        return (len(query & words), int(row.get('eventSeq') or 0))
+    chosen = sorted(records, key=relevance, reverse=True)[:4]
+    if not chosen:
+        return ''
+    return ('Known durable world/commitment consequences (actor-known versions only; an offer is not acceptance, acceptance is not fulfillment):\n'
+            + json.dumps([{k:row.get(k) for k in ('key','family','consequenceId','value','eventId','knowledgeStatus')} for row in chosen], ensure_ascii=False)
+            + '\nUse only the relevant retained conditions. Never infer another character knows these facts.\n')
+
+
 def _grant_actor_xp(actor: dict[str, Any], amount: int, *, reason: str = '') -> dict[str, int]:
     progression = _normalize_progression(actor.get('progression'))
     if amount <= 0:
@@ -12486,7 +12510,21 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         )
     required_clue=scene.get('completionRequiredClue')
     clue_objective_unmet=isinstance(required_clue,dict) and not _required_clue_known(state,required_clue,actor_id)
-    if scene['progress'] >= scene.get('clockTarget', 4) and clue_objective_unmet:
+    from branch_demo.canonical_consequences import canonical_requirement_met
+    requirements = scene.get('completionRequirements')
+    material_objective_unmet = (requirements is not None and
+                               (not isinstance(requirements, list) or len(requirements) > 8
+                                or not all(canonical_requirement_met(state, r, actor_id=actor_id) for r in requirements)))
+    if not material_objective_unmet and scene.get('completionBlockedBy') == 'canonical_condition_not_established':
+        scene.pop('completionBlockedBy', None)
+    if scene['progress'] >= scene.get('clockTarget', 4) and material_objective_unmet:
+        scene['status'] = 'active'
+        scene['completionBlockedBy'] = 'canonical_condition_not_established'
+        _append_history(state, _history_event('system', 'Table',
+            'Votre progression est conservée. La condition matérielle ou l’engagement requis n’est pas encore établi ; l’objectif reste ouvert.' if _is_french(state) else
+            'Your progress is preserved. The required world condition or commitment is not yet established; the objective remains open.',
+            details={'reason':'canonical_condition_not_established'}))
+    elif scene['progress'] >= scene.get('clockTarget', 4) and clue_objective_unmet:
         # The examination can progress and earn action XP; it cannot claim a
         # knowledge-dependent completion using an unknown/rejected clue or Bob's
         # private current value. No clue IDs/private labels enter player prose.
@@ -12528,7 +12566,7 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
     if unconfirmed_response and isinstance(pre_mutation_state, dict):
         # Capture these diagnostics before clearing state: an alias would point
         # to the restored dictionary and silently erase the new fault/counters.
-        failed_diagnostics = {key:deepcopy(state[key]) for key in ('runtimeFaultContainment', 'generationCostRuntime') if key in state}
+        failed_diagnostics = {key:deepcopy(state[key]) for key in ('runtimeFaultContainment', 'generationCostRuntime', 'canonicalConsequenceProposals') if key in state}
         state.clear()
         state.update(pre_mutation_state)
         # Keep observability for the provider failure while rolling back every
@@ -24246,9 +24284,63 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
                 )
                 _remember_playable_continuity(state, anchor=continuity_anchor, text=bridge, source='deterministic_outcome_local', degraded=True)
                 return bridge, 'deterministic_outcome_local', default_ruling
+            proposals = gm_result.get('auxiliaryConsequenceProposals') if isinstance(gm_result.get('auxiliaryConsequenceProposals'), list) else []
+            acting_id = str((actor or {}).get('id') or '')
+            consequence_context = {
+                'acting_actor_id': acting_id,
+                'resolved_outcome': (str(resolution.outcome) if resolution.roll else
+                    'accepted' if ruling.get('valid', True) and ruling.get('mode') == 'accept' and (gm_result.get('auxiliaryGmRuling') or {}).get('mode') == 'accept' else str(resolution.outcome)),
+                'resolution_event_ids': list((((state.get('actorBeliefRuntime') or {}).get('actors') or {}).get(acting_id) or {}).get('eventIds') or []),
+            }
+            # A declared technical repair of an explicitly conditioned target
+            # needs its structured result. No phrase-to-world truth inference.
+            requirements = (state.get('scene') or {}).get('completionRequirements') or []
+            repair_targets = [r for r in requirements if isinstance(r, dict) and r.get('family') == 'location_state'] if isinstance(requirements, list) else []
+            from branch_demo.canonical_consequences import canonical_requirement_met
+            missing_material_result = (resolution.action_kind == 'use_technique' and bool(repair_targets)
+                and any(not canonical_requirement_met(state, r, actor_id=acting_id) for r in repair_targets)
+                and not any(row.get('family') == 'location_state' and any(row.get('consequenceId') == r.get('consequenceId') for r in repair_targets) for row in proposals))
+            if missing_material_result:
+                from branch_demo.regie import capture_validation
+                capture_validation(kind='canonical_consequence_preview', decision='rejected', reason='missing_material_result', proposal=proposals,
+                    context={'actingActorId':acting_id,'outcome':consequence_context['resolved_outcome']})
+                notice = ('La tentative est conservée, mais son effet matériel n’a pas été établi. L’état antérieur reste en vigueur ; aucune réparation complète n’est enregistrée.' if _is_french(state) else
+                          'The attempt is retained, but its material effect has not been established. The previous state remains in force; no complete repair is recorded.')
+                return notice, 'fault_containment_minimum_continuity', default_ruling
+            if any(row.get('family') in {'location_state','commitment'} for row in proposals):
+                preview = deepcopy(state)
+                if mutation_context:
+                    apply_changes(preview, gm_result.get('auxiliaryStateChanges'), public_text=text, **mutation_context)
+                policy = consequence_capture_policy(state)
+                review = process_gm_consequence_proposals(preview, proposals, public_text=text, action_text=action_text,
+                    auto_commit_grounded_shared=bool(policy.get('autoCommitGroundedShared', False)),
+                    source='gm_same_call_proposal', **consequence_context)
+                decisions = (preview.get('canonicalConsequenceProposals') or {}).get('rows') or []
+                committed_ids = {row['id'] for row in review.get('committed', [])}
+                unconfirmed = [row for row in review.get('queued', []) if row.get('family') in {'location_state','commitment'} and row['id'] not in committed_ids]
+                from branch_demo.regie import capture_validation
+                capture_validation(kind='canonical_consequence_preview', decision='rejected' if unconfirmed else 'accepted_preview',
+                    reason='canonical_condition_not_confirmed' if unconfirmed else '', proposal=proposals,
+                    context={'actingActorId':acting_id,'outcome':consequence_context['resolved_outcome'],'decisions':decisions})
+                if unconfirmed:
+                    # Retain the diagnostic proposals, never the trial's facts.
+                    # A failed atomic batch cannot advertise its trial-only
+                    # commits as applied in the live branch.
+                    diagnostic = deepcopy(preview.get('canonicalConsequenceProposals') or {})
+                    batch_ids = {row['id'] for row in review.get('queued', [])}
+                    for row in diagnostic.get('rows', []):
+                        if row.get('id') in batch_ids:
+                            row['status'] = 'pending' if row.get('reviewReason') == 'policy_queue_only' else 'rejected'
+                            row['truth'] = 'untrusted_model_proposal_not_canonical'
+                            if row.get('reviewReason') == 'exact_evidence_match': row['reviewReason'] = 'atomic_batch_not_applied'
+                            for field in ('committedAt','committedEventId','committedFactKey'): row.pop(field, None)
+                    state['canonicalConsequenceProposals'] = diagnostic
+                    notice = ('L’effet matériel ou l’engagement proposé n’a pas été confirmé. L’état antérieur reste en vigueur ; votre contribution est conservée.' if _is_french(state) else
+                              'The proposed world effect or commitment was not confirmed. The previous state remains in force; your contribution is saved.')
+                    _record_runtime_fault_event(state, role='gm_presenter', status='invalid_output', stage='canonical_consequence_validation', reason='canonical_condition_not_confirmed', degraded=True)
+                    return notice, 'fault_containment_minimum_continuity', default_ruling
             if mutation_context:
                 apply_changes(state, gm_result.get('auxiliaryStateChanges'), public_text=text, **mutation_context)
-            proposals = gm_result.get('auxiliaryConsequenceProposals') if isinstance(gm_result.get('auxiliaryConsequenceProposals'), list) else []
             # Individual possessions are projected only through the validated
             # state-change contract; do not also commit an optional proposal.
             proposals = [row for row in proposals if row.get('family') != 'possession']
@@ -24257,7 +24349,7 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
                 process_gm_consequence_proposals(
                     state, proposals, public_text=text, action_text=action_text,
                     auto_commit_grounded_shared=bool(capture_policy.get('autoCommitGroundedShared', False)),
-                    source='gm_same_call_proposal',
+                    source='gm_same_call_proposal', **consequence_context,
                 )
             opportunity_directives = gm_result.get('auxiliaryOpportunityDirectives') if isinstance(gm_result.get('auxiliaryOpportunityDirectives'), list) else []
             if opportunity_directives:
@@ -24318,6 +24410,9 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
         )
         return fallback_text, 'engine_resolved_effect_fallback', default_ruling
     fallback_text = _minimum_continuity_text_from_state(state, anchor=continuity_anchor, failure_reason=fallback_reason)
+    if fallback_reason == 'Destination absente ou imprécise.':
+        fallback_text = ('Le lieu que vous désignez ne permet pas de confirmer votre destination. Précisez le lieu ou le repère visé avant de poursuivre. Votre personnage reste à sa position actuelle ; votre demande est conservée.' if _is_french(state) else
+                         'The place you refer to does not identify a confirmed destination. Specify the place or landmark before proceeding. Your character stays at the current position and your request is saved.')
     _record_runtime_fault_event(
         state,
         role='gm_presenter',
@@ -24575,6 +24670,7 @@ def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, act
         + f"Active front: {((state.get('preparedScenario') or {}).get('activeFront') or {}).get('name') or ''}\n"
         + f"Retrieved memory (derived index, non-authoritative):\n{memory_text or '[no retrieved memory]'}\n"
         + temporal_frame + '\n'
+        + _durable_world_prompt_frame(state, str(actor.get('id') or ''), action_text)
         + world_continuity_frame + '\n'
         + prep_line
         + scenario_reservoir
