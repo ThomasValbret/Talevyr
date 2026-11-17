@@ -42,6 +42,14 @@ def test_captured_real_plan_replayed_through_native_preparation_preserves_bio_an
     assert archived and archived[0]['archived']['privateHandout']==old_handout
     projection=c.get('/api/play/sessions/'+ctx['sid']+'/view',params={'actorId':ctx['actor'],'seatId':ctx['seat']},headers={'X-Table-Capability':ctx['player']});assert projection.status_code==200
     assert old_handout not in projection.text and 'bootstrapPrivateFrame' not in projection.text and 'bootstrap_private_frame_invalidated' not in projection.text
+    # Archives are diagnostic evidence, not a source for a later provider.
+    # Exercise the actual builders rather than a separately reconstructed prompt.
+    opening_prompts=e._opening_frame_provider_prompt_bundle(after)
+    gm_prompt=e._llm_user_prompt(after,actor=a,actor_name=a['name'],action_text='Je demande ce que nous pouvons examiner ici.',resolution=e.TurnResolution('freeform',None,0,0,'freeform','No resolved roll.'))
+    for prompt in [*opening_prompts,gm_prompt]:
+        assert old_handout not in prompt
+        assert 'bootstrap_private_frame_invalidated' not in prompt
+    assert bio in gm_prompt
     # Rebuilding after a normal biography edit cannot resurrect the old cache.
     assert c.post('/api/play/sessions/'+ctx['sid']+'/lobby/bio',json={'seatId':ctx['seat'],'bio':bio},headers={'X-Table-Capability':ctx['player']}).status_code==200
     assert state(ctx)['actors']['humans'][0]['privateHandout']==a['privateHandout']
