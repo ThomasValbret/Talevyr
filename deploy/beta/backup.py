@@ -102,6 +102,16 @@ def perform_backup(*, root=Path('/var/lib/talevyr-beta'),
                 target.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
                 shutil.copy2(source,target)
                 target.chmod(0o600)
+        outbox=root / 'finance-cost-outbox'
+        if outbox.exists():
+            assert outbox.is_dir() and not outbox.is_symlink()
+            for source in outbox.rglob('*'):
+                assert not source.is_symlink(), 'Outbox symlink requires review'
+                if source.is_file():
+                    target=backup / 'control/finance-cost-outbox' / source.relative_to(outbox)
+                    target.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+                    shutil.copy2(source,target)
+                    target.chmod(0o600)
         for name in ('owner-id', 'release.env', 'quentin-activation'):
             p = root / name
             if p.exists():

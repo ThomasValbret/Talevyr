@@ -12,6 +12,7 @@ def test_backup_preserves_financial_authority_and_secret_store(tmp_path):
         c.execute('CREATE TABLE attempts(id TEXT,reserved_nusd INTEGER)')
         c.execute('INSERT INTO attempts VALUES (?,?)',('uncertain-attempt',1234567))
     (root/'finance-secrets').mkdir();key=str(uuid.uuid4());(root/'finance-secrets'/key).write_text('SYNTHETIC-ONLY')
+    (root/'finance-cost-outbox').mkdir();(root/'finance-cost-outbox/run.pending.json').write_text('{"pending":true}')
     rt=FakeRuntime(parts[2]);rt.services[PROVIDER]=True
     proof=backup_case(tmp_path,rt,parts)
     assert proof['backupComplete'] and proof['status']=='ok'
@@ -19,6 +20,7 @@ def test_backup_preserves_financial_authority_and_secret_store(tmp_path):
     with sqlite3.connect(backup/'control/finance.sqlite') as c:
         assert c.execute('SELECT * FROM attempts').fetchone()==('uncertain-attempt',1234567)
     assert (backup/'control/finance-secrets'/key).read_text()=='SYNTHETIC-ONLY'
+    assert json.loads((backup/'control/finance-cost-outbox/run.pending.json').read_text())=={'pending':True}
     assert (backup/'control/finance-secrets'/key).stat().st_mode & 0o777==0o600
     calls=rt.calls
     assert calls.index(('systemctl','stop',PROVIDER))<calls.index(('systemctl','start',PROVIDER))
