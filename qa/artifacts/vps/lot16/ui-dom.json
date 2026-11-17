@@ -21,5 +21,11 @@
     "server historicalBranch flag prevents stale-page redirection or refresh"
   ],
   "realProviderCalls": 0,
-  "concreteFix": "Initially panel was inside #table-play-section.hidden; it now remains visible independently while native projection waits behind a resolution."
+  "concreteFix": "Initially panel was inside #table-play-section.hidden; it now remains visible independently while native projection waits behind a resolution.",
+  "testedApplicationSha": "216a7ac37bc1b0a4876371e2b7359cb4bd37d6bb",
+  "contentHashes": {
+    "beta/game_bridge.js": "1c620c51235c1456d5eeb4b4a45509b97d7f941131aebc8dbd7d3c1c93e07815",
+    "branch_demo_static/play-assets/table-contributions.js": "5bac0260579ded9b4461bfbc39618bb241cfeb9bcb3ca2fbbf046d41e7ff9710",
+    "qa/test_lot16_contributions_ui.cjs": "afa6e934d028fb600829744bc378efc3984826101ed1d03b3a96be7d0376dff4"
+  }
 }
