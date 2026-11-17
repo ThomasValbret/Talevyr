@@ -76,15 +76,39 @@ def knowledge_entries(state, actor_id):
         add('lore:' + str(row.get('id')), str(row.get('title') or 'Lore'), row.get('text'), 'scenario_knowledge', row.get('tags', []))
     # Already observed canonical facts are filtered by the existing belief engine.
     from branch_demo.temporal_memory import actor_temporal_projection
-    projection = actor_temporal_projection(state, actor_id)
+    known_actors=(state.get('actorBeliefRuntime') or {}).get('actors') or {}
+    known_count=len((known_actors.get(actor_id) or {}).get('facts') or {})
+    projection = actor_temporal_projection(state, actor_id, max_facts=max(12,known_count))
     for row in projection.get('facts', []):
-        if isinstance(row, dict) and isinstance(row.get('value'), str):
+        if not isinstance(row,dict):
+            continue
+        value=row.get('value')
+        if isinstance(value,str):
             from branch_demo.language_policy import public_label, text_matches_language
-            if text_matches_language(row['value'], 'fr' if fr else 'en'):
-                add('fact:' + str(row.get('key')), public_label(row.get('label') or 'Observation', 'fr' if fr else 'en'), row['value'], 'observed_fact')
+            if text_matches_language(value, 'fr' if fr else 'en'):
+                add('fact:' + str(row.get('key')), public_label(row.get('label') or 'Observation', 'fr' if fr else 'en'), value, 'observed_fact')
+        elif row.get('category')=='clue' and isinstance(value,dict):
+            label=str(value.get('label') or '').strip()
+            content=str(value.get('text') or value.get('finding') or label).strip()
+            if not label or not content:
+                continue
+            kind='testimony' if row.get('sourceActorId') else str(value.get('informationKind') or 'unspecified')
+            source={'observation':'observed_fact','testimony':'reported_statement','hypothesis':'hypothesis','document':'document'}.get(kind,'known_information')
+            entry={'id':'fact:'+str(row['key']),'title':label,'text':content,'source':source,
+                   'informationKind':kind,'tags':['indice','clue'],'factSnapshot':deepcopy(row)}
+            attributed=str(row.get('sourceActorId') or value.get('attributedToActorId') or '')
+            if attributed:
+                entry['attributedToActorId']=attributed
+                if row.get('sourceActorId'):
+                    speaker=api()._get_actor_by_id(state,attributed) or {}
+                    entry['sourceLabel']=str(speaker.get('name') or '')
+            entries.append(entry)
     from branch_demo.knowledge_retrieval import narration_entries
     entries.extend(narration_entries(api()._visible_history(state.get('history', []), actor_id=actor_id), french=fr))
+    known_keys={r.get('key') for r in projection.get('facts',[])}
     for row in state.get('knowledgeLedger', {}).get(actor_id, {}).get('sharedEntries', []):
+        if (row.get('factSnapshot') or {}).get('key') in known_keys:
+            continue # The actor's versioned fact is authoritative; speech remains in history.
         add(row['id'], row['title'], row['text'], 'shared_by_character')
     return entries
 
@@ -118,7 +142,7 @@ def question(session_id, actor_id, text, topic_id=''):
             uncertain = concise_evidence(entries, text, limit=1, uncertainty_only=True)
             if uncertain and (not primary or uncertain[0]['text'] != primary[0]['text']):
                 selected += uncertain
-    evidence = [{k: r[k] for k in ('id','title','text','source')} for r in selected]
+    evidence = [{k:r[k] for k in ('id','title','text','source','informationKind','attributedToActorId','sourceLabel','factSnapshot') if k in r} for r in selected]
     answer = '\n\n'.join(r['title'] + ' — ' + r['text'] for r in evidence)
     if asks_unknown:
         mentioned = []
@@ -158,8 +182,10 @@ def share_knowledge(session_id, actor_id, answer_id):
     all_ids=[a['id'] for group in state.get('actors',{}).values() for a in group]
     visibility='shared' if set(audience)==set(all_ids) else 'actors'
     api()._append_history(state, api()._history_event('player', actor['name'], answer['answer'], visibility=visibility, actor_ids=audience, details={'actorId': actor_id, 'messageClass': 'knowledge_share'}))
-    from branch_demo.temporal_memory import append_canonical_event
-    append_canonical_event(state,kind='knowledge_shared',summary=answer['answer'],visibility=visibility,visible_actor_ids=audience,actor_id=actor_id)
+    from branch_demo.temporal_memory import append_canonical_event, share_known_fact_snapshots
+    event=append_canonical_event(state,kind='knowledge_shared',summary=answer['answer'],visibility=visibility,visible_actor_ids=audience,actor_id=actor_id)
+    share_known_fact_snapshots(state,source_actor_id=actor_id,recipient_ids=audience,
+                              snapshots=[r['factSnapshot'] for r in answer['evidence'] if isinstance(r.get('factSnapshot'),dict)],event=event)
     for group in state.get('actors', {}).values():
         for recipient in group:
             if recipient['id'] not in audience:continue
