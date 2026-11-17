@@ -8,7 +8,7 @@ from branch_demo import temporal_memory as tm
 
 
 def state():
- s={'scene':{'location':'Cour','locationId':'cour'},'turn':0,'actors':{'humans':[{'id':'alice','name':'Alice','type':'human'},{'id':'bob','name':'Bob','type':'human'}],'npcs':[{'id':'warden','name':'Intendante','type':'npc'}],'aiPlayers':[]},'config':{'language':'fr'}}
+ s={'scene':{'location':'Cour','locationId':'cour'},'turn':0,'actors':{'humans':[{'id':'alice','name':'Alice','type':'human','currentLocation':'Cour'},{'id':'bob','name':'Bob','type':'human'}],'npcs':[{'id':'warden','name':'Intendante','type':'npc'}],'aiPlayers':[]},'config':{'language':'fr'}}
  tm.seed_initial_timeline(s);cc.ensure_consequence_ledger(s);return s
 
 
@@ -111,7 +111,7 @@ def test_private_break_is_not_known_by_uninformed_beneficiary():
 
 
 def test_unrelated_second_material_object_has_same_rule_without_fixture_names():
- s=state();s['scene']={'location':'Atelier','locationId':'workshop'}
+ s=state();s['scene']={'location':'Atelier','locationId':'workshop'};s['actors']['humans'][0]['currentLocation']='Atelier'
  r=material(s,location='workshop',cid='lift-mechanism',condition='partially_repaired',outcome='partial');assert r['committed'];assert not cc.canonical_requirement_met(s,{'family':'location_state','consequenceId':'lift-mechanism','field':'condition','equals':'repaired'})
  r=material(s,location='workshop',cid='lift-mechanism',outcome='success');assert r['committed'];assert cc.canonical_requirement_met(s,{'family':'location_state','consequenceId':'lift-mechanism','field':'condition','equals':'repaired'})
 

@@ -44,7 +44,7 @@ def grounded_seizure_request(state, actor_id, text):
     for target in roster.values():
         if target.get('type') not in {'npc', 'ai'} or target.get('id') == actor_id:
             continue
-        if target.get('currentLocation') != actor.get('currentLocation'):
+        if not actor.get('currentLocation') or target.get('currentLocation') != actor.get('currentLocation'):
             continue
         if not _name_is_unambiguous_in_raw_declaration(target, roster, text):
             continue
@@ -364,7 +364,7 @@ def split_changes(text):
 
 
 def instruction(state, actor_id, action_text):
-    roster = [{'id': a['id'], 'name': a.get('name'), 'location': a.get('currentLocation', state.get('scene', {}).get('location', '')),
+    roster = [{'id': a['id'], 'name': a.get('name'), 'location': a.get('currentLocation'),
                'inventory': a.get('inventory', [])} for a in actors(state).values()]
     return ('\nSTATE MUTATION CONTRACT: if an object is acquired, transferred or dropped, or a character moves to a different place, '
             'append <state_changes>[...]</state_changes> in this same answer. Otherwise append <state_changes>[]</state_changes>, never a bare array in the public prose. '
@@ -411,9 +411,7 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
     trial = deepcopy(state); roster = actors(trial)
     if actor_id not in roster:
         raise ValueError('Acteur du changement introuvable.')
-    origin = roster[actor_id].get('currentLocation') or trial.get('scene', {}).get('location', '')
-    for actor in roster.values():
-        if not actor.get('currentLocation'): actor['currentLocation'] = origin
+    origin = roster[actor_id].get('currentLocation')
     acting_moves = [r for r in rows if r.get('op') == 'move' and r.get('actorId') == actor_id]
     moved_ids = [r.get('actorId') for r in rows if r.get('op') == 'move']
     if len(moved_ids) != len(set(moved_ids)):
@@ -429,7 +427,7 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
             accompanied_move = (
                 op == 'move' and actor.get('type') in {'ai', 'npc'}
                 and _name_is_unambiguous_in_declaration(actor, roster, action_text)
-                and actor['currentLocation'] == origin and len(acting_moves) == 1
+                and origin and actor.get('currentLocation') == origin and len(acting_moves) == 1
                 and normalized(row.get('location', '')) == normalized(acting_moves[0].get('location', ''))
             )
             npc_handoff = (
@@ -487,7 +485,7 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
                 if row_mode and row_mode not in {'gift', 'loan', 'return'}:
                     raise ValueError('Le type de transfert est invalide.')
                 target_id = str(row.get('targetActorId') or '')
-                if not target or target_id == aid or target['currentLocation'] != actor['currentLocation']:
+                if not target or target_id == aid or not actor.get('currentLocation') or target.get('currentLocation') != actor.get('currentLocation'):
                     raise ValueError('Le destinataire est absent ou hors de portée.')
                 if not _declared_item_matches(item, source_inventory, action_text):
                     raise ValueError('L’objet demandé est absent ou ambigu dans l’inventaire.')
@@ -552,7 +550,7 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
                 holder_suffix = re.sub('[^a-z0-9]+', '-', normalized(aid)).strip('-') or 'actor'
                 version = 1 + sum(1 for r in item_records if str(r.get('consequenceId') or '').startswith(f'{base_cid}-from-'))
                 cid = f'{base_cid}-from-{holder_suffix}-{version}'
-            audience = [a['id'] for a in roster.values() if a['currentLocation'] == actor['currentLocation']]
+            audience = [a['id'] for a in roster.values() if actor.get('currentLocation') and a.get('currentLocation') == actor.get('currentLocation')]
             owner_id = str((previous.get('value') or {}).get('ownerActorId') or (source_actor.get('id') if op == 'seize' else aid))
             if op == 'seize':
                 next_owner = owner_id

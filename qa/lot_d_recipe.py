@@ -27,6 +27,11 @@ def fake(**kw):
     data={'title':'Le relais','summary':'Le relais ne répond plus; retrouver la cause.', 'tone':'tendu','openingPressure':'La nuit approche.', 'fronts':[{'name':'Relais','pressure':'silence'}], 'beats':[{'label':'Examiner','purpose':'comprendre'}], 'npcHooks':[], 'memorySeeds':['Le relais est silencieux.']}
     if key=='refine_npc_and_cast':data={'npcUpdates':[],'castNotes':['Distribution existante conservée.'],'memorySeeds':[]}
     if key=='write_opening_frame':data={'locationRef':json.loads(prompt).get('locationContract',{}).get('locationRef'), 'title':'Devant le relais','text':'Devant le relais, votre groupe observe la porte close. La nuit approche et le signal reste muet. Vous pouvez examiner la porte pour chercher comment entrer.', 'openingPressure':'La nuit approche.', 'firstChoices':['Examiner la porte','Observer les alentours'],'memorySeeds':[]}
+    if key=='write_opening_frame':
+        request=json.loads(prompt)
+        if request.get('presenceContract'):
+            data['initialPositions']=[{'actorId':a['id'],'locationRef':request['locationContract']['locationRef']} for a in request['presenceContract']['actors'] if not a.get('currentLocation')]
+            data['initialPositions'] += [{'actorId':a['id'],'locationRef':next({'id':p['id'],'label':p['name']} for p in request['campaignFrame']['accepted']['locations'] if p['name']==a['currentLocation'])} for a in request['presenceContract']['actors'] if a.get('currentLocation')]
     return {'text':json.dumps(data,ensure_ascii=False) if key!='probe' else 'OK','provider':kw['provider'],'model':kw['model']}
 engine.call_chat_provider=providers.call_chat_provider=fake
 c=TestClient(main.app)

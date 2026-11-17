@@ -952,6 +952,7 @@ def _normalize_actor(source: dict[str, Any] | None, *, fallback_id: str, fallbac
     resources = deepcopy(source.get('resources') or [])
     actor = {
         'id': str(source.get('id') or fallback_id),
+        **({'currentLocation': source['currentLocation']} if isinstance(source.get('currentLocation'), str) and source['currentLocation'].strip() else {}),
         'name': str(source.get('name') or fallback_name),
         'role': str(source.get('role') or fallback_role),
         'type': actor_kind,
@@ -4602,6 +4603,9 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
         'npcNames': npc_names,
         'hardConstraints': ['JSON object only', 'do not mention this is generated', 'do not ask for dice yet', 'keep the table able to act immediately'],
     }
+    if (state.get('meta') or {}).get('openingPresenceProtocol') == 'initial_positions_v1':
+        user['requiredJsonShape']['initialPositions'] = [{'actorId': 'accepted actor ID', 'locationRef': {'id': 'accepted location ID', 'label': 'accepted location name'}}]
+        user['presenceContract'] = {'actors': [{'id': a.get('id'), 'name': a.get('name'), 'currentLocation': a.get('currentLocation')} for bucket in ('humans', 'aiPlayers', 'npcs') for a in actors.get(bucket, [])], 'rule': 'Establish a coherent opening position for every human and AI player in initialPositions, using only accepted campaignFrame location IDs. Preserve an already established position. Characters may start separately; do not infer co-location from the scene. initialPositions is an actor-private structured proposal, not permission to disclose another character’s position. Public opening text must not reveal separated private positions or address absent characters as present. NPC positions may be supplied when not yet established.'}
     from branch_demo.launch_round import opening_instruction
     system += '\n' + opening_instruction(state)
     return system, json.dumps(user, ensure_ascii=False)
@@ -4657,12 +4661,16 @@ def _apply_provider_opening_frame_branch(state: dict[str, Any]) -> dict[str, Any
         payload = _extract_json_object_from_text(str(result.get('text') or ''))
         provider_opening = _normalize_provider_opening_frame(payload)
         campaign_frame.validate_opening(state, provider_opening)
+        from branch_demo.opening_presence import validate_initial_positions
+        initial_positions = validate_initial_positions(state, provider_opening)
         if not _opening_text_usable_for_language(provider_opening.get('text'), (state.get('config') or {}).get('language', 'fr')):
             raise ValueError('La scène reçue ne respecte pas la langue choisie.')
     except Exception as exc:
         recovery = _record_provider_recovery_fault(state, task_id='opening_frame', reason=str(exc), provider_cfg=cfg, role='gm_presenter', stage='opening_frame_preparation')
         return {'status': 'failed_recoverable', 'reason': str(exc)[:500], 'recovery': recovery}
 
+    from branch_demo.opening_presence import apply_initial_positions
+    apply_initial_positions(state, initial_positions)
     from branch_demo.narrative_focus import reconcile_preplay_opening_location
     reconcile_preplay_opening_location(state)
     opening = state.get('openingSceneFrame') if isinstance(state.get('openingSceneFrame'), dict) else {}
@@ -8487,7 +8495,9 @@ def _is_roleplay_utterance_text(text: str) -> bool:
     return True
 
 
-def _classify_player_expression(*, text: str, explicit_action_id: str = '', target_actor_id: str = '', requested_roll: dict[str, Any] | None = None, explicit_expression_class: str = '') -> str:
+def _classify_player_expression(*, text: str, explicit_action_id: str = '', target_actor_id: str = '', requested_roll: dict[str, Any] | None = None, explicit_expression_class: str = '', interpretation: dict[str, Any] | None = None) -> str:
+    if interpretation is not None:
+        return str(interpretation['retainedClass'])
     explicit_expression_class = str(explicit_expression_class or '').strip()
     if str(explicit_action_id or '').strip() and str(explicit_action_id or '').strip() != 'freeform':
         return 'declared_intent'
@@ -8511,13 +8521,13 @@ def _classify_player_expression(*, text: str, explicit_action_id: str = '', targ
     return 'declared_intent'
 
 
-def _coerce_expression_targets(*, text: str, explicit_action_id: str = '', target_actor_id: str = '', addressed_to_actor_id: str = '', requested_roll: dict[str, Any] | None = None, explicit_expression_class: str = '') -> tuple[str, str]:
+def _coerce_expression_targets(*, text: str, explicit_action_id: str = '', target_actor_id: str = '', addressed_to_actor_id: str = '', requested_roll: dict[str, Any] | None = None, explicit_expression_class: str = '', interpretation: dict[str, Any] | None = None) -> tuple[str, str]:
     mechanical_target_id = str(target_actor_id or '').strip()
     addressed_id = str(addressed_to_actor_id or '').strip()
     has_explicit_action = bool(str(explicit_action_id or '').strip() and str(explicit_action_id or '').strip() != 'freeform')
     has_explicit_roll = bool(isinstance(requested_roll, dict) and str(requested_roll.get('formula') or '').strip())
     if not addressed_id and mechanical_target_id and not has_explicit_action and not has_explicit_roll:
-        expression_hint = _classify_player_expression(text=text, explicit_action_id='', target_actor_id='', requested_roll=None, explicit_expression_class=explicit_expression_class)
+        expression_hint = _classify_player_expression(text=text, explicit_action_id='', target_actor_id='', requested_roll=None, explicit_expression_class=explicit_expression_class, interpretation=interpretation)
         if expression_hint in {'roleplay_utterance', 'table_talk'}:
             addressed_id = mechanical_target_id
             mechanical_target_id = ''
@@ -9193,11 +9203,11 @@ def _suggest_roll_request_from_intent(state: dict[str, Any], *, actor: dict[str,
     }
 
 
-def _build_player_intent(state: dict[str, Any], *, actor_id: str, text: str, explicit_action_id: str = '', target_actor_id: str = '', addressed_to_actor_id: str = '', requested_roll: dict[str, Any] | None = None, explicit_expression_class: str = '') -> dict[str, Any]:
+def _build_player_intent(state: dict[str, Any], *, actor_id: str, text: str, explicit_action_id: str = '', target_actor_id: str = '', addressed_to_actor_id: str = '', requested_roll: dict[str, Any] | None = None, explicit_expression_class: str = '', interpretation: dict[str, Any] | None = None) -> dict[str, Any]:
     actor = _get_actor_by_id(state, actor_id)
     inferred = _infer_action_kind(text)
     semantic = _intent_check_profile(text)
-    expression_class = _classify_player_expression(text=text, explicit_action_id=explicit_action_id, target_actor_id=target_actor_id, requested_roll=requested_roll, explicit_expression_class=explicit_expression_class)
+    expression_class = _classify_player_expression(text=text, explicit_action_id=explicit_action_id, target_actor_id=target_actor_id, requested_roll=requested_roll, explicit_expression_class=explicit_expression_class, interpretation=interpretation)
     addressed_name = _resolve_actor_name(state, addressed_to_actor_id) if addressed_to_actor_id else ''
     target_name = _resolve_actor_name(state, target_actor_id) if target_actor_id else ''
     return {
@@ -9227,11 +9237,20 @@ def _build_player_intent(state: dict[str, Any], *, actor_id: str, text: str, exp
     }
 
 
-def _arbitrate_player_intent(state: dict[str, Any], *, actor_id: str, text: str, explicit_action_id: str = '', target_actor_id: str = '', addressed_to_actor_id: str = '', requested_roll: dict[str, Any] | None = None, explicit_expression_class: str = '') -> tuple[dict[str, Any], dict[str, Any]]:
+def _arbitrate_player_intent(state: dict[str, Any], *, actor_id: str, text: str, explicit_action_id: str = '', target_actor_id: str = '', addressed_to_actor_id: str = '', requested_roll: dict[str, Any] | None = None, explicit_expression_class: str = '', interpretation: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     turn_state = _runtime_turn_state(state)
     actor = _get_actor_by_id(state, actor_id)
-    target_actor_id, addressed_to_actor_id = _coerce_expression_targets(text=text, explicit_action_id=explicit_action_id, target_actor_id=target_actor_id, addressed_to_actor_id=addressed_to_actor_id, requested_roll=requested_roll, explicit_expression_class=explicit_expression_class)
-    player_intent = _build_player_intent(state, actor_id=actor_id, text=text, explicit_action_id=explicit_action_id, target_actor_id=target_actor_id, addressed_to_actor_id=addressed_to_actor_id, requested_roll=requested_roll, explicit_expression_class=explicit_expression_class)
+    target_actor_id, addressed_to_actor_id = _coerce_expression_targets(text=text, explicit_action_id=explicit_action_id, target_actor_id=target_actor_id, addressed_to_actor_id=addressed_to_actor_id, requested_roll=requested_roll, explicit_expression_class=explicit_expression_class, interpretation=interpretation)
+    # An explicitly addressed influence attempt has a mechanical target too;
+    # the recipient is not dropped when the selected wording is Parole.
+    if interpretation is not None and not target_actor_id and addressed_to_actor_id:
+        from branch_demo.table_intents import social_aim
+        if social_aim(text):
+            target_actor_id = addressed_to_actor_id
+    player_intent = _build_player_intent(state, actor_id=actor_id, text=text, explicit_action_id=explicit_action_id, target_actor_id=target_actor_id, addressed_to_actor_id=addressed_to_actor_id, requested_roll=requested_roll, explicit_expression_class=explicit_expression_class, interpretation=interpretation)
+    if interpretation is not None:
+        player_intent['interpretation'] = deepcopy(interpretation)
+        player_intent['expressionClassSource'] = interpretation['origin']
     expression_class = str(player_intent.get('expressionClass') or 'declared_intent')
     social_attempt = _detect_social_attempt(text=text, expression_class=expression_class, target_actor_id=target_actor_id, addressed_to_actor_id=addressed_to_actor_id, requested_roll=requested_roll)
     target_for_social = _get_actor_by_id(state, str(target_actor_id or addressed_to_actor_id or ''))
@@ -9820,6 +9839,7 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
         'sessionId': session['id'],
         'seed': seed,
         'meta': {
+            'openingPresenceProtocol': 'initial_positions_v1',
             'campaignName': campaign_name,
             'currentSaveSlot': save_slot_name,
             'promptProfileId': prompt_profile.id if prompt_profile else DEFAULT_PROMPT_PROFILE_ID,
@@ -12889,9 +12909,9 @@ def _conversation_candidate_responder(state: dict[str, Any], *, actor_id: str = 
     intent = player_intent if isinstance(player_intent, dict) else {}
     addressed_id = str(intent.get('addressedToActorId') or intent.get('targetActorId') or '').strip()
     speaker = _get_actor_by_id(state, actor_id) or {}
-    location = str(speaker.get('currentLocation') or state.get('scene', {}).get('location') or '')
+    location = str(speaker.get('currentLocation') or '')
     def present(row):
-        return isinstance(row, dict) and str(row.get('currentLocation') or location) == location and row.get('lifeStatus') not in {'dead', 'absent'}
+        return bool(location) and isinstance(row, dict) and str(row.get('currentLocation') or '') == location and row.get('lifeStatus') not in {'dead', 'absent'}
     if addressed_id and addressed_id != actor_id:
         target = _get_actor_by_id(state, addressed_id)
         if present(target) and str(target.get('type') or '') in {'npc', 'ai'}:
@@ -13167,8 +13187,9 @@ def _role_conversation_line_if_available(
         candidates = []
     if not candidates:
         return {'ok': False, 'reason': 'no_provider_configured', 'text': '', 'source': 'no_provider_configured'}
-    positions = [{'name':a.get('name'), 'location':a.get('currentLocation') or state.get('scene',{}).get('location')} for group in state.get('actors',{}).values() if isinstance(group,list) for a in group]
-    system_prompt += '\nOnly characters in the same location can hear and answer this exchange. An absent character cannot reply remotely without an established communication device. Committed positions: '+json.dumps(positions,ensure_ascii=False)
+    # Responder eligibility is checked against canonical local presence above.
+    # Never dump the global roster's private positions into a character prompt.
+    system_prompt += '\nOnly established local participants can hear and answer this exchange. An absent character cannot reply remotely without an established communication device. Do not invent a position or a remote listener.'
     last_reason = 'invalid_conversation_line'
     attempt_limit = max_provider_attempts_per_role(state)
     attempt_count = 0
@@ -14243,19 +14264,28 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     reaction_window = _reaction_window_from_turn_state(turn_state)
 
     actor_id = str(payload.get('actorId') or '').strip()
-    original_text = str(payload.get('text') or '').strip()
+    original_text = str(payload.get('text') or '')
     requested_roll = payload.get('roll') if isinstance(payload.get('roll'), dict) else None
     explicit_action_id = str(payload.get('actionId') or '').strip()
     target_actor_id = str(payload.get('targetActorId') or '').strip()
     addressed_to_actor_id = str(payload.get('addressedToActorId') or '').strip()
     explicit_expression_class = str(payload.get('expressionClass') or '').strip()
+    interpretation = None
+    if payload.get('expressionMode'):
+        from branch_demo.table_intents import interpret_contribution
+        interpretation = interpret_contribution(original_text, str(payload['expressionMode']))
+        if interpretation['status'] == 'clarify':
+            raise ValueError(interpretation['question'])
+        if explicit_expression_class not in {'', 'auto', interpretation['retainedClass']}:
+            raise ValueError('L’interprétation préparée ne correspond plus à ce texte. Précisez votre intention.')
+        explicit_expression_class = interpretation['retainedClass']
     actor = _get_actor_by_id(state, actor_id)
     actor_name = str((actor or {}).get('name') or 'Player')
     actor_type = str((actor or {}).get('type') or 'human')
     from branch_demo.state_changes import validate_power
     validate_power(state, actor or {}, original_text, explicit_action_id)
-    if actor and actor.get('currentLocation'):
-        state['scene']['location'] = actor['currentLocation']
+    # A declaration is not a movement or a scene transition.
+    # Validated state_changes remains the authority for actual arrivals.
     from branch_demo.table_round import focus_actor, activity
     if actor_type == 'human':
         activity(session_id, actor_id, typing=False)
@@ -14333,7 +14363,7 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         }
     text = str(clarification.get('contextualizedText') or original_text).strip()
     submission_ai_context = _ai_player_response_context(state, actor) if actor_type == 'ai' and isinstance(actor, dict) else {}
-    player_intent, arbitration_decision = _arbitrate_player_intent(state, actor_id=actor_id, text=text, explicit_action_id=explicit_action_id, target_actor_id=target_actor_id, addressed_to_actor_id=addressed_to_actor_id, requested_roll=requested_roll, explicit_expression_class=explicit_expression_class)
+    player_intent, arbitration_decision = _arbitrate_player_intent(state, actor_id=actor_id, text=text, explicit_action_id=explicit_action_id, target_actor_id=target_actor_id, addressed_to_actor_id=addressed_to_actor_id, requested_roll=requested_roll, explicit_expression_class=explicit_expression_class, interpretation=interpretation)
     player_intent['text'] = original_text
     player_intent['inputUnderstanding'] = deepcopy(clarification.get('public') or {}) if bool(clarification.get('applies')) else {'status': 'not_required'}
     state['lastArbitrationDecision'] = deepcopy(arbitration_decision)
@@ -24419,6 +24449,11 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
                     state['canonicalConsequenceProposals'] = diagnostic
                     notice = ('L’effet matériel ou l’engagement proposé n’a pas été confirmé. L’état antérieur reste en vigueur ; votre contribution est conservée.' if _is_french(state) else
                               'The proposed world effect or commitment was not confirmed. The previous state remains in force; your contribution is saved.')
+                    presence_reasons = {row.get('reviewReason') for row in diagnostic.get('rows', []) if row.get('id') in batch_ids}
+                    if 'material_actor_position_unknown' in presence_reasons:
+                        notice = ('La position de votre personnage n’est pas établie. Faites-la préciser dans la partie avant cette intervention locale ; aucun effet matériel n’est enregistré.' if _is_french(state) else 'Your character’s position is not established. Establish it in play before this local intervention; no material effect is recorded.')
+                    elif 'material_actor_not_at_location' in presence_reasons:
+                        notice = ('Votre personnage n’est pas présent au lieu de cette intervention. Aucun effet matériel à distance n’est enregistré ; votre contribution est conservée.' if _is_french(state) else 'Your character is not present at the intervention location. No remote material effect is recorded; your contribution is retained.')
                     _record_runtime_fault_event(state, role='gm_presenter', status='invalid_output', stage='canonical_consequence_validation', reason='canonical_condition_not_confirmed', degraded=True)
                     return notice, 'fault_containment_minimum_continuity', default_ruling
             if mutation_context:

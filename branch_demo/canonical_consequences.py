@@ -839,6 +839,10 @@ def _proposal_authority_guard(state: dict[str, Any], proposal: dict[str, Any], *
             if isinstance(row,dict):locations.update(str(row.get(k) or '')for k in ['id','name','label'])
         if _slug(data.get('locationId'),'') not in {_slug(v,'')for v in locations if v}:
             return False, 'material_location_not_established'
+        from branch_demo.opening_presence import local_effect_allowed
+        present, presence_reason = local_effect_allowed(state, acting_actor_id, data.get('locationId'))
+        if not present:
+            return False, presence_reason
         if not success and not partial:
             return False, 'material_change_without_resolved_authority'
         condition = str(data.get('condition') or '').casefold().strip()

@@ -381,6 +381,7 @@ class PlayActionRequest(BaseModel):
     targetActorId: str = ''
     addressedToActorId: str = ''
     expressionClass: str = ''
+    expressionMode: str = ''
 
 
 class PlayReactionRequest(BaseModel):

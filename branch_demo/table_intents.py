@@ -76,6 +76,8 @@ def asserted_route_movement(text):
 
 
 def intent_kind(text):
+    if social_aim(text):
+        return 'parley'
     value = asserted_text(text)
     for kind, terms in VERBS.items():
         if contains_terms(value, terms):
@@ -121,11 +123,15 @@ def physical_declaration(text):
 def named_target(state, actor_id, text):
     """Only a unique, currently present actor name; never guess ambiguous pronouns."""
     text = ' ' + normalized(text) + ' '
-    location = state.get('scene', {}).get('location', '')
+    from branch_demo.opening_presence import actor_place_ref
+    own = actor_place_ref(state, actor_id)
+    if own is None:
+        return ''
+    location = own['id']
     matches = []
     for bucket in ('humans', 'aiPlayers', 'npcs'):
         for actor in state.get('actors', {}).get(bucket, []):
-            if actor.get('id') == actor_id or actor.get('currentLocation', location) != location:
+            if actor.get('id') == actor_id or (actor_place_ref(state, actor.get('id')) or {}).get('id') != location:
                 continue
             name = normalized(actor.get('name', '')).strip()
             if name and re.search(r'\b' + re.escape(name) + r's?\b', text):
@@ -142,3 +148,68 @@ def roll_reason(language, kind='check'):
     name = names.get(kind, ('Tentative incertaine','Uncertain attempt'))[0 if fr else 1]
     return (name + ' : le résultat dépend du jet indiqué. En cas d’échec, la tentative peut être refusée ou compliquée ; une blessure exige un danger physique. Lancez les dés quand vous êtes prêt.' if fr else
             name + ': resolve using the check shown. Failure may mean refusal or a complication; injury requires physical danger. Roll when you are ready.')
+
+
+INTERPRETATION_VERSION = 'contribution_intent_v1'
+EXPRESSION_MODES = {'auto','declared_intent','roleplay_utterance','table_talk'}
+
+
+def social_aim(text):
+    """An expressed attempt to influence, not a quotation of a past result."""
+    raw=re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"',' ',str(text))
+    raw=without_question_clauses(raw)
+    value=normalized(raw)
+    if re.search(r'\b(demain|plus tard|reparerai|aurais|avais|avait|ai convaincu|ai persuade)\b',value):return False
+    return bool(contains_terms(asserted_text(raw),VERBS['parley']) or re.search(
+        r'\bpour (?:le |la |les |vous |te |lui )?(?:convaincre|persuader|intimider)|\bje (?:tente|essaie|cherche) (?:de |a )?(?:le |la |les |vous |te )?(?:convaincre|persuader|intimider)',value))
+
+
+def interpret_contribution(text, mode='auto', *, legacy_class=None):
+    """Single deterministic interpretation proposal; never a rules/effect grant.
+
+    Full received text is retained by the caller. Quoted speech and the main
+    attempted act are diagnostic excerpts only, not additional commands/facts.
+    """
+    raw=str(text or '')
+    if mode not in EXPRESSION_MODES:raise ValueError('Mode de contribution non pris en charge.')
+    out={'version':INTERPRETATION_VERSION,'mode':mode,'origin':'automatic'if mode=='auto'else'explicit',
+         'proposedClass':'roleplay_utterance','retainedClass':'roleplay_utterance','status':'ready','question':'',
+         'spokenText':re.findall(r'«([^»]*)»|“([^”]*)”|"([^"]*)"',raw),'intentionText':''}
+    out['spokenText']=[next((part for part in parts if part),'')for parts in out['spokenText']]
+    if legacy_class is not None and legacy_class not in ('','auto'):
+        out.update(mode='legacy',origin='legacy_non_attested',proposedClass=legacy_class,retainedClass=legacy_class)
+        return out
+    value=normalized(raw);outside=re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"',' ',raw)
+    ooc=raw.strip().lower().startswith(('/ooc','/table','/meta','[ooc]'))or(raw.strip().startswith('((')and raw.strip().endswith('))'))
+    if mode=='table_talk'or ooc:out.update(proposedClass='table_talk',retainedClass='table_talk');return out
+    clauses=re.split(r'[.!?;\n]|\b(?:puis(?!-je\b)|ensuite|mais)\b',outside,flags=re.I)
+    temporal_scope=bool(re.match(r'\s*(?:demain|plus tard|un jour)\b',normalized(outside)))
+    actions=[];reported=False;reported_parts=[];future=temporal_scope
+    for clause in clauses:
+        v=normalized(clause)
+        if temporal_scope and not re.search(r'\b(?:maintenant|aujourd hui)\b',v):continue
+        if re.search(r'\bje (?:dis|lui dis|raconte|explique|affirme|declare)|\bj ai (?:repare|termine|ouvert)|\bje (?:suis|crois|pense)\b',v):
+            reported=True;reported_parts.append(clause.strip(' ,'));continue
+        if re.search(r'\b(?:demain|plus tard|voudrais|pourrais|devrais)\b|\b(?:je|j) (?:[a-z]+(?:erai|irai|erais|irais)|ferai|ferais|irai|irais|serai|serais|aurai|aurais)\b',v):
+            future=True;continue
+        if '?'in raw and len(clauses)<=2 and not re.search(r'\b(?:puis(?!-je\b)|ensuite|mais)\b',raw,re.I):continue
+        if re.search(r'\b(?:je|j) (?:ne |n )',v):continue
+        # First-person present assertion, independent of a preamble/comma or a
+        # closed list of repair verbs. Stated/quoted/future clauses above stay out.
+        if re.search(r'\b(?:je|j) (?!ai |avais |aurai |aurais |serai |serais |etais |suis )(?:(?:me|te|le|la|les|lui|vous|leur) )?[a-z]+\b',v):actions.append(clause.strip(' ,'))
+    if reported and not out['spokenText']:out['spokenText']=reported_parts
+    social=social_aim(raw)
+    ambiguous=bool(re.search(r'\b(?:je pourrais|je devrais|si (?:je|tu|vous|on)|peut etre|peut etre que)\b',value))and not re.search(r'\b(?:demain|plus tard)\b',value)
+    # A direct question is a request to answer, not an asserted material act.
+    question='?'in raw and not actions and not social
+    if social:
+        out.update(proposedClass='declared_intent',retainedClass='declared_intent',intentionText=raw)
+    elif mode=='roleplay_utterance':
+        out['spokenText']=out['spokenText']or[raw]
+    elif (mode=='declared_intent'and(reported or future or question or out['spokenText'])and not actions)or ambiguous:
+        out.update(status='clarify',question='Souhaitez-vous expliquer ou évoquer cette action, ou la tenter maintenant ?')
+    elif actions:
+        out.update(proposedClass='declared_intent',retainedClass='declared_intent',intentionText=' ; '.join(actions))
+    elif mode=='declared_intent'and not(reported or future or question):
+        out.update(proposedClass='declared_intent',retainedClass='declared_intent',intentionText=raw)
+    return out

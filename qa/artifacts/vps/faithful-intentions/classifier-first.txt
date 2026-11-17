@@ -1,0 +1,108 @@
+....FFF..........F.....F.....                                            [100%]
+=================================== FAILURES ===================================
+_ test_b_mixed_contribution_keeps_speech_and_one_main_attempt[Je pr\xe9viens le groupe : \xab Je m\u2019en occupe \xbb, puis je cale le support.-Je m\u2019en occupe-je cale le support] _
+
+text = 'Je préviens le groupe : « Je m’en occupe », puis je cale le support.'
+spoken = 'Je m’en occupe', action = 'je cale le support'
+
+    @pytest.mark.parametrize('text,spoken,action', [
+        ('Je préviens le groupe : « Je m’en occupe », puis je cale le support.',
+         'Je m’en occupe', 'je cale le support'),
+        ('« Écartez-vous », je reprends le joint en conservant la cale.',
+         'Écartez-vous', 'je reprends le joint'),
+        ('Je dis : « Je veux essayer », puis je remets la courroie.',
+         'Je veux essayer', 'je remets la courroie'),
+    ])
+    def test_b_mixed_contribution_keeps_speech_and_one_main_attempt(text, spoken, action):
+        result = ti.interpret_contribution(text)
+        assert result['retainedClass'] == 'declared_intent'
+        assert result['status'] == 'ready'
+>       assert spoken in result['spokenText']
+E       AssertionError: assert 'Je m’en occupe' in [' Je m’en occupe ']
+
+tests/test_faithful_intentions.py:57: AssertionError
+_ test_b_mixed_contribution_keeps_speech_and_one_main_attempt[\xab \xc9cartez-vous \xbb, je reprends le joint en conservant la cale.-\xc9cartez-vous-je reprends le joint] _
+
+text = '« Écartez-vous », je reprends le joint en conservant la cale.'
+spoken = 'Écartez-vous', action = 'je reprends le joint'
+
+    @pytest.mark.parametrize('text,spoken,action', [
+        ('Je préviens le groupe : « Je m’en occupe », puis je cale le support.',
+         'Je m’en occupe', 'je cale le support'),
+        ('« Écartez-vous », je reprends le joint en conservant la cale.',
+         'Écartez-vous', 'je reprends le joint'),
+        ('Je dis : « Je veux essayer », puis je remets la courroie.',
+         'Je veux essayer', 'je remets la courroie'),
+    ])
+    def test_b_mixed_contribution_keeps_speech_and_one_main_attempt(text, spoken, action):
+        result = ti.interpret_contribution(text)
+        assert result['retainedClass'] == 'declared_intent'
+        assert result['status'] == 'ready'
+>       assert spoken in result['spokenText']
+E       AssertionError: assert 'Écartez-vous' in [' Écartez-vous ']
+
+tests/test_faithful_intentions.py:57: AssertionError
+_ test_b_mixed_contribution_keeps_speech_and_one_main_attempt[Je dis : \xab Je veux essayer \xbb, puis je remets la courroie.-Je veux essayer-je remets la courroie] _
+
+text = 'Je dis : « Je veux essayer », puis je remets la courroie.'
+spoken = 'Je veux essayer', action = 'je remets la courroie'
+
+    @pytest.mark.parametrize('text,spoken,action', [
+        ('Je préviens le groupe : « Je m’en occupe », puis je cale le support.',
+         'Je m’en occupe', 'je cale le support'),
+        ('« Écartez-vous », je reprends le joint en conservant la cale.',
+         'Écartez-vous', 'je reprends le joint'),
+        ('Je dis : « Je veux essayer », puis je remets la courroie.',
+         'Je veux essayer', 'je remets la courroie'),
+    ])
+    def test_b_mixed_contribution_keeps_speech_and_one_main_attempt(text, spoken, action):
+        result = ti.interpret_contribution(text)
+        assert result['retainedClass'] == 'declared_intent'
+        assert result['status'] == 'ready'
+>       assert spoken in result['spokenText']
+E       AssertionError: assert 'Je veux essayer' in [' Je veux essayer ']
+
+tests/test_faithful_intentions.py:57: AssertionError
+_ test_g_question_without_asserted_action_stays_a_question[Puis-je r\xe9parer la vanne avec ces outils ?] _
+
+text = 'Puis-je réparer la vanne avec ces outils ?'
+
+    @pytest.mark.parametrize('text', [
+        'Puis-je réparer la vanne avec ces outils ?',
+        'Où se trouve le treuil ?',
+    ])
+    def test_g_question_without_asserted_action_stays_a_question(text):
+        result = ti.interpret_contribution(text)
+>       assert result['retainedClass'] == 'roleplay_utterance'
+E       AssertionError: assert 'declared_intent' == 'roleplay_utterance'
+E         
+E         - roleplay_utterance
+E         + declared_intent
+
+tests/test_faithful_intentions.py:112: AssertionError
+_ test_explicit_action_cannot_convert_report_plan_or_question_into_a_done_effect[Puis-je tenter la r\xe9paration ?] _
+
+text = 'Puis-je tenter la réparation ?'
+
+    @pytest.mark.parametrize('text', [
+        'Je dis que j’ai réparé la vanne.',
+        'Je réparerai le treuil demain.',
+        'Puis-je tenter la réparation ?',
+    ])
+    def test_explicit_action_cannot_convert_report_plan_or_question_into_a_done_effect(text):
+        result = ti.interpret_contribution(text, 'declared_intent')
+        assert result['origin'] == 'explicit'
+>       assert result['status'] == 'clarify'
+E       AssertionError: assert 'ready' == 'clarify'
+E         
+E         - clarify
+E         + ready
+
+tests/test_faithful_intentions.py:135: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_faithful_intentions.py::test_b_mixed_contribution_keeps_speech_and_one_main_attempt[Je pr\xe9viens le groupe : \xab Je m\u2019en occupe \xbb, puis je cale le support.-Je m\u2019en occupe-je cale le support]
+FAILED tests/test_faithful_intentions.py::test_b_mixed_contribution_keeps_speech_and_one_main_attempt[\xab \xc9cartez-vous \xbb, je reprends le joint en conservant la cale.-\xc9cartez-vous-je reprends le joint]
+FAILED tests/test_faithful_intentions.py::test_b_mixed_contribution_keeps_speech_and_one_main_attempt[Je dis : \xab Je veux essayer \xbb, puis je remets la courroie.-Je veux essayer-je remets la courroie]
+FAILED tests/test_faithful_intentions.py::test_g_question_without_asserted_action_stays_a_question[Puis-je r\xe9parer la vanne avec ces outils ?]
+FAILED tests/test_faithful_intentions.py::test_explicit_action_cannot_convert_report_plan_or_question_into_a_done_effect[Puis-je tenter la r\xe9paration ?]
+5 failed, 24 passed in 0.10s

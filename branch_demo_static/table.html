@@ -147,17 +147,19 @@
                 <div id="table-clarification-loop" class="summary-card tabletop-clarification-loop hidden" aria-live="polite"></div>
                 <button type="button" id="table-open-pending-dice" class="secondary" hidden>Un jet vous attend · ouvrir les dés</button>
                 <label class="tabletop-composer-label" for="table-declaration-input">À vous d’écrire la suite.</label>
-                <textarea id="table-declaration-input" rows="2" aria-describedby="table-player-hint table-draft-status" placeholder="Que fait ou dit votre personnage ?" disabled></textarea>
+                <textarea id="table-declaration-input" rows="2" aria-describedby="table-player-hint table-assisted-declaration-hint table-draft-status" placeholder="Que fait ou dit votre personnage ?" disabled></textarea>
                 <p id="table-player-hint" class="hint">Le MJ interprète votre intention et appelle les règles seulement lorsqu’elles servent la scène.</p>
+                <div id="table-intention-mode" class="form-grid compact">
+                  <label><span>Comment aborder ce texte ?</span><select id="table-expression-class" aria-describedby="table-assisted-declaration-hint"><option value="auto">Auto · interpréter mon texte</option><option value="roleplay_utterance">Parole en jeu</option><option value="declared_intent">Action / tentative</option><option value="table_talk">Parole hors jeu</option></select></label>
+                  <div id="table-assisted-declaration-hint" class="hint" role="status" aria-live="polite">Le texte libre suffit. Une tentative n'est ni un jet ni une réussite automatique.</div>
+                </div>
                 <details id="table-declaration-aids" class="tabletop-declaration-aids">
-                  <summary>Aides facultatives · nature, destinataire, cible</summary>
-                  <label class="checkbox-row"><input id="table-assisted-declaration-enabled" type="checkbox" /> <span>Préciser parole, destinataire ou cible</span></label>
+                  <summary>Aides facultatives · destinataire et cible</summary>
+                  <label class="checkbox-row"><input id="table-assisted-declaration-enabled" type="checkbox" /> <span>Préciser un destinataire ou une cible</span></label>
                   <div id="table-assisted-declaration-fields" class="form-grid compact hidden">
-                    <label><span>Nature</span><select id="table-expression-class"><option value="auto">Déduire du texte</option><option value="table_talk">Parole hors personnage</option><option value="roleplay_utterance">Parole en jeu</option><option value="declared_intent">Action / tentative</option></select></label>
                     <label><span>À qui&nbsp;?</span><select id="table-addressed-actor"><option value="">MJ / table</option></select></label>
                     <label><span>Cible mécanique</span><select id="table-mechanical-target"><option value="">Aucune</option></select></label>
                   </div>
-                  <div id="table-assisted-declaration-hint" class="hint">Le texte libre suffit dans la plupart des cas.</div>
                 </details>
                 <div class="button-row tabletop-composer-actions">
                   <span id="table-draft-status" class="hint" role="status"></span>
