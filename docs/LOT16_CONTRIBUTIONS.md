@@ -64,3 +64,27 @@ Après engagement, le consommateur consulte uniquement le reçu natif en lecture
 L’unité `talevyr-beta-contributions.service` est incluse dans sauvegarde, maintenance, installation, reprise et préflight d’identité. Stop du consommateur avant moteurs/transport; reprise indépendante des composants; démarrage sous maintenance, aucune nouvelle admission au traitement avant réouverture qualifiée. Voir [RUNBOOK](../deploy/beta/RUNBOOK.md). Une restauration de fiction ne restaure ni la boîte de réception ni les autorisations/financements.
 
 Publication de la seule bêta après qualification finale, fusion normale et sauvegarde fraîche; état effectif à ajouter. Production et recette historiques ne font pas partie de cette bascule. Prochaine priorité proposée : améliorer la confirmation contextualisée d’une intention devenue obsolète, en conservant sa trace et sans la rejouer automatiquement. Pas de canal privé distant, d’ordonnanceur universel ou de résolution parallèle du monde dans ce lot.
+
+## Publication effective — 17 novembre 2026
+
+PR[#20](https://github.com/ThomasValbret/Talevyr/pull/20) fusionnée normalement dans main **243015b53a5bcf5ba0a89bb708a2bb0c384987cd**. Aucun delta applicatif/de lancement avec le candidat final **7521297fb703f6d2eb092331cb5a2aad26dd4c0d**, effectivement servi sur **https://talevyr.intelmusic.tech** depuis son archive figée et image `sha256:6557cfbb3643e788208235cf22905b77bdbbfbc698311b47f0dbf72ec31043f1`.
+
+Identités réelles et ressources attestées : portailPID2453195, transportPID2452995, consommateurPID2453197, deux moteurs RPG sur l’image approuvée sans clés/réseau. Cwd, modules et empreintes vérifiés dans les identités de démarrage; fichiers des moteurs immuables comparés à l’archive. Les deux ressources web `table-round.js` et `table-contributions.js` servies par HTTPS correspondent. Préflight strict réussi avant ouverture; premier sondage pas encore prêt puis succès après0,721s, maintenance restée fermée jusqu’au succès. Aucun nouvel échec de lancement ni erreur pertinente de journal dans la fenêtre contrôlée.
+
+Sauvegarde fraîche quiescente `/var/backups/talevyr/prompt13/sealed-20261117T085821Z-0507a2a8` :37fichiers,187273415octets, manifeste SHA256 `f754c3a63862ef844db1af0fc9fe79d95f6cd78023fc085a98bb0e743736a09d`, toutes les copies SQLite restaurées pour intégrité `ok`. Ancien lancement conservé dans `/var/backups/talevyr/prompt13/update-20261117T085931Z-ffbc6f8a`. Aucune restauration de données; la boîte nouvelle est vide en bêta, aucun compte ou exemple synthétique copié.
+
+Disponibilité de la page d’accueil sondée localement toutes200ms, UTC : sauvegarde08:58:22,129→08:58:24,954 (~2,8s), bascule/maintenance08:59:31,570→08:59:37,411 (~5,8s), reprise entre les deux fenêtres. Mesure locale de cette page, pas qualification de l’ensemble du parcours Internet.
+
+Conservation vérifiée : mêmes5comptes,4appartenances,7participations,7sauvegardes et liens de branches; mêmes11sessions/états canoniques/historiques/biographies/révisions. Registres exacts inchangés (prompt11 :15tentatives; recette14 réelle :8; bêta :0), aucune connexion ni délégation créée dans la bêta. **0USD réel et zéro appel fournisseur payant**. Les14tentatives du stage sont exclusivement simulées, completed/simulation=true, sans usage inconnu; toutes ses délégations sont révoquées et Bob reste révoqué.
+
+Production historiquePID235259/a01c4d9 et recette historiquePID628222/6463ad8 inchangées, aucun redémarrage; Caddy public identique. Worktrees, checkout principal sale, releases, sauvegardes et volumes préservés. Seuls les composants de recette16 ont été arrêtés après qualification, avec leurs données conservées.
+
+Publication/preflight/préservation : [publication.json](../qa/artifacts/vps/lot16/publication.json). Vérification reproductible en lecture seule :
+
+```sh
+/opt/talevyr-beta-env/bin/python qa/lot16_public_verify.py \
+  7521297fb703f6d2eb092331cb5a2aad26dd4c0d \
+  /var/lib/talevyr-lot16/NOUVELLE-PREUVE.json
+```
+
+La navigation normale du portail ouvre les parties et leur nouveau suivi. Les preuves authentifiées proviennent du stage Docker/Chromium, pas d’un essai humain indépendant ni d’un client extérieur. Le lot est clos dans ce périmètre; aucune nouvelle campagne ni refonte supplémentaire engagée.
