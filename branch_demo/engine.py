@@ -6798,17 +6798,11 @@ def _remember_playable_continuity(state: dict[str, Any], *, anchor: dict[str, An
 
 
 def _minimum_continuity_text_from_state(state: dict[str, Any], *, anchor: dict[str, Any] | None = None, failure_reason: str = '') -> str:
-    runtime_fault = _runtime_fault_containment_state(state)
-    chosen_anchor = anchor if isinstance(anchor, dict) and anchor else runtime_fault.get('lastPlayableContinuityAnchor')
-    if not isinstance(chosen_anchor, dict) or not chosen_anchor:
-        chosen_anchor = build_playable_continuity_anchor(
-            state=state,
-            actor_name='The table',
-            action_text='',
-            outcome='mixed success',
-            guidance='',
-        )
-    return render_minimum_continuity_output(chosen_anchor, french=_is_french(state), failure_reason=failure_reason)
+    # A service failure is not an event, a danger or a decision by a character.
+    # Its technical reason belongs to diagnostics, not to fictional narration.
+    if _is_french(state):
+        return 'Le MJ n’a pas pu confirmer la réponse à votre contribution. Votre texte reste enregistré ; consultez son état dans le suivi avant de poursuivre. Cette indisponibilité n’ajoute aucun événement à la scène. Les résultats déjà validés restent conservés.'
+    return 'The GM could not confirm a response to your contribution. Your text remains recorded; check its status before continuing. This service interruption adds no event to the scene. Previously validated results remain preserved.'
 
 
 
@@ -12218,10 +12212,10 @@ def _sync_scene_runtime_from_turn_state(state: dict[str, Any]) -> dict[str, Any]
 
 def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str, requested_roll: dict[str, Any] | None, resolved_roll: dict[str, Any] | None = None, explicit_action_id: str = '', resolved_action_hint: str = '', target_actor_id: str = '', legality: dict[str, Any] | None = None, history_logged: bool = False, request_id: str = '', arbitration_decision: dict[str, Any] | None = None, player_intent: dict[str, Any] | None = None, roll_request: dict[str, Any] | None = None, roll_visibility: str = 'public', tray_entry: dict[str, Any] | None = None, ai_response_context: dict[str, Any] | None = None, display_text: str = '', social_defense: dict[str, Any] | None = None) -> dict[str, Any]:
     from branch_demo.state_changes import requested_change
-    # Mutation attempts need an exact rollback point: a provider outage must not
-    # spend the actor's turn or leave partial mechanics behind when no mutation
-    # was authoritatively confirmed. Ordinary dialogue avoids this state copy.
-    pre_mutation_state = deepcopy(state) if requested_change(text) else None
+    # Unresolved declarations need an exact rollback point: an outage must not
+    # consume a freeform action or invent partial fiction. Settled rolls and
+    # actual engine effects remain protected by the completion guard below.
+    pre_mutation_state = deepcopy(state) if requested_change(text) or resolved_roll is None else None
     actor = _get_actor_by_id(state, actor_id)
     actor_name = str((actor or {}).get('name') or 'Player')
     scene = state['scene']
@@ -12528,10 +12522,10 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         str((_game_behavior_policy(state) or {}).get('adjudicationMode') or '') == 'narrative_first'
         and str(gm_source or '').startswith('director_stack:')
     )
-    unconfirmed_mutation = (gm_source == 'fault_containment_minimum_continuity'
-                            and bool(requested_change(text)) and not resolution.roll
-                            and not total_progress and not total_threat and not item_effect and not harm_effect)
-    if unconfirmed_mutation and isinstance(pre_mutation_state, dict):
+    unconfirmed_response = (gm_source == 'fault_containment_minimum_continuity'
+                            and (bool(requested_change(text)) or resolution.action_kind in {'freeform','conversation','table_talk'})
+                            and not resolution.roll and not total_progress and not total_threat and not item_effect and not harm_effect)
+    if unconfirmed_response and isinstance(pre_mutation_state, dict):
         # Capture these diagnostics before clearing state: an alias would point
         # to the restored dictionary and silently erase the new fault/counters.
         failed_diagnostics = {key:deepcopy(state[key]) for key in ('runtimeFaultContainment', 'generationCostRuntime') if key in state}
@@ -12544,14 +12538,14 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
             _append_history(state, _history_event('player', actor_name, visible_action_text or text, details={'actorId': actor_id, 'requestId': request_id, 'technicalFailure': True}))
         _append_history(state, _history_event('gm', 'MJ', gm_text, details={'actorId': actor_id, 'requestId': request_id, 'technicalFailure': True}, source=gm_source))
         state['lastResolution'] = {
-            'phase': 'technical_failure', 'status': 'unconfirmed_mutation',
+            'phase': 'technical_failure', 'status': 'unconfirmed_mutation' if requested_change(text) else 'unconfirmed_response',
             'actionNotConsumed': True, 'requestId': str(request_id or ''),
             'actionText': visible_action_text or text,
             'message': gm_text,
         }
         _touch_table_sync(state, kind='action_error')
         return state['lastResolution']
-    physical_resolution = None if unconfirmed_mutation else _physical_resolution_translation(state=state, actor_name=actor_name, action_text=text, action_kind=resolution.action_kind, actor_id=actor_id, target_actor_id=target_actor_id, pre_mutation_state=pre_mutation_state, resolution=resolution, total_progress=total_progress, total_threat=total_threat, scene=scene, previous_status=previous_status, item_effect=item_effect, harm_effect=harm_effect)
+    physical_resolution = _physical_resolution_translation(state=state, actor_name=actor_name, action_text=text, action_kind=resolution.action_kind, actor_id=actor_id, target_actor_id=target_actor_id, pre_mutation_state=pre_mutation_state, resolution=resolution, total_progress=total_progress, total_threat=total_threat, scene=scene, previous_status=previous_status, item_effect=item_effect, harm_effect=harm_effect)
     if isinstance(physical_resolution, dict) and str(physical_resolution.get('summaryText') or '').strip():
         physical_seed = _select_seed_from_kit(state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}, 'consequence', profile=str(physical_resolution.get('worldChange') or ''))
         _append_history(state, _history_event('system', 'Outcome', str(physical_resolution.get('summaryText') or ''), details={'messageClass': 'physical_resolution', 'actionKind': resolution.action_kind, 'targetActorId': target_actor_id, 'targetActorName': _resolve_actor_name(state, target_actor_id) if target_actor_id else '', 'beatSeedId': str(physical_seed.get('id') or ''), 'certainty': str(physical_resolution.get('certainty') or 'explicit')}))
@@ -13814,8 +13808,8 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             gm_text = str(gm_result.get('text') or '').strip()
             gm_source = f"conversation_provider:{gm_result.get('provider') or gm_result.get('source') or 'provider'}"
         else:
-            gm_text = ('Le MJ n’a pas pu produire de réponse. Votre message est conservé, sans nouvelle conséquence. Vérifiez le modèle côté hôte ou réessayez.' if _is_french(state) else 'The GM could not produce a response. Your message is saved without a new consequence. Check the host model settings or retry.')
-            gm_source = f"conversation_fallback:{gm_result.get('reason') or 'no_provider'}"
+            gm_text = _minimum_continuity_text_from_state(state)
+            gm_source = 'conversation_fallback'
     if gm_text:
         _append_history(state, _history_event('gm', 'MJ', gm_text, details={'messageClass': 'conversation_reaction', 'trigger': trigger, 'expressionClass': expression_class, 'sourceActorId': str((actor or {}).get('id') or ''), 'sourceActorName': actor_name, 'responderActorId': str((responder or {}).get('id') or ''), 'responderActorName': str((responder or {}).get('name') or ''), 'providerSource': gm_source}, source=gm_source))
 
@@ -24320,10 +24314,7 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
             degraded=True,
         )
         return fallback_text, 'engine_resolved_effect_fallback', default_ruling
-    if requested_change(action_text):
-        fallback_text = ("Le MJ n’a pas pu confirmer cette tentative. Aucun déplacement ni transfert d’objet n’a été enregistré. Vous pouvez la reformuler ou réessayer." if _is_french(state) else "The GM could not confirm this attempt. No movement or item transfer was recorded. You can rephrase or retry.")
-    else:
-        fallback_text = _minimum_continuity_text_from_state(state, anchor=continuity_anchor, failure_reason=fallback_reason)
+    fallback_text = _minimum_continuity_text_from_state(state, anchor=continuity_anchor, failure_reason=fallback_reason)
     _record_runtime_fault_event(
         state,
         role='gm_presenter',
