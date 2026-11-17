@@ -2,7 +2,7 @@
   "simulation": true,
   "realProviderAttempts": 0,
   "act": {
-    "pid": 2188865,
+    "pid": 2200048,
     "moduleOrigins": {
       "main": "/opt/Talevyr-lot15/main.py",
       "branch_demo.engine": "/opt/Talevyr-lot15/branch_demo/engine.py",
@@ -11,30 +11,31 @@
     },
     "contentHashes": {
       "main.py": "66bd8252f57fef58f65e82ef01c5f8d825cc02002360aaaa09069c25da62f720",
-      "branch_demo/engine.py": "13051f640fad8fbcee04abdc01649c5c8d51279df2a82248910e37016beb95f9",
+      "branch_demo/engine.py": "3cec43e6de9de1a8f71e902354227704e6f75b7e3f8572b60727f916106a93bb",
       "branch_demo/providers.py": "d631a07d8ff206cb3d74d5036cecb2c833a92bd9ebce6a9d3fb1eca67e014a93",
-      "branch_demo/regie.py": "4c52bffa4a607c51cbf1d5dff80be7ffb563e25ead890171505590896a6d57a8"
+      "branch_demo/regie.py": "855f1e7f10e37925bf35a712d49126e88cc89071850e295230d36fc2dcd7ab48"
     },
-    "sessionId": "0375ca54-725d-4cb4-a97c-6c3eab6dad19",
-    "supplierBoundaryCalls": 3,
+    "sessionId": "4676f689-02d2-4a3f-8aad-677f990f975e",
+    "supplierBoundaryCalls": 5,
     "realProviderAttempts": 0,
     "clueCommittedFromSameSupplierResponse": true,
     "acquisitionReplayNoEffectOrInference": true,
     "aliceV1BeforeShare": true,
     "realAssembledContextV1Only": true,
+    "departureOnlyMoveRefusedAndCaptured": true,
     "explicitShareV2": true,
     "shareReplayNoSecondEvent": true,
     "wrongActorRefused": 403,
     "playerCannotCommitPrivateCanonical": 403,
     "regieCapturedInstants": [
-      "937bfb4b82a84357a1bab769051be1c8",
-      "f96d7a5c7a0a4a6d967b08d7ae793bae"
+      "5d9ca213be3a4e1c8614bfedee89fc8f",
+      "45f13b1c375840d7bae34ed67b22e77c"
     ],
     "historicalSnapshotV1NotReconstructedFromV2": true,
-    "checkpoint": "9d4a0bf7-1f0b-44fd-86c2-fc432af342f4"
+    "checkpoint": "db99666a-1fd3-4ace-b085-89097317224d"
   },
   "resume": {
-    "pid": 2188935,
+    "pid": 2200255,
     "moduleOrigins": {
       "main": "/opt/Talevyr-lot15/main.py",
       "branch_demo.engine": "/opt/Talevyr-lot15/branch_demo/engine.py",
@@ -43,16 +44,16 @@
     },
     "contentHashes": {
       "main.py": "66bd8252f57fef58f65e82ef01c5f8d825cc02002360aaaa09069c25da62f720",
-      "branch_demo/engine.py": "13051f640fad8fbcee04abdc01649c5c8d51279df2a82248910e37016beb95f9",
+      "branch_demo/engine.py": "3cec43e6de9de1a8f71e902354227704e6f75b7e3f8572b60727f916106a93bb",
       "branch_demo/providers.py": "d631a07d8ff206cb3d74d5036cecb2c833a92bd9ebce6a9d3fb1eca67e014a93",
-      "branch_demo/regie.py": "4c52bffa4a607c51cbf1d5dff80be7ffb563e25ead890171505590896a6d57a8"
+      "branch_demo/regie.py": "855f1e7f10e37925bf35a712d49126e88cc89071850e295230d36fc2dcd7ab48"
     },
-    "sessionId": "49403e07-8858-4d1c-a57b-1b42de77909d",
+    "sessionId": "97e57a14-ce83-41df-9ca3-8f1e62b18ccb",
     "supplierBoundaryCalls": 1,
     "realProviderAttempts": 0,
-    "originalSession": "0375ca54-725d-4cb4-a97c-6c3eab6dad19",
-    "checkpoint": "9d4a0bf7-1f0b-44fd-86c2-fc432af342f4",
-    "freshSession": "49403e07-8858-4d1c-a57b-1b42de77909d",
+    "originalSession": "4676f689-02d2-4a3f-8aad-677f990f975e",
+    "checkpoint": "db99666a-1fd3-4ace-b085-89097317224d",
+    "freshSession": "97e57a14-ce83-41df-9ca3-8f1e62b18ccb",
     "savedClueIdentityAndBeliefsPreserved": true,
     "sourceBranchPreserved": true,
     "canonicalClueKnownRequirementSatisfied": true,

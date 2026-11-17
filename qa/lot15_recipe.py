@@ -77,6 +77,10 @@ if phase=='act':
  post('sessions/'+ctx['sid']+'/action',body,ctx['alice']['cap'],'L15-acquire',rev)
  assert json.dumps(state(),sort_keys=True)==after and len(calls)==n
  commit_v2();before=view(ctx['alice']);assert 'V1_PUBLIC' in json.dumps(before) and 'V2_PRIVATE' not in json.dumps(before)
+ origin=engine._get_actor_by_id(state(),ctx['alice']['actor'])['currentLocation'];departure='Alice part en direction du Gué des Saules.';reply=departure+'\n<state_changes>'+json.dumps([{'op':'move','actorId':ctx['alice']['actor'],'location':'Gué des Saules','evidence':departure}],ensure_ascii=False)+'</state_changes>'
+ cmd('/action',{'actorId':ctx['alice']['actor'],'text':'Je me rends au Gué des Saules.','expressionClass':'declared_intent'},ctx['alice'],'L15-rejected-move')
+ assert engine._get_actor_by_id(state(),ctx['alice']['actor'])['currentLocation']==origin
+ rejected_steps=[x for x in regie.bundle(sid=ctx['sid'])['steps'] if x['payload'].get('command')=='L15-rejected-move'];assert any(v.get('kind')=='state_changes_preview' and v.get('decision')=='rejected' for step in rejected_steps for v in step['payload'].get('validations',[])),rejected_steps
  # A regular free-form conversation assembles its real actor-scoped temporal context.
  reply='Alice reformule les informations du registre qu’elle connaît.';start=len(calls)
  cmd('/action',{'actorId':ctx['alice']['actor'],'text':'Que puis-je confirmer de ce registre ?','expressionClass':'conversation'},ctx['alice'],'L15-context')
@@ -92,7 +96,7 @@ if phase=='act':
  forbidden=c.post('/api/play/sessions/'+ctx['sid']+'/canonical-consequences',json={'family':'clue','consequenceId':'forbidden','data':{'label':'Forbidden'},'visibility':'actors','visibleActorIds':[ctx['alice']['actor']]},headers={'X-Table-Capability':ctx['alice']['cap'],'X-Command-Id':'L15-forbidden','X-Expected-Revision':str(authority_snapshot(ctx['sid'])['revision'])});assert forbidden.status_code==403 and state()==before
  captures=regie.bundle(sid=ctx['sid']); acquisition=next(x for x in captures['steps'] if x['payload'].get('command')=='L15-acquire'); private=next(x for x in captures['steps'] if x['payload'].get('command')=='L15-private-v2'); historical=captures['snapshots'][acquisition['after_id']]['state']; later=captures['snapshots'][private['after_id']]['state']; assert 'V2_PRIVATE' not in json.dumps(historical); assert 'V2_PRIVATE' in json.dumps(later); assert historical['canonicalConsequenceLedger']['records']['consequence.clue.register']['value']['text'].startswith('V1_PUBLIC')
  snap=cmd('/save',{'slotName':'L15-clue-checkpoint'},ctx['host'],'L15-save');ctx['checkpoint']=snap['sessionId'];ctx['savedState']=state();ctx['actPid']=os.getpid();save_private()
- result=summary({'clueCommittedFromSameSupplierResponse':True,'acquisitionReplayNoEffectOrInference':True,'aliceV1BeforeShare':True,'realAssembledContextV1Only':True,'explicitShareV2':True,'shareReplayNoSecondEvent':True,'wrongActorRefused':403,'playerCannotCommitPrivateCanonical':403,'regieCapturedInstants':[acquisition['id'],private['id']],'historicalSnapshotV1NotReconstructedFromV2':True,'checkpoint':ctx['checkpoint']})
+ result=summary({'clueCommittedFromSameSupplierResponse':True,'acquisitionReplayNoEffectOrInference':True,'aliceV1BeforeShare':True,'realAssembledContextV1Only':True,'departureOnlyMoveRefusedAndCaptured':True,'explicitShareV2':True,'shareReplayNoSecondEvent':True,'wrongActorRefused':403,'playerCannotCommitPrivateCanonical':403,'regieCapturedInstants':[acquisition['id'],private['id']],'historicalSnapshotV1NotReconstructedFromV2':True,'checkpoint':ctx['checkpoint']})
 else:
  ctx=json.loads((RUN/'private-context.json').read_text());old=ctx['sid'];loaded=post('sessions/'+old+'/load-slot',{'slotName':'L15-clue-checkpoint','resumeKey':'L15-resume'},ctx['host']);ctx['sid']=loaded['sessionId'];assert ctx['sid'] not in (old,ctx['checkpoint'])
  # A new playable branch deliberately needs fresh capability bindings. Verify saved
