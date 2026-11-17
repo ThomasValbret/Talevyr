@@ -1,0 +1,168 @@
+{
+  "utc": "2026-11-17T15:33:44.456825+00:00",
+  "base": "89c63f59542c683461f067384df73d70c097bcbd",
+  "qualifiedApplication": "8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+  "mergedMain": "15f3d92eaab5ff92526d369fabe3cc84f8dba949",
+  "pr": "https://github.com/ThomasValbret/Talevyr/pull/24",
+  "release": "/opt/talevyr-beta-releases/8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+  "image": "sha256:8e044a7a694872e0538835299ec2b27cdff4eee9c0ad3b975ebede94debb28bf",
+  "frozenApplicationFilesVerifiedAgainstGit": 177,
+  "identity": {
+    "portal": {
+      "pid": 3174257,
+      "sha": "8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+      "cwd": "/opt/talevyr-beta-releases/8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+      "pidMatches": true,
+      "moduleHashesMatch": true,
+      "startedUtc": "Tue 2026-11-17 15:31:21 UTC"
+    },
+    "transport": {
+      "pid": 3174050,
+      "sha": "8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+      "cwd": "/opt/talevyr-beta-releases/8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+      "pidMatches": true,
+      "moduleHashesMatch": true,
+      "startedUtc": "Tue 2026-11-17 15:31:17 UTC"
+    },
+    "consumer": {
+      "pid": 3174259,
+      "sha": "8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+      "cwd": "/opt/talevyr-beta-releases/8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+      "pidMatches": true,
+      "moduleHashesMatch": true,
+      "startedUtc": "Tue 2026-11-17 15:31:21 UTC"
+    }
+  },
+  "engines": [
+    {
+      "space": "89557f93-20b0-4658-8239-f903805843db",
+      "image": "sha256:8e044a7a694872e0538835299ec2b27cdff4eee9c0ad3b975ebede94debb28bf",
+      "sha": "8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+      "pid": 3174233,
+      "network": "none",
+      "readOnlyRootfs": true,
+      "noApiKeyEnv": true,
+      "moduleAndResourceHashes": {
+        "branch_demo/engine.py": "06b76efdcc72170d97f5f9852214ddfdc644652ccbee4ae173ba4d5b7a3b9289",
+        "branch_demo/canonical_consequences.py": "9862b636c857affdaf13c4345e6cbf40252f552081c9963425b265535a6ff0cd",
+        "branch_demo/router.py": "f30bc002c7ced495915eecd0e409286f947c13e3638e2ad2556b4c85241a97e8",
+        "branch_demo_static/play-assets/table-round.js": "76e5b71756b3e5fa0567122e092b103c96afba12eadd3784eb79e3604b6ad9af",
+        "branch_demo_static/table.html": "d01c0b78a826c314dbbfb5f23a1ceea269b46ddc2860f83dd2a88a4b2bd78ebb"
+      }
+    },
+    {
+      "space": "ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+      "image": "sha256:8e044a7a694872e0538835299ec2b27cdff4eee9c0ad3b975ebede94debb28bf",
+      "sha": "8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+      "pid": 3174118,
+      "network": "none",
+      "readOnlyRootfs": true,
+      "noApiKeyEnv": true,
+      "moduleAndResourceHashes": {
+        "branch_demo/engine.py": "06b76efdcc72170d97f5f9852214ddfdc644652ccbee4ae173ba4d5b7a3b9289",
+        "branch_demo/canonical_consequences.py": "9862b636c857affdaf13c4345e6cbf40252f552081c9963425b265535a6ff0cd",
+        "branch_demo/router.py": "f30bc002c7ced495915eecd0e409286f947c13e3638e2ad2556b4c85241a97e8",
+        "branch_demo_static/play-assets/table-round.js": "76e5b71756b3e5fa0567122e092b103c96afba12eadd3784eb79e3604b6ad9af",
+        "branch_demo_static/table.html": "d01c0b78a826c314dbbfb5f23a1ceea269b46ddc2860f83dd2a88a4b2bd78ebb"
+      }
+    }
+  ],
+  "backup": {
+    "backup": "/var/backups/talevyr/prompt13/sealed-20261117T153049Z-e71aca47",
+    "backupComplete": true,
+    "status": "ok",
+    "files": 37,
+    "errors": [],
+    "warnings": [],
+    "resumed": [
+      {
+        "component": "talevyr-beta-provider.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-89557f93-20b0-4658-8239-f903805843db",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-contributions.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-controller.timer",
+        "running": true
+      }
+    ],
+    "restoredIntegrityCheck": "/var/lib/talevyr-beta-restore-check/20261117T153049Z-e71aca47",
+    "allSqliteIntegrity": "ok",
+    "coherence": "beta writers verified quiescent together",
+    "manifestSha256": "213bf0c9c3b166dee0a2fa66dfe855bf9016952cc38a58dfcb77c831d468dc0a",
+    "bytes": 187306183
+  },
+  "installation": {
+    "stage": "published",
+    "writesReopened": true,
+    "readinessElapsedSeconds": 0.723,
+    "errors": [],
+    "dataRestored": false,
+    "launchBackup": "/var/backups/talevyr/prompt13/update-20261117T153115Z-5bfdf5a9"
+  },
+  "preservation": {
+    "control": true,
+    "finance": true,
+    "engines": true,
+    "historicalPids": true
+  },
+  "nativeSessions": 11,
+  "historicalPids": {
+    "talevyr.service": "235259",
+    "talevyr-prompt12.service": "628222"
+  },
+  "public": {
+    "/": {
+      "status": 200,
+      "bodyMatchesFrozenPortal": true
+    },
+    "/healthz": {
+      "status": 200
+    },
+    "/api/beta/me": {
+      "status": 401
+    },
+    "/admin": {
+      "status": 404
+    }
+  },
+  "publicObservation": "VPS using actual public DNS and TLS verification; no authenticated exterior-client observation",
+  "availability": {
+    "measurement": "Local HTTP / sampled every250ms; not guaranteed Internet outage duration",
+    "windows": [
+      {
+        "firstUnavailableUtc": "2026-11-17T15:30:49.679496+00:00",
+        "lastUnavailableUtc": "2026-11-17T15:30:55.199356+00:00",
+        "nextObservedAvailableUtc": "2026-11-17T15:30:55.450292+00:00",
+        "sampledSeconds": 5.771,
+        "observations": 23
+      },
+      {
+        "firstUnavailableUtc": "2026-11-17T15:31:16.522723+00:00",
+        "lastUnavailableUtc": "2026-11-17T15:31:22.305019+00:00",
+        "nextObservedAvailableUtc": "2026-11-17T15:31:22.557251+00:00",
+        "sampledSeconds": 6.035,
+        "observations": 24
+      }
+    ]
+  },
+  "newRealAttempts": 0,
+  "betaFinancialAttemptsUnchanged": true,
+  "noGrantsCreated": true,
+  "noDataRestoration": true,
+  "harnessCorrection": "Initial check expected /admin401; mounted beta has no such path and returns404. No app correction or auth weakening."
+}
