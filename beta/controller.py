@@ -37,8 +37,12 @@ def provision(ident,replace=False):
     if not existing or replace:
         sock=root/'run/engine.sock'
         if sock.exists():sock.unlink() # Only our own stale socket; never a volume/data cleanup.
+        transport_dir=Path(os.environ.get('TALEVYR_BETA_TRANSPORT_ROOT',str(s.ROOT/'transport')))
+        assert transport_dir.is_dir() and not transport_dir.is_symlink(), 'Private transport directory unavailable'
         docker('run','-d','--name',name,'--label','talevyr.beta.space='+ident,'--restart','unless-stopped','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--memory','768m','--cpus','1','--pids-limit','128','--tmpfs','/tmp:rw,noexec,nosuid,size=64m','--user','10001:10001',
             '--mount',f'type=bind,src={root}/data,dst=/data', '--mount',f'type=bind,src={root}/run,dst=/run/talevyr','--mount',f'type=bind,src={token},dst=/run/secrets/bridge,readonly',
+            '--mount',f'type=bind,src={transport_dir},dst=/run/provider,readonly',
+            '-e','TALEVYR_PROVIDER_SOCKET=/run/provider/provider.sock',
             '-e','TALEVYR_SPACE_ID='+ident,'-e','TALEVYR_APP_SHA='+approved['sha'],'-e','TALEVYR_BETA_TEST_MODE='+str(sp['synthetic']),image)
     import httpx
     for _ in range(60):

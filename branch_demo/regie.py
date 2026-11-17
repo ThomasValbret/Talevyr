@@ -36,6 +36,7 @@ def clean(value):
     if isinstance(value, str):
         # Preserve the historical key/Bearer filter. Opaque access-label scrubbing
         # belongs to technical errors, not arbitrary fictional prose/passwords.
+        value=_ERROR_ACCESS_FIELDS.sub(lambda m: m.group(1)+'[expurgé]' if re.search(r'(?i)authorization|x-beta-bridge|x-table-capability|x-api-key',m.group(1)) else m.group(0),value)
         return re.sub(r'(?i)sk-(?:proj-)?[A-Za-z0-9_-]{12,}|Bearer\s+\S+', '[expurgé]', value)
     return value
 
@@ -60,8 +61,8 @@ def _scrub_access_text(text):
 def clean_technical_error(error):
     return _scrub_access_text(str(error))
 
-def db():
-    path=Path(os.environ['TALEVYR_REGIE_DB']);path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+def db(path=None):
+    path=Path(path or os.environ['TALEVYR_REGIE_DB']);path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
     c=sqlite3.connect(path,timeout=30);c.row_factory=sqlite3.Row
     c.execute('PRAGMA temp_store=MEMORY')
     c.executescript('''CREATE TABLE IF NOT EXISTS snapshots(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
@@ -131,7 +132,9 @@ def phase_call(fn):
         phase=kwargs.get('task_id') or kwargs.get('role') or 'gm_presenter'
         if not enabled() and not ((s.get('config') or {}).get('generationCostPolicy') or {}).get('phases'):return fn(*args,**kwargs)
         prior=CURRENT.get();sid=s.get('sessionId') or prior.get('sid','')
-        p=policy(phase,((s.get('config') or {}).get('generationCostPolicy') or {}).get('phases'))
+        source=((s.get('config') or {}).get('generationCostPolicy') or {}).get('phases') or {}
+        source={**source,**((prior.get('beta') or {}).get('policy') or {})}
+        p=policy(phase,source)
         ctx={**prior,'sid':sid,'phase':phase,'policy':p,'dependencies':signature(state(sid)) if enabled() else None}
         own_step=not bool(ctx.get('step'))
         ctx['workId']=uuid.uuid5(uuid.NAMESPACE_URL,sid+':'+phase+':'+str(ctx['dependencies'] or '')).hex

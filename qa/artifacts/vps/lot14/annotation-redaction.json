@@ -1,0 +1,8 @@
+{
+  "reference": "c8be04b7cf511594f67183da633da6cac6fb72dd",
+  "path": "record_annotation actual reference function executed against isolated diagnostics SQLite",
+  "before": "Synthetic cookie marker persisted in annotation observation",
+  "after": "Marker removed before persistence; ordinary narrative observation retained",
+  "historicalExports": "Read-time annotation expurgation added without rewriting stored source or canonical fiction",
+  "paidCalls": 0
+}

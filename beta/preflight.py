@@ -18,4 +18,21 @@ policy=json.loads(Path(os.environ.get('TALEVYR_BETA_IMAGE_POLICY','/etc/talevyr-
 assert subprocess.check_output(['docker','image','inspect',policy['image'],'--format','{{.Id}}'],text=True).strip()==policy['image']
 import urllib.request
 with urllib.request.urlopen(os.environ.get('TALEVYR_BETA_PROBE_URL','http://127.0.0.1:18130')+'/healthz') as r:assert json.load(r)['sha']==release.name
-print(json.dumps({'ready':True,'sha':release.name,'portalPid':pid,'image':policy['image'],'ownerBinding':True,'productionModified':False}))
+# Identity belongs to the real private transport process, not a declared SHA alone.
+transport_identity=json.loads((s.ROOT/'transport/identity.json').read_text())
+transport_pid=int(subprocess.check_output(['systemctl','show',os.environ.get('TALEVYR_BETA_PROVIDER_UNIT','talevyr-beta-provider.service'),'--property=MainPID','--value']))
+assert transport_identity['pid']==transport_pid and Path('/proc/'+str(transport_pid)+'/cwd').resolve()==release
+assert transport_identity['sha']==release.name
+transport_module=Path(transport_identity['module']).resolve()
+assert transport_module==release/'beta/provider_transport.py'
+assert hashlib.sha256(transport_module.read_bytes()).hexdigest()==transport_identity['moduleSha256']
+for module,digest in transport_identity['modules'].items():
+    assert Path(module).resolve().is_relative_to(release)
+    assert hashlib.sha256(Path(module).read_bytes()).hexdigest()==digest
+assert transport_identity['endpoint']=='openai-text-only' and transport_identity['retries']==0
+assert (s.ROOT/'transport/provider.sock').is_socket()
+if (s.ROOT/'finance.sqlite').exists():
+    import sqlite3
+    with sqlite3.connect('file:'+str(s.ROOT/'finance.sqlite')+'?mode=ro',uri=True) as financial:
+        assert financial.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+print(json.dumps({'ready':True,'sha':release.name,'portalPid':pid,'transportPid':transport_pid,'image':policy['image'],'ownerBinding':True,'productionModified':False}))

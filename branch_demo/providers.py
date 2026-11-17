@@ -39,6 +39,10 @@ def _safe_http_error(exc):
 
 
 def _key(provider, base_url='', api_key_env=''):
+    if os.environ.get('TALEVYR_PROVIDER_SOCKET'):
+        if normalize_provider(provider) != 'openai':
+            raise ProviderCallError('Ce fournisseur ne dispose pas de transport délégué.')
+        return 'controlled-transport-no-credential'
     try:
         from branch_demo.regie import identify_connection
         identify_connection(provider,api_key_env or '')
@@ -118,7 +122,58 @@ def _raw_post_json_lines(url: str, payload: dict[str, Any], headers: dict[str, s
         raise ProviderCallError('Le flux du fournisseur a été interrompu ou sa réponse est illisible.') from None
 
 
+def _controlled_post_json(url, payload, timeout):
+    if url != 'https://api.openai.com/v1/chat/completions':
+        raise ProviderCallError('Endpoint hors du transport autorisé.')
+    import http.client, socket, uuid
+    from pathlib import Path
+    from branch_demo import regie
+    ctx = regie.CURRENT.get()
+    beta = ctx.get('beta') or {}
+    phase = ctx.get('phase')
+    if phase not in regie.PHASES:
+        raise ProviderCallError('Fonction serveur non identifiée : aucun envoi.')
+    policy = ctx.get('policy') or regie.policy(phase)
+    payload = dict(payload)
+    payload.update(service_tier=policy['serviceTier'], reasoning_effort=policy['reasoningEffort'])
+    payload['max_completion_tokens'] = min(int(payload.get('max_completion_tokens') or policy['maxOutputTokens']),int(policy['maxOutputTokens']))
+    context = {k:str(beta.get(k) or '') for k in ('space','party','account')}
+    context.update(sid=str(ctx.get('sid') or ''), command=str(ctx.get('command') or ''), phase=phase,
+                   run=os.environ.get('TALEVYR_REGIE_RUN',''),step=str(ctx.get('step') or ''),timeoutSeconds=float(policy['requestTimeoutSeconds']))
+    class UnixConnection(http.client.HTTPConnection):
+        def connect(self):
+            self.sock = socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
+            self.sock.settimeout(self.timeout)
+            self.sock.connect(os.environ['TALEVYR_PROVIDER_SOCKET'])
+    conn = UnixConnection('provider',timeout=float(policy['requestTimeoutSeconds'])+15)
+    try:
+        conn.request('POST','/infer',json.dumps({'context':context,'payload':payload}),{'Content-Type':'application/json','X-Beta-Bridge':Path(os.environ.get('TALEVYR_BRIDGE_FILE','/run/secrets/bridge')).read_text().strip()})
+        result = conn.getresponse()
+        value = json.loads(result.read())
+        if result.status != 200:
+            raise ProviderCallError(str(value.get('detail','Transport refusé.')))
+    except (OSError, http.client.HTTPException, ValueError):
+        raise ProviderCallError('Réponse du transport perdue : ne pas réémettre une tentative incertaine.') from None
+    finally:
+        conn.close()
+    response = value.get('response') or {}
+    allowed = value.get('applicationAllowed') is True
+    if ctx.get('dependencies') and ctx['dependencies'] != regie.signature(regie.state(context['sid'])):
+        allowed = False
+    if policy.get('acceptedWaitSeconds') is not None and ctx.get('acceptedAt') and regie.p_wait_expired(policy,ctx['acceptedAt']):
+        allowed = False
+    if regie.enabled():
+        with regie.db() as c:
+            snap = regie.put_snapshot(c,regie.state(context['sid']))
+            c.execute('INSERT INTO steps VALUES (?,?,?,?,?,?,?,?,?)',(uuid.uuid4().hex,context['run'],context['sid'],'transport:'+phase,regie.utc(),regie.utc(),snap,snap,json.dumps(regie.clean({'attemptId':value.get('attemptId'),'request':payload,'response':response,'applicationAllowed':allowed,'policy':policy}),ensure_ascii=False)))
+    if not allowed:
+        raise ProviderCallError('Réponse conservée sans application : droits ou branche devenus incompatibles.')
+    return response
+
+
 def _post_json(url, payload, headers=None, timeout=12.0):
+    if os.environ.get('TALEVYR_PROVIDER_SOCKET'):
+        return _controlled_post_json(url,payload,timeout)
     from branch_demo import regie
     attempt, timeout = regie.begin_attempt(payload, url, timeout)
     try:
@@ -131,6 +186,12 @@ def _post_json(url, payload, headers=None, timeout=12.0):
 
 
 def _post_json_lines(url, payload, headers=None, timeout=12.0):
+    if os.environ.get('TALEVYR_PROVIDER_SOCKET'):
+        response = _controlled_post_json(url,payload,timeout)
+        for choice in response.get('choices',[]):
+            yield 'data: '+json.dumps({'choices':[{'delta':{'content':choice.get('message',{}).get('content','')},'finish_reason':choice.get('finish_reason')}],'usage':response.get('usage'),'model':response.get('model'),'service_tier':response.get('service_tier')})
+        yield 'data: [DONE]'
+        return
     from branch_demo import regie
     attempt, timeout = regie.begin_attempt(payload, url, timeout)
     chunks = []

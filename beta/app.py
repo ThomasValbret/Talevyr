@@ -13,7 +13,7 @@ s.init();app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 BASE=os.environ.get('TALEVYR_BETA_URL','https://talevyr.intelmusic.tech');COOKIE='__Host-talevyr';CODE_ROOT=Path(__file__).resolve().parents[1]
 # Private provenance written by the actual serving process, from loaded source paths.
 import hashlib
-(s.ROOT/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'modules':{str(CODE_ROOT/f):hashlib.sha256((CODE_ROOT/f).read_bytes()).hexdigest() for f in ['beta/app.py','beta/store.py','beta/operations.py','beta/game_bridge.js','beta/portal.html']}}))
+(s.ROOT/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'modules':{str(CODE_ROOT/f):hashlib.sha256((CODE_ROOT/f).read_bytes()).hexdigest() for f in ['beta/app.py','beta/store.py','beta/operations.py','beta/game_bridge.js','beta/portal.html','beta/finance.py','beta/finance.html','beta/finance_ui.js','beta/regie_portal.py','beta/regie.html']}}))
 class Body(BaseModel):model_config=ConfigDict(extra='forbid')
 class Login(Body):name:str=Field(max_length=40);password:str=Field(max_length=256)
 class Signup(Login):invitation:str=Field(default='',max_length=128)
@@ -23,7 +23,7 @@ class Named(Body):name:str=Field(min_length=1,max_length=100)
 class Member(Body):user:str;role:str='player';active:bool=True;transition:str|None=None
 class Invite(Body):level:str='player';space:str='';hours:int=24
 class AccountUpdate(Body):status:str|None=None;level:str|None=None
-class PartyCreate(Named):requestId:str;humanPlayers:int=Field(default=2,ge=1,le=4);settingGenre:str='fantasy'
+class PartyCreate(Named):requestId:str;humanPlayers:int=Field(default=2,ge=1,le=4);settingGenre:str='fantasy';gmMode:str='human_gm';aiPlayers:int=Field(default=0,ge=0,le=1)
 class Command(Body):commandId:str=Field(min_length=8,max_length=80)
 class Restore(Body):saveId:str;commandId:str=Field(default_factory=lambda:uuid.uuid4().hex,min_length=8,max_length=80)
 
@@ -73,7 +73,7 @@ def me(req:Request):
     u=user(req)
     with s.db() as c:
         spaces=[dict(x) for x in c.execute('SELECT p.id,p.name,p.status,p.error,p.synthetic,m.role FROM spaces p JOIN memberships m ON p.id=m.space WHERE m.user=? AND m.active=1',(u['id'],))]
-    return {'user':s.public(u),'csrf':u['csrf'],'spaces':spaces,'version':os.environ.get('TALEVYR_APP_SHA','development'),'limits':['Bêta : contributions concurrentes parfois refusées409; canaux privés distants non qualifiés.','Sans financement : aucune IA réelle. Ateliers et dépôt de clés non ouverts.']}
+    return {'user':s.public(u),'csrf':u['csrf'],'spaces':spaces,'version':os.environ.get('TALEVYR_APP_SHA','development'),'limits':['Bêta : contributions concurrentes parfois refusées409; canaux privés distants non qualifiés.','Sans délégation explicite : aucune IA réelle. Les ateliers enrichis ne sont pas ouverts.']}
 @app.post('/api/beta/logout')
 def logout(req:Request):
     u=user(req)
@@ -166,7 +166,7 @@ def space_detail(space:str,req:Request):
         m=s.membership(c,u,space);p=c.execute('SELECT id,name,status,error,synthetic FROM spaces WHERE id=?',(space,)).fetchone();manager=m['role'] in ['owner','organizer']
         parties=[dict(x) for x in c.execute('SELECT id,name,status FROM parties WHERE space=? AND (? OR id IN (SELECT party FROM participants WHERE user=? AND active=1))',(space,manager,u['id']))]
         members=[dict(x) for x in c.execute("SELECT u.id,u.name,m.role,m.active,coalesce(ms.status,CASE WHEN m.active THEN 'active' ELSE 'revoked' END) AS authorityState FROM memberships m JOIN users u ON u.id=m.user LEFT JOIN membership_state ms ON ms.space=m.space AND ms.user=m.user WHERE m.space=?",(space,))] if manager else []
-    return {'space':dict(p),'role':m['role'],'parties':parties,'members':members,'funding':'SIMULATION fournisseur, aucun appel réel' if p['synthetic'] else 'Aucun financement IA. Préparation locale et règles disponibles; IA et BYOK suspendus.'}
+    return {'space':dict(p),'role':m['role'],'parties':parties,'members':members,'funding':'Données synthétiques; voir le financement et les coûts effectifs de chaque partie.' if p['synthetic'] else 'Aucune clé globale. Le financement se règle explicitement par partie.'}
 @app.put('/api/beta/spaces/{space}/members')
 def update_member(space:str,b:Member,req:Request):
     u=user(req)
@@ -203,6 +203,8 @@ def backend(space,path,method='GET',body=None,headers=None,context=None):
         state=db.execute('SELECT status FROM spaces WHERE id=?',(space,)).fetchone()
     if not state or state['status']!='ready':raise HTTPException(503,'Espace en préparation, maintenance ou indisponible.')
     token=(root/'bridge').read_text().strip()
+    if context and context.get('party') and path.startswith('/api/play/sessions/'):
+        context={**context,'policy':json.dumps(finance.policies(context['party']),separators=(',',':'))}
     with httpx.Client(transport=httpx.HTTPTransport(uds=str(root/'run/engine.sock')),base_url='http://engine',timeout=90) as c:
         return c.request(method,path,json=body,headers={'X-Beta-Bridge':token,**(headers or {}),**{'X-Beta-'+k:v for k,v in (context or {}).items()}})
 def checked(r):
@@ -215,6 +217,7 @@ def call_party(p,suffix,method='GET',body=None,cap=None,headers=None,u=None):
 @app.post('/api/beta/spaces/{space}/parties')
 def create_party(space:str,b:PartyCreate,req:Request):
     u=user(req)
+    if b.gmMode not in ['human_gm','ai_gm']:raise HTTPException(422,'Mode MJ indisponible.')
     with s.db() as c:
         c.execute('BEGIN IMMEDIATE');s.membership(c,u,space,True);sp=c.execute('SELECT * FROM spaces WHERE id=?',(space,)).fetchone()
         if sp['status']!='ready':raise HTTPException(409,'Espace en préparation; réessayez quand il sera disponible.')
@@ -232,7 +235,7 @@ def create_party(space:str,b:PartyCreate,req:Request):
     # response is recovered by the engine's canonical betaContext, not a new game.
     with s.db() as c:
         setup=json.loads(c.execute('SELECT payload FROM party_setup WHERE party=?',(ident,)).fetchone()[0])
-    cfg={'campaignName':setup['name'],'humanPlayers':setup['humanPlayers'],'aiPlayers':0,'settingGenre':setup['settingGenre'],'scenarioMode':'generate','language':setup['language'],'gmMode':'human_gm','stagedLaunch':True,'asyncPreparationSpeed':'slow','setupVoteCategories':[],'embeddingPlan':{'enabled':False},'managerCode':secrets.token_urlsafe(32),'joinCode':join,'seed':time.time_ns()%10000000}
+    cfg={'campaignName':setup['name'],'humanPlayers':setup['humanPlayers'],'aiPlayers':setup.get('aiPlayers',0),'settingGenre':setup['settingGenre'],'scenarioMode':'generate','language':setup['language'],'gmMode':setup.get('gmMode','human_gm'),'provider':'openai','model':'' if setup.get('gmMode')=='ai_gm' else 'gpt-6-luna','baseUrl':'https://api.openai.com/v1','stagedLaunch':True,'asyncPreparationSpeed':'slow','setupVoteCategories':[],'embeddingPlan':{'enabled':False},'managerCode':secrets.token_urlsafe(32),'joinCode':join,'seed':time.time_ns()%10000000}
     result=checked(backend(space,'/api/play/bootstrap','POST',cfg,context={'account':u['id'],'space':space,'party':ident}))
     with s.db() as c:
         c.execute('BEGIN IMMEDIATE');s.membership(c,u,space,True)
@@ -278,13 +281,23 @@ def redeem(b:Redeem,req:Request):
         c.execute("INSERT INTO membership_state VALUES (?,?,'active') ON CONFLICT(space,user) DO UPDATE SET status='active'",(r['space'],u['id']))
         c.execute('INSERT INTO participants(party,user) VALUES (?,?) ON CONFLICT(party,user) DO UPDATE SET active=1',(r['target'],u['id']));s.event(c,u['id'],'party_invite_redeemed',r['space'],r['target'])
     return {'space':r['space'],'party':r['target']}
+def configure_financed(p,u,key):
+    with s.db() as cp:
+        row=cp.execute('SELECT payload FROM party_setup WHERE party=?',(p['id'],)).fetchone()
+    setup=json.loads(row[0]) if row else {}
+    if setup.get('gmMode','human_gm')!='ai_gm':return
+    policies=finance.policies(p['id'])
+    if not all(r in policies for r in ['scenario_plan','npc_and_cast','opening_frame','gm_presenter']):raise HTTPException(409,'Sans financement : autorisez et sélectionnez conception, distribution, ouverture et MJ.')
+    checked(backend(p['space'],'/__beta/finance-configure','POST',{'session':p['native'],'gmMode':'ai_gm','policy':policies,'command':key},context={'account':u['id'],'space':p['space'],'party':p['id']}))
+
 @app.post('/api/beta/spaces/{space}/parties/{party}/prepare')
 def prepare(space:str,party:str,req:Request):
     u=user(req);p,_=s.party_access(u,space,party,organize=True)
     key=req.headers.get('X-Command-Id') or uuid.uuid4().hex
     with operation(u,p,key,'prepare',{},organize=True) as op:
         if op.cached:return op.cached
-        result=checked(call_party(p,'/preparation/tick','POST',{'forceComplete':True},u=u));op.ack=True
+        configure_financed(p,u,key)
+        result=checked(call_party(p,'/preparation/tick','POST',{'forceComplete':True},headers={'X-Command-Id':key},u=u));op.ack=True
         progress=result.get('asyncPreparation',{});safe={k:progress.get(k) for k in ['status','percent','completedTaskCount','totalTaskCount','guidance']};safe['operationId']=key
         phase=checked(call_party(p,'',u=u))['state']['lobby']['phase']
         status=p['status'] if p['status'] in ['pause','recruitment'] else ('playable' if phase=='in_play' else 'preparation')
@@ -298,7 +311,8 @@ def launch(space:str,party:str,req:Request):
     u=user(req);p,_=s.party_access(u,space,party,organize=True);key=req.headers.get('X-Command-Id') or uuid.uuid4().hex
     with operation(u,p,key,'launch',{},organize=True) as op:
         if op.cached:return op.cached
-        checked(call_party(p,'/preparation/tick','POST',{'forceComplete':True},u=u));op.ack=True
+        configure_financed(p,u,key)
+        checked(call_party(p,'/preparation/tick','POST',{'forceComplete':True},headers={'X-Command-Id':key},u=u));op.ack=True
         current=checked(call_party(p,'',u=u));checked(call_party(p,'/lobby/advance','POST',{'phase':'in_play','managerCode':current['state']['lobby']['managerCode']},u=u))
         def finalize(c):
             c.execute("UPDATE parties SET status='playable' WHERE id=?",(party,));s.event(c,u['id'],'party_opened',space,party)
@@ -342,7 +356,7 @@ def guarded_engine_call(u,p,suffix,method,body,cap,headers,organize):
         if op.cached is not None:return op.cached
         with s.db() as c:current=op.check(c)
         if current['status'] in ['pause','recruitment']:raise HTTPException(409,'Partie en pause ou recrutement.')
-        result=checked(call_party(p,suffix,method,body,cap=cap,headers=headers,u=u));op.ack=True
+        result=checked(call_party(p,suffix,method,body,cap=cap,headers={**headers,'X-Command-Id':key},u=u));op.ack=True
         def finalize(c):
             if suffix=='/ai-cost-sharing':
                 c.execute('INSERT INTO party_policy VALUES (?,?) ON CONFLICT(party) DO UPDATE SET cost_sharing=excluded.cost_sharing',(p['id'],int(result.get('sharingEnabled',False))))
@@ -394,7 +408,18 @@ async def proxy(space:str,party:str,path:str,req:Request):
     if cost and req.method=='GET':
         with s.db() as c:
             sources=[row[0] for row in c.execute('SELECT native FROM party_sources WHERE party=?',(party,))]
-        data=checked(await run_in_threadpool(backend,space,'/__beta/costs','POST',{'session':p['native'],'sources':list(set(sources+[p['native']])),'filters':query,'manage':organization,'attempt':suffix.split('/')[-1] if '/attempts/' in suffix else None}))
+        data=checked(await run_in_threadpool(backend,space,'/__beta/costs','POST',{'session':p['native'],'sources':list(set(sources+[p['native']])),'filters':{},'manage':organization,'attempt':None}))
+        from branch_demo.ai_costs import merge_projection
+        try:data=merge_projection(data,finance.spend(party=party)['rows'],query)
+        except (ValueError,OverflowError):raise HTTPException(422,'Filtres de coûts invalides.')
+        fresh,_=s.party_access(u,space,party,organize=organization,play=not organization)
+        if fresh['native']!=p['native']:raise HTTPException(409,'Branche remplacée : rechargez les coûts.')
+        if not organization:
+            with s.db() as cp:sharing=cp.execute('SELECT cost_sharing FROM party_policy WHERE party=?',(party,)).fetchone()
+            if not sharing or not sharing[0]:raise HTTPException(403,'Le partage des coûts a été retiré.')
+        if '/attempts/' in suffix:
+            data=next((r for r in data['rows'] if r['attempt_id']==suffix.split('/')[-1]),None)
+            if data is None:raise HTTPException(404,'Tentative introuvable.')
     else:
         target=suffix+('?' + urlencode(query) if query else '')
         if req.method!='GET':data=await run_in_threadpool(guarded_engine_call,u,p,target,req.method,body,p['op'] if organization else m['cap'],headers,organization)
@@ -536,3 +561,10 @@ def costs(req:Request,space:str,party:str):
     context={'space':space,'party':party,'native':p['native'],'seat':m['seat'],'actor':m['actor'],'costs':True,'synthetic':bool(space_detail(space,req)['space']['synthetic'])}
     script=(CODE_ROOT/'beta/game_bridge.js').read_text().replace('/*CONTEXT*/',json.dumps(context).replace('<','\\u003c'))
     return HTMLResponse(page.replace('<script>','<script>'+script+'</script><script>',1))
+
+from beta import finance
+import sys
+finance.install(sys.modules[__name__])
+
+from beta import regie_portal
+regie_portal.install(sys.modules[__name__])

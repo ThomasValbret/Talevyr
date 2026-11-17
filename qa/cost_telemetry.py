@@ -77,6 +77,7 @@ def make_attempt_event(
     mode: str, status: str, provider_request_id: str | None,
     usage: Any, occurred_at: str | None = None, custom_id: str | None = None,
     content: dict[str, Any] | None = None,
+    financial_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a whitelisted attempt record; optional prompt/response are separate."""
     event = {
@@ -97,6 +98,25 @@ def make_attempt_event(
         "custom_id": _clean_text(custom_id, 200) if custom_id else None,
         "usage": _usage(usage),
     }
+    if isinstance(financial_meta, dict):
+        # Financial linkage only: do not accept arbitrary narrative metadata.
+        identifiers = {'owner_user_id','space_id','party_id','branch_id','grant_id','credential_id'}
+        safe_finance = {}
+        for key in identifiers:
+            value = financial_meta.get(key)
+            if isinstance(value,str) and re.fullmatch(r'[a-f0-9-]{36}',value):
+                safe_finance[key] = value
+        for key in ('estimated_nusd','reservation_nusd'):
+            value = financial_meta.get(key)
+            if isinstance(value,int) and not isinstance(value,bool) and value >= 0:
+                safe_finance[key] = value
+        if financial_meta.get('currency') == 'USD':safe_finance['currency']='USD'
+        if re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(financial_meta.get('pricing_date',''))):safe_finance['pricing_date']=financial_meta['pricing_date']
+        if financial_meta.get('requested_mode') in ('flex','default'):safe_finance['requested_mode']=financial_meta['requested_mode']
+        if isinstance(financial_meta.get('simulation'),bool):safe_finance['simulation']=financial_meta['simulation']
+        for key in ('source_run_hash','command_hash','source_step_hash'):
+            if re.fullmatch(r'[a-f0-9]{64}',str(financial_meta.get(key,''))):safe_finance[key]=financial_meta[key]
+        event['financial_meta']=safe_finance
     if isinstance(content, dict):
         prompt = "\n\n".join(_clean_text(content.get(key), 131072) for key in ("system_prompt", "user_prompt") if content.get(key))
         if prompt:
@@ -146,6 +166,8 @@ def _to_chiasme_batch(batch: dict[str, Any]) -> dict[str, Any]:
             "status": event.get("status", "unknown"), "request_id": event.get("provider_request_id"),
             "custom_id": event.get("custom_id"), "meta": {"content_truncated": bool(event.get("content_truncated"))},
         }
+        if isinstance(event.get("financial_meta"),dict):
+            row["meta"]["finance"] = event["financial_meta"]
         if event.get("occurred_at"):
             row["meta"]["recorded_at_utc"] = event["occurred_at"]
         if usage is None:
@@ -305,6 +327,7 @@ class CostRun:
             provider_request_id=metadata.get("provider_request_id"), usage=metadata.get("usage"),
             occurred_at=metadata.get("occurred_at"), custom_id=metadata.get("custom_id"),
             content=metadata.get("content") if isinstance(metadata.get("content"), dict) else None,
+            financial_meta=metadata.get("financial_meta") if isinstance(metadata.get("financial_meta"), dict) else None,
         )
         with _file_lock(self.path.with_suffix(self.path.suffix + ".lock")):
             if self.acked_path.exists():

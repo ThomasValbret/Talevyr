@@ -2,7 +2,7 @@
 import json
 import subprocess
 
-SERVICES = ('talevyr-beta-controller.timer', 'talevyr-beta-controller.service', 'talevyr-beta.service')
+SERVICES = ('talevyr-beta-controller.timer', 'talevyr-beta-controller.service', 'talevyr-beta.service', 'talevyr-beta-provider.service')
 
 
 def command(args, **kwargs):

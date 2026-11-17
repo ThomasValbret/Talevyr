@@ -1,0 +1,27 @@
+{
+  "observation": "Chromium on VPS via actual isolated Caddy HTTPS localhost18434, internal cert explicitly accepted; no rewritten requests or mocked API",
+  "simulation": "Only provider upstream simulated. Browser mutations are connection/grant setup; no preparation or inference triggered.",
+  "paidCalls": 0,
+  "results": [
+    {
+      "width": 1280,
+      "preparationPartyId": "aa5ceaf4-436a-46b5-89d0-da52c2a80c8a",
+      "depositAndConsentDistinct": true,
+      "secretNotReturned": true,
+      "revocationObserved": true,
+      "ownSpend": true,
+      "campaignCostViews": 4,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "preparationPartyId": "79e33793-a630-42b5-aad6-23c3dfa0b9c5",
+      "depositAndConsentDistinct": true,
+      "secretNotReturned": true,
+      "revocationObserved": true,
+      "ownSpend": true,
+      "campaignCostViews": 4,
+      "errors": []
+    }
+  ]
+}

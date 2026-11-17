@@ -4898,6 +4898,14 @@ def _execute_preparation_checkpoint(state: dict[str, Any], task_id: str, task: d
 
 
 def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool = False, now: datetime | None = None) -> bool:
+    if (state.get('meta') or {}).get('betaContext'):
+        # The beta's party/funding identity exists before any generation. Reads,
+        # background workers and character confirmation must not pre-validate
+        # a local fallback while the chosen AI configuration awaits funding.
+        ctx=regie.CURRENT.get()
+        path=str(ctx.get('path') or '')
+        if not ctx.get('command') or not path.endswith(('/preparation/tick','/lobby/advance')):
+            return False
     invalidated = campaign_frame.invalidate_changed(state)
     from branch_demo.preparation_choices import active_categories
     if active_categories(state):

@@ -143,6 +143,12 @@ def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-be
             (units / name).write_text((release / 'deploy/beta' / name).read_text().replace('@RELEASE@', str(release)))
         if not attempt(run_command, ['systemctl', 'daemon-reload'], proof['errors'], 'stage'):
             raise InstallFailure('daemon reload failed')
+        transport=root / 'transport'
+        assert not transport.is_symlink(), 'Transport directory must not be a symlink'
+        transport.mkdir(exist_ok=True,mode=0o750)
+        os.chown(transport,10001,10001);transport.chmod(0o750)
+        if not attempt(run_command, ['systemctl', 'start', 'talevyr-beta-provider.service'], proof['errors'], 'start-transport'):
+            raise InstallFailure('controlled transport start failed')
         # Controller is serial and root-only; no control DB transaction is held
         # across process creation. Missing queued spaces keep their durable intent.
         for ident, _ in containers:
@@ -171,11 +177,11 @@ def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-be
                     attempt(run_command, ['systemctl', 'reload', 'caddy'], proof['errors'], 'restore-caddy')
                     raise InstallFailure('Caddy publication failed, prior file restored')
         proof['stage'] = 'opening'
-        if not attempt(run_command, ['systemctl', 'enable', 'talevyr-beta.service', 'talevyr-beta-controller.timer'], proof['errors'], 'enable'):
+        if not attempt(run_command, ['systemctl', 'enable', 'talevyr-beta.service', 'talevyr-beta-provider.service', 'talevyr-beta-controller.timer'], proof['errors'], 'enable'):
             raise InstallFailure('enable failed')
         if not attempt(run_command, ['systemctl', 'start', 'talevyr-beta-controller.timer'], proof['errors'], 'resume'):
             raise InstallFailure('controller timer start failed')
-        if not active(run_command, 'talevyr-beta.service') or not active(run_command, 'talevyr-beta-controller.timer'):
+        if not all(active(run_command, name) for name in ('talevyr-beta.service','talevyr-beta-provider.service','talevyr-beta-controller.timer')):
             raise InstallFailure('a resumed component is not active')
         marker.unlink()
         proof.update(stage='published', writesReopened=True, writesSuspended=False, status='ok')
@@ -188,9 +194,9 @@ def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-be
             # Never expose mixed engines or the known writable13 checkpoint defect.
             # Keep both old/new data and launch copies for a root-controlled retry.
             marker.write_text(json.dumps({'operation': 'install', 'candidate': sha, 'stage': 'failed'}))
-            for name in ('talevyr-beta-controller.timer', 'talevyr-beta-controller.service', 'talevyr-beta.service'):
+            for name in SERVICES:
                 attempt(run_command, ['systemctl', 'stop', name], proof['errors'], 'failure-containment')
-            proof['recovery'] = 'Données actuelles et ancien lancement conservés. Corriger puis relancer un candidat13.1 qualifié; aucune restauration automatique ni repli13 writable.'
+            proof['recovery'] = 'Données actuelles et ancien lancement conservés. Corriger puis relancer un candidat qualifié conservant le registre financier et les droits courants; aucune restauration automatique ni repli13 writable.'
     finally:
         try:
             fcntl.flock(lock, fcntl.LOCK_UN)
