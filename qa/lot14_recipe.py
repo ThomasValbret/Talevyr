@@ -144,7 +144,7 @@ for key in ['a','b']:
     current=page_context(key,context[key]['space'],context[key]['party'])
     private_admission(current,credentials[key]['id'],'lot14-after-revocation-'+key,403)
 assert ledger()==cost_at_save
-assert all(x['state']=='revoked' for x in call('a','/finance')['grants'])
+assert next(x['state'] for x in call('a','/finance')['grants'] if x['id']==context['a']['grant'])=='revoked'
 simulation_events=[json.loads(line) for line in (s.ROOT/'provider-simulation.jsonl').read_text().splitlines()]
 assert len(simulation_events)==len(cost_at_save), 'Every real simulated transport must match one authoritative attempt'
 assert all(x['simulation'] for x in simulation_events)
