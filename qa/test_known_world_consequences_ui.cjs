@@ -28,7 +28,7 @@ test('only projected records and projected actor names are read, no hidden globa
  const f=fixture();try{f.w.state.live.view.state.canonicalConsequenceLedger={records:{secret:{value:{text:'HIDDEN_GLOBAL_WORLD'}}}};f.render([promise({promisorActorId:'hidden-npc',promisorActorIdName:'HIDDEN_NPC_NAME',fulfillmentCondition:{field:'SECRET_TECHNICAL_CONDITION'},isLie:'HIDDEN_TRUTH'}),{family:'clue',value:{text:'OTHER_FAMILY_CONTENT'}}]);const text=f.list().textContent;for(const secret of ['HIDDEN_GLOBAL_WORLD','HIDDEN_NPC_NAME','SECRET_TECHNICAL_CONDITION','HIDDEN_TRUTH','OTHER_FAMILY_CONTENT','hidden-npc'])assert(!text.includes(secret));assert.equal(f.commands,0)}finally{f.close()}
 });
 test('generated labels, conditions, scopes and terms are escaped before rendering',()=>{
- const f=fixture();try{const attack='<img src=x onerror=alert(1)>';f.render([material({label:attack,condition:'<script>bad()</script>',transformations:[attack]}),promise({text:attack,limits:attack,conditions:[attack],scope:attack})]);assert.equal(f.list().querySelectorAll('img,script').length,0);assert(f.list().textContent.includes(attack));assert(!f.list().innerHTML.includes('<img'));assert.equal(f.commands,0)}finally{f.close()}
+ const f=fixture();try{const attack='<img src=x onerror=alert(1)>';f.render([material({label:attack,condition:'<script>bad()</script>',transformations:[attack]}),promise({text:attack,offerText:attack,limits:attack,conditions:[attack],scope:attack})]);assert.equal(f.list().querySelectorAll('img,script').length,0);assert(f.list().textContent.includes(attack));assert(!f.list().innerHTML.includes('<img'));assert.equal(f.commands,0)}finally{f.close()}
 });
 test('a changed consequence rerenders even when other knowledge does not change',()=>{
  const f=fixture();try{f.render([material()]);assert(f.list().textContent.includes('Accès fermé'));f.render([material({condition:'functional',accessible:true})]);assert(f.list().textContent.includes('Fonction rétablie'));assert(f.list().textContent.includes('Accès possible'));assert(!f.list().textContent.includes('Réparation partielle'))}finally{f.close()}
@@ -41,4 +41,8 @@ test('ordinary reads do not send commands, affect drafts or expose absent access
 });
 test('a late projection from another branch is unavailable even for the same character',()=>{
  const f=fixture();try{f.render([promise({text:'UNCHANGED_KNOWN_PROMISE'})]);f.setSession('branch-b');f.w.talevyrRound.renderKnowledge();assert(!f.list().textContent.includes('UNCHANGED_KNOWN_PROMISE'));assert(f.list().textContent.includes('indisponibles'));f.w.state.live.view.sessionId='branch-b';f.render();assert(f.list().textContent.includes('UNCHANGED_KNOWN_PROMISE'));assert.equal(f.commands,0)}finally{f.close()}
+});
+
+test('the complete recorded personal offer preserves limits omitted from a summary',()=>{
+ const f=fixture();try{const full='Je peux aider aujourd’hui ; je ne promets pas un entretien régulier.';f.render([promise({text:'Aider au nettoyage.',offerText:full,limits:[],conditions:[]})]);assert(f.list().textContent.includes(full));assert(f.list().textContent.includes('Offre enregistrée — texte d’origine'));assert.equal(f.commands,0);f.render([promise({text:'Ancienne promesse sans capture complète.'})]);assert(!f.list().textContent.includes(full));assert(!f.list().textContent.includes('Offre enregistrée — texte d’origine'))}finally{f.close()}
 });

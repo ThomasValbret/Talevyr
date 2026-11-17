@@ -52,6 +52,7 @@
         add(details,'p',labels[value.status]?say(...labels[value.status]):say('État non précisé','State unspecified'));
         const promisor=roster.find(actor=>actor.id===value.promisorActorId)?.name;
         if(promisor)add(details,'p',say('Engagement de : ','Commitment by: ')+promisor);
+        if(typeof value.offerText==='string' && value.offerText.trim())add(details,'p',say('Offre enregistrée — texte d’origine : ','Recorded offer — original contribution: ')+value.offerText);
         for(const [field,label] of [['limits',say('Limite : ','Limit: ')],['conditions',say('Condition : ','Condition: ')],['scope',say('Portée : ','Scope: ')]]){
           for(const text of terms(value[field]))add(details,'p',label+text);
         }
