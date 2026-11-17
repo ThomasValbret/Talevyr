@@ -6,7 +6,7 @@ or grant a power. Updates are validated on a copy before any are committed.
 from copy import deepcopy
 import json
 import re
-from branch_demo.table_intents import asserted_text, normalized, intent_kind
+from branch_demo.table_intents import asserted_text, normalized, intent_kind, without_question_clauses
 
 
 def actors(state):
@@ -63,9 +63,11 @@ def _movement_requested(text):
     if intent_kind(text) == 'move':
         return True
     raw = re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"', ' ', str(text or ''))
-    raw_value = normalized(raw)
-    if re.search(r'\bje vais (?:a|au|aux|vers)\b', raw_value) and not re.search(r'\b(?:demain|plus tard|un jour|je compte|j espere)\b', raw_value):
-        return True
+    raw = without_question_clauses(raw)
+    for clause in re.split(r'[.!?;,\n]|\b(?:mais|puis|ensuite|but|then)\b',raw):
+        raw_value=normalized(clause)
+        if re.search(r'\bje vais (?:a|au|aux|vers)\b',raw_value) and not re.search(r'\b(?:demain|plus tard|un jour|je compte|j espere|si|if|je dis|je demande|je propose|je voudrais|j aimerais)\b',raw_value):
+            return True
     value = asserted_text(text)
     if not value:
         return False
@@ -282,6 +284,72 @@ def _destination_supported_by_declaration(destination, action_text, public_text)
     return shared >= 3 and shared / len(destination_tokens) >= 0.6
 
 
+
+def _movement_arrival_confirmed(actor, roster, *, acting_actor_id, destination, evidence, public_text):
+    """Bounded confirmation of the settled position, not a truth/route solver.
+
+    An exact quote of a departure is not an arrival. The quote must belong to
+    an affirmative arrival sentence naming the actor (or addressing the acting
+    character), with the destination in that same sentence. The existing
+    destination matcher retains its bounded shortening compatibility.
+    """
+    def spans(who,text):
+        name=' '.join(normalized(who.get('name','')).split())
+        if not name:return []
+        aliases=[name];first=name.split()[0]
+        if ' ' in name and sum(' '.join(normalized(a.get('name','')).split()).split()[:1]==[first] for a in roster.values())==1:aliases.append(first)
+        return [m.span() for alias in aliases for m in re.finditer(r'(?<!\w)'+re.escape(alias)+r'(?!\w)',text)]
+    quoted = ' '.join(normalized(evidence).split())
+    arrival = re.compile(r'\b(?:arriv(?:e|es|ee|ees|ent|ons|ez)|rejoins|rejoint|rejoignent|rejoignons|rejoignez|'
+                         r'atteins|atteint|atteignent|atteignons|atteignez|entr(?:e|es|ent|ons|ez)|'
+                         r'penetr(?:e|es|ent|ons|ez)|arriv(?:e|es|ed)|reach(?:es|ed)?|enter(?:s|ed)?|join(?:s|ed)?)\b')
+    for raw_sentence in re.split(r'(?<=[.!?])\s+|[\n]+', str(public_text or '')):
+        sentence = ' '.join(normalized(raw_sentence).split())
+        if quoted not in sentence or raw_sentence.rstrip().endswith('?'):
+            continue
+        # Guided travel to an explicit endpoint is a maintained contract: the
+        # full sentence supplies the endpoint even when each actor's quote is
+        # a fragment of the joint sentence.
+        guides_to_end = re.search(r'\b(?:guide(?:nt|s)?|conduit|conduisent)\b.{0,80}\bjusqu(?: a| au| aux)?\b', sentence)
+        if guides_to_end and re.search(r'\b(?:ne|n|pas|not|never|si|if|will|would)\b',guides_to_end.group()):
+            guides_to_end = None
+        predicates = list(arrival.finditer(sentence)) + ([guides_to_end] if guides_to_end else [])
+        for match in predicates:
+            prefix = sentence[:match.start()]
+            # Contrast clauses stay independent; a later named actor is not
+            # silently treated as the acting character's arrival.
+            clause_prefix = re.split(r'[,;]|\b(?:mais|but|puis|then)\b', prefix)[-1]
+            if re.search(r'\b(?:ne|n|pas|not|never|cannot|si|if|will|would|sera|serez|serons)\b', clause_prefix):
+                continue
+            positions = spans(actor,prefix)
+            second_person = actor.get('id') == acting_actor_id and bool(re.search(r'\b(?:tu|vous|you)\b', clause_prefix))
+            if second_person and re.search(r'\b(?:il|elle|ils|elles|he|she|they|qui|who)\b', clause_prefix):
+                second_person = False
+            if second_person and not guides_to_end:
+                address=list(re.finditer(r'\b(?:tu|vous|you)\b',prefix))[-1]
+                for other in roster.values():
+                    if other.get('id')==actor.get('id'):continue
+                    for start,_ in spans(other,prefix):
+                        if start>=address.end() and not re.fullmatch(r'\s*(?:et|and)\s*',prefix[address.end():start]):second_person=False
+            if positions:
+                own_end = max(end for _, end in positions)
+                later = [(other, pos) for other in roster.values() if other.get('id') != actor.get('id')
+                         for pos, _ in spans(other,prefix) if pos >= own_end]
+                # Joint subjects are allowed; following an explicitly named
+                # guide to the endpoint is checked separately above.
+                if later:
+                    first_later = min(pos for _, pos in later)
+                    connector=prefix[own_end:first_later]
+                    if not re.fullmatch(r'\s*(?:et|and)\s*',connector) and not (guides_to_end and re.search(r'\b(?:suit|suivent|suivez|accompagne|accompagnent|follows?|accompanies)\b',connector)):
+                        positions = []
+            guided_object=bool(guides_to_end and spans(actor,guides_to_end.group()))
+            if not positions and not second_person and not guided_object:
+                continue
+            if _destination_supported_by_declaration(destination, destination, sentence[match.start():]):
+                return True
+    return False
+
+
 def split_changes(text):
     match = re.search(r'<state_changes>(.*?)</state_changes>', text, re.S)
     if not match:
@@ -303,6 +371,7 @@ def instruction(state, actor_id, action_text):
             'Each row: {"op":"acquire|transfer|seize|drop|move","actorId":"id","mode":"gift|loan|return","sourceActorId":"holder id","evidence":"exact short phrase in your public prose",'
             '"item":"object label","targetActorId":"recipient id","location":"short destination name"}. '
             'Evidence is REQUIRED for EVERY row, including move. Quote an exact short sentence from your own public answer, never the player declaration or a fact outside that answer. '
+            'A departure, route heading, future plan or statement that the character has not arrived is NOT an arrival confirmation. Do not invent an intermediate destination label to turn departure into arrival. If the destination has not been reached, return no move row and do not announce it as reached. The exact evidence quote must name the actor (or address the acting character as tu/vous/you), affirm arrival/reaching/entering, and name the settled destination in the same sentence; a named guide leading the character to that endpoint is also supported. '
             'A movement row has exactly this shape: {"op":"move","actorId":"acting id","location":"short destination","evidence":"exact arrival sentence already narrated"}. '
             'For a transfer, actorId is the current holder and targetActorId is the new holder. Add mode="gift|loan|return" to every transfer row. Use the exact item label shown in that holder’s inventory. The evidence must quote the public sentence that confirms the handoff, name the NPC, and include a directionally correct confirmation: for a human-to-NPC transfer, quote the NPC accepting/receiving/taking/keeping the item (the human merely offering or handing it over is NOT acceptance); for NPC-to-human, quote the NPC giving/returning/handing it to the human. It may refer to an already identified item as “it” instead of repeating the full inventory label. '
             'A clear gift or loan can be accepted or refused by the recipient; do not apply an offer, question, showing, or mention unless the recipient accepts in the public answer. Use op transfer only for an accepted handoff. For an explicitly contested taking, use op seize only after a successful roll, name the NPC sourceActorId, preserve the established owner, and quote the confirmed taking. '
@@ -377,6 +446,8 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
             if not 2 <= len(destination) <= 120 or not _destination_supported_by_declaration(
                     destination, action_text, public_text):
                 raise ValueError('Destination absente ou imprécise.')
+            if not _movement_arrival_confirmed(actor, roster, acting_actor_id=actor_id, destination=destination, evidence=row.get('evidence',''), public_text=public_text):
+                raise ValueError('Arrivée du personnage à cette destination non confirmée par la narration.')
             actor['currentLocation'] = destination
             facts = [{'key': f'actor.{aid}.location', 'value': destination, 'visibility':'actors', 'visibleActorIds':[aid]}]
             if aid == actor_id:

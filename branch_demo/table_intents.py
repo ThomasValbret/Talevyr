@@ -7,6 +7,12 @@ def normalized(text):
     return re.sub(r'[^a-z0-9 ]', ' ', ''.join(c for c in unicodedata.normalize('NFKD', str(text).lower()) if not unicodedata.combining(c)))
 
 
+
+def without_question_clauses(text):
+    """A question is not an asserted act; a preceding sentence stays intact."""
+    return re.sub(r'[^.!?;\n]*\?', ' ', str(text or ''))
+
+
 def asserted_text(text):
     """Keep affirmative clauses; a negated verb is not an action.
 
@@ -18,10 +24,13 @@ def asserted_text(text):
     # Quoted acts, refusals, plans and orders to another actor are not an act
     # performed by the speaker. Keep later affirmative clauses independently.
     raw = re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"', ' ', raw)
+    raw = without_question_clauses(raw)
     clauses = re.split(r'[.!?;,\n]|\b(?:mais|puis|ensuite|but|then)\b', raw)
     result = []
     for clause in clauses:
         value = normalized(clause)
+        if re.search(r'\b(?:demain|plus tard|un jour|tomorrow|later|one day)\b', value):
+            continue
         if re.search(r'\b(?:renonce|renoncer|refuse|refuser|evite|eviter|abandonne|refuse to|decline|avoid|give up)\b', value):
             continue
         if re.search(r'\b(?:je demande|je propose|je dis|i ask|i tell|i suggest|je vais|je voudrais|j aimerais|i will|i would|si je|if i)\b', value):
