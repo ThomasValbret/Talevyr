@@ -1,0 +1,17 @@
+{
+  "phase": "initial",
+  "sha": "c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+  "space": "aec6f8d9-1339-4e10-bc44-286c14f29a1e",
+  "party": "5f6320e1-b544-4955-bbf4-cd0f5876ce07",
+  "native": "508fbe79-48c2-469a-a8c1-e06c0dfde279",
+  "preparation": {
+    "status": "already_playable",
+    "providerResult": "previous successful stages preserved"
+  },
+  "supplierClueCommitted": true,
+  "acquisitionReplayNoSecondAttempt": true,
+  "privateV2OperatorCommitted": true,
+  "realDockerEngine": true,
+  "realProviderAttempts": 0,
+  "simulatedAttempts": 10
+}

@@ -21,6 +21,8 @@ def send_once(payload,secret,timeout):
  replacement=ROOT/'supplier-response.txt'
  if task=='text' and replacement.exists():answer=replacement.read_text()
  else:answer=provider(user_prompt=user,provider='openai',model=payload['model'])['text']
+ if 'enrich_or_replace_scenario_plan' in task:
+  generated=json.loads(answer);generated.update(hiddenTruth='Le mécanisme du signal est simplement grippé; les habitants peuvent le réparer ensemble.',objective='Comprendre pourquoi le signal est interrompu et choisir si l’on souhaite aider.',leadWeb=[{'id':'signal_observer','playerView':'Le mécanisme de la tour peut être observé depuis la place.','hiddenMeaning':'Le grippage est visible sans ouvrir une serrure.','front':'Veilleurs'},{'id':'signal_question','playerView':'Les veilleurs savent quand le signal a cessé.','hiddenMeaning':'Ils ont entendu le mécanisme se bloquer.','front':'Veilleurs'}]);answer=json.dumps(generated,ensure_ascii=False)
  encoded=json.dumps(payload,ensure_ascii=False).encode();inp=max(1,len(encoded)//4);out=max(1,len(answer.encode())//4)
  usage={'prompt_tokens':inp,'completion_tokens':out,'total_tokens':inp+out,'prompt_tokens_details':{'cached_tokens':0}}
  response={'id':'SIMULATED-LOT15-'+uuid.uuid4().hex,'object':'chat.completion','model':payload['model'],'service_tier':payload.get('service_tier','default'),'choices':[{'index':0,'message':{'role':'assistant','content':answer},'finish_reason':'stop'}],'usage':usage,'_talevyr_simulation':True}

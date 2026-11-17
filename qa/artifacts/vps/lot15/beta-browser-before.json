@@ -1,0 +1,40 @@
+{
+  "phase": "before",
+  "sha": "c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+  "observation": "Actual Chromium on VPS to isolated loopback portal, real browser sessions/API/Docker. Internal HTTPS certificate explicitly accepted if used. No external client observation.",
+  "simulation": "Only upstream provider is simulated by isolated deployment; this browser never replaces API, authority, persistence or projections.",
+  "results": [
+    {
+      "who": "alice",
+      "width": 1280,
+      "knownVersion": "V1",
+      "privateV2Absent": true
+    },
+    {
+      "who": "bob",
+      "width": 1280,
+      "knownVersion": "V2"
+    },
+    {
+      "who": "alice",
+      "width": 390,
+      "knownVersion": "V1",
+      "privateV2Absent": true
+    },
+    {
+      "who": "bob",
+      "width": 390,
+      "knownVersion": "V2"
+    },
+    {
+      "questionThroughActualControl": true,
+      "explicitShareThroughActualControl": true,
+      "recipientGetsAttributedStatement": true
+    }
+  ],
+  "playerNarrativeRegieAndExports": 403,
+  "adminTwoCapturedInstants": true,
+  "adminExport": true,
+  "errors": [],
+  "realProviderAttempts": 0
+}
