@@ -1,0 +1,26 @@
+{
+  "candidate": "b0cea4321435196baf4c1b79eafcb3ca98d2b8c3",
+  "result": "stopped at generated-plan validation",
+  "fixture": "SIMULATION-UPSTREAM-ONLY",
+  "observation": "scenario_plan blocked_recoverable; historical fixture omitted hiddenTruth, objective and >=2 leadWeb entries required by generated-plan validator.",
+  "expected": "A valid generated-plan response passes unchanged validator.",
+  "attribution": "Supplier fixture contract incomplete; not evidence to weaken validator. A separate application recovery issue was found: unchanged finance configuration returned early and did not reset failed unfinished preparation tasks.",
+  "attempts": [
+    {
+      "id": "c5a9020862994dd8b73d03b3bfe00c92",
+      "phase": "scenario_plan",
+      "status": "completed",
+      "simulatedEstimatedUSD": 2.1625e-05,
+      "boundUSD": 0.00167425
+    },
+    {
+      "id": "5c0189f766904d6d952e6aae09362db4",
+      "phase": "scenario_plan",
+      "status": "completed",
+      "simulatedEstimatedUSD": 0.000343125,
+      "boundUSD": 0.00566825
+    }
+  ],
+  "paidCalls": 0,
+  "preserved": "Original DB, costs, reservations and initial.log retained; retry must use explicit new command and new attempt, never erase original result."
+}
