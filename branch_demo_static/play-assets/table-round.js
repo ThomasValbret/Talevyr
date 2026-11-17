@@ -13,16 +13,23 @@
     if (!sid || !actorId) throw new Error(say('Rejoignez votre personnage.','Join your character first.'));
     return getJson(`/api/play/sessions/${sid}/round/${op}`,{method:'POST',body:JSON.stringify({actorId,...body})});
   }
+  function knowledgeSource(row) {
+    const labels={observed_fact:['Observation acquise','Learned observation'],reported_statement:['Propos rapportés','Reported statement'],hypothesis:['Hypothèse','Hypothesis'],document:['Document consulté','Read document'],known_information:['Information connue — nature non précisée','Known information — kind unspecified'],own_biography:['Votre biographie','Your biography'],world_public:['Cadre connu','Known setting'],character_sheet:['Votre fiche','Your sheet'],character_brief:['Votre situation','Your situation'],own_objective:['Votre objectif','Your objective'],scenario_knowledge:['Connaissance du cadre','Setting knowledge'],shared_knowledge:['Information partagée','Shared information']};
+    const pair=labels[row.source]||labels[{observation:'observed_fact',testimony:'reported_statement',hypothesis:'hypothesis',document:'document'}[row.informationKind]];
+    let label=pair?say(...pair):say('Savoir accessible à votre personnage','Knowledge available to your character');
+    const id=row.attributedToActorId;if(id){const roster=Object.values(state.live.view?.state?.actors||{}).filter(Array.isArray).flat();const name=roster.find(a=>a.id===id)?.name;if(name)label+=' · '+say('selon ','according to ')+name;}
+    return label;
+  }
   function renderKnowledge() {
     const nextContext=currentSessionId()+':'+currentActorId();
     if(nextContext!==privateContext) { $('knowledge-question').value='';knowledgeSignature='';privateContext=nextContext; }
     const k=state.live.view?.view?.knowledge || {entries:[],answers:[]};
     const signature=JSON.stringify(k);if(signature===knowledgeSignature)return;knowledgeSignature=signature;
-    $('knowledge-entries').innerHTML=k.entries.map(r=>`<details class="knowledge-entry"><summary>${escapeHtml(r.title)}</summary><p>${escapeHtml(r.text).replace(/\n/g,'<br/>')}</p><button type="button" class="secondary small-button" data-knowledge-topic="${escapeHtml(r.id)}">${say('Interroger ce sujet','Ask about this topic')}</button></details>`).join('');
+    $('knowledge-entries').innerHTML=k.entries.map(r=>`<details class="knowledge-entry"><summary>${escapeHtml(r.title)}</summary><p class="knowledge-source">${escapeHtml(knowledgeSource(r))}</p><p>${escapeHtml(r.text).replace(/\n/g,'<br/>')}</p><button type="button" class="secondary small-button" data-knowledge-topic="${escapeHtml(r.id)}">${say('Interroger ce sujet','Ask about this topic')}</button></details>`).join('');
     $('knowledge-answers').innerHTML=k.answers.slice().reverse().map(r=>`<article class="knowledge-answer"><span class="private-tag">${say('Privé · MJ','Private · GM')}</span><h4>${escapeHtml(r.question)}</h4><p>${escapeHtml(r.answer).replace(/\n/g,'<br/>')}</p>${r.evidence?.length?`<button type="button" class="secondary small-button" data-share-knowledge="${escapeHtml(r.id)}">${say('Dire cela au groupe','Tell the group')}</button>`:''}</article>`).join('');
     for(const button of document.querySelectorAll('[data-knowledge-topic]'))button.onclick=()=>ask(button.dataset.knowledgeTopic);
     for(const button of document.querySelectorAll('[data-share-knowledge]'))button.onclick=async()=>{
-      button.disabled=true;try{await command('share',{answerId:button.dataset.shareKnowledge});$('knowledge-status').textContent=say('Connaissance partagée à voix haute.','Knowledge shared aloud.');await refreshLiveMirror({silent:true});}catch(e){$('knowledge-status').textContent=e.message;}finally{button.disabled=false;}
+      button.disabled=true;try{await command('share',{answerId:button.dataset.shareKnowledge});$('knowledge-status').textContent=say('Connaissance partagée à voix haute aux personnages présents.','Knowledge shared aloud with the characters present.');await refreshLiveMirror({silent:true});}catch(e){$('knowledge-status').textContent=e.message;}finally{button.disabled=false;}
     };
   }
   async function ask(topicId='') {
