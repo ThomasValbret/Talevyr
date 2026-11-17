@@ -4519,6 +4519,9 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
     opening = state.get('openingSceneFrame') if isinstance(state.get('openingSceneFrame'), dict) else {}
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
     actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
+    frame = state.get('campaignFrame') or {}
+    accepted_place = next((p for p in frame.get('locations', []) if p.get('id') == frame.get('sceneLocationId')), {})
+    location_ref = {'id': frame.get('sceneLocationId'), 'label': accepted_place.get('name', scene.get('location'))}
     npc_names = [str(row.get('name') or '') for row in (actors.get('npcs') or [])[:6] if isinstance(row, dict) and str(row.get('name') or '')]
     system = (
         'Tu es MJ présentateur pour une table de JDR papier assistée par IA. '
@@ -4531,14 +4534,14 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
         'tableBrief': str(config.get('prepNotes') or '').strip()[:1500],
         'language': str(config.get('language') or 'fr'),
         'requiredJsonShape': {
-            'locationRef': {'id': (state.get('campaignFrame') or {}).get('sceneLocationId'), 'label': scene.get('location')},
+            'locationRef': deepcopy(location_ref),
             'title': 'short scene title',
             'text': '2 or 3 compact paragraphs spoken by the GM at table opening',
             'openingPressure': 'visible pressure',
             'firstChoices': ['choice/question/action offered to players'],
             'memorySeeds': ['short persistent opening fact'],
         },
-        'locationContract': {'locationRef': {'id': (state.get('campaignFrame') or {}).get('sceneLocationId'), 'label': scene.get('location')}, 'rule':'Keep accepted place identity, actors and rules. A different place is an unaccepted proposal, never silently canon. Approved aliases are in campaignFrame.'},
+        'locationContract': {'locationRef': deepcopy(location_ref), 'allowedLabels': [location_ref['label'], *accepted_place.get('aliases', [])], 'rule':'Copy locationRef.id exactly. Copy locationRef.label exactly, or use only an explicitly listed allowedLabels value. Do not replace the label with a description, a sub-location or an invented alias. Put descriptive details in text. A different place requires a separate proposal and validation; it is never silently canon.'},
         'currentOpeningFrame': {'title': opening.get('title'), 'text': str(opening.get('text') or '')[:1200], 'location': opening.get('location')},
         'scene': {'location': scene.get('location'), 'objective': scene.get('objective'), 'danger': scene.get('danger')},
         'providerScenarioPlan': prepared.get('providerScenarioPlan') if isinstance(prepared.get('providerScenarioPlan'), dict) else {},
@@ -4607,6 +4610,8 @@ def _apply_provider_opening_frame_branch(state: dict[str, Any]) -> dict[str, Any
         recovery = _record_provider_recovery_fault(state, task_id='opening_frame', reason=str(exc), provider_cfg=cfg, role='gm_presenter', stage='opening_frame_preparation')
         return {'status': 'failed_recoverable', 'reason': str(exc)[:500], 'recovery': recovery}
 
+    from branch_demo.narrative_focus import reconcile_preplay_opening_location
+    reconcile_preplay_opening_location(state)
     opening = state.get('openingSceneFrame') if isinstance(state.get('openingSceneFrame'), dict) else {}
     opening['providerOverlay'] = deepcopy(provider_opening)
     opening['providerBinding'] = {'status': 'provider_enriched', 'appliedAt': _utc_stamp(), 'provider': str(cfg.get('provider') or ''), 'model': str(cfg.get('model') or ''), 'slotId': str(cfg.get('slotId') or ''), 'budget': deepcopy(budget)}

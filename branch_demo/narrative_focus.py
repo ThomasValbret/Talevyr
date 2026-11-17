@@ -87,7 +87,7 @@ def authoring_request(state, payload):
     payload['requiredJsonShape'].update({
         'hiddenTruth': 'the causal situation behind this scenario, consistent with every lead; no compulsory conspiracy',
         'objective': 'a concrete initial opportunity, not an obligation or prescribed ending',
-        'openingLocation': 'a specific place in the supplied world',
+        'openingLocation': 'copy the accepted opening place name or an explicitly approved alias from campaignFrame; describe a specific spot within it in openingPressure, not in the place name',
         'leadWeb': [{'id': 'stable id', 'playerView': 'a concrete accessible fact or opportunity',
                      'hiddenMeaning': 'how it fits the actual situation', 'front': 'existing front name'}],
     })
@@ -125,8 +125,15 @@ def replace_generated_plan(state, plan):
     scene = state.setdefault('scene', {})
     old_location = scene.get('location')
     scene['objective'] = str(raw['objective']).strip()
-    if str(raw.get('openingLocation') or '').strip():
-        scene['location'] = str(raw['openingLocation']).strip()
+    location = str(raw.get('openingLocation') or '').strip()
+    frame = state.get('campaignFrame') or {}
+    accepted_place = next((p for p in frame.get('locations', []) if p.get('id') == frame.get('sceneLocationId')), {})
+    if location and location in [accepted_place.get('name'), *accepted_place.get('aliases', [])]:
+        scene['location'] = location
+    elif location:
+        # Keep the author's proposal, but a descriptive openingLocation is not
+        # authority to move actors or redefine an accepted place's identity.
+        prepared['openingLocationProposal'] = {'label': location, 'status': 'not_applied', 'reason': 'Référence de lieu non validée; description conservée dans la proposition du scénario.'}
     scene['preparedSummary'] = str(plan.get('summary') or '')
     # Character previews and profession changes rebuild from this catalogue.
     # Keeping its bootstrap hook would silently resurrect the abandoned plot.
@@ -164,6 +171,48 @@ def replace_generated_plan(state, plan):
         summary='La préparation définitive remplace le cadrage provisoire, avant toute action de jeu.',
         facts=[{'key': 'scene.' + key, 'value': scene.get(key), 'label': key}
                for key in ('location', 'objective', 'danger')])
+
+
+def reconcile_preplay_opening_location(state):
+    """Repair only a known pre-play draft drift after a valid opening response.
+
+    Old captures and the accepted plan/cast checkpoints are never rewritten.
+    This is not a migration of played worlds or arbitrary scene positions.
+    """
+    if state.get('lobby', {}).get('phase') == 'in_play' or int(state.get('turn') or 0) > 0:
+        return False
+    frame = state.get('campaignFrame') or {}
+    place = next((p for p in frame.get('locations', []) if p.get('id') == frame.get('sceneLocationId')), {})
+    name = place.get('name')
+    scene = state.get('scene') or {}
+    old = scene.get('location')
+    prepared = state.get('preparedScenario') or {}
+    proposed = str(((prepared.get('providerScenarioPlan') or {}).get('raw') or {}).get('openingLocation') or '').strip()
+    if not name or old in [name, *place.get('aliases', [])] or not proposed or old != proposed:
+        return False
+    scene['location'] = name
+    affected = []
+    for bucket in ('humans', 'aiPlayers', 'npcs'):
+        for person in state.get('actors', {}).get(bucket, []):
+            if person.get('currentLocation') == old:
+                person['currentLocation'] = name
+                affected.append(person.get('id'))
+    for opening in [state.get('openingSceneFrame'), prepared.get('openingSceneFrame'), prepared.get('onboardingFrame')]:
+        if isinstance(opening, dict) and opening.get('location') == old:
+            opening['location'] = name
+    prepared['openingLocationProposal'] = {'label': proposed, 'status': 'not_applied', 'reason': 'L’ouverture validée conserve le lieu accepté; la description proposée ne redéfinit pas sa position.'}
+    from branch_demo.temporal_memory import append_canonical_event
+    append_canonical_event(state, kind='preparation_location_reconciled', source='validated_opening', canonicality='state_checkpoint',
+        summary='Avant le jeu, le cadrage validé rétablit la référence de lieu acceptée; la proposition descriptive antérieure reste conservée.',
+        facts=[{'key': 'scene.location', 'value': name, 'label': 'Lieu de scène accepté'}],
+        details={'previousLocation': old, 'acceptedLocationId': place['id'], 'affectedActorIds': affected, 'provenance': 'providerScenarioPlan.raw.openingLocation'})
+    if isinstance(state.get('worldMemory'), dict):
+        # Only provisional pre-play caches are rebuilt, as in initial plan
+        # acceptance. The timeline and old snapshots remain historical evidence.
+        from branch_demo.engine import _initial_world_memory
+        state['worldMemory'] = _initial_world_memory(scene=scene, opening_scene_frame=state.get('openingSceneFrame') or {}, policy=state['worldMemory'].get('policy', 'session_ephemeral'))
+        state.pop('worldContinuityRuntime', None)
+    return True
 
 
 def live_focus(state, actor, action_text, resolution):
