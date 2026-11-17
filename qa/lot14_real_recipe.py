@@ -182,7 +182,7 @@ class Recipe:
         result=self.call('/finance/grants/'+self.ctx['grant'],'DELETE',{});before=self.ledger();self.ctx['revokedUtc']=utc();self.persist()
         # Public funded configuration must refuse before any transport. No action
         # is invented in the historical campaign or silently replayed here.
-        command='revocation-check-'+uuid.uuid4().hex
+        command=self.ctx.setdefault('revocationCheckCommand','revocation-check-'+uuid.uuid4().hex);self.persist()
         response=self.client.post(URL+'/api/beta'+self.base+'/prepare',json={},headers={'Origin':self.origin,'X-Beta-CSRF':self.csrf,'X-Command-Id':command})
         after=self.ledger();assert {r['attempt_id'] for r in before['rows']}=={r['attempt_id'] for r in after['rows']},'Revocation check admitted an attempt'
         self.ctx['revocation']={'status':result,'publicPrepareStatus':response.status_code,'newAttemptIds':[],'limitation':'A completed checkpoint may be returned without transport; private admission refusal is qualified separately'};self.persist();return self.ctx['revocation']
@@ -192,7 +192,7 @@ class Recipe:
     def suggest(self):return gameplan(self.view(),self.ctx['game']['actor'],len(self.ctx['contributions']))
     def report(self):
         spend=self.ledger();rows=spend['rows'];report={k:v for k,v in self.ctx.items() if k in ('kind','startedUtc','budgetUsd','source','sha','space','party','keyProvenance','contributions','restart','resume','revocation')}
-        report.update(endedUtc=utc(),contributionCount=len(self.ctx['contributions']),finance={k:v for k,v in spend.items() if k!='rows'},attempts=rows,realAttempts=len(rows),limits=['Synthetic seat driven by Codex; not independent human players','Not a general narrative quality qualification','All unknown usages retain their authoritative reservations','Narrative judgments must refer to captured before/after snapshots and regie steps'])
+        report.update(endedUtc=utc(),contributionCount=len(self.ctx['contributions']),finance={k:v for k,v in spend.items() if k!='rows'},attempts=rows,recordedAttempts=len(rows),engagedOrPossiblySentAttempts=sum(r['status'] not in ('reserved','not_sent') for r in rows),notSentAttempts=sum(r['status']=='not_sent' for r in rows),limits=['Synthetic seat driven by Codex; not independent human players','Not a general narrative quality qualification','All unknown usages retain their authoritative reservations','Narrative judgments must refer to captured before/after snapshots and regie steps'])
         write_private(EXPECTED/'real-result.json',self.clean(report));return report
 
 def gameplan(view,actor_id,index):
