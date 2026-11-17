@@ -1,0 +1,50 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_public_action_consumes_explicit_prepared_mode_without_fabricated_clock[repaired] _
+
+game = (<starlette.testclient.TestClient object at 0x70e930810e10>, 'b8608772-be32-4b66-b12f-11101c1ee2c5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70e930b4fce0>
+material = 'repaired'
+
+    @pytest.mark.parametrize('material',['partially_repaired','repaired'])
+    def test_public_action_consumes_explicit_prepared_mode_without_fabricated_clock(game,monkeypatch,material):
+     from branch_demo import prepared_objectives as po
+     from branch_demo.session_authority import authority_snapshot
+     c,sid,cap,actor,s=setup(game,monkeypatch,'placeholder')
+     ref=(s.get('campaignFrame')or{})['sceneLocationId']
+     p=proposal();p['completionMode']='canonical_requirements';p['consequenceReferences'][0]['locationId']=ref
+     # Separate technical witness initialization; normal creation/browser proof is separate.
+     po.install(s,po.validate(s,p));s['scene'].update(progress=0,status='active',objective=p['objective'])
+     text='L’appui est stabilisé, mais la vanne reste inutilisable.' if material=='partially_repaired' else 'La vanne est réparée et son écoulement fonctionne à nouveau.'
+     row={'family':'location_state','consequenceId':'sluice-latch','actorId':actor,'evidence':text,'data':{'locationId':ref,'label':'Vanne de répartition','condition':material,'accessible':material=='repaired'}}
+     response=text+'<gm_ruling>{"mode":"accept","outcome":"final"}</gm_ruling><canonical_consequences>'+json.dumps([row],ensure_ascii=False)+'</canonical_consequences>'
+     from branch_demo import providers
+     monkeypatch.setattr(providers,'call_chat_provider',lambda **kw:{'text':response,'provider':kw['provider'],'model':kw['model']})
+     persist(sid,s);before_xp=engine._get_actor_by_id(s,actor)['progression']['xp']
+     body={'actorId':actor,'text':'Je règle l’appui, puis le joint du mécanisme.','expressionClass':'declared_intent'}
+     rev=authority_snapshot(sid)['revision'];key='ordinary-direct-material-'+material
+     h={'X-Table-Capability':cap,'X-Command-Id':key,'X-Expected-Revision':str(rev)}
+     r=c.post('/api/play/sessions/'+sid+'/action',json=body,headers=h);assert r.status_code==200,r.text
+     after=engine._load_session_state(sid)
+     assert after['scene']['progress']==0,'No clock-filling bonus'
+     assert after['scene']['status']==('resolved'if material=='repaired'else'active'), {'resolution':after.get('lastResolution'),'proposals':after.get('canonicalConsequenceProposals'),'contract':after['scene'].get('preparedObjective'),'records':after.get('canonicalConsequenceLedger',{}).get('records')}
+     assert engine._get_actor_by_id(after,actor)['progression']['xp']==before_xp+(2 if material=='repaired'else 0)
+>    assert after['lastResolution']['actorProgression']==engine._get_actor_by_id(after,actor)['progression'],'The returned summary includes the actual closure reward'
+E    AssertionError: The returned summary includes the actual closure reward
+E    assert {'level': 1, ...tAdvances': 0} == {'level': 1, ...tAdvances': 0}
+E
+E      Omitting 3 identical items, use -vv to show
+E      Differing items:
+E      {'xp': 0} != {'xp': 2}
+E      Use -v to get more diff
+
+tests/test_ordinary_preparation.py:120: AssertionError
+=============================== warnings summary ===============================
+../../talevyr-beta-env/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /opt/talevyr-beta-env/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ordinary_preparation.py::test_public_action_consumes_explicit_prepared_mode_without_fabricated_clock[repaired]
+1 failed, 1 passed, 18 deselected, 1 warning in 3.28s

@@ -117,6 +117,7 @@ def test_public_action_consumes_explicit_prepared_mode_without_fabricated_clock(
  assert after['scene']['progress']==0,'No clock-filling bonus'
  assert after['scene']['status']==('resolved'if material=='repaired'else'active'), {'resolution':after.get('lastResolution'),'proposals':after.get('canonicalConsequenceProposals'),'contract':after['scene'].get('preparedObjective'),'records':after.get('canonicalConsequenceLedger',{}).get('records')}
  assert engine._get_actor_by_id(after,actor)['progression']['xp']==before_xp+(2 if material=='repaired'else 0)
+ assert after['lastResolution']['actorProgression']==engine._get_actor_by_id(after,actor)['progression'],'The returned summary includes the actual closure reward'
  if material=='repaired':assert engine._player_state_projection(after)['scene']['completionReason']=='validated_material_effect'
  replay=c.post('/api/play/sessions/'+sid+'/action',json=body,headers=h)
  assert replay.status_code==200 and replay.json()['authority']['duplicate']
@@ -142,3 +143,16 @@ def test_prepared_completion_is_not_reused_for_a_new_scene_or_rewritten_goal():
  s['scene']['objective']='Un autre objectif';assert not po.canonical_mode(s)
  s['scene']['objective']=p['objective'];s['scene']['id']='next-scene';assert not po.canonical_mode(s)
  po.invalidate(s);assert 'completionRequirements'not in s['scene']
+
+
+def test_authorized_scene_transition_does_not_carry_old_prepared_goal(game,monkeypatch):
+ from branch_demo import prepared_objectives as po
+ from branch_demo.session_authority import issue_capability,authority_snapshot
+ c,sid,cap,actor,s=setup(game,monkeypatch,'OK');p=proposal();p['completionMode']='canonical_requirements';p['consequenceReferences'][0]['locationId']=s['campaignFrame']['sceneLocationId']
+ s['scene']['objective']=p['objective'];po.install(s,po.validate(s,p));persist(sid,s)
+ host=issue_capability(sid,role='operator')['token']
+ r=c.post('/api/play/sessions/'+sid+'/scene/transition',json={'location':'Atelier suivant','objective':'Discuter de la suite.'},headers={'X-Table-Capability':host,'X-Command-Id':'ordinary-authorized-next-scene','X-Expected-Revision':str(authority_snapshot(sid)['revision'])})
+ assert r.status_code==200,r.text
+ after=engine._load_session_state(sid)
+ assert after['scene']['objective']=='Discuter de la suite.'
+ assert 'completionRequirements'not in after['scene'] and 'preparedObjective'not in after['scene']

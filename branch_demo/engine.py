@@ -12660,6 +12660,8 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         for bucket in ('humans', 'aiPlayers'):
             for row in ((state.get('actors') or {}).get(bucket) or []):
                 _grant_actor_xp(row, 2, reason='scene_resolved')
+        if actor is not None:
+            progression = deepcopy(actor.get('progression'))
 
     runtime_effects = _runtime_effects_from_resolution(action_kind=resolution.action_kind, resolution=resolution, harm_effect=harm_effect)
     turn_state = _runtime_turn_state(state)

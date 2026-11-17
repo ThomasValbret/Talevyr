@@ -1,0 +1,9 @@
+{
+  "baselineApplication": "8252c14fc2602f2cdfad89ab8e7ab624c90b88a1",
+  "test": "test_v296_inter_scene_world_persistence.py::test_authoritative_transition_route_and_public_projection",
+  "observed": "Anonymous transition receives401; old fixture expects428",
+  "sameFailureOnCandidate": true,
+  "baselineLogSha256": "8bc6afa961c5671d02e5cbd68040dd48a0ee62f0ddf1e8d59f9445bb8fa21922",
+  "treatment": "Do not weaken authority or assertions. Pure12 tests and new authorized-transition public-handler witness pass separately. Mixed run reloads main/db/engine modules, so B/A fixtures must execute in independent processes.",
+  "notAddedToSixV281Exceptions": true
+}

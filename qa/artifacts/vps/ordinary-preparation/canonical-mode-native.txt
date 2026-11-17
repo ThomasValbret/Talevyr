@@ -29,7 +29,7 @@ material = 'repaired'
      assert after['scene']['progress']==0,'No clock-filling bonus'
 >    assert after['scene']['status']==('resolved'if material=='repaired'else'active')
 E    AssertionError: assert 'active' == 'resolved'
-E      
+E
 E      - resolved
 E      + active
 

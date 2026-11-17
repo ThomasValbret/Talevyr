@@ -9,8 +9,8 @@ client = <starlette.testclient.TestClient object at 0x71a347496490>
 >       c1 = _create_campaign(client, 'B synthetic campaign C1', 2, 61001)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_lot_b_rpg_authority_boundary.py:90: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lot_b_rpg_authority_boundary.py:90:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 tests/test_lot_b_rpg_authority_boundary.py:58: in _create_campaign
     response = client.post('/api/play/bootstrap', json={
 /opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:1144: in post
@@ -119,7 +119,7 @@ branch_demo/regie.py:236: in __call__
 branch_demo/router.py:1027: in api_play_bootstrap
     operator = issue_capability(session['sessionId'], role='operator')
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 session_id = 'd8258fff-434f-4d15-94d7-066593a12973', role = 'operator'
 seat_id = '', actor_id = '', scopes = None
@@ -152,8 +152,8 @@ client = <starlette.testclient.TestClient object at 0x71a347496490>
 >       c1 = _create_campaign(client, 'B synthetic campaign C1', 2, 61001)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_lot_b_rpg_authority_boundary.py:90: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lot_b_rpg_authority_boundary.py:90:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 tests/test_lot_b_rpg_authority_boundary.py:58: in _create_campaign
     response = client.post('/api/play/bootstrap', json={
 /opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:1144: in post
@@ -262,7 +262,7 @@ branch_demo/regie.py:236: in __call__
 branch_demo/router.py:1027: in api_play_bootstrap
     operator = issue_capability(session['sessionId'], role='operator')
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 session_id = 'd8258fff-434f-4d15-94d7-066593a12973', role = 'operator'
 seat_id = '', actor_id = '', scopes = None
@@ -295,8 +295,8 @@ client = <starlette.testclient.TestClient object at 0x71a347496490>
 >       c1 = _create_campaign(client, 'B synthetic campaign C1', 2, 61001)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_lot_b_rpg_authority_boundary.py:90: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lot_b_rpg_authority_boundary.py:90:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 tests/test_lot_b_rpg_authority_boundary.py:58: in _create_campaign
     response = client.post('/api/play/bootstrap', json={
 /opt/talevyr-beta-env/lib/python3.14/site-packages/httpx/_client.py:1144: in post
@@ -405,7 +405,7 @@ branch_demo/regie.py:236: in __call__
 branch_demo/router.py:1027: in api_play_bootstrap
     operator = issue_capability(session['sessionId'], role='operator')
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 session_id = 'd8258fff-434f-4d15-94d7-066593a12973', role = 'operator'
 seat_id = '', actor_id = '', scopes = None
@@ -445,12 +445,12 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71a347fa09d0>
             stagedLaunch=True,waitForPlayers=True,managerCode='manager-5',joinCode='join-5',
             characterAuthorshipMode='ai_assisted_partial',playerBiographySubmissionMode='full_biography',seed=779).model_dump())
 
-tests/test_talevyr_lot5_integration.py:25: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_talevyr_lot5_integration.py:25:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 branch_demo/engine.py:9793: in create_game_session
     project = _projects_api().create_project(project_payload['name'], json.dumps(project_payload), None, None)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 name = 'JDR Demo — Lot 5'
 data = '{"name": "JDR Demo \\u2014 Lot 5", "nodes": [], "edges": [], "customStateSchema": [], "graphBindings": [], "isAsync":...ission"}, "saveSlots": [{"name": "autosave", "kind": "initial", "sessionId": null, "note": "Initial campaign slot"}]}}'
@@ -482,12 +482,12 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71a3470b4b90>
             stagedLaunch=True,waitForPlayers=True,managerCode='manager-5',joinCode='join-5',
             characterAuthorshipMode='ai_assisted_partial',playerBiographySubmissionMode='full_biography',seed=779).model_dump())
 
-tests/test_talevyr_lot5_integration.py:25: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_talevyr_lot5_integration.py:25:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 branch_demo/engine.py:9793: in create_game_session
     project = _projects_api().create_project(project_payload['name'], json.dumps(project_payload), None, None)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 name = 'JDR Demo — Lot 5'
 data = '{"name": "JDR Demo \\u2014 Lot 5", "nodes": [], "edges": [], "customStateSchema": [], "graphBindings": [], "isAsync":...ission"}, "saveSlots": [{"name": "autosave", "kind": "initial", "sessionId": null, "note": "Initial campaign slot"}]}}'
