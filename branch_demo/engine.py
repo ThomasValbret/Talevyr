@@ -4237,6 +4237,9 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'Only when the objective really depends on a material condition: define its optional completionRequirements and consequenceReferences together. Use stable lowercase hyphenated IDs; reference accepted location IDs. A future reference is not an already established material fact. For open/social/exploration objectives omit both fields. Do not prescribe a single action or force participation.',
         ],
     }
+    if config.get('scenarioMode') != 'generate':
+        user['requiredJsonShape'].pop('completionRequirements', None)
+        user['requiredJsonShape'].pop('consequenceReferences', None)
     from branch_demo.launch_round import opening_instruction
     system += '\n' + opening_instruction(state)
     from branch_demo.narrative_focus import authoring_request
