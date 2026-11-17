@@ -16286,7 +16286,7 @@ def _build_prompt_dossier(*, language: str, world: PackRecord, ruleset: PackReco
         'Let a healthy scene breathe: over-intervention risk is a reason to stay lighter, not to add another decorative GM push.',
     ])
 
-    return {
+    dossier = {
         'profileId': prompt_profile.id if prompt_profile else DEFAULT_PROMPT_PROFILE_ID,
         'profileTitle': prompt_profile.title if prompt_profile else 'Structured AI GM',
         'summary': str((guidance or {}).get('summary') or ''),
@@ -16321,6 +16321,9 @@ def _build_prompt_dossier(*, language: str, world: PackRecord, ruleset: PackReco
         'scenarioGenerationPlanText': generation_plan_text,
         'beatSeedKitText': beat_seed_kit_text,
     }
+    from branch_demo.narrative_focus import bind_bootstrap_scenario_prompts
+    bind_bootstrap_scenario_prompts(dossier, prepared_scenario, custom_sections)
+    return dossier
 
 
 def _build_hidden_engine_plan(*, prompt_dossier: dict[str, Any], provider_settings: dict[str, Any], gm_mode: str, director_stack: dict[str, Any]) -> dict[str, Any]:

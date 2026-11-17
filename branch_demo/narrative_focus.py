@@ -100,6 +100,72 @@ def authoring_request(state, payload):
     return payload
 
 
+_SCENARIO_PROMPT_SEGMENTS = ('campaignFrameText', 'campaignFoundryText', 'scenarioFrame', 'scenarioGenerationPlanText', 'beatSeedKitText')
+_SCENARIO_PROMPT_COMPOSITES = ('gmMasterPrompt', 'narratorPrompt', 'campaignGenesisPrompt', 'perceptionPrompt', 'gmAssistPrimer')
+
+
+def bind_bootstrap_scenario_prompts(dossier, prepared, custom_sections):
+    """Attest compiled derivatives; explicit prompt overrides remain authored."""
+    from branch_demo.characters import private_frame_hash
+    authored = any(value and key != 'prepNotes' for key, value in custom_sections.items())
+    dossier['bootstrapScenarioPromptBinding'] = {
+        'source': 'bootstrap_prompt_dossier_v1',
+        'summaryHash': private_frame_hash(prepared.get('summary')),
+        'segments': {key: private_frame_hash(dossier.get(key)) for key in _SCENARIO_PROMPT_SEGMENTS},
+        'composites': {key: {'hash': private_frame_hash(dossier.get(key)), 'authored': authored} for key in _SCENARIO_PROMPT_COMPOSITES},
+    }
+
+
+def refresh_accepted_scenario_prompts(state, plan):
+    """Refresh unchanged server-compiled scenario parts, never played history."""
+    if state.get('config', {}).get('scenarioMode') != 'generate' or state.get('lobby', {}).get('phase') == 'in_play' or int(state.get('turn') or 0) > 0:
+        return []
+    from branch_demo.characters import private_frame_hash
+    dossier = state.get('promptDossier') or {}
+    binding = dossier.get('bootstrapScenarioPromptBinding') or {}
+    if binding.get('source') != 'bootstrap_prompt_dossier_v1':
+        return []  # Never invent provenance for existing campaigns/drafts.
+    prepared = state.get('preparedScenario') or {}
+    raw = plan.get('raw') or {}
+    summary = '\n'.join(filter(None, [str(plan.get('summary') or ''),
+        'Hidden truth: ' + str(raw.get('hiddenTruth') or ''),
+        'Lead web: ' + '; '.join(str(r.get('id') or '') + ': ' + str(r.get('playerView') or '') for r in prepared.get('leadWeb', [])),
+        'Fronts: ' + '; '.join(str(r.get('name') or '') for r in prepared.get('fronts', []))]))
+    if binding.get('summaryHash') == private_frame_hash(prepared.get('summary')):
+        prepared['summary'] = summary
+        binding['summaryHash'] = private_frame_hash(summary)
+    scene = state.get('scene') or {};cfg = state.get('config') or {}
+    replacements = {
+        'campaignFrameText': 'Campaign frame: ' + str(plan.get('title') or '') + '; openingStyle=' + str(cfg.get('openingStyle') or 'standard') + '; source=accepted_provider_plan.',
+        'campaignFoundryText': summary,
+        'scenarioFrame': '\n'.join([
+            'Campaign: ' + str((state.get('content', {}).get('world') or {}).get('title') or '') + ' / ' + str(plan.get('title') or ''),
+            'Objective: ' + str(scene.get('objective') or ''), 'Danger: ' + str(scene.get('danger') or ''),
+            'Location: ' + str(scene.get('location') or ''), 'Prepared scenario: ' + str(plan.get('summary') or ''),
+            'Opening frame: ' + str((state.get('openingSceneFrame') or {}).get('text') or ''),
+            'Prep notes: ' + str(cfg.get('prepNotes') or '')]),
+        'scenarioGenerationPlanText': json.dumps({k: plan.get(k) for k in ('title', 'summary', 'fronts', 'beats', 'npcHooks')}, ensure_ascii=False),
+        'beatSeedKitText': '',
+    }
+    eligible = {key: (dossier[key], value) for key, value in replacements.items()
+                if key in dossier and binding.get('segments', {}).get(key) == private_frame_hash(dossier[key])}
+    archived = {}
+    for key, origin in binding.get('composites', {}).items():
+        if key not in _SCENARIO_PROMPT_COMPOSITES or origin.get('authored') or origin.get('hash') != private_frame_hash(dossier.get(key)):
+            continue
+        value = dossier[key]
+        for old, new in sorted(eligible.values(), key=lambda row: len(row[0]), reverse=True):
+            if old:value = value.replace(old, new)
+        if value != dossier[key]:
+            archived[key] = dossier[key];dossier[key] = value;origin['hash'] = private_frame_hash(value)
+    for key, (old, new) in eligible.items():
+        if old != new:archived[key] = old
+        dossier[key] = new;binding['segments'][key] = private_frame_hash(new)
+    if archived:
+        state.setdefault('preparationArtifacts', {}).setdefault('events', []).append({'kind': 'bootstrap_scenario_prompts_refreshed', 'source': 'accepted_provider_plan', 'archived': archived, 'authoredOrEditedPromptsPreserved': [key for key in _SCENARIO_PROMPT_COMPOSITES if key not in archived]})
+    return list(archived)
+
+
 def replace_generated_plan(state, plan):
     """Replace bootstrap fiction atomically; authored catalogue scenarios stay intact."""
     if state.get('config', {}).get('scenarioMode') != 'generate':
@@ -161,6 +227,7 @@ def replace_generated_plan(state, plan):
     state.setdefault('promptDossier', {})['preparedScenarioSummary'] = scene['preparedSummary']
     scenario = state.setdefault('content', {}).setdefault('scenario', {})
     scenario.update(title=plan.get('title') or scenario.get('title'), summary=scene['preparedSummary'])
+    refresh_accepted_scenario_prompts(state, plan)
     # These are pre-play caches, not a played world's memories. Rebuild them
     # from the authored baseline so a future revisit cannot revive old fiction.
     from branch_demo.engine import _initial_world_memory
