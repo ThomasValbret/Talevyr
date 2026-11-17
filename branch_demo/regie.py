@@ -89,6 +89,17 @@ def put_snapshot(c,value):
     payload=json.dumps(clean(value),ensure_ascii=False,sort_keys=True);key=hashlib.sha256(payload.encode()).hexdigest()
     c.execute('INSERT OR IGNORE INTO snapshots VALUES (?,?)',(key,payload));return key
 
+def capture_validation(*, kind, decision, reason, proposal, context=None):
+    """Attach a validator decision to the current diagnostic request, not fiction.
+
+    In particular a rejected preview survives an engine state rollback. Accepted
+    previews are deliberately not described as committed consequences.
+    """
+    rows=CURRENT.get().get('validations')
+    if not enabled() or not isinstance(rows,list):return
+    rows.append(clean({'kind':kind,'decision':decision,'reason':clean_technical_error(reason),
+                       'proposal':proposal,'context':context,'at':utc()}))
+
 def state(sid):
     if not sid:return None
     path=os.environ.get('DB_PATH')
@@ -227,7 +238,7 @@ class CaptureMiddleware:
         # Only actionable requests and final player projections; no streaming fragments.
         tracked=scope['method'] in ('POST','PATCH') or scope['path'].endswith('/view')
         if not tracked:return await self.app(scope,receive,send)
-        headers=dict(scope['headers']);step=uuid.uuid4().hex;before=state(sid);token=CURRENT.set({'sid':sid,'step':step,'command':headers.get(b'x-command-id',b'').decode(),'path':scope['path'],'acceptedAt':utc(),'beta':scope.get('state',{}).get('beta_context')})
+        headers=dict(scope['headers']);step=uuid.uuid4().hex;before=state(sid);token=CURRENT.set({'sid':sid,'step':step,'command':headers.get(b'x-command-id',b'').decode(),'path':scope['path'],'acceptedAt':utc(),'beta':scope.get('state',{}).get('beta_context'),'validations':[]})
         body=[];result=[];status=0;started=utc()
         async def received():
             event=await receive()
@@ -248,7 +259,7 @@ class CaptureMiddleware:
             if scope['path']=='/api/play/bootstrap' and status==200 and sid:
                 from branch_demo.ai_costs import attach_dedicated
                 attach_dedicated(os.environ.get('TALEVYR_REGIE_RUN','regie'),sid)
-            payload={'beta':scope.get('state',{}).get('beta_context'),'request':clean(decode(body)),'response':clean(decode(result)),'status':status,'path':scope['path'],'query':{k:v for k,v in __import__('urllib.parse',fromlist=['parse_qs']).parse_qs(scope.get('query_string',b'').decode()).items() if k in {'actorId','seatId'}},'command':CURRENT.get().get('command'),'applicationSha':os.environ.get('TALEVYR_APP_SHA','non capturé')}
+            payload={'beta':scope.get('state',{}).get('beta_context'),'request':clean(decode(body)),'response':clean(decode(result)),'status':status,'path':scope['path'],'query':{k:v for k,v in __import__('urllib.parse',fromlist=['parse_qs']).parse_qs(scope.get('query_string',b'').decode()).items() if k in {'actorId','seatId'}},'command':CURRENT.get().get('command'),'validations':CURRENT.get().get('validations',[]),'applicationSha':os.environ.get('TALEVYR_APP_SHA','non capturé')}
             with db() as c:
                 c.execute('INSERT INTO steps VALUES (?,?,?,?,?,?,?,?,?)',(step,os.environ.get('TALEVYR_REGIE_RUN','regie'),sid,scope['method'],started,utc(),put_snapshot(c,before),put_snapshot(c,state(sid)),json.dumps(payload,ensure_ascii=False)))
             CURRENT.reset(token)

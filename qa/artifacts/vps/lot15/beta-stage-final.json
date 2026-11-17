@@ -1,0 +1,52 @@
+{
+  "sha": "c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+  "portalPid": 2207537,
+  "portalModuleHashes": {
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/app.py": "33386b79d832cfa3cb42f07057b27ba734d3a7627a1d29e9bed6c7867bf44975",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/store.py": "60bad6125fe9e93fc9baf78478b44b4416a34cf6d9b5c718bb417dfea50f262c",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/operations.py": "e81fb49c0c5fe02e490dc45308233215b0a499e5aa5e99b17d721eb5529029ef",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/game_bridge.js": "f1342e9b3d6cdbe1a8eb62eadab58aea0d333ed282d4108c143e989a99baea41",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/portal.html": "72989b368a19f3e35aa3a6fe36da06e934aeda57031a64c50625bc1f2a4ab6a4",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/finance.py": "2a87478cc52c345d49d466650fe015d99ac6183cd0c16d334ad0d3e2d823c1a6",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/finance.html": "defeb806c807213cd2ecdbd1e0c9347c893f912e5ba4a1a69888b3c65663497d",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/finance_ui.js": "740d60c7aa623ea54041e8213a996f8d597985e5b14068c27279c3a3012e9607",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/regie_portal.py": "fc5e8e1c6e83a1297a891bb669b65457c01f73f373090f20d9e424da5c8c8eb0",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/regie.html": "e81f8b1f1e74e05eb0939da12ecb650fd2b382f707302e59bfd73ffd590a73e6"
+  },
+  "transportPid": 2211968,
+  "transportModuleHashes": {
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/finance.py": "2a87478cc52c345d49d466650fe015d99ac6183cd0c16d334ad0d3e2d823c1a6",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/store.py": "60bad6125fe9e93fc9baf78478b44b4416a34cf6d9b5c718bb417dfea50f262c",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/branch_demo/regie.py": "855f1e7f10e37925bf35a712d49126e88cc89071850e295230d36fc2dcd7ab48",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/branch_demo/providers.py": "d631a07d8ff206cb3d74d5036cecb2c833a92bd9ebce6a9d3fb1eca67e014a93",
+    "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0/beta/provider_transport.py": "0b47c3830d7c00c5fadec612473ae1be7e08e33616749f9cb498d7e9c3cd411d"
+  },
+  "supplierWrapper": {
+    "pid": 2211968,
+    "source": "/opt/talevyr-operations/lot15-qa/lot15_supplier.py",
+    "sha256": "e78c0224d8e2fc779a5e5fc2a8e4aa264e6dba25b58e97060a12677e49dca5d5",
+    "simulation": "supplier send_once only",
+    "realProviderAttempts": 0
+  },
+  "engine": {
+    "sha": "c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+    "space": "aec6f8d9-1339-4e10-bc44-286c14f29a1e",
+    "pid": 1,
+    "profile": "rpg",
+    "engine": "/app/branch_demo/engine.py",
+    "engineSha256": "3cec43e6de9de1a8f71e902354227704e6f75b7e3f8572b60727f916106a93bb",
+    "syntheticSpace": true,
+    "simulation": false,
+    "controlledTransport": true
+  },
+  "image": "sha256:4bc383948375a17d22c2d6e729394ae3841d13605b97a3008cef148eeaeb2414",
+  "simulatedAttempts": 11,
+  "realProviderAttempts": 0,
+  "knownSimulatedEstimateUsd": 0.004933375,
+  "simulatedReservationsUsd": 0,
+  "activeRecipeDelegations": 0,
+  "rateFixture": "Aged only isolated synthetic throttle starts by901s after repeated successful harness logins hit429; no live counter or authentication code changed.",
+  "readinessFixture": "First restore after Docker restart returned503 before worker readiness; subsequent same command after authenticated private health used actual receipt, no data reset.",
+  "oldServiceModified": false,
+  "providerStoppedAfterRecipe": true
+}

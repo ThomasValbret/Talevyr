@@ -130,7 +130,11 @@ def _apply_fact_mutation(state: dict[str, Any], event: dict[str, Any], mutation:
     store = state['canonicalFacts']
     facts = store['facts']
     previous = facts.get(key) if isinstance(facts.get(key), dict) else None
-    if previous is not None and previous.get('value') == mutation.get('value') and str(previous.get('visibility') or 'shared') == str(mutation.get('visibility') or 'shared'):
+    if (previous is not None and previous.get('value') == mutation.get('value')
+            and str(previous.get('visibility') or 'shared') == str(mutation.get('visibility') or 'shared')
+            and set(previous.get('visibleActorIds') or []) == set(mutation.get('visibleActorIds') or [])
+            and str(previous.get('label') or key) == str(mutation.get('label') or key)
+            and str(previous.get('category') or 'state') == str(mutation.get('category') or 'state')):
         return previous
 
     version = {
@@ -185,6 +189,7 @@ def _update_actor_beliefs_from_event(state: dict[str, Any], event: dict[str, Any
                 'label': str(fact.get('label') or fact.get('key') or ''),
                 'category': str(fact.get('category') or 'state'),
                 'sourceEventId': event_id,
+                'factVersionSeq': int(fact.get('validFromSeq') or event.get('seq') or 0),
                 'learnedAtSeq': int(event.get('seq') or 0),
                 'learnedAt': str(event.get('occurredAt') or ''),
                 'status': 'believed_current',
@@ -282,6 +287,56 @@ def seed_initial_timeline(state: dict[str, Any], *, source: str = 'session_creat
     )
 
 
+def actor_known_fact(state: dict[str, Any], key: str, actor_id: str) -> dict[str, Any] | None:
+    """The value actually learned, never the latest global value behind that key."""
+    ensure_temporal_memory(state)
+    actor = state['actorBeliefRuntime']['actors'].get(str(actor_id or ''), {})
+    fact = actor.get('facts', {}).get(str(key))
+    if not isinstance(fact, dict) or 'value' not in fact:
+        return None
+    return deepcopy(fact)
+
+
+def share_known_fact_snapshots(state: dict[str, Any], *, source_actor_id: str,
+                               recipient_ids: list[str], snapshots: list[dict[str, Any]],
+                               event: dict[str, Any]) -> list[str]:
+    """Learn the speaker's recorded answer without rewriting the world fact.
+
+    Called only with server-built answer evidence, never a client-supplied fact.
+    An older answer remains that version even if the speaker later learns more.
+    Existing newer knowledge is retained; speech is still recorded in the event.
+    """
+    ensure_temporal_memory(state)
+    runtime = state['actorBeliefRuntime']
+    actor_ids = {str(a.get('id')) for a in _actor_rows(state)}
+    learned = []
+    if source_actor_id not in actor_ids or event.get('actorId')!=source_actor_id:
+        return learned
+    source_keys=set(runtime['actors'][source_actor_id].get('facts') or {})
+    for recipient in dict.fromkeys(recipient_ids):
+        if recipient == source_actor_id or recipient not in actor_ids or not _event_visible_to_actor(event,recipient):
+            continue
+        row = runtime['actors'][recipient]
+        for snapshot in snapshots:
+            key = str(snapshot.get('key') or '')
+            if not key or key not in source_keys or 'value' not in snapshot:
+                continue
+            version = int(snapshot.get('factVersionSeq') or snapshot.get('learnedAtSeq') or 0)
+            previous = row['facts'].get(key) or {}
+            prior_version = int(previous.get('factVersionSeq') or previous.get('learnedAtSeq') or 0)
+            if previous and prior_version > version:
+                continue
+            known = deepcopy(snapshot)
+            known.update(sourceEventId=event['id'], learnedAtSeq=event['seq'],
+                         learnedAt=event['occurredAt'], sourceActorId=source_actor_id,
+                         factVersionSeq=version, status='believed_current')
+            row['facts'][key] = known
+            learned.append(key)
+        row['updatedAt'] = event['occurredAt']
+    runtime['updatedAt'] = event['occurredAt']
+    return list(dict.fromkeys(learned))
+
+
 def actor_temporal_projection(state: dict[str, Any], actor_id: str, *, max_events: int = 8, max_facts: int = 12) -> dict[str, Any]:
     ensure_temporal_memory(state)
     runtime = state['actorBeliefRuntime']
@@ -319,11 +374,11 @@ def _compact_value(value: Any, *, limit: int = 180) -> str:
 def actor_temporal_prompt_frame(state: dict[str, Any], actor_id: str, *, max_events: int = 5, max_facts: int = 8) -> str:
     projection = actor_temporal_projection(state, actor_id, max_events=max_events, max_facts=max_facts)
     lines = [
-        'Campaign memory (only events/facts this character could know; newer facts supersede older ones):'
+        'Campaign memory (only events/facts this character could know; unseen updates are not known):'
     ]
     facts = [row for row in (projection.get('facts') or []) if not str(row.get('key') or '').startswith('scene.')]
     if facts:
-        lines.append('Known current facts:')
+        lines.append('Facts as learned (may be outdated; not universal certainty):')
         for row in facts:
             lines.append(f"- {row.get('label') or row.get('key')}: {_compact_value(row.get('value'))}")
     events = [row for row in (projection.get('events') or []) if str(row.get('kind') or '') not in {'session_state_established', 'legacy_snapshot_import'}]
@@ -374,20 +429,25 @@ def canonical_temporal_prompt_frame(state: dict[str, Any], *, max_events: int = 
         and str(row.get('kind') or '') not in {'session_state_established', 'legacy_snapshot_import'}
         and (not actor_id or _event_visible_to_actor(row, actor_id))
     ][-max(1, max_events):]
-    facts = [
-        row for row in (state['canonicalFacts'].get('facts') or {}).values()
-        if isinstance(row, dict) and not str(row.get('key') or '').startswith('scene.')
-        and (not actor_id or _fact_visible_to_actor(row, actor_id))
-    ]
-    facts.sort(key=lambda row: (int(row.get('validFromSeq') or 0), str(row.get('key') or '')), reverse=True)
+    if actor_id:
+        # A private later version must neither replace nor erase the earlier
+        # version this actor actually learned.
+        facts = list((state['actorBeliefRuntime']['actors'].get(actor_id, {}).get('facts') or {}).values())
+        facts = [deepcopy(row) for row in facts if isinstance(row, dict) and not str(row.get('key') or '').startswith('scene.')]
+        facts.sort(key=lambda row: (int(row.get('learnedAtSeq') or 0), str(row.get('key') or '')), reverse=True)
+    else:
+        facts = [row for row in (state['canonicalFacts'].get('facts') or {}).values()
+                 if isinstance(row, dict) and not str(row.get('key') or '').startswith('scene.')]
+        facts.sort(key=lambda row: (int(row.get('validFromSeq') or 0), str(row.get('key') or '')), reverse=True)
     facts = facts[:max(1, max_facts)]
-    lines = ['Canonical campaign timeline (authoritative; newer facts supersede older ones):']
+    lines = [('Campaign timeline (actor-known versions; unseen updates are not known):' if actor_id
+              else 'Canonical campaign timeline (authoritative; newer facts supersede older ones):')]
     if actor_id:
         lines.append('Knowledge scope: only shared facts and facts this acting character has actually learned; omit another seat’s private discoveries.')
     if facts:
-        lines.append('Current facts:')
+        lines.append('Facts as learned by this actor:' if actor_id else 'Current facts:')
         for row in facts:
-            scope = str(row.get('visibility') or 'shared')
+            scope = 'actor_known_version' if actor_id else str(row.get('visibility') or 'shared')
             suffix = '' if scope == 'shared' else f' [{scope}]'
             lines.append(f"- {row.get('label') or row.get('key')}: {_compact_value(row.get('value'))}{suffix}")
     if events:

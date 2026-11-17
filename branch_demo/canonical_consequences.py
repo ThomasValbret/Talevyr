@@ -7,7 +7,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from typing import Any
 
-from branch_demo.temporal_memory import append_canonical_event, ensure_temporal_memory
+from branch_demo.temporal_memory import append_canonical_event, ensure_temporal_memory, actor_known_fact
 from branch_demo.character_evolution import normalize_development_signals
 
 
@@ -64,6 +64,11 @@ def _canonical_fact_key(family: str, consequence_id: str) -> str:
     return f'consequence.{family}.{consequence_id}'
 
 
+def canonical_consequence_key(family: str, consequence_id: str) -> str:
+    """The existing canonical identity normalization, shared by typed consumers."""
+    return _canonical_fact_key(str(family), _slug(consequence_id, str(family)))
+
+
 def _relationship_consequence_id(actor_a: str, actor_b: str) -> str:
     return _slug('-'.join(sorted([str(actor_a or ''), str(actor_b or '')])), 'relationship')
 
@@ -116,6 +121,7 @@ def _normalize_family_payload(state: dict[str, Any], family: str, data: dict[str
         row.setdefault('status', 'discovered')
         row.setdefault('discoveredByActorIds', [])
         row.setdefault('label', row.get('text') or consequence_id)
+        row.setdefault('informationKind', 'unspecified')
     elif family == 'relationship':
         participants = [str(value) for value in (row.get('actorIds') or []) if str(value)]
         if len(participants) < 2:
@@ -305,7 +311,9 @@ def apply_canonical_consequence(
         comparable_new = deepcopy(normalized)
         comparable_current.pop('updatedAt', None)
         comparable_new.pop('updatedAt', None)
-        if comparable_current == comparable_new and not development_signals:
+        if (comparable_current == comparable_new and not development_signals
+                and str(current_fact.get('visibility') or 'shared') == str(visibility or 'shared')
+                and set(current_fact.get('visibleActorIds') or []) == set(visible_actor_ids or [])):
             ledger = ensure_consequence_ledger(state)
             existing = ledger.get('records', {}).get(key) if isinstance(ledger.get('records'), dict) else None
             return {'event': None, 'record': deepcopy(existing or {'key': key, 'family': family, 'consequenceId': consequence_id, 'value': normalized}), 'unchanged': True}
@@ -538,7 +546,23 @@ def consequence_summary(state: dict[str, Any], *, actor_id: str = '', max_items:
             continue
         if actor_id and key not in known_keys:
             continue
-        records.append(deepcopy(record))
+        if actor_id:
+            known = actor_known_fact(state, key, actor_id)
+            if not known or not isinstance(known.get('value'), dict):
+                continue
+            event = next((e for e in state['canonicalTimeline'].get('events', [])
+                          if e.get('id') == known.get('sourceEventId')), {})
+            records.append({'key': key, 'family': str(known.get('category') or key.split('.')[1]),
+                            'consequenceId': str(known['value'].get('id') or key.split('.', 2)[-1]),
+                            'value': deepcopy(known['value']), 'eventId': str(known.get('sourceEventId') or ''),
+                            'eventSeq': int(known.get('learnedAtSeq') or 0),
+                            'updatedAt': str(known.get('learnedAt') or ''),
+                            'visibility': str(event.get('visibility') or 'actors'),
+                            'visibleActorIds': list(event.get('visibleActorIds') or [actor_id]) if event.get('visibility') != 'shared' else [],
+                            'knowledgeStatus': str(known.get('status') or 'believed_current'),
+                            'label': str(known.get('label') or '')})
+        else:
+            records.append(deepcopy(record))
     records.sort(key=lambda row: (int(row.get('eventSeq') or 0), str(row.get('key') or '')), reverse=True)
     counts: dict[str, int] = {}
     for row in records:
@@ -553,6 +577,31 @@ def consequence_summary(state: dict[str, Any], *, actor_id: str = '', max_items:
 
 
 _GM_PROPOSAL_PATTERN = re.compile(r"<canonical_consequences>\s*(\[.*?\])\s*</canonical_consequences>", re.IGNORECASE | re.DOTALL)
+
+
+def consequence_proposal_instruction(max_items: int = 1) -> str:
+    """Executable clue example; evidence is provenance, not semantic truth."""
+    example=[{'family':'clue','consequenceId':'observed-seal',
+              'summary':'Un sceau bleu est observé sur le document.',
+              'evidence':'Le document porte un sceau bleu.',
+              'visibility':'shared',
+              'data':{'label':'Sceau bleu sur le document','text':'Le document porte un sceau bleu.',
+                      'informationKind':'observation'}}]
+    return (f'Optional ≤{max(0,int(max_items))} grounded consequence proposal(s). Never fabricate a missing label, audience or grounding evidence. '
+            'A genuinely new, narratively established element may receive a new stable consequenceId; reuse its identity for updates. '
+            'Supported families: commitment, possession, injury, clue, relationship, npc_status, location_state. '
+            'For family clue, data.label is required; data.text carries useful content. '
+            'Other minimum data: commitment{promisorActorId,text}, possession{itemLabel,holderActorId}, injury{actorId}, '
+            'relationship{actorIds:[two existing IDs]}, npc_status{npcId}, location_state{locationId}. '
+            'An information clue cannot grant movement, possession, statistics, harm, progress or rewards. '
+            'data.informationKind may be observation, testimony, hypothesis or document. '
+            'A canonical clue records the observation, statement, hypothesis or document, not universal truth of its content. '
+            'For attributed testimony, data.attributedToActorId must refer to an existing actor. '
+            'Evidence must quote the published account exactly; a quote is provenance, never proof of world truth. '
+            'Private/scoped proposals require explicit authorized commitment, not same-call auto-commit. '
+            'The shared default follows the existing table policy; never change an explicit private scope to shared. '
+            'Executable example only when this observation actually occurred (do not copy this sample into an unrelated scene): '
+            '<canonical_consequences>'+json.dumps(example,ensure_ascii=False,separators=(',',':'))+'</canonical_consequences>.')
 
 
 def split_gm_consequence_proposals(text: str, *, max_items: int = 1) -> tuple[str, list[dict[str, Any]]]:
@@ -593,7 +642,7 @@ def split_gm_consequence_proposals(text: str, *, max_items: int = 1) -> tuple[st
             'evidence': str(row.get('evidence') or '')[:240],
             'actorId': str(row.get('actorId') or '')[:160],
             'targetActorIds': [str(v)[:160] for v in (row.get('targetActorIds') or []) if str(v)][:8],
-            'visibility': str(row.get('visibility') or 'shared') if str(row.get('visibility') or 'shared') in {'shared', 'actors'} else 'shared',
+            'visibility': str(row.get('visibility') or 'shared')[:40],
             'visibleActorIds': [str(v)[:160] for v in (row.get('visibleActorIds') or []) if str(v)][:12],
             'data': deepcopy(data),
         })
@@ -611,9 +660,12 @@ def queue_gm_consequence_proposals(state: dict[str, Any], proposals: list[dict[s
     for proposal in proposals[:5]:
         visible_ids = [aid for aid in (proposal.get('visibleActorIds') or []) if str(aid) in actors]
         actor_id = str(proposal.get('actorId') or '')
-        if actor_id and actor_id not in actors:
+        if actor_id and actor_id not in actors and proposal.get('family')!='clue':
             actor_id = ''
         target_ids = [aid for aid in (proposal.get('targetActorIds') or []) if str(aid) in actors]
+        if proposal.get('family')=='clue':
+            visible_ids=[str(aid) for aid in (proposal.get('visibleActorIds') or [])]
+            target_ids=[str(aid) for aid in (proposal.get('targetActorIds') or [])]
         row = {
             'id': f'proposal-{uuid.uuid4().hex[:12]}',
             'status': 'pending',
@@ -667,7 +719,14 @@ def _grounded_proposal_shape_valid(state: dict[str, Any], proposal: dict[str, An
         aid = str(data.get('actorId') or proposal.get('actorId') or '')
         return aid in actors, 'invalid_injury_shape'
     if family == 'clue':
-        return bool(str(data.get('label') or '').strip()), 'invalid_clue_shape'
+        if not isinstance(data.get('label'),str) or not data['label'].strip():return False, 'invalid_clue_shape'
+        if 'text' in data and not isinstance(data['text'],str):return False, 'invalid_clue_content'
+        if not isinstance(data.get('informationKind','unspecified'),str) or data.get('informationKind', 'unspecified') not in {'unspecified','observation','testimony','hypothesis','document'}:return False, 'invalid_clue_information_kind'
+        if data.get('attributedToActorId') and str(data['attributedToActorId']) not in actors:return False, 'invalid_clue_source_actor'
+        if 'discoveredByActorIds' in data and not isinstance(data['discoveredByActorIds'],list):return False, 'invalid_clue_actor_reference'
+        refs=[proposal.get('actorId')]+list(proposal.get('targetActorIds') or [])+list(proposal.get('visibleActorIds') or [])+list(data.get('discoveredByActorIds') or [])
+        if any(str(aid) not in actors for aid in refs if aid):return False, 'invalid_clue_actor_reference'
+        return True, 'invalid_clue_shape'
     if family == 'relationship':
         ids = [str(v) for v in (data.get('actorIds') or []) if str(v)]
         return len(ids) == 2 and all(v in actors for v in ids) and ids[0] != ids[1], 'invalid_relationship_shape'
@@ -722,6 +781,9 @@ def process_gm_consequence_proposals(
         if not auto_commit_grounded_shared:
             live['reviewReason'] = 'policy_queue_only'
             continue
+        if str(live.get('visibility') or 'shared') not in {'shared','actors'}:
+            live['reviewReason']='invalid_consequence_visibility'
+            continue
         if not shared:
             live['reviewReason'] = 'private_or_scoped_requires_explicit_commit'
             continue
@@ -731,6 +793,12 @@ def process_gm_consequence_proposals(
         if not valid_shape:
             live['reviewReason'] = shape_reason
             continue
+        if family=='clue' and (live.get('data') or {}).get('attributedToActorId'):
+            source_actor=_actors(state).get(str(live['data']['attributedToActorId'])) or {}
+            source_name=_normalized_evidence_text(source_actor.get('name'))
+            if not source_name or source_name not in public_haystack:
+                live['reviewReason']='source_attribution_not_in_published_account'
+                continue
         grounded_data = deepcopy(live.get('data') or {})
         # Same-call GM metadata may establish grounded world consequences, but it
         # may never auto-promote a psychological adaptation.  Durable development

@@ -794,6 +794,24 @@ def _sync_inventory_from_equipment(actor: dict[str, Any]) -> None:
     actor['inventory'] = _flatten_equipment(actor)[:12]
 
 
+def _required_clue_known(state: dict[str, Any], requirement: dict[str, Any], acting_actor_id: str) -> bool:
+    """An authored knowledge condition, not a bonus or a semantic truth verdict."""
+    from branch_demo.temporal_memory import actor_known_fact
+    from branch_demo.canonical_consequences import canonical_consequence_key
+    cid=str(requirement.get('consequenceId') or '').strip()
+    actor_id=str(requirement.get('actorId') or acting_actor_id or '')
+    if not cid or not actor_id:
+        return False
+    key=canonical_consequence_key('clue',cid)
+    cid=key.split('.',2)[-1]
+    record=((state.get('canonicalConsequenceLedger') or {}).get('records') or {}).get(key)
+    known=actor_known_fact(state,key,actor_id)
+    value=known.get('value') if known else None
+    return bool(isinstance(record,dict) and record.get('family')=='clue'
+                and isinstance(value,dict) and str(value.get('id') or '')==cid
+                and str(value.get('status') or '') in {'discovered','confirmed','verified'})
+
+
 def _grant_actor_xp(actor: dict[str, Any], amount: int, *, reason: str = '') -> dict[str, int]:
     progression = _normalize_progression(actor.get('progression'))
     if amount <= 0:
@@ -6988,6 +7006,8 @@ def _attempt_role_text_with_fault_containment(state: dict[str, Any], *, role: st
                 except ValueError as exc:
                     last_reason = str(exc)
                     mutation_repair_reason = last_reason
+                    from branch_demo.regie import capture_validation
+                    capture_validation(kind='state_changes_parse', decision='rejected', reason=last_reason, proposal=result.get('text'))
                     _record_runtime_fault_event(state, role=role_name, status='invalid_output', stage=stage, reason=last_reason, cfg=cfg)
                     continue
             if role_name == 'gm_presenter' and '<gm_ruling>' in raw_provider_text:
@@ -7031,6 +7051,9 @@ def _attempt_role_text_with_fault_containment(state: dict[str, Any], *, role: st
                 except ValueError as exc:
                     validation = {'ok': False, 'reason': str(exc)}
                     mutation_repair_reason = str(exc)
+                if auxiliary_state_changes is not None:
+                    from branch_demo.regie import capture_validation
+                    capture_validation(kind='state_changes_preview', decision='accepted_preview' if validation.get('ok') else 'rejected', reason=str(validation.get('reason') or ''), proposal=auxiliary_state_changes, context=mutation_context)
             if validation.get('ok'):
                 effective_stage = 'repair_normalize_if_possible' if normalized.get('repairs') else stage
                 recovered = (index > 0) or effective_stage != 'normal_attempt'
@@ -12451,7 +12474,18 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
                      and str((row.get('value') or {}).get('previousHolderActorId') or '') == original_holder))
             for row in possession_records if isinstance(row, dict)
         )
-    if scene['progress'] >= scene.get('clockTarget', 4) and acquisition_objective_unmet:
+    required_clue=scene.get('completionRequiredClue')
+    clue_objective_unmet=isinstance(required_clue,dict) and not _required_clue_known(state,required_clue,actor_id)
+    if scene['progress'] >= scene.get('clockTarget', 4) and clue_objective_unmet:
+        # The examination can progress and earn action XP; it cannot claim a
+        # knowledge-dependent completion using an unknown/rejected clue or Bob's
+        # private current value. No clue IDs/private labels enter player prose.
+        scene['status']='active'
+        scene['completionBlockedBy']='canonical_clue_not_known'
+        _append_history(state,_history_event('system','Table',
+            'La progression de l’examen est conservée, mais l’information requise n’a pas encore été acquise ou partagée avec le personnage concerné. L’objectif reste ouvert.',
+            details={'reason':'canonical_clue_not_known'}))
+    elif scene['progress'] >= scene.get('clockTarget', 4) and acquisition_objective_unmet:
         # A full scene clock cannot stand in for the concrete acquisition the
         # objective names. Keep the scene actionable until the canonical
         # possession consequence is validated (a partial roll may still add
@@ -15239,6 +15273,13 @@ def _physical_resolution_translation(*, state: dict[str, Any], actor_name: str, 
                 item = removed[0][1]
                 outcome_clause = (f"Le transfert de {item} entre {giver} et {receiver} est confirmé dans leurs inventaires."
                                   if fr else f"The transfer of {item} between {giver} and {receiver} is confirmed in their inventories.")
+            elif action_kind == 'search' and total_progress > 0 and not added:
+                from branch_demo.canonical_consequences import consequence_summary
+                old_clues = {r['key']: r.get('value') for r in consequence_summary(pre_mutation_state, actor_id=actor_id, max_items=10000).get('records', []) if r.get('family') == 'clue'}
+                new_clues = [r for r in consequence_summary(state, actor_id=actor_id, max_items=10000).get('records', []) if r.get('family') == 'clue' and old_clues.get(r['key']) != r.get('value')]
+                if not new_clues:
+                    outcome_clause = ('L’examen progresse, sans nouvelle acquisition enregistrée.' if fr
+                                      else 'The examination progresses, without a newly recorded acquisition.')
     if total_progress > 0 and total_threat > 0:
         pressure_clause = f"Progression +{total_progress} et pression +{total_threat}." if fr else f"Progress +{total_progress} and pressure +{total_threat}."
     elif total_progress > 0:
@@ -24140,10 +24181,8 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
         capture_policy = consequence_capture_policy(state)
         max_consequence_proposals = int(capture_policy.get('maxProposalsPerGmCall') or 0) if str(capture_policy.get('mode') or '') == 'same_call_bounded' else 0
         if max_consequence_proposals > 0:
-            final_prompt += (
-                f"\nOptional ≤{max_consequence_proposals} grounded consequence proposal(s), never invent: "
-                '<canonical_consequences>[{"family":"commitment|possession|injury|clue|relationship|npc_status|location_state","consequenceId":"id","evidence":"exact phrase","data":{}}]</canonical_consequences>.'
-            )
+            from branch_demo.canonical_consequences import consequence_proposal_instruction
+            final_prompt += '\n'+consequence_proposal_instruction(max_consequence_proposals)
         opportunity_policy = scene_opportunity_policy(state)
         if bool(opportunity_policy.get('enabled')) and bool(opportunity_policy.get('sameCallDisposition')):
             final_prompt += (
