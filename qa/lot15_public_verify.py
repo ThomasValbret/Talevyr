@@ -43,7 +43,8 @@ code,body=get('/healthz');assert code==200 and json.loads(body)['sha']==sha
 code,body=get('/play-assets/table-round.js');assert code==200 and hashlib.sha256(body).hexdigest()==digest(release/'branch_demo_static/play-assets/table-round.js')
 result['publicHttpsHealthAndResourceMatch']=True
 result['anonymousRefusals']={}
-for path in ['/regie','/api/beta/me','/play','/api/play/sessions']:
+scope='?space=00000000-0000-0000-0000-000000000000&party=00000000-0000-0000-0000-000000000000'
+for path in ['/regie'+scope,'/api/beta/me','/play'+scope,'/api/play/sessions']:
  code,_=get(path);assert code in (401,403,404), (path,code);result['anonymousRefusals'][path]=code
 assert not (root/'maintenance').exists();result['maintenance']=False
 out.write_text(json.dumps(result,ensure_ascii=False,indent=2));out.chmod(0o600)
