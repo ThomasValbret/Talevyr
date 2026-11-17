@@ -78,3 +78,9 @@ test('reconnection restores the author draft and original unconfirmed request wi
  const shared=new Map(),a=fixture({storage:shared});try{await tick();a.replace(async()=>{throw Error('network unavailable')});const input=a.d.getElementById('table-declaration-input');input.value='Brouillon à retrouver';input.dispatchEvent(new a.w.Event('input'));await a.ui.submit();assert.equal(a.ui.getPending().length,1);}finally{a.close()}
  const b=fixture({storage:shared});try{await tick();assert.equal(b.d.getElementById('table-declaration-input').value,'Brouillon à retrouver');assert.equal(b.ui.getPending().length,1);assert.equal(b.calls.filter(c=>c.options.method==='POST').length,0);assert(b.d.getElementById('beta-contribution-list').textContent.includes('Envoi non confirmé'));}finally{b.close()}
 });
+
+test('received contributions remain outside the native scene loading visibility gate',async()=>{
+ const f=fixture();try{await tick();const scene=f.d.getElementById('table-play-section');assert(scene.classList.contains('hidden'));const panel=f.d.getElementById('beta-contributions');assert(!panel.closest('#table-play-section'));assert(!panel.closest('.hidden'));assert(panel.isConnected);
+ f.rows.push({id:'waiting-context',user:'alice',native:f.ctx.native,actorId:f.ctx.actor,text:'Texte durable pendant le chargement',type:'scene',status:'waiting',receivedAt:1700000000,reason:'Autre résolution en cours.'});await f.ui.poll();assert(panel.textContent.includes('Texte durable pendant le chargement'));assert(scene.classList.contains('hidden'),'reading the receipt does not force a scene projection open');
+ }finally{f.close()}
+});
