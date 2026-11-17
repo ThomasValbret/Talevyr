@@ -1,0 +1,63 @@
+{
+  "recordedUtc": "2026-11-17T19:29:49.319300+00:00",
+  "codeReference": "dfc447325e6edc34c045ba2b62c132620dd550a2",
+  "kind": "Read-only captured-opening inspection and pure validator replay on in-memory copies; no application launch or live database writes",
+  "historicalCapture": {
+    "path": "/var/lib/talevyr-ordinary-preparation/stage/control/captures/corrected-opening.json",
+    "appSha": "ea9e947d441125c02f27a4f3694dd86109ac0e66",
+    "sceneLocation": "Gué des cendres",
+    "sceneLocationId": "gu_des_cendres",
+    "playerPositions": {
+      "player_human_1": null,
+      "player_human_2": null
+    },
+    "playerLocationFactsPresent": false,
+    "projections": {
+      "alice": {
+        "playerLocation": null,
+        "sceneLocation": "Gué des cendres"
+      },
+      "bob": {
+        "playerLocation": null,
+        "sceneLocation": "Gué des cendres"
+      }
+    }
+  },
+  "classification": {
+    "projectionLoss": "Refuted: projection faithfully reads missing actor.currentLocation; no scene fallback",
+    "initialization": "Actor normalizer drops supplied currentLocation and bootstrap lacks human position establishment",
+    "historicalWorldState": "Presence of both PJ at opening is not canonically established; narration does not replace a position event"
+  },
+  "validatorReplay": {
+    "publicResponse": "La vanne est réparée et sa fonction est rétablie.",
+    "proposal": {
+      "family": "location_state",
+      "consequenceId": "sluice-latch",
+      "actorId": "player_human_1",
+      "evidence": "La vanne est réparée et sa fonction est rétablie.",
+      "data": {
+        "locationId": "gu_des_cendres",
+        "label": "Vanne",
+        "condition": "repaired",
+        "accessible": true
+      }
+    },
+    "resolution": "accepted",
+    "cases": [
+      {
+        "actorPosition": null,
+        "committed": 1,
+        "reviewReason": "exact_evidence_match"
+      },
+      {
+        "actorPosition": "Marais du miroir",
+        "committed": 1,
+        "reviewReason": "exact_evidence_match"
+      }
+    ],
+    "conclusion": "Known target location was checked, but local actor presence was not."
+  },
+  "sourceUnchanged": true,
+  "realProviderAttempts": 0,
+  "G2Retried": false
+}
