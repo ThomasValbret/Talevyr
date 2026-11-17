@@ -76,3 +76,15 @@ def test_metadata_allowlist_drops_secret_arbitrary_keys():
     finance=event['financial_meta'];assert finance=={'currency':'USD','estimated_nusd':12,'branch_id':'00000000-0000-4000-8000-000000000001'}
     wire=_to_chiasme_batch({'events':[event],'run_id':'run'})
     assert wire['attempts'][0]['meta']['finance']==finance
+
+def test_provider_validation_command_step_uses_stable_safe_reference(tmp_path,monkeypatch):
+    from beta import store,finance,finance_telemetry
+    monkeypatch.setattr(store,'ROOT',tmp_path)
+    import json
+    with finance.db() as c:
+        c.execute("INSERT INTO attempts(id,run,step,sid,phase,status,bound,cost,started,payload) VALUES (?,?,?,?,?,?,?,?,?,?)",('safe-attempt','run','command:provider-validation','native','scenario_plan','completed',.01,.0001,'2026-11-17T00:00:00+00:00',json.dumps({'connectionAlias':'alias','request':{'model':'gpt-6-luna'},'response':{'service_tier':'flex'},'usage':{'prompt_tokens':2,'completion_tokens':1},'currency':'USD'})))
+        c.execute('INSERT INTO financial_context(attempt,owner,space,party,native,credential,grant_id,cost_nusd,bound_nusd,command) VALUES (?,?,?,?,?,?,?,?,?,?)',('safe-attempt','owner','space','party','native','credential','grant',100000,10000000,'command'))
+    result=finance_telemetry.queue_attempt('safe-attempt');assert result['queued']
+    pending=json.loads(next(finance_telemetry.spool().glob('*.pending.json')).read_text())
+    assert pending['events'][0]['step_id'].startswith('step-') and ':' not in pending['events'][0]['step_id']
+    assert finance_telemetry.queue_attempt('safe-attempt')['run_id']==result['run_id']

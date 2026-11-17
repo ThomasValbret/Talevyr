@@ -114,7 +114,7 @@ def make_attempt_event(
         if re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(financial_meta.get('pricing_date',''))):safe_finance['pricing_date']=financial_meta['pricing_date']
         if financial_meta.get('requested_mode') in ('flex','default'):safe_finance['requested_mode']=financial_meta['requested_mode']
         if isinstance(financial_meta.get('simulation'),bool):safe_finance['simulation']=financial_meta['simulation']
-        for key in ('source_run_hash','command_hash'):
+        for key in ('source_run_hash','command_hash','source_step_hash'):
             if re.fullmatch(r'[a-f0-9]{64}',str(financial_meta.get(key,''))):safe_finance[key]=financial_meta[key]
         event['financial_meta']=safe_finance
     if isinstance(content, dict):
