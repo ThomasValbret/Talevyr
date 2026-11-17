@@ -15,10 +15,12 @@ def run(*cmd):return subprocess.check_output(cmd,text=True).strip()
 def pid(unit):return int(run('systemctl','show',unit,'--property=MainPID','--value'))
 def digest(file):return hashlib.sha256(Path(file).read_bytes()).hexdigest()
 def get(path):
- req=urllib.request.Request('https://talevyr.intelmusic.tech'+path)
- try:
-  with urllib.request.urlopen(req,timeout=20) as r:return r.status,r.read()
- except urllib.error.HTTPError as e:return e.code,e.read()
+    # Use the ordinary curl client that is admitted by the public edge; Python's
+    # default urllib client returns an edge403 here. No forced DNS/Host/TLS bypass.
+    r=subprocess.run(['curl','--silent','--show-error','--max-time','20','--write-out','\n%{http_code}','https://talevyr.intelmusic.tech'+path],capture_output=True,check=True)
+    body,status=r.stdout.rsplit(b'\n',1)
+    return int(status),body
+
 result={'utc':datetime.now(timezone.utc).isoformat(),'sha':sha,'observation':'From VPS through public DNS and HTTPS; no authenticated exterior observation','realProviderAttempts':0,'portal':{},'transport':{},'engines':[]}
 for label,file,unit in [('portal',root/'identity.json','talevyr-beta.service'),('transport',root/'transport/identity.json','talevyr-beta-provider.service')]:
  identity=json.loads(file.read_text());actual=pid(unit);assert identity['pid']==actual and identity['sha']==sha
