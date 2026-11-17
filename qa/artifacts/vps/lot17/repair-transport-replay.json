@@ -1,0 +1,56 @@
+{
+  "sourceStep": "1e16ca1b8e2d4768a7c49dfa31acf990",
+  "sourceBefore": "2d3a66a34e5d3bccb2be1b72be86eb608c96e6d4894e4fa41bb0d81c70ad2396",
+  "sourceSha": "04370178c3739c98033474b38a8961b5fd4f445c",
+  "isolation": "/var/lib/talevyr-lot17/replay-repair-diagnostic/full-a065b1dc1a1941bfb618e38152c18598",
+  "simulatedBoundary": "only provider_transport.send_once; normal transport HTTP route, instance authentication, reserve, engage and finish",
+  "http": 200,
+  "paidCalls": 0,
+  "externalSimulatedCalls": [
+    {
+      "bytes": 31851,
+      "model": "gpt-6-luna",
+      "mode": "flex"
+    }
+  ],
+  "diagnosticLast": {
+    "at": "2026-11-17T11:15:19Z",
+    "role": "gm_presenter",
+    "status": "ok",
+    "stage": "normal_attempt",
+    "reason": "",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "slotId": "runtime_recovery_provider",
+    "degraded": false,
+    "recovered": false
+  },
+  "observed": "historical failure not reproduced; a normal single funded simulated transport succeeds",
+  "originalHistoricalCause": "not captured; still unknown, no semantic or financial guard relaxed",
+  "financialStateCaveat": "CP and finance independently copied after the original failure, not a globally simultaneous historical snapshot",
+  "applicationAfter": {
+    "phase": "action",
+    "outcome": "freeform",
+    "roll": null,
+    "progressDelta": 0,
+    "threatDelta": 0
+  },
+  "simulatedAttempt": {
+    "status": "completed",
+    "simulation": true,
+    "boundCalculation": {
+      "wireBytes": 31851,
+      "framingTokenMargin": 4096,
+      "inputUSDPerMillion": "0.25",
+      "outputUSDPerMillion": "0.50",
+      "cacheDiscountAssumed": false
+    }
+  },
+  "sourceModules": {
+    "branch_demo/engine.py": "6c019277d52e144144b7e0c96398a14209b503e57badb4f430a69fd668d32428",
+    "beta/finance.py": "2a87478cc52c345d49d466650fe015d99ac6183cd0c16d334ad0d3e2d823c1a6",
+    "beta/provider_transport.py": "26f7f199b4d662c19ef6010fcf87bb445675ad5b218f1d761ba358aa5d217f45",
+    "qa/lot17_replay_failed_action.py": "87bce0b254b99cd8b31b9ac658740c7585cb57752860d3075c93e78773944985"
+  },
+  "startupGuardDifferenceAfterExecution": "Root assertion and automatic parent-directory creation added; native/transport replay body unchanged."
+}
