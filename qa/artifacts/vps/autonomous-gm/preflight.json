@@ -1,0 +1,35 @@
+{
+  "base": "d0ed99838bb3b3bce08a8cfbf5bcc894aefc6545",
+  "application": "491d25f0ed4b4ef6f5a2d8b6bdb6b65d5404a37c",
+  "officialCheckedUtc": "2026-11-18",
+  "modelSent": "gpt-6-luna",
+  "transport": "https://api.openai.com/v1/chat/completions",
+  "modesAllowed": [
+    "flex",
+    "default"
+  ],
+  "modeSelected": "flex",
+  "reasoningEffort": "none",
+  "sourceProtectedReferencePresent": true,
+  "newKeyCreated": false,
+  "historicalGrantReactivated": false,
+  "connectionMissionCapUsd": "0.90",
+  "primaryInitialCapUsd": "0.60",
+  "verificationReservedPlanUsd": "0.25",
+  "boundMaxUsd": "0.021121",
+  "sources": [
+    "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "https://developers.openai.com/api/docs/pricing",
+    "https://developers.openai.com/api/docs/guides/flex-processing"
+  ],
+  "ratesStandardUsdPerMillion": {
+    "input": "0.10",
+    "output": "0.50",
+    "cacheRead": "0.01",
+    "write30m": "0.125",
+    "write12h": "0.25"
+  },
+  "ratesFlexMultiplier": "0.5",
+  "financialGuardTests": "25 passed, supplier simulated; no real transport during tests",
+  "providerAvailabilityNotYetProbed": true
+}
