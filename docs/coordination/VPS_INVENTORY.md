@@ -335,3 +335,7 @@ Publication constatée17novembre20:15UTC : release491d active pour la seule bêt
 ## Implantation complémentaire — recette réelle du MJ autonome
 
 18novembre2026 : worktree lié `/opt/talevyr-worktrees/autonomous-gm`, branche `codex/autonomous-gm-20261118`, base distante d0ed998 vérifiée. Aucun nouvel inventaire général, déplacement ou nettoyage. La recette propre utilisera `/var/lib/talevyr-autonomous-gm/stage` et ses seuls ports/unités18142/18442, après validation des chemins ; anciennes recettes, sources et sauvegardes conservées.
+
+### Implantations de la seule recette MJ autonome — 18 novembre 2026
+
+En complément de l’entrée worktree/stage ajoutée au démarrage, deux archives Git figées ont été créées sous la racine de releases existante : `/opt/talevyr-beta-releases/bd0cdc7e43c60eef397973d4f5cda31bd8d91e04/` (premier correctif, ancien stage conservé) et `/opt/talevyr-beta-releases/45d605ff4d2b5d29ac189970cf4d305be4876add/` (candidat testé). Fichiers comparés aux objets Git, dépendances inchangées du parent491d, images offline identifiées dans le rapport. Stage `/var/lib/talevyr-autonomous-gm/stage` : données neuves, sauvegardes de mise à jour, captures et exports privés à préserver. Son portail/moteur restent en lecture possible ; transport/consommateur arrêtés après révocation du financement. Aucun ancien emplacement déplacé ou nettoyé ; pas de nouvel inventaire général ni de conclusion d’archivage automatique.
