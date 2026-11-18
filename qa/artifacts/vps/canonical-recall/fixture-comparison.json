@@ -1,0 +1,67 @@
+{
+  "capturedUtc": "2026-11-18T15:58:00Z",
+  "base": "5e008221283b102f24aa8f1183042d5df7ad9253",
+  "candidate": "326c567391208c073780382c856250fc78adb84e",
+  "method": "Each module copied to a temporary test directory; only ROOT and its fixed test DB path redirected. Candidate/base run in separate pytest processes. Databases live under /var/lib/talevyr-autonomous-gm/stage/control/fixture-compare-*.sqlite. No fixture source or authority assertion changed.",
+  "summary": {
+    "base": "0 passed, 8 failed",
+    "candidate": "0 passed, 8 failed",
+    "sameFailures": true,
+    "newRecallSuite": "6 passed on candidate before this comparison"
+  },
+  "fixtures": [
+    {
+      "name": "test_v260_roleplay_utterance_gets_mj_and_npc_response_without_spending_turn",
+      "base": "fail",
+      "candidate": "fail",
+      "reason": "401 missing X-Table-Capability before the behavioral assertion; fixture omits the capability required by current authority."
+    },
+    {
+      "name": "test_v260_manual_continue_endpoint_keeps_discussion_alive",
+      "base": "fail",
+      "candidate": "fail",
+      "reason": "401 missing X-Table-Capability before the behavioral assertion; fixture omits the capability required by current authority."
+    },
+    {
+      "name": "test_v281_new_session_seeds_authoritative_timeline_and_current_facts",
+      "base": "fail",
+      "candidate": "fail",
+      "reason": "fixture character creation raises ValueError: métier non reconnu."
+    },
+    {
+      "name": "test_v281_action_resolution_commits_event_and_versioned_scene_facts",
+      "base": "fail",
+      "candidate": "fail",
+      "reason": "fixture character creation raises ValueError: métier non reconnu."
+    },
+    {
+      "name": "test_v281_actor_prompt_uses_role_scoped_temporal_memory_without_peer_secret",
+      "base": "fail",
+      "candidate": "fail",
+      "reason": "fixture character creation raises ValueError: métier non reconnu."
+    },
+    {
+      "name": "test_v281_private_utterance_is_temporally_visible_only_to_sender_and_recipient",
+      "base": "fail",
+      "candidate": "fail",
+      "reason": "fixture character creation raises ValueError: métier non reconnu."
+    },
+    {
+      "name": "test_v281_player_view_exposes_only_own_temporal_projection",
+      "base": "fail",
+      "candidate": "fail",
+      "reason": "fixture character creation raises ValueError: métier non reconnu."
+    },
+    {
+      "name": "test_v281_temporal_projection_survives_session_reload_without_provider_work",
+      "base": "fail",
+      "candidate": "fail",
+      "reason": "fixture character creation raises ValueError: métier non reconnu."
+    }
+  ],
+  "privateLogs": [
+    "/var/lib/talevyr-autonomous-gm/stage/control/fixture-compare-base.log",
+    "/var/lib/talevyr-autonomous-gm/stage/control/fixture-compare-candidate.log"
+  ],
+  "classification": "Historical test-fixture incompatibility on both exact base and candidate; not a new recall regression. The underlying behaviors are not qualified by these eight fixtures."
+}
