@@ -1,31 +1,117 @@
 {
-  "source": "read-only reconstruction from the preserved final-recall-contradiction capture",
-  "sourceApplicationSha": "45d605ff4d2b5d29ac189970cf4d305be4876add",
-  "sourceCaptureSha256": "2bac7aeab0decf39ed65e462c958a05969d730f2e9f001e6e66deb0d7e27199b",
-  "historicalAttemptId": "17a74ecbd00c40a4a9f7a110bff1451e",
-  "historicalProviderResponse": "six promised / four completed; retained unchanged in original capture",
-  "actor": "alice synthetic seat",
-  "branch": "restored branch from lot17 recipe",
-  "canonicalBefore": "two promised / one completed; no team attribution",
-  "beforeFix": {
-    "requestHadReference": false,
-    "requestHadCorrectContent": false,
-    "selectedRecentFactCount": 5,
-    "documentInFiveRecentFacts": false,
-    "evidence": "Historical continuity-verdict.json and captured actual request."
+  "capturedUtc": "2026-11-18T13:50:52Z",
+  "baseMain": "5e008221283b102f24aa8f1183042d5df7ad9253",
+  "candidateApplication": "326c567391208c073780382c856250fc78adb84e",
+  "branch": "codex/canonical-recall-20261118",
+  "historical": {
+    "sourceApplication": "45d605ff4d2b5d29ac189970cf4d305be4876add",
+    "attemptId": "17a74ecbd00c40a4a9f7a110bff1451e",
+    "phase": "gm_presenter",
+    "factReference": "consequence.clue.registre-promis-effectue-exemple",
+    "knownSourceMeaning": "two promised workdays, one completed; no team attribution",
+    "wrongReply": "six promised, four completed",
+    "finalRequestIncludedSource": false,
+    "wrongReplyRetainedAsAttributedHistory": true
   },
-  "afterFixDeterministicReconstruction": {
-    "requestHadReference": true,
-    "requestHadCorrectContent": true,
-    "wrongPriorReplyStillInRecentContext": true,
-    "sourceKindPreserved": true,
-    "frameCharacters": 3606,
-    "finalUserPromptCharacters": 15768,
-    "selectedReference": "consequence.clue.registre-promis-effectue-exemple",
-    "versionSeq": 14,
-    "sourceEventId": "evt_000014",
-    "selectedBeforeFactCap": true,
+  "diagnosis": {
+    "firstMissingLink": "conversation path _append_conversation_reaction called canonical_temporal_prompt_frame without the current player query; action prompt path had a separate query plumbing fix",
+    "selector": "Actor-authorized facts are selected by query anchors before the five-fact cap; up to three direct matches, recent facts fill unused slots; event context remains capped at three.",
+    "documentRendering": "Content-first deterministic representation retains source kind, label, useful text, version and source event; structured values serialize with stable key order.",
+    "privateScope": "Actor beliefs filter facts before ranking; private newer versions not learned by another actor remain excluded."
+  },
+  "deterministicFinalPrompt": {
+    "path": "gm_presenter via _append_conversation_reaction",
     "providerCalls": 0,
-    "mutations": 0
-  }
+    "fictionMutations": 0,
+    "includesSourceReference": true,
+    "includesCorrectSourceContent": true,
+    "selectionBeforeFactCap": true,
+    "frameCharacters": 3606,
+    "finalUserPromptCharacters": 13162,
+    "proofPathPrivate": "/var/lib/talevyr-autonomous-gm/stage/control/canonical-recall-conversation-preflight.json"
+  },
+  "realAttempts": [
+    {
+      "attemptId": "f892fb5ea5154ee481ae2a87f48a441d",
+      "candidateAtRequest": "84163adb2f26acc126948044ba15b411ea83545c",
+      "result": "completed",
+      "model": "gpt-6-luna",
+      "mode": "flex",
+      "promptChars": 13348,
+      "promptSha256": "e57febe5d3560d8e0c628b481ce3ceb682b64ff8bc48255cd58515f69c152267",
+      "sourceReferenceIncluded": false,
+      "sourceContentIncluded": false,
+      "answerSummary": "Correct two/one answer, but not evidence of recall because the decisive source was absent from the request.",
+      "estimatedCostUsd": "0.00059000",
+      "usage": {"input": 4636, "output": 42, "cachedInput": 0, "cacheWrittenInput": 4633},
+      "classification": "preserved non-probative observation"
+    },
+    {
+      "attemptId": "e78d7017b6b54e5ca9c2453f570d94dd",
+      "candidateAtRequest": "326c567391208c073780382c856250fc78adb84e",
+      "branch": "ca131735-fbaf-4636-a600-add2da7ea8b7",
+      "result": "completed",
+      "model": "gpt-6-luna",
+      "mode": "flex",
+      "promptChars": 13872,
+      "promptSha256": "043256430eb399a614ea7628f7120b9132eeb69a9bc5ec7134f9f239417f9102",
+      "sourceReferenceIncluded": true,
+      "sourceContentIncluded": true,
+      "selectionQueryIncluded": true,
+      "oldWrongReplyIncluded": false,
+      "answerSummary": "Aster recalls two promised and one completed; the line does not identify a responsible team.",
+      "estimatedCostUsd": "0.00042311",
+      "usage": {"input": 4789, "output": 57, "cachedInput": 1522, "cacheWrittenInput": 3207},
+      "browser": {
+        "receiptId": "0179be1b-18ac-4b46-9fe0-9c70c7e0ae9c",
+        "authenticatedChromiumInput": true,
+        "observedWidths": [1280, 390],
+        "terminalStatus": "done",
+        "pageErrors": 0,
+        "answerTextCapturedFromPlayerFeed": false
+      },
+      "telemetry": "durable Chiasme ACK observed"
+    },
+    {
+      "attemptId": "d575a612d98c42d0bbc55faa06522a8c",
+      "candidateAtRequest": "326c567391208c073780382c856250fc78adb84e",
+      "branch": "c0ae3060-6700-455a-a3b9-198736b2adbd",
+      "result": "uncertain",
+      "providerErrorClass": "HTTP 429 quota_or_rate_limit",
+      "model": "gpt-6-luna",
+      "mode": "flex",
+      "promptChars": 26549,
+      "promptSha256": "97f40b668db0274bdc4fac22ab020665534254ec44d44d4276103b063bd7d70d",
+      "sourceReferenceIncluded": true,
+      "sourceContentIncluded": true,
+      "selectionQueryIncluded": true,
+      "oldWrongReplyIncludedAsAttributedHistory": true,
+      "responseAvailable": false,
+      "usageAvailable": false,
+      "estimatedCostUsd": null,
+      "reservationBoundUsd": "0.01071800",
+      "retryPerformed": false,
+      "localContributionReceipt": "58aeb62d-b75a-4ed5-81e9-c9b04b5b5cb7",
+      "playerVisibleState": "generic unavailable / retained contribution; no new fiction event"
+    }
+  ],
+  "budget": {
+    "newAttempts": 3,
+    "knownEstimatedSpendUsd": "0.00101311",
+    "unknownReservationUsd": "0.01071800",
+    "knownSpendPlusUnknownBoundUsd": "0.01173111",
+    "capUsd": "0.10",
+    "prior24AttemptsPreserved": true,
+    "counterReset": false
+  },
+  "cleanup": {
+    "grantRevoked": true,
+    "credentialRevoked": true,
+    "contributionConsumerStopped": true,
+    "providerTransportStopped": true,
+    "unknownAttemptRetainedLocally": true,
+    "chiasmeKnownAttemptsAcknowledged": ["f892fb5ea5154ee481ae2a87f48a441d", "e78d7017b6b54e5ca9c2453f570d94dd"],
+    "chiasmeUnknownAttemptSentAsZero": false
+  },
+  "rawPromptsResponsesAndScreenshots": "retained only under protected VPS path /var/lib/talevyr-autonomous-gm/stage/control; not in Git"
 }
