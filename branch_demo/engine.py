@@ -13924,6 +13924,7 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
         max_events=3,
         max_facts=5,
         actor_id=str((actor or {}).get('id') or ''),
+        query=text,
     )
     prompt += _durable_world_prompt_frame(state, str((actor or {}).get('id') or ''), text)
     conversation_capture = consequence_capture_policy(state)

@@ -147,6 +147,30 @@ def test_document_content_survives_serialization_and_key_order_changes() -> None
     assert 'deux journées prévues et une seule effectuée' in reordered
 
 
+def test_actual_conversation_prompt_uses_question_before_the_fact_cap(monkeypatch) -> None:
+    state = _state()
+    actor = state['actors']['humans'][0]
+    captured = {}
+
+    def fake_provider(state, *, role, system_prompt, user_prompt, retry_prompt):
+        captured['role'] = role
+        captured['prompt'] = user_prompt
+        return {'ok': True, 'text': 'La source indique deux journées prévues et une effectuée.'}
+
+    monkeypatch.setattr(engine, '_role_text_if_available', fake_provider)
+    question = 'Que disait le relevé de l’atelier sur les journées effectuées et prévues ?'
+    engine._append_conversation_reaction(
+        state, actor=actor, actor_name='Alice', text=question,
+        player_intent={'expressionClass': 'roleplay_utterance'},
+    )
+    prompt = captured['prompt']
+    assert captured['role'] == 'gm_presenter'
+    assert question in prompt
+    assert 'synthetic-register-line' in prompt
+    assert 'deux journées prévues et une seule effectuée' in prompt
+    assert 'selection query' in prompt
+
+
 def test_ambiguous_sources_are_both_preserved_and_absent_fact_is_not_invented() -> None:
     state = _state()
     append_canonical_event(
