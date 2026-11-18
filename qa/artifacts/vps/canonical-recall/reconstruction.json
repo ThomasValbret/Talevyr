@@ -1,5 +1,5 @@
 {
-  "capturedUtc": "2026-11-18T13:50:52Z",
+  "capturedUtc": "2026-11-18T16:01:25Z",
   "baseMain": "5e008221283b102f24aa8f1183042d5df7ad9253",
   "candidateApplication": "326c567391208c073780382c856250fc78adb84e",
   "branch": "codex/canonical-recall-20261118",
@@ -43,7 +43,12 @@
       "sourceContentIncluded": false,
       "answerSummary": "Correct two/one answer, but not evidence of recall because the decisive source was absent from the request.",
       "estimatedCostUsd": "0.00059000",
-      "usage": {"input": 4636, "output": 42, "cachedInput": 0, "cacheWrittenInput": 4633},
+      "usage": {
+        "input": 4636,
+        "output": 42,
+        "cachedInput": 0,
+        "cacheWrittenInput": 4633
+      },
       "classification": "preserved non-probative observation"
     },
     {
@@ -61,11 +66,19 @@
       "oldWrongReplyIncluded": false,
       "answerSummary": "Aster recalls two promised and one completed; the line does not identify a responsible team.",
       "estimatedCostUsd": "0.00042311",
-      "usage": {"input": 4789, "output": 57, "cachedInput": 1522, "cacheWrittenInput": 3207},
+      "usage": {
+        "input": 4789,
+        "output": 57,
+        "cachedInput": 1522,
+        "cacheWrittenInput": 3207
+      },
       "browser": {
         "receiptId": "0179be1b-18ac-4b46-9fe0-9c70c7e0ae9c",
         "authenticatedChromiumInput": true,
-        "observedWidths": [1280, 390],
+        "observedWidths": [
+          1280,
+          390
+        ],
         "terminalStatus": "done",
         "pageErrors": 0,
         "answerTextCapturedFromPlayerFeed": false
@@ -93,13 +106,54 @@
       "retryPerformed": false,
       "localContributionReceipt": "58aeb62d-b75a-4ed5-81e9-c9b04b5b5cb7",
       "playerVisibleState": "generic unavailable / retained contribution; no new fiction event"
+    },
+    {
+      "attemptId": "34c9707793ce45cda6790cfa782010d9",
+      "candidateAtRequest": "326c567391208c073780382c856250fc78adb84e",
+      "branch": "c0ae3060-6700-455a-a3b9-198736b2adbd",
+      "receiptId": "780e75c4-ffc2-4e5d-82c6-b9b9f5810471",
+      "nativeCommandId": "contribution-bfc0d42ac75a5922ad19ffe5a0ded64f",
+      "result": "uncertain",
+      "providerErrorClass": "HTTP 429 quota_or_rate_limit",
+      "model": "gpt-6-luna",
+      "mode": "flex",
+      "requestChars": 33522,
+      "requestSha256": "0c24a2e2d48529ac6d0b639956ffd5b2a8a598bdb41cce7490d36eb89edb3775",
+      "sourceReferenceIncluded": true,
+      "sourceContentIncluded": true,
+      "oldWrongReplyIncludedAsAttributedHistory": true,
+      "playerQuestionContainsExpectedNumbers": false,
+      "responseAvailable": false,
+      "usageAvailable": false,
+      "estimatedCostUsd": null,
+      "reservationBoundUsd": "0.01054650",
+      "retryPerformed": false,
+      "receiptStatus": "done_with_neutral_provider_unavailable_message",
+      "canonicalConsequenceAdded": false,
+      "browserAfterFullReload": {
+        "widths": [
+          1280,
+          390
+        ],
+        "questionVisible": true,
+        "neutralUnavailableMessageVisible": true,
+        "correctAnswerVisible": false,
+        "oldFalseAnswerVisible": true,
+        "pageErrors": 0,
+        "horizontalOverflow": false,
+        "screenshotsPrivate": [
+          "/var/lib/talevyr-autonomous-gm/stage/control/canonical-recall-final-reload-1280.png",
+          "/var/lib/talevyr-autonomous-gm/stage/control/canonical-recall-final-reload-390.png"
+        ]
+      },
+      "telemetry": "Usage unknown; retained locally, not submitted to Chiasme as zero."
     }
   ],
   "budget": {
-    "newAttempts": 3,
+    "newAttempts": 4,
     "knownEstimatedSpendUsd": "0.00101311",
-    "unknownReservationUsd": "0.01071800",
-    "knownSpendPlusUnknownBoundUsd": "0.01173111",
+    "unknownReservationUsd": "0.02126450",
+    "knownSpendPlusUnknownBoundUsd": "0.02227761",
     "capUsd": "0.10",
     "prior24AttemptsPreserved": true,
     "counterReset": false
@@ -110,8 +164,29 @@
     "contributionConsumerStopped": true,
     "providerTransportStopped": true,
     "unknownAttemptRetainedLocally": true,
-    "chiasmeKnownAttemptsAcknowledged": ["f892fb5ea5154ee481ae2a87f48a441d", "e78d7017b6b54e5ca9c2453f570d94dd"],
+    "chiasmeKnownAttemptsAcknowledged": [
+      "f892fb5ea5154ee481ae2a87f48a441d",
+      "e78d7017b6b54e5ca9c2453f570d94dd"
+    ],
     "chiasmeUnknownAttemptSentAsZero": false
   },
-  "rawPromptsResponsesAndScreenshots": "retained only under protected VPS path /var/lib/talevyr-autonomous-gm/stage/control; not in Git"
+  "rawPromptsResponsesAndScreenshots": "retained only under protected VPS path /var/lib/talevyr-autonomous-gm/stage/control; not in Git",
+  "finalQualification": {
+    "exactCorrectReceipt": "0179be1b-18ac-4b46-9fe0-9c70c7e0ae9c",
+    "correctAnswerStoredInReceipt": true,
+    "receiptBranch": "ca131735-fbaf-4636-a600-add2da7ea8b7",
+    "currentBranch": "c0ae3060-6700-455a-a3b9-198736b2adbd",
+    "branchHistoricalNoticeVisible": true,
+    "exactAnswerVisibleInCurrentPlayerThreadAfterReload": false,
+    "reason": "Receipt belongs to a replaced branch. Normal view endpoint refuses that branch with 409; player UI intentionally does not reassign the response to the current branch. Receipt result remains stored; exact historical answer is not rendered by the current player thread.",
+    "eightFixtureComparison": "qa/artifacts/vps/canonical-recall/fixture-comparison.json",
+    "providerVariant": "One independent request admitted and sent; 429, response/usage absent, reserved as unknown, no retry.",
+    "temporaryConnectionRevoked": true,
+    "temporaryGrantRevoked": true,
+    "providerAndConsumerTestServicesStopped": true,
+    "isolatedPortalRemainsActive": true,
+    "productionPublicHealthzShaObserved": "45d605ff4d2b5d29ac189970cf4d305be4876add",
+    "productionModified": false,
+    "mergeOrDeployPerformed": false
+  }
 }
