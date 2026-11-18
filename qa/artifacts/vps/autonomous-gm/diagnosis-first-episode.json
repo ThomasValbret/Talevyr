@@ -1,0 +1,30 @@
+{
+  "kind": "Observed real campaign, first two contributions retained",
+  "application": "491d25f0ed4b4ef6f5a2d8b6bdb6b65d5404a37c",
+  "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+  "episodesPlayed": 1,
+  "humanConfiguredContributions": 2,
+  "pilots": "Two Codex agents restricted to their authorized player projection, not independent humans",
+  "observedDefect": {
+    "publicSource": "npc_incarnated_beat",
+    "symptom": "Private initiative-hook trigger printed as shared GM history/exposition; English internal instruction diverges from the actual French NPC response",
+    "firstBrokenLink": "engine publishes npc_runtime director frame as fictional narration; player actor payload also carries private npcFrame/seed",
+    "providerResponse": "French, separate subsequent NPC speech; the leaked diagnostic is not the OpenAI answer",
+    "pilotObservations": [
+      "Alice cannot understand barrier hardens or the unexplained route",
+      "Bob does not treat the internal line as acquired character knowledge"
+    ],
+    "containment": "New recipe calls paused after six known attempts, original history and receipts preserved; no retcon or scene reframe"
+  },
+  "qualityBeforeFix": {
+    "situation": "degraded: first fresh preparation is coherent but strongly oriented toward communal maintenance despite an enquiry brief",
+    "frenchDialogue": "playable in the two actual replies; internal runtime prose degrades the display",
+    "agency": "Both requests to understand before committing are answered without imposing agreement",
+    "knowledgePrivacy": "blocking: director instructions appear in player payload",
+    "continuity": "not yet qualified beyond two exchanges"
+  },
+  "realProviderAttemptsAtPause": 6,
+  "knownEstimateUsd": "0.003089625",
+  "unknownReservationsUsd": "0",
+  "noInvoiceAttested": true
+}

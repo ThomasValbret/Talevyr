@@ -1,0 +1,64 @@
+FFF...                                                                   [100%]
+=================================== FAILURES ===================================
+___ test_quoted_question_does_not_erase_the_unquoted_present_attempt[text0] ____
+
+text = 'Je confirme : je veux examiner maintenant, avec l’accord et l’aide d’Aster, un exemple dans le registre pour vérifier...nt distinguées des journées effectuées. « Aster, pouvez-vous ouvrir le registre et m’aider à lire ces inscriptions ? »'
+
+    @pytest.mark.parametrize('text',[
+     OBSERVED,
+     'Je vérifie les marques sur la lettre. « Savez-vous qui l’a portée ? »',
+     '« Pourquoi cette porte est-elle fermée ? » Je regarde la serrure sans la toucher.',
+    ])
+    def test_quoted_question_does_not_erase_the_unquoted_present_attempt(text):
+     r=ti.interpret_contribution(text,'declared_intent')
+>    assert r['status']=='ready' and r['retainedClass']=='declared_intent',r
+E    AssertionError: {'version': 'contribution_intent_v1', 'mode': 'declared_intent', 'origin': 'explicit', 'proposedClass': 'roleplay_utterance', ...}
+E    assert ('clarify' == 'ready'
+E      
+E      - ready
+E      + clarify)
+
+tests/test_autonomous_mixed_question.py:16: AssertionError
+_ test_quoted_question_does_not_erase_the_unquoted_present_attempt[Je v\xe9rifie les marques sur la lettre. \xab Savez-vous qui l\u2019a port\xe9e ? \xbb] _
+
+text = 'Je vérifie les marques sur la lettre. « Savez-vous qui l’a portée ? »'
+
+    @pytest.mark.parametrize('text',[
+     OBSERVED,
+     'Je vérifie les marques sur la lettre. « Savez-vous qui l’a portée ? »',
+     '« Pourquoi cette porte est-elle fermée ? » Je regarde la serrure sans la toucher.',
+    ])
+    def test_quoted_question_does_not_erase_the_unquoted_present_attempt(text):
+     r=ti.interpret_contribution(text,'declared_intent')
+>    assert r['status']=='ready' and r['retainedClass']=='declared_intent',r
+E    AssertionError: {'version': 'contribution_intent_v1', 'mode': 'declared_intent', 'origin': 'explicit', 'proposedClass': 'roleplay_utterance', ...}
+E    assert ('clarify' == 'ready'
+E      
+E      - ready
+E      + clarify)
+
+tests/test_autonomous_mixed_question.py:16: AssertionError
+_ test_quoted_question_does_not_erase_the_unquoted_present_attempt[\xab Pourquoi cette porte est-elle ferm\xe9e ? \xbb Je regarde la serrure sans la toucher.] _
+
+text = '« Pourquoi cette porte est-elle fermée ? » Je regarde la serrure sans la toucher.'
+
+    @pytest.mark.parametrize('text',[
+     OBSERVED,
+     'Je vérifie les marques sur la lettre. « Savez-vous qui l’a portée ? »',
+     '« Pourquoi cette porte est-elle fermée ? » Je regarde la serrure sans la toucher.',
+    ])
+    def test_quoted_question_does_not_erase_the_unquoted_present_attempt(text):
+     r=ti.interpret_contribution(text,'declared_intent')
+>    assert r['status']=='ready' and r['retainedClass']=='declared_intent',r
+E    AssertionError: {'version': 'contribution_intent_v1', 'mode': 'declared_intent', 'origin': 'explicit', 'proposedClass': 'roleplay_utterance', ...}
+E    assert ('clarify' == 'ready'
+E      
+E      - ready
+E      + clarify)
+
+tests/test_autonomous_mixed_question.py:16: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_autonomous_mixed_question.py::test_quoted_question_does_not_erase_the_unquoted_present_attempt[text0]
+FAILED tests/test_autonomous_mixed_question.py::test_quoted_question_does_not_erase_the_unquoted_present_attempt[Je v\xe9rifie les marques sur la lettre. \xab Savez-vous qui l\u2019a port\xe9e ? \xbb]
+FAILED tests/test_autonomous_mixed_question.py::test_quoted_question_does_not_erase_the_unquoted_present_attempt[\xab Pourquoi cette porte est-elle ferm\xe9e ? \xbb Je regarde la serrure sans la toucher.]
+3 failed, 3 passed in 0.06s

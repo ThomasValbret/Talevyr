@@ -182,7 +182,9 @@ def interpret_contribution(text, mode='auto', *, legacy_class=None):
     value=normalized(raw);outside=re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"',' ',raw)
     ooc=raw.strip().lower().startswith(('/ooc','/table','/meta','[ooc]'))or(raw.strip().startswith('((')and raw.strip().endswith('))'))
     if mode=='table_talk'or ooc:out.update(proposedClass='table_talk',retainedClass='table_talk');return out
-    clauses=re.split(r'[.!?;\n]|\b(?:puis(?!-je\b)|ensuite|mais)\b',outside,flags=re.I)
+    # Remove question clauses only outside quotations. A question spoken alongside
+    # a present attempt must not turn that independent attempt into a question.
+    clauses=re.split(r'[.!?;\n]|\b(?:puis(?!-je\b)|ensuite|mais)\b',without_question_clauses(outside),flags=re.I)
     temporal_scope=bool(re.match(r'\s*(?:demain|plus tard|un jour)\b',normalized(outside)))
     actions=[];reported=False;reported_parts=[];future=temporal_scope
     for clause in clauses:
@@ -192,7 +194,6 @@ def interpret_contribution(text, mode='auto', *, legacy_class=None):
             reported=True;reported_parts.append(clause.strip(' ,'));continue
         if re.search(r'\b(?:demain|plus tard|voudrais|pourrais|devrais)\b|\b(?:je|j) (?:[a-z]+(?:erai|irai|erais|irais)|ferai|ferais|irai|irais|serai|serais|aurai|aurais)\b',v):
             future=True;continue
-        if '?'in raw and len(clauses)<=2 and not re.search(r'\b(?:puis(?!-je\b)|ensuite|mais)\b',raw,re.I):continue
         if re.search(r'\b(?:je|j) (?:ne |n )',v):continue
         # First-person present assertion, independent of a preamble/comma or a
         # closed list of repair verbs. Stated/quoted/future clauses above stay out.

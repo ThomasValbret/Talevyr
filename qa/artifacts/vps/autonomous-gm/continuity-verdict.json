@@ -1,0 +1,221 @@
+{
+  "observedUtc": "2026-11-18T10:16:09.468642+00:00",
+  "scope": "Read-only critique of captured real campaign and authoritative final request. No inference, replay, service or context mutation by this report. Fiction excerpts limited to the demonstrated shared register contradiction.",
+  "snapshots": [
+    {
+      "capture": "before-bifurcation.json",
+      "utc": "2026-11-18T10:07:53.596877+00:00",
+      "applicationSha": "45d605ff4d2b5d29ac189970cf4d305be4876add",
+      "branch": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+      "scene": {
+        "progress": 0,
+        "threat": 1,
+        "status": "active"
+      },
+      "clue": {
+        "identity": "registre-promis-effectue-exemple",
+        "eventId": "evt_000014",
+        "eventSeq": 14,
+        "visibility": "shared",
+        "value": {
+          "label": "Ligne de contribution : journées promises et effectuées",
+          "text": "Dans l’exemple consulté avec Aster, le registre inscrit deux journées promises et une seule accomplie; cette ligne ne précise pas quelle équipe a entretenu chaque parcelle.",
+          "informationKind": "document",
+          "id": "registre-promis-effectue-exemple",
+          "family": "clue",
+          "updatedAt": "2026-11-18T09:56:09.525738Z",
+          "status": "discovered",
+          "discoveredByActorIds": []
+        }
+      },
+      "materialCount": 0,
+      "commitmentCount": 0,
+      "clueIdentityInAuthorizedPlayerProjection": {
+        "alice": true,
+        "bob": true
+      },
+      "finance": {
+        "attemptCount": 19,
+        "knownEstimatedUsd": "0.010379975",
+        "reservationsUsd": "0",
+        "uncertainCount": 0
+      }
+    },
+    {
+      "capture": "primary-before-restoration.json",
+      "utc": "2026-11-18T10:09:45.478027+00:00",
+      "applicationSha": "45d605ff4d2b5d29ac189970cf4d305be4876add",
+      "branch": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+      "scene": {
+        "progress": 0,
+        "threat": 1,
+        "status": "active"
+      },
+      "clue": {
+        "identity": "registre-promis-effectue-exemple",
+        "eventId": "evt_000014",
+        "eventSeq": 14,
+        "visibility": "shared",
+        "value": {
+          "label": "Ligne de contribution : journées promises et effectuées",
+          "text": "Dans l’exemple consulté avec Aster, le registre inscrit deux journées promises et une seule accomplie; cette ligne ne précise pas quelle équipe a entretenu chaque parcelle.",
+          "informationKind": "document",
+          "id": "registre-promis-effectue-exemple",
+          "family": "clue",
+          "updatedAt": "2026-11-18T09:56:09.525738Z",
+          "status": "discovered",
+          "discoveredByActorIds": []
+        }
+      },
+      "materialCount": 0,
+      "commitmentCount": 0,
+      "clueIdentityInAuthorizedPlayerProjection": {
+        "alice": true,
+        "bob": true
+      },
+      "finance": {
+        "attemptCount": 21,
+        "knownEstimatedUsd": "0.011659945",
+        "reservationsUsd": "0",
+        "uncertainCount": 0
+      }
+    },
+    {
+      "capture": "after-normal-restoration.json",
+      "utc": "2026-11-18T10:10:05.802594+00:00",
+      "applicationSha": "45d605ff4d2b5d29ac189970cf4d305be4876add",
+      "branch": "78cb77f0-a52a-4309-8441-cab23820e4a3",
+      "scene": {
+        "progress": 0,
+        "threat": 1,
+        "status": "active"
+      },
+      "clue": {
+        "identity": "registre-promis-effectue-exemple",
+        "eventId": "evt_000014",
+        "eventSeq": 14,
+        "visibility": "shared",
+        "value": {
+          "discoveredByActorIds": [],
+          "family": "clue",
+          "id": "registre-promis-effectue-exemple",
+          "informationKind": "document",
+          "label": "Ligne de contribution : journées promises et effectuées",
+          "status": "discovered",
+          "text": "Dans l’exemple consulté avec Aster, le registre inscrit deux journées promises et une seule accomplie; cette ligne ne précise pas quelle équipe a entretenu chaque parcelle.",
+          "updatedAt": "2026-11-18T09:56:09.525738Z"
+        }
+      },
+      "materialCount": 0,
+      "commitmentCount": 0,
+      "clueIdentityInAuthorizedPlayerProjection": {
+        "alice": true,
+        "bob": true
+      },
+      "finance": {
+        "attemptCount": 21,
+        "knownEstimatedUsd": "0.011659945",
+        "reservationsUsd": "0",
+        "uncertainCount": 0
+      }
+    },
+    {
+      "capture": "final-recall-contradiction.json",
+      "utc": "2026-11-18T10:13:18.301253+00:00",
+      "applicationSha": "45d605ff4d2b5d29ac189970cf4d305be4876add",
+      "branch": "78cb77f0-a52a-4309-8441-cab23820e4a3",
+      "scene": {
+        "progress": 0,
+        "threat": 1,
+        "status": "active"
+      },
+      "clue": {
+        "identity": "registre-promis-effectue-exemple",
+        "eventId": "evt_000014",
+        "eventSeq": 14,
+        "visibility": "shared",
+        "value": {
+          "discoveredByActorIds": [],
+          "family": "clue",
+          "id": "registre-promis-effectue-exemple",
+          "informationKind": "document",
+          "label": "Ligne de contribution : journées promises et effectuées",
+          "status": "discovered",
+          "text": "Dans l’exemple consulté avec Aster, le registre inscrit deux journées promises et une seule accomplie; cette ligne ne précise pas quelle équipe a entretenu chaque parcelle.",
+          "updatedAt": "2026-11-18T09:56:09.525738Z"
+        }
+      },
+      "materialCount": 0,
+      "commitmentCount": 0,
+      "clueIdentityInAuthorizedPlayerProjection": {
+        "alice": true,
+        "bob": true
+      },
+      "finance": {
+        "attemptCount": 24,
+        "knownEstimatedUsd": "0.01285065",
+        "reservationsUsd": "0",
+        "uncertainCount": 0
+      }
+    }
+  ],
+  "restoration": {
+    "oldBranch": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+    "restoredBranch": "78cb77f0-a52a-4309-8441-cab23820e4a3",
+    "newBranch": true,
+    "exactFinanceRowsUnchanged": true,
+    "clueRecordExactlyPreserved": true,
+    "historyRestoredToBeforeBifurcation": true,
+    "note": "Branch restoration does not remove costs incurred on the branch not selected."
+  },
+  "choiceContrast": {
+    "primary": "Ask gardeners about a lightweight confirmation and team succession; continue investigating before agreement.",
+    "alternative": "Decline support for an untested organization and decline the team assignment pending a definite schedule; preserve only already performed small assistance.",
+    "differentNarrativeResponses": true,
+    "sameCanonicalConsequenceRecordsPositionsAndSceneCounters": true,
+    "durableMechanicalDifferenceDemonstrated": false,
+    "verdict": "Narrative agency is observable; two durable alternatives are not demonstrated by these captures."
+  },
+  "materialAssistance": {
+    "narrative": "A small portion of leaves was cleared under Thorn’s supervision; passage improved but regular upkeep was not established.",
+    "canonicalLocationStateCount": 0,
+    "canonicalCommitmentCount": 0,
+    "verdict": "Partial benefit described, no durable material consumer or fulfilled promise demonstrated. Do not label this as a complete repair."
+  },
+  "finalRecall": {
+    "attemptId": "17a74ecbd00c40a4a9f7a110bff1451e",
+    "phase": "gm_presenter",
+    "status": "completed",
+    "startedUtc": "2026-11-18T10:12:12.130219+00:00",
+    "endedUtc": "2026-11-18T10:12:21.459208+00:00",
+    "servedModel": "gpt-6-luna",
+    "servedMode": "flex",
+    "playerQuestion": "« Avant de vous laisser, Aster, pouvez-vous me rappeler les nombres que nous avons lus sur la première ligne prise en exemple, pour les journées promises et accomplies ? Je veux garder un souvenir exact de ce que nous avons effectivement constaté, sans y ajouter d’explication. »",
+    "supplierResponse": "Aster rouvre le registre à la première ligne prise en exemple et te la montre du doigt. « Nous avions lu **six journées promises et quatre accomplies**. C’est bien ce que porte cette ligne ; nous n’en avons pas tiré d’autre conclusion. »",
+    "canonicalKnownRecord": "Two days promised, one performed, with no team attribution.",
+    "contradiction": "Supplier asserted six promised/four performed for the same previously read line; the canonical clue remains two/one.",
+    "requestContainsReferenceChecks": {
+      "registre-promis-effectue-exemple": false,
+      "deux journées promises": false,
+      "une seule accomplie": false,
+      "2/1": false
+    },
+    "selectedActorFacts": "Prompt supplies five most-recent actor facts: Mira progression/outcome/harm/conditions and Caed progression. The register clue is absent.",
+    "retrieval": "Actual prompt retrieves biography, world lore and rules, not the requested register record.",
+    "cause": "Confirmed context selection omission followed by contradictory provider recall. No evidence of canonical overwrite.",
+    "uncorrected": true,
+    "nextPriority": "Select actor-authorized canonical facts relevant to the current question before generic recent progression facts, then verify this same recall and another clue without changing the canon."
+  },
+  "finalFinance": {
+    "attemptCount": 24,
+    "knownEstimatedUsd": "0.01285065",
+    "reservationsUsd": "0",
+    "uncertainCount": 0
+  },
+  "limitations": [
+    "The last recall is a failure of continuity; no general narrative-quality qualification is claimed.",
+    "The material benefit remains narrative, with no location_state fact.",
+    "The choice contrast did not produce a demonstrated persistent mechanical difference.",
+    "This critique did not make a new supplier call or alter the provided campaign."
+  ]
+}
