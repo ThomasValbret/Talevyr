@@ -566,7 +566,26 @@ def _history_event(event_type: str, speaker: str, text: str, *, visibility: str 
     }
 
 
+# Runtime hooks are private arbitration, not witnessed fiction. Preserve their
+# original records for regie; filter old shared rows without rewriting saves.
+_NPC_DIAGNOSTIC_SOURCES = frozenset({
+    'npc_revisit_frame', 'npc_incarnated_beat', 'npc_investigation_beat',
+    'npc_group_frame', 'npc_front_pressure', 'npc_relation_propagation',
+    'npc_investigation_scene', 'npc_front_conflict', 'npc_witness_contradiction',
+    'npc_coalition', 'npc_rumor', 'npc_credibility', 'npc_coalition_rupture',
+    'npc_rumor_contamination', 'npc_dynamic_credibility',
+})
+
+
+def _is_npc_diagnostic(row: dict[str, Any]) -> bool:
+    return str(row.get('source') or '') in _NPC_DIAGNOSTIC_SOURCES
+
+
 def _append_history(state: dict[str, Any], event: dict[str, Any]) -> None:
+    if _is_npc_diagnostic(event):
+        event['visibility'] = 'gm'
+        event['actorIds'] = []
+        event['seatIds'] = []
     if event.get('visibility', 'shared') == 'shared':
         details = event.get('details') or {}
         speaker_id = details.get('actorId') or details.get('sourceActorId')
@@ -622,7 +641,7 @@ def _replace_opening_scene_history_event(state: dict[str, Any], opening_scene_fr
 def _visible_history(history: list[dict[str, Any]], *, actor_id: str = '', seat_id: str = '') -> list[dict[str, Any]]:
     visible: list[dict[str, Any]] = []
     for row in history or []:
-        if not isinstance(row, dict):
+        if not isinstance(row, dict) or _is_npc_diagnostic(row):
             continue
         scope = str(row.get('visibility') or 'shared')
         if scope == 'shared':
@@ -11148,6 +11167,9 @@ def get_game_session(session_id: str) -> dict[str, Any]:
 
 
 _PLAYER_VIEW_SENSITIVE_KEYS = {
+    'npcFrame',  # Private hooks, faction plans and relationship arbitration.
+    'frontProfileSeed', 'factionSeed', 'groupProfileSeed', 'groupSeed',
+    'rumorProfileSeed', 'initiativeHooks',
     'bootstrapPrivateFrame',
     'characterTemplate','gameSnapshot','characterCatalog','partyBlueprint','characterBuild','privateHook',
     'apiKeyEnv',
@@ -15608,7 +15630,7 @@ def _recent_player_action_anchor(state: dict[str, Any]) -> dict[str, Any]:
 def _recent_world_response_row(state: dict[str, Any]) -> dict[str, Any]:
     history = state.get('history') if isinstance(state.get('history'), list) else []
     for row in reversed(history):
-        if not isinstance(row, dict):
+        if not isinstance(row, dict) or _is_npc_diagnostic(row):
             continue
         source = str(row.get('source') or '')
         event_type = str(row.get('type') or '')
@@ -15780,21 +15802,21 @@ def _build_table_exposition_frame(state: dict[str, Any]) -> dict[str, Any]:
     world_response_text = str((recent or {}).get('text') or '').strip() if recent_source not in {'', 'opening_scene_frame'} else ''
     proactive_frame = state.get('lastWorldBeatFrame') if isinstance(state.get('lastWorldBeatFrame'), dict) else {}
     revisit_frame = (_current_world_memory(state).get('lastRevisitFrame') if isinstance(_current_world_memory(state).get('lastRevisitFrame'), dict) else {})
-    npc_revisit_frame = state.get('lastNpcRevisitFrame') if isinstance(state.get('lastNpcRevisitFrame'), dict) else {}
-    npc_beat_frame = state.get('lastNpcBeatFrame') if isinstance(state.get('lastNpcBeatFrame'), dict) else {}
-    npc_investigation_frame = state.get('lastNpcInvestigationFrame') if isinstance(state.get('lastNpcInvestigationFrame'), dict) else {}
-    npc_group_frame = state.get('lastNpcGroupFrame') if isinstance(state.get('lastNpcGroupFrame'), dict) else {}
-    npc_front_frame = state.get('lastNpcFactionBeatFrame') if isinstance(state.get('lastNpcFactionBeatFrame'), dict) else {}
-    npc_propagation_frame = state.get('lastNpcRelationPropagationFrame') if isinstance(state.get('lastNpcRelationPropagationFrame'), dict) else {}
-    npc_investigation_scene_frame = state.get('lastNpcInvestigationSceneFrame') if isinstance(state.get('lastNpcInvestigationSceneFrame'), dict) else {}
-    npc_front_conflict_frame = state.get('lastNpcFrontConflictFrame') if isinstance(state.get('lastNpcFrontConflictFrame'), dict) else {}
-    npc_witness_contradiction_frame = state.get('lastNpcWitnessContradictionFrame') if isinstance(state.get('lastNpcWitnessContradictionFrame'), dict) else {}
-    npc_coalition_frame = state.get('lastNpcCoalitionFrame') if isinstance(state.get('lastNpcCoalitionFrame'), dict) else {}
-    npc_rumor_frame = state.get('lastNpcRumorFrame') if isinstance(state.get('lastNpcRumorFrame'), dict) else {}
-    npc_credibility_frame = state.get('lastNpcCredibilityFrame') if isinstance(state.get('lastNpcCredibilityFrame'), dict) else {}
-    npc_coalition_rupture_frame = state.get('lastNpcCoalitionRuptureFrame') if isinstance(state.get('lastNpcCoalitionRuptureFrame'), dict) else {}
-    npc_rumor_contamination_frame = state.get('lastNpcRumorContaminationFrame') if isinstance(state.get('lastNpcRumorContaminationFrame'), dict) else {}
-    npc_dynamic_credibility_frame = state.get('lastNpcDynamicCredibilityFrame') if isinstance(state.get('lastNpcDynamicCredibilityFrame'), dict) else {}
+    npc_revisit_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_beat_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_investigation_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_group_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_front_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_propagation_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_investigation_scene_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_front_conflict_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_witness_contradiction_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_coalition_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_rumor_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_credibility_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_coalition_rupture_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_rumor_contamination_frame = {}  # Private diagnostic; actual speech remains in history.
+    npc_dynamic_credibility_frame = {}  # Private diagnostic; actual speech remains in history.
     location_memory_text = str(revisit_frame.get('text') or '').strip() or _current_location_memory_prompt(state)
     npc_memory_text = str(npc_revisit_frame.get('text') or '').strip()
     npc_beat_text = str(npc_beat_frame.get('text') or '').strip()
