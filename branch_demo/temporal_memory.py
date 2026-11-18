@@ -10,6 +10,17 @@ FACTS_VERSION = 'canonical_facts_v1'
 BELIEF_VERSION = 'actor_belief_runtime_v1'
 TEMPORAL_MEMORY_VERSION = 'temporal_memory_v1'
 
+# Small, domain-neutral equivalence groups used only for recalling recorded
+# evidence. They do not create facts or promote a candidate to canonical truth.
+_RECALL_TERM_ALIASES = {
+    'registre': 'record', 'releve': 'record', 'journal': 'record', 'tableau': 'record', 'carnet': 'record',
+    'document': 'record', 'dossier': 'record', 'ligne': 'entry', 'entree': 'entry', 'exemple': 'example',
+    'jour': 'day', 'journee': 'day', 'quotidien': 'day',
+    'promesse': 'planned', 'promis': 'planned', 'promise': 'planned', 'prevu': 'planned',
+    'prevoir': 'planned', 'planifie': 'planned', 'annonce': 'planned',
+    'accompli': 'completed', 'effectue': 'completed', 'realise': 'completed',
+}
+
 
 def _utc_stamp() -> str:
     return datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
@@ -365,11 +376,113 @@ def actor_temporal_projection(state: dict[str, Any], actor_id: str, *, max_event
 
 def _compact_value(value: Any, *, limit: int = 180) -> str:
     if isinstance(value, (dict, list, tuple)):
-        text = str(value)
+        import json
+        text = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'), default=str)
     else:
         text = str(value)
     text = ' '.join(text.split())
     return text[:limit] + ('…' if len(text) > limit else '')
+
+
+def _fact_value_for_prompt(value: Any, *, limit: int = 560) -> str:
+    """Keep the human-readable evidence before optional metadata when compacting a fact."""
+    if not isinstance(value, dict):
+        return _compact_value(value, limit=limit)
+    parts = []
+    kind = str(value.get('informationKind') or '').strip()
+    if kind:
+        parts.append(f'nature : {kind}')
+    label = str(value.get('label') or '').strip()
+    if label:
+        parts.append(f'intitulé : {label}')
+    content = ''
+    for key in ('text', 'content', 'finding', 'summary', 'description', 'value'):
+        candidate = value.get(key)
+        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
+            content = str(candidate).strip()
+            break
+    if content:
+        parts.append(f'contenu de la source : {content}')
+    for key in ('attributedTo', 'sourceLabel', 'observedAt', 'status'):
+        candidate = value.get(key)
+        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
+            parts.append(f'{key} : {str(candidate).strip()}')
+    if not parts:
+        return _compact_value(value, limit=limit)
+    text = ' ; '.join(' '.join(part.split()) for part in parts)
+    return text[:limit] + ('…' if len(text) > limit else '')
+
+
+def _recall_terms(text: str) -> set[str]:
+    from branch_demo.knowledge_retrieval import words
+    return {_RECALL_TERM_ALIASES.get(term, term) for term in words(text)}
+
+
+def _prompt_fact_terms(row: dict[str, Any]) -> tuple[set[str], set[str]]:
+    """Return label/key and source-content tokens, after actor ACL filtering by caller."""
+    value = row.get('value')
+    label_terms = _recall_terms(' '.join((str(row.get('label') or ''), str(row.get('key') or ''))))
+    content_bits: list[str] = []
+    if isinstance(value, dict):
+        for key in ('label', 'text', 'content', 'finding', 'summary', 'description', 'attributedTo', 'sourceLabel'):
+            item = value.get(key)
+            if isinstance(item, (str, int, float)):
+                content_bits.append(str(item))
+    elif isinstance(value, (str, int, float, list, tuple)):
+        content_bits.append(_compact_value(value, limit=1200))
+    return label_terms, _recall_terms(' '.join(content_bits))
+
+
+def _select_prompt_facts(rows: list[dict[str, Any]], *, query: str, limit: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Select query-relevant known facts before applying the small prompt cap."""
+    cap = max(1, int(limit))
+    query_terms = _recall_terms(query)
+    scored: list[tuple[int, int, str, dict[str, Any]]] = []
+    for row in rows:
+        label_terms, content_terms = _prompt_fact_terms(row)
+        label_overlap = query_terms & label_terms
+        content_overlap = query_terms & content_terms
+        overlap = label_overlap | content_overlap
+        # Require two anchors for normal questions so a shared person/place name
+        # cannot pull in an unrelated private record. A one-token query may still
+        # retrieve a uniquely labelled record.
+        if len(overlap) < (1 if len(query_terms) <= 2 else 2):
+            continue
+        score = 4 * len(label_overlap) + 2 * len(content_overlap)
+        recency = int(row.get('learnedAtSeq') or row.get('validFromSeq') or row.get('factVersionSeq') or 0)
+        scored.append((score, recency, str(row.get('key') or ''), row))
+    scored.sort(key=lambda item: (-item[0], -item[1], item[2]))
+    # Retain a small set of direct matches, then use recency only to fill unused
+    # slots. Ties remain together when space permits so ambiguity is visible.
+    relevant_cap = min(3, cap)
+    selected = [item[3] for item in scored[:relevant_cap]]
+    seen = {str(row.get('key') or '') for row in selected}
+    diagnostics = [
+        {'reference': key, 'versionSeq': int(row.get('factVersionSeq') or row.get('validFromSeq') or 0),
+         'learnedAtSeq': int(row.get('learnedAtSeq') or row.get('validFromSeq') or 0),
+         'sourceEventId': str(row.get('sourceEventId') or ''), 'score': score,
+         'matchedAnchors': sorted((query_terms & (_prompt_fact_terms(row)[0] | _prompt_fact_terms(row)[1]))),
+         'selection': 'query'}
+        for score, _recency, key, row in scored[:relevant_cap]
+    ]
+    recent = sorted(
+        rows,
+        key=lambda row: (-int(row.get('learnedAtSeq') or row.get('validFromSeq') or row.get('factVersionSeq') or 0), str(row.get('key') or '')),
+    )
+    for row in recent:
+        key = str(row.get('key') or '')
+        if key not in seen:
+            selected.append(row)
+            seen.add(key)
+            diagnostics.append({
+                'reference': key, 'versionSeq': int(row.get('factVersionSeq') or row.get('validFromSeq') or 0),
+                'learnedAtSeq': int(row.get('learnedAtSeq') or row.get('validFromSeq') or 0),
+                'sourceEventId': str(row.get('sourceEventId') or ''), 'score': 0,
+                'matchedAnchors': [], 'selection': 'recent-fill',
+            })
+        if len(selected) >= cap:
+            break
+    return selected[:cap], diagnostics
 
 def actor_temporal_prompt_frame(state: dict[str, Any], actor_id: str, *, max_events: int = 5, max_facts: int = 8) -> str:
     projection = actor_temporal_projection(state, actor_id, max_events=max_events, max_facts=max_facts)
@@ -415,7 +528,7 @@ def public_temporal_bundle(state: dict[str, Any], *, actor_id: str = '') -> dict
     }
 
 
-def canonical_temporal_prompt_frame(state: dict[str, Any], *, max_events: int = 6, max_facts: int = 10, actor_id: str = '') -> str:
+def canonical_temporal_prompt_frame(state: dict[str, Any], *, max_events: int = 6, max_facts: int = 10, actor_id: str = '', query: str = '') -> str:
     """Compact authoritative frame for the GM/operator side.
 
     Unlike actor projections this may include role-scoped facts because the GM is
@@ -439,17 +552,38 @@ def canonical_temporal_prompt_frame(state: dict[str, Any], *, max_events: int = 
         facts = [row for row in (state['canonicalFacts'].get('facts') or {}).values()
                  if isinstance(row, dict) and not str(row.get('key') or '').startswith('scene.')]
         facts.sort(key=lambda row: (int(row.get('validFromSeq') or 0), str(row.get('key') or '')), reverse=True)
-    facts = facts[:max(1, max_facts)]
+    facts, selection = _select_prompt_facts(facts, query=query, limit=max_facts)
+    selection_by_ref = {str(item.get('reference') or ''): item for item in selection}
     lines = [('Campaign timeline (actor-known versions; unseen updates are not known):' if actor_id
               else 'Canonical campaign timeline (authoritative; newer facts supersede older ones):')]
+    relevant_count = sum(1 for item in selection if item.get('selection') == 'query')
     if actor_id:
         lines.append('Knowledge scope: only shared facts and facts this acting character has actually learned; omit another seat’s private discoveries.')
+    lines.append('Recall rule: a recorded document or testimony is evidence of what that source says, not automatically world truth. A later attributed reply is not a replacement for the source. Use only the selected authorized records for exact recall; if several fit, ask which; if none fit, say the content is not known. Do not invent exact details.')
     if facts:
         lines.append('Facts as learned by this actor:' if actor_id else 'Current facts:')
         for row in facts:
             scope = 'actor_known_version' if actor_id else str(row.get('visibility') or 'shared')
             suffix = '' if scope == 'shared' else f' [{scope}]'
-            lines.append(f"- {row.get('label') or row.get('key')}: {_compact_value(row.get('value'))}{suffix}")
+            category = str(row.get('value', {}).get('informationKind') or row.get('category') or 'fait') if isinstance(row.get('value'), dict) else str(row.get('category') or 'fait')
+            version_seq = int(row.get('factVersionSeq') or row.get('validFromSeq') or 0)
+            learned_seq = int(row.get('learnedAtSeq') or row.get('validFromSeq') or 0)
+            source_event = str(row.get('sourceEventId') or row.get('validFromEventId') or '')
+            identity = str(row.get('key') or '')
+            picked = selection_by_ref.get(identity, {})
+            anchor_list = ','.join(str(item) for item in picked.get('matchedAnchors') or [])
+            selection_note = f"; selection {picked.get('selection') or 'recent-fill'} score {int(picked.get('score') or 0)}"
+            if anchor_list:
+                selection_note += f'; ancrages {anchor_list}'
+            provenance = f' [réf. {identity}; nature {category}; version {version_seq}; apprise {learned_seq}; source {source_event}{selection_note}]'
+            lines.append(f"- {row.get('label') or identity}{provenance}: {_fact_value_for_prompt(row.get('value'))}{suffix}")
+        if actor_id and query:
+            if relevant_count:
+                lines.append(f"Selected authorized sources for this request: {relevant_count} relevance-ranked record(s); references and matched anchors are given above. Recent facts only fill unused slots.")
+            else:
+                lines.append('For this request, aucune connaissance autorisée sélectionnée ne correspond suffisamment; ne fabrique pas de contenu exact.')
+    elif actor_id and query:
+        lines.append('For this request, aucune connaissance autorisée sélectionnée ne correspond suffisamment; ne fabrique pas de contenu exact.')
     if events:
         lines.append('Recent committed events:')
         for row in events:

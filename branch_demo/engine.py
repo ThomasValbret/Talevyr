@@ -24738,6 +24738,7 @@ def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, act
         max_events=3,
         max_facts=5,
         actor_id=str(actor.get('id') or ''),
+        query=action_text,
     )
     world_continuity_frame = build_world_continuity_prompt_frame(state)
     scenario_reservoir = _compact_live_scenario_reservoir(state, action_text) if layered else ''

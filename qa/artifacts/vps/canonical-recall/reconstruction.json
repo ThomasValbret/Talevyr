@@ -1,0 +1,31 @@
+{
+  "source": "read-only reconstruction from the preserved final-recall-contradiction capture",
+  "sourceApplicationSha": "45d605ff4d2b5d29ac189970cf4d305be4876add",
+  "sourceCaptureSha256": "2bac7aeab0decf39ed65e462c958a05969d730f2e9f001e6e66deb0d7e27199b",
+  "historicalAttemptId": "17a74ecbd00c40a4a9f7a110bff1451e",
+  "historicalProviderResponse": "six promised / four completed; retained unchanged in original capture",
+  "actor": "alice synthetic seat",
+  "branch": "restored branch from lot17 recipe",
+  "canonicalBefore": "two promised / one completed; no team attribution",
+  "beforeFix": {
+    "requestHadReference": false,
+    "requestHadCorrectContent": false,
+    "selectedRecentFactCount": 5,
+    "documentInFiveRecentFacts": false,
+    "evidence": "Historical continuity-verdict.json and captured actual request."
+  },
+  "afterFixDeterministicReconstruction": {
+    "requestHadReference": true,
+    "requestHadCorrectContent": true,
+    "wrongPriorReplyStillInRecentContext": true,
+    "sourceKindPreserved": true,
+    "frameCharacters": 3606,
+    "finalUserPromptCharacters": 15768,
+    "selectedReference": "consequence.clue.registre-promis-effectue-exemple",
+    "versionSeq": 14,
+    "sourceEventId": "evt_000014",
+    "selectedBeforeFactCap": true,
+    "providerCalls": 0,
+    "mutations": 0
+  }
+}
