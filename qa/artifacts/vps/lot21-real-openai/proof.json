@@ -1,0 +1,1469 @@
+{
+  "sha": "ef6b48c31c27785435f8b3bb46e739fc42ee5816",
+  "pass": "lot21_openai_narrative",
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "preferredTier": "flex",
+  "ceilingUsd": 3.0,
+  "authorizedHours": 24,
+  "simulation": false,
+  "startedAt": "2026-11-19T09:15:06.870811+00:00",
+  "lot": 21,
+  "world": {
+    "location": "Tour de guet engloutie",
+    "objective": "Saisir l’occasion de faire examiner la quittance et de proposer une réparation du quai avec des garanties que les volontaires jugent acceptables. Ils peuvent chercher des preuves, conclure un accord provisoire ou renoncer à arbitrer le différend.",
+    "danger": "",
+    "companions": [
+      {
+        "id": "ai_lyra",
+        "name": "Lyra Fen",
+        "role": "ranger"
+      },
+      {
+        "id": "ai_tor",
+        "name": "Tor Brand",
+        "role": "fighter"
+      }
+    ],
+    "npcs": [
+      {
+        "id": "npc_1",
+        "name": "Aster Quill",
+        "role": "witness",
+        "importance": "major"
+      },
+      {
+        "id": "npc_2",
+        "name": "Marshal Thorn",
+        "role": "pressure agent",
+        "importance": "major"
+      },
+      {
+        "id": "npc_3",
+        "name": "Gatekeeper Vale",
+        "role": "gatekeeper",
+        "importance": "major"
+      },
+      {
+        "id": "npc_4",
+        "name": "Morrow Pike",
+        "role": "broker",
+        "importance": "major"
+      },
+      {
+        "id": "npc_new_8401aa95c4",
+        "name": "Nessa Varn",
+        "role": "Dockeuse et porte-parole informelle des bateliers",
+        "importance": "ordinary"
+      },
+      {
+        "id": "npc_new_7fd1d34e8b",
+        "name": "Iven Rusk",
+        "role": "Commis des comptes d’un négociant du port",
+        "importance": "ordinary"
+      }
+    ],
+    "humans": [
+      {
+        "id": "player_human_1",
+        "name": "Soren Voss"
+      }
+    ],
+    "history": [
+      {
+        "speaker": "MJ",
+        "type": "gm",
+        "text": "Dans l’ancien pavillon de registre, la brume adoucit les contours de la rive et l’eau clapote contre les pierres de la tour engloutie. Sur la table, une quittance porte deux encres distinctes ; près d’elle, un reçu de réparation est taché de vase. Aster Quill a apporté une boîte de reçus et attend sans presser personne. Lyra trie des planches récupérables tandis que Tor examine les amarres et les traces ordinaires laissées dans la boue.\n\nMira peut comparer les pièces à son rythme. Rien ne presse",
+        "source": "opening_scene_frame"
+      }
+    ],
+    "invocationTrace": [],
+    "authority": {
+      "revision": 0
+    }
+  },
+  "space": "fd2f0cda-b251-4efe-bddf-b6bef2307e02",
+  "party": "94357a27-baaf-491d-8a8d-5f410fe0bce4",
+  "native": "8b52de36-a681-454f-82c9-1b7f74be7092",
+  "finishedAt": "2026-11-19T09:20:06.207304+00:00",
+  "metrics": {
+    "humanTurns": 16,
+    "prepareCalls": 2,
+    "paidCalls": 11,
+    "estimatedCostUsd": 0.005729,
+    "mode": "flex"
+  },
+  "anomalies": [
+    {
+      "utc": "2026-11-19T09:17:46.462490+00:00",
+      "severity": "P1",
+      "code": "http_403",
+      "detail": {
+        "path": "/spaces/fd2f0cda-b251-4efe-bddf-b6bef2307e02/parties/94357a27-baaf-491d-8a8d-5f410fe0bce4/engine/api/play/sessions/8b52de36-a681-454f-82c9-1b7f74be7092/gm-assist/generate",
+        "body": "{\"detail\":\"Cette fonction ne fait pas partie de votre espace de jeu.\"}"
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:56.064238+00:00",
+      "severity": "P1",
+      "code": "no_paid_call_on_turn",
+      "detail": {
+        "n": 5,
+        "status": "done"
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:59.632533+00:00",
+      "severity": "P1",
+      "code": "no_paid_call_on_turn",
+      "detail": {
+        "n": 6,
+        "status": "done"
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:04.482054+00:00",
+      "severity": "P1",
+      "code": "no_paid_call_on_turn",
+      "detail": {
+        "n": 7,
+        "status": "done"
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:44.452696+00:00",
+      "severity": "P1",
+      "code": "no_paid_call_on_turn",
+      "detail": {
+        "n": 11,
+        "status": "done"
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:49.184712+00:00",
+      "severity": "P1",
+      "code": "no_paid_call_on_turn",
+      "detail": {
+        "n": 12,
+        "status": "done"
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:51.528631+00:00",
+      "severity": "P1",
+      "code": "no_paid_call_on_turn",
+      "detail": {
+        "n": 13,
+        "status": "needs_confirmation"
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:56.323033+00:00",
+      "severity": "P1",
+      "code": "no_paid_call_on_turn",
+      "detail": {
+        "n": 14,
+        "status": "done"
+      }
+    },
+    {
+      "utc": "2026-11-19T09:20:01.364456+00:00",
+      "severity": "P1",
+      "code": "no_paid_call_on_turn",
+      "detail": {
+        "n": 15,
+        "status": "done"
+      }
+    },
+    {
+      "utc": "2026-11-19T09:20:05.693859+00:00",
+      "severity": "P1",
+      "code": "no_paid_call_on_turn",
+      "detail": {
+        "n": 16,
+        "status": "done"
+      }
+    }
+  ],
+  "finalView": {
+    "location": "Tour de guet engloutie",
+    "objective": "Saisir l’occasion de faire examiner la quittance et de proposer une réparation du quai avec des garanties que les volontaires jugent acceptables. Ils peuvent chercher des preuves, conclure un accord provisoire ou renoncer à arbitrer le différend.",
+    "danger": "",
+    "companions": [
+      {
+        "id": "ai_lyra",
+        "name": "Lyra Fen",
+        "role": "ranger"
+      },
+      {
+        "id": "ai_tor",
+        "name": "Tor Brand",
+        "role": "fighter"
+      }
+    ],
+    "npcs": [
+      {
+        "id": "npc_1",
+        "name": "Aster Quill",
+        "role": "witness",
+        "importance": "major"
+      },
+      {
+        "id": "npc_2",
+        "name": "Marshal Thorn",
+        "role": "pressure agent",
+        "importance": "major"
+      },
+      {
+        "id": "npc_3",
+        "name": "Gatekeeper Vale",
+        "role": "gatekeeper",
+        "importance": "major"
+      },
+      {
+        "id": "npc_4",
+        "name": "Morrow Pike",
+        "role": "broker",
+        "importance": "major"
+      },
+      {
+        "id": "npc_new_8401aa95c4",
+        "name": "Nessa Varn",
+        "role": "Dockeuse et porte-parole informelle des bateliers",
+        "importance": "ordinary"
+      },
+      {
+        "id": "npc_new_7fd1d34e8b",
+        "name": "Iven Rusk",
+        "role": "Commis des comptes d’un négociant du port",
+        "importance": "ordinary"
+      }
+    ],
+    "humans": [
+      {
+        "id": "player_human_1",
+        "name": "Soren Voss"
+      }
+    ],
+    "history": [
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "Je m’adresse au docker ou à un passant : avez-vous vu sceller cet entrepôt, et par qui ?",
+        "source": ""
+      },
+      {
+        "speaker": "MJ",
+        "type": "gm",
+        "text": "Le MJ n’a pas pu confirmer la réponse à votre contribution. Votre texte reste enregistré ; consultez son état dans le suivi avant de poursuivre. Cette indisponibilité n’ajoute aucun événement à la scène. Les résultats déjà validés restent conservés.",
+        "source": "conversation_fallback"
+      },
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "Tor Brand, prends une initiative si tu juges qu’on perd du temps — je ne décide pas à ta place.",
+        "source": ""
+      },
+      {
+        "speaker": "Tor Brand",
+        "type": "ai",
+        "text": "« Oui. Faisons examiner la quittance, mais qu’on note qui la remet, qui la consulte et à qui on la rend. Ensuite, je proposerai une réparation provisoire du quai, sans engager les volontaires tant qu’ils n’en ont pas accepté les garanties. »",
+        "source": "conversation_provider:openai"
+      },
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "À Marshal Thorn : « Si vous nous aidez, qu’attendez-vous en retour ? »",
+        "source": ""
+      },
+      {
+        "speaker": "Marshal Thorn",
+        "type": "npc",
+        "text": "« Je veux des déclarations précises, consignées, et une solution acceptée par les parties — pas d’arrestations sur des rumeurs. Faites examiner la quittance en notant chaque remise et chaque retour ; ensuite, je peux soutenir une réparation provisoire du quai, à condition que les volontaires en acceptent les garanties. »",
+        "source": "conversation_provider:openai"
+      },
+      {
+        "speaker": "MJ",
+        "type": "gm",
+        "text": "Soren Voss tente une action.",
+        "source": "table_broadcast"
+      },
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "J’examine un détail tangible (cachet, corde, registre) trouvé sur place.",
+        "source": ""
+      },
+      {
+        "speaker": "GM",
+        "type": "gm",
+        "text": "Tu examines le cachet de la quittance sous la lumière grise qui filtre dans la tour. Son empreinte est nette, mais la date voisine est brouillée par une traînée d’encre : le cachet permet d’identifier la marque, pas de trancher quand le document a été établi. À côté, la plume a laissé deux teintes distinctes sur les lignes — un détail à consigner avec les réserves de Thorn, sans conclure à une falsification.",
+        "source": "director_stack:openai"
+      },
+      {
+        "speaker": "Outcome",
+        "type": "system",
+        "text": "Soren Voss tente J’examine un détail tangible (cachet, corde, registre) trouvé sur place.. Aucun changement mécanique n’est imposé à ce stade. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+        "source": ""
+      },
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "Je résume ce qui est établi versus ce qui n’est que rumeur.",
+        "source": ""
+      },
+      {
+        "speaker": "MJ",
+        "type": "gm",
+        "text": "Le MJ n’a pas pu confirmer la réponse à votre contribution. Votre texte reste enregistré ; consultez son état dans le suivi avant de poursuivre. Cette indisponibilité n’ajoute aucun événement à la scène. Les résultats déjà validés restent conservés.",
+        "source": "conversation_fallback"
+      },
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "Lyra Fen, rappelle ce que Aster Quill nous a dit, avec tes mots.",
+        "source": ""
+      },
+      {
+        "speaker": "MJ",
+        "type": "gm",
+        "text": "La réponse de Lyra Fen n’a pas pu être produite. Aucune parole ni conséquence ne lui est attribuée. Réessayez ou vérifiez le modèle côté hôte.",
+        "source": "provider_unavailable_notice"
+      },
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "Je vérifie si le monde a bougé sans nous — rumeurs, scellés, absence.",
+        "source": ""
+      },
+      {
+        "speaker": "MJ",
+        "type": "gm",
+        "text": "Le MJ n’a pas pu confirmer la réponse à votre contribution. Votre texte reste enregistré ; consultez son état dans le suivi avant de poursuivre. Cette indisponibilité n’ajoute aucun événement à la scène. Les résultats déjà validés restent conservés.",
+        "source": "conversation_fallback"
+      },
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "Je rappelle un fait antérieur de notre conversation et j’en demande la conséquence concrète maintenant.",
+        "source": ""
+      },
+      {
+        "speaker": "MJ",
+        "type": "gm",
+        "text": "Le MJ n’a pas pu confirmer la réponse à votre contribution. Votre texte reste enregistré ; consultez son état dans le suivi avant de poursuivre. Cette indisponibilité n’ajoute aucun événement à la scène. Les résultats déjà validés restent conservés.",
+        "source": "conversation_fallback"
+      },
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "Je confronte poliment Aster Quill sur une éventuelle contradiction.",
+        "source": ""
+      },
+      {
+        "speaker": "MJ",
+        "type": "gm",
+        "text": "La réponse de Aster Quill n’a pas pu être produite. Aucune parole ni conséquence ne lui est attribuée. Réessayez ou vérifiez le modèle côté hôte.",
+        "source": "provider_unavailable_notice"
+      }
+    ],
+    "invocationTrace": [],
+    "authority": {
+      "revision": 15
+    }
+  },
+  "spend": {
+    "estimatedUsd": 0.005729,
+    "calls": 11,
+    "unknownCostCalls": 0,
+    "ceilingUsd": 3.0,
+    "startedAt": "2026-11-19T09:10:03.769391+00:00",
+    "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+  },
+  "roleProofs": [
+    {
+      "label": "after_launch",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_01",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_02",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_03",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_04",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_05",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_06",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_07",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_08",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_09",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_10",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_11",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_12",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_13",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_14",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_15",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    },
+    {
+      "label": "turn_16",
+      "rolesSeen": [],
+      "contextBuilders": [],
+      "eventCount": 0,
+      "sample": []
+    }
+  ],
+  "rolesObservedAcrossPass": [],
+  "experienceA": {
+    "singleProvider": true,
+    "rolesObserved": [],
+    "contextBuildersObserved": []
+  },
+  "experienceB": "partial_single_key_only — share pool APIs exist; second distinct OpenAI key not provided",
+  "experienceC": "ordinary_npc assist attempted when route available",
+  "authorization": "User-authorized ephemeral OpenAI key, ceiling 3.00, 24h, isolated lot21 only.",
+  "journalTail": [
+    {
+      "utc": "2026-11-19T09:17:46.459103+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "after_launch",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:17:46.462499+00:00",
+      "kind": "ANOMALY_P1",
+      "detail": {
+        "code": "http_403",
+        "detail": {
+          "path": "/spaces/fd2f0cda-b251-4efe-bddf-b6bef2307e02/parties/94357a27-baaf-491d-8a8d-5f410fe0bce4/engine/api/play/sessions/8b52de36-a681-454f-82c9-1b7f74be7092/gm-assist/generate",
+          "body": "{\"detail\":\"Cette fonction ne fait pas partie de votre espace de jeu.\"}"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:17:46.462532+00:00",
+      "kind": "assist_ordinary_npc_skip",
+      "detail": {
+        "error": "POST /spaces/fd2f0cda-b251-4efe-bddf-b6bef2307e02/parties/94357a27-baaf-491d-8a8d-5f410fe0bce4/engine/api/play/sessions/8b52de36-a681-454f-82c9-1b7f74be7092/gm-assist/generate -> 403: {\"detail\":\"Cette"
+      }
+    },
+    {
+      "utc": "2026-11-19T09:17:46.846381+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 1,
+        "phase": "A",
+        "text": "Lyra Fen, qu’as-tu déjà compris de la quittance manquante, sans inventer ?",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.002918,
+          "calls": 4,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:17:44.083178+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:17:58.388351+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_01",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:17:58.388828+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 1,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.003151,
+          "calls": 5,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:17:56.656837+00:00"
+        },
+        "speakers": [
+          "MJ",
+          "Soren Voss",
+          "Lyra Fen"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:17:58.793470+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 2,
+        "phase": "A",
+        "text": "Je salue Aster Quill. « Qui êtes-vous, et pourquoi êtes-vous ici maintenant ? »",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.003151,
+          "calls": 5,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:17:56.656837+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:15.117105+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_02",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:15.117415+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 2,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.003336,
+          "calls": 6,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:13.990701+00:00"
+        },
+        "speakers": [
+          "MJ",
+          "Soren Voss",
+          "Lyra Fen",
+          "Soren Voss",
+          "Aster Quill"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:15.588780+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 3,
+        "phase": "A",
+        "text": "Lyra Fen et Tor Brand, donnez chacun votre avis — je veux vos mots, pas un résumé du MJ.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.003336,
+          "calls": 6,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:13.990701+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:30.788199+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_03",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:30.788670+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 3,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.003623,
+          "calls": 7,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:29.495522+00:00"
+        },
+        "speakers": [
+          "Soren Voss",
+          "Lyra Fen",
+          "Soren Voss",
+          "Aster Quill",
+          "Soren Voss",
+          "Lyra Fen"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:31.228193+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 4,
+        "phase": "B",
+        "text": "À voix basse, je négocie : nous cherchons la quittance aux deux encres. Que coûterait une confidence utile ?",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.003623,
+          "calls": 7,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:29.495522+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:51.268630+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_04",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:51.269161+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 4,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.004285,
+          "calls": 8,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:49.938215+00:00"
+        },
+        "speakers": [
+          "Soren Voss",
+          "Aster Quill",
+          "Soren Voss",
+          "Lyra Fen",
+          "Soren Voss",
+          "MJ"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:51.762824+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 5,
+        "phase": "B",
+        "text": "J’observe le quai : accès, scellés, traces de passage récent, sans forcer.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.004285,
+          "calls": 8,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:49.938215+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:56.063729+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_05",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:56.064157+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 5,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.004285,
+          "calls": 8,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:49.938215+00:00"
+        },
+        "speakers": [
+          "Lyra Fen",
+          "Soren Voss",
+          "MJ",
+          "MJ",
+          "Soren Voss",
+          "MJ"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:56.064243+00:00",
+      "kind": "ANOMALY_P1",
+      "detail": {
+        "code": "no_paid_call_on_turn",
+        "detail": {
+          "n": 5,
+          "status": "done"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:56.497507+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 6,
+        "phase": "B",
+        "text": "Je me dirige vers l’entrepôt mentionné, en prévenant le groupe.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.004285,
+          "calls": 8,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:49.938215+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:59.632118+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_06",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:59.632475+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 6,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.004285,
+          "calls": 8,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:49.938215+00:00"
+        },
+        "speakers": [
+          "MJ",
+          "Soren Voss",
+          "MJ",
+          "MJ",
+          "Soren Voss",
+          "MJ"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:18:59.632535+00:00",
+      "kind": "ANOMALY_P1",
+      "detail": {
+        "code": "no_paid_call_on_turn",
+        "detail": {
+          "n": 6,
+          "status": "done"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:00.101133+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 7,
+        "phase": "C",
+        "text": "Je m’adresse au docker ou à un passant : avez-vous vu sceller cet entrepôt, et par qui ?",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.004285,
+          "calls": 8,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:49.938215+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:04.481547+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_07",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:04.482001+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 7,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.004285,
+          "calls": 8,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:49.938215+00:00"
+        },
+        "speakers": [
+          "MJ",
+          "MJ",
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "MJ"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:04.482056+00:00",
+      "kind": "ANOMALY_P1",
+      "detail": {
+        "code": "no_paid_call_on_turn",
+        "detail": {
+          "n": 7,
+          "status": "done"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:04.928632+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 8,
+        "phase": "C",
+        "text": "Tor Brand, prends une initiative si tu juges qu’on perd du temps — je ne décide pas à ta place.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.004285,
+          "calls": 8,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:18:49.938215+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:09.456579+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_08",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:09.457022+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 8,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.004551,
+          "calls": 9,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:08.423052+00:00"
+        },
+        "speakers": [
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "Tor Brand"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:09.957855+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 9,
+        "phase": "C",
+        "text": "À Marshal Thorn : « Si vous nous aidez, qu’attendez-vous en retour ? »",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.004551,
+          "calls": 9,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:08.423052+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:14.324903+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_09",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:14.325244+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 9,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.004746,
+          "calls": 10,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:13.367915+00:00"
+        },
+        "speakers": [
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "Tor Brand",
+          "Soren Voss",
+          "Marshal Thorn"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:14.777535+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 10,
+        "phase": "D",
+        "text": "J’examine un détail tangible (cachet, corde, registre) trouvé sur place.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.004746,
+          "calls": 10,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:13.367915+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:40.890839+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_10",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:40.891252+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 10,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        },
+        "speakers": [
+          "Soren Voss",
+          "Marshal Thorn",
+          "MJ",
+          "Soren Voss",
+          "GM",
+          "Outcome"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:41.332761+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 11,
+        "phase": "D",
+        "text": "Je résume ce qui est établi versus ce qui n’est que rumeur.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:44.452110+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_11",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:44.452636+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 11,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        },
+        "speakers": [
+          "MJ",
+          "Soren Voss",
+          "GM",
+          "Outcome",
+          "Soren Voss",
+          "MJ"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:44.452704+00:00",
+      "kind": "ANOMALY_P1",
+      "detail": {
+        "code": "no_paid_call_on_turn",
+        "detail": {
+          "n": 11,
+          "status": "done"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:44.863905+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 12,
+        "phase": "D",
+        "text": "Lyra Fen, rappelle ce que Aster Quill nous a dit, avec tes mots.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:49.184309+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_12",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:49.184671+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 12,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        },
+        "speakers": [
+          "GM",
+          "Outcome",
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "MJ"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:49.184715+00:00",
+      "kind": "ANOMALY_P1",
+      "detail": {
+        "code": "no_paid_call_on_turn",
+        "detail": {
+          "n": 12,
+          "status": "done"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:49.607994+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 13,
+        "phase": "E",
+        "text": "Nous changeons de scène : prochain lieu logique lié à la quittance.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:51.528184+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_13",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:51.528582+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 13,
+        "status": "needs_confirmation",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        },
+        "speakers": [
+          "GM",
+          "Outcome",
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "MJ"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:51.528633+00:00",
+      "kind": "ANOMALY_P1",
+      "detail": {
+        "code": "no_paid_call_on_turn",
+        "detail": {
+          "n": 13,
+          "status": "needs_confirmation"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:51.984223+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 14,
+        "phase": "E",
+        "text": "Je vérifie si le monde a bougé sans nous — rumeurs, scellés, absence.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:56.322604+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_14",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:56.322987+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 14,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        },
+        "speakers": [
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "MJ"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:56.323035+00:00",
+      "kind": "ANOMALY_P1",
+      "detail": {
+        "code": "no_paid_call_on_turn",
+        "detail": {
+          "n": 14,
+          "status": "done"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:19:56.833778+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 15,
+        "phase": "E",
+        "text": "Je rappelle un fait antérieur de notre conversation et j’en demande la conséquence concrète maintenant.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:20:01.363395+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_15",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:20:01.364336+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 15,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        },
+        "speakers": [
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "MJ"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:20:01.364465+00:00",
+      "kind": "ANOMALY_P1",
+      "detail": {
+        "code": "no_paid_call_on_turn",
+        "detail": {
+          "n": 15,
+          "status": "done"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:20:02.516265+00:00",
+      "kind": "turn_begin",
+      "detail": {
+        "n": 16,
+        "phase": "E",
+        "text": "Je confronte poliment Aster Quill sur une éventuelle contradiction.",
+        "loc": "Tour de guet engloutie",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-19T09:20:05.693273+00:00",
+      "kind": "role_diff",
+      "detail": {
+        "label": "turn_16",
+        "roles": [],
+        "builders": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:20:05.693794+00:00",
+      "kind": "turn_end",
+      "detail": {
+        "n": 16,
+        "status": "done",
+        "spend": {
+          "estimatedUsd": 0.005729,
+          "calls": 11,
+          "unknownCostCalls": 0,
+          "ceilingUsd": 3.0,
+          "startedAt": "2026-11-19T09:10:03.769391+00:00",
+          "updatedAt": "2026-11-19T09:19:39.073681+00:00"
+        },
+        "speakers": [
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "MJ",
+          "Soren Voss",
+          "MJ"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "utc": "2026-11-19T09:20:05.693862+00:00",
+      "kind": "ANOMALY_P1",
+      "detail": {
+        "code": "no_paid_call_on_turn",
+        "detail": {
+          "n": 16,
+          "status": "done"
+        }
+      }
+    }
+  ]
+}

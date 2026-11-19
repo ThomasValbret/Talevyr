@@ -37,3 +37,7 @@
 - Partie narrative API réelle 12–20 tours (plafond/autorisation explicites requis)
 - Expériences A/B/C isolées avec vrai fournisseur
 - Fusion `main` / update bêta publique
+
+## Passe OpenAI réelle (autorisée)
+
+Voir `docs/qa/LOT21_REAL_OPENAI_REPORT.md` — 16 tours, ≈0,0057 USD / 3,00.
