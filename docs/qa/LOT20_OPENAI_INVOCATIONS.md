@@ -17,19 +17,35 @@ Sources : `supplier-real-openai.jsonl`, `finance.sqlite` (attempts `5c9b3ed7` �
 
 ---
 
-## Tableau synthétique
+## Tokens exacts par appel (usage OpenAI)
 
-| # | UTC | Rôle finance | Déclencheur | Objectif | Tokens in/out | Latence | Coût est. | Résultat |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 04:26:41 | `scenario_plan` (validation) | `prepare` `lot20o-prepare-main-0-…:provider-validation` | Prouver que le fournisseur répond | 78 / 33 | 11,9 s | 0,018 | OK — graine FR ; `application=eligible` |
-| 2 | 04:27:45 | `scenario_plan` | même `prepare` (tâche prep) | Compiler le plan de scénario JSON | 3754 / 1910 | 63,5 s | 0,947 | OK — « La quittance aux deux encres » |
-| 3 | 04:28:02 | `npc_and_cast` | même `prepare` | Affiner cast / PNJ | 2793 / 331 | 16,7 s | 0,432 | OK — Aster Quill, Marshal Thorn (+ updates) |
-| 4 | 04:28:24 | `opening_frame` | même `prepare` | Écrire la 1ʳᵉ scène | 5039 / 567 | 21,5 s | 0,772 | OK — ouverture Val des pèlerins |
-| 5 | 04:28:34 | `gm_presenter` | contribution tour 1 | Faire parler / arbitrer la table après le salut aux compagnons | 4024 / 113 | 7,4 s | 0,531 | OK — MJ relaie Lyra + Tor |
-| 6 | 04:28:51 | `npc_director` | contribution tour 2 | Réponse IC d’Aster Quill | 1200 / 87 | 14,2 s | 0,172 | OK — réplique PNJ motivée |
+| # | Rôle | Prompt | cache_write | cached_read | Sortie | Total | Latence | USD est. | out/in |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | validation | 78 | 0 | 0 | 33 | 111 | 11,9 s | 0,018 | 42 % |
+| 2 | scenario_plan | **3 754** | 3 751 | 0 | **1 910** | 5 664 | 63,5 s | 0,947 | 51 % |
+| 3 | npc_and_cast | **2 793** | 2 790 | 0 | 331 | 3 124 | 16,7 s | 0,432 | 12 % |
+| 4 | opening_frame | **5 039** | 5 036 | 0 | 567 | 5 606 | 21,5 s | 0,772 | 11 % |
+| 5 | gm_presenter | **4 024** | 4 021 | 0 | **113** | 4 137 | 7,4 s | 0,531 | **2,8 %** |
+| 6 | npc_director | 1 200 | 1 197 | 0 | 87 | 1 287 | 14,2 s | 0,172 | 7 % |
+| | **Σ** | **16 888** | ≈16 795 | **0** | **3 041** | **19 929** | ≈135 s | **2,871** | — |
 
-**Total tokens** : 16 888 in + 3 041 out = **19 929**  
-**Total latence fournisseur** : ≈ **135 s**
+### Pourquoi ces chiffres sont absurdes
+
+- **#5** : ~4 000 tokens de prompt pour **113** tokens de sortie (deux répliques de compagnons). Le contexte table est reserialisé presque entier pour un battement court.
+- **#4** : 5 039 in / 567 out — l’ouverture coûte surtout en prompt, pas en rédaction.
+- **Cache** : `cached_tokens=0` à chaque appel, alors que `cache_write_tokens ≈ prompt_tokens` : tout est réécrit, **rien n’est relu** → pas d’économie cache d’un appel à l’autre.
+- Conséquence budget : **75 % du plafond** part en prep (#1–#4) ; un seul tour de jeu « social » (#5) coûte ~0,53 USD.
+
+## Tableau déclencheur / objectif / résultat
+
+| # | UTC | Déclencheur | Objectif | Résultat |
+|---|---|---|---|---|
+| 1 | 04:26:41 | `prepare` …`:provider-validation` | Sonde fournisseur | OK — graine FR ; `eligible` |
+| 2 | 04:27:45 | même `prepare` / tâche `scenario_plan` | Plan de campagne JSON | OK — « La quittance aux deux encres » |
+| 3 | 04:28:02 | même `prepare` / `npc_and_cast` | Affiner cast / PNJ | OK — Aster, Marshal (2 PNJ) |
+| 4 | 04:28:24 | même `prepare` / `opening_frame` | Texte 1ʳᵉ scène | OK — Val des pèlerins |
+| 5 | 04:28:34 | contribution tour 1 | `gm_presenter` | OK — MJ ventriloque Lyra + Tor |
+| 6 | 04:28:51 | contribution tour 2 | `npc_director` | OK — réplique Aster |
 
 ---
 
