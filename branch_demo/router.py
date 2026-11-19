@@ -59,6 +59,7 @@ from branch_demo.engine import (
     ingest_session_memory,
     search_session_memory,
     get_human_gm_assist_bundle,
+    request_human_gm_assist_generation,
     get_gm_regie_bundle,
     update_director_runtime_bundle,
     update_live_npc,
@@ -1648,6 +1649,23 @@ def api_play_session_gm_assist(
         return get_human_gm_assist_bundle(session_id)
     except AuthorityError as exc:
         _raise_authority_http(exc)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail='Play session not found') from exc
+
+@router.post('/sessions/{session_id}/gm-assist/generate')
+def api_play_session_gm_assist_generate(
+    session_id: str,
+    payload: dict[str, Any] | None = None,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
+    try:
+        if not (_legacy_trusted_local_enabled() and not x_table_capability):
+            validate_capability(session_id, x_table_capability, required_scope='view:canonical')
+        return request_human_gm_assist_generation(session_id, payload or {})
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
 
