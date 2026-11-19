@@ -1,0 +1,44 @@
+{
+  "base": {
+    "sha": "5e008221283b102f24aa8f1183042d5df7ad9253",
+    "qaCommit": "eebe1feee8d3477112f305be361f67e3530c96ab",
+    "result": "11 passed"
+  },
+  "candidate": {
+    "applicationAncestor": "326c567391208c073780382c856250fc78adb84e",
+    "qaBranchHead": "c957bb03caea2398d87ec57d2ea7f8281e6e387e",
+    "resultForFixtureModules": "11 passed"
+  },
+  "originalComparison": {
+    "base": "0 passed, 8 failed",
+    "candidate": "0 passed, 8 failed",
+    "sameFailures": true,
+    "reasons": {
+      "v260": "Missing X-Table-Capability (401) before behavioral assertion",
+      "v281": "Synthetic métier rejected before behavioral assertion"
+    }
+  },
+  "fixtures": [
+    {"name":"test_v260_roleplay_utterance_gets_mj_and_npc_response_without_spending_turn","before":"blocked by missing capability","baseAfter":"passed","candidateAfter":"passed","controls":"401 negative retained; capability, command id and expected revision supplied; transport simulated"},
+    {"name":"test_v260_manual_continue_endpoint_keeps_discussion_alive","before":"blocked by missing capability","baseAfter":"passed","candidateAfter":"passed","controls":"401 negative retained; capability, command id and expected revision supplied; transport simulated"},
+    {"name":"test_v281_new_session_seeds_authoritative_timeline_and_current_facts","before":"invalid synthetic métier","baseAfter":"passed","candidateAfter":"passed","controls":"current recognized fixture métier; canonical timeline assertions retained"},
+    {"name":"test_v281_action_resolution_commits_event_and_versioned_scene_facts","before":"invalid synthetic métier","baseAfter":"passed","candidateAfter":"passed","controls":"current recognized fixture métier; event/version assertions retained"},
+    {"name":"test_v281_actor_prompt_uses_role_scoped_temporal_memory_without_peer_secret","before":"invalid synthetic métier","baseAfter":"passed","candidateAfter":"passed","controls":"peer-secret exclusion assertion retained"},
+    {"name":"test_v281_private_utterance_is_temporally_visible_only_to_sender_and_recipient","before":"invalid synthetic métier","baseAfter":"passed","candidateAfter":"passed","controls":"sender/recipient audience assertions retained"},
+    {"name":"test_v281_player_view_exposes_only_own_temporal_projection","before":"invalid synthetic métier","baseAfter":"passed","candidateAfter":"passed","controls":"own-projection boundary retained"},
+    {"name":"test_v281_temporal_projection_survives_session_reload_without_provider_work","before":"invalid synthetic métier","baseAfter":"passed","candidateAfter":"passed","controls":"reload without provider work retained"}
+  ],
+  "additionalCandidateChecks": {
+    "recallAndFixturesAndHistoricalProjection": "19 passed",
+    "lot16Lot17AuthorityAndRecovery": "27 passed",
+    "javascriptSyntax": "node --check passed",
+    "providerCalls": 0,
+    "warning": "one Starlette/httpx deprecation warning"
+  },
+  "databaseIsolation": {
+    "base": "/tmp/talevyr-lot18-base/",
+    "candidate": "/tmp/talevyr-lot18-candidate/",
+    "productionDatabaseTouched": false
+  },
+  "negativeControls": ["missing table capability remains 401", "peer private knowledge remains excluded", "no provider work on temporal reload"]
+}
