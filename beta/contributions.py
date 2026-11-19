@@ -95,17 +95,41 @@ def dependencies(observed,actor,type,payload):
     return dependencies_from_observations(observed,payload,type)
 
 
-def result_summary(row,result):
-    if not isinstance(result,dict):return 'Décision du moteur conservée.'
+def player_result(row,result):
+    """Project only the author's user-facing result, never the full native state."""
+    if not isinstance(result,dict):return {'kind':'unavailable','text':'Aucune réponse conservée.'}
     if row['type']=='private_question':
         answer=result.get('answer') or {}
-        return str(answer.get('answer') or 'Réponse à votre question conservée.')[:4000] if isinstance(answer,dict) else str(answer)[:4000]
-    resolution=result.get('lastResolution') or (result.get('state') or {}).get('lastResolution') or {}
-    if isinstance(resolution,dict):
-        if resolution.get('phase') in ('roll_request','rules_suggestion') or resolution.get('pendingRollRequest'):
-            return 'Contribution traitée : un jet ou une intervention vous est demandé. Consultez la table.'
-        if resolution.get('message'):return str(resolution['message'])[:2000]
-    return 'Contribution traitée. Consultez sa conséquence ou la demande du MJ dans la table.'
+        text=(answer.get('answer') if isinstance(answer,dict) else answer)
+        if not isinstance(text,str) or not text.strip():return {'kind':'receipt_without_answer','text':'Reçu conservé, sans réponse disponible.'}
+        return {'kind':'private_answer','text':text[:4000],'provenance':_result_provenance(result)}
+    state=result.get('state') if isinstance(result.get('state'),dict) else {}
+    resolution=result.get('lastResolution') or state.get('lastResolution') or {}
+    beat=resolution.get('conversationBeat') if isinstance(resolution,dict) else {}
+    parts=[]
+    if isinstance(beat,dict):
+        for key in ('gmText','responderText'):
+            value=beat.get(key)
+            if isinstance(value,str) and value.strip():parts.append(value.strip())
+    if not parts and isinstance(resolution,dict):
+        value=resolution.get('message')
+        if isinstance(value,str) and value.strip():parts.append(value.strip())
+    text='\n\n'.join(parts)
+    if not text:return {'kind':'receipt_without_response','text':'Résultat conservé; aucun texte de réponse disponible.'}
+    return {'kind':'scene_response','text':text[:4000],'provenance':_result_provenance(result)}
+
+def _result_provenance(result):
+    state=result.get('state') if isinstance(result.get('state'),dict) else {}
+    resolution=result.get('lastResolution') or state.get('lastResolution') or {}
+    beat=resolution.get('conversationBeat') if isinstance(resolution,dict) else {}
+    sources=' '.join(str(beat.get(key) or '') for key in ('gmSource','responderSource')).lower() if isinstance(beat,dict) else ''
+    if 'fixture' in sources or 'simulation' in sources or 'qa:' in sources:return 'simulation'
+    if 'provider:' in sources:return 'provider'
+    if 'fallback' in sources:return 'fallback'
+    return 'not_attested'
+
+def result_summary(row,result):
+    return player_result(row,result)['text']
 
 def can_reformulate(row):
     # An explicit retry belongs to a fresh command, never to an envelope that
@@ -114,12 +138,13 @@ def can_reformulate(row):
 
 def public_row(row,current_native):
     from branch_demo.regie import clean
-    result=clean(json.loads(row['result'])) if row['result'] else None
+    stored_result=clean(json.loads(row['result'])) if row['result'] else None
+    result=player_result(row,stored_result) if stored_result is not None else None
     return {'id':row['id'],'seq':row['seq'],'space':row['space'],'party':row['party'],'native':row['native'],
             'actorId':row['actor'],'actorLabel':str(json.loads(row['observed_context']).get('actorLabel') or ''),'type':row['type'],'text':row['text'],'revision':row['submitted_revision'],
             'audience':{'requested':row['requested_audience'],'decided':row['decided_audience'],'label':'Toute la table' if row['decided_audience']=='table' else 'Vous et les personnes habilitées MJ'},
             'receivedAt':row['received'],'updatedAt':row['updated'],'status':row['status'],'reason':row['reason'],
-            'nativeCommandId':row['native_command'],'result':result,'resultSummary':result_summary(row,result) if row['status']=='done' else '',
+            'nativeCommandId':row['native_command'],'result':result,'resultSummary':result.get('text','') if row['status']=='done' and result else '',
             'interpretation':json.loads(row['interpretation']) if 'interpretation' in row.keys() and row['interpretation'] else None,
             'contentRedacted':bool(row['redacted']),'canCancel':row['status'] in CANCELLABLE or can_reformulate(row),'historicalBranch':row['native']!=current_native,
             'supersedes':row['supersedes'],'supersededBy':row['superseded_by'],'canReformulate':can_reformulate(row),
