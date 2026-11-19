@@ -191,3 +191,35 @@ def test_ambiguous_sources_are_both_preserved_and_absent_fact_is_not_invented() 
     prompt = _prompt(state, 'Quel était le code de la porte dans le carnet que nous avons lu ?')
     assert 'aucune connaissance autorisée sélectionnée' in prompt.lower()
 
+
+def test_controlled_conversation_answer_uses_authorized_canon_without_promoting_history(monkeypatch) -> None:
+    state = _state()
+    append_canonical_event(
+        state, kind='private_update', summary='Bob receives a private corrected estimate.',
+        actor_id='bob', visibility='actors', visible_actor_ids=['bob'], source='synthetic_recipe',
+        facts=[{'key':'consequence.clue.synthetic-register-line','label':'Private estimate',
+                'category':'clue','visibility':'actors','visibleActorIds':['bob'],
+                'value':{'label':'Private estimate','text':'Neuf jours promis et zéro accompli.','informationKind':'document'},
+                'source':'synthetic_recipe'}],
+    )
+    question='Que dit le registre sur les journées prévues et effectuées ?'
+    captured={}
+    answer='Le document indique deux journées prévues et une accomplie. Il ne désigne aucune équipe responsable.'
+    def fake_provider(state, *, role, system_prompt, user_prompt, retry_prompt):
+        captured.update(role=role,prompt=user_prompt)
+        return {'ok':True,'text':answer,'provider':'fixture','model':'controlled'}
+    before_events=len(state['canonicalTimeline']['events'])
+    before_facts=json.dumps(state['canonicalFacts'],ensure_ascii=False,sort_keys=True)
+    monkeypatch.setattr(engine,'_role_text_if_available',fake_provider)
+    beat=engine._append_conversation_reaction(
+        state,actor=state['actors']['humans'][0],actor_name='Alice',text=question,
+        player_intent={'expressionClass':'roleplay_utterance'},
+    )
+    assert captured['role']=='gm_presenter'
+    assert 'deux journées prévues et une seule effectuée' in captured['prompt']
+    assert 'six journées prévues et quatre effectuées' in captured['prompt']
+    assert 'neuf jours promis et zéro accompli' not in captured['prompt']
+    assert beat['gmText']==answer
+    assert any(row.get('text')==answer and row.get('type')=='gm' for row in state['history'])
+    assert len(state['canonicalTimeline']['events'])==before_events
+    assert json.dumps(state['canonicalFacts'],ensure_ascii=False,sort_keys=True)==before_facts

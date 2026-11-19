@@ -180,3 +180,22 @@ def test_restore_missing_binding_does_not_hide_received_receipt_or_reassign(inbo
  r=receipt(q,'contribution-alice16');assert r.status_code==200 and r.json()['historicalBranch'] and r.json()['text']==first['text']
  replay=q['submit']();assert replay.status_code==201 and replay.json()['nativeCommandId']==first['nativeCommandId']
  assert q['submit']('new-after-restore16').status_code==409 and not q['actions']
+
+def test_historical_receipt_exposes_only_authorized_player_text(inbox):
+ q=inbox;q['view']();assert q['submit']('historical-result16').status_code==201
+ result={'state':{'secret':'PRIVATE_NATIVE_STATE16'},'lastResolution':{'conversationBeat':{
+  'gmText':'Le registre indique deux journées prévues et une accomplie.',
+  'responderText':'Aster confirme la lecture du document.',
+  'gmSource':'conversation_provider:fixture','responderSource':'conversation_provider:fixture',
+  'privateDebug':'PRIVATE_NATIVE_DEBUG16'}},'providerPrompt':'PRIVATE_PROMPT16'}
+ with q['s'].db() as c:
+  c.execute("UPDATE contributions SET status='done',result=? WHERE id=?",(json.dumps(result,ensure_ascii=False),'historical-result16'))
+  c.execute('UPDATE parties SET native=? WHERE id=?',('replacement-native',q['party']))
+ own=receipt(q,'historical-result16');assert own.status_code==200
+ body=own.json();assert body['historicalBranch'] is True
+ assert body['result']['kind']=='scene_response' and body['result']['provenance']=='simulation'
+ assert 'deux journées prévues' in body['result']['text'] and 'Aster confirme' in body['result']['text']
+ assert 'PRIVATE_NATIVE_STATE16' not in own.text and 'PRIVATE_NATIVE_DEBUG16' not in own.text and 'PRIVATE_PROMPT16' not in own.text
+ assert 'state' not in body['result'] and 'providerPrompt' not in body['result']
+ assert receipt(q,'historical-result16',q['bob']).status_code==404
+ assert q['actions']==[]
