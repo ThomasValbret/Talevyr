@@ -69,14 +69,14 @@ Légende : **P0** bloqueur / corruption ; **P1** défaut important ; **P2** qual
 5. **Correctif** : transport Ollama annonce le tier demandé (fait).
 6. **Après** : validation Ollama `allowed=True` observée ; génération longue toujours trop lente pour le timeout.
 
-### P1-6 — Budget 3 € insuffisant pour exploration longue avec prep riche
+### P1-6 — Stop budget faux (compteur ×1000) + prompts hypertrophiés
 
-1. **Situation** : plafond autorisé 3 €.
-2. **Chiffres** : ~2,17 USD prep + ~0,70 USD pour 2 tours → stop à 2,87 USD.
-3. **Pourquoi** : impossible d’atteindre 20–30 tours sous ce plafond avec `gpt-6-luna` flex et prep complète.
-4. **Cause** : coût tokens prep (jusqu’à ~4k out) + multi-rôles. Certitude : **haute**.
-5. **Correctif proposé** : plafonds tokens prep plus bas pour petits budgets ; ou catalogue `nano` déléguable ; conserver `rich` (P1-1).
-6. **Après** : documenté ; second essai réel non fait.
+1. **Situation** : harnais a stoppé à « 2,87 / 3 USD » après 2 tours.
+2. **Chiffres réels finance** : **≈ 0,00287 USD** total (6 appels). Tarif $/M tokens, pas $/k.
+3. **Pourquoi** : exploration coupée alors qu’il restait ~2,997 USD ; les prompts restent absurdes (#5 : 4024→113) même à bas prix.
+4. **Cause** : bug transport `nusd/1e6` au lieu de `/1e9` (**haute**) ; bloat de contexte (**haute**).
+5. **Correctif** : division `/1e9` dans `lot20_openai_transport.py` + `spend.json` recalibré. Reste : réduire le prompt joué.
+6. **Après** : coûts corrigés dans les docs ; partie à reprendre sous le même plafond.
 
 ---
 

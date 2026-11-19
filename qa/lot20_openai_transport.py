@@ -48,11 +48,13 @@ def _estimate_cost_usd(response):
     if not isinstance(cached,int): cached=0
     tier=str((response or {}).get('service_tier') or 'default')
     # Mirror finance.py flex vs default nano-USD rates, convert to USD.
+    # Mirror beta.finance.finish: integer nano-USD then / 1e9 → USD.
+    # Flex catalogue rates ≈ $0.125/M ordinary input (haute/cache-write12h bound) + $0.25/M output.
     if tier=='flex':
         nusd=(total-cached)*125 + cached*5 + out*250
     else:
         nusd=(total-cached)*250 + cached*10 + out*500
-    return float(nusd)/1_000_000.0
+    return float(nusd)/1_000_000_000.0
 
 
 def send_once(payload,secret,timeout):

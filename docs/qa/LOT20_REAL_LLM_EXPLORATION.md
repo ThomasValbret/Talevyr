@@ -42,7 +42,7 @@
 |---|---|
 | Tours humains | **2** (stop budget ; cible 20–30 non atteinte) |
 | Appels OpenAI payants | **6** |
-| Coût estimé (barème finance flex) | **≈ 2,87 USD** / plafond 3,00 |
+| Coût estimé (finance, $/M tokens) | **≈ 0,00287 USD** / plafond 3,00 (un compteur transport avait ×1000 par erreur) |
 | Préparation | `done` 100 % après 2 ticks |
 | Launch | `playable` |
 | Save/restore phase F | non atteint (budget) |
@@ -59,9 +59,9 @@ Les reçus de contribution API renvoient `receipt_without_response` alors que l�
 
 ## Dépenses / usages
 
-- Estimation locale transport : `openai-ephemeral/spend.json` → **2,87125 USD**, 6 appels
-- Facture OpenAI réelle : **non lue** dans ce rapport (estimation haute type finance)
-- Reliquat plafond : ≈ 0,13 USD — insuffisant pour un second parcours réel significatif
+- Finance `cost` (juste) : **≈ 0,00287 USD**, 6 appels — tarif flex ~0,125 $/M in + 0,25 $/M out
+- Ancien `spend.json` transport : 2,87 USD (**bug** division nano-USD / 1e6 au lieu de / 1e9) — corrigé
+- Reliquat plafond réel : ≈ **2,997 USD** — la partie a été arrêtée à tort
 
 ## Correctifs locaux réalisés
 

@@ -11,30 +11,34 @@ Périmètre : pass OpenAI autorisé (plafond 3 USD), partie `9a9d5501…` / nati
 | Dont jeu (après launch) | 2 |
 | Tentatives Ollama antérieures sur le même stage (hors budget 3 €) | 2 complétées + ~10 `uncertain`/timeout — **0 USD distant** |
 
-Coût estimé (barème finance flex, transport local) : **2,87125 USD** pour les 6 appels.
+**Coût réel estimé (finance, nano-USD → USD)** : **≈ 0,00287 USD** (~0,29 centime) pour les 6 appels — **pas** 2,87 USD.
 
-Sources : `supplier-real-openai.jsonl`, `finance.sqlite` (attempts `5c9b3ed7` … `339e41d1`), `openai-ephemeral/spend.json`, `history.json`.
+Erreur corrigée : le compteur `spend.json` du transport divisait les nano-USD par `1e6` au lieu de `1e9` (**×1000**). Les champs `cost` de `finance.sqlite` étaient déjà justes.
+
+Tarif flex appliqué par Talevyr (par **million** de tokens) : entrée ~**0,125 $/M** (borne haute / cache-write 12h pour l’ordinaire non distingué), sortie **0,25 $/M**.  
+(Le libellé `ratesAppliedUSDPerMillion.input: 0.05` dans le payload est incohérent avec la formule entière 125 nano/token → 0,125 $/M.)
+
+Sources : `finance.sqlite` (attempts `5c9b3ed7` … `339e41d1`), `supplier-real-openai.jsonl`, `history.json`.
 
 ---
 
 ## Tokens exacts par appel (usage OpenAI)
 
-| # | Rôle | Prompt | cache_write | cached_read | Sortie | Total | Latence | USD est. | out/in |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | validation | 78 | 0 | 0 | 33 | 111 | 11,9 s | 0,018 | 42 % |
-| 2 | scenario_plan | **3 754** | 3 751 | 0 | **1 910** | 5 664 | 63,5 s | 0,947 | 51 % |
-| 3 | npc_and_cast | **2 793** | 2 790 | 0 | 331 | 3 124 | 16,7 s | 0,432 | 12 % |
-| 4 | opening_frame | **5 039** | 5 036 | 0 | 567 | 5 606 | 21,5 s | 0,772 | 11 % |
-| 5 | gm_presenter | **4 024** | 4 021 | 0 | **113** | 4 137 | 7,4 s | 0,531 | **2,8 %** |
-| 6 | npc_director | 1 200 | 1 197 | 0 | 87 | 1 287 | 14,2 s | 0,172 | 7 % |
-| | **Σ** | **16 888** | ≈16 795 | **0** | **3 041** | **19 929** | ≈135 s | **2,871** | — |
+| # | Rôle | Prompt | Sortie | Total | Latence | **USD** (finance) | out/in |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | validation | 78 | 33 | 111 | 11,9 s | **0,000018** | 42 % |
+| 2 | scenario_plan | **3 754** | **1 910** | 5 664 | 63,5 s | **0,000947** | 51 % |
+| 3 | npc_and_cast | **2 793** | 331 | 3 124 | 16,7 s | **0,000432** | 12 % |
+| 4 | opening_frame | **5 039** | 567 | 5 606 | 21,5 s | **0,000772** | 11 % |
+| 5 | gm_presenter | **4 024** | **113** | 4 137 | 7,4 s | **0,000531** | **2,8 %** |
+| 6 | npc_director | 1 200 | 87 | 1 287 | 14,2 s | **0,000172** | 7 % |
+| | **Σ** | **16 888** | **3 041** | **19 929** | ≈135 s | **≈ 0,00287** | — |
 
-### Pourquoi ces chiffres sont absurdes
+### Ce qui reste absurde (tokens, pas le prix)
 
-- **#5** : ~4 000 tokens de prompt pour **113** tokens de sortie (deux répliques de compagnons). Le contexte table est reserialisé presque entier pour un battement court.
-- **#4** : 5 039 in / 567 out — l’ouverture coûte surtout en prompt, pas en rédaction.
-- **Cache** : `cached_tokens=0` à chaque appel, alors que `cache_write_tokens ≈ prompt_tokens` : tout est réécrit, **rien n’est relu** → pas d’économie cache d’un appel à l’autre.
-- Conséquence budget : **75 % du plafond** part en prep (#1–#4) ; un seul tour de jeu « social » (#5) coûte ~0,53 USD.
+- **#5** : ~4 000 tokens de prompt pour **113** tokens de sortie — gaspillage de contexte, même si ça ne coûte que ~0,05 centime au tarif $/M.
+- **Cache** : `cached_tokens=0` partout, `cache_write ≈ prompt` : pas de réutilisation entre appels.
+- Le stop « budget 3 € » du harnais était **faux** (seuil atteint sur le compteur ×1000). Il restait ~**2,997 USD** de plafond.
 
 ## Tableau déclencheur / objectif / résultat
 
@@ -105,10 +109,10 @@ Sources : `supplier-real-openai.jsonl`, `finance.sqlite` (attempts `5c9b3ed7` �
 
 ## Lecture coût / efficacité
 
-1. **Préparation = 75 % du budget** (appels 1–4 ≈ 2,17 USD) pour ouvrir une table.
-2. **Jeu = 25 %** (appels 5–6 ≈ 0,70 USD) pour 2 interventions humaines.
-3. L’appel 2 (`scenario_plan`, 1910 tokens out) domine ; les tours de jeu sont nettement plus légers.
-4. Un tour « parler aux compagnons » a coûté **~0,53 USD** (gros prompt contexte) pour 113 tokens out — ratio prompt/réponse défavorable.
+1. **Coût total ≈ 0,29 ¢** — négligeable vs plafond 3 USD.
+2. Répartition : prep (#1–#4) ≈ 75 % de ces 0,29 ¢ ; jeu (#5–#6) ≈ 25 %.
+3. Le vrai problème n’est pas le tarif $/M, c’est le **volume de prompt** (surtout #4 et #5).
+4. Suite de partie encore possible sous le même plafond (harnais à relancer avec spend corrigé).
 
 ---
 
