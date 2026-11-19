@@ -35,6 +35,38 @@ def bindings():
     return SimpleNamespace(backend=backend,checked=checked,call_party=call_party)
 
 
+def _contribution_processing_outcome(result):
+    """Distinguish narrative success from recoverable unavailability notices.
+
+    An HTTP 200 with fault_containment / technicalFailure is not a successful turn.
+    """
+    state=(result or {}).get('state') if isinstance(result,dict) else {}
+    if not isinstance(state,dict):
+        return 'done','Traitement terminé; consultez le résultat et les éventuelles demandes de la table.'
+    lr=state.get('lastResolution') if isinstance(state.get('lastResolution'),dict) else {}
+    status=str(lr.get('status') or '')
+    phase=str(lr.get('phase') or '')
+    if status in {'unconfirmed_response','unconfirmed_mutation'} or phase=='technical_failure':
+        return 'needs_confirmation','Réponse narrative non confirmée (indisponibilité récupérable). Reformulez ou réessayez; aucun tour réussi n’est enregistré.'
+    beat=lr.get('conversationBeat') if isinstance(lr.get('conversationBeat'),dict) else {}
+    if str(beat.get('status') or beat.get('responseRoute') or '')=='provider_unavailable':
+        return 'needs_confirmation','Réponse de personnage indisponible. Aucune parole attribuée; réessayez lorsque le fournisseur est disponible.'
+    hist=state.get('history') if isinstance(state.get('history'),list) else []
+    for row in reversed(hist[-6:]):
+        if not isinstance(row,dict):
+            continue
+        source=str(row.get('source') or '')
+        details=row.get('details') if isinstance(row.get('details'),dict) else {}
+        if source=='fault_containment_minimum_continuity' or (details.get('technicalFailure') and row.get('kind')=='gm'):
+            return 'needs_confirmation','Le MJ n’a pas pu confirmer la réponse. Contribution conservée sans tour narratif réussi.'
+        if source=='provider_unavailable_notice' and not any(
+            isinstance(h,dict) and str(h.get('source') or '').startswith('conversation_provider:')
+            for h in hist[-4:]
+        ):
+            return 'needs_confirmation','Réponse de personnage indisponible. Aucune parole attribuée; réessayez.'
+    return 'done','Traitement terminé; consultez le résultat et les éventuelles demandes de la table.'
+
+
 def update(seq,status,reason,*,result=None):
     if result is not None:
         from branch_demo.regie import clean
@@ -149,10 +181,11 @@ def process_row(api,row):
         result=api.checked(api.call_party(p,suffix,'POST',body,cap=m['cap'],headers=envelope['headers'],u=u));op.ack=True
         from branch_demo.regie import clean
         result=clean(result)
+        outcome_status,outcome_reason=_contribution_processing_outcome(result)
         def finish(c):
             current,member=actor_access(c,u,p['space'],p['id'])
             if current['native']!=row['native'] or member['actor']!=row['actor']:raise HTTPException(409,'Contexte modifié après traitement.')
-            c.execute("UPDATE contributions SET status='done',reason='Traitement terminé; consultez le résultat et les éventuelles demandes de la table.',result=?,updated=?,finished=? WHERE seq=?",(canonical(result),time.time(),time.time(),row['seq']))
+            c.execute("UPDATE contributions SET status=?,reason=?,result=?,updated=?,finished=? WHERE seq=?",(outcome_status,outcome_reason,canonical(result),time.time(),time.time(),row['seq']))
         op.finish(result,finish)
     except (HTTPException,httpx.HTTPError) as exc:
         with s.db() as c:stored=c.execute('SELECT * FROM contributions WHERE seq=?',(row['seq'],)).fetchone()

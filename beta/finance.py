@@ -123,15 +123,62 @@ def admission_db():
         c.execute('ATTACH DATABASE ? AS cp',(str(s.ROOT/'control.sqlite'),))
         c.execute('BEGIN IMMEDIATE');yield c
 
+def _pick_shared_financing_locked(c, party, role):
+    """Share-pool picker that runs inside an open admission transaction."""
+    rows=[dict(r) for r in c.execute(
+        "SELECT p.party,p.role,p.grant_id,p.model,p.mode,p.weight,p.cursor,g.owner FROM share_pools p JOIN grants g ON g.id=p.grant_id WHERE p.party=? AND p.role=? AND g.state='active' ORDER BY p.grant_id",(party,role))]
+    if not rows:return None
+    eligible=[]
+    for row in rows:
+        remaining=_grant_remaining(c,row['grant_id'])
+        if remaining<=0:continue
+        eligible.append({**row,'remainingNusd':remaining})
+    if not eligible:
+        return {'exhausted':True,'role':role,'message':'Tous les financements partagés pour cette fonction sont épuisés.'}
+    total_weight=sum(max(1,int(r.get('weight') or 1)) for r in eligible)
+    cursor=int(rows[0].get('cursor') or 0)%max(1,total_weight)
+    walk=0
+    chosen=eligible[0]
+    for row in eligible:
+        walk+=max(1,int(row.get('weight') or 1))
+        if cursor<walk:
+            chosen=row
+            break
+    c.execute('UPDATE share_pools SET cursor=? WHERE party=? AND role=?',(int(rows[0].get('cursor') or 0)+1,party,role))
+    return {'role':role,'grantId':chosen['grant_id'],'model':chosen['model'],'serviceTier':chosen['mode'],'owner':chosen['owner'],'remainingNusd':chosen['remainingNusd'],'policy':'share_pool_v1'}
+
+
 def validate(c,ctx,payload,grant_id=None):
     if set(ctx).issuperset({'space','party','sid','account','command','phase'}) is False or not ctx['command']:raise HTTPException(422,'Contexte de commande non capturé.')
     if ctx['phase'] not in ROLES:raise HTTPException(403,'Fonction moteur non autorisée.')
     p,member=cp_authority(c,ctx)
-    sel=c.execute('SELECT grant_id,model,mode FROM selections WHERE party=? AND role=?',(ctx['party'],ctx['phase'])).fetchone()
-    if not sel:raise HTTPException(409,'Sans financement : choisissez explicitement une délégation pour cette fonction.')
-    if payload.get('model')!=sel['model'] or payload.get('service_tier','default')!=sel['mode']:raise HTTPException(403,'Politique sélectionnée incompatible.')
-    if grant_id and sel[0]!=grant_id:raise HTTPException(409,'Financement modifié depuis la réservation.')
-    g=c.execute('SELECT * FROM grants WHERE id=?',(sel[0],)).fetchone()
+    if grant_id:
+        # Engage/recheck path: never rotate the share pool again; bind the reserved grant.
+        g=c.execute('SELECT * FROM grants WHERE id=?',(grant_id,)).fetchone()
+    else:
+        shared=_pick_shared_financing_locked(c,ctx['party'],ctx['phase'])
+        if isinstance(shared,dict) and shared.get('exhausted'):
+            raise HTTPException(409,str(shared.get('message') or 'Financement partagé épuisé.'))
+        if isinstance(shared,dict) and shared.get('grantId'):
+            if payload.get('model')!=shared['model'] or payload.get('service_tier','default')!=shared['serviceTier']:
+                # Align the wire payload to the consented shared financier before reservation.
+                payload['model']=shared['model']
+                payload['service_tier']=shared['serviceTier']
+            g=c.execute('SELECT * FROM grants WHERE id=?',(shared['grantId'],)).fetchone()
+        else:
+            sel=c.execute('SELECT grant_id,model,mode FROM selections WHERE party=? AND role=?',(ctx['party'],ctx['phase'])).fetchone()
+            if not sel:raise HTTPException(409,'Sans financement : choisissez explicitement une délégation pour cette fonction.')
+            req_mode=payload.get('service_tier','default')
+            if payload.get('model')!=sel['model']:
+                raise HTTPException(403,'Politique sélectionnée incompatible.')
+            if req_mode!=sel['mode']:
+                # One controlled flex→default capacity recovery when the grant already authorizes default.
+                g_probe=c.execute('SELECT * FROM grants WHERE id=?',(sel[0],)).fetchone()
+                modes=json.loads(g_probe['modes']) if g_probe else []
+                recovery=str(ctx.get('capacityRecovery') or '')=='1' and sel['mode']=='flex' and req_mode=='default' and 'default' in modes
+                if not recovery:
+                    raise HTTPException(403,'Politique sélectionnée incompatible.')
+            g=c.execute('SELECT * FROM grants WHERE id=?',(sel[0],)).fetchone()
     if not g or g['state']!='active' or g['starts']>time.time() or (g['expires'] and g['expires']<=time.time()):raise HTTPException(403,'Délégation inactive ou expirée.')
     member(g['owner'])
     key=c.execute('SELECT * FROM credentials WHERE id=?',(g['credential'],)).fetchone()
@@ -152,6 +199,8 @@ def bound(payload):
 
 def reserve(context,payload):
     ctx={k:str(context.get(k) or '') for k in ['space','party','sid','account','command','phase','run','step']}
+    if str(context.get('capacityRecovery') or '')=='1':
+        ctx['capacityRecovery']='1'
     ctx['timeoutSeconds']=float(context.get('timeoutSeconds',180))
     request_hash=hashlib.sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     # Step UUIDs can change on lost HTTP response: command+phase+request defines same work.
@@ -191,7 +240,17 @@ def engage(ident):
         c.execute("UPDATE attempts SET status='engaged' WHERE id=?",(ident,))
     return secret
 
-def finish(ident,response=None,error=None):
+def _definitive_provider_failure(error):
+    """HTTP/provider errors with no established usage must not freeze the command as uncertain."""
+    text=str(error or '')
+    markers=('openai_http_429','openai_http_400','openai_http_401','openai_http_403','openai_http_404',
+             'http 429','http 400','http 401','http 403','http 404',
+             'resource_unavailable','flex does not have sufficient resources','insufficient_quota')
+    lowered=text.lower()
+    return any(marker in lowered for marker in markers)
+
+
+def finish(ident,response=None,error=None,definitive_failure=None):
     with admission_db() as c:
         r=c.execute('SELECT a.*,f.context FROM attempts a JOIN financial_context f ON a.id=f.attempt WHERE a.id=?',(ident,)).fetchone()
         if not r or r['status'] not in ['engaged','uncertain']:raise HTTPException(409,'État de tentative incompatible.')
@@ -220,15 +279,30 @@ def finish(ident,response=None,error=None):
             p['pricingApplied']='Estimation haute '+served+'; entrée hors cache lu à la borne écriture12h lorsque non distinguée, sortie totale raisonnement inclus'
             d=usage.get('prompt_tokens_details') or {}
             p['usageBreakdown']={'ordinaryInput':'non capturé' if 'cache_write_tokens' not in d else max(0,total-cached-int(d['cache_write_tokens'])),'cacheRead':cached,'cacheWrite':d.get('cache_write_tokens','non capturé'),'cacheWriteDuration':'non capturé','outputTotal':out,'reasoningSubset':(usage.get('completion_tokens_details') or {}).get('reasoning_tokens','non capturé')}
-        p.update(simulation=bool(p.get('simulation') or (response or {}).get('_talevyr_simulation')),response=regie.clean(response),usage=usage,error=regie.clean_technical_error(error) if error else None,applicationAllowed=allowed,servedModel=(response or {}).get('model'),servedTier=(response or {}).get('service_tier'))
-        status='completed' if response is not None else 'uncertain'
-        c.execute('UPDATE attempts SET status=?,cost=?,ended=?,payload=? WHERE id=?',(status,float(usd(cost)) if cost is not None else None,regie.utc(),json.dumps(regie.clean(p),ensure_ascii=False),ident))
-        c.execute('UPDATE financial_context SET cost_nusd=?,application=? WHERE attempt=?',(cost,'eligible' if allowed else 'held',ident))
+        definitive=bool(definitive_failure) if definitive_failure is not None else (response is None and _definitive_provider_failure(error))
+        p.update(simulation=bool(p.get('simulation') or (response or {}).get('_talevyr_simulation')),response=regie.clean(response),usage=usage,error=regie.clean_technical_error(error) if error else None,applicationAllowed=allowed,servedModel=(response or {}).get('model'),servedTier=(response or {}).get('service_tier'),definitiveFailure=definitive if response is None else False)
+        if response is not None:
+            status='completed'
+            application='eligible' if allowed else 'held'
+            stored_cost=cost
+        elif definitive:
+            # Capacity/auth refusals establish that no billable usage occurred; release the bind
+            # so the same command may recover on an authorized alternate tier.
+            status='failed_capacity'
+            application='released'
+            stored_cost=0
+            cost=0
+        else:
+            status='uncertain'
+            application='held'
+            stored_cost=cost
+        c.execute('UPDATE attempts SET status=?,cost=?,ended=?,payload=? WHERE id=?',(status,float(usd(stored_cost)) if stored_cost is not None else None,regie.utc(),json.dumps(regie.clean(p),ensure_ascii=False),ident))
+        c.execute('UPDATE financial_context SET cost_nusd=?,application=? WHERE attempt=?',(stored_cost,application,ident))
     try:
         from beta.finance_telemetry import queue_attempt
         queue_attempt(ident) # durable local queue only, never network in the response path
     except Exception:pass # authority survives; explicit runner can reconcile by attempt ID
-    return {'id':ident,'status':status,'applicationAllowed':allowed,'cost':usd(cost) if cost is not None else None}
+    return {'id':ident,'status':status,'applicationAllowed':allowed,'cost':usd(cost) if cost is not None else None,'definitiveFailure':bool(definitive) if response is None else False}
 
 
 def spend(owner=None,party=None):
@@ -471,11 +545,19 @@ def pick_shared_financing(party, role):
 
 
 def policies(party):
-    """Primary role→model map used by generationCostPolicy.phases (Config A/B)."""
+    """Primary role→model map used by generationCostPolicy.phases (Config A/B).
+
+    When a role is financed only through a share pool, expose a representative
+    model/tier so the engine can build a wire payload; the authoritative pick
+    still happens inside reserve/validate.
+    """
     result={}
     with db() as c:
         for r in c.execute("SELECT s.role,s.model,s.mode FROM selections s JOIN grants g ON s.grant_id=g.id WHERE s.party=? AND g.state='active'",(party,)):
             result[r['role']]={'model':r['model'],'serviceTier':r['mode']}
+        for r in c.execute("SELECT p.role,p.model,p.mode FROM share_pools p JOIN grants g ON g.id=p.grant_id WHERE p.party=? AND g.state='active' ORDER BY p.grant_id",(party,)):
+            if r['role'] not in result:
+                result[r['role']]={'model':r['model'],'serviceTier':r['mode'],'financing':'share_pool'}
     return result
 
 

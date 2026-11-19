@@ -63,3 +63,11 @@ Sous `/var/lib/talevyr-lot21/stage/artifacts/openai-pass/` : `proof.json`, `turn
 2. Débloquer `gm-assist/generate` derrière la passerelle bêta (scopes).
 3. Diagnostiquer les tours sans appel après le 10ᵉ.
 4. Révoquer la clé côté OpenAI à l’échéance des 24 h.
+
+## Lot 21 bis (suivi)
+
+Les points 1–3 sont traités sur la même branche (voir `LOT21_BIS_HARDENING_REPORT.md`).
+
+**Cause exacte des ruptures T5–7 / T11–16 :** refus flex OpenAI `429 resource_unavailable` (pas un épuisement de plafond). Les contributions concernées étaient marquées `done` avec `fault_containment_minimum_continuity` — ce ne sont **pas** des tours narratifs réussis.
+
+**LLM post-correctifs :** non rejoué dans la passe bis (`LLM_NOT_TESTED` pour la re-qualification cognitive des correctifs).

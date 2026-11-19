@@ -436,6 +436,25 @@ def guarded_engine_call(u,p,suffix,method,body,cap,headers,organize):
         return result
 PLAYER_GET={'/view','/sync','/lobby','/memory','/memory/search','/canonical-consequences','/turn/stream'}
 PLAYER_POST={'/action','/roll','/roll-request','/arbitrate-intent','/reaction','/advance-ai','/conversation/continue','/turn/skip','/clarification/vote-skip','/table/free-roll-share','/lobby/bio','/lobby/ready','/lobby/chat','/lobby/character/preview','/lobby/character/save','/round/question','/round/share','/round/yield','/character/ability'}
+GM_GET={'/gm-assist','/gm-regie'}
+
+def _gm_path_allowed(method:str,suffix:str)->bool:
+    if method=='GET' and suffix in GM_GET:return True
+    if method=='POST' and (suffix=='/gm-assist/generate' or suffix=='/gm-assist/npc/create' or (suffix.startswith('/gm-assist/proposals/') and suffix.endswith('/accept'))):
+        return True
+    if method=='PATCH' and suffix.startswith('/gm-assist/proposals/'):return True
+    return False
+
+def _human_gm_authorized(u,party)->bool:
+    with s.db() as c:
+        if c.execute('SELECT 1 FROM gm WHERE party=? AND user=? AND active=1',(party,u['id'])).fetchone():
+            return True
+        # Organizers/owners of the party space may operate the cockpit.
+        prow=c.execute('SELECT space FROM parties WHERE id=?',(party,)).fetchone()
+        if not prow:return False
+        m=c.execute("SELECT role FROM memberships WHERE space=? AND user=? AND active=1",(prow[0],u['id'])).fetchone()
+        return bool(m and m['role'] in ('owner','organizer'))
+
 @app.api_route('/api/beta/spaces/{space}/parties/{party}/engine/{path:path}',methods=['GET','POST','PATCH','DELETE'])
 async def proxy(space:str,party:str,path:str,req:Request):
     u=user(req);p,_=s.party_access(u,space,party)
@@ -447,6 +466,7 @@ async def proxy(space:str,party:str,path:str,req:Request):
         with s.db() as c:old=c.execute('SELECT 1 FROM party_sources WHERE party=? AND native=?',(party,requested)).fetchone()
         if old and requested!=p['native']:raise HTTPException(409,'Cette branche a été remplacée. Rechargez la partie; aucune commande redirigée.')
     cost=bool(re.fullmatch(r'/ai-costs/(?:overview|roles|models|journal|export\.json|attempts/[a-f0-9]{32})',suffix)) or suffix=='/ai-cost-sharing'
+    gm_cockpit=_gm_path_allowed(req.method,suffix)
     organization=False
     m=None
     if cost:
@@ -454,6 +474,10 @@ async def proxy(space:str,party:str,path:str,req:Request):
         except HTTPException:pass
         if req.method=='PATCH' and (suffix!='/ai-cost-sharing' or not organization):raise HTTPException(403,'Organisation requise.')
         if req.method not in ['GET','PATCH']:raise HTTPException(403,'Opération non exposée.')
+    elif gm_cockpit:
+        if not _human_gm_authorized(u,party):
+            raise HTTPException(403,'Cockpit MJ réservé au MJ habilité ou à l’organisateur.')
+        organization=True
     elif not ((req.method=='GET' and suffix in PLAYER_GET) or (req.method=='POST' and suffix in PLAYER_POST)):
         raise HTTPException(403,'Cette fonction ne fait pas partie de votre espace de jeu.')
     if cost and not organization:
@@ -462,16 +486,23 @@ async def proxy(space:str,party:str,path:str,req:Request):
     if not organization:
         if cost:p,m=s.party_access(u,space,party,play=True)
         else:p,m=await run_in_threadpool(player_context,u,space,party,p['native'])
+    elif gm_cockpit:
+        # Prefer the party operator capability (full regie); refresh if missing.
+        p,_=s.party_access(u,space,party,organize=True)
+        if not p.get('op'):
+            op=checked(backend(space,'/__beta/operator','POST',{'session':p['native']}))
+            with s.db() as c:c.execute('UPDATE parties SET op=? WHERE id=?',(op['token'],party));p['op']=op['token']
+        m={'seat':'','actor':'','cap':p['op']}
     if suffix=='/turn/stream' and req.method=='GET':
         return await relay_stream(req,u,p,m)
     if req.method!='GET' and p['status'] in ['pause','recruitment']:raise HTTPException(409,'Partie en pause ou recrutement; aucune conséquence engagée.')
     body=await req.json() if req.method!='GET' else None
-    if isinstance(body,dict):
+    if isinstance(body,dict) and not gm_cockpit:
         if body.get('actorId') and (not m or body['actorId']!=m['actor']):raise HTTPException(403,'Autre personnage interdit.')
         if body.get('seatId') and (not m or body['seatId']!=m['seat']):raise HTTPException(403,'Autre siège interdit.')
     query=dict(req.query_params)
-    if query.get('actorId') and (not m or query['actorId']!=m['actor']):raise HTTPException(403,'Autre personnage interdit.')
-    if query.get('seatId') and (not m or query['seatId']!=m['seat']):raise HTTPException(403,'Autre siège interdit.')
+    if query.get('actorId') and (not m or query['actorId']!=m['actor']) and not gm_cockpit:raise HTTPException(403,'Autre personnage interdit.')
+    if query.get('seatId') and (not m or query['seatId']!=m['seat']) and not gm_cockpit:raise HTTPException(403,'Autre siège interdit.')
     if suffix=='/view':query.update(actorId=m['actor'],seatId=m['seat'])
     headers={k:req.headers[k] for k in ['X-Command-Id','X-Expected-Revision'] if k in req.headers}
     from urllib.parse import urlencode
@@ -493,10 +524,11 @@ async def proxy(space:str,party:str,path:str,req:Request):
             if data is None:raise HTTPException(404,'Tentative introuvable.')
     else:
         target=suffix+('?' + urlencode(query) if query else '')
-        if req.method!='GET':data=await run_in_threadpool(guarded_engine_call,u,p,target,req.method,body,p['op'] if organization else m['cap'],headers,organization)
+        cap=p['op'] if (organization or gm_cockpit) else m['cap']
+        if req.method!='GET':data=await run_in_threadpool(guarded_engine_call,u,p,target,req.method,body,cap,headers,organization or gm_cockpit)
         else:
-            response=await run_in_threadpool(call_party,p,target,req.method,body,cap=m['cap'],headers=headers,u=u);data=checked(response)
-            latest,_=s.party_access(u,space,party,play=True)
+            response=await run_in_threadpool(call_party,p,target,req.method,body,cap=cap,headers=headers,u=u);data=checked(response)
+            latest,_=s.party_access(u,space,party,play=not (organization or gm_cockpit),organize=organization or gm_cockpit)
             if latest['native']!=p['native']:raise HTTPException(409,'Réponse d’une ancienne branche écartée. Rechargez la partie.')
             if suffix=='/view':
                 from beta.contributions import cache_view

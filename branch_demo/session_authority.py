@@ -62,6 +62,15 @@ PLAYER_SCOPES = (
     'command:conversation_continue',
 )
 
+# Human GM cockpit: may view assist bundles and manage proposals, never plain player tokens.
+HUMAN_GM_SCOPES = (
+    'view:player',
+    'view:canonical',
+    'command:gm_assist',
+    'command:gm_assist_apply',
+    'command:gm_npc_create',
+)
+
 OPERATOR_SCOPES = ('*',)
 
 

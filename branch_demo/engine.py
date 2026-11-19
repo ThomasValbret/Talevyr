@@ -4470,6 +4470,99 @@ def _apply_provider_world_foundry_branch(state: dict[str, Any]) -> dict[str, Any
     return {'status': 'provider_enriched', 'providerWorldFoundry': prepared['providerWorldFoundry'], 'budget': deepcopy(budget)}
 
 
+def _creative_critique_provider_required(state: dict[str, Any]) -> bool:
+    if not preparation_provider_task_enabled(state, 'creative_critique'):
+        return False
+    profile = str((((state.get('config') or {}).get('generationCostPolicy') or {}) if isinstance((state.get('config') or {}).get('generationCostPolicy'), dict) else {}).get('profile') or 'balanced')
+    return profile == 'rich'
+
+
+def _apply_provider_creative_critique_branch(state: dict[str, Any], *, subject: str, proposal: dict[str, Any] | None) -> dict[str, Any]:
+    """Revise a concrete proposal. No claim of iterative generation without the draft."""
+    if not _creative_critique_provider_required(state):
+        return {'status': 'not_required', 'reason': 'creative_critique_disabled'}
+    if not isinstance(proposal, dict) or str(proposal.get('status') or '') not in {'provider_enriched', 'provider_revised'}:
+        return {'status': 'skipped', 'reason': 'no_proposal_to_critique'}
+    cfg = _role_runtime_cfg(state, 'gm_presenter')
+    if not str(cfg.get('provider') or '').strip() or not str(cfg.get('model') or '').strip():
+        cfg = state.get('provider') if isinstance(state.get('provider'), dict) else {}
+    if not str(cfg.get('provider') or '').strip():
+        return {'status': 'skipped', 'reason': 'no_provider_for_creative_critique'}
+    from branch_demo.role_context import role_system_prompt, build_role_context, format_role_context_for_prompt
+    draft = proposal.get('providerWorldFoundry') or proposal.get('providerScenarioPlan') or proposal
+    system_prompt = role_system_prompt(state, 'creative_critique')
+    ctx = build_role_context(state, role='creative_critique', include_gm_secrets=True)
+    user_prompt = (
+        f"Critique and revise this {subject} proposal for launch readiness.\n"
+        f"{format_role_context_for_prompt(ctx)}\n"
+        f"PROPOSAL_JSON:\n{json.dumps(draft, ensure_ascii=False)[:6000]}\n"
+        "Return JSON only with keys: revisedSummary (string), strengths (array), risks (array), "
+        "revisedHooks (array of short playable hooks), keepInvariants (array). "
+        "Do not invent a new world; revise the given proposal."
+    )
+    budget = _provider_call_budget(state, task_id='creative_critique', cfg=cfg)
+    reservation = reserve_generation_call(state, phase='preGame', role='gm_presenter', task_id='creative_critique', requested_tokens=int(budget.get('maxTokens') or 0))
+    if not reservation.get('allowed'):
+        return {'status': 'skipped', 'reason': str(reservation.get('reason') or 'budget'), 'budget': deepcopy(budget)}
+    try:
+        result = _call_chat_provider_with_budget(
+            provider=str(cfg.get('provider') or ''),
+            model=str(cfg.get('model') or ''),
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            temperature=0.3,
+            base_url=str(cfg.get('baseUrl') or ''),
+            api_key_env=str(cfg.get('apiKeyEnv') or ''),
+            timeout_seconds=float(budget.get('timeoutSeconds') or 45),
+            max_tokens=int(budget.get('maxTokens') or 900),
+        )
+        raw = str((result or {}).get('text') or '').strip()
+        payload = json.loads(raw[raw.find('{'):raw.rfind('}')+1]) if '{' in raw and '}' in raw else {}
+    except Exception as exc:
+        return {'status': 'failed_recoverable', 'reason': str(exc)[:200]}
+    if not isinstance(payload, dict) or not str(payload.get('revisedSummary') or '').strip():
+        return {'status': 'failed_recoverable', 'reason': 'critique_output_unusable'}
+    prepared = state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}
+    critique_row = {
+        'version': 'provider_creative_critique_v1',
+        'subject': subject,
+        'revisedSummary': str(payload.get('revisedSummary') or '')[:1200],
+        'strengths': [str(x)[:200] for x in (payload.get('strengths') or [])[:6] if str(x).strip()],
+        'risks': [str(x)[:200] for x in (payload.get('risks') or [])[:6] if str(x).strip()],
+        'revisedHooks': [str(x)[:200] for x in (payload.get('revisedHooks') or [])[:8] if str(x).strip()],
+        'keepInvariants': [str(x)[:200] for x in (payload.get('keepInvariants') or [])[:8] if str(x).strip()],
+        'provider': str(cfg.get('provider') or ''),
+        'model': str(cfg.get('model') or ''),
+    }
+    prepared['providerCreativeCritique'] = critique_row
+    # Fold revised hooks into world foundry when that was the subject.
+    foundry = prepared.get('providerWorldFoundry') if isinstance(prepared.get('providerWorldFoundry'), dict) else {}
+    if subject == 'world_foundry' and foundry:
+        hooks = list(foundry.get('improvisationHooks') or [])
+        hooks.extend([h for h in critique_row['revisedHooks'] if h not in hooks])
+        foundry['improvisationHooks'] = hooks[:12]
+        foundry['critiqueSummary'] = critique_row['revisedSummary']
+        prepared['providerWorldFoundry'] = foundry
+    state['preparedScenario'] = prepared
+    from branch_demo.invocation_trace import record_invocation
+    record_invocation(
+        state,
+        trigger=f'prep:creative_critique:{subject}',
+        requested_role='creative_critique',
+        executed_role='creative_critique',
+        routing_policy={'profile': 'rich', 'subject': subject},
+        context_builder='role_context.build_role_context',
+        context_sources=['preparedScenario.proposal', 'content.world'],
+        provider=str(cfg.get('provider') or ''),
+        model=str(cfg.get('model') or ''),
+        attempt_status='ok',
+        proposed_result=critique_row['revisedSummary'][:280],
+        applied_effect='preparedScenario.providerCreativeCritique',
+        ok=True,
+    )
+    return {'status': 'provider_revised', 'critique': critique_row, 'budget': deepcopy(budget)}
+
+
 def _apply_provider_scenario_plan_branch(state: dict[str, Any]) -> dict[str, Any]:
     if not _scenario_plan_provider_required(state):
         return {'status': 'not_required', 'source': 'local_or_human_bootstrap'}
@@ -4760,10 +4853,17 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
     accepted_place = next((p for p in frame.get('locations', []) if p.get('id') == frame.get('sceneLocationId')), {})
     location_ref = {'id': frame.get('sceneLocationId'), 'label': accepted_place.get('name', scene.get('location'))}
     npc_names = [str(row.get('name') or '') for row in (actors.get('npcs') or [])[:6] if isinstance(row, dict) and str(row.get('name') or '')]
+    human_roster = [
+        {'id': str(row.get('id') or ''), 'name': str(row.get('name') or ''), 'biography': str(row.get('biography') or '')[:240]}
+        for row in (actors.get('humans') or []) if isinstance(row, dict) and str(row.get('name') or '').strip()
+    ][:6]
+    companion_names = [str(row.get('name') or '') for row in (actors.get('aiPlayers') or [])[:6] if isinstance(row, dict) and str(row.get('name') or '')]
     system = (
         'Tu es MJ présentateur pour une table de JDR papier assistée par IA. '
         'Tu dois produire uniquement un objet JSON strict, court, sans markdown. '
-        'Écris un cadrage jouable mais ne résous aucune action.'
+        'Écris un cadrage jouable mais ne résous aucune action. '
+        'Adresse les personnages humains uniquement par leurs noms confirmés du roster ; '
+        'n’invente pas d’autre identité de PJ.'
     )
     user = {
         'task': 'write_opening_frame_for_launch_preparation',
@@ -4783,8 +4883,16 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
         'scene': {'location': scene.get('location'), 'objective': scene.get('objective'), 'danger': scene.get('danger')},
         'providerScenarioPlan': prepared.get('providerScenarioPlan') if isinstance(prepared.get('providerScenarioPlan'), dict) else {},
         'providerNpcCast': prepared.get('providerNpcCast') if isinstance(prepared.get('providerNpcCast'), dict) else {},
+        'confirmedHumanRoster': human_roster,
+        'companionNames': companion_names,
         'npcNames': npc_names,
-        'hardConstraints': ['JSON object only', 'do not mention this is generated', 'do not ask for dice yet', 'keep the table able to act immediately'],
+        'hardConstraints': [
+            'JSON object only',
+            'do not mention this is generated',
+            'do not ask for dice yet',
+            'keep the table able to act immediately',
+            'use only confirmedHumanRoster names for player characters; never invent alternate PC names',
+        ],
     }
     if (state.get('meta') or {}).get('openingPresenceProtocol') == 'initial_positions_v1':
         user['requiredJsonShape']['initialPositions'] = [{'actorId': 'accepted actor ID', 'locationRef': {'id': 'accepted location ID', 'label': 'accepted location name'}}]
@@ -4920,14 +5028,18 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
     if task_id == 'world_context':
         world = content.get('world') if isinstance(content.get('world'), dict) else {}
         foundry = _apply_provider_world_foundry_branch(state)
+        critique = _apply_provider_creative_critique_branch(state, subject='world_foundry', proposal=foundry)
         artifact['summary'] = 'World pack projected into launch runtime.' + (
             ' World foundry provider enrichment applied.' if foundry.get('status') == 'provider_enriched' else ''
+        ) + (
+            ' Creative critique revised the foundry proposal.' if critique.get('status') == 'provider_revised' else ''
         )
         artifact['facts'] = {
             'worldId': str(world.get('id') or ''),
             'title': str(world.get('title') or ''),
             'summaryChars': len(str(world.get('summary') or '')),
             'worldFoundry': deepcopy(foundry),
+            'creativeCritique': deepcopy(critique),
         }
     elif task_id == 'rules_context':
         rules = content.get('ruleset') if isinstance(content.get('ruleset'), dict) else {}
@@ -11578,7 +11690,13 @@ def get_game_view(session_id: str, *, actor_id: str = '', seat_id: str = '') -> 
         actor_turn_state = deepcopy(turn_rows.get(actor_id) or {}) if isinstance(turn_rows.get(actor_id), dict) else {}
     pending_roll_requests = _public_pending_roll_requests_for_actor(state, actor_id=actor_id)
     dice_policy = _table_dice_policy(state, actor_id=actor_id, seat_id=seat_id)
-    view_payload = {'actorId': actor_id, 'seatId': seat_id, 'private': private_payload, 'ruleSystem': deepcopy(state.get('ruleSystem') if isinstance(state.get('ruleSystem'), dict) else {}), 'actorRuntime': actor_runtime, 'actorTurnState': actor_turn_state, 'pendingRollRequests': pending_roll_requests, 'tableDicePolicy': dice_policy, 'tableResolutionTruth': _table_resolution_truth(state, actor_id=actor_id, seat_id=seat_id), 'sceneFlowMode': _scene_flow_mode(state.get('scene') if isinstance(state.get('scene'), dict) else None), 'tableExposition': _build_table_exposition_frame(state), 'tableNarrative': _build_table_narrative_feed(state), 'turnLoop': _build_turn_loop_frame(state, actor_id=actor_id, seat_id=seat_id), 'clarification': public_clarification_runtime(_ensure_clarification_runtime(state), viewer_actor_id=actor_id), 'conversationLoop': deepcopy(state.get('conversationLoop') if isinstance(state.get('conversationLoop'), dict) else {}), 'lastMessageSubmitReaction': deepcopy(state.get('lastMessageSubmitReaction') if isinstance(state.get('lastMessageSubmitReaction'), dict) else {}), 'turnStream': _public_turn_stream(state), 'turnStreaming': _turn_streaming_config(state, role='gm_presenter', cfg=_role_runtime_cfg(state, 'gm_presenter')), 'temporalMemory': public_temporal_bundle(state, actor_id=actor_id) if actor_id else public_temporal_bundle(state), 'worldContinuity': continuity, 'locations': locations, 'canonicalConsequences': consequence_summary(state, actor_id=actor_id) if actor_id else consequence_summary(state), 'characterDevelopment': character_development_projection(state, actor_id) if actor_id else {}, 'characterEvolution': character_evolution_projection(state, actor_id) if actor_id else {}, 'tacticalEdges': public_actor_edges(state, actor_id=actor_id, round_no=int(((state.get('scene') or {}).get('round') or 1))) if actor_id else []}
+    from branch_demo.invocation_trace import project_invocation_trace
+    viewer_account = ''
+    for claim in (((state.get('tableSync') or {}).get('seatClaims') or []) if isinstance(state.get('tableSync'), dict) else []):
+        if isinstance(claim, dict) and str(claim.get('actorId') or '') == str(actor_id or '') and str(claim.get('seatId') or '') == str(seat_id or ''):
+            viewer_account = str(claim.get('betaAccount') or '')
+            break
+    view_payload = {'actorId': actor_id, 'seatId': seat_id, 'private': private_payload, 'ruleSystem': deepcopy(state.get('ruleSystem') if isinstance(state.get('ruleSystem'), dict) else {}), 'actorRuntime': actor_runtime, 'actorTurnState': actor_turn_state, 'pendingRollRequests': pending_roll_requests, 'tableDicePolicy': dice_policy, 'tableResolutionTruth': _table_resolution_truth(state, actor_id=actor_id, seat_id=seat_id), 'sceneFlowMode': _scene_flow_mode(state.get('scene') if isinstance(state.get('scene'), dict) else None), 'tableExposition': _build_table_exposition_frame(state), 'tableNarrative': _build_table_narrative_feed(state), 'turnLoop': _build_turn_loop_frame(state, actor_id=actor_id, seat_id=seat_id), 'clarification': public_clarification_runtime(_ensure_clarification_runtime(state), viewer_actor_id=actor_id), 'conversationLoop': deepcopy(state.get('conversationLoop') if isinstance(state.get('conversationLoop'), dict) else {}), 'lastMessageSubmitReaction': deepcopy(state.get('lastMessageSubmitReaction') if isinstance(state.get('lastMessageSubmitReaction'), dict) else {}), 'turnStream': _public_turn_stream(state), 'turnStreaming': _turn_streaming_config(state, role='gm_presenter', cfg=_role_runtime_cfg(state, 'gm_presenter')), 'temporalMemory': public_temporal_bundle(state, actor_id=actor_id) if actor_id else public_temporal_bundle(state), 'worldContinuity': continuity, 'locations': locations, 'canonicalConsequences': consequence_summary(state, actor_id=actor_id) if actor_id else consequence_summary(state), 'characterDevelopment': character_development_projection(state, actor_id) if actor_id else {}, 'characterEvolution': character_evolution_projection(state, actor_id) if actor_id else {}, 'tacticalEdges': public_actor_edges(state, actor_id=actor_id, round_no=int(((state.get('scene') or {}).get('round') or 1))) if actor_id else [], 'invocationTrace': project_invocation_trace(state, audience='player', viewer_account_id=viewer_account, viewer_actor_id=str(actor_id or ''))}
     last_source = str((state.get('lastMessageSubmitReaction') or {}).get('sourceActorId') or (state.get('lastResolution') or {}).get('actorId') or '')
     if last_source:
         from branch_demo.table_round import hearers
@@ -12107,10 +12225,34 @@ def submit_lobby_bio(session_id: str, *, seat_id: str, bio: str) -> dict[str, An
     state['lobby'] = lobby
     if actor is not None:
         actor['biography'] = bio.strip()
+        declared = _declared_name_from_biography(bio.strip())
+        if declared and str(actor.get('name') or '').strip() and declared.lower() != str(actor.get('name') or '').strip().lower():
+            # Biography-free tables: the confirmed identity follows the player's declared name.
+            if str(((state.get('config') or {}).get('characterProvisionMode') or '')).startswith('biography') or not actor.get('imposedName'):
+                actor['name'] = declared
+                for claim in (((state.get('tableSync') or {}).get('seatClaims') or []) if isinstance(state.get('tableSync'), dict) else []):
+                    if isinstance(claim, dict) and str(claim.get('actorId') or '') == str(actor.get('id') or ''):
+                        claim['displayName'] = declared
         upsert_actor_biography(project_id=memory_scope(state), actor_id=str(actor.get('id') or ''), actor_name=str(actor.get('name') or 'Actor'), biography=_actor_memory_text(actor), actor_kind=str(actor.get('type') or 'human'))
         state['memoryCluster'] = memory_cluster_summary(project_id=memory_scope(state))
     _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
     return get_lobby_state(session_id, public=True)
+
+
+def _declared_name_from_biography(bio: str) -> str:
+    text = str(bio or '').strip()
+    if not text:
+        return ''
+    patterns = [
+        r"(?i)je m['’]appelle\s+([A-ZÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ][\wÀ-ÿ''\-]+(?:\s+[A-ZÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ][\wÀ-ÿ''\-]+){0,2})",
+        r"(?i)my name is\s+([A-Z][\w''\-]+(?:\s+[A-Z][\w''\-]+){0,2})",
+        r"(?i)i am\s+([A-Z][\w''\-]+(?:\s+[A-Z][\w''\-]+){0,2})",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if match:
+            return str(match.group(1) or '').strip()[:80]
+    return ''
 
 
 @session_guard
@@ -12258,11 +12400,24 @@ def get_human_gm_assist_bundle(session_id: str) -> dict[str, Any]:
     }
 
 
+def _gm_assist_trace(state: dict[str, Any], *, audience: str = 'human_gm') -> dict[str, Any]:
+    from branch_demo.invocation_trace import project_invocation_trace
+    return project_invocation_trace(state, audience=audience)
+
+
+def _store_gm_assist_proposal(state: dict[str, Any], proposal: dict[str, Any]) -> dict[str, Any]:
+    pending = state.get('gmAssistProposals') if isinstance(state.get('gmAssistProposals'), list) else []
+    row = {'id': f'gap_{uuid.uuid4().hex[:10]}', 'at': _utc_stamp(), **proposal}
+    pending.append(row)
+    state['gmAssistProposals'] = pending[-24:]
+    return row
+
+
 def request_human_gm_assist_generation(session_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Lot21 cockpit: human GM may request a proposal without auto-canonizing it.
+    """Lot21 cockpit: generate a proposal only — never mutate canon here.
 
     Supported kinds: npc_line, companion_line, improvisation, ordinary_npc, deepen_npc.
-    The human remains free to accept, edit or discard the proposal.
+    Ordinary NPC spawn / deepen require an explicit accept or create_npc order.
     """
     bundle = get_game_session(session_id)
     state = bundle['state']
@@ -12272,35 +12427,48 @@ def request_human_gm_assist_generation(session_id: str, payload: dict[str, Any] 
     if gm_mode not in {'human_facilitated', 'human_gm_ai_team', 'co_gm_ai_support', 'human_gm', 'ai_gm', 'all_ai_table'}:
         raise ValueError('gm_mode_does_not_allow_assist_generation')
     from branch_demo.role_context import role_system_prompt, build_role_context, format_role_context_for_prompt
-    from branch_demo.invocation_trace import record_invocation, public_invocation_trace
-    from branch_demo.ordinary_npc import spawn_ordinary_npc, promote_ordinary_if_needed
+    from branch_demo.invocation_trace import record_invocation
 
-    proposal: dict[str, Any] = {'kind': kind, 'status': 'proposed', 'applied': False}
+    proposal: dict[str, Any] = {'kind': kind, 'status': 'proposed', 'applied': False, 'idempotencyKey': str(body.get('idempotencyKey') or '')[:80]}
     actor = _get_actor_by_id(state, str(body.get('actorId') or '')) if str(body.get('actorId') or '').strip() else None
     query = str(body.get('prompt') or body.get('text') or '')[:1500]
 
+    # Idempotent replay of an identical pending proposal key.
+    if proposal['idempotencyKey']:
+        for row in (state.get('gmAssistProposals') or []):
+            if isinstance(row, dict) and str(row.get('idempotencyKey') or '') == proposal['idempotencyKey']:
+                return {'sessionId': session_id, 'proposal': deepcopy(row), 'invocationTrace': _gm_assist_trace(state), 'idempotentReplay': True}
+
     if kind == 'ordinary_npc':
-        row = spawn_ordinary_npc(
-            state,
-            name=str(body.get('name') or ''),
-            role=str(body.get('role') or 'passerby'),
-            function_in_scene=str(body.get('functionInScene') or query or 'fiction contact'),
-            traits=list(body.get('traits') or [])[:4] if isinstance(body.get('traits'), list) else None,
-            known_info=list(body.get('knownInfo') or [])[:6] if isinstance(body.get('knownInfo'), list) else None,
-            attitude=str(body.get('attitude') or 'neutral'),
-            location=str(body.get('location') or ''),
-            source='human_gm_assist',
-        )
-        proposal.update({'status': 'applied_ordinary', 'applied': True, 'actor': deepcopy(row)})
+        proposal.update({
+            'draft': {
+                'name': str(body.get('name') or '')[:80],
+                'role': str(body.get('role') or 'passerby')[:80],
+                'functionInScene': str(body.get('functionInScene') or query or 'fiction contact')[:240],
+                'traits': list(body.get('traits') or [])[:4] if isinstance(body.get('traits'), list) else [],
+                'knownInfo': list(body.get('knownInfo') or [])[:6] if isinstance(body.get('knownInfo'), list) else [],
+                'attitude': str(body.get('attitude') or 'neutral')[:80],
+                'location': str(body.get('location') or '')[:120],
+            },
+            'note': 'Proposal only — accept explicitly or use create_npc for a direct GM order.',
+            'autoCanon': False,
+        })
+        stored = _store_gm_assist_proposal(state, proposal)
         _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
-        return {'sessionId': session_id, 'proposal': proposal, 'invocationTrace': public_invocation_trace(state)}
+        return {'sessionId': session_id, 'proposal': stored, 'invocationTrace': _gm_assist_trace(state)}
 
     if kind == 'deepen_npc':
         actor_id = str((actor or {}).get('id') or body.get('actorId') or '')
-        promo = promote_ordinary_if_needed(state, npc_id=actor_id, reason='manual_gm_override')
-        proposal.update({'status': 'promoted' if promo else 'no_promotion', 'applied': bool(promo), 'promotion': deepcopy(promo or {})})
+        if not actor_id:
+            raise ValueError('actorId_required_for_deepen_npc')
+        proposal.update({
+            'draft': {'actorId': actor_id, 'actorName': str((actor or {}).get('name') or ''), 'reason': 'manual_gm_override'},
+            'note': 'Proposal only — promotion applies after explicit accept.',
+            'autoCanon': False,
+        })
+        stored = _store_gm_assist_proposal(state, proposal)
         _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
-        return {'sessionId': session_id, 'proposal': proposal, 'invocationTrace': public_invocation_trace(state)}
+        return {'sessionId': session_id, 'proposal': stored, 'invocationTrace': _gm_assist_trace(state)}
 
     role = {
         'npc_line': 'npc_director',
@@ -12344,12 +12512,108 @@ def request_human_gm_assist_generation(session_id: str, payload: dict[str, Any] 
         'provider': str(result.get('provider') or ''),
         'model': str(result.get('model') or ''),
         'note': 'Proposal only — not applied to canon until the human GM accepts it.',
+        'autoCanon': False,
     })
-    pending = state.get('gmAssistProposals') if isinstance(state.get('gmAssistProposals'), list) else []
-    pending.append({'id': f'gap_{uuid.uuid4().hex[:10]}', 'at': _utc_stamp(), **proposal})
-    state['gmAssistProposals'] = pending[-24:]
+    stored = _store_gm_assist_proposal(state, proposal)
     _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
-    return {'sessionId': session_id, 'proposal': proposal, 'invocationTrace': public_invocation_trace(state)}
+    return {'sessionId': session_id, 'proposal': stored, 'invocationTrace': _gm_assist_trace(state)}
+
+
+def edit_human_gm_assist_proposal(session_id: str, proposal_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Edit a pending proposal without applying it."""
+    bundle = get_game_session(session_id)
+    state = bundle['state']
+    body = payload if isinstance(payload, dict) else {}
+    pending = state.get('gmAssistProposals') if isinstance(state.get('gmAssistProposals'), list) else []
+    target = next((row for row in pending if isinstance(row, dict) and str(row.get('id') or '') == str(proposal_id)), None)
+    if not isinstance(target, dict):
+        raise KeyError('proposal_not_found')
+    if bool(target.get('applied')):
+        raise ValueError('proposal_already_applied')
+    if 'text' in body:
+        target['text'] = str(body.get('text') or '')[:2000]
+    if isinstance(body.get('draft'), dict):
+        draft = target.get('draft') if isinstance(target.get('draft'), dict) else {}
+        draft.update({k: body['draft'][k] for k in body['draft'] if k in {'name', 'role', 'functionInScene', 'attitude', 'location', 'actorId', 'reason', 'traits', 'knownInfo'}})
+        target['draft'] = draft
+    target['editedAt'] = _utc_stamp()
+    target['status'] = 'proposed_edited'
+    _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    return {'sessionId': session_id, 'proposal': deepcopy(target), 'invocationTrace': _gm_assist_trace(state)}
+
+
+def accept_human_gm_assist_proposal(session_id: str, proposal_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Explicit GM acceptance: apply a pending proposal to canon (idempotent)."""
+    bundle = get_game_session(session_id)
+    state = bundle['state']
+    body = payload if isinstance(payload, dict) else {}
+    pending = state.get('gmAssistProposals') if isinstance(state.get('gmAssistProposals'), list) else []
+    target = next((row for row in pending if isinstance(row, dict) and str(row.get('id') or '') == str(proposal_id)), None)
+    if not isinstance(target, dict):
+        raise KeyError('proposal_not_found')
+    if bool(target.get('applied')):
+        return {'sessionId': session_id, 'proposal': deepcopy(target), 'invocationTrace': _gm_assist_trace(state), 'idempotentReplay': True}
+    kind = str(target.get('kind') or '')
+    from branch_demo.ordinary_npc import spawn_ordinary_npc, promote_ordinary_if_needed
+    if kind == 'ordinary_npc':
+        draft = target.get('draft') if isinstance(target.get('draft'), dict) else {}
+        if isinstance(body.get('draft'), dict):
+            draft = {**draft, **body['draft']}
+        row = spawn_ordinary_npc(
+            state,
+            name=str(draft.get('name') or ''),
+            role=str(draft.get('role') or 'passerby'),
+            function_in_scene=str(draft.get('functionInScene') or 'fiction contact'),
+            traits=list(draft.get('traits') or [])[:4] if isinstance(draft.get('traits'), list) else None,
+            known_info=list(draft.get('knownInfo') or [])[:6] if isinstance(draft.get('knownInfo'), list) else None,
+            attitude=str(draft.get('attitude') or 'neutral'),
+            location=str(draft.get('location') or ''),
+            source='human_gm_assist_accepted',
+        )
+        target.update({'status': 'accepted_applied', 'applied': True, 'appliedAt': _utc_stamp(), 'actor': deepcopy(row)})
+    elif kind == 'deepen_npc':
+        draft = target.get('draft') if isinstance(target.get('draft'), dict) else {}
+        actor_id = str(draft.get('actorId') or body.get('actorId') or '')
+        promo = promote_ordinary_if_needed(state, npc_id=actor_id, reason='manual_gm_override')
+        target.update({'status': 'accepted_applied' if promo else 'accepted_noop', 'applied': True, 'appliedAt': _utc_stamp(), 'promotion': deepcopy(promo or {})})
+    else:
+        # Textual proposals: mark accepted for the human GM to read/use; no silent world mutation.
+        if str(body.get('text') or '').strip():
+            target['text'] = str(body.get('text') or '')[:2000]
+        target.update({'status': 'accepted_for_table', 'applied': True, 'appliedAt': _utc_stamp(), 'note': 'Accepted assist text; human GM remains responsible for table presentation.'})
+    _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    return {'sessionId': session_id, 'proposal': deepcopy(target), 'invocationTrace': _gm_assist_trace(state)}
+
+
+def create_ordinary_npc_direct(session_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Direct GM order: spawn an ordinary NPC immediately (distinct from assist proposals)."""
+    bundle = get_game_session(session_id)
+    state = bundle['state']
+    body = payload if isinstance(payload, dict) else {}
+    idem = str(body.get('idempotencyKey') or '')[:80]
+    if idem:
+        for row in (state.get('ordinaryNpcLog') or []):
+            if isinstance(row, dict) and str(row.get('idempotencyKey') or '') == idem:
+                actor = _get_actor_by_id(state, str(row.get('actorId') or ''))
+                return {'sessionId': session_id, 'actor': deepcopy(actor or {}), 'directOrder': True, 'idempotentReplay': True}
+    from branch_demo.ordinary_npc import spawn_ordinary_npc
+    row = spawn_ordinary_npc(
+        state,
+        name=str(body.get('name') or ''),
+        role=str(body.get('role') or 'passerby'),
+        function_in_scene=str(body.get('functionInScene') or body.get('prompt') or 'fiction contact'),
+        traits=list(body.get('traits') or [])[:4] if isinstance(body.get('traits'), list) else None,
+        known_info=list(body.get('knownInfo') or [])[:6] if isinstance(body.get('knownInfo'), list) else None,
+        attitude=str(body.get('attitude') or 'neutral'),
+        location=str(body.get('location') or ''),
+        source='human_gm_direct_order',
+    )
+    if idem:
+        log = state.get('ordinaryNpcLog') if isinstance(state.get('ordinaryNpcLog'), list) else []
+        if log and isinstance(log[-1], dict):
+            log[-1]['idempotencyKey'] = idem
+    _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    return {'sessionId': session_id, 'actor': deepcopy(row), 'directOrder': True, 'applied': True}
 
 
 def get_gm_regie_bundle(session_id: str) -> dict[str, Any]:
@@ -14313,23 +14577,32 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             applied_effect='history.conversation_response' if npc_result.get('ok') else 'none',
             ok=bool(npc_result.get('ok')),
         )
+        primary_unavailable_notice = ''
         if npc_result.get('ok'):
             secondary_text = str(npc_result.get('text') or '').strip()
             secondary_source = f"conversation_provider:{npc_result.get('provider') or npc_result.get('source') or 'provider'}"
         else:
             secondary_text = ''
             name = str(responder.get('name') or 'ce personnage')
-            notice = (f'La réponse de {name} n’a pas pu être produite. Aucune parole ni conséquence ne lui est attribuée. Réessayez ou vérifiez le modèle côté hôte.' if _is_french(state) else f'{name} could not produce a response. No speech or consequence has been attributed to this character. Retry or check the host model settings.')
-            _append_history(state, _history_event('gm', 'MJ', notice, details={'messageClass':'service_notice', 'reason':str(npc_result.get('reason') or '')}, source='provider_unavailable_notice'))
-            return {'status':'provider_unavailable', 'gmText':notice, 'responderText':'', 'responseRoute':'provider_unavailable', 'trigger':trigger}
+            primary_unavailable_notice = (f'La réponse de {name} n’a pas pu être produite. Aucune parole ni conséquence ne lui est attribuée. Réessayez ou vérifiez le modèle côté hôte.' if _is_french(state) else f'{name} could not produce a response. No speech or consequence has been attributed to this character. Retry or check the host model settings.')
+            _append_history(state, _history_event('gm', 'MJ', primary_unavailable_notice, details={'messageClass':'service_notice', 'reason':str(npc_result.get('reason') or '')}, source='provider_unavailable_notice'))
+            # Still attempt additional explicit addressees before aborting the beat.
+            if not extra_recipient_ids:
+                return {'status':'provider_unavailable', 'gmText':primary_unavailable_notice, 'responderText':'', 'responseRoute':'provider_unavailable', 'trigger':trigger}
         if secondary_text:
             speaker_type = 'npc' if str(responder.get('type') or '') == 'npc' else 'ai'
             _append_history(state, _history_event(speaker_type, str(responder.get('name') or 'Réponse'), secondary_text, details={'messageClass': 'conversation_response', 'trigger': trigger, 'sourceActorId': str((actor or {}).get('id') or ''), 'responderActorId': str(responder.get('id') or ''), 'responderRole': responder_role, 'providerSource': secondary_source}, source=secondary_source))
             _record_actor_behavior_choice(state, actor=responder, text=secondary_text, action_kind='conversation', source='conversation_response')
             _record_npc_runtime_interaction(state, actor_id=str((actor or {}).get('id') or ''), target_actor_id=str(responder.get('id') or ''), text=text, reason='conversation_response')
         # Additional named recipients (collective address) get their own role contexts.
+        # Explicit multi-address raises the speaker budget for this beat even when the
+        # default scene policy keeps maxVisibleSpeakers at 1.
         scene_speaker_policy = state.get('sceneSpeakerPolicy') if isinstance(state.get('sceneSpeakerPolicy'), dict) else {}
-        max_visible = int(scene_speaker_policy.get('maxVisibleSpeakers') or 2)
+        default_max = int(scene_speaker_policy.get('maxVisibleSpeakers') or 1)
+        if extra_recipient_ids or bool((player_intent or {}).get('multiRecipient')):
+            max_visible = max(default_max, min(1 + len(extra_recipient_ids), 4))
+        else:
+            max_visible = max(1, min(default_max, 4))
         for extra_id in extra_recipient_ids[: max(0, max_visible - 1)]:
             extra = _get_actor_by_id(state, extra_id)
             if not isinstance(extra, dict) or str(extra.get('type') or '') not in {'npc', 'ai'}:
@@ -14376,6 +14649,10 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
                         source=f"conversation_provider:{extra_result.get('provider') or 'provider'}",
                     ),
                 )
+            else:
+                name = str(extra.get('name') or 'ce personnage')
+                notice = (f'La réponse de {name} n’a pas pu être produite. Aucune parole ni conséquence ne lui est attribuée.' if _is_french(state) else f'{name} could not produce a response. No speech or consequence has been attributed.')
+                _append_history(state, _history_event('gm', 'MJ', notice, details={'messageClass': 'service_notice', 'multiRecipient': True, 'reason': str(extra_result.get('reason') or '')}, source='provider_unavailable_notice'))
 
     loop = state.get('conversationLoop') if isinstance(state.get('conversationLoop'), dict) else {}
     revision = int(loop.get('revision') or 0) + 1
@@ -16967,7 +17244,6 @@ def _build_prompt_debug_preview(dossier: dict[str, Any]) -> dict[str, Any]:
 
 
 def _build_human_gm_assist_bundle(state: dict[str, Any]) -> dict[str, Any]:
-    from branch_demo.invocation_trace import public_invocation_trace
     dossier = state.get('promptDossier') if isinstance(state.get('promptDossier'), dict) else {}
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
@@ -17017,11 +17293,12 @@ def _build_human_gm_assist_bundle(state: dict[str, Any]) -> dict[str, Any]:
             {'kind': 'npc_line', 'label': 'Proposition de réplique PNJ', 'requiresActorId': True, 'autoCanon': False},
             {'kind': 'companion_line', 'label': 'Proposition de réplique compagnon', 'requiresActorId': True, 'autoCanon': False},
             {'kind': 'arbitration_help', 'label': 'Aide à l’arbitrage', 'autoCanon': False},
-            {'kind': 'ordinary_npc', 'label': 'Faire apparaître un PNJ ordinaire', 'autoCanon': True},
-            {'kind': 'deepen_npc', 'label': 'Promouvoir un PNJ en personnage important', 'requiresActorId': True, 'autoCanon': True},
+            {'kind': 'ordinary_npc', 'label': 'Proposer un PNJ ordinaire', 'autoCanon': False, 'requiresAccept': True},
+            {'kind': 'deepen_npc', 'label': 'Proposer la promotion d’un PNJ', 'requiresActorId': True, 'autoCanon': False, 'requiresAccept': True},
+            {'kind': 'create_npc_direct', 'label': 'Créer un PNJ ordinaire (ordre MJ direct)', 'autoCanon': True, 'directOrder': True},
         ],
         'pendingProposals': deepcopy((state.get('gmAssistProposals') or [])[-8:]),
-        'invocationTrace': public_invocation_trace(state),
+        'invocationTrace': _gm_assist_trace(state, audience='human_gm'),
         'humanReadableUseCases': [
             'Human GM can present the scene while keeping backend-authoritative dice, initiative, harm, inventory, and clocks.',
             'Human GM can use NPC prompt kits as rehearsal or support without exposing raw NPC output directly to the table.',
