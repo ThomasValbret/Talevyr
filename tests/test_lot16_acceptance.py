@@ -197,5 +197,10 @@ def test_historical_receipt_exposes_only_authorized_player_text(inbox):
  assert 'deux journées prévues' in body['result']['text'] and 'Aster confirme' in body['result']['text']
  assert 'PRIVATE_NATIVE_STATE16' not in own.text and 'PRIVATE_NATIVE_DEBUG16' not in own.text and 'PRIVATE_PROMPT16' not in own.text
  assert 'state' not in body['result'] and 'providerPrompt' not in body['result']
+ # The browser reloads the authorized author's list, not only the detail endpoint.
+ listed=q['c'].get(q['pb']+'/contributions');assert listed.status_code==200
+ listed_row=next(row for row in listed.json()['contributions'] if row['id']=='historical-result16')
+ assert listed_row['historicalBranch'] is True and listed_row['result']['text']==body['result']['text']
  assert receipt(q,'historical-result16',q['bob']).status_code==404
+ assert 'Le registre indique deux journées' not in q['bob'].get(q['pb']+'/contributions').text
  assert q['actions']==[]
