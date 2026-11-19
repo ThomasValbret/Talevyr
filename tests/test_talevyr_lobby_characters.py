@@ -69,8 +69,12 @@ def test_auto_join_bio_ready_open_and_player_view(game):
     manager = engine.get_lobby_state(sid)['lobby']
     for key in ['ready_check_gate', 'player_join_and_character_finalization']:
         assert next(t for t in manager['launchCorridor']['progressSteps'] if t['id']==key)['status']=='done'
-    post(client, sid, 'advance', {'managerCode': 'manager-lot4', 'phase':'ready_check'})
-    opened = post(client, sid, 'advance', {'managerCode': 'manager-lot4', 'phase':'in_play'})
+    # Manager mutations require an operator capability issued after code proof.
+    auth = client.post(f'/api/play/sessions/{sid}/authorize-manager', json={'managerCode': 'manager-lot4'})
+    assert auth.status_code == 200, auth.text
+    op = auth.json()['operatorCapability']['token']
+    assert post(client, sid, 'advance', {'managerCode': 'manager-lot4', 'phase':'ready_check'}, op).status_code == 200
+    opened = post(client, sid, 'advance', {'managerCode': 'manager-lot4', 'phase':'in_play'}, op)
     assert opened.status_code == 200, opened.text
     state = engine._load_session_state(sid)
     actor = next(a for a in state['actors']['humans'] if a['id']==d1['joinedActorId'])
@@ -86,7 +90,7 @@ def test_auto_join_bio_ready_open_and_player_view(game):
     assert speech.status_code==200,speech.text
     assert 'Je salue mes compagnons.' in json.dumps(engine._load_session_state(sid),ensure_ascii=False)
     # Refresh/repeated open does not duplicate or regenerate the accepted sheet.
-    post(client, sid, 'advance', {'managerCode':'manager-lot4', 'phase':'in_play'})
+    assert post(client, sid, 'advance', {'managerCode':'manager-lot4', 'phase':'in_play'}, op).status_code == 200
     assert engine._load_session_state(sid)['actors']['humans'][0]['biography']==state['actors']['humans'][0]['biography']
 
 
