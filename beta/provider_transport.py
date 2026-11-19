@@ -178,9 +178,10 @@ def infer(body: dict, request: Request):
 @app.on_event('startup')
 def identity():
     root = Path(os.environ.get('TALEVYR_BETA_TRANSPORT_ROOT', str(store.ROOT/'transport')))
-    root.mkdir(parents=True, exist_ok=True, mode=0o700)
-    (root/'identity.json').write_text(json.dumps({
-        'role': 'provider_transport',
-        'sha': os.environ.get('TALEVYR_APP_SHA', ''),
-        'pid': os.getpid(),
-    }))
+    root.mkdir(parents=True,exist_ok=True,mode=0o700)
+    source = Path(__file__).resolve()
+    from beta import finance
+    from branch_demo import regie, providers
+    modules={str(Path(m.__file__).resolve()):hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest() for m in (finance,store,regie,providers)}
+    modules[str(source)]=hashlib.sha256(source.read_bytes()).hexdigest()
+    (root/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'module':str(source),'moduleSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'modules':modules,'endpoint':'openai-text-only','retries':0}))
