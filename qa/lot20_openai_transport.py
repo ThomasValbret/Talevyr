@@ -39,7 +39,7 @@ def _save_spend(data):
     tmp.replace(SPEND_FILE)
 
 
-def _estimate_cost_usd(response):
+def _estimate_cost_usd(response, request_model=None):
     usage=(response or {}).get('usage') or {}
     if not all(isinstance(usage.get(k),int) for k in ('prompt_tokens','completion_tokens')):
         return None
@@ -47,13 +47,15 @@ def _estimate_cost_usd(response):
     cached=((usage.get('prompt_tokens_details') or {}).get('cached_tokens') or 0)
     if not isinstance(cached,int): cached=0
     tier=str((response or {}).get('service_tier') or 'default')
-    # Mirror finance.py flex vs default nano-USD rates, convert to USD.
-    # Mirror beta.finance.finish: integer nano-USD then / 1e9 → USD.
-    # Flex catalogue rates ≈ $0.125/M ordinary input (haute/cache-write12h bound) + $0.25/M output.
-    if tier=='flex':
-        nusd=(total-cached)*125 + cached*5 + out*250
+    model=str(request_model or (response or {}).get('model') or 'gpt-6-luna')
+    # Mirror finance MODEL_RATES (nano-USD / token) → USD via /1e9.
+    if 'gpt-5-nano' in model and 'gpt-5.4' not in model:
+        rates={'flex':(25,3,200),'default':(50,5,400)}[tier if tier in ('flex','default') else 'default']
+    elif 'gpt-5.4-nano' in model:
+        rates={'flex':(100,10,625),'default':(200,20,1250)}[tier if tier in ('flex','default') else 'default']
     else:
-        nusd=(total-cached)*250 + cached*10 + out*500
+        rates={'flex':(125,5,250),'default':(250,10,500)}[tier if tier in ('flex','default') else 'default']
+    nusd=(total-cached)*rates[0] + cached*rates[1] + out*rates[2]
     return float(nusd)/1_000_000_000.0
 
 
@@ -86,7 +88,7 @@ def send_once(payload,secret,timeout):
     served=str(response.get('service_tier') or body.get('service_tier') or 'default')
     if served not in ('flex','default'):
         response=dict(response); response['service_tier']='flex' if body.get('service_tier')=='flex' else 'default'
-    cost=_estimate_cost_usd(response)
+    cost=_estimate_cost_usd(response, request_model=body.get("model"))
     spend=_spend()
     spend['calls']=int(spend.get('calls') or 0)+1
     if cost is None:
@@ -129,7 +131,7 @@ def identity():
         'source':str(source),
         'sha256':hashlib.sha256(source.read_bytes()).hexdigest(),
         'mode':'REAL_OPENAI_EPHEMERAL',
-        'modelCatalog':'gpt-6-luna',
+        'modelCatalog':['gpt-6-luna','gpt-5-nano'],
         'preferredTier':PREFERRED_TIER,
         'ceilingUsd':CEILING,
         'paidRemoteCalls':'tracked',

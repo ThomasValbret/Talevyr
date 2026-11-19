@@ -106,5 +106,10 @@ Le client doit rejouer le même `X-Command-Id` ; UX stressante mais données con
 | P1-3 Mira Fen | P1 | Ouvert |
 | P1-4 receipt vide | P1 | Ouvert |
 | P1-5 service_tier Ollama | P1 | **Corrigé** (transport) |
-| P1-6 budget | P1 | Ouvert / opérationnel |
+| P1-6 budget ×1000 | P1 | **Corrigé** (`/1e9`) ; prompt bloat reste P2 |
+| P1-7 nano `reasoning_effort` | P1 | **Corrigé** (`minimal` + ALLOWED_MODELS + override modèle) |
 | P2-* | P2 | Ouverts / partiels |
+
+## Clôture opérationnelle (2026-11-19)
+
+Passe Lot20 **terminée**. Stress arrêté ; contributions `waiting` annulées ; unités stage lot20 stoppées. Correctifs finance/regie/providers + rapport poussés sur `main`. Bêta : image moteur `35c2e934…` (nano + override modèle).

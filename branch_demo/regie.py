@@ -114,11 +114,15 @@ def policy(phase, source=None):
           'reasoningEffort':'none','maxOutputTokens':4096 if prep else 1200,'requestTimeoutSeconds':180 if prep else 90,
           'acceptedWaitSeconds':None,'onDeadline':'hold','maxAttempts':1,'preparedElements':'enrich_existing_validated','structure':'existing_engine_contract'}
     base.update((source or {}).get(phase,{}) if isinstance(source,dict) else {})
+    # gpt-5-nano rejects reasoning_effort=none; use cheapest supported effort.
+    if str(base.get('model') or '').startswith('gpt-5') and base.get('reasoningEffort') in (None,'none',''):
+        base['reasoningEffort']='minimal'
     if base['method']!=('staged_provider_v1' if prep else 'on_demand_v1'):raise ValueError('Méthode non disponible pour cette phase')
-    if base['model']!='gpt-6-luna' or base['serviceTier'] not in ('flex','default'):raise ValueError('Modèle ou niveau non autorisé')
+    ALLOWED_MODELS=('gpt-6-luna','gpt-5-nano','gpt-5.4-nano')
+    if base['model'] not in ALLOWED_MODELS or base['serviceTier'] not in ('flex','default'):raise ValueError('Modèle ou niveau non autorisé')
     if base['version']!=1 or base['preparedElements']!='enrich_existing_validated' or base['structure']!='existing_engine_contract':raise ValueError('Contrat de génération non disponible')
     if base['fallbacks']:raise ValueError('Secours automatiques non disponibles pour cette tranche')
-    if base['reasoningEffort'] not in ('none','low','medium'):raise ValueError('Effort non disponible')
+    if base['reasoningEffort'] not in ('none','minimal','low','medium'):raise ValueError('Effort non disponible')
     if not 64<=int(base['maxOutputTokens'])<=8192:raise ValueError('Plafond de sortie invalide')
     if not 1<=float(base['requestTimeoutSeconds'])<=1800:raise ValueError('Timeout technique invalide')
     if base['acceptedWaitSeconds'] is not None and (not math.isfinite(float(base['acceptedWaitSeconds'])) or float(base['acceptedWaitSeconds'])<=0):raise ValueError('Attente invalide')
@@ -169,12 +173,12 @@ def begin_attempt(payload, url, timeout):
         from branch_demo.providers import ProviderCallError
         raise ProviderCallError('Recette terminée : les inférences sont suspendues, historique consultable.')
     configured=CURRENT.get().get('policy')
-    if configured and payload.get('model','').startswith('gpt-6'):
+    if configured and (payload.get('model','').startswith('gpt-6') or payload.get('model','').startswith('gpt-5')):
         payload.update(service_tier=configured['serviceTier'],reasoning_effort=configured['reasoningEffort'])
         payload['max_completion_tokens']=min(int(payload.get('max_completion_tokens') or configured['maxOutputTokens']),int(configured['maxOutputTokens']))
         timeout=float(configured['requestTimeoutSeconds'])
     if not enabled():return None,timeout
-    if url!='https://api.openai.com/v1/chat/completions' or payload.get('model')!='gpt-6-luna':raise RuntimeError('Envoi bloqué : transport/modèle hors périmètre de recette')
+    if url!='https://api.openai.com/v1/chat/completions' or payload.get('model') not in ('gpt-6-luna','gpt-5-nano','gpt-5.4-nano'):raise RuntimeError('Envoi bloqué : transport/modèle hors périmètre de recette')
     ctx=CURRENT.get();p=ctx.get('policy') or policy('gm_presenter')
     payload.update(service_tier=p['serviceTier'],reasoning_effort=p['reasoningEffort'])
     payload['max_completion_tokens']=min(int(payload.get('max_completion_tokens') or p['maxOutputTokens']),int(p['maxOutputTokens']))
