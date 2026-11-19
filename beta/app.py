@@ -24,14 +24,23 @@ class Named(Body):name:str=Field(min_length=1,max_length=100)
 class Member(Body):user:str;role:str='player';active:bool=True;transition:str|None=None
 class Invite(Body):level:str='player';space:str='';hours:int=24
 class AccountUpdate(Body):status:str|None=None;level:str|None=None
+CREATION_PATHS=Literal['rapide','guide','avance']
+CHARACTER_PROVISION=Literal['biography_free','rules_explicit','pregenerated_optional','pregenerated_imposed','gm_curated','ai_assisted']
+GM_MODES=Literal['human_gm','human_facilitated','ai_gm','co_gm_ai_support','human_gm_ai_team','all_ai_table']
+SETTING_GENRES=Literal['fantasy','science_fiction','realistic','cyberpunk','steampunk','hard_science']
+AI_FUNDED_GM={'ai_gm','all_ai_table','co_gm_ai_support','human_gm_ai_team'}
 class PartyCreate(Named):
     requestId:str
-    humanPlayers:int=Field(default=2,ge=1,le=4)
-    settingGenre:str='fantasy'
-    gmMode:str='human_gm'
-    aiPlayers:int=Field(default=0,ge=0,le=1)
+    humanPlayers:int=Field(default=2,ge=1,le=6)
+    settingGenre:SETTING_GENRES='fantasy'
+    gmMode:GM_MODES='human_gm'
+    aiPlayers:int=Field(default=0,ge=0,le=6)
     prepNotes:str=Field(default='',max_length=1500)
     openingStyle:Literal['standard','social','mission','journey','mystery','crisis','scenario']='standard'
+    creationPath:CREATION_PATHS='rapide'
+    characterProvisionMode:CHARACTER_PROVISION='biography_free'
+    era:str=Field(default='',max_length=40)
+    scenarioMode:Literal['generate','library']='generate'
 class Command(Body):commandId:str=Field(min_length=8,max_length=80)
 class Restore(Body):saveId:str;commandId:str=Field(default_factory=lambda:uuid.uuid4().hex,min_length=8,max_length=80)
 
@@ -222,10 +231,59 @@ def checked(r):
     return r.json()
 def call_party(p,suffix,method='GET',body=None,cap=None,headers=None,u=None):
     return backend(p['space'],'/api/play/sessions/'+p['native']+suffix,method,body,{'X-Table-Capability':cap or p['op'],**(headers or {})},{'account':u['id'] if u else '', 'space':p['space'],'party':p['id']})
+def _provision_flags(mode:str):
+    # biography_free / rules_explicit keep player agency; imposed/gm modes freeze sheet choice.
+    imposed=mode in {'pregenerated_imposed','gm_curated'}
+    return {
+        'characterProvisionMode':{
+            'biography_free':'player_selected',
+            'rules_explicit':'player_selected',
+            'ai_assisted':'player_selected',
+            'pregenerated_optional':'pregenerated_optional',
+            'pregenerated_imposed':'pregenerated_imposed',
+            'gm_curated':'gm_curated',
+        }.get(mode,'player_selected'),
+        'imposedCharacters':imposed,
+        'characterAuthorshipMode':'ai_assisted_background_only' if mode=='ai_assisted' else ('player_authored_only' if mode in {'biography_free','rules_explicit'} else 'ai_assisted_partial'),
+        'rulesSheetRequired':mode=='rules_explicit',
+    }
+def _bootstrap_from_setup(setup:dict,join:str):
+    gm=setup.get('gmMode','human_gm')
+    needs_ai=gm in AI_FUNDED_GM
+    provision=_provision_flags(setup.get('characterProvisionMode','biography_free'))
+    cfg={
+        'campaignName':setup['name'],
+        'humanPlayers':setup['humanPlayers'],
+        'aiPlayers':int(setup.get('aiPlayers',0) or 0),
+        'settingGenre':setup.get('settingGenre','fantasy'),
+        'era':setup.get('era') or '',
+        'scenarioMode':setup.get('scenarioMode','generate'),
+        'language':setup.get('language','fr'),
+        'gmMode':gm,
+        'provider':'openai',
+        'model':'' if needs_ai else 'gpt-6-luna',
+        'baseUrl':'https://api.openai.com/v1',
+        'stagedLaunch':True,
+        'asyncPreparationSpeed':'slow' if setup.get('creationPath')!='rapide' else 'balanced',
+        # Rich prep budget keeps scenario+cast+opening recoverable without silently
+        # replacing provider work when a first opening frame needs one retry.
+        'generationCostPolicy':{'profile':'rich' if (needs_ai or int(setup.get('aiPlayers',0) or 0)>0) else 'balanced'},
+        'setupVoteCategories':[],
+        'embeddingPlan':{'enabled':False},
+        'managerCode':secrets.token_urlsafe(32),
+        'joinCode':join,
+        'seed':time.time_ns()%10000000,
+        'creationPath':setup.get('creationPath','rapide'),
+        **provision,
+    }
+    cfg.update(prepNotes=setup.get('prepNotes',''),openingStyle=setup.get('openingStyle','standard'))
+    return cfg
 @app.post('/api/beta/spaces/{space}/parties')
 def create_party(space:str,b:PartyCreate,req:Request):
     u=user(req)
-    if b.gmMode not in ['human_gm','ai_gm']:raise HTTPException(422,'Mode MJ indisponible.')
+    if b.aiPlayers and b.gmMode=='human_gm' and b.creationPath=='rapide':
+        # Companions remain allowed; financement companion_director is checked at prepare.
+        pass
     with s.db() as c:
         c.execute('BEGIN IMMEDIATE');s.membership(c,u,space,True);sp=c.execute('SELECT * FROM spaces WHERE id=?',(space,)).fetchone()
         if sp['status']!='ready':raise HTTPException(409,'Espace en préparation; réessayez quand il sera disponible.')
@@ -243,8 +301,7 @@ def create_party(space:str,b:PartyCreate,req:Request):
     # response is recovered by the engine's canonical betaContext, not a new game.
     with s.db() as c:
         setup=json.loads(c.execute('SELECT payload FROM party_setup WHERE party=?',(ident,)).fetchone()[0])
-    cfg={'campaignName':setup['name'],'humanPlayers':setup['humanPlayers'],'aiPlayers':setup.get('aiPlayers',0),'settingGenre':setup['settingGenre'],'scenarioMode':'generate','language':setup['language'],'gmMode':setup.get('gmMode','human_gm'),'provider':'openai','model':'' if setup.get('gmMode')=='ai_gm' else 'gpt-6-luna','baseUrl':'https://api.openai.com/v1','stagedLaunch':True,'asyncPreparationSpeed':'slow','setupVoteCategories':[],'embeddingPlan':{'enabled':False},'managerCode':secrets.token_urlsafe(32),'joinCode':join,'seed':time.time_ns()%10000000}
-    cfg.update(prepNotes=setup.get('prepNotes',''),openingStyle=setup.get('openingStyle','standard'))
+    cfg=_bootstrap_from_setup(setup,join)
     result=checked(backend(space,'/api/play/bootstrap','POST',cfg,context={'account':u['id'],'space':space,'party':ident}))
     with s.db() as c:
         c.execute('BEGIN IMMEDIATE');s.membership(c,u,space,True)
@@ -294,10 +351,15 @@ def configure_financed(p,u,key):
     with s.db() as cp:
         row=cp.execute('SELECT payload FROM party_setup WHERE party=?',(p['id'],)).fetchone()
     setup=json.loads(row[0]) if row else {}
-    if setup.get('gmMode','human_gm')!='ai_gm':return
+    gm=setup.get('gmMode','human_gm')
+    ai_players=int(setup.get('aiPlayers',0) or 0)
+    if gm not in AI_FUNDED_GM and ai_players<=0:return
     policies=finance.policies(p['id'])
-    if not all(r in policies for r in ['scenario_plan','npc_and_cast','opening_frame','gm_presenter']):raise HTTPException(409,'Sans financement : autorisez et sélectionnez conception, distribution, ouverture et MJ.')
-    checked(backend(p['space'],'/__beta/finance-configure','POST',{'session':p['native'],'gmMode':'ai_gm','policy':policies,'command':key},context={'account':u['id'],'space':p['space'],'party':p['id']}))
+    required=['scenario_plan','npc_and_cast','opening_frame','gm_presenter'] if gm in AI_FUNDED_GM else []
+    if ai_players>0:required.append('companion_director')
+    missing=[r for r in required if r not in policies]
+    if missing:raise HTTPException(409,'Sans financement : autorisez et sélectionnez '+', '.join(missing)+'.')
+    checked(backend(p['space'],'/__beta/finance-configure','POST',{'session':p['native'],'gmMode':gm if gm in AI_FUNDED_GM else 'human_gm','policy':policies,'command':key},context={'account':u['id'],'space':p['space'],'party':p['id']}))
 
 @app.post('/api/beta/spaces/{space}/parties/{party}/prepare')
 def prepare(space:str,party:str,req:Request):

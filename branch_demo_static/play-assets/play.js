@@ -24,7 +24,8 @@ const I18N = {
     campaignStudioLink: 'Campaign studio',
     openEditorLink: 'Open editor',
     campaignStudioTitle: 'Campaign studio',
-    setupModeSimple: 'Simple',
+    setupModeSimple: 'Quick',
+    setupModeGuided: 'Guided',
     setupModeAdvanced: 'Advanced',
     simpleSetupHint: 'Start with the lightest player-facing setup: world, rules, table size, AI GM, provider, language, then launch. Advanced authoring stays available when you need it.',
     campaignNameLabel: 'Campaign name',
@@ -60,9 +61,10 @@ const I18N = {
     campaignStudioLink: 'Studio de campagne',
     openEditorLink: 'Ouvrir l’éditeur',
     campaignStudioTitle: 'Studio de campagne',
-    setupModeSimple: 'Simple',
+    setupModeSimple: 'Rapide',
+    setupModeGuided: 'Guidé',
     setupModeAdvanced: 'Avancé',
-    simpleSetupHint: 'Posez le cadre de l’aventure. Le monde, le scénario et les fiches seront préparés à partir de ces choix.',
+    simpleSetupHint: 'Rapide : peu de réglages. Guidé : configuration progressive. Avancé : toutes les options supportées.',
     campaignNameLabel: 'Nom de campagne',
     campaignNamePlaceholder: 'La Tour des Cendres',
     languageLabel: 'Langue',
@@ -162,6 +164,7 @@ const els = {
   toggleTableDetails: document.getElementById('toggle-table-details'),
   toggleRegiePanels: document.getElementById('toggle-regie-panels'),
   setupModeSimple: document.getElementById('setup-mode-simple'),
+  setupModeGuided: document.getElementById('setup-mode-guided'),
   setupModeAdvanced: document.getElementById('setup-mode-advanced'),
   setupTruthSummary: document.getElementById('setup-truth-summary'),
   providerTruthSummary: document.getElementById('provider-truth-summary'),
@@ -500,15 +503,18 @@ function updateVoiceLanguage() {
 }
 
 function setSetupMode(mode) {
-  state.setupMode = mode === 'advanced' ? 'advanced' : 'simple';
+  state.setupMode = mode === 'advanced' ? 'advanced' : mode === 'guided' ? 'guided' : 'simple';
   try { window.localStorage.setItem(SETUP_MODE_KEY, state.setupMode); } catch (error) {}
   if (els.setupPanel) {
     els.setupPanel.classList.toggle('simple-mode', state.setupMode === 'simple');
+    els.setupPanel.classList.toggle('guided-mode', state.setupMode === 'guided');
     els.setupPanel.classList.toggle('advanced-mode', state.setupMode === 'advanced');
   }
   els.setupModeSimple?.classList.toggle('active', state.setupMode === 'simple');
+  els.setupModeGuided?.classList.toggle('active', state.setupMode === 'guided');
   els.setupModeAdvanced?.classList.toggle('active', state.setupMode === 'advanced');
   els.setupModeSimple?.setAttribute('aria-selected', String(state.setupMode === 'simple'));
+  els.setupModeGuided?.setAttribute('aria-selected', String(state.setupMode === 'guided'));
   els.setupModeAdvanced?.setAttribute('aria-selected', String(state.setupMode === 'advanced'));
 }
 
@@ -6247,6 +6253,7 @@ els.applyScenarioBuilder?.addEventListener('click', () => applyBuilder('scenario
   .forEach((element) => element?.addEventListener('change', syncStructuredAuthoringToJson));
 els.setupForm.addEventListener('submit', (event) => void bootstrapSession(event));
 els.setupModeSimple?.addEventListener('click', () => setSetupMode('simple'));
+els.setupModeGuided?.addEventListener('click', () => setSetupMode('guided'));
 els.setupModeAdvanced?.addEventListener('click', () => setSetupMode('advanced'));
 els.languageSelect?.addEventListener('change', () => syncLanguageUi());
 els.actionForm.addEventListener('submit', (event) => void sendAction(event));

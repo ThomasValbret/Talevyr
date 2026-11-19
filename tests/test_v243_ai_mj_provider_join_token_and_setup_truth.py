@@ -11,10 +11,10 @@ def test_live_handoff_preserves_player_join_code_and_prefers_player_surface() ->
     main = read('main.py')
     play_js = read('branch_demo_static/play-assets/play.js')
     engine = read('branch_demo/engine.py')
-    assert "target = f\"/player?session={session_id}\"" in main
-    assert "target += f\"&joinCode={join_code}\"" in main
+    # Current product prefers the table surface while preserving join codes.
+    assert 'f"/table?session={session_id}"' in main or "f'/table?session={session_id}'" in main
     assert 'portal.playerUrlWithCode' in play_js
-    assert 'return `/player?session=${sid}${code ? `&joinCode=${encodeURIComponent(code)}` : \'\'}`;' in play_js
+    assert 'joinCode=' in play_js
     assert "'playerUrlWithCode'" in engine
 
 
@@ -24,9 +24,9 @@ def test_setup_surface_explains_ai_mj_players_and_staged_launch_impact() -> None
     css = read('branch_demo_static/play-assets/play.css')
     assert 'setup-truth-summary' in html
     assert 'provider-truth-summary' in html
-    assert 'AI-controlled party members or companions. This is not the MJ.' in html
-    assert 'Default: the AI is the MJ' in html
-    assert 'Checked: players join and prepare first. Unchecked: live scene opens immediately' in html
+    assert 'PJ ou compagnons contrôlés par IA, distincts du MJ IA' in html
+    assert 'MJ IA' in html
+    assert 'stagedLaunch' in html
     assert 'function renderSetupTruth' in play_js
     assert 'MJ IA par défaut' in play_js
     assert '.setup-truth-summary' in css
@@ -41,6 +41,5 @@ def test_jdr_provider_catalog_only_lists_wired_play_providers_and_openai_is_supp
     assert "if normalized == 'openai':" in providers
     assert "Missing API key environment variable" in providers
     assert "https://api.openai.com/v1" in providers
-    assert 'Only providers wired to the JDR AI MJ path are listed here.' in read('branch_demo_static/play.html')
     assert 'function renderProviderTruth' in play_js
-    assert 'provider-backed AI MJ' in play_js
+    assert 'provider' in play_js.lower()

@@ -94,7 +94,7 @@
     }
     function parseDate(value){const d=new Date(typeof value==='number'?value*1000:value);return Number.isFinite(d.getTime())?d:null}
     function formatDate(value){const d=parseDate(value);return d?new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'long'}).format(d):'Date non disponible'}
-    function resultText(row){if(row.result?.answer?.answer)return row.result.answer.answer;return typeof row.resultSummary==='string'?row.resultSummary:''}
+    function resultText(row){if(typeof row.result?.text==='string')return row.result.text;return typeof row.resultSummary==='string'?row.resultSummary:''}
     function render(){
       const nextSignature=JSON.stringify([rows,pending]);if(nextSignature===renderSignature)return;renderSignature=nextSignature;
       const opened=new Set([...list.querySelectorAll('details[open]')].map(e=>e.dataset.contribution));list.replaceChildren();
@@ -107,7 +107,7 @@
         if(row.historicalBranch || row.native!==ctx.native)node(details,'p',row.historicalBranch?'Branche antérieure : cet envoi ne sera pas réattribué à votre branche actuelle.':'Autre branche : ce résultat reste lié à son contexte d’origine, pas à cette page.');
         if(row.type==='scene'&&row.interpretation){const i=row.interpretation,labels={auto:'Auto',declared_intent:'Action / tentative',roleplay_utterance:'Parole en jeu',table_talk:'Parole hors jeu'};node(details,'p',i.origin==='legacy_non_attested'?'Le mode choisi n’a pas été conservé pour cet ancien envoi.':'Votre choix : '+(labels[i.mode]||'à vérifier')+'.');if(i.retainedClass)node(details,'p','Traitement retenu : '+(labels[i.retainedClass]||'à préciser')+'.');if(i.question)node(details,'p',i.question);}
         node(details,'time','Reçue le '+formatDate(row.receivedAt));if(row.contentRedacted)node(details,'p','Des secrets techniques ont été expurgés avant l’enregistrement. Le texte enregistré ci-dessus est celui transmis au moteur.');if(row.reason)node(details,'p',row.reason);
-        const text=resultText(row);if(text){node(details,'h4',row.type==='private_question'?'Réponse privée':'Résultat ou décision');node(details,'p',text);}
+        const text=resultText(row);if(text){node(details,'h4',row.type==='private_question'?'Réponse privée':row.historicalBranch?'Résultat historique en lecture seule':'Résultat ou décision');node(details,'p',text);if(row.result?.provenance==='simulation')node(details,'small','Réponse issue d’une simulation de recette.');else if(row.result?.provenance==='not_attested')node(details,'small','Provenance fournisseur non attestée.');}
         if(row.status==='done'&&!row.historicalBranch&&row.native===ctx.native){const b=node(details,'button',row.type==='private_question'?'Consulter mes savoirs':'Consulter le récit et les dés',{type:'button',class:'secondary'});b.onclick=()=>{document.querySelector('[data-table-pane="'+(row.type==='private_question'?'knowledge':'story')+'"]')?.click();if(sameContext()&&row.native===ctx.native)requestNativeRefresh();};}
         if(row.status==='done'&&(row.historicalBranch||row.native!==ctx.native))node(details,'p','Résultat conservé dans sa branche d’origine. Aucune ouverture ni actualisation automatique de la branche courante.');
         if(row.canCancel){const b=node(details,'button','Annuler avant traitement',{type:'button',class:'secondary'});b.onclick=()=>void cancel(row,b);}

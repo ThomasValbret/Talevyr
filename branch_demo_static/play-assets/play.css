@@ -596,8 +596,12 @@ button[disabled] { opacity: 0.65; cursor: default; }
 .simple-grid {
   grid-template-columns: 1fr;
 }
-#setup-panel.simple-mode .advanced-only {
+#setup-panel.simple-mode .advanced-only,
+#setup-panel.guided-mode .advanced-only {
   display: none !important;
+}
+#setup-panel.guided-mode {
+  max-width: min(100%, 760px);
 }
 #setup-panel.simple-mode .form-grid {
   grid-template-columns: 1fr;

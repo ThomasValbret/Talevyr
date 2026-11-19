@@ -25,11 +25,12 @@
       <main class="grid" id="main-grid">
         <section class="panel simple-mode" id="setup-panel">
           <h2>Créer une partie</h2>
-          <div class="setup-mode-switch" role="tablist" aria-label="Détail des réglages">
-            <button type="button" role="tab" aria-selected="true" id="setup-mode-simple" class="mode-button active" data-i18n="setupModeSimple">Simple</button>
-            <button type="button" role="tab" aria-selected="false" id="setup-mode-advanced" class="mode-button secondary">Expert</button>
+          <div class="setup-mode-switch" role="tablist" aria-label="Parcours de création">
+            <button type="button" role="tab" aria-selected="true" id="setup-mode-simple" class="mode-button active" data-i18n="setupModeSimple">Rapide</button>
+            <button type="button" role="tab" aria-selected="false" id="setup-mode-guided" class="mode-button secondary">Guidé</button>
+            <button type="button" role="tab" aria-selected="false" id="setup-mode-advanced" class="mode-button secondary">Avancé</button>
           </div>
-          <p class="hint simple-lede" data-i18n="simpleSetupHint">Choisis le jeu et la table. Talevyr prépare ensuite le monde jouable et un scénario riche ; la configuration technique IA reste séparée plus bas.</p>
+          <p class="hint simple-lede" data-i18n="simpleSetupHint">Rapide : peu de réglages, automatismes expliqués. Guidé : configuration progressive. Avancé : toutes les options supportées.</p>
           <nav class="campaign-navigation" id="setup-flow-stepper" aria-label="Préparer la partie"><a href="#campaign-settings">01 · La partie</a><a href="#campaign-characters">02 · Les personnages</a><a href="#campaign-providers">03 · IA et préparation</a></nav>
           <div id="campaign-notice" role="status" aria-live="polite"></div>
           <div id="setup-truth-summary" class="setup-truth-summary" aria-live="polite"></div>
