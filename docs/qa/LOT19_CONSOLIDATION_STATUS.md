@@ -18,8 +18,8 @@ Blocages restants pour fusion / bascule :
 
 | Rôle | SHA |
 |---|---|
-| Tip local qualifié | *(voir `git rev-parse HEAD` après le commit de qualification)* |
-| Tip précédent stage | `8e4ad8a13a6b16591f6dde67a0e430e422b99a74` (hotfixes appliqués puis recommités) |
+| Tip local qualifié | `16dc700ecc0881797431ec1b79c814ec6e296e01` |
+| Tip précédent stage | `8e4ad8a13a6b16591f6dde67a0e430e422b99a74` |
 | Candidat UX lot19 | `43bceecd0a9732ff3b3c88ef9dfa1f267f6a207f` |
 | Base `main` | `5e008221283b102f24aa8f1183042d5df7ad9253` |
 | Bêta live | `45d605ff4d2b5d29ac189970cf4d305be4876add` |
