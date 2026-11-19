@@ -152,9 +152,22 @@ def validate(c,ctx,payload,grant_id=None):
     if set(ctx).issuperset({'space','party','sid','account','command','phase'}) is False or not ctx['command']:raise HTTPException(422,'Contexte de commande non capturé.')
     if ctx['phase'] not in ROLES:raise HTTPException(403,'Fonction moteur non autorisée.')
     p,member=cp_authority(c,ctx)
-    if grant_id:
-        # Engage/recheck path: never rotate the share pool again; bind the reserved grant.
-        g=c.execute('SELECT * FROM grants WHERE id=?',(grant_id,)).fetchone()
+    recovery=str(ctx.get('capacityRecovery') or '')=='1'
+    recovery_grant=str(ctx.get('recoveryGrantId') or '').strip()
+    if recovery and not grant_id and not recovery_grant:
+        # Capacity recovery must bind the failed attempt's grant; never re-pick the pool.
+        raise HTTPException(403,'Reprise capacité sans délégation d’origine.')
+    bind_grant=grant_id or (recovery_grant if recovery else None)
+    if bind_grant:
+        # Engage/recheck or capacity recovery: never rotate the share pool; bind the same grant.
+        g=c.execute('SELECT * FROM grants WHERE id=?',(bind_grant,)).fetchone()
+        if recovery and not grant_id:
+            if not g:raise HTTPException(403,'Délégation de reprise introuvable.')
+            modes=json.loads(g['modes'] or '[]')
+            req_mode=payload.get('service_tier','default')
+            if req_mode!='default' or 'default' not in modes:
+                raise HTTPException(403,'Reprise Standard non autorisée pour cette délégation.')
+            # Keep the originally selected model; only the tier may change for capacity recovery.
     else:
         shared=_pick_shared_financing_locked(c,ctx['party'],ctx['phase'])
         if isinstance(shared,dict) and shared.get('exhausted'):
@@ -172,12 +185,7 @@ def validate(c,ctx,payload,grant_id=None):
             if payload.get('model')!=sel['model']:
                 raise HTTPException(403,'Politique sélectionnée incompatible.')
             if req_mode!=sel['mode']:
-                # One controlled flex→default capacity recovery when the grant already authorizes default.
-                g_probe=c.execute('SELECT * FROM grants WHERE id=?',(sel[0],)).fetchone()
-                modes=json.loads(g_probe['modes']) if g_probe else []
-                recovery=str(ctx.get('capacityRecovery') or '')=='1' and sel['mode']=='flex' and req_mode=='default' and 'default' in modes
-                if not recovery:
-                    raise HTTPException(403,'Politique sélectionnée incompatible.')
+                raise HTTPException(403,'Politique sélectionnée incompatible.')
             g=c.execute('SELECT * FROM grants WHERE id=?',(sel[0],)).fetchone()
     if not g or g['state']!='active' or g['starts']>time.time() or (g['expires'] and g['expires']<=time.time()):raise HTTPException(403,'Délégation inactive ou expirée.')
     member(g['owner'])
@@ -199,24 +207,51 @@ def bound(payload):
 
 def reserve(context,payload):
     ctx={k:str(context.get(k) or '') for k in ['space','party','sid','account','command','phase','run','step']}
-    if str(context.get('capacityRecovery') or '')=='1':
+    recovery=str(context.get('capacityRecovery') or '')=='1'
+    if recovery:
         ctx['capacityRecovery']='1'
+    if str(context.get('recoveryGrantId') or '').strip():
+        ctx['recoveryGrantId']=str(context.get('recoveryGrantId') or '').strip()
     ctx['timeoutSeconds']=float(context.get('timeoutSeconds',180))
-    request_hash=hashlib.sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
-    # Step UUIDs can change on lost HTTP response: command+phase+request defines same work.
-    key=hashlib.sha256(json.dumps([ctx[k] for k in ['space','party','sid','account','command','phase']]+[request_hash]).encode()).hexdigest()
-    amount=bound(payload)
     with admission_db() as c:
-        g,credential=validate(c,ctx,payload)
         author=c.execute('SELECT account FROM financial_context WHERE party=? AND native=? AND command=? LIMIT 1',(ctx['party'],ctx['sid'],ctx['command'])).fetchone()
         if author and author[0]!=ctx['account']:raise HTTPException(409,'Cette commande appartient à un autre auteur; aucune nouvelle tentative.')
-        prior=c.execute("SELECT 1 FROM financial_context f JOIN attempts a ON a.id=f.attempt WHERE f.space=? AND f.party=? AND f.native=? AND f.command=? AND f.phase=? AND f.request_hash!=? AND a.status IN ('reserved','engaged','uncertain')",(ctx['space'],ctx['party'],ctx['sid'],ctx['command'],ctx['phase'],request_hash)).fetchone()
-        if prior:raise HTTPException(409,'Une tentative de cette commande a une issue non confirmée. Aucun nouvel envoi.')
-        old=c.execute('SELECT a.* FROM attempts a JOIN financial_context f ON f.attempt=a.id WHERE f.request_key=?',(key,)).fetchone()
-        if old:return internal_attempt(old)
-        for column,ident,limit in [('grant_id',g['id'],g['ceiling']),('credential',credential['id'],credential['ceiling'])]:
-            used=c.execute('SELECT coalesce(sum(coalesce(cost_nusd,bound_nusd)),0) FROM financial_context WHERE '+column+'=?',(ident,)).fetchone()[0]
-            if used+amount>limit:raise HTTPException(409,'Plafond atteint : aucun envoi.')
+        # Idempotent replay must re-bind the already chosen financier before any
+        # share-pool rotation; otherwise a cursor advance would silently switch owners.
+        prior_bind=None
+        if not recovery:
+            prior_bind=c.execute(
+                "SELECT a.*,f.grant_id,f.request_hash,f.request_key FROM attempts a JOIN financial_context f ON f.attempt=a.id WHERE f.space=? AND f.party=? AND f.native=? AND f.account=? AND f.command=? AND f.phase=? ORDER BY a.started DESC,a.id DESC LIMIT 1",
+                (ctx['space'],ctx['party'],ctx['sid'],ctx['account'],ctx['command'],ctx['phase']),
+            ).fetchone()
+        if prior_bind is not None:
+            g,credential=validate(c,ctx,payload,grant_id=prior_bind['grant_id'])
+        else:
+            # validate may align model/tier to the share pool or recovery grant; hash the
+            # payload that is actually reserved so idempotent repeats never drift.
+            g,credential=validate(c,ctx,payload)
+        request_hash=hashlib.sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+        # Step UUIDs can change on lost HTTP response: command+phase+request defines same work.
+        key=hashlib.sha256(json.dumps([ctx[k] for k in ['space','party','sid','account','command','phase']]+[request_hash]).encode()).hexdigest()
+        amount=bound(payload)
+        # A same-hash replay is idempotent. A different hash while an open/uncertain
+        # attempt exists is refused. Capacity recovery uses a distinct hash (tier change)
+        # only after the prior attempt was closed as failed_capacity.
+        prior_open=c.execute("SELECT 1 FROM financial_context f JOIN attempts a ON a.id=f.attempt WHERE f.space=? AND f.party=? AND f.native=? AND f.command=? AND f.phase=? AND f.request_hash!=? AND a.status IN ('reserved','engaged','uncertain')",(ctx['space'],ctx['party'],ctx['sid'],ctx['command'],ctx['phase'],request_hash)).fetchone()
+        if prior_open:raise HTTPException(409,'Une tentative de cette commande a une issue non confirmée. Aucun nouvel envoi.')
+        if prior_bind is not None:
+            if prior_bind['grant_id']!=g['id']:
+                raise HTTPException(409,'Répétition de commande incompatible avec le financeur déjà retenu.')
+            if prior_bind['request_key']==key or prior_bind['request_hash']==request_hash:
+                return internal_attempt(prior_bind)
+            raise HTTPException(409,'Répétition de commande incompatible avec la demande déjà financée.')
+        old=c.execute('SELECT a.*,f.grant_id FROM attempts a JOIN financial_context f ON f.attempt=a.id WHERE f.request_key=?',(key,)).fetchone()
+        if old:
+            if old['grant_id']!=g['id']:
+                raise HTTPException(409,'Répétition de commande incompatible avec le financeur déjà retenu.')
+            return internal_attempt(old)
+        if _grant_remaining(c,g['id'])<amount:raise HTTPException(409,'Plafond atteint : aucun envoi.')
+        if _credential_remaining(c,credential['id'])<amount:raise HTTPException(409,'Plafond atteint : aucun envoi.')
         attempt=str(uuid.uuid4()).replace('-','');now=regie.utc()
         p={'simulation':os.environ.get('TALEVYR_LOT14_SIMULATION')=='1','provider':'openai','currency':'USD','connectionAlias':credential['alias'],'request':regie.clean(payload),'pricingDate':CATALOG['pricingDate'],'pricingApplied':'Borne Standard sans réduction de cache, entrée 12h .25 USD/M, sortie .50 USD/M','context':ctx,'policy':{'method':'staged_provider_v1' if ctx['phase'] in ROLES[:3] else 'on_demand_v1','model':payload['model'],'serviceTier':payload.get('service_tier','default'),'requestTimeoutSeconds':ctx['timeoutSeconds'],'maxOutputTokens':payload['max_completion_tokens'],'maxAttempts':1,'fallbacks':[]},'boundCalculation':{'wireBytes':len(json.dumps(payload).encode('utf-8')),'framingTokenMargin':4096,'inputUSDPerMillion':'0.25','outputUSDPerMillion':'0.50','cacheDiscountAssumed':False},'usage':None,'response':None,'applicationSha':os.environ.get('TALEVYR_APP_SHA','non capturé')}
         c.execute('INSERT INTO attempts(id,run,step,sid,phase,status,bound,started,payload) VALUES (?,?,?,?,?,?,?,?,?)',(attempt,ctx['run'],ctx['step'],ctx['sid'],ctx['phase'],'reserved',float(usd(amount)),now,json.dumps(p,ensure_ascii=False)))
@@ -302,7 +337,7 @@ def finish(ident,response=None,error=None,definitive_failure=None):
         from beta.finance_telemetry import queue_attempt
         queue_attempt(ident) # durable local queue only, never network in the response path
     except Exception:pass # authority survives; explicit runner can reconcile by attempt ID
-    return {'id':ident,'status':status,'applicationAllowed':allowed,'cost':usd(cost) if cost is not None else None,'definitiveFailure':bool(definitive) if response is None else False}
+    return {'id':ident,'status':status,'applicationAllowed':allowed,'cost':usd(cost) if cost is not None else None,'definitiveFailure':bool(definitive) if response is None else False,'grantId':f[0] if f else None}
 
 
 def spend(owner=None,party=None):
@@ -506,11 +541,46 @@ def recheck(ident):
         return {'applicationAllowed':allowed,'status':row['status']}
 
 
+def _attempt_commitment_nusd(status, cost_nusd, bound_nusd, application=''):
+    """Single-attempt commitment toward a ceiling.
+
+    Open or unresolved attempts hold their bound. Completed/failed attempts with a
+    known cost count that cost once. Released capacity failures and never-sent
+    rows commit nothing. Never double-count cost and bound for the same attempt.
+    """
+    st=str(status or '')
+    app=str(application or '')
+    if app=='released' or st in {'failed_capacity','not_sent','not_applied','cancelled'}:
+        return 0
+    if st in {'reserved','engaged','uncertain','unknown'}:
+        return int(bound_nusd or 0)
+    if cost_nusd is not None:
+        return int(cost_nusd or 0)
+    return int(bound_nusd or 0)
+
+
 def _grant_remaining(c, grant_id):
     g=c.execute('SELECT ceiling FROM grants WHERE id=? AND state=\'active\'',(grant_id,)).fetchone()
     if not g:return 0
-    spent=c.execute("SELECT COALESCE(SUM(COALESCE(cost_nusd,bound_nusd,0)),0) FROM financial_context f JOIN attempts a ON a.id=f.attempt WHERE f.grant_id=? AND a.status IN ('reserved','completed','unknown')",(grant_id,)).fetchone()[0]
+    # Conservatively include every attempt that may still bill: reserved, engaged,
+    # uncertain/unknown, and completed costs. Each attempt is counted once.
+    rows=c.execute(
+        "SELECT a.status,f.cost_nusd,f.bound_nusd,f.application FROM financial_context f JOIN attempts a ON a.id=f.attempt WHERE f.grant_id=?",
+        (grant_id,),
+    ).fetchall()
+    spent=sum(_attempt_commitment_nusd(r['status'], r['cost_nusd'], r['bound_nusd'], r['application']) for r in rows)
     return max(0,int(g['ceiling'] or 0)-int(spent or 0))
+
+
+def _credential_remaining(c, credential_id):
+    key=c.execute('SELECT ceiling FROM credentials WHERE id=? AND state=\'active\'',(credential_id,)).fetchone()
+    if not key:return 0
+    rows=c.execute(
+        "SELECT a.status,f.cost_nusd,f.bound_nusd,f.application FROM financial_context f JOIN attempts a ON a.id=f.attempt WHERE f.credential=?",
+        (credential_id,),
+    ).fetchall()
+    spent=sum(_attempt_commitment_nusd(r['status'], r['cost_nusd'], r['bound_nusd'], r['application']) for r in rows)
+    return max(0,int(key['ceiling'] or 0)-int(spent or 0))
 
 
 def pick_shared_financing(party, role):

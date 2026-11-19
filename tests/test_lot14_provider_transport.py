@@ -14,7 +14,11 @@ def finance(monkeypatch):
     authority=types.SimpleNamespace(__file__=str(Path(__file__).resolve().parents[1]/'beta/finance.py'))
     authority.reserve=lambda context,payload: calls.append(('reserve',context,payload.copy())) or {'id':'attempt-1','status':'reserved'}
     authority.engage=lambda ident: calls.append(('engage',ident)) or 'SYNTHETIC-SECRET-NEVER-REAL'
-    authority.finish=lambda ident,response=None,error=None: calls.append(('finish',ident,response,type(error).__name__ if error else None)) or {'applicationAllowed':True,'status':'completed' if response else 'uncertain'}
+    def _finish(ident,response=None,error=None,definitive_failure=None):
+        status='completed' if response else ('failed_capacity' if definitive_failure else 'uncertain')
+        calls.append(('finish',ident,response,type(error).__name__ if error else None,definitive_failure))
+        return {'applicationAllowed':True,'status':status,'definitiveFailure':bool(definitive_failure),'grantId':'grant-fixture'}
+    authority.finish=_finish
     monkeypatch.setitem(sys.modules,'beta.finance',authority)
     import beta
     monkeypatch.setattr(beta,'finance',authority,raising=False)
@@ -43,7 +47,8 @@ def test_lost_upstream_keeps_uncertain_no_retry(finance):
         transport.execute({}, {}, sender)
     assert exc.value.status_code==502
     assert sum(x[0]=='transport' for x in calls)==1
-    assert calls[-1]==('finish','attempt-1',None,'TimeoutError')
+    assert calls[-1][:4]==('finish','attempt-1',None,'TimeoutError')
+    assert calls[-1][4] is False
 
 
 @pytest.mark.parametrize('status',['engaged','uncertain'])
