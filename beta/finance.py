@@ -34,6 +34,7 @@ def db():
         c.executescript('''CREATE TABLE IF NOT EXISTS credentials(id TEXT PRIMARY KEY,owner TEXT,space TEXT,alias TEXT,provider TEXT,state TEXT,revision INTEGER,ceiling INTEGER);
         CREATE TABLE IF NOT EXISTS grants(id TEXT PRIMARY KEY,owner TEXT,credential TEXT,space TEXT,party TEXT,roles TEXT,models TEXT,modes TEXT,ceiling INTEGER,starts REAL,expires REAL,state TEXT,revision INTEGER,request_id TEXT,UNIQUE(owner,request_id));
         CREATE TABLE IF NOT EXISTS selections(party TEXT,role TEXT,grant_id TEXT,model TEXT,mode TEXT,PRIMARY KEY(party,role));
+        CREATE TABLE IF NOT EXISTS share_pools(party TEXT,role TEXT,grant_id TEXT,model TEXT,mode TEXT,weight INTEGER,cursor INTEGER DEFAULT 0,PRIMARY KEY(party,role,grant_id));
         CREATE TABLE IF NOT EXISTS financial_context(attempt TEXT PRIMARY KEY,owner TEXT,credential TEXT,grant_id TEXT,grant_revision INTEGER,space TEXT,party TEXT,native TEXT,account TEXT,command TEXT,phase TEXT,request_hash TEXT,bound_nusd INTEGER,cost_nusd INTEGER,context TEXT,request_key TEXT UNIQUE,application TEXT DEFAULT 'pending');''')
         yield c;c.commit()
     except BaseException:c.rollback();raise
@@ -327,7 +328,9 @@ def install(api):
         except HTTPException:can_manage=False
         with db() as c:grants=[public_grant(r) for r in c.execute('SELECT * FROM grants WHERE party=? AND space=?',(party,space))];selections=[dict(r) for r in c.execute('SELECT * FROM selections WHERE party=?',(party,))]
         if not can_manage:grants=[g for g in grants if g['owner']==u['id']];selections=[x for x in selections if x['grant_id'] in {g['id'] for g in grants}]
-        return {'party':party,'space':space,'grants':grants,'selections':selections,'selection':{x['role']:{'grantId':x['grant_id'],'model':x['model'],'mode':x['mode']} for x in selections},'canManage':can_manage,'catalog':CATALOG,'status':'financé' if selections else 'sans financement'}
+        shares=share_pool_map(party)
+        if not can_manage:shares={role:[row for row in rows if row.get('owner')==u['id']] for role,rows in shares.items()}
+        return {'party':party,'space':space,'grants':grants,'selections':selections,'selection':{x['role']:{'grantId':x['grant_id'],'model':x['model'],'mode':x['mode']} for x in selections},'sharePools':shares,'canManage':can_manage,'catalog':CATALOG,'status':'financé' if selections or shares else 'sans financement','financingModes':['single_connection','per_role_selection','shared_role_pool']}
     @app.post('/api/beta/spaces/{space}/parties/{party}/financing')
     async def grant(space:str,party:str,req:Request):
         u=api.user(req);s.party_access(u,space,party);b=await req.json()
@@ -376,6 +379,45 @@ def install(api):
             if model not in json.loads(g['models']) or mode not in json.loads(g['modes']):raise HTTPException(403,'Modèle ou mode non autorisé.')
             c.execute('INSERT INTO selections VALUES (?,?,?,?,?) ON CONFLICT(party,role) DO UPDATE SET grant_id=excluded.grant_id,model=excluded.model,mode=excluded.mode',(party,b['role'],g['id'],model,mode))
         return {'selected':True}
+    @app.get('/api/beta/spaces/{space}/parties/{party}/financing/shares')
+    def list_shares(space:str,party:str,req:Request):
+        u=api.user(req);s.party_access(u,space,party)
+        try:s.party_access(u,space,party,organize=True);can_manage=True
+        except HTTPException:can_manage=False
+        with db() as c:
+            rows=[dict(r) for r in c.execute(
+                "SELECT p.role,p.grant_id,p.model,p.mode,p.weight,g.owner FROM share_pools p JOIN grants g ON g.id=p.grant_id WHERE p.party=? AND g.space=? AND g.state='active'",(party,space))]
+            grants={r['id']:public_grant(r) for r in c.execute('SELECT * FROM grants WHERE party=? AND space=?',(party,space))}
+        # Never expose secrets; only public grant metadata + weights.
+        public_rows=[]
+        for row in rows:
+            if not can_manage and row.get('owner')!=u['id']:
+                continue
+            g=grants.get(row['grant_id']) or {}
+            public_rows.append({'role':row['role'],'grantId':row['grant_id'],'model':row['model'],'mode':row['mode'],'weight':int(row['weight'] or 1),'owner':row['owner'],'alias':g.get('alias'),'ceilingUsd':g.get('ceilingUsd')})
+        return {'party':party,'shares':public_rows,'canManage':can_manage,'policy':'share_pool_v1','note':'Plusieurs joueurs peuvent financer la même famille de tâches avec consentement et plafond individuels.'}
+    @app.post('/api/beta/spaces/{space}/parties/{party}/financing/shares')
+    async def add_share(space:str,party:str,req:Request):
+        u=api.user(req);s.party_access(u,space,party,organize=True);b=await req.json()
+        role=b.get('role');grant_id=b.get('grantId')
+        if role not in ROLES:raise HTTPException(422,'Fonction inconnue.')
+        weight=int(b.get('weight') or 1)
+        if weight<1 or weight>100:raise HTTPException(422,'Poids de partage invalide.')
+        with db() as c:
+            g=c.execute('SELECT * FROM grants WHERE id=? AND space=? AND party=? AND state=\'active\'',(grant_id,space,party)).fetchone()
+            if not g or role not in json.loads(g['roles']):raise HTTPException(403,'Moyen ou fonction non autorisé.')
+            model=b.get('model') or (json.loads(g['models'])[0] if json.loads(g['models']) else 'gpt-6-luna')
+            mode=b.get('mode') or (json.loads(g['modes'])[0] if json.loads(g['modes']) else 'flex')
+            if model not in json.loads(g['models']) or mode not in json.loads(g['modes']):raise HTTPException(403,'Modèle ou mode non autorisé.')
+            c.execute('INSERT INTO share_pools(party,role,grant_id,model,mode,weight,cursor) VALUES (?,?,?,?,?,?,0) ON CONFLICT(party,role,grant_id) DO UPDATE SET model=excluded.model,mode=excluded.mode,weight=excluded.weight',(party,role,g['id'],model,mode,weight))
+            grant_ref=g['id']
+        return {'shared':True,'role':role,'grantId':grant_ref,'weight':weight}
+    @app.delete('/api/beta/spaces/{space}/parties/{party}/financing/shares/{grant_id}/{role}')
+    def remove_share(space:str,party:str,grant_id:str,role:str,req:Request):
+        u=api.user(req);s.party_access(u,space,party,organize=True)
+        with db() as c:
+            c.execute('DELETE FROM share_pools WHERE party=? AND role=? AND grant_id=?',(party,role,grant_id))
+        return {'removed':True}
 
 
 def recheck(ident):
@@ -390,9 +432,57 @@ def recheck(ident):
         return {'applicationAllowed':allowed,'status':row['status']}
 
 
+def _grant_remaining(c, grant_id):
+    g=c.execute('SELECT ceiling FROM grants WHERE id=? AND state=\'active\'',(grant_id,)).fetchone()
+    if not g:return 0
+    spent=c.execute("SELECT COALESCE(SUM(COALESCE(cost_nusd,bound_nusd,0)),0) FROM financial_context f JOIN attempts a ON a.id=f.attempt WHERE f.grant_id=? AND a.status IN ('reserved','completed','unknown')",(grant_id,)).fetchone()[0]
+    return max(0,int(g['ceiling'] or 0)-int(spent or 0))
+
+
+def pick_shared_financing(party, role):
+    """Configuration C: rotate among consented grants sharing the same role family.
+
+    Never silently switches mid-attempt; callers bind one grant per attempt.
+    Returns None when no share pool is configured (caller falls back to selections).
+    """
+    with db() as c:
+        rows=[dict(r) for r in c.execute(
+            "SELECT p.party,p.role,p.grant_id,p.model,p.mode,p.weight,p.cursor,g.owner FROM share_pools p JOIN grants g ON g.id=p.grant_id WHERE p.party=? AND p.role=? AND g.state='active' ORDER BY p.grant_id",(party,role))]
+        if not rows:return None
+        eligible=[]
+        for row in rows:
+            remaining=_grant_remaining(c,row['grant_id'])
+            if remaining<=0:continue
+            eligible.append({**row,'remainingNusd':remaining})
+        if not eligible:
+            return {'exhausted':True,'role':role,'message':'Tous les financements partagés pour cette fonction sont épuisés.'}
+        # Weighted round-robin using stored cursor on the first row of the pool.
+        total_weight=sum(max(1,int(r.get('weight') or 1)) for r in eligible)
+        cursor=int(rows[0].get('cursor') or 0)%max(1,total_weight)
+        walk=0
+        chosen=eligible[0]
+        for row in eligible:
+            walk+=max(1,int(row.get('weight') or 1))
+            if cursor<walk:
+                chosen=row
+                break
+        c.execute('UPDATE share_pools SET cursor=? WHERE party=? AND role=?',(int(rows[0].get('cursor') or 0)+1,party,role))
+        return {'role':role,'grantId':chosen['grant_id'],'model':chosen['model'],'serviceTier':chosen['mode'],'owner':chosen['owner'],'remainingNusd':chosen['remainingNusd'],'policy':'share_pool_v1'}
+
+
 def policies(party):
+    """Primary role→model map used by generationCostPolicy.phases (Config A/B)."""
     result={}
     with db() as c:
         for r in c.execute("SELECT s.role,s.model,s.mode FROM selections s JOIN grants g ON s.grant_id=g.id WHERE s.party=? AND g.state='active'",(party,)):
             result[r['role']]={'model':r['model'],'serviceTier':r['mode']}
     return result
+
+
+def share_pool_map(party):
+    """Configuration C annotations — never mixed into phase policy keys."""
+    shares={}
+    with db() as c:
+        for r in c.execute("SELECT p.role,p.grant_id,p.model,p.mode,p.weight,g.owner FROM share_pools p JOIN grants g ON g.id=p.grant_id WHERE p.party=? AND g.state='active'",(party,)):
+            shares.setdefault(r['role'],[]).append({'grantId':r['grant_id'],'model':r['model'],'mode':r['mode'],'weight':int(r['weight'] or 1),'owner':r['owner']})
+    return shares
