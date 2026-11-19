@@ -1,6 +1,6 @@
 # Requalification des huit fixtures temporelles
 
-Base exacte : `5e008221283b102f24aa8f1183042d5df7ad9253`. Candidat applicatif rappel : `326c567391208c073780382c856250fc78adb84e`. Proposition QA base : `eebe1feee8d3477112f305be361f67e3530c96ab`. Proposition QA candidate, incluant le complément UI local : `c957bb03caea2398d87ec57d2ea7f8281e6e387e`.
+Base exacte : `5e008221283b102f24aa8f1183042d5df7ad9253`. Candidat applicatif rappel : `326c567391208c073780382c856250fc78adb84e`. Proposition QA base : `eebe1feee8d3477112f305be361f67e3530c96ab`. Proposition QA candidate, incluant le complément UI local et le contrôle de la liste rechargée : `5b4d48150e936c9b14d9dd8ec63b5a7939c44618`.
 
 ## Reproduction d'origine et adaptation
 

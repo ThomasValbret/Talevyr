@@ -2,6 +2,7 @@
   "baseMain": "5e008221283b102f24aa8f1183042d5df7ad9253",
   "candidateApplication": "326c567391208c073780382c856250fc78adb84e",
   "candidateWorktreeHead": "49cbe1782bbfea0d276915eb287efb1b8f2990fd",
+  "historicalReceiptBranchHead": "5b4d48150e936c9b14d9dd8ec63b5a7939c44618",
   "historicalCase": {
     "canonicalFact": "two workdays promised, one completed; no responsible team established",
     "oldAttributedReply": "six promised, four completed",
