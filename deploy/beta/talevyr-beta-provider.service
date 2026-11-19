@@ -16,7 +16,7 @@ ProtectSystem=strict
 ProtectHome=yes
 ReadWritePaths=/var/lib/talevyr-beta
 ReadOnlyPaths=/var/lib/talevyr-beta-spaces
-InaccessiblePaths=/var/run/docker.sock /opt/Talevyr /opt/Talevyr-release /var/lib/talevyr/production-v2 /var/lib/talevyr-prompt11
+InaccessiblePaths=/var/run/docker.sock -/opt/Talevyr -/opt/Talevyr-release -/var/lib/talevyr/production-v2 -/var/lib/talevyr-prompt11
 MemoryMax=512M
 CPUQuota=100%
 [Install]

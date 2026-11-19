@@ -141,6 +141,24 @@ def install_release(sha, image, *, publish=False, root=Path('/var/lib/talevyr-be
         (root / 'release.env').write_text('TALEVYR_APP_SHA=' + sha + '\n')
         for name in SERVICES:
             (units / name).write_text((release / 'deploy/beta' / name).read_text().replace('@RELEASE@', str(release)))
+        # Drop-ins survive main-unit overwrite on rollback to older immutable
+        # releases that still list required historical InaccessiblePaths.
+        # Only the three long-running portal units declare InaccessiblePaths.
+        namespace_units = (
+            'talevyr-beta.service',
+            'talevyr-beta-provider.service',
+            'talevyr-beta-contributions.service',
+        )
+        dropin_src = release / 'deploy/beta/systemd-dropins/10-optional-inaccessible.conf'
+        if dropin_src.is_file():
+            dropin_text = dropin_src.read_text()
+            for name in namespace_units:
+                drop_dir = units / (name + '.d')
+                drop_dir.mkdir(mode=0o755, exist_ok=True)
+                (drop_dir / '10-optional-inaccessible.conf').write_text(dropin_text)
+            proof['namespaceDropinsInstalled'] = True
+        else:
+            proof['namespaceDropinsInstalled'] = False
         if not attempt(run_command, ['systemctl', 'daemon-reload'], proof['errors'], 'stage'):
             raise InstallFailure('daemon reload failed')
         transport=root / 'transport'
