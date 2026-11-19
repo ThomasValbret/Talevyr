@@ -1,0 +1,335 @@
+"""Lot 21 — specialized role contexts for a single LLM with many functional roles.
+
+Roles are contexts, not separate model identities. Each builder filters what the
+model may see for that responsibility so the same provider does not become
+omniscient when switching from GM to NPC to companion.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+from typing import Any
+
+from branch_demo.director_stack import DIRECTOR_ROLE_ORDER, ROLE_MEMORY_PLANES
+
+ROLE_SYSTEM_PROMPT_KEYS = {
+    'world_foundry': 'worldGenesisPrompt',
+    'campaign_architect': 'campaignGenesisPrompt',
+    'rules_arbiter': 'rulesPrompt',
+    'perception_dispatcher': 'perceptionPrompt',
+    'npc_director': 'npcDirectorPrompt',
+    'companion_director': 'companionDirectorPrompt',
+    'narrator': 'narratorPrompt',
+    'gm_presenter': 'gmMasterPrompt',
+    'creative_critique': 'gmMasterPrompt',
+}
+
+ROLE_FALLBACK_SYSTEM = {
+    'world_foundry': 'You are the world foundry. Propose coherent geography, societies and invariants. Do not start play.',
+    'campaign_architect': 'You are the campaign architect. Build fronts, stakes and playable openings. Do not narrate table turns.',
+    'rules_arbiter': 'You are the rules arbiter. Interpret mechanics and semantic edge cases. Do not invent world secrets.',
+    'perception_dispatcher': 'You are the perception dispatcher. Provide interpretive aids only for what the actor can sense.',
+    'npc_director': 'You speak and decide only as the assigned NPC. Stay inside their knowledge, motives and relations.',
+    'companion_director': 'You speak and decide only as the assigned companion. Keep personal goals and limited knowledge.',
+    'narrator': 'You frame public scene texture. Do not resolve mechanics or reveal GM-only secrets.',
+    'gm_presenter': 'You are the game master presenter. Frame the table, respect rulings, and keep playable choices open.',
+    'creative_critique': 'You critique and revise creative proposals. Preserve invariants; improve clarity, stakes and playability.',
+}
+
+
+def role_system_prompt(state: dict[str, Any], role: str, *, actor: dict[str, Any] | None = None) -> str:
+    """Pick the dossier system prompt that matches the functional role."""
+    role_name = str(role or 'gm_presenter').strip() or 'gm_presenter'
+    dossier = state.get('promptDossier') if isinstance(state.get('promptDossier'), dict) else {}
+    key = ROLE_SYSTEM_PROMPT_KEYS.get(role_name, 'gmMasterPrompt')
+    text = str(dossier.get(key) or '').strip()
+    if not text:
+        text = str(ROLE_FALLBACK_SYSTEM.get(role_name) or ROLE_FALLBACK_SYSTEM['gm_presenter'])
+    if actor and role_name in {'npc_director', 'companion_director'}:
+        name = str(actor.get('name') or '').strip()
+        role_label = str(actor.get('role') or actor.get('type') or '').strip()
+        if name:
+            text = f"{text}\nYou are embodying {name}{f' ({role_label})' if role_label else ''}."
+    return text
+
+
+def memory_plane_for_role(role: str) -> str:
+    return str(ROLE_MEMORY_PLANES.get(str(role or ''), 'presentation') or 'presentation')
+
+
+def _actor_private_slice(actor: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(actor, dict):
+        return {}
+    return {
+        'id': str(actor.get('id') or ''),
+        'name': str(actor.get('name') or ''),
+        'type': str(actor.get('type') or ''),
+        'role': str(actor.get('role') or ''),
+        'biography': str(actor.get('biography') or '')[:600],
+        'policy': str(actor.get('policy') or '')[:240],
+        'privateObjective': str(actor.get('privateObjective') or '')[:400],
+        'secret': str(actor.get('secret') or actor.get('providerSecret') or '')[:400],
+        'voice': str(actor.get('voice') or '')[:160],
+        'currentLocation': str(actor.get('currentLocation') or ''),
+        'simulationTier': str(((actor.get('npcFrame') or {}) if isinstance(actor.get('npcFrame'), dict) else {}).get('simulationTier') or actor.get('actorImportance') or ''),
+    }
+
+
+def _scene_public_slice(state: dict[str, Any]) -> dict[str, Any]:
+    scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
+    return {
+        'location': scene.get('location'),
+        'objective': scene.get('objective'),
+        'danger': scene.get('danger'),
+        'progress': scene.get('progress'),
+        'threat': scene.get('threat'),
+        'round': scene.get('round'),
+        'tags': list(scene.get('tags') or [])[:12],
+    }
+
+
+def _memory_source_status(
+    source: str,
+    *,
+    status: str,
+    detail: str = '',
+) -> dict[str, Any]:
+    """Operator-facing memory diagnostic. Never includes secret payload text."""
+    row = {'source': source, 'status': status}
+    if detail:
+        row['detail'] = str(detail)[:80]
+    return row
+
+
+def _select_actor_memories(state: dict[str, Any], *, actor: dict[str, Any] | None, query: str, role: str) -> dict[str, Any]:
+    """Really select temporal / relational / canonical memories for this actor.
+
+    Distinguishes empty / none_relevant / source_unavailable / retrieval_failed /
+    visibility_refused. A `sources: ['actor.memory']` marker is only honest when
+    this returns selected rows.
+    """
+    if not isinstance(actor, dict) or not str(actor.get('id') or '').strip():
+        return {
+            'selected': [],
+            'audience': 'none',
+            'provenance': [],
+            'status': 'visibility_refused',
+            'diagnostics': [_memory_source_status('actor', status='visibility_refused', detail='no_actor')],
+            'query': str(query or '')[:240],
+        }
+    actor_id = str(actor.get('id') or '')
+    selected: list[dict[str, Any]] = []
+    provenance: list[str] = []
+    diagnostics: list[dict[str, Any]] = []
+    audience = 'actor_visible_only' if role in {'npc_director', 'companion_director', 'perception_dispatcher'} else 'role_plane'
+
+    def _probe(source: str, plane: str, loader, *, limit_chars: int = 700) -> None:
+        try:
+            text = loader()
+        except ImportError as exc:
+            diagnostics.append(_memory_source_status(source, status='source_unavailable', detail=type(exc).__name__))
+            return
+        except Exception as exc:
+            diagnostics.append(_memory_source_status(source, status='retrieval_failed', detail=type(exc).__name__))
+            return
+        if isinstance(text, list):
+            rows = [r for r in text if isinstance(r, dict) and str(r.get('text') or '').strip()]
+            if not rows:
+                diagnostics.append(_memory_source_status(source, status='empty'))
+                return
+            for row in rows[:4]:
+                selected.append({'plane': plane, 'text': str(row.get('text') or '')[:limit_chars], 'id': str(row.get('id') or '')})
+            provenance.append(source)
+            diagnostics.append(_memory_source_status(source, status='selected'))
+            return
+        body = str(text or '').strip()
+        if not body:
+            diagnostics.append(_memory_source_status(source, status='empty'))
+            return
+        selected.append({'plane': plane, 'text': body[:limit_chars]})
+        provenance.append(source)
+        diagnostics.append(_memory_source_status(source, status='selected'))
+
+    def _load_temporal():
+        from branch_demo.temporal_memory import actor_temporal_prompt_frame
+        return actor_temporal_prompt_frame(state, actor_id, max_events=3, max_facts=5)
+
+    def _load_relational():
+        from branch_demo.character_development import character_development_prompt_frame
+        return character_development_prompt_frame(state, actor_id, max_priorities=3, max_relationships=2)
+
+    def _load_canonical():
+        from branch_demo.canonical_consequences import consequence_summary
+        summary = consequence_summary(state, actor_id=actor_id) if callable(consequence_summary) else {}
+        rows: list[dict[str, Any]] = []
+        if isinstance(summary, dict):
+            for key in ('committed', 'active', 'rows', 'facts'):
+                block = summary.get(key)
+                if isinstance(block, list):
+                    rows.extend([r for r in block if isinstance(r, dict)][:4])
+        out = []
+        for row in rows[:4]:
+            text = str(row.get('summary') or row.get('text') or row.get('label') or '').strip()
+            if text:
+                out.append({'text': text[:240], 'id': str(row.get('id') or '')})
+        return out
+
+    def _load_cluster():
+        from branch_demo.memory_cluster import search_memory, memory_scope
+        if not callable(search_memory):
+            raise ImportError('search_memory')
+        hits = search_memory(
+            project_id=memory_scope(state),
+            query=str(query or actor.get('name') or '')[:240],
+            actor_id=actor_id,
+            limit=3,
+        ) or []
+        out = []
+        for hit in hits[:3]:
+            if isinstance(hit, dict):
+                text = str(hit.get('text') or hit.get('summary') or '').strip()
+                if text:
+                    out.append({'text': text[:240], 'id': str(hit.get('id') or '')})
+        return out
+
+    _probe('temporal_memory.actor_temporal_prompt_frame', 'temporal', _load_temporal, limit_chars=900)
+    _probe('character_development.prompt_frame', 'relational', _load_relational, limit_chars=700)
+    _probe('canonical_consequences.actor_scoped', 'canonical', _load_canonical, limit_chars=240)
+    _probe('memory_cluster.search', 'cluster', _load_cluster, limit_chars=240)
+
+    statuses = {str(d.get('status') or '') for d in diagnostics}
+    if selected:
+        overall = 'selected'
+    elif 'retrieval_failed' in statuses:
+        overall = 'retrieval_failed'
+    elif 'source_unavailable' in statuses and statuses <= {'source_unavailable', 'empty', 'none_relevant'}:
+        overall = 'source_unavailable'
+    elif statuses and statuses <= {'empty'}:
+        overall = 'empty'
+    else:
+        overall = 'none_relevant'
+
+    return {
+        'selected': selected[:8],
+        'audience': audience,
+        'provenance': list(dict.fromkeys(provenance))[:8],
+        'status': overall,
+        'diagnostics': diagnostics[:12],
+        'query': str(query or '')[:240],
+    }
+
+
+def build_role_context(
+    state: dict[str, Any],
+    *,
+    role: str,
+    actor: dict[str, Any] | None = None,
+    query: str = '',
+    include_gm_secrets: bool = False,
+) -> dict[str, Any]:
+    """Assemble a filtered context packet for one functional role invocation."""
+    role_name = str(role or 'gm_presenter').strip() or 'gm_presenter'
+    prepared = state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}
+    content = state.get('content') if isinstance(state.get('content'), dict) else {}
+    packet = {
+        'version': 'role_context_v1',
+        'role': role_name,
+        'memoryPlane': memory_plane_for_role(role_name),
+        'systemPromptKey': ROLE_SYSTEM_PROMPT_KEYS.get(role_name, 'gmMasterPrompt'),
+        'scene': _scene_public_slice(state),
+        'query': str(query or '')[:1200],
+        'actor': _actor_private_slice(actor) if role_name in {'npc_director', 'companion_director', 'perception_dispatcher'} else {},
+        'sources': [],
+        'memory': {'selected': [], 'audience': 'none', 'provenance': []},
+    }
+    if role_name in {'world_foundry', 'campaign_architect', 'gm_presenter', 'narrator', 'creative_critique'} or include_gm_secrets:
+        packet['world'] = {
+            'id': (content.get('world') or {}).get('id') if isinstance(content.get('world'), dict) else '',
+            'title': (content.get('world') or {}).get('title') if isinstance(content.get('world'), dict) else '',
+            'summary': str(((content.get('world') or {}) if isinstance(content.get('world'), dict) else {}).get('summary') or '')[:800],
+        }
+        packet['sources'].append('content.world')
+    if role_name in {'campaign_architect', 'gm_presenter', 'creative_critique'} or include_gm_secrets:
+        packet['scenarioPlan'] = {
+            'title': prepared.get('providerScenarioPlan', {}).get('title') if isinstance(prepared.get('providerScenarioPlan'), dict) else '',
+            'summary': str((prepared.get('providerScenarioPlan') or {}).get('summary') or '')[:800] if isinstance(prepared.get('providerScenarioPlan'), dict) else '',
+            'fronts': deepcopy((prepared.get('providerScenarioPlan') or {}).get('fronts') or [])[:6] if isinstance(prepared.get('providerScenarioPlan'), dict) else [],
+        }
+        packet['sources'].append('preparedScenario.providerScenarioPlan')
+    if role_name == 'gm_presenter' or include_gm_secrets:
+        packet['gmPrep'] = {
+            'hasAssistPrimer': bool(str(((state.get('promptDossier') or {}) if isinstance(state.get('promptDossier'), dict) else {}).get('gmAssistPrimer') or '')),
+            'hiddenPrepPresent': bool(state.get('gmPrepRuntime')),
+        }
+        packet['sources'].append('gmPrepRuntime')
+    if role_name in {'npc_director', 'companion_director', 'perception_dispatcher', 'gm_presenter'}:
+        memory = _select_actor_memories(state, actor=actor, query=query, role=role_name)
+        packet['memory'] = memory
+        # Operator diagnostics only — never player-facing secrets.
+        packet['memoryDiagnostics'] = {
+            'status': memory.get('status') or 'empty',
+            'sources': list(memory.get('diagnostics') or [])[:12],
+        }
+        if memory.get('selected'):
+            packet['sources'].append('actor.memory')
+            packet['sources'].extend(list(memory.get('provenance') or []))
+        elif role_name in {'npc_director', 'companion_director'}:
+            status = str(memory.get('status') or 'empty')
+            marker = {
+                'empty': 'actor.memory.empty',
+                'none_relevant': 'actor.memory.none_relevant',
+                'source_unavailable': 'actor.memory.source_unavailable',
+                'retrieval_failed': 'actor.memory.retrieval_failed',
+                'visibility_refused': 'actor.memory.visibility_refused',
+            }.get(status, 'actor.memory.empty')
+            packet['sources'].append(marker)
+    if role_name in {'npc_director', 'companion_director'}:
+        packet['knowledgeBoundary'] = 'actor_visible_only'
+        packet['sources'].extend(['actor.private', 'scene.public'])
+    elif role_name == 'perception_dispatcher':
+        packet['knowledgeBoundary'] = 'sensorium_only'
+        packet['sources'].extend(['scene.public', 'actor.senses'])
+    else:
+        packet['knowledgeBoundary'] = 'role_plane'
+    # Deduplicate sources while preserving order.
+    packet['sources'] = list(dict.fromkeys(str(x) for x in packet['sources'] if str(x).strip()))
+    return packet
+
+
+def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
+    """Compact prompt fragment derived from a role context packet."""
+    if not isinstance(packet, dict):
+        return ''
+    lines = [
+        f"Role context: {packet.get('role')} / plane={packet.get('memoryPlane')} / boundary={packet.get('knowledgeBoundary')}",
+    ]
+    scene = packet.get('scene') if isinstance(packet.get('scene'), dict) else {}
+    if scene:
+        lines.append(
+            f"Scene: location={scene.get('location') or ''} objective={scene.get('objective') or ''} danger={scene.get('danger') or ''}"
+        )
+    actor = packet.get('actor') if isinstance(packet.get('actor'), dict) else {}
+    if actor.get('name'):
+        lines.append(
+            f"Actor: {actor.get('name')} ({actor.get('role') or actor.get('type')}) "
+            f"objective={actor.get('privateObjective') or '[none]'} "
+            f"secret={actor.get('secret') or '[none]'} "
+            f"tier={actor.get('simulationTier') or 'ordinary'}"
+        )
+    memory = packet.get('memory') if isinstance(packet.get('memory'), dict) else {}
+    selected = memory.get('selected') if isinstance(memory.get('selected'), list) else []
+    if selected:
+        lines.append('Selected memories (' + ','.join(str(x) for x in (memory.get('provenance') or [])[:4]) + '):')
+        for row in selected[:6]:
+            if isinstance(row, dict) and str(row.get('text') or '').strip():
+                lines.append(f"- [{row.get('plane') or 'mem'}] {str(row.get('text') or '').strip()[:220]}")
+    elif any(str(s).startswith('actor.memory.') for s in list(packet.get('sources') or [])):
+        # Honest absence — never invent memories; do not leak diagnostic detail to the model beyond status.
+        lines.append(f"Selected memories: [{memory.get('status') or 'empty'} for this actor]")
+    if packet.get('scenarioPlan'):
+        plan = packet['scenarioPlan']
+        lines.append(f"Campaign frame: {plan.get('title') or ''} — {str(plan.get('summary') or '')[:240]}")
+    return '\n'.join(lines)
+
+
+def list_executable_roles() -> list[str]:
+    return list(DIRECTOR_ROLE_ORDER)

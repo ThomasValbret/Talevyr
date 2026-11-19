@@ -59,6 +59,10 @@ from branch_demo.engine import (
     ingest_session_memory,
     search_session_memory,
     get_human_gm_assist_bundle,
+    request_human_gm_assist_generation,
+    edit_human_gm_assist_proposal,
+    accept_human_gm_assist_proposal,
+    create_ordinary_npc_direct,
     get_gm_regie_bundle,
     update_director_runtime_bundle,
     update_live_npc,
@@ -150,8 +154,10 @@ def _session_authority_scope(request: Request) -> str | None:
             return 'view:player'
         if suffix == '/canonical-consequences':
             return 'view:player'  # handler additionally binds actorId or requires canonical scope
+        if suffix == '/gm-assist' or suffix.startswith('/gm-assist/'):
+            return 'command:gm_assist'
         if any(suffix == item or suffix.startswith(item) for item in (
-            '/preparation/stream', '/debug', '/gm-assist', '/gm-regie',
+            '/preparation/stream', '/debug', '/gm-regie',
             '/authority/diagnostics', '/generation-cost', '/slots',
             '/assets', '/scene-sketch', '/world-memory',
         )) or suffix == '/':
@@ -164,6 +170,12 @@ def _session_authority_scope(request: Request) -> str | None:
         return 'view:player'  # handlers also bind the seat to this capability
     if suffix == '/leave-seat':
         return 'view:player'
+    if suffix == '/gm-assist/generate' or (suffix.startswith('/gm-assist/proposals/') and method == 'PATCH'):
+        return 'command:gm_assist'
+    if suffix.startswith('/gm-assist/proposals/') and suffix.endswith('/accept'):
+        return 'command:gm_assist_apply'
+    if suffix == '/gm-assist/npc/create':
+        return 'command:gm_npc_create'
     if method in {'POST', 'PUT', 'PATCH', 'DELETE'}:
         return 'authority:manage_session'
     return 'view:player'
@@ -1644,10 +1656,83 @@ def api_play_session_gm_assist(
 ):
     try:
         if not (_legacy_trusted_local_enabled() and not x_table_capability):
-            validate_capability(session_id, x_table_capability, required_scope='view:canonical')
+            validate_capability(session_id, x_table_capability, required_scope='command:gm_assist')
         return get_human_gm_assist_bundle(session_id)
     except AuthorityError as exc:
         _raise_authority_http(exc)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail='Play session not found') from exc
+
+@router.post('/sessions/{session_id}/gm-assist/generate')
+def api_play_session_gm_assist_generate(
+    session_id: str,
+    payload: dict[str, Any] | None = None,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
+    try:
+        if not (_legacy_trusted_local_enabled() and not x_table_capability):
+            validate_capability(session_id, x_table_capability, required_scope='command:gm_assist')
+        return request_human_gm_assist_generation(session_id, payload or {})
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail='Play session not found') from exc
+
+
+@router.patch('/sessions/{session_id}/gm-assist/proposals/{proposal_id}')
+def api_play_session_gm_assist_edit(
+    session_id: str,
+    proposal_id: str,
+    payload: dict[str, Any] | None = None,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
+    try:
+        if not (_legacy_trusted_local_enabled() and not x_table_capability):
+            validate_capability(session_id, x_table_capability, required_scope='command:gm_assist')
+        return edit_human_gm_assist_proposal(session_id, proposal_id, payload or {})
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail='proposal not found') from exc
+
+
+@router.post('/sessions/{session_id}/gm-assist/proposals/{proposal_id}/accept')
+def api_play_session_gm_assist_accept(
+    session_id: str,
+    proposal_id: str,
+    payload: dict[str, Any] | None = None,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
+    try:
+        if not (_legacy_trusted_local_enabled() and not x_table_capability):
+            validate_capability(session_id, x_table_capability, required_scope='command:gm_assist_apply')
+        return accept_human_gm_assist_proposal(session_id, proposal_id, payload or {})
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail='proposal not found') from exc
+
+
+@router.post('/sessions/{session_id}/gm-assist/npc/create')
+def api_play_session_gm_assist_npc_create(
+    session_id: str,
+    payload: dict[str, Any] | None = None,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+):
+    try:
+        if not (_legacy_trusted_local_enabled() and not x_table_capability):
+            validate_capability(session_id, x_table_capability, required_scope='command:gm_npc_create')
+        return create_ordinary_npc_direct(session_id, payload or {})
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
 

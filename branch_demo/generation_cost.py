@@ -61,7 +61,9 @@ _PROFILE_PRESETS: dict[str, dict[str, Any]] = {
     },
     'rich': {
         'preGame': {
-            'providerTasks': ['scenario_plan', 'npc_and_cast', 'opening_frame'],
+            # Lot21: rich prep may mobilize world_foundry + creative_critique in addition
+            # to the three launch enrichers. Call count stays adaptive via maxCalls.
+            'providerTasks': ['world_foundry', 'scenario_plan', 'npc_and_cast', 'opening_frame', 'creative_critique'],
             'maxCalls': 6,
             'maxRequestedTokens': 16384,
             'maxTokensPerCall': 6144,
@@ -169,8 +171,14 @@ def normalize_generation_cost_policy(payload: dict[str, Any] | None) -> dict[str
         if str(role) not in role_limits:
             role_limits[str(role)] = _positive_int(value, 512, 64, 8192)
     live['roleMaxTokens'] = role_limits
+    # Financed parties historically forced a single attempt. Keep that default for
+    # single-connection tables, but do not collapse multi-slot failover when the
+    # host explicitly provisioned more than one provider attempt / pool.
     if raw.get('phases'):
-        live['maxProviderAttemptsPerRole'] = 1
+        explicit_attempts = raw_live.get('maxProviderAttemptsPerRole')
+        multi_slot = bool(raw.get('supportsMultipleProviders') or raw.get('providerPoolSize', 0) and int(raw.get('providerPoolSize') or 0) > 1)
+        if explicit_attempts is None and not multi_slot:
+            live['maxProviderAttemptsPerRole'] = 1
 
     return {
         'version': GENERATION_COST_POLICY_VERSION,

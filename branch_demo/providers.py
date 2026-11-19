@@ -35,7 +35,16 @@ def _safe_http_error(exc):
     messages = {401: 'Clé refusée par le fournisseur.', 403: 'Accès refusé : vérifiez les droits de la clé et du modèle.',
                 404: 'Modèle ou route introuvable chez ce fournisseur.', 429: 'Quota ou limite de débit atteint chez le fournisseur.',
                 400: 'Le fournisseur refuse les paramètres de ce modèle. Essayez un autre modèle compatible texte.'}
-    return f'HTTP {exc.code} — {messages.get(exc.code, "Le fournisseur n’a pas pu traiter la requête.")}'
+    detail = ''
+    try:
+        body = exc.read().decode('utf-8', errors='replace')[:800]
+        if body:
+            detail = ':' + body
+    except Exception:
+        detail = ''
+    # Preserve a machine-readable prefix so transport/finance can classify definitive
+    # capacity refusals (flex resource_unavailable) without treating them as uncertain.
+    return f'openai_http_{exc.code}:{detail or messages.get(exc.code, "Le fournisseur n’a pas pu traiter la requête.")}'
 
 
 def _key(provider, base_url='', api_key_env=''):
@@ -143,6 +152,8 @@ def _controlled_post_json(url, payload, timeout):
     if beta.get('contribution'):context['contribution']=str(beta['contribution'])[:80]
     context.update(sid=str(ctx.get('sid') or ''), command=str(ctx.get('command') or ''), phase=phase,
                    run=os.environ.get('TALEVYR_REGIE_RUN',''),step=str(ctx.get('step') or ''),timeoutSeconds=float(policy['requestTimeoutSeconds']))
+    # Share-pool financing is bound atomically inside finance.reserve/validate.
+    # Do not preview-pick here: that would advance the pool cursor twice.
     class UnixConnection(http.client.HTTPConnection):
         def connect(self):
             self.sock = socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
