@@ -1,75 +1,79 @@
-# Lot19 — Consolidation, restauration UX et candidat bêta
+# Lot19 — Qualification finale (statut opérationnel)
 
-Date : 2026-11-19 UTC. Clone propre : `/srv/talevyr-consolidation/Talevyr-canonical` (hors chemins de service). Base `origin/main` vérifiée : `5e008221283b102f24aa8f1183042d5df7ad9253`. Bêta encore servie : `45d605ff4d2b5d29ac189970cf4d305be4876add`.
+Date : 2026-11-19 UTC. Clone : `/srv/talevyr-consolidation/Talevyr-canonical`. Branche : `codex/lot19-canonical-consolidation-20261119`. Base GitHub vérifiée : `5e008221283b102f24aa8f1183042d5df7ad9253`. Candidat lot19 d’origine : `43bceecd0a9732ff3b3c88ef9dfa1f267f6a207f`.
 
 ## Décision de publication
 
-**Non publiée.** Correctifs et preuves locaux prêts ; bascule bloquée par :
+**Non publiée.** La bêta publique reste `45d605ff4d2b5d29ac189970cf4d305be4876add` sur `https://talevyr.intelmusic.tech` → `127.0.0.1:18130`.
 
-1. absence d’authentification GitHub pour pousser les branches/PR depuis ce VPS ;
-2. pas encore de sauvegarde + préflight + `deploy/beta/install.py` sur une release immuable candidate ;
-3. observation navigateur **authentifiée** sur instance isolée du nouveau rendu (reçus historiques) non rejouée ;
-4. qualification fournisseur post-erreur du rappel (429 historiques) toujours ouverte — aucun nouvel appel payant dans cette mission.
+Critères critiques de recette authentifiée : **satisfaits** sur stage isolé.
 
-La bêta publique reste `45d605ff…` sur `https://talevyr.intelmusic.tech` → `127.0.0.1:18130`.
+Blocages restants pour fusion / bascule :
 
-## SHA intégrés (branche locale `codex/lot19-canonical-consolidation-20261119`)
+1. **GitHub** : `gh` absent ; remote `origin` sans authentification push — aucune PR créée depuis ce VPS.
+2. **Bascule live** : volontairement non exécutée tant que (1) n’est pas résolu ; restauration préflight prête mais non appliquée sur la bêta servie.
+3. Qualification fournisseur **post-429** : hors périmètre — aucun retry payant.
 
-Cherry-picks lot18 (rappel + reçus + fixtures) puis correctifs UX lot19 :
+## SHA candidat qualifié
 
-| Origine | Rôle |
+| Rôle | SHA |
 |---|---|
-| `84163ad` / `326c567` | Rappel canonique (sélection + question) |
-| `8d00724` / `5b4d481` | Projection reçus historiques + test inbox |
-| `eebe1fe` | Huit fixtures temporelles requalifiées |
-| `06d49e3` / `49cbe17` | Docs qualification rappel |
-| `a530381`…`bd05722` | Docs audit lot18 |
-| commits lot19 (à venir sur cette branche) | Portail 3 parcours, PJ IA 0–6, fiches, providers, UI |
+| Tip local qualifié | *(voir `git rev-parse HEAD` après le commit de qualification)* |
+| Tip précédent stage | `8e4ad8a13a6b16591f6dde67a0e430e422b99a74` (hotfixes appliqués puis recommités) |
+| Candidat UX lot19 | `43bceecd0a9732ff3b3c88ef9dfa1f267f6a207f` |
+| Base `main` | `5e008221283b102f24aa8f1183042d5df7ad9253` |
+| Bêta live | `45d605ff4d2b5d29ac189970cf4d305be4876add` |
 
-PR distantes : **non créées** (pas d’auth `gh`/push).
+## Recette authentifiée (stage isolé)
 
-## Fonctionnalités restaurées (candidat)
+Instance : `/var/lib/talevyr-lot19/stage` — HTTPS loopback `:18443`, image `talevyr-beta:lot19-qual`, fournisseur **simulé** AF_UNIX uniquement (`TALEVYR_LOT19_SIMULATION=1`). Aucun appel payant. Espaces live / campagnes historiques **non touchés**. `/opt/Talevyr` **non modifié**.
 
-- Création bêta : parcours **Rapide / Guidé / Avancé**, brouillons locaux, vérité des automatismes.
-- Compagnons : `aiPlayers` **0–6** (plafond portail relevé de 1).
-- Modes MJ étendus côté bootstrap : humain, facilité, IA, co-MJ, équipe IA, table IA.
-- Modes de fiche : biographie libre, règles explicites, préconstruits, imposés, MJ humain, assistance IA.
-- Financement : `companion_director` exigé si PJ IA > 0 ; rôles MJ IA inchangés quand le mode le demande.
-- Providers : dépôt ≠ authentification ; probe `GET /v1/models` avec états `untested|verified|auth_refused|rate_limited|quota_exhausted|model_unavailable|unavailable|format_invalid`.
-- Identité graphique portail/finance alignée sur le carnet (IBM Plex, encre/or) ; play.html : onglets Rapide/Guidé/Avancé.
+Preuve : `/var/lib/talevyr-lot19/stage/artifacts/authenticated-recipe.json` — **43 checks, 0 failure**.
 
-## Cartographie ops (conservée, rien arrêté)
+Couvert :
 
-| Environnement | URL / port | Code |
-|---|---|---|
-| Bêta | `talevyr.intelmusic.tech` → `:18130` | release `45d605ff…` |
-| Historique | `:8000` (lot13) | `a01c4d9-j20261115` |
-| Recette prompt12 | `talevyr-recette.intelmusic.tech` → `:18032` | recipe figée |
-| Controller | timer `OnUnitActiveSec=3`, `Type=oneshot` | **normal** (pas un crash) |
+- Création rapide / guidée / avancée avec persistance des paramètres.
+- Deux sièges humains + **deux compagnons IA distincts** (Sera Holt / Grail-9) actifs en jeu.
+- Biographie libre + fiche à règles (preview/save) + confirmation ready.
+- Mode `gm_curated` : édition joueur refusée (imposée), confirmation ready.
+- Parole humaine, décision collective, agency préservée à l’ouverture.
+- Reçu privé visible à l’auteur, inaccessible à l’autre siège (404 / liste propre).
+- Sauvegarde + restauration + compagnons conservés.
+- Diagnostics finance : dépôt non authentifié, `auth_refused`, `unavailable`, sans appel payant.
 
-Conteneurs `talevyr-beta-*` : 3 sur `/var/lib/talevyr-beta-spaces/`, autres sur recettes isolées (lot14/17, autonomous, faithful, ordinary, world). Données campagnes **non touchées**.
+## Correctifs complémentaires de cette passe
 
-Services de recette encore actifs (dépendances/loopback) : lot14 portal/provider/real, lot17, autonomous, faithful, ordinary, world, prompt12. **Aucun arrêt** dans cette passe.
+- `beta/finance.py` : `write_probe` reprend l’UID/GID du répertoire (recettes root → lecture service).
+- `qa/lot19_provider_fixture.py` : `leadWeb` + `initialPositions` pour passer validateurs scénario/ouverture.
+- `beta/app.py` : `generationCostPolicy.profile=rich` pour parties IA ; authorship `player_authored_only` / `ai_assisted_partial`.
+- `qa/lot19_authenticated_recipe.py` : parcours HTTP portail réels (engine proxy, contributions, save/restore).
 
-## Tests
+## Régressions
 
-| Suite | Résultat | Nature |
-|---|---|---|
-| fixtures v260+v281 + rappel + reçu lot16 + lot17 brief + lot19 creation/probe | **24 passed** | simulé / API |
-| navigateur offline Chromium 390 & 1280 (portal/play/finance) | **ok**, 0 pageerror, pas de débordement | navigateur local, sans auth live |
-| v243 / lobby characters | échecs **préexistants** sur `5e00822` | hors périmètre lot19 |
+| Suite | Résultat |
+|---|---|
+| `test_lot19_party_creation_paths` + lobby characters | **passed** |
+| `test_v243_…` + lobby characters | **16 passed** — n’empêche pas création/partie sur candidat |
+| Navigateur offline 390/1280 (`qa/lot19_portal_browser.cjs`) | **ok** (parcours, max compagnons 6, pas de pageerror) |
 
-Artefacts : `qa/artifacts/vps/lot19/` (captures + `browser-proof.json`).
+## Release / sauvegarde / archivage
 
-## /opt — pas d’archivage destructeur
+- Bundle de récupération : `/srv/talevyr-consolidation/recovery/` (hors checkout), empreinte SHA-256.
+- Préparation `deploy/beta/install.py` documentée ; **pas** de `--publish` sur la bêta live.
+- Archivage des anciennes installations : **non démarré** (publication non validée). Contenu unique conservé.
 
-Critères de sortie publication non atteints → **aucune** bascule `/opt/Talevyr`, aucun stop de services historiques/recettes, aucun `git worktree remove`. Clone de travail : `/srv/talevyr-consolidation/`. `/opt/Talevyr` (SHA ancien + 1508 chemins modifiés) **préservé**.
+## Actions propriétaire (GitHub uniquement)
 
-## Restant à développer / qualifier
+Sans coller de token dans un prompt :
 
-- Push GitHub + PR rappel / reçus / fixtures / UX.
-- Release immuable + backup + préflight + install candidat.
-- Navigateur authentifié isolé (reçus historiques, salon multi-compagnons, génération fiche MJ).
-- Appel fournisseur réel post-429 (autorisation financière distincte).
-- Compatibilité campagnes historiques après bascule.
-- Plan d’archivage `/opt/Talevyr-*` et worktrees hors `/opt` **après** bascule validée.
+1. Sur une machine déjà authentifiée (`gh auth login` ou credential helper) :
+   - `git push -u origin codex/lot19-canonical-consolidation-20261119`
+   - `gh pr create --base main --head codex/lot19-canonical-consolidation-20261119 --title "Lot19: consolidation canonique bêta" --body "…"`
+2. Après merge : bascule via `python deploy/beta/install.py <SHA> sha256:<IMAGE> --publish` **seulement** après backup + préflight + contrôle stage.
+
+## Non-objectifs respectés
+
+- Pas de nouvel inventaire `/opt`.
+- Pas de refonte des fonctionnalités déjà livrées hors correctifs bloquants de recette.
+- Pas d’archivage destructeur.
+- Pas de retry fournisseur post-429.

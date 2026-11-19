@@ -69,6 +69,11 @@ def write_probe(ident,payload):
     fd=os.open(temp,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
     with os.fdopen(fd,'w') as f:f.write(json.dumps(payload,ensure_ascii=False));f.flush();os.fsync(f.fileno())
     os.replace(temp,p)
+    # Keep probes readable by the portal service account when written as root in recipes.
+    try:
+        st=p.parent.stat();os.chown(p,st.st_uid,st.st_gid)
+    except OSError:
+        pass
 def public_credential(r):
     d=dict(r);d['ceilingUsd']=usd(d.pop('ceiling'))
     # state=active means deposited and eligible for grants — never "authenticated".

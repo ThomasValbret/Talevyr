@@ -244,7 +244,7 @@ def _provision_flags(mode:str):
             'gm_curated':'gm_curated',
         }.get(mode,'player_selected'),
         'imposedCharacters':imposed,
-        'characterAuthorshipMode':'ai_assisted_background_only' if mode=='ai_assisted' else ('player_authored' if mode in {'biography_free','rules_explicit'} else 'scenario_provided'),
+        'characterAuthorshipMode':'ai_assisted_background_only' if mode=='ai_assisted' else ('player_authored_only' if mode in {'biography_free','rules_explicit'} else 'ai_assisted_partial'),
         'rulesSheetRequired':mode=='rules_explicit',
     }
 def _bootstrap_from_setup(setup:dict,join:str):
@@ -265,6 +265,9 @@ def _bootstrap_from_setup(setup:dict,join:str):
         'baseUrl':'https://api.openai.com/v1',
         'stagedLaunch':True,
         'asyncPreparationSpeed':'slow' if setup.get('creationPath')!='rapide' else 'balanced',
+        # Rich prep budget keeps scenario+cast+opening recoverable without silently
+        # replacing provider work when a first opening frame needs one retry.
+        'generationCostPolicy':{'profile':'rich' if (needs_ai or int(setup.get('aiPlayers',0) or 0)>0) else 'balanced'},
         'setupVoteCategories':[],
         'embeddingPlan':{'enabled':False},
         'managerCode':secrets.token_urlsafe(32),
