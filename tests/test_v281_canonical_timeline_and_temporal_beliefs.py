@@ -10,7 +10,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-TEST_DB = Path('/tmp/jdr_test_v281_temporal_memory.db')
+TEST_DB = Path('/tmp/talevyr-lot18-candidate/v281.sqlite')
+TEST_DB.parent.mkdir(parents=True, exist_ok=True)
 TEST_DB.unlink(missing_ok=True)
 os.environ['DB_PATH'] = str(TEST_DB)
 
@@ -35,7 +36,7 @@ def _session(seed: int = 28101):
             {
                 'id': 'ai_bram',
                 'name': 'Bram',
-                'role': 'shield-bearer',
+                'role': 'Garde',
                 'temperament': 'protective and cautious',
                 'privateObjective': 'Keep companions alive even when their plans are reckless.',
                 'secret': BRAM_SECRET,
@@ -44,7 +45,7 @@ def _session(seed: int = 28101):
             {
                 'id': 'ai_sable',
                 'name': 'Sable',
-                'role': 'scout',
+                'role': 'Éclaireur',
                 'temperament': 'curious and opportunistic',
                 'privateObjective': 'Reach the archive before the route is sealed.',
                 'secret': SABLE_SECRET,
@@ -68,7 +69,7 @@ def _provider(calls: list[dict]):
         prompt = str(kwargs.get('user_prompt') or '')
         system = str(kwargs.get('system_prompt') or '')
         calls.append({'user': prompt, 'system': system})
-        if 'Return one short third-person action line' in prompt:
+        if 'Actor: Bram' in prompt or 'Actor: Sable' in prompt:
             actor = prompt.split('Actor:', 1)[1].splitlines()[0].strip()
             if actor == 'Bram':
                 if 'Human 1 harm: 2' in prompt or 'Human 1 conditions:' in prompt and 'wounded' in prompt.lower():
@@ -236,7 +237,7 @@ def test_v281_actor_prompt_uses_role_scoped_temporal_memory_without_peer_secret(
     assert 'Archive route: sealed' in sable_prompt
     assert SABLE_SECRET not in bram_prompt
     assert BRAM_SECRET not in sable_prompt
-    assert len([row for row in calls if 'Return one short third-person action line' in row['user']]) == 2
+    assert len([row for row in calls if 'Actor: Bram' in row['user'] or 'Actor: Sable' in row['user']]) == 2
 
 
 def test_v281_private_utterance_is_temporally_visible_only_to_sender_and_recipient() -> None:
