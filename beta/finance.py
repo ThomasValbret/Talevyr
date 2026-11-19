@@ -11,7 +11,14 @@ from fastapi.responses import FileResponse
 from beta import store as s
 from branch_demo import regie
 ROLES=list(regie.PHASES)
-CATALOG={'roles':ROLES,'models':['gpt-6-luna'],'modes':['flex','default'],'currency':'USD','pricingDate':'2026-11-16','methods':['staged_provider_v1','on_demand_v1']}
+CATALOG={'roles':ROLES,'models':['gpt-6-luna','gpt-5-nano','gpt-5.4-nano'],'modes':['flex','default'],'currency':'USD','pricingDate':'2026-11-16','methods':['staged_provider_v1','on_demand_v1']}
+# Published OpenAI short-context rates (USD/M). Local ledger uses high-bound input when cache-write class is undistinguished.
+MODEL_RATES={
+ 'gpt-6-luna':{'flex':{'in':125,'cache':5,'out':250,'label_in':0.05,'label_out':0.25},'default':{'in':250,'cache':10,'out':500,'label_in':0.10,'label_out':0.50}},
+ 'gpt-5-nano':{'flex':{'in':25,'cache':3,'out':200,'label_in':0.025,'label_out':0.20},'default':{'in':50,'cache':5,'out':400,'label_in':0.05,'label_out':0.40}},
+ # gpt-5.4-nano is listed for completeness but costs MORE than luna flex — prefer gpt-5-nano when saving.
+ 'gpt-5.4-nano':{'flex':{'in':100,'cache':10,'out':625,'label_in':0.10,'label_out':0.625},'default':{'in':200,'cache':20,'out':1250,'label_in':0.20,'label_out':1.25}},
+}
 
 def path():return s.ROOT/'finance.sqlite'
 def money(v):
@@ -192,7 +199,10 @@ def finish(ident,response=None,error=None):
         if served in ['flex','default'] and isinstance(usage,dict) and all(isinstance(usage.get(k),int) and usage[k]>=0 for k in ['prompt_tokens','completion_tokens']):
             total,out=usage['prompt_tokens'],usage['completion_tokens'];cached=(usage.get('prompt_tokens_details') or {}).get('cached_tokens',0)
             if isinstance(cached,int) and 0<=cached<=total:
-                flex=response.get('service_tier')=='flex';cost=int((Decimal(total-cached)*Decimal('125' if flex else '250')+Decimal(cached)*Decimal('5' if flex else '10')+Decimal(out)*Decimal('250' if flex else '500')).to_integral_value(rounding=ROUND_CEILING))
+                req_model=str(((p.get('request') or {}).get('model')) or (response or {}).get('model') or 'gpt-6-luna')
+                family='gpt-5-nano' if 'gpt-5-nano' in req_model and 'gpt-5.4' not in req_model else ('gpt-5.4-nano' if 'gpt-5.4-nano' in req_model else 'gpt-6-luna')
+                rates=(MODEL_RATES.get(family) or MODEL_RATES['gpt-6-luna'])[served]
+                cost=int((Decimal(total-cached)*Decimal(str(rates['in']))+Decimal(cached)*Decimal(str(rates['cache']))+Decimal(out)*Decimal(str(rates['out']))).to_integral_value(rounding=ROUND_CEILING))
         allowed=response is not None
         try:cp_authority(c,ctx)
         except HTTPException:allowed=False
@@ -202,7 +212,10 @@ def finish(ident,response=None,error=None):
         full_grant=c.execute('SELECT modes FROM grants WHERE id=?',(f[0],)).fetchone()
         if response is not None and (served not in json.loads(full_grant[0]) if full_grant else True):allowed=False
         if cost is not None:
-            p['ratesAppliedUSDPerMillion']={'input':0.05 if served=='flex' else 0.10,'cacheRead':0.005 if served=='flex' else 0.01,'cacheWrite30m':0.0625 if served=='flex' else 0.125,'cacheWrite12h':0.125 if served=='flex' else 0.25,'output':0.25 if served=='flex' else 0.50}
+            req_model=str(((p.get('request') or {}).get('model')) or (response or {}).get('model') or 'gpt-6-luna')
+            family='gpt-5-nano' if 'gpt-5-nano' in req_model and 'gpt-5.4' not in req_model else ('gpt-5.4-nano' if 'gpt-5.4-nano' in req_model else 'gpt-6-luna')
+            rates=(MODEL_RATES.get(family) or MODEL_RATES['gpt-6-luna'])[served]
+            p['ratesAppliedUSDPerMillion']={'input':rates['label_in'],'cacheRead':rates['cache']/1000.0,'output':rates['label_out'],'modelFamily':family}
             p['pricingApplied']='Estimation haute '+served+'; entrée hors cache lu à la borne écriture12h lorsque non distinguée, sortie totale raisonnement inclus'
             d=usage.get('prompt_tokens_details') or {}
             p['usageBreakdown']={'ordinaryInput':'non capturé' if 'cache_write_tokens' not in d else max(0,total-cached-int(d['cache_write_tokens'])),'cacheRead':cached,'cacheWrite':d.get('cache_write_tokens','non capturé'),'cacheWriteDuration':'non capturé','outputTotal':out,'reasoningSubset':(usage.get('completion_tokens_details') or {}).get('reasoning_tokens','non capturé')}

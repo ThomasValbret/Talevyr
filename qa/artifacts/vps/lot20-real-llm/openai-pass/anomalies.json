@@ -1,0 +1,21 @@
+[
+  {
+    "utc": "2026-11-19T04:28:26.313070+00:00",
+    "severity": "P1",
+    "code": "npcs_lt_3",
+    "detail": [
+      {
+        "id": "npc_1",
+        "name": "Aster Quill",
+        "role": "witness",
+        "bio": "Aster Quill tient un petit atelier de reliure au Val. Elle a acheté la quittance avec un lot de papier déclassé, puis a remarqué le nom des Veyre en préparant u"
+      },
+      {
+        "id": "npc_2",
+        "name": "Marshal Thorn",
+        "role": "pressure agent",
+        "bio": "Marshal Thorn est chargé des permissions de passage et des plaintes de bornage au Val. Lors d’une crue passée, il a maintenu l’accès au marais malgré des limite"
+      }
+    ]
+  }
+]

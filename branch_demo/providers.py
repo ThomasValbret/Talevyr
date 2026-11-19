@@ -135,6 +135,8 @@ def _controlled_post_json(url, payload, timeout):
         raise ProviderCallError('Fonction serveur non identifiée : aucun envoi.')
     policy = ctx.get('policy') or regie.policy(phase)
     payload = dict(payload)
+    # Financed role selection is authoritative for model + tier (normal game path).
+    payload['model']=policy['model']
     payload.update(service_tier=policy['serviceTier'], reasoning_effort=policy['reasoningEffort'])
     payload['max_completion_tokens'] = min(int(payload.get('max_completion_tokens') or policy['maxOutputTokens']),int(policy['maxOutputTokens']))
     context = {k:str(beta.get(k) or '') for k in ('space','party','account')}
