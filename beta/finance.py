@@ -41,8 +41,48 @@ def write_secret(ident,value):
     fd=os.open(temp,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
     with os.fdopen(fd,'w') as f:f.write(value);f.flush();os.fsync(f.fileno())
     os.replace(temp,p)
+    # A replaced secret invalidates any previous probe; deposit ≠ authentication.
+    probe_path(ident).unlink(missing_ok=True)
+def probe_path(ident):
+    if not __import__('re').fullmatch('[a-f0-9-]{36}',ident):raise HTTPException(422,'Connexion invalide.')
+    return s.ROOT/'finance-probes'/ident
+def read_probe(ident):
+    p=probe_path(ident)
+    if not p.exists():return {'verificationStatus':'untested','verificationLabel':'Connexion non testée','checkedAt':None,'detail':'Le dépôt d’une clé ne prouve pas l’authentification.'}
+    try:data=json.loads(p.read_text())
+    except Exception:return {'verificationStatus':'untested','verificationLabel':'Connexion non testée','checkedAt':None,'detail':'Résultat de vérification illisible; relancez le test.'}
+    status=str(data.get('verificationStatus') or 'untested')
+    labels={
+        'untested':'Connexion non testée',
+        'verified':'Authentification vérifiée',
+        'auth_refused':'Authentification refusée',
+        'model_unavailable':'Modèle inaccessible',
+        'rate_limited':'Limite de débit',
+        'quota_exhausted':'Quota insuffisant',
+        'unavailable':'Fournisseur indisponible',
+        'format_invalid':'Format de clé refusé localement',
+    }
+    return {'verificationStatus':status,'verificationLabel':labels.get(status,status),'checkedAt':data.get('checkedAt'),'detail':data.get('detail') or '','modelsVisible':bool(data.get('modelsVisible'))}
+def write_probe(ident,payload):
+    p=probe_path(ident);p.parent.mkdir(mode=0o700,exist_ok=True)
+    temp=p.with_name('.'+uuid.uuid4().hex)
+    fd=os.open(temp,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+    with os.fdopen(fd,'w') as f:f.write(json.dumps(payload,ensure_ascii=False));f.flush();os.fsync(f.fileno())
+    os.replace(temp,p)
 def public_credential(r):
-    d=dict(r);d['ceilingUsd']=usd(d.pop('ceiling'));return d
+    d=dict(r);d['ceilingUsd']=usd(d.pop('ceiling'))
+    # state=active means deposited and eligible for grants — never "authenticated".
+    d['depositState']=d.get('state')
+    d.update(read_probe(d['id']))
+    if d.get('state')=='active' and d['verificationStatus']=='untested':
+        d['authorizationTruth']='Déposée, non authentifiée'
+    elif d.get('state')=='active' and d['verificationStatus']=='verified':
+        d['authorizationTruth']='Déposée et authentifiée — délégation distincte toujours requise'
+    elif d.get('state')=='active':
+        d['authorizationTruth']='Déposée — '+d['verificationLabel']
+    else:
+        d['authorizationTruth']=d.get('state') or 'inconnue'
+    return d
 def public_grant(r):
     d=dict(r)
     for k in ['roles','models','modes']:d[k]=json.loads(d[k])
@@ -206,7 +246,49 @@ def install(api):
         if not alias or len(alias)>80 or regie.clean_technical_error(alias)!=alias or regie.clean(alias)!=alias:raise HTTPException(422,'Alias non secret requis.')
         write_secret(ident,b.get('secret'))
         with db() as c:c.execute('INSERT INTO credentials VALUES (?,?,?,?,?,?,?,?)',(ident,u['id'],b['space'],alias,'openai','active',1,ceiling))
-        return {'id':ident,'alias':alias,'state':'active','authorization':'aucune — délégation distincte requise','ceilingUsd':usd(ceiling)}
+        write_probe(ident,{'verificationStatus':'untested','checkedAt':None,'detail':'Dépôt enregistré. Aucune authentification fournisseur n’a encore été tentée.','modelsVisible':False})
+        return {'id':ident,'alias':alias,'state':'active','verificationStatus':'untested','authorization':'aucune — délégation distincte requise','authorizationTruth':'Déposée, non authentifiée','ceilingUsd':usd(ceiling)}
+    @app.post('/api/beta/finance/connections/{ident}/probe')
+    async def probe_connection(ident:str,req:Request):
+        """Auth probe only: GET /v1/models. No chat completion, no financed role execution."""
+        import httpx
+        u=api.user(req)
+        with db() as c:
+            row=c.execute('SELECT * FROM credentials WHERE id=? AND owner=?',(ident,u['id'])).fetchone()
+            if not row:raise HTTPException(404,'Connexion inconnue.')
+            if row['state']=='revoked':raise HTTPException(409,'Connexion révoquée.')
+        secret=secret_path(ident).read_text() if secret_path(ident).exists() else ''
+        if not secret:raise HTTPException(409,'Secret absent; redéposez une clé.')
+        checked_at=datetime.now(timezone.utc).isoformat()
+        try:
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                response=await client.get('https://api.openai.com/v1/models',headers={'Authorization':'Bearer '+secret})
+        except httpx.HTTPError:
+            write_probe(ident,{'verificationStatus':'unavailable','checkedAt':checked_at,'detail':'Fournisseur injoignable. Aucune génération n’a été demandée.','modelsVisible':False})
+            with db() as c:row=c.execute('SELECT * FROM credentials WHERE id=? AND owner=?',(ident,u['id'])).fetchone()
+            return public_credential(row)
+        body=response.text[:400]
+        if response.status_code in (401,403):
+            write_probe(ident,{'verificationStatus':'auth_refused','checkedAt':checked_at,'detail':'Le fournisseur a refusé l’authentification.','modelsVisible':False})
+        elif response.status_code==429:
+            # Distinguish quota wording when present; otherwise rate limit.
+            status='quota_exhausted' if 'insufficient_quota' in body else 'rate_limited'
+            write_probe(ident,{'verificationStatus':status,'checkedAt':checked_at,'detail':'Limite fournisseur pendant le test d’authentification.','modelsVisible':False})
+        elif response.status_code>=500:
+            write_probe(ident,{'verificationStatus':'unavailable','checkedAt':checked_at,'detail':'Fournisseur indisponible pendant le test.','modelsVisible':False})
+        elif response.status_code>=400:
+            write_probe(ident,{'verificationStatus':'format_invalid','checkedAt':checked_at,'detail':'Réponse d’erreur fournisseur hors authentification claire.','modelsVisible':False})
+        else:
+            try:models=response.json().get('data') or []
+            except Exception:models=[]
+            catalog_model='gpt-6-luna'
+            ids={str(m.get('id') or '') for m in models if isinstance(m,dict)}
+            if catalog_model and catalog_model not in ids and ids:
+                write_probe(ident,{'verificationStatus':'model_unavailable','checkedAt':checked_at,'detail':'Authentification OK, mais le modèle catalogue bêta est absent de la liste.','modelsVisible':True})
+            else:
+                write_probe(ident,{'verificationStatus':'verified','checkedAt':checked_at,'detail':'Authentification vérifiée via listage des modèles. Aucune génération payante.','modelsVisible':True})
+        with db() as c:row=c.execute('SELECT * FROM credentials WHERE id=? AND owner=?',(ident,u['id'])).fetchone()
+        return public_credential(row)
     @app.api_route('/api/beta/finance/connections/{ident}',methods=['PATCH','DELETE'])
     async def connection(ident:str,req:Request):
         u=api.user(req);b=await req.json() if req.method=='PATCH' else {}
