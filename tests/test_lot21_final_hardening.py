@@ -52,44 +52,60 @@ def test_grant_remaining_counts_engaged_and_uncertain_once(funded):
     assert remaining_released == ceiling - bound  # only the uncertain attempt still holds
 
 
-def test_share_pool_concurrent_ceilings_and_idempotent_hash_after_validate(funded):
-    w, f, key, g, ctx, payload = funded
+def test_share_pool_two_distinct_financiers_ceilings_concurrency_revocation_privacy(funded):
+    """Two real accounts each own a delegation; a third participant has no key.
+
+    Deterministic finance boundaries only — no LLM quality claims.
+    """
+    w, f, key_a, g_a, ctx, payload = funded
     c, s, h, users, spaces, parties, api, rpc = w
-    # Second financier (same owner) with its own ceiling on the same role via share pool.
-    key2 = c.post(
+    owner_a = ctx['account']
+    pb = base(spaces['a'], parties['a'])
+    # Financier B: distinct user, own credential + grant on the same party.
+    uid_b, client_b, headers_b = admit_participant(w, 'member131')
+    key_b = client_b.post(
         '/api/beta/finance/connections',
-        json={'space': spaces['a'], 'provider': 'openai', 'alias': 'Partage B owner', 'secret': 'synthetic-opaque-key-B2-NOT-REAL', 'ceilingUsd': '1'},
-        headers=h,
+        json={'space': spaces['a'], 'provider': 'openai', 'alias': 'Financeur B', 'secret': 'synthetic-opaque-key-B-DISTINCT', 'ceilingUsd': '1'},
+        headers=headers_b,
     )
-    assert key2.status_code == 200, key2.text
-    grant2 = c.post(
-        base(spaces['a'], parties['a']) + '/financing',
+    assert key_b.status_code == 200, key_b.text
+    grant_b = client_b.post(
+        pb + '/financing',
         json={
-            'credentialId': key2.json()['id'],
+            'credentialId': key_b.json()['id'],
             'roles': ['gm_presenter'],
             'models': ['gpt-6-luna'],
             'modes': ['flex', 'default'],
             'ceilingUsd': '1',
-            'requestId': 'consent-share-b-owner',
+            'requestId': 'consent-share-financier-b',
         },
-        headers=h,
+        headers=headers_b,
     )
-    assert grant2.status_code == 200, grant2.text
-    g2 = grant2.json()['id']
-    amount = f.bound(payload)
+    assert grant_b.status_code == 200, grant_b.text
+    g_b = grant_b.json()['id']
+    assert g_b != g_a
+    with f.db() as db:
+        owners = {r['id']: r['owner'] for r in db.execute('SELECT id,owner FROM grants WHERE id IN (?,?)', (g_a, g_b))}
+    assert owners[g_a] == owner_a and owners[g_b] == uid_b
+    # Third participant: no credential, no grant.
+    u3 = s.register('keyless131', 'synthetic-password-for-test-only')
+    c.patch('/api/beta/admin/users/' + u3['id'], json={'status': 'active', 'level': 'player'}, headers=h)
+    assert c.put('/api/beta/spaces/' + spaces['a'] + '/members', json={'user': u3['id'], 'role': 'player', 'active': True}, headers=h).status_code == 200
+    assert c.put(pb + '/participants', json={'user': u3['id'], 'active': True}, headers=h).status_code == 200
+    from fastapi.testclient import TestClient
+    client_c = TestClient(api.app, base_url='https://testserver')
+    login_c = client_c.post('/api/beta/login', json={'name': 'keyless131', 'password': 'synthetic-password-for-test-only'}, headers={'Origin': h['Origin']})
+    assert login_c.status_code == 200
+    headers_c = {'Origin': h['Origin'], 'X-Beta-CSRF': login_c.json()['csrf']}
+    # Organizer installs both grants into the share pool; drop exclusive selection.
+    assert c.post(pb + '/financing/shares', json={'role': 'gm_presenter', 'grantId': g_a, 'model': 'gpt-6-luna', 'mode': 'flex', 'weight': 1}, headers=h).status_code == 200
+    assert c.post(pb + '/financing/shares', json={'role': 'gm_presenter', 'grantId': g_b, 'model': 'gpt-6-luna', 'mode': 'flex', 'weight': 1}, headers=h).status_code == 200
     with f.db() as db:
         db.execute('DELETE FROM selections WHERE party=? AND role=?', (parties['a'], 'gm_presenter'))
-        # Each grant can fund exactly one reservation; a third concurrent must be refused.
-        db.execute('UPDATE grants SET ceiling=?, modes=? WHERE id=?', (amount, json.dumps(['flex', 'default']), g))
-        db.execute('UPDATE grants SET ceiling=?, modes=? WHERE id=?', (amount, json.dumps(['flex', 'default']), g2))
-        db.execute(
-            'INSERT INTO share_pools(party,role,grant_id,model,mode,weight,cursor) VALUES (?,?,?,?,?,?,0)',
-            (parties['a'], 'gm_presenter', g, 'gpt-6-luna', 'flex', 1),
-        )
-        db.execute(
-            'INSERT INTO share_pools(party,role,grant_id,model,mode,weight,cursor) VALUES (?,?,?,?,?,?,0)',
-            (parties['a'], 'gm_presenter', g2, 'gpt-6-luna', 'flex', 1),
-        )
+        amount = f.bound(payload)
+        db.execute('UPDATE grants SET ceiling=? WHERE id=?', (amount, g_a))
+        db.execute('UPDATE grants SET ceiling=? WHERE id=?', (amount, g_b))
+    # Concurrent commands: exactly two admissions (one per financier ceiling).
     def run(n):
         try:
             return f.reserve({**ctx, 'command': f'share-par-{n}'}, dict(payload))['id']
@@ -102,23 +118,53 @@ def test_share_pool_concurrent_ceilings_and_idempotent_hash_after_validate(funde
     denied = [x for x in results if x == 409]
     assert len(ok) == 2 and len(denied) == 2
     with f.db() as db:
-        grants_used = {r[0] for r in db.execute(
-            "SELECT grant_id FROM financial_context WHERE command LIKE 'share-par-%'"
-        )}
-        assert grants_used == {g, g2}
+        rows = list(db.execute(
+            "SELECT grant_id,owner,account FROM financial_context WHERE command LIKE 'share-par-%'"
+        ))
+        grants_used = {r['grant_id'] for r in rows}
+        assert grants_used == {g_a, g_b}
+        owners_used = {r['owner'] for r in rows}
+        assert owners_used == {owner_a, uid_b}
         for gid in grants_used:
             assert f._grant_remaining(db, gid) == 0
-    # Idempotent replay after a released pool slot is impossible here; use a fresh
-    # command and confirm hash-after-validate keeps the same financier on repeat.
+    # Cost attribution: each owner sees only their financed attempts.
+    spend_a = f.spend(owner=owner_a)
+    spend_b = f.spend(owner=uid_b)
+    assert all(r['grant'] == g_a for r in spend_a['rows'] if r['attempt_id'] in ok) or any(r['grant'] == g_a for r in spend_a['rows'])
+    assert any(r['grant'] == g_b for r in spend_b['rows'])
+    assert all(r['grant'] != g_a for r in spend_b['rows'])
+    assert all(r['grant'] != g_b for r in spend_a['rows'] if r['attempt_id'] in set(ok))
+    # Confidentiality: keyless third sees no spend rows / no other financiers' secrets.
+    fin_c = client_c.get('/api/beta/finance', headers=headers_c)
+    assert fin_c.status_code == 200
+    assert fin_c.json()['spend']['rows'] == []
+    assert 'synthetic-opaque-key' not in fin_c.text
+    shares_c = client_c.get(pb + '/financing/shares', headers=headers_c)
+    assert shares_c.status_code == 200
+    assert shares_c.json().get('shares') == [] or all(row.get('owner') == u3['id'] for row in shares_c.json().get('shares') or [])
+    # Financier B must not see financier A's narrative payload in public finance.
+    fin_b = client_b.get('/api/beta/finance', headers=headers_b)
+    assert fin_b.status_code == 200
+    assert 'Même intention' not in fin_b.text
+    assert all(r.get('grant') != g_a for r in fin_b.json()['spend']['rows'])
+    # Revocation of B's grant: released from pool eligibility; A can fund again after ceiling bump.
+    assert client_b.delete('/api/beta/finance/grants/' + g_b, headers={**headers_b, 'Content-Type': 'application/json'}).status_code == 200
     with f.db() as db:
-        db.execute('UPDATE grants SET ceiling=? WHERE id=?', (amount * 3, g))
-        db.execute('UPDATE grants SET ceiling=? WHERE id=?', (amount * 3, g2))
-    first = f.reserve({**ctx, 'command': 'idem-share'}, dict(payload))
-    again = f.reserve({**ctx, 'command': 'idem-share'}, dict(payload))
-    assert first['id'] == again['id']
+        assert db.execute("SELECT state FROM grants WHERE id=?", (g_b,)).fetchone()[0] == 'revoked'
+        # Free A's held reservations so a new command can bind A only.
+        for attempt_id in ok:
+            row = db.execute('SELECT a.status FROM attempts a WHERE id=?', (attempt_id,)).fetchone()
+            if row and row[0] == 'reserved':
+                db.execute("UPDATE attempts SET status='not_sent' WHERE id=?", (attempt_id,))
+                db.execute("UPDATE financial_context SET application='released', cost_nusd=0 WHERE attempt=?", (attempt_id,))
+        db.execute('UPDATE grants SET ceiling=? WHERE id=?', (amount * 3, g_a))
+    after_revoke = f.reserve({**ctx, 'command': 'after-revoke-b'}, dict(payload))
     with f.db() as db:
-        rows = list(db.execute("SELECT grant_id,request_hash FROM financial_context WHERE command='idem-share'"))
-    assert len(rows) == 1
+        bound_grant = db.execute("SELECT grant_id,owner FROM financial_context WHERE command='after-revoke-b'").fetchone()
+    assert bound_grant['grant_id'] == g_a and bound_grant['owner'] == owner_a
+    # Idempotent replay keeps the same financier.
+    again = f.reserve({**ctx, 'command': 'after-revoke-b'}, dict(payload))
+    assert again['id'] == after_revoke['id']
 
 
 def test_flex_to_default_binds_same_grant_not_other_pool_member(funded):
@@ -274,6 +320,87 @@ def test_contribution_outcome_not_contaminated_by_prior_failure():
     status_b, reason_b = _contribution_processing_outcome(result_b, command_id='cmd-B', contribution_id='contrib-B')
     assert status_b == 'done'
     assert 'indisponib' not in reason_b.lower()
+
+
+def test_stale_last_resolution_from_prior_command_does_not_decide_next():
+    """A fails then B succeeds — stale failure lastResolution must not mark B failed.
+    A succeeds then B fails — stale success lastResolution must not mark B done.
+    """
+    # Case 1: engine still exposes A's failure while B actually succeeded (owned lr + history).
+    stale_fail_then_b_ok = {
+        'state': {
+            'lastResolution': {
+                'phase': 'technical_failure',
+                'status': 'unconfirmed_response',
+                'requestId': 'cmd-A',
+                'message': 'ancienne indisponibilité',
+            },
+            'history': [
+                {'kind': 'gm', 'source': 'fault_containment_minimum_continuity', 'details': {'requestId': 'cmd-A', 'technicalFailure': True}},
+                {'kind': 'gm', 'source': 'conversation_provider:npc', 'details': {'requestId': 'cmd-B'}, 'text': 'B ok'},
+            ],
+        },
+        # Top-level owned resolution for B (authoritative for this contribution).
+        'lastResolution': {
+            'phase': 'conversation',
+            'status': 'answered',
+            'requestId': 'cmd-B',
+            'conversationBeat': {'status': 'ok', 'gmText': 'B ok'},
+        },
+    }
+    status_b1, _ = _contribution_processing_outcome(stale_fail_then_b_ok, command_id='cmd-B', contribution_id='contrib-B')
+    assert status_b1 == 'done'
+    # Case 1b: ONLY stale A failure in state — no owned B resolution → ignore stale, do not needs_confirmation.
+    only_stale_a = {
+        'state': {
+            'lastResolution': {
+                'phase': 'technical_failure',
+                'status': 'unconfirmed_response',
+                'requestId': 'cmd-A',
+            },
+            'history': [
+                {'kind': 'gm', 'source': 'fault_containment_minimum_continuity', 'details': {'requestId': 'cmd-A', 'technicalFailure': True}},
+                {'kind': 'npc', 'source': 'conversation_provider:npc', 'details': {'requestId': 'cmd-B'}, 'text': 'B ok'},
+            ],
+        }
+    }
+    status_b1b, reason_b1b = _contribution_processing_outcome(only_stale_a, command_id='cmd-B', contribution_id='contrib-B')
+    assert status_b1b == 'done'
+    assert 'indisponib' not in reason_b1b.lower() and 'non confirmée' not in reason_b1b.lower()
+    # Case 2: A succeeded; B fails with owned failure — must be needs_confirmation despite A's success in history.
+    a_ok_then_b_fail = {
+        'state': {
+            'lastResolution': {
+                'phase': 'technical_failure',
+                'status': 'unconfirmed_response',
+                'requestId': 'cmd-B',
+                'message': 'B indisponible',
+            },
+            'history': [
+                {'kind': 'gm', 'source': 'conversation_provider:gm', 'details': {'requestId': 'cmd-A'}, 'text': 'A ok'},
+                {'kind': 'gm', 'source': 'fault_containment_minimum_continuity', 'details': {'requestId': 'cmd-B', 'technicalFailure': True}},
+            ],
+        }
+    }
+    status_b2, _ = _contribution_processing_outcome(a_ok_then_b_fail, command_id='cmd-B', contribution_id='contrib-B')
+    assert status_b2 == 'needs_confirmation'
+    # Case 2b: ONLY stale A success while B's owned history shows failure → needs_confirmation from scoped history.
+    stale_a_success_b_hist_fail = {
+        'state': {
+            'lastResolution': {
+                'phase': 'conversation',
+                'status': 'answered',
+                'requestId': 'cmd-A',
+                'conversationBeat': {'status': 'ok'},
+            },
+            'history': [
+                {'kind': 'gm', 'source': 'conversation_provider:gm', 'details': {'requestId': 'cmd-A'}, 'text': 'A ok'},
+                {'kind': 'gm', 'source': 'fault_containment_minimum_continuity', 'details': {'requestId': 'cmd-B', 'technicalFailure': True}},
+            ],
+        }
+    }
+    status_b2b, _ = _contribution_processing_outcome(stale_a_success_b_hist_fail, command_id='cmd-B', contribution_id='contrib-B')
+    assert status_b2b == 'needs_confirmation'
 
 
 def test_actor_memory_status_distinguishes_empty_and_failure(monkeypatch):

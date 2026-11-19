@@ -35,12 +35,27 @@ def bindings():
     return SimpleNamespace(backend=backend,checked=checked,call_party=call_party)
 
 
+def _resolution_belongs_to_contribution(lr, *, command_id='', contribution_id=''):
+    """True only when lastResolution is attested for this contribution/command.
+
+    A stale lastResolution left by a prior command must never decide the next
+    contribution's outcome — neither success nor failure may leak across ids.
+    """
+    if not isinstance(lr,dict) or not lr:
+        return False
+    wanted={m for m in (str(command_id or '').strip(),str(contribution_id or '').strip()) if m}
+    if not wanted:
+        return False
+    rid=str(lr.get('requestId') or lr.get('commandId') or lr.get('contributionId') or '').strip()
+    return bool(rid) and rid in wanted
+
+
 def _contribution_processing_outcome(result, *, command_id='', contribution_id=''):
     """Distinguish narrative success from recoverable unavailability notices.
 
     An HTTP 200 with fault_containment / technicalFailure is not a successful turn.
     Outcome is scoped to this contribution's resolution / requestId / commandId —
-    never contaminated by an older contribution's failure in global history.
+    never contaminated by an older contribution's failure or success.
     """
     if not isinstance(result,dict):
         return 'done','Traitement terminé; consultez le résultat et les éventuelles demandes de la table.'
@@ -50,19 +65,19 @@ def _contribution_processing_outcome(result, *, command_id='', contribution_id='
         lr=state.get('lastResolution') if isinstance(state.get('lastResolution'),dict) else {}
     if not isinstance(lr,dict):
         lr={}
-    status=str(lr.get('status') or '')
-    phase=str(lr.get('phase') or '')
-    request_id=str(lr.get('requestId') or command_id or '').strip()
-    markers={m for m in (request_id,str(command_id or '').strip(),str(contribution_id or '').strip()) if m}
-    if status in {'unconfirmed_response','unconfirmed_mutation'} or phase=='technical_failure':
-        return 'needs_confirmation','Réponse narrative non confirmée (indisponibilité récupérable). Reformulez ou réessayez; aucun tour réussi n’est enregistré.'
-    beat=lr.get('conversationBeat') if isinstance(lr.get('conversationBeat'),dict) else {}
-    if str(beat.get('status') or beat.get('responseRoute') or '')=='provider_unavailable':
-        return 'needs_confirmation','Réponse de personnage indisponible. Aucune parole attribuée; réessayez lorsque le fournisseur est disponible.'
-    # A present, non-technical lastResolution belongs to THIS turn. Do not consult
-    # older global history for contamination.
-    if status or phase or beat:
-        return 'done','Traitement terminé; consultez le résultat et les éventuelles demandes de la table.'
+    # Markers are only the CURRENT contribution — never a stale lastResolution id.
+    markers={m for m in (str(command_id or '').strip(),str(contribution_id or '').strip()) if m}
+    if _resolution_belongs_to_contribution(lr,command_id=command_id,contribution_id=contribution_id):
+        status=str(lr.get('status') or '')
+        phase=str(lr.get('phase') or '')
+        if status in {'unconfirmed_response','unconfirmed_mutation'} or phase=='technical_failure':
+            return 'needs_confirmation','Réponse narrative non confirmée (indisponibilité récupérable). Reformulez ou réessayez; aucun tour réussi n’est enregistré.'
+        beat=lr.get('conversationBeat') if isinstance(lr.get('conversationBeat'),dict) else {}
+        if str(beat.get('status') or beat.get('responseRoute') or '')=='provider_unavailable':
+            return 'needs_confirmation','Réponse de personnage indisponible. Aucune parole attribuée; réessayez lorsque le fournisseur est disponible.'
+        # Owned, non-technical lastResolution belongs to THIS turn.
+        if status or phase or beat:
+            return 'done','Traitement terminé; consultez le résultat et les éventuelles demandes de la table.'
     hist=state.get('history') if isinstance(state.get('history'),list) else []
     scoped=[]
     for row in reversed(hist[-12:]):
@@ -73,7 +88,7 @@ def _contribution_processing_outcome(result, *, command_id='', contribution_id='
         if markers:
             if rid and rid in markers:
                 scoped.append(row)
-            # Unscoped history rows cannot decide this contribution's outcome.
+            # Unscoped or foreign history rows cannot decide this contribution's outcome.
             continue
         # Without markers, refuse to use global history for technical defaults.
     for row in scoped:
