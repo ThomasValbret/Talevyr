@@ -703,7 +703,10 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
         'description': description,
         'game': game,
         'module': {
-            'themeHints': [genre, tone, era, horror_mode, secrecy, detail_depth],
+            # themeHints must be Python identifiers (ModuleLibraryEntry). Free-text
+            # era values like "cité contemporaine voilée" previously 422'd bootstrap
+            # and left parties stuck in status=creating (lot20).
+            'themeHints': [h for h in (_sid(genre), _sid(tone), _sid(era), _sid(horror_mode), _sid(secrecy), _sid(detail_depth)) if h],
             'compatibilityNotes': f'Generated world frame for {genre} / {era} with {coherence_bias} coherence bias.',
             'runtimeContext': [
                 {'key': 'world_frame', 'value': summary},

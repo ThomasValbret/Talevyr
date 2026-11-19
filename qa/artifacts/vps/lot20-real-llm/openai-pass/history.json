@@ -1,0 +1,94 @@
+[
+  {
+    "type": "gm",
+    "speaker": "MJ",
+    "text": "Dans la salle commune du Val des pèlerins, la relieuse Aster Quill termine tranquillement la couverture d’un registre. Près d’elle, une quittance ancienne repose sous une feuille de papier clair : son nom de famille, Veyre, apparaît à l’encre brune, tandis qu’une empreinte de cire plus pâle mord le bord du document. Aster vous propose de l’examiner, sans vous demander de prendre parti. La salle reste ouverte aux conversations et aux allées et venues ordinaires.\n\nLa quittance désigne une parcelle du Marais du miroir, mais le nom des Veyre ne semble correspondre à aucun titre connu. Aster conserve des notes sur l’achat du papier ; le bureau des passages tient des registres, et les usages de récolte au marais reposent aussi sur des accords entre familles. Rien, pour l’instant, ne permet de dire ce que le document prouve. Vous pouvez prendre le temps de vous présenter, observer la quittance ou choisir à qui parler en premier.",
+    "visibility": "shared",
+    "actorIds": [],
+    "seatIds": [],
+    "details": {
+      "kind": "opening_scene_frame",
+      "title": "La quittance aux deux encres",
+      "location": "Val des pèlerins",
+      "motif": "",
+      "beatSeedId": "",
+      "beatSeedFamily": "opening",
+      "certainty": "provider_framed"
+    },
+    "source": "opening_scene_frame"
+  },
+  {
+    "type": "player",
+    "speaker": "Mira Fen",
+    "text": "Je salue Lyra Fen et Tor Brand. « Qu’avez-vous déjà compris de la situation, sans rien inventer ? »",
+    "visibility": "shared",
+    "actorIds": [],
+    "seatIds": [],
+    "details": {
+      "messageClass": "roleplay_utterance",
+      "mechanicalIntent": false,
+      "deliveryMode": "shared_speech",
+      "addressedToActorId": "",
+      "addressedToActorName": "",
+      "audienceScope": "table",
+      "privacyMode": "public",
+      "actorId": "player_human_1"
+    },
+    "source": ""
+  },
+  {
+    "type": "gm",
+    "speaker": "MJ",
+    "text": "Lyra répond sans détour : « Pour l’instant, on sait seulement que la quittance porte le nom des Veyre, désigne une parcelle du Marais du miroir et présente une empreinte de cire absente des registres connus. » Tor ajoute : « Aster l’a trouvée parmi du papier qu’elle a acheté. Ça ne prouve ni une propriété ni que le document soit faux. »\n\nAucun de vous n’a encore vérifié l’achat, les registres des passages ou les repères du marais.",
+    "visibility": "shared",
+    "actorIds": [],
+    "seatIds": [],
+    "details": {
+      "messageClass": "conversation_reaction",
+      "trigger": "message_submit",
+      "expressionClass": "roleplay_utterance",
+      "sourceActorId": "player_human_1",
+      "sourceActorName": "Mira Fen",
+      "responderActorId": "",
+      "responderActorName": "",
+      "providerSource": "conversation_provider:openai"
+    },
+    "source": "conversation_provider:openai"
+  },
+  {
+    "type": "player",
+    "speaker": "Mira Fen",
+    "text": "Je me tourne vers Aster Quill. « Qui êtes-vous, et pourquoi êtes-vous ici maintenant ? »",
+    "visibility": "shared",
+    "actorIds": [],
+    "seatIds": [],
+    "details": {
+      "messageClass": "roleplay_utterance",
+      "mechanicalIntent": false,
+      "deliveryMode": "shared_speech",
+      "addressedToActorId": "npc_1",
+      "addressedToActorName": "Aster Quill",
+      "audienceScope": "table",
+      "privacyMode": "public",
+      "actorId": "player_human_1"
+    },
+    "source": ""
+  },
+  {
+    "type": "npc",
+    "speaker": "Aster Quill",
+    "text": "« Je suis Aster Quill, relieuse au Val. J’ai acheté cette quittance avec un lot de papier déclassé. En préparant une commande, j’ai remarqué le nom des Veyre et l’empreinte de cire. Je vous en parle maintenant parce que je ne veux ni la vendre à l’aveugle ni laisser courir une affirmation que je ne peux pas vérifier. »",
+    "visibility": "shared",
+    "actorIds": [],
+    "seatIds": [],
+    "details": {
+      "messageClass": "conversation_response",
+      "trigger": "message_submit",
+      "sourceActorId": "player_human_1",
+      "responderActorId": "npc_1",
+      "responderRole": "npc_director",
+      "providerSource": "conversation_provider:openai"
+    },
+    "source": "conversation_provider:openai"
+  }
+]

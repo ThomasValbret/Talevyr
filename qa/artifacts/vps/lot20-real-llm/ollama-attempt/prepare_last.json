@@ -1,0 +1,9 @@
+{
+  "status": "blocked_recoverable",
+  "percent": 50,
+  "completedTaskCount": null,
+  "totalTaskCount": null,
+  "guidance": "La préparation avance côté serveur par tick/worker temporel. Les votes et prêts des joueurs valident la table, mais ne sont pas le moteur unique de génération.",
+  "operationId": "lot20-prepare-main-14-96a140fd",
+  "_status": 200
+}

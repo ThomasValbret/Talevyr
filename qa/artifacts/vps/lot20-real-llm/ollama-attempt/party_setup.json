@@ -1,0 +1,14 @@
+{
+  "name": "Table Lot20 Ollama d0c6e208",
+  "requestId": "fb94f4e3-6245-4df7-941d-383947f63db3",
+  "humanPlayers": 1,
+  "aiPlayers": 2,
+  "gmMode": "ai_gm",
+  "creationPath": "avance",
+  "characterProvisionMode": "biography_free",
+  "settingGenre": "fantasy",
+  "era": "veiled_city",
+  "openingStyle": "mystery",
+  "scenarioMode": "generate",
+  "prepNotes": "Priorité à une enquête concrète, des relations sociales tendues et des objets matériels interactables. Ne pas livrer une intrigue toute faite à recopier."
+}

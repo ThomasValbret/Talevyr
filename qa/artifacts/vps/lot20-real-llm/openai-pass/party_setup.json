@@ -1,0 +1,14 @@
+{
+  "name": "Table Lot20 OpenAI d8810477",
+  "requestId": "dc09a981-bb95-42d8-a87e-e9d611a44e6c",
+  "humanPlayers": 1,
+  "aiPlayers": 2,
+  "gmMode": "ai_gm",
+  "creationPath": "avance",
+  "characterProvisionMode": "biography_free",
+  "settingGenre": "fantasy",
+  "era": "veiled_city",
+  "openingStyle": "mystery",
+  "scenarioMode": "generate",
+  "prepNotes": "Enquête concrète, tensions sociales, objets matériels. Pas d’intrigue entièrement prédéterminée à recopier."
+}

@@ -111,7 +111,16 @@ def _configure_financed(sid,b,context):
         probe=validate_provider_for_ai_mj(provider='openai',model=b['policy']['scenario_plan']['model'],base_url='https://api.openai.com/v1')
     finally:regie.CURRENT.reset(token)
     engine._apply_recovery_provider_to_runtime(state,provider='openai',model=b['policy']['scenario_plan']['model'],base_url='https://api.openai.com/v1')
-    state['config']['gmMode']=b['gmMode'];state['config']['generationCostPolicy']={'phases':b['policy']}
+    state['config']['gmMode']=b['gmMode']
+    # Preserve bootstrap profile (e.g. rich for AI parties). Replacing the whole
+    # generationCostPolicy with only phases forced a silent fallback to balanced
+    # budgets and burned prep allowance (lot20).
+    prior=state.get('config',{}).get('generationCostPolicy')
+    prior=prior if isinstance(prior,dict) else {}
+    merged=dict(prior); merged['phases']=b['policy']
+    if not merged.get('profile'):
+        merged['profile']='rich' if b.get('gmMode') in ('ai_gm','co_gm_ai_support','human_gm_ai_team','all_ai_table') or int((state.get('config') or {}).get('aiPlayers') or 0)>0 else 'balanced'
+    state['config']['generationCostPolicy']=merged
     state.setdefault('meta',{})['financingPolicy']=signature
     engine._persist_preparation_checkpoint(state)
     return {'configured':True,'probeAccounted':True}
