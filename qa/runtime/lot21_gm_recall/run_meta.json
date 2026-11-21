@@ -1,9 +1,9 @@
 {
-  "attemptId": "0e04bc5deb9e43e599aa27f3681f7b33",
-  "codeSha": "ce0d8d5ab976764ac9966f6d689149bdbf097582",
-  "qaRoot": "/tmp/talevyr-lot21-gm-recall-uq8raut8",
-  "dbPath": "/tmp/talevyr-lot21-gm-recall-uq8raut8/game.sqlite",
-  "startedAt": "2026-11-21T18:05:01.918372+00:00",
+  "attemptId": "8ed13a4d9f4845ed99b1215266d3cb07",
+  "codeSha": "81e6448666875c5b27dad5b0580faaad45e3da49",
+  "qaRoot": "/tmp/talevyr-lot21-gm-recall-4s4lx2mb",
+  "dbPath": "/tmp/talevyr-lot21-gm-recall-4s4lx2mb/game.sqlite",
+  "startedAt": "2026-11-21T21:59:40.119094+00:00",
   "ceilingUsd": 0.05,
   "model": "gpt-6-luna",
   "serviceTier": "flex",
@@ -22,15 +22,15 @@
   ],
   "dryRunCallCount": 1,
   "httpStatus": 200,
-  "finishedAt": "2026-11-21T18:05:06.991580+00:00",
+  "finishedAt": "2026-11-21T21:59:44.801966+00:00",
   "requestHasActive": true,
   "requestHasLimits": true,
   "overallPass": false,
   "cost": null,
   "artifacts": {
-    "request": "/tmp/talevyr-lot21-gm-recall-uq8raut8/artifacts/captured_request.json",
-    "response": "/tmp/talevyr-lot21-gm-recall-uq8raut8/artifacts/model_response.json",
-    "evaluation": "/tmp/talevyr-lot21-gm-recall-uq8raut8/artifacts/evaluation.json",
-    "spend": "/tmp/talevyr-lot21-gm-recall-uq8raut8/spend.json"
+    "request": "/tmp/talevyr-lot21-gm-recall-4s4lx2mb/artifacts/captured_request.json",
+    "response": "/tmp/talevyr-lot21-gm-recall-4s4lx2mb/artifacts/model_response.json",
+    "evaluation": "/tmp/talevyr-lot21-gm-recall-4s4lx2mb/artifacts/evaluation.json",
+    "spend": "/tmp/talevyr-lot21-gm-recall-4s4lx2mb/spend.json"
   }
 }

@@ -1,29 +1,17 @@
 {
-  "attemptId": "0e04bc5deb9e43e599aa27f3681f7b33",
+  "attemptId": "8ed13a4d9f4845ed99b1215266d3cb07",
+  "secretSource": "/opt/.keys",
+  "sameAsLot21EphemeralSecret": true,
   "externalSends": 1,
   "httpStatusFromProvider": 401,
   "errorCode": "expired_secret_key",
-  "errorMessage": "Your API key has expired. Create a new API key to continue.",
   "estimatedUsd": 0.0,
-  "costStatus": "uncertain_after_transport_error_likely_uncharged",
+  "costStatus": "uncertain_after_transport_error",
   "noRetry": true,
-  "lastFault": {
-    "at": "2026-11-21T18:05:06Z",
-    "role": "gm_presenter",
-    "status": "provider_error",
-    "stage": "normal_attempt",
-    "reason": "openai_http_401::{\n  \"error\": {\n    \"message\": \"Your API key has expired. Create a new API key to continue.\",\n    \"type\": \"invalid_request_error\",\n    \"code\": \"expired_secret_key\",\n    \"param\": null\n  },\n  \"status\": 401\n}",
-    "provider": "openai",
-    "model": "gpt-6-luna",
-    "slotId": "primary",
-    "degraded": false,
-    "recovered": false
-  },
-  "requestCaptured": true,
   "requestHadActiveCommitment": true,
   "requestHadLimits": true,
   "modelRequested": "gpt-6-luna",
   "serviceTierRequested": "flex",
-  "maxCompletionTokensRequested": 720,
-  "approxInputTokens": 5400
+  "note": "Local /opt/.keys is byte-identical to the expired Lot21 stage ephemeral secret; OpenAI still returns 401.",
+  "recordedAt": "2026-11-21T22:00:16.679015+00:00"
 }

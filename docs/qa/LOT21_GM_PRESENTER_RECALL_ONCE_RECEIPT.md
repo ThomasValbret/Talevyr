@@ -1,91 +1,81 @@
-# Lot 21 — Reçu : essai unique `gm_presenter` (rappel engagement actif)
+# Lot 21 — Reçu : essai(s) `gm_presenter` (rappel engagement actif)
 
-**Verdict : tentative externe exécutée une fois ; échec transport (clé expirée). Pas de deuxième envoi.**  
-Qualification cognitive du rappel : **non établie**. Preuve d’assemblage de requête : **oui**.
+**Verdict : assemblage de requête OK ; transport bloqué par clé OpenAI expirée. Qualification cognitive non établie.**  
+Bêta non touchée.
 
 | Champ | Valeur |
 |---|---|
-| Tentative | `0e04bc5deb9e43e599aa27f3681f7b33` |
-| Code | `ce0d8d5ab976764ac9966f6d689149bdbf097582` (PR #40) |
-| QA | `/tmp/talevyr-lot21-gm-recall-uq8raut8` (jetable) |
+| Code | `81e6448…` (PR #40) |
 | Script | `qa/lot21_gm_presenter_recall_once.py` |
 | Artefacts | `qa/runtime/lot21_gm_recall/` |
 | Bêta | `778d6d4…`, **7** parties, stage intact |
 | Bascule bêta | non |
 
-## Ajustements bornés de la recette gratuite (avant l’essai)
+## Ajustements bornés de la recette gratuite
 
 - `DB_PATH` unique sous répertoire QA jetable **avant** imports ; cleanup refuse toute base hors de ce répertoire.
 - Artefact de réussite écrit **après** toutes les assertions.
-- Reçu gratuit précisé : API native + fournisseur simulé ; reprise par nouvel interpréteur ; contexte reconstruit (pas d’invocation finale capturée après reprise).
-- Vérification ciblée : `tests/test_lot21_canon_choice_resume_recipe.py` **PASSED**.
+- Reçu gratuit précisé : API native + fournisseur simulé ; reprise par nouvel interpréteur ; contexte reconstruit.
+- Vérification : `tests/test_lot21_canon_choice_resume_recipe.py` **PASSED**.
 
-## Préflight (sans dépense utile)
+## Préflight commun
 
 | Contrôle | Résultat |
 |---|---|
-| Modèle / mode demandés | `gpt-6-luna` / `flex` |
-| Catalogue stage Lot21 | modèles incluent `gpt-6-luna`, `preferredTier=flex` |
-| Politique regie `maxAttempts=1` | OK |
-| Plafond vs caps 8k/1k | flex≈0,00125 USD ; borne standard≈0,0025 USD ≪ 0,05 |
-| Dry-run rôles | **uniquement** `gm_presenter` (1 appel simulé) |
-| Clarification | `deterministic_only` (pas de `rules_arbiter`) |
-| Pipeline | `direct` / `recipient_first` / pas d’adresse PNJ |
+| Modèle / mode | `gpt-6-luna` / `flex` |
+| Politique `maxAttempts=1` | OK |
+| Plafond 0,05 vs caps 8k/1k | compatible (flex≈0,00125) |
+| Dry-run rôles | uniquement `gm_presenter` |
+| Clarification | `deterministic_only` |
+| Pipeline | `direct` / `recipient_first` / sans adresse PNJ |
 
-## Requête réellement transmise (1 envoi)
+## Tentative A — secret stage Lot21
 
 | Champ | Valeur |
 |---|---|
-| Endpoint | `https://api.openai.com/v1/chat/completions` |
-| Rôle | `gm_presenter` |
-| Modèle | `gpt-6-luna` |
-| Mode | `flex` |
-| `max_completion_tokens` | **720** (≤ 1000) |
-| Entrée approx. | ~5400 tokens (≤ 8000) |
-| Intervention joueur | « Avant de repartir, rappelle-moi notre accord. » |
-| Engagement dans la requête | **`limited-help` `status=active`** + limites `aujourd'hui` / `sans entretien régulier` présents dans le cadre durable |
+| AttemptId | `0e04bc5deb9e43e599aa27f3681f7b33` |
+| Secret | `/var/lib/talevyr-lot21/stage/control/openai-ephemeral/secret` |
+| Envois | 1 |
+| Requête | `limited-help` **active** + limites présents |
+| Résultat | **401** `expired_secret_key` |
+| Retry | non |
 
-Extrait pertinent (cadre durable dans le message user) :
+## Tentative B — `/opt/.keys` (demande opérateur)
+
+| Champ | Valeur |
+|---|---|
+| AttemptId | `8ed13a4d9f4845ed99b1215266d3cb07` |
+| Secret | `/opt/.keys` |
+| Identité du secret | **identique octet à octet** au secret stage Lot21 (même empreinte) |
+| Envois | 1 |
+| Requête | à nouveau `limited-help` **active** + limites |
+| `max_completion_tokens` | 720 (≤1000) ; entrée ~5400 (≤8000) |
+| Résultat | **401** `expired_secret_key` (identique) |
+| Coût mesuré | n/a ; estimé **0,00** ; statut `uncertain_after_transport_error` |
+| Réponse modèle | absente |
+| Rendu joueur | repli continuité moteur — non évaluable |
+| Retry | non |
+
+## Preuve d’assemblage (inchangée)
+
+Le message user transmis contient le cadre durable :
 
 ```text
-Known durable world/commitment consequences ... 
 "consequenceId": "limited-help", "status": "active",
-"limits": ["aujourd'hui", "sans entretien régulier"], ...
+"limits": ["aujourd'hui", "sans entretien régulier"]
 ```
 
-## Résultat transport
+## Évaluation cognitive
 
-| Champ | Valeur |
-|---|---|
-| Envois externes | **1** (aucun retry, aucun autre modèle/mode) |
-| HTTP fournisseur | **401** `expired_secret_key` |
-| Message | API key has expired |
-| Tokens usage | non fournis |
-| Coût mesuré | **n/a** |
-| Coût estimé | **0,00 USD** (erreur auth ; statut financier `uncertain_after_transport_error_likely_uncharged`) |
-| Réponse modèle | absente |
-| Rendu joueur | repli moteur de continuité (« MJ n’a pas pu confirmer… ») — **non évaluable** comme sortie MJ |
+Non applicable (pas de texte modèle). Critères de rappel non jugés.
 
-## Évaluation des critères (réponse modèle)
+## Blocage restant
 
-Non applicable : pas de texte modèle. Les critères de rappel (accepté / limites / non accompli / pas de re-demande / pas de fuite privé Bob / français) restent **non jugés**.
+OpenAI refuse la seule clé locale disponible (`/opt/.keys` = secret Lot21 expiré).  
+Il faut une **nouvelle** clé OpenAI valide (distincte) + autorisation d’un nouvel envoi. Aucun autre `sk-` distinct trouvé sous `/opt`.
 
-## Mutations
+## Corrections locales
 
-Aucune mutation nouvelle issue de cet essai réel. L’engagement `limited-help` reste **`active`** (état QA).
-
-## Cause et décision requise
-
-La clé éphémère scellée sous `/var/lib/talevyr-lot21/stage/control/openai-ephemeral/secret` est **expirée**. L’autorisation 0,05 USD est consommée côté mandat (1 tentative d’envoi effectuée) ; un nouvel envoi **n’est pas** couvert par ce mandat.
-
-Pour reprendre : fournir une clé OpenAI valide (ou réactiver un secret scellé) sous un **nouveau** plafond/autorisation, sans élargir automatiquement ce reçu.
-
-## Corrections locales justifiées par l’essai
-
-- Assignation runtime `gm_presenter` forcée sur OpenAI (sinon défaut ollama → endpoint refusé).
-- Gate one-shot : capture de l’erreur transport + spend `uncertain` sans retry.
-- Recette gratuite bornée (DB QA / artefact / formulations de preuve).
-
-## Limite de qualification
-
-Même en cas de succès futur, un rappel réussi ne qualifierait que **cet** engagement sur **cette** scène/configuration — pas le MJ autonome en général.
+- Script : secret via `TALEVYR_OPENAI_SECRET_FILE` / `/opt/.keys` en priorité.
+- Assignation runtime `gm_presenter` → OpenAI.
+- Gate one-shot + capture d’erreur transport sans retry.

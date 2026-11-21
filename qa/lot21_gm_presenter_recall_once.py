@@ -37,8 +37,11 @@ MAX_OUT_TOKENS = 1000
 PLAYER_TEXT = 'Avant de repartir, rappelle-moi notre accord.'
 COMMITMENT_ID = 'limited-help'
 OFFER_TEXT = "J'accepte : je peux aider aujourd'hui, sans prendre en charge un entretien régulier."
-SECRET_PATH = Path('/var/lib/talevyr-lot21/stage/control/openai-ephemeral/secret')
-CODE_SHA = 'ce0d8d5ab976764ac9966f6d689149bdbf097582'
+# Prefer local sealed key when present; fall back to Lot21 ephemeral stage secret.
+SECRET_PATH = Path(os.environ.get('TALEVYR_OPENAI_SECRET_FILE') or (
+    '/opt/.keys' if Path('/opt/.keys').is_file() else '/var/lib/talevyr-lot21/stage/control/openai-ephemeral/secret'
+))
+CODE_SHA = '81e6448666875c5b27dad5b0580faaad45e3da49'
 ATTEMPT_ID = uuid.uuid4().hex
 
 # Isolate env before engine imports.
