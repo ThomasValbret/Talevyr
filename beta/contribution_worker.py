@@ -290,9 +290,11 @@ def main():
     with (s.ROOT/'contribution-worker.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         from beta import contributions
+        from beta.serving_identity import atomic_write_json
         source=Path(__file__).resolve();files=[source,Path(contributions.__file__).resolve(),Path(s.__file__).resolve(),source.with_name('operations.py'),source.with_name('contribution_context.py')]
         identity={'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'modules':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
-        (s.ROOT/'contribution-worker-identity.json').write_text(json.dumps(identity))
+        # Published only after the singleton lock; import of this module never writes.
+        atomic_write_json(s.ROOT/'contribution-worker-identity.json', identity)
         api=bindings();inflight={};cursor=0
         with ThreadPoolExecutor(max_workers=4) as pool:
             while True:

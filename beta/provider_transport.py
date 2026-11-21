@@ -4,7 +4,7 @@ The only upstream is the fixed textual OpenAI endpoint. Engines have neither
 credentials nor network. The authority in finance owns every attempt/reservation.
 """
 from __future__ import annotations
-import hashlib, json, os, secrets, uuid
+import json, os, secrets, uuid
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
@@ -177,11 +177,8 @@ def infer(body: dict, request: Request):
 
 @app.on_event('startup')
 def identity():
+    # Same authorization gate as the portal: TestClient/import must not clobber
+    # the live transport attestation under /var/lib/talevyr-beta/transport.
+    from beta.serving_identity import publish_transport_identity
     root = Path(os.environ.get('TALEVYR_BETA_TRANSPORT_ROOT', str(store.ROOT/'transport')))
-    root.mkdir(parents=True,exist_ok=True,mode=0o700)
-    source = Path(__file__).resolve()
-    from beta import finance
-    from branch_demo import regie, providers
-    modules={str(Path(m.__file__).resolve()):hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest() for m in (finance,store,regie,providers)}
-    modules[str(source)]=hashlib.sha256(source.read_bytes()).hexdigest()
-    (root/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'module':str(source),'moduleSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'modules':modules,'endpoint':'openai-text-only','retries':0}))
+    publish_transport_identity(transport_root=root)

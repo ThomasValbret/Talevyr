@@ -11,10 +11,17 @@ from pydantic import BaseModel,ConfigDict,Field
 from beta import store as s
 from beta.operations import operation
 s.init();app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
-BASE=os.environ.get('TALEVYR_BETA_URL','https://talevyr.intelmusic.tech');COOKIE='__Host-talevyr';CODE_ROOT=Path(__file__).resolve().parents[1]
-# Private provenance written by the actual serving process, from loaded source paths.
-import hashlib
-(s.ROOT/'identity.json').write_text(json.dumps({'pid':os.getpid(),'sha':os.environ.get('TALEVYR_APP_SHA','development'),'modules':{str(CODE_ROOT/f):hashlib.sha256((CODE_ROOT/f).read_bytes()).hexdigest() for f in ['beta/app.py','beta/store.py','beta/operations.py','beta/game_bridge.js','beta/portal.html','beta/finance.py','beta/finance.html','beta/finance_ui.js','beta/regie_portal.py','beta/regie.html','beta/contributions.py','beta/contribution_worker.py','beta/contribution_context.py','branch_demo_static/play-assets/table-contributions.js']}}))
+COOKIE='__Host-talevyr';CODE_ROOT=Path(__file__).resolve().parents[1]
+def _public_base():
+    # Read at request time so an early import cannot freeze the wrong origin.
+    return os.environ.get('TALEVYR_BETA_URL','https://talevyr.intelmusic.tech')
+BASE=_public_base()  # default for callers that still expect a module constant
+# Attestation is published only by an authorized serving process (see serving_identity).
+# Module import, TestClient and admin CLIs must not overwrite the live identity file.
+from beta.serving_identity import publish_portal_identity
+@app.on_event('startup')
+def _publish_serving_identity():
+    publish_portal_identity(root=s.ROOT, code_root=CODE_ROOT)
 class Body(BaseModel):model_config=ConfigDict(extra='forbid')
 class Login(Body):name:str=Field(max_length=40);password:str=Field(max_length=256)
 class Signup(Login):invitation:str=Field(default='',max_length=128)
@@ -59,7 +66,7 @@ async def boundary(req,call_next):
     if not s.configured():return JSONResponse({'detail':'Administration indisponible. Intervention locale requise.'},status_code=503)
     if (s.ROOT/'maintenance').exists() and req.url.path!='/healthz':
         return JSONResponse({'detail':'Mise à jour de la bêta en cours. Vos données sont conservées.'},status_code=503)
-    if req.method not in ['GET','HEAD'] and (req.headers.get('origin')!=BASE or not req.headers.get('content-type','').startswith('application/json')):
+    if req.method not in ['GET','HEAD'] and (req.headers.get('origin')!=_public_base() or not req.headers.get('content-type','').startswith('application/json')):
         return JSONResponse({'detail':'Origine ou format non autorisé.'},status_code=403)
     response=await call_next(req);response.headers['Cache-Control']='no-store';response.headers['Referrer-Policy']='no-referrer';response.headers['X-Content-Type-Options']='nosniff';return response
 @app.exception_handler(httpx.HTTPError)
@@ -504,6 +511,9 @@ async def proxy(space:str,party:str,path:str,req:Request):
     if query.get('actorId') and (not m or query['actorId']!=m['actor']) and not gm_cockpit:raise HTTPException(403,'Autre personnage interdit.')
     if query.get('seatId') and (not m or query['seatId']!=m['seat']) and not gm_cockpit:raise HTTPException(403,'Autre siège interdit.')
     if suffix=='/view':query.update(actorId=m['actor'],seatId=m['seat'])
+    # Player reads stay on view:player with their bound actor; never grant view:canonical.
+    if suffix=='/canonical-consequences' and not gm_cockpit and m and m.get('actor'):
+        query.update(actorId=m['actor'])
     headers={k:req.headers[k] for k in ['X-Command-Id','X-Expected-Revision'] if k in req.headers}
     from urllib.parse import urlencode
     if req.method!='GET':await run_in_threadpool(s.throttle,'game-write:'+u['id'],60,60)

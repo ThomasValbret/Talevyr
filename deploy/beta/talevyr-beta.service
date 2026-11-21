@@ -8,6 +8,7 @@ SupplementaryGroups=talevyr-beta-runtime
 WorkingDirectory=@RELEASE@
 Environment=TALEVYR_BETA_ROOT=/var/lib/talevyr-beta
 Environment=TALEVYR_BETA_URL=https://talevyr.intelmusic.tech
+Environment=TALEVYR_BETA_PUBLISH_IDENTITY=1
 EnvironmentFile=/var/lib/talevyr-beta/release.env
 ExecStart=/opt/talevyr-beta-env/bin/python -m uvicorn beta.app:app --host 127.0.0.1 --port 18130 --workers 1 --no-access-log --forwarded-allow-ips=127.0.0.1
 UMask=0077
