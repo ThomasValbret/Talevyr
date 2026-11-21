@@ -8,6 +8,7 @@ SupplementaryGroups=talevyr-beta
 WorkingDirectory=@RELEASE@
 Environment=TALEVYR_BETA_ROOT=/var/lib/talevyr-beta
 Environment=TALEVYR_BETA_TRANSPORT_ROOT=/var/lib/talevyr-beta/transport
+Environment=TALEVYR_BETA_PUBLISH_IDENTITY=1
 EnvironmentFile=/var/lib/talevyr-beta/release.env
 ExecStart=/opt/talevyr-beta-env/bin/python -m uvicorn beta.provider_transport:app --uds /var/lib/talevyr-beta/transport/provider.sock --workers 1 --no-access-log --no-proxy-headers
 UMask=0007
