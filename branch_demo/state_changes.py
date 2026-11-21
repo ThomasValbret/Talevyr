@@ -406,6 +406,46 @@ def validate_power(state, actor, text, action_id=''):
             raise ValueError('Votre personnage ne possède pas ce pouvoir magique. Décrivez une tentative utilisant ses compétences ou son matériel.')
 
 
+def _gm_prose_asserts_possession_grant(public_text: str) -> bool:
+    """True when GM prose claims the acting player obtained/holds the taken object.
+
+    Used only to reject an empty state_changes list that would otherwise publish
+    a narrated take without a validated acquire/transfer/seize row. Real refusals
+    and unsuccessful attempts must keep empty lists.
+    """
+    value = normalized(public_text)
+    if not value:
+        return False
+    # Explicit refusal / impossibility of the take → empty list remains valid.
+    if re.search(
+        r'\b(?:ne (?:pouvez|peux|peut) pas (?:le |la |les )?(?:prendre|porter|emporter|ramasser)'
+        r'|impossible (?:de |a )?prendre|n aboutit pas|reste[nt]? fix|ne change pas de detenteur'
+        r'|you (?:cannot|can t|couldn t) (?:take|carry)|does not change (?:hands|holders?))\b',
+        value,
+    ):
+        return False
+    return bool(re.search(
+        r'\b(?:'
+        r'(?:vous|tu) (?:prenez|prends|emportez|emportes|recuperez|recuperes|ramassez|ramasses)'
+        r'|rang[eé]e?s? contre (?:vous|toi)'
+        r'|dans (?:votre|ton) sac'
+        r'|passent? sous votre garde'
+        r'|(?:vos|tes) (?:notes|feuillets) restent? a (?:vous|toi)'
+        r'|you (?:take|took|pocket|now (?:hold|have|carry))'
+        r'|now (?:in|inside) your'
+        r')\b',
+        value,
+    ))
+
+
+def _actor_already_holds_declared_item(state, actor_id, action_text) -> bool:
+    actor = actors(state).get(str(actor_id or '')) or {}
+    inventory = actor.get('inventory') if isinstance(actor.get('inventory'), list) else []
+    if not inventory:
+        return False
+    return any(_declared_item_matches(item, inventory, action_text) for item in dict.fromkeys(inventory))
+
+
 def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='freeform'):
     from branch_demo.canonical_consequences import apply_canonical_consequence
     from branch_demo.temporal_memory import append_canonical_event
@@ -416,6 +456,16 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
         seizure = grounded_seizure_request(state, actor_id, action_text)
         if seizure and outcome in {'success', 'critical success', 'strong success'}:
             raise ValueError('Une réussite au jet exige la validation de la prise contestée déjà établie.')
+        # Empty list means "no mutation". It must not accompany prose that claims
+        # a successful take unless the actor already holds the declared item.
+        if (
+            requested_change(action_text) == 'possession'
+            and _gm_prose_asserts_possession_grant(public_text)
+            and not _actor_already_holds_declared_item(state, actor_id, action_text)
+        ):
+            raise ValueError(
+                'La prose affirme une acquisition sans ligne state_changes correspondante.'
+            )
         return []
     if rows and outcome in {'failure', 'mishap'}:
         raise ValueError('Un échec ne peut pas accorder le déplacement ou l’objet tenté.')

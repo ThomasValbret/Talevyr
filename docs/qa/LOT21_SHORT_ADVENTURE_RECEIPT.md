@@ -2,6 +2,8 @@
 
 Isolated QA only. Beta untouched. Envelope: **gpt-6-luna / default**, **≤ 0,10 USD**, **≤ 12** provider attempts (all roles + retries).
 
+**Cadrage :** pilotes **agents** à répliques prédéfinies (pas des personnes). Neutralisation du bruit PNJ limitée aux runners. La conséquence clue de cette recette historique a été ajoutée par **opérateur** après narration — contournement documenté ; le correctif du chemin joueur est dans `LOT21_POSSESSION_GRANT_CONSISTENCY_RECEIPT.md`.
+
 ## Scene
 
 - Location: Archives du Relais (fermeture imminente).
@@ -40,16 +42,16 @@ Basis: default barème on reported usage tokens (`measuredUsd` per call). Not an
 
 Mira keeps the register, bounds access (desk + designated sheets + time), then reclaimsthe volume and requests a quiet exit escort.
 
-## Durable consequence
+## Durable consequence (recette historique)
 
-- **clue** `partial-copy-notes-antiradiation` — Notes — Enceinte antiradiation (document), shared, present in ledger and actor-scoped GET for both PCs.
+- **clue** `partial-copy-notes-antiradiation` — ajouté par capacité **opérateur** après que le MJ ait raconté la prise avec `<state_changes>[]` (voir capture `provider_effects` / commande `d475fb517744…`). Ce n’est **pas** une preuve du chemin action joueur.
 - Commitment `quiet-handoff` stayed `offered` (not activated); escort agreement remains narrative.
 
-## Defects fixed in isolated env
+## Defects noted / partial fixes in runners
 
-1. **Pre-seed offered commitment** with fixed terms → later personal offer → `conversation_commitment_unconfirmed`. Fix: do not pre-seed offered commitment text in the adventure scene script.
-2. **NPC meta-beat history noise** (`npc_*` pulses). Fix: noop `_append_npc_*_history` during adventure runners.
-3. **`requested_change` missed** `j’emporte` / copy-note production → GM could narrate a take without mandatory `state_changes`. Fix: extend classifier in `branch_demo/state_changes.py` (verified). This turn still needed a grounded operator clue commit because GM omitted a valid acquire row.
+1. **Pre-seed offered commitment** with fixed terms → later personal offer → `conversation_commitment_unconfirmed`. Fix in scene script: do not pre-seed offered commitment text.
+2. **NPC meta-beat history noise** (`npc_*` pulses). Neutralized only in adventure runners (noop `_append_npc_*_history`) — not a normal-runtime fix.
+3. **Narrated take + empty `state_changes`**: root cause of missing player-path consequence; fixed separately in `LOT21_POSSESSION_GRANT_CONSISTENCY_RECEIPT.md` (reject inconsistent empty grant; repair / unconfirmed). Classifier `emporte`/copie remains useful but was **not** the cause of the final `Je prends…` failure.
 
 ## Artifacts
 

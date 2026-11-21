@@ -86,6 +86,10 @@ def test_refused_possession_can_have_no_change():
     mutation(state,[],'Je prends le coffre fixé au sol.','Le coffre est fixé : vous ne pouvez pas le porter.')
     assert state['actors']['humans'][0]['inventory']==before['actors']['humans'][0]['inventory']
     with pytest.raises(ValueError):mutation(state,None,'Je prends le coffre.','Vous le prenez.')
+    # Empty confirmation must not accompany prose that claims a successful take.
+    with pytest.raises(ValueError, match='acquisition sans ligne state_changes'):
+        mutation(state,[],'Je prends le Ruban bleu.','Vous prenez le Ruban bleu sur la table.')
+    assert state['actors']['humans'][0]['inventory']==before['actors']['humans'][0]['inventory']
 
 
 def test_failed_roll_does_not_grant_loot():
