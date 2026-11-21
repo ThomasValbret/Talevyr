@@ -1,10 +1,9 @@
 {
-  "estimatedUsd": 0.0,
+  "estimatedUsd": 0.0012085,
   "calls": 1,
   "ceilingUsd": 0.05,
-  "unknownCostCalls": 1,
-  "updatedAt": "2026-11-21T22:04:23.525984+00:00",
-  "attemptId": "85e1d4c428714c6585501bf6938f5853",
-  "status": "uncertain_after_transport_error",
-  "errorClass": "openai_http_429::{\n  \"error\": {\n    \"message\": \"Flex does not have sufficient resources available to fulfill your request. You can try again later in case more resources are available, or change servi"
+  "unknownCostCalls": 0,
+  "updatedAt": "2026-11-21T22:06:10.533287+00:00",
+  "attemptId": "e26ec7c7b5bc40b1b8ffbed7e48920d0",
+  "status": "completed"
 }

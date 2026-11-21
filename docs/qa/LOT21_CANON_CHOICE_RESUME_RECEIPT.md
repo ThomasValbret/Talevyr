@@ -51,7 +51,7 @@ Fournisseur simulé pour l’acceptation. Contrôles métier, identité, persist
 
 ## Passage LLM réel
 
-Exécuté une fois sous plafond 0,05 USD — **401 `expired_secret_key`**, aucun retry.  
+Clôturé sous plafond 0,05 USD : succès `gpt-6-luna` / **`default`** après 429 flex.  
 Voir `docs/qa/LOT21_GM_PRESENTER_RECALL_ONCE_RECEIPT.md`.
 
 ## Clôture portée gratuite

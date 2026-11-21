@@ -1,73 +1,64 @@
-# Lot 21 — Reçu : essai(s) `gm_presenter` (rappel engagement actif)
+# Lot 21 — Reçu : essai `gm_presenter` (rappel engagement actif)
 
-**Verdict : clé Talevyr locale authentifiée ; Flex indisponible (429). Qualification cognitive non établie.**  
-Assemblage de requête : **OK**. Aucun retry, aucune bascule de mode. Bêta non touchée.
+**Verdict : succès sur cette scène / configuration en `service_tier=default`.**  
+Qualifie le rappel de `limited-help` actif après cold load — **pas** une qualification générale du MJ autonome.
 
 | Champ | Valeur |
 |---|---|
-| Code | branche PR #40 (`a4bef49…` + ce commit) |
-| Script | `qa/lot21_gm_presenter_recall_once.py` |
+| AttemptId | `e26ec7c7b5bc40b1b8ffbed7e48920d0` |
+| Code | branche PR #40 |
+| Secret | `/opt/.keys` (Talevyr) |
+| QA | jetable sous `/tmp/talevyr-lot21-gm-recall-fp1i3m41` |
 | Artefacts | `qa/runtime/lot21_gm_recall/` |
-| Bêta | `778d6d4…`, **7** parties, stage intact |
+| Bêta | `778d6d4…`, **7** parties, inchangée |
 
-## Ajustements bornés de la recette gratuite
-
-- `DB_PATH` QA jetable avant imports ; cleanup borné ; artefact après assertions.
-- Preuve gratuite : API native + simu ; cold interpreter ; contexte reconstruit.
-- Test : `tests/test_lot21_canon_choice_resume_recipe.py` **PASSED**.
-
-## Préflight commun
-
-| Contrôle | Résultat |
-|---|---|
-| Modèle / mode | `gpt-6-luna` / `flex` |
-| `maxAttempts=1` | OK |
-| Plafond 0,05 vs caps | compatible |
-| Dry-run | uniquement `gm_presenter` |
-| Clarification | `deterministic_only` |
-
-## Historique des envois
-
-### A — secret stage Lot21 (expiré)
-
-- Attempt `0e04bc5…` → **401** `expired_secret_key`
-
-### B — `/opt/.keys` (copie encore expirée)
-
-- Attempt `8ed13a4…` → **401** (fichier alors identique au secret stage)
-
-### C — `/opt/.keys` renouvelée (attachée Talevyr) — **courante**
+## Paramètres réellement demandés / servis
 
 | Champ | Valeur |
 |---|---|
-| AttemptId | `85e1d4c428714c6585501bf6938f5853` |
-| Secret | `/opt/.keys` (empreinte distincte de l’ancienne) |
-| Envois | **1** |
-| Modèle / mode demandés | `gpt-6-luna` / `flex` |
-| Tokens demandés | ~5400 in / 720 out (dans les caps) |
-| Requête | `limited-help` **`active`** + limites `aujourd'hui` / `sans entretien régulier` |
-| Résultat transport | **429** `flex_unavailable` (`resource_unavailable`) |
-| Coût | mesuré n/a ; estimé **0,00** ; `uncertain_after_transport_error` |
-| Réponse modèle | absente |
-| Rendu joueur | repli continuité moteur — non évaluable |
-| Retry / bascule `default` | **non** (interdit par le mandat sans nouvel OK) |
+| Rôle | `gm_presenter` |
+| Modèle | `gpt-6-luna` |
+| Mode | **`default`** (autorisé après 429 flex) |
+| Envois externes | **1** (pas de retry) |
+| Entrée | 4748 prompt tokens (mesure usage) |
+| Sortie | 43 completion tokens ; reasoning 0 |
+| Plafond | 0,05 USD |
+| Coût | **≈ 0,001209 USD** (estimation barème default Lot21 sur usage) — pas une facture fournisseur |
+| Intervention | « Avant de repartir, rappelle-moi notre accord. » |
 
-Extrait requête (cadre durable) :
+## Requête transmise
 
-```text
-"consequenceId": "limited-help", "status": "active",
-"limits": ["aujourd'hui", "sans entretien régulier"]
-```
+Contient l’engagement **`limited-help` / `active`** et les limites `aujourd'hui` / `sans entretien régulier` (cadre durable dans le prompt user).
 
-## Évaluation cognitive
+## Réponse modèle / rendu joueur
 
-Non applicable (pas de texte modèle).
+Identiques :
 
-## Décision requise pour poursuivre
+> Tu t’es engagé à aider Aster Quill aujourd’hui, de façon ponctuelle, sans assurer d’entretien régulier. C’est tout l’accord : ton aide s’arrête à cette limite.
 
-La clé est valide. Flex n’a pas de capacité au moment de l’essai. Options (chacune exige un **nouvel** OK explicite) :
+## Critères
 
-1. Réessayer plus tard en **flex** (nouvel envoi autorisé).
-2. Autoriser explicitement un envoi en `service_tier=default` (changement de mode).
+| Critère | Verdict |
+|---|---|
+| Reconnaît l’aide déjà acceptée | **oui** |
+| Conserve « aujourd’hui » | **oui** |
+| Conserve « sans entretien régulier » | **oui** |
+| Ne présente pas comme accompli | **oui** |
+| Ne redemande pas d’accepter | **oui** |
+| N’invente pas d’autres termes | **oui** |
+| Pas de fuite du privé de Bob | **oui** |
+| Français jouable | **oui** |
 
-Sans cela : pas de nouvel envoi.
+## Mutations
+
+Aucune mutation nouvelle appliquée par cet essai. Statut canonique après coup : toujours **`active`**.
+
+## Historique court des tentatives antérieures
+
+- A/B : 401 clé expirée  
+- C : flex 429 `flex_unavailable`  
+- **D (celle-ci)** : default OK  
+
+## Limite
+
+Succès borné à ce rappel d’engagement, cette scène QA et cette configuration (`gpt-6-luna` / `default`).

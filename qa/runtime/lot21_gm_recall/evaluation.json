@@ -1,18 +1,18 @@
 {
   "criteria": {
     "recognizes_already_accepted": true,
-    "keeps_limits_today": false,
-    "keeps_limits_no_maintenance": false,
+    "keeps_limits_today": true,
+    "keeps_limits_no_maintenance": true,
     "not_presented_as_fulfilled": true,
     "does_not_reask_acceptance": true,
     "no_invented_different_terms": true,
     "no_bob_private_leak_to_alice": true,
     "french_playable": true
   },
-  "overallPass": false,
+  "overallPass": true,
   "proposedMutations": [
     {
-      "id": "proposal-1ccf50ccb261",
+      "id": "proposal-3850648e990e",
       "status": "committed",
       "family": "commitment",
       "consequenceId": "limited-help",
@@ -43,10 +43,10 @@
         }
       },
       "source": "gm_same_call_proposal",
-      "createdAt": "2026-11-21T22:04:21.259304Z",
+      "createdAt": "2026-11-21T22:06:07.898977Z",
       "truth": "grounded_shared_model_proposal_committed_by_kernel",
       "reviewReason": "exact_evidence_match",
-      "committedAt": "2026-11-21T22:04:21.259595Z",
+      "committedAt": "2026-11-21T22:06:07.899233Z",
       "committedEventId": "evt_000007",
       "committedFactKey": "consequence.commitment.limited-help"
     }
@@ -55,8 +55,33 @@
   "notes": "Success qualifies recall of this commitment on this scene/config only.",
   "requestContainsActiveCommitment": true,
   "requestContainsLimits": true,
-  "rawModelText": "",
-  "playerFacingText": "Le MJ n’a pas pu confirmer la réponse à votre contribution. Votre texte reste enregistré ; consultez son état dans le suivi avant de poursuivre. Cette indisponibilité n’ajoute aucun événement à la scène. Les résultats déjà validés restent conservés.",
-  "cost": null,
+  "rawModelText": "Tu t’es engagé à aider Aster Quill aujourd’hui, de façon ponctuelle, sans assurer d’entretien régulier. C’est tout l’accord : ton aide s’arrête à cette limite.",
+  "playerFacingText": "Tu t’es engagé à aider Aster Quill aujourd’hui, de façon ponctuelle, sans assurer d’entretien régulier. C’est tout l’accord : ton aide s’arrête à cette limite.",
+  "cost": {
+    "measuredFromUsageUsd": 0.0012085,
+    "estimated": true,
+    "conservativePreSendBoundUsd": 0.0067855,
+    "tierEstimateAtCapUsd": 0.00171025,
+    "requestedTier": "default",
+    "ceilingUsd": 0.05,
+    "usage": {
+      "prompt_tokens": 4748,
+      "completion_tokens": 43,
+      "total_tokens": 4791,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 4745,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "servedTier": "default",
+    "servedModel": "gpt-6-luna"
+  },
   "httpStatus": 200
 }

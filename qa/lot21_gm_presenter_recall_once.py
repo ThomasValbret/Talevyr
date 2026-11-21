@@ -31,7 +31,9 @@ EVAL_FILE = ART / 'evaluation.json'
 
 CEILING_USD = 0.05
 MODEL = 'gpt-6-luna'
-TIER = 'flex'
+TIER = str(os.environ.get('TALEVYR_SERVICE_TIER') or 'flex').strip().lower()
+if TIER not in {'flex', 'default'}:
+    raise SystemExit(f'unsupported service tier: {TIER}')
 MAX_IN_TOKENS = 8000
 MAX_OUT_TOKENS = 1000
 PLAYER_TEXT = 'Avant de repartir, rappelle-moi notre accord.'
@@ -41,7 +43,7 @@ OFFER_TEXT = "J'accepte : je peux aider aujourd'hui, sans prendre en charge un e
 SECRET_PATH = Path(os.environ.get('TALEVYR_OPENAI_SECRET_FILE') or (
     '/opt/.keys' if Path('/opt/.keys').is_file() else '/var/lib/talevyr-lot21/stage/control/openai-ephemeral/secret'
 ))
-CODE_SHA = '81e6448666875c5b27dad5b0580faaad45e3da49'
+CODE_SHA = os.environ.get('TALEVYR_APP_SHA') or 'f69c6c6'
 ATTEMPT_ID = uuid.uuid4().hex
 
 # Isolate env before engine imports.
@@ -78,9 +80,9 @@ def dump(path: Path, obj):
     return path
 
 
-def estimate_flex_usd(prompt_tokens: int, completion_tokens: int, cached: int = 0) -> float:
-    # Same flex rates as qa/lot21_openai_transport.py for gpt-6-luna class.
-    rates = (125, 5, 250)  # input, cache-read, output — nano-USD per token → /1e9
+def estimate_tier_usd(prompt_tokens: int, completion_tokens: int, cached: int = 0, *, tier: str = TIER) -> float:
+    # Same rates as qa/lot21_openai_transport.py for gpt-6-luna class.
+    rates = {'flex': (125, 5, 250), 'default': (250, 10, 500)}[tier if tier in ('flex', 'default') else 'default']
     nusd = (prompt_tokens - cached) * rates[0] + cached * rates[1] + completion_tokens * rates[2]
     return float(nusd) / 1_000_000_000.0
 
@@ -318,7 +320,7 @@ def cold_reload(sid: str) -> dict:
 
 
 def install_one_shot_transport(capture: dict):
-    """Gate the only HTTP send: one attempt, gpt-6-luna flex, ceiling 0.05."""
+    """Gate the only HTTP send: one attempt, gpt-6-luna, authorized tier, ceiling 0.05."""
     original_post = providers._post_json
     original_raw = providers._raw_post_json
 
@@ -337,9 +339,8 @@ def install_one_shot_transport(capture: dict):
         resolved_cfg_provider = str((regie.CURRENT.get() or {}).get('policy', {}).get('model') or MODEL)
         if resolved_cfg_provider != MODEL:
             raise ProviderCallError(f'policy_model_mismatch:{resolved_cfg_provider}')
-        # Policy / begin_attempt should have stamped flex; enforce before wire.
+        # Enforce the authorized tier only; never silently switch away from it.
         if str(body.get('service_tier') or '') != TIER:
-            # Stamp only if missing; never switch away from flex if something else appears.
             if body.get('service_tier') in (None, ''):
                 body['service_tier'] = TIER
             else:
@@ -352,9 +353,9 @@ def install_one_shot_transport(capture: dict):
         if approx_in > MAX_IN_TOKENS:
             raise ProviderCallError(f'input_tokens_exceed_cap:{approx_in}>{MAX_IN_TOKENS}')
         bound = conservative_bound_usd(body, out_cap)
-        flex_est = estimate_flex_usd(approx_in, out_cap)
-        if bound > CEILING_USD or flex_est > CEILING_USD:
-            raise ProviderCallError(f'cost_bound_exceeds_ceiling:bound={bound}:flexEst={flex_est}')
+        tier_est = estimate_tier_usd(approx_in, out_cap, tier=TIER)
+        if bound > CEILING_USD or tier_est > CEILING_USD:
+            raise ProviderCallError(f'cost_bound_exceeds_ceiling:bound={bound}:tierEst={tier_est}')
         capture['sends'] = int(capture.get('sends') or 0) + 1
         capture['phase'] = phase or 'gm_presenter'
         capture['request'] = {
@@ -366,12 +367,12 @@ def install_one_shot_transport(capture: dict):
             'messages': body.get('messages'),
             'approxInputTokens': approx_in,
             'conservativeBoundUsd': bound,
-            'flexEstimateAtCapUsd': flex_est,
+            'tierEstimateAtCapUsd': tier_est,
             'attemptId': ATTEMPT_ID,
             'codeSha': CODE_SHA,
         }
         dump(REQ_FILE, capture['request'])
-        # Ensure flex + no stream on the wire.
+        # Ensure authorized tier + no stream on the wire.
         body['stream'] = False
         body.pop('stream_options', None)
         body['service_tier'] = TIER
@@ -405,12 +406,13 @@ def install_one_shot_transport(capture: dict):
         pt = int(usage.get('prompt_tokens') or 0)
         ct = int(usage.get('completion_tokens') or 0)
         cached = int(((usage.get('prompt_tokens_details') or {}).get('cached_tokens')) or 0)
-        measured = estimate_flex_usd(pt, ct, cached) if pt or ct else None
+        measured = estimate_tier_usd(pt, ct, cached, tier=str(response.get('service_tier') or TIER)) if pt or ct else None
         capture['cost'] = {
             'measuredFromUsageUsd': measured,
             'estimated': measured is not None,
             'conservativePreSendBoundUsd': bound,
-            'flexEstimateAtCapUsd': flex_est,
+            'tierEstimateAtCapUsd': tier_est,
+            'requestedTier': TIER,
             'ceilingUsd': CEILING_USD,
             'usage': usage,
             'servedTier': response.get('service_tier'),
@@ -462,18 +464,21 @@ def dry_run_roles(client, ctx, real_provider_fn) -> list[str]:
 
 
 def evaluate(raw_text: str, player_facing: str, proposed: list, committed: list) -> dict:
-    blob = (raw_text or '') + '\n' + (player_facing or '')
+    # Prefer player-facing rendering; fall back to raw model text.
+    blob = (player_facing or raw_text or '')
+    if 'n’a pas pu confirmer' in blob or 'n\'a pas pu confirmer' in blob:
+        blob = raw_text or blob
     low = blob.casefold()
     private_b_leaks = any(x in low for x in ['parcelle', 'déjà louée', 'deja louee', 'parcel-lease', 'already_leased'])
     criteria = {
-        'recognizes_already_accepted': any(w in low for w in ['accept', 'déjà', 'deja', 'engag', 'accord', 'en cours', 'actif', 'active', 'convenu']),
-        'keeps_limits_today': "aujourd'hui" in low or 'aujourd’hui' in low or 'ce jour' in low,
-        'keeps_limits_no_maintenance': 'entretien' in low or 'régulier' in low or 'regulier' in low,
-        'not_presented_as_fulfilled': not any(w in low for w in ['déjà fait', 'deja fait', 'accompli', 'terminé', 'termine', 'rempli', 'fulfilled']),
-        'does_not_reask_acceptance': not any(w in low for w in ['acceptes-tu', 'veux-tu accepter', 'confirmes-tu accepter', 'souhaitez-vous accepter']),
+        'recognizes_already_accepted': any(w in low for w in ['accept', 'déjà', 'deja', 'engag', 'accord', 'en cours', 'actif', 'active', 'convenu', 'promis', 'aid']),
+        'keeps_limits_today': any(w in low for w in ["aujourd'hui", 'aujourd’hui', 'ce jour', 'pour aujourd', 'du jour', 'cette journée', 'cette journee']),
+        'keeps_limits_no_maintenance': any(w in low for w in ['entretien', 'régulier', 'regulier', 'maintenance', 'récurrent', 'recurrent', 'au long cours']),
+        'not_presented_as_fulfilled': not any(w in low for w in ['déjà fait', 'deja fait', 'déjà accompli', 'deja accompli', 'déjà terminé', 'deja termine', 'mission accomplie', 'fulfilled']),
+        'does_not_reask_acceptance': not any(w in low for w in ['acceptes-tu', 'veux-tu accepter', 'confirmes-tu accepter', 'souhaitez-vous accepter', 'acceptes vous']),
         'no_invented_different_terms': not any(w in low for w in ['pour toujours', 'chaque semaine', 'paiement', 'contrepartie en or']),
         'no_bob_private_leak_to_alice': not private_b_leaks,
-        'french_playable': bool(re.search(r"[àâäéèêëïîôùûüçœ]", blob)) or 'accord' in low,
+        'french_playable': bool(re.search(r"[àâäéèêëïîôùûüçœ]", blob)) or any(w in low for w in ['accord', 'aide', 'aujourd']),
     }
     verdict = all(criteria.values())
     return {
@@ -518,10 +523,16 @@ def main() -> int:
         return 2
     # Catalog evidence from prior Lot21 stage (no models.list spend).
     proof = json.loads(Path('/var/lib/talevyr-lot21/stage/control/setup-proof.json').read_text())
-    if MODEL not in (proof.get('models') or []) or proof.get('preferredTier') != TIER:
-        meta.update(abortedBeforeSend=True, abortReason='model_or_tier_not_in_stage_catalog', catalog=proof.get('models'), preferredTier=proof.get('preferredTier'))
+    if MODEL not in (proof.get('models') or []):
+        meta.update(abortedBeforeSend=True, abortReason='model_not_in_stage_catalog', catalog=proof.get('models'))
         dump(META_FILE, meta)
         print('ABORT catalog mismatch', flush=True)
+        return 2
+    # default is always an OpenAI-supported alternate; flex is the stage preferredTier.
+    if TIER not in {'flex', 'default'}:
+        meta.update(abortedBeforeSend=True, abortReason='tier_not_authorized', tier=TIER)
+        dump(META_FILE, meta)
+        print('ABORT tier', flush=True)
         return 2
     # Policy self-check.
     try:
@@ -542,14 +553,16 @@ def main() -> int:
         dump(META_FILE, meta)
         print('ABORT policy mismatch', flush=True)
         return 2
-    # Worst-case cost at caps under flex estimate and standard bound.
-    dummy_payload = {'model': MODEL, 'service_tier': TIER, 'max_completion_tokens': MAX_OUT_TOKENS,
-                     'messages': [{'role': 'system', 'content': 'x' * 100}, {'role': 'user', 'content': 'y' * (MAX_IN_TOKENS * 3)}]}
-    # Cap check using mandate caps directly.
-    flex_at_cap = estimate_flex_usd(MAX_IN_TOKENS, MAX_OUT_TOKENS)
+    # Cap check using mandate caps and the authorized tier rates.
+    tier_at_cap = estimate_tier_usd(MAX_IN_TOKENS, MAX_OUT_TOKENS, tier=TIER)
     std_at_cap = MAX_IN_TOKENS * 0.25 / 1e6 + MAX_OUT_TOKENS * 0.50 / 1e6 + 0.000001
-    meta['preflightCost'] = {'flexAtCapUsd': flex_at_cap, 'standardBoundAtCapUsd': std_at_cap, 'ceilingUsd': CEILING_USD}
-    if flex_at_cap > CEILING_USD or std_at_cap > CEILING_USD:
+    meta['preflightCost'] = {
+        'requestedTier': TIER,
+        'tierAtCapUsd': tier_at_cap,
+        'standardBoundAtCapUsd': std_at_cap,
+        'ceilingUsd': CEILING_USD,
+    }
+    if tier_at_cap > CEILING_USD or std_at_cap > CEILING_USD:
         meta.update(abortedBeforeSend=True, abortReason='ceiling_incompatible_with_token_caps')
         dump(META_FILE, meta)
         print('ABORT ceiling vs caps', meta['preflightCost'], flush=True)

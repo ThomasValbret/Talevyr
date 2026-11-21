@@ -1,0 +1,33 @@
+{
+  "sid": "384e65ee-97ca-452a-882c-243a0ab1b972",
+  "commitment": {
+    "promisorActorId": "player_human_1",
+    "beneficiaryActorIds": [
+      "npc_1"
+    ],
+    "text": "Aide ponctuelle",
+    "status": "active",
+    "limits": [
+      "aujourd'hui",
+      "sans entretien régulier"
+    ],
+    "id": "limited-help",
+    "family": "commitment",
+    "updatedAt": "2026-11-21T22:06:07.899128Z",
+    "costLevel": "none",
+    "costBearerActorId": "",
+    "sacrifice": false,
+    "supportType": "",
+    "supportEpisodeId": "",
+    "promisorActorIdName": "Kite Vale",
+    "acceptedByActorIds": [
+      "player_human_1",
+      "npc_1"
+    ],
+    "acceptanceEvidenceByActorId": {
+      "player_human_1": "J'accepte : je peux aider aujourd'hui, sans prendre en charge un entretien régulier.",
+      "npc_1": "Aster Quill accepte cette aide limitée à aujourd'hui, sans entretien régulier."
+    },
+    "acceptedAtSeq": 7
+  }
+}

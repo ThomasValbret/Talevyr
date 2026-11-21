@@ -1,4 +1,48 @@
 {
-  "error": "openai_http_429::{\n  \"error\": {\n    \"message\": \"Flex does not have sufficient resources available to fulfill your request. You can try again later in case more resources are available, or change service_tier=default. Visit the docs at https://platform.openai.com/docs/guides/flex-processing to learn more.\",\n    \"type\": \"resource_unavailable\",\n    \"param\": null,\n    \"code\": \"flex_unavailable\"\n  }\n}",
-  "httpFailed": true
+  "model": "gpt-6-luna",
+  "service_tier": "default",
+  "usage": {
+    "prompt_tokens": 4748,
+    "completion_tokens": 43,
+    "total_tokens": 4791,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4745,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "id": "chatcmpl-EmnVh7FCTI9QbhhGo7TAGvydom7po",
+  "text": "Tu t’es engagé à aider Aster Quill aujourd’hui, de façon ponctuelle, sans assurer d’entretien régulier. C’est tout l’accord : ton aide s’arrête à cette limite.",
+  "cost": {
+    "measuredFromUsageUsd": 0.0012085,
+    "estimated": true,
+    "conservativePreSendBoundUsd": 0.0067855,
+    "tierEstimateAtCapUsd": 0.00171025,
+    "requestedTier": "default",
+    "ceilingUsd": 0.05,
+    "usage": {
+      "prompt_tokens": 4748,
+      "completion_tokens": 43,
+      "total_tokens": 4791,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 4745,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "servedTier": "default",
+    "servedModel": "gpt-6-luna"
+  }
 }
