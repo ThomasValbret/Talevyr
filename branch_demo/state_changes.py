@@ -20,7 +20,18 @@ def requested_change(text):
         return 'move'
     if _possession_intent(text) or _seizure_requested(text):
         return 'possession'
-    if re.search(r'\b(?:je (?:ramasse|prends|depose|jette)|i (?:take|drop|pick up))\b', value):
+    # Include emporte / copy-note production: otherwise GM may narrate a take
+    # without a mandatory state_changes confirmation (scene-blocking for QA).
+    if re.search(
+        r'\b(?:je (?:ramasse|prends|depose|jette|emporte)|j emporte|i (?:take|drop|pick up))\b',
+        value,
+    ):
+        return 'possession'
+    if re.search(r'\bje (?:realise|effectue|fais)\b.{0,100}\bcopie\b', value):
+        return 'possession'
+    if re.search(r'\bje (?:copie|note)\b.{0,80}\b(?:feuillets?|pages?|registre|notes?)\b', value):
+        return 'possession'
+    if re.search(r'\bje range (?:les |mes )?notes\b', value):
         return 'possession'
     return ''
 

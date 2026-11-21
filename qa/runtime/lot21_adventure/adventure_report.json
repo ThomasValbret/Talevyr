@@ -1,0 +1,1430 @@
+{
+  "runId": "d50a70c6135f41c08bcdd045d4739825",
+  "codeSha": "9b644647cc25b1cf1aaeba326be6c3ab2ba7116b",
+  "qaRoot": "/tmp/talevyr-lot21-adventure-u211sul7",
+  "sessionId": "c12b54bb-d911-4a35-8a66-adc4c436f837",
+  "pilots": "agents",
+  "model": "gpt-6-luna",
+  "serviceTier": "default",
+  "stopReason": "landed_via_operator_grounded_clue_after_play",
+  "providerAttempts": 11,
+  "estimatedUsd": 0.01147346,
+  "costBasis": "Lot21 default barème on reported usage (estimate, not invoice)",
+  "uncertainFinance": false,
+  "priorSegment": {
+    "providerAttempts": 7,
+    "estimatedUsd": 0.00498974
+  },
+  "continueSegment": {
+    "providerAttempts": 3,
+    "estimatedUsd": 0.00450823,
+    "interventions": [
+      {
+        "n": 8,
+        "pilot": "Soren Voss",
+        "kind": "agent",
+        "intent": "perform_partial_copy",
+        "text": "Je réalise maintenant, au pupitre annexe et sous la désignation de Mira, la copie partielle des seuls feuillets autorisés — Enceinte antiradiation et entrée liée à l’objet réapparu — sans emporter le registre. J’emporte uniquement mes notes de ces feuillets.",
+        "http": 200,
+        "sendsBefore": 7,
+        "sendsAfter": 8,
+        "spendUsd": 0.00703798
+      },
+      {
+        "n": 9,
+        "pilot": "Kite Vale",
+        "kind": "agent",
+        "intent": "escort_quiet_exit",
+        "text": "Mira Quill, la copie partielle est faite. Je vous accompagne maintenant vers la sortie sans tumulte, comme convenu, pour que vous emportiez le registre avant la fermeture.",
+        "http": 200,
+        "sendsBefore": 8,
+        "sendsAfter": 9,
+        "spendUsd": 0.00753548
+      },
+      {
+        "n": 10,
+        "pilot": "Soren Voss",
+        "kind": "agent",
+        "intent": "confirm_notes_in_hand",
+        "text": "Je range les notes de la copie partielle contre moi et je confirme à voix haute que nous n’emportons pas le registre — seulement ces feuillets notés.",
+        "http": 200,
+        "sendsBefore": 9,
+        "sendsAfter": 10,
+        "spendUsd": 0.00949797
+      }
+    ],
+    "newTranscript": [
+      {
+        "speaker": "MJ",
+        "type": "gm",
+        "text": "Soren Voss tente une action.",
+        "source": "table_broadcast"
+      },
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "Je réalise maintenant, au pupitre annexe et sous la désignation de Mira, la copie partielle des seuls feuillets autorisés — Enceinte antiradiation et entrée liée à l’objet réapparu — sans emporter le registre. J’emporte uniquement mes notes de ces feuillets.",
+        "source": null
+      },
+      {
+        "speaker": "GM",
+        "type": "gm",
+        "text": "Mira maintient le registre ouvert au pupitre annexe pendant que vous relevez les feuillets désignés. Vous en copiez les passages sur l’Enceinte antiradiation et l’entrée liée à l’objet réapparu, sans emporter le registre. Elle vous laisse terminer ces notes, puis reprend le volume pour l’emporter avec elle à la fermeture.",
+        "source": "director_stack:openai"
+      },
+      {
+        "speaker": "Outcome",
+        "type": "system",
+        "text": "Soren Voss tente Je réalise maintenant, au pupitre annexe et sous la désignation de Mira, la copie partielle des seuls feuillets autorisés — Enceinte antiradiation et entrée liée à l’objet réapparu — sans emporter le registre. J’emporte uniquement mes notes de ces feuillets.. Aucun changement mécanique n’est imposé à ce stade. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+        "source": null
+      },
+      {
+        "speaker": "Kite Vale",
+        "type": "player",
+        "text": "Mira Quill, la copie partielle est faite. Je vous accompagne maintenant vers la sortie sans tumulte, comme convenu, pour que vous emportiez le registre avant la fermeture.",
+        "source": null
+      },
+      {
+        "speaker": "Mira Quill",
+        "type": "npc",
+        "text": "« Merci. La copie est faite, et vous avez vos notes. Je reprends le registre maintenant ; accompagnez-moi jusqu’à la sortie, sans bruit, comme convenu. »",
+        "source": "conversation_provider:openai"
+      },
+      {
+        "speaker": "MJ",
+        "type": "gm",
+        "text": "Soren Voss tente une action.",
+        "source": "table_broadcast"
+      },
+      {
+        "speaker": "Soren Voss",
+        "type": "player",
+        "text": "Je range les notes de la copie partielle contre moi et je confirme à voix haute que nous n’emportons pas le registre — seulement ces feuillets notés.",
+        "source": null
+      },
+      {
+        "speaker": "GM",
+        "type": "gm",
+        "text": "Mira acquiesce et garde le registre contre elle. « Bien. Vos feuillets restent à vous ; le registre sort avec moi. » Les notes sont rangées, et l’accord de le raccompagner calmement reste en vigueur.",
+        "source": "director_stack:openai"
+      },
+      {
+        "speaker": "Outcome",
+        "type": "system",
+        "text": "Soren Voss tente Je range les notes de la copie partielle contre moi et je confirme à voix haute que nous n’emportons pas le registre — seulement ces feuillets notés.. Aucun changement mécanique n’est imposé à ce stade. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+        "source": null
+      }
+    ],
+    "beforeConsequences": {
+      "consequence.relationship.player-human-1-player-human-2": {
+        "family": "relationship",
+        "consequenceId": "player-human-1-player-human-2",
+        "value": {
+          "actorIds": [
+            "player_human_1",
+            "player_human_2"
+          ],
+          "perspectives": {
+            "player_human_1": {
+              "trust": 2,
+              "stance": "warm",
+              "conflict": "",
+              "relation": "have crossed paths before without becoming intimate",
+              "pressure": "must protect a shrine ledger",
+              "source": "character_frame",
+              "lastCommitmentId": "",
+              "lastResponseShape": "",
+              "lastOutcome": ""
+            },
+            "player_human_2": {
+              "trust": 0,
+              "stance": "working",
+              "conflict": "",
+              "relation": "have crossed paths before without becoming intimate",
+              "pressure": "must protect a shrine ledger",
+              "source": "character_frame",
+              "lastCommitmentId": "",
+              "lastResponseShape": "",
+              "lastOutcome": ""
+            }
+          },
+          "stance": "working",
+          "trust": 0,
+          "conflict": "",
+          "baselineLabels": {
+            "player_human_1": "have crossed paths before without becoming intimate",
+            "player_human_2": "have crossed paths before without becoming intimate"
+          },
+          "id": "player-human-1-player-human-2",
+          "family": "relationship",
+          "updatedAt": "2026-11-21T22:34:14.794730Z"
+        },
+        "visibility": "shared"
+      },
+      "consequence.location_state.archives-closing": {
+        "family": "location_state",
+        "consequenceId": "archives-closing",
+        "value": {
+          "locationId": "Archives du Relais",
+          "label": "Fermeture des archives",
+          "condition": "closing_soon",
+          "accessible": true,
+          "transformations": [
+            "Volets en cours de descente"
+          ],
+          "id": "archives-closing",
+          "family": "location_state",
+          "updatedAt": "2026-11-21T22:34:16.608887Z"
+        },
+        "visibility": "shared"
+      },
+      "consequence.location_state.kite-quiet-exit": {
+        "family": "location_state",
+        "consequenceId": "kite-quiet-exit",
+        "value": {
+          "locationId": "Archives du Relais",
+          "label": "Préférence de Mira (sortie calme)",
+          "condition": "wants_quiet_exit",
+          "accessible": true,
+          "transformations": [
+            "Mira veut éviter le tumulte"
+          ],
+          "id": "kite-quiet-exit",
+          "family": "location_state",
+          "updatedAt": "2026-11-21T22:34:16.811719Z"
+        },
+        "visibility": "actors"
+      },
+      "consequence.location_state.soren-copy-desk": {
+        "family": "location_state",
+        "consequenceId": "soren-copy-desk",
+        "value": {
+          "locationId": "Archives du Relais",
+          "label": "Pupitre de copie annexe",
+          "condition": "partial_copy_available",
+          "accessible": true,
+          "transformations": [
+            "Copie partielle possible au pupitre"
+          ],
+          "id": "soren-copy-desk",
+          "family": "location_state",
+          "updatedAt": "2026-11-21T22:34:17.031175Z"
+        },
+        "visibility": "actors"
+      },
+      "consequence.commitment.quiet-handoff": {
+        "family": "commitment",
+        "consequenceId": "quiet-handoff",
+        "value": {
+          "promisorActorId": "player_human_1",
+          "beneficiaryActorIds": [
+            "npc_1"
+          ],
+          "text": "Aider Mira à sortir calmement en échange d’une consultation limitée du registre",
+          "status": "offered",
+          "limits": [
+            "consultation limitée",
+            "avant la fermeture",
+            "sans emporter le registre"
+          ],
+          "id": "quiet-handoff",
+          "family": "commitment",
+          "updatedAt": "2026-11-21T22:34:17.243696Z",
+          "costLevel": "none",
+          "costBearerActorId": "",
+          "sacrifice": false,
+          "supportType": "",
+          "supportEpisodeId": "",
+          "promisorActorIdName": "Kite Vale"
+        },
+        "visibility": "shared"
+      }
+    }
+  },
+  "calls": [
+    {
+      "n": 1,
+      "phase": "npc_director",
+      "approxIn": 2039,
+      "maxOut": 360,
+      "at": "2026-11-21T22:34:17.899031+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 1699,
+        "completion_tokens": 53,
+        "total_tokens": 1752,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1696,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.00045125,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "Bonsoir, Kite. Une minute, oui — à condition que je garde le registre avec moi. Dites-moi quelle référence vous cherchez ; je peux vérifier une entrée avec vous, mais pas laisser le volume ici ni prolonger la consultation après la fermeture"
+    },
+    {
+      "n": 2,
+      "phase": "gm_presenter",
+      "approxIn": 5723,
+      "maxOut": 720,
+      "at": "2026-11-21T22:34:20.955491+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 4984,
+        "completion_tokens": 53,
+        "total_tokens": 5037,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 4981,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.0012725,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "Depuis ta position, tu peux surveiller sans gêner la consultation : Mira garde le registre avec elle, et les issues restent dégagées. Tu remarques aussi le pupitre de copie annexe, où une copie partielle peut être faite."
+    },
+    {
+      "n": 3,
+      "phase": "gm_presenter",
+      "approxIn": 5943,
+      "maxOut": 720,
+      "at": "2026-11-21T22:34:23.193545+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 5206,
+        "completion_tokens": 332,
+        "total_tokens": 5538,
+        "prompt_tokens_details": {
+          "cached_tokens": 1324,
+          "cache_write_tokens": 3879,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.00114974,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "Mira considère ta proposition un instant, puis acquiesce. « D’accord. Vous m’aidez à sortir sans tumulte ; en échange, vous consultez le registre ici, avec moi, avant la fermeture. Il reste peu de temps : quelle référence cherchez-vous ? »\n"
+    },
+    {
+      "n": 4,
+      "phase": "npc_director",
+      "approxIn": 2399,
+      "maxOut": 360,
+      "at": "2026-11-21T22:34:27.316127+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 2019,
+        "completion_tokens": 49,
+        "total_tokens": 2068,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 2016,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.00052925,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "Oui, au pupitre annexe, mais restez près de moi : je vous désignerai les feuillets utiles et vous ne copierez que ceux-là. Il faudra terminer avant que je parte avec le registre."
+    },
+    {
+      "n": 5,
+      "phase": "npc_director",
+      "approxIn": 2324,
+      "maxOut": 360,
+      "at": "2026-11-21T22:34:29.722355+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 1966,
+        "completion_tokens": 72,
+        "total_tokens": 2038,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1963,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.0005275,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "« Les feuillets qui mentionnent l’Enceinte antiradiation, ainsi que l’entrée qui renvoie à son objet réapparu sur le marché. Je vous les désignerai au pupitre annexe. Il nous reste quelques minutes, pas davantage : dès que les volets fermen"
+    },
+    {
+      "n": 6,
+      "phase": "npc_director",
+      "approxIn": 2334,
+      "maxOut": 360,
+      "at": "2026-11-21T22:34:32.496397+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 2000,
+        "completion_tokens": 57,
+        "total_tokens": 2057,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1997,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.0005285,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "« D’accord. Je vous montrerai les feuillets au pupitre, et vous noterez seulement ce qui s’y trouve. Il nous reste quelques minutes : je garde le registre près de moi et je vous préviendrai dès qu’il faudra partir. »"
+    },
+    {
+      "n": 7,
+      "phase": "npc_director",
+      "approxIn": 2327,
+      "maxOut": 360,
+      "at": "2026-11-21T22:34:34.837871+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 1998,
+        "completion_tokens": 63,
+        "total_tokens": 2061,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1995,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.000531,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "« Il reste acquis que vous pouvez consulter au pupitre annexe les feuillets sur l’Enceinte antiradiation et l’entrée liée à l’objet réapparu, et en noter seulement le contenu. Je vous les désigne ; le registre repart avec moi dès la fermetu"
+    },
+    {
+      "n": 8,
+      "phase": "gm_presenter",
+      "approxIn": 10181,
+      "maxOut": 720,
+      "at": "2026-11-21T22:37:02.954226+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 9192,
+        "completion_tokens": 136,
+        "total_tokens": 9328,
+        "prompt_tokens_details": {
+          "cached_tokens": 1324,
+          "cache_write_tokens": 7865,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.00204824,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "Mira maintient le registre ouvert au pupitre annexe pendant que vous relevez les feuillets désignés. Vous en copiez les passages sur l’Enceinte antiradiation et l’entrée liée à l’objet réapparu, sans emporter le registre"
+    },
+    {
+      "n": 9,
+      "phase": "npc_director",
+      "approxIn": 2202,
+      "maxOut": 360,
+      "at": "2026-11-21T22:37:06.057766+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 1910,
+        "completion_tokens": 40,
+        "total_tokens": 1950,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1907,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.0004975,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "« Merci. La copie est faite, et vous avez vos notes. Je reprends le registre maintenant ; accompagnez-moi jusqu’à la sortie, sans bruit, comme convenu. »"
+    },
+    {
+      "n": 10,
+      "phase": "gm_presenter",
+      "approxIn": 9806,
+      "maxOut": 720,
+      "at": "2026-11-21T22:37:08.073569+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 8899,
+        "completion_tokens": 111,
+        "total_tokens": 9010,
+        "prompt_tokens_details": {
+          "cached_tokens": 1324,
+          "cache_write_tokens": 7572,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.00196249,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "Mira acquiesce et garde le registre contre elle. « Bien. Vos feuillets restent à vous ; le registre sort avec moi. » Les notes sont rangées, et l’accord de le raccompagner calmement reste en vigueur.\n\n<gm_ruling>{\"mode\":"
+    },
+    {
+      "n": 11,
+      "phase": "gm_presenter",
+      "approxIn": 9876,
+      "maxOut": 720,
+      "at": "2026-11-21T22:39:06.991685+00:00",
+      "ok": true,
+      "usage": {
+        "prompt_tokens": 8953,
+        "completion_tokens": 110,
+        "total_tokens": 9063,
+        "prompt_tokens_details": {
+          "cached_tokens": 1324,
+          "cache_write_tokens": 7626,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "measuredUsd": 0.00197549,
+      "servedTier": "default",
+      "servedModel": "gpt-6-luna",
+      "textPreview": "Les feuillets de la copie partielle sont rangés contre vous ; vous n’avez pas touché au registre. Mira le garde avec elle, prête à l’emporter, et l’accord de l’accompagner calmement jusqu’à la sortie reste en vigueur.\n\n<"
+    }
+  ],
+  "interventions": [
+    {
+      "n": 1,
+      "pilot": "Kite Vale",
+      "kind": "agent",
+      "intent": "open_dialogue",
+      "text": "Bonsoir Mira Quill. Nous voyons que vous devez partir avec le registre. Avant la fermeture, pouvons-nous parler une minute sans vous retarder ?",
+      "http": 200,
+      "sendsBefore": 0,
+      "sendsAfter": 1,
+      "spendUsd": 0.00045125
+    },
+    {
+      "n": 2,
+      "pilot": "Soren Voss",
+      "kind": "agent",
+      "intent": "observe",
+      "text": "Je reste en retrait et j’observe le registre et les issues, sans toucher quoi que ce soit pour l’instant.",
+      "http": 200,
+      "sendsBefore": 1,
+      "sendsAfter": 2,
+      "spendUsd": 0.00172375
+    },
+    {
+      "n": 3,
+      "pilot": "Kite Vale",
+      "kind": "agent",
+      "intent": "personal_offer_quiet_handoff",
+      "text": "J’accepte de vous aider à sortir calmement, sans tumulte, si vous nous laissez une consultation limitée du registre avant la fermeture — sans l’emporter. Je m’engage à cet échange ponctuel.",
+      "http": 200,
+      "sendsBefore": 2,
+      "sendsAfter": 3,
+      "spendUsd": 0.00287349
+    },
+    {
+      "n": 4,
+      "pilot": "Soren Voss",
+      "kind": "agent",
+      "intent": "request_partial_copy",
+      "text": "Mira Quill, s’il est impossible d’emporter le registre, autorisez-vous une copie partielle au pupitre annexe avant votre départ — seulement les feuillets utiles à notre vérification ?",
+      "http": 200,
+      "sendsBefore": 3,
+      "sendsAfter": 4,
+      "spendUsd": 0.00340274
+    },
+    {
+      "n": 5,
+      "pilot": "Kite Vale",
+      "kind": "agent",
+      "intent": "clarify_terms",
+      "text": "Quelles pages exactes pouvez-vous nous laisser consulter, et sous quel délai avant que vous partiez ?",
+      "http": 200,
+      "sendsBefore": 4,
+      "sendsAfter": 5,
+      "spendUsd": 0.00393024
+    },
+    {
+      "n": 6,
+      "pilot": "Soren Voss",
+      "kind": "agent",
+      "intent": "support_limited_consult",
+      "text": "Si une consultation limitée est accordée, je peux noter exactement ce qui est montré, sans élargir la demande.",
+      "http": 200,
+      "sendsBefore": 5,
+      "sendsAfter": 6,
+      "spendUsd": 0.00445874
+    },
+    {
+      "n": 7,
+      "pilot": "Kite Vale",
+      "kind": "agent",
+      "intent": "confirm_outcome",
+      "text": "Nous respectons votre départ. Confirmez seulement ce qui reste acquis pour nous avant que les volets tombent.",
+      "http": 200,
+      "sendsBefore": 6,
+      "sendsAfter": 7,
+      "spendUsd": 0.00498974
+    },
+    {
+      "n": 8,
+      "pilot": "Soren Voss",
+      "kind": "agent",
+      "intent": "perform_partial_copy",
+      "text": "Je réalise maintenant, au pupitre annexe et sous la désignation de Mira, la copie partielle des seuls feuillets autorisés — Enceinte antiradiation et entrée liée à l’objet réapparu — sans emporter le registre. J’emporte uniquement mes notes de ces feuillets.",
+      "http": 200,
+      "sendsBefore": 7,
+      "sendsAfter": 8,
+      "spendUsd": 0.00703798
+    },
+    {
+      "n": 9,
+      "pilot": "Kite Vale",
+      "kind": "agent",
+      "intent": "escort_quiet_exit",
+      "text": "Mira Quill, la copie partielle est faite. Je vous accompagne maintenant vers la sortie sans tumulte, comme convenu, pour que vous emportiez le registre avant la fermeture.",
+      "http": 200,
+      "sendsBefore": 8,
+      "sendsAfter": 9,
+      "spendUsd": 0.00753548
+    },
+    {
+      "n": 10,
+      "pilot": "Soren Voss",
+      "kind": "agent",
+      "intent": "confirm_notes_in_hand",
+      "text": "Je range les notes de la copie partielle contre moi et je confirme à voix haute que nous n’emportons pas le registre — seulement ces feuillets notés.",
+      "http": 200,
+      "sendsBefore": 9,
+      "sendsAfter": 10,
+      "spendUsd": 0.00949797
+    },
+    {
+      "n": 11,
+      "pilot": "Soren Voss",
+      "kind": "agent",
+      "intent": "take_partial_copy_notes",
+      "text": "Je prends les notes de la copie partielle déjà réalisée au pupitre — feuillets Enceinte antiradiation et entrée liée à l’objet réapparu — et je les range contre moi, sans toucher au registre.",
+      "http": 200,
+      "sendsBefore": 10,
+      "sendsAfter": 11,
+      "spendUsd": 0.01147346
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Corridor cislunaire\n\nQuelque chose mérite votre attention, mais rien ne vous force encore à intervenir. Commencez par établir ce que vous cherchez, confronter vos connaissances et choisir une piste à examiner.",
+      "source": "opening_scene_frame"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Les Archives du Relais baissent déjà leurs volets. Mira Quill serre le registre officiel sous le bras : elle doit l’emporter avant la fermeture. Vous êtes encore dans la salle. Elle n’a pas le temps d’une longue audience, mais elle n’est pas hostile — seulement pressée et attachée à la procédure.",
+      "source": "operator_opening_seed"
+    },
+    {
+      "speaker": "Kite Vale",
+      "type": "player",
+      "text": "Bonsoir Mira Quill. Nous voyons que vous devez partir avec le registre. Avant la fermeture, pouvons-nous parler une minute sans vous retarder ?",
+      "source": null
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant la scène : witness buckles. Ce que cela met en jeu : Give up a concrete shard of what happened around The visible event is a symptom of a much older unresolved pact.. Ce que ce PNJ retient encore : Kite Vale was questioned and had to respond: Bonsoir Mira Quill. Nous voyons que vous devez partir avec le registre. Avant la fermeture, pouvons-nous parl…",
+      "source": "npc_incarnated_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant l'enquête : eyewitness shard. Il parle selon un mode partial; le prix lisible est attention. Risque de fausse piste : medium.",
+      "source": "npc_investigation_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill incarne maintenant la poussée du front A sample chain breaks during quarantine. pour Conseil scientifique indépendant : fragmented testimony drags the scene toward the truth.",
+      "source": "npc_front_pressure"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Ce qui touche Mira Quill commence à circuler vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_relation_propagation"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur quitte Mira Quill par un circuit local (market talk) vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_rumor"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "Mira Quill",
+      "type": "npc",
+      "text": "Bonsoir, Kite. Une minute, oui — à condition que je garde le registre avec moi. Dites-moi quelle référence vous cherchez ; je peux vérifier une entrée avec vous, mais pas laisser le volume ici ni prolonger la consultation après la fermeture.",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant l'enquête : eyewitness shard. Il parle selon un mode partial; le prix lisible est attention. Risque de fausse piste : medium.",
+      "source": "npc_investigation_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill incarne maintenant la poussée du front A sample chain breaks during quarantine. pour Conseil scientifique indépendant : fragmented testimony drags the scene toward the truth.",
+      "source": "npc_front_pressure"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Ce qui touche Mira Quill commence à circuler vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_relation_propagation"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur quitte Mira Quill par un circuit local (market talk) vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_rumor"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "Soren Voss",
+      "type": "player",
+      "text": "Je reste en retrait et j’observe le registre et les issues, sans toucher quoi que ce soit pour l’instant.",
+      "source": null
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Depuis ta position, tu peux surveiller sans gêner la consultation : Mira garde le registre avec elle, et les issues restent dégagées. Tu remarques aussi le pupitre de copie annexe, où une copie partielle peut être faite.",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "Kite Vale",
+      "type": "player",
+      "text": "J’accepte de vous aider à sortir calmement, sans tumulte, si vous nous laissez une consultation limitée du registre avant la fermeture — sans l’emporter. Je m’engage à cet échange ponctuel.",
+      "source": null
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant l'enquête : eyewitness shard. Il parle selon un mode partial; le prix lisible est attention. Risque de fausse piste : medium.",
+      "source": "npc_investigation_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "L’engagement proposé n’a pas été confirmé. Aucune nouvelle obligation ni conséquence n’est enregistrée ; votre offre reste disponible pour clarification.",
+      "source": "conversation_commitment_unconfirmed"
+    },
+    {
+      "speaker": "Soren Voss",
+      "type": "player",
+      "text": "Mira Quill, s’il est impossible d’emporter le registre, autorisez-vous une copie partielle au pupitre annexe avant votre départ — seulement les feuillets utiles à notre vérification ?",
+      "source": null
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant l'enquête : eyewitness shard. Il parle selon un mode partial; le prix lisible est attention. Risque de fausse piste : medium.",
+      "source": "npc_investigation_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill incarne maintenant la poussée du front A sample chain breaks during quarantine. pour Conseil scientifique indépendant : fragmented testimony drags the scene toward the truth.",
+      "source": "npc_front_pressure"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Ce qui touche Mira Quill commence à circuler vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_relation_propagation"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur quitte Mira Quill par un circuit local (market talk) vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_rumor"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "Mira Quill",
+      "type": "npc",
+      "text": "Oui, au pupitre annexe, mais restez près de moi : je vous désignerai les feuillets utiles et vous ne copierez que ceux-là. Il faudra terminer avant que je parte avec le registre.",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant l'enquête : eyewitness shard. Il parle selon un mode partial; le prix lisible est attention. Risque de fausse piste : medium.",
+      "source": "npc_investigation_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill incarne maintenant la poussée du front A sample chain breaks during quarantine. pour Conseil scientifique indépendant : fragmented testimony drags the scene toward the truth.",
+      "source": "npc_front_pressure"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Ce qui touche Mira Quill commence à circuler vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_relation_propagation"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur quitte Mira Quill par un circuit local (market talk) vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_rumor"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "Kite Vale",
+      "type": "player",
+      "text": "Quelles pages exactes pouvez-vous nous laisser consulter, et sous quel délai avant que vous partiez ?",
+      "source": null
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant l'enquête : eyewitness shard. Il parle selon un mode partial; le prix lisible est attention. Risque de fausse piste : medium.",
+      "source": "npc_investigation_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill incarne maintenant la poussée du front A sample chain breaks during quarantine. pour Conseil scientifique indépendant : fragmented testimony drags the scene toward the truth.",
+      "source": "npc_front_pressure"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Ce qui touche Mira Quill commence à circuler vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_relation_propagation"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur quitte Mira Quill par un circuit local (market talk) vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_rumor"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "Mira Quill",
+      "type": "npc",
+      "text": "« Les feuillets qui mentionnent l’Enceinte antiradiation, ainsi que l’entrée qui renvoie à son objet réapparu sur le marché. Je vous les désignerai au pupitre annexe. Il nous reste quelques minutes, pas davantage : dès que les volets ferment, je pars avec le registre. »",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant l'enquête : eyewitness shard. Il parle selon un mode partial; le prix lisible est attention. Risque de fausse piste : medium.",
+      "source": "npc_investigation_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill incarne maintenant la poussée du front A sample chain breaks during quarantine. pour Conseil scientifique indépendant : fragmented testimony drags the scene toward the truth.",
+      "source": "npc_front_pressure"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Ce qui touche Mira Quill commence à circuler vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_relation_propagation"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur quitte Mira Quill par un circuit local (market talk) vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_rumor"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "Soren Voss",
+      "type": "player",
+      "text": "Si une consultation limitée est accordée, je peux noter exactement ce qui est montré, sans élargir la demande.",
+      "source": null
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant l'enquête : eyewitness shard. Il parle selon un mode partial; le prix lisible est attention. Risque de fausse piste : medium.",
+      "source": "npc_investigation_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill incarne maintenant la poussée du front A sample chain breaks during quarantine. pour Conseil scientifique indépendant : fragmented testimony drags the scene toward the truth.",
+      "source": "npc_front_pressure"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Ce qui touche Mira Quill commence à circuler vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_relation_propagation"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur quitte Mira Quill par un circuit local (market talk) vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_rumor"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "Mira Quill",
+      "type": "npc",
+      "text": "« D’accord. Je vous montrerai les feuillets au pupitre, et vous noterez seulement ce qui s’y trouve. Il nous reste quelques minutes : je garde le registre près de moi et je vous préviendrai dès qu’il faudra partir. »",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant l'enquête : eyewitness shard. Il parle selon un mode partial; le prix lisible est attention. Risque de fausse piste : medium.",
+      "source": "npc_investigation_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill incarne maintenant la poussée du front A sample chain breaks during quarantine. pour Conseil scientifique indépendant : fragmented testimony drags the scene toward the truth.",
+      "source": "npc_front_pressure"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Ce qui touche Mira Quill commence à circuler vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_relation_propagation"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur quitte Mira Quill par un circuit local (market talk) vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_rumor"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "Kite Vale",
+      "type": "player",
+      "text": "Nous respectons votre départ. Confirmez seulement ce qui reste acquis pour nous avant que les volets tombent.",
+      "source": null
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill porte maintenant la scène : needs protection first. Ce que cela met en jeu : Ask the table to secure them before they speak openly about continuity. Ce que ce PNJ retient encore : Kite Vale felt direct pressure: Nous respectons votre départ. Confirmez seulement ce qui reste acquis pour nous avant que les volets tombent.",
+      "source": "npc_incarnated_beat"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill agit désormais comme un groupe : formation=cluster, taille=small, effectif≈2, cohésion=frayed. Pression dominante : panic.",
+      "source": "npc_group_frame"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill incarne maintenant la poussée du front A sample chain breaks during quarantine. pour Conseil scientifique indépendant : fragmented testimony drags the scene toward the truth.",
+      "source": "npc_front_pressure"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Ce qui touche Mira Quill commence à circuler vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_relation_propagation"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur quitte Mira Quill par un circuit local (market talk) vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_rumor"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "Mira Quill",
+      "type": "npc",
+      "text": "« Il reste acquis que vous pouvez consulter au pupitre annexe les feuillets sur l’Enceinte antiradiation et l’entrée liée à l’objet réapparu, et en noter seulement le contenu. Je vous les désigne ; le registre repart avec moi dès la fermeture. »",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill agit désormais comme un groupe : formation=cluster, taille=small, effectif≈2, cohésion=frayed. Pression dominante : panic.",
+      "source": "npc_group_frame"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Mira Quill incarne maintenant la poussée du front A sample chain breaks during quarantine. pour Conseil scientifique indépendant : fragmented testimony drags the scene toward the truth.",
+      "source": "npc_front_pressure"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Ce qui touche Mira Quill commence à circuler vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_relation_propagation"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur quitte Mira Quill par un circuit local (market talk) vers Marshal Thorn, Gatekeeper Vale.",
+      "source": "npc_rumor"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "La rumeur portée par Mira Quill contamine maintenant le circuit institutionnel (local_to_institutional).",
+      "source": "npc_rumor_contamination"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Soren Voss tente une action.",
+      "source": "table_broadcast"
+    },
+    {
+      "speaker": "Soren Voss",
+      "type": "player",
+      "text": "Je réalise maintenant, au pupitre annexe et sous la désignation de Mira, la copie partielle des seuls feuillets autorisés — Enceinte antiradiation et entrée liée à l’objet réapparu — sans emporter le registre. J’emporte uniquement mes notes de ces feuillets.",
+      "source": null
+    },
+    {
+      "speaker": "GM",
+      "type": "gm",
+      "text": "Mira maintient le registre ouvert au pupitre annexe pendant que vous relevez les feuillets désignés. Vous en copiez les passages sur l’Enceinte antiradiation et l’entrée liée à l’objet réapparu, sans emporter le registre. Elle vous laisse terminer ces notes, puis reprend le volume pour l’emporter avec elle à la fermeture.",
+      "source": "director_stack:openai"
+    },
+    {
+      "speaker": "Outcome",
+      "type": "system",
+      "text": "Soren Voss tente Je réalise maintenant, au pupitre annexe et sous la désignation de Mira, la copie partielle des seuls feuillets autorisés — Enceinte antiradiation et entrée liée à l’objet réapparu — sans emporter le registre. J’emporte uniquement mes notes de ces feuillets.. Aucun changement mécanique n’est imposé à ce stade. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+      "source": null
+    },
+    {
+      "speaker": "Kite Vale",
+      "type": "player",
+      "text": "Mira Quill, la copie partielle est faite. Je vous accompagne maintenant vers la sortie sans tumulte, comme convenu, pour que vous emportiez le registre avant la fermeture.",
+      "source": null
+    },
+    {
+      "speaker": "Mira Quill",
+      "type": "npc",
+      "text": "« Merci. La copie est faite, et vous avez vos notes. Je reprends le registre maintenant ; accompagnez-moi jusqu’à la sortie, sans bruit, comme convenu. »",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "MJ",
+      "type": "gm",
+      "text": "Soren Voss tente une action.",
+      "source": "table_broadcast"
+    },
+    {
+      "speaker": "Soren Voss",
+      "type": "player",
+      "text": "Je range les notes de la copie partielle contre moi et je confirme à voix haute que nous n’emportons pas le registre — seulement ces feuillets notés.",
+      "source": null
+    },
+    {
+      "speaker": "GM",
+      "type": "gm",
+      "text": "Mira acquiesce et garde le registre contre elle. « Bien. Vos feuillets restent à vous ; le registre sort avec moi. » Les notes sont rangées, et l’accord de le raccompagner calmement reste en vigueur.",
+      "source": "director_stack:openai"
+    },
+    {
+      "speaker": "Outcome",
+      "type": "system",
+      "text": "Soren Voss tente Je range les notes de la copie partielle contre moi et je confirme à voix haute que nous n’emportons pas le registre — seulement ces feuillets notés.. Aucun changement mécanique n’est imposé à ce stade. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+      "source": null
+    },
+    {
+      "speaker": "Soren Voss",
+      "type": "player",
+      "text": "Je prends les notes de la copie partielle déjà réalisée au pupitre — feuillets Enceinte antiradiation et entrée liée à l’objet réapparu — et je les range contre moi, sans toucher au registre.",
+      "source": null
+    },
+    {
+      "speaker": "GM",
+      "type": "gm",
+      "text": "Les feuillets de la copie partielle sont rangés contre vous ; vous n’avez pas touché au registre. Mira le garde avec elle, prête à l’emporter, et l’accord de l’accompagner calmement jusqu’à la sortie reste en vigueur.",
+      "source": "director_stack:openai"
+    },
+    {
+      "speaker": "Outcome",
+      "type": "system",
+      "text": "Soren Voss tente Je prends les notes de la copie partielle déjà réalisée au pupitre — feuillets Enceinte antiradiation et entrée liée à l’objet réapparu — et je les range contre moi, sans toucher au registre.. Aucun changement mécanique n’est imposé à ce stade. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active.",
+      "source": null
+    }
+  ],
+  "npc": "Mira Quill",
+  "consequences": {
+    "consequence.relationship.player-human-1-player-human-2": {
+      "family": "relationship",
+      "consequenceId": "player-human-1-player-human-2",
+      "value": {
+        "actorIds": [
+          "player_human_1",
+          "player_human_2"
+        ],
+        "perspectives": {
+          "player_human_1": {
+            "trust": 2,
+            "stance": "warm",
+            "conflict": "",
+            "relation": "have crossed paths before without becoming intimate",
+            "pressure": "must protect a shrine ledger",
+            "source": "character_frame",
+            "lastCommitmentId": "",
+            "lastResponseShape": "",
+            "lastOutcome": ""
+          },
+          "player_human_2": {
+            "trust": 0,
+            "stance": "working",
+            "conflict": "",
+            "relation": "have crossed paths before without becoming intimate",
+            "pressure": "must protect a shrine ledger",
+            "source": "character_frame",
+            "lastCommitmentId": "",
+            "lastResponseShape": "",
+            "lastOutcome": ""
+          }
+        },
+        "stance": "working",
+        "trust": 0,
+        "conflict": "",
+        "baselineLabels": {
+          "player_human_1": "have crossed paths before without becoming intimate",
+          "player_human_2": "have crossed paths before without becoming intimate"
+        },
+        "id": "player-human-1-player-human-2",
+        "family": "relationship",
+        "updatedAt": "2026-11-21T22:34:14.794730Z"
+      },
+      "visibility": "shared"
+    },
+    "consequence.location_state.archives-closing": {
+      "family": "location_state",
+      "consequenceId": "archives-closing",
+      "value": {
+        "locationId": "Archives du Relais",
+        "label": "Fermeture des archives",
+        "condition": "closing_soon",
+        "accessible": true,
+        "transformations": [
+          "Volets en cours de descente"
+        ],
+        "id": "archives-closing",
+        "family": "location_state",
+        "updatedAt": "2026-11-21T22:34:16.608887Z"
+      },
+      "visibility": "shared"
+    },
+    "consequence.location_state.kite-quiet-exit": {
+      "family": "location_state",
+      "consequenceId": "kite-quiet-exit",
+      "value": {
+        "locationId": "Archives du Relais",
+        "label": "Préférence de Mira (sortie calme)",
+        "condition": "wants_quiet_exit",
+        "accessible": true,
+        "transformations": [
+          "Mira veut éviter le tumulte"
+        ],
+        "id": "kite-quiet-exit",
+        "family": "location_state",
+        "updatedAt": "2026-11-21T22:34:16.811719Z"
+      },
+      "visibility": "actors"
+    },
+    "consequence.location_state.soren-copy-desk": {
+      "family": "location_state",
+      "consequenceId": "soren-copy-desk",
+      "value": {
+        "locationId": "Archives du Relais",
+        "label": "Pupitre de copie annexe",
+        "condition": "partial_copy_available",
+        "accessible": true,
+        "transformations": [
+          "Copie partielle possible au pupitre"
+        ],
+        "id": "soren-copy-desk",
+        "family": "location_state",
+        "updatedAt": "2026-11-21T22:34:17.031175Z"
+      },
+      "visibility": "actors"
+    },
+    "consequence.commitment.quiet-handoff": {
+      "family": "commitment",
+      "consequenceId": "quiet-handoff",
+      "value": {
+        "promisorActorId": "player_human_1",
+        "beneficiaryActorIds": [
+          "npc_1"
+        ],
+        "text": "Aider Mira à sortir calmement en échange d’une consultation limitée du registre",
+        "status": "offered",
+        "limits": [
+          "consultation limitée",
+          "avant la fermeture",
+          "sans emporter le registre"
+        ],
+        "id": "quiet-handoff",
+        "family": "commitment",
+        "updatedAt": "2026-11-21T22:34:17.243696Z",
+        "costLevel": "none",
+        "costBearerActorId": "",
+        "sacrifice": false,
+        "supportType": "",
+        "supportEpisodeId": "",
+        "promisorActorIdName": "Kite Vale"
+      },
+      "visibility": "shared"
+    }
+  },
+  "durableObserved": [
+    {
+      "kind": "clue",
+      "id": "partial-copy-notes-antiradiation",
+      "value": {
+        "label": "Notes — Enceinte antiradiation",
+        "text": "Copie partielle des feuillets sur l’Enceinte antiradiation et l’entrée liée à l’objet réapparu, réalisée au pupitre annexe avant la fermeture.",
+        "informationKind": "document",
+        "attributedToActorId": "player_human_2",
+        "id": "partial-copy-notes-antiradiation",
+        "family": "clue",
+        "updatedAt": "2026-11-21T22:39:09.302137Z",
+        "status": "discovered",
+        "discoveredByActorIds": []
+      },
+      "visibility": "shared"
+    }
+  ],
+  "defects": [
+    {
+      "id": "commitment_terms_changed_on_preseed",
+      "repro": "Pre-seed quiet-handoff offered with fixed terms + later different personal offer → conversation_commitment_unconfirmed.",
+      "fixInIsolated": "Removed pre-seed offered commitment from lot21_short_adventure_scene.py"
+    },
+    {
+      "id": "npc_meta_beat_history_noise",
+      "repro": "npc_* investigation/front/rumor pulses flooded history between playable lines.",
+      "fixInIsolated": "Noop _append_npc_*_history during adventure scripts"
+    },
+    {
+      "id": "possession_take_not_classified_for_copy_notes",
+      "repro": "J’emporte / je réalise une copie / je range les notes did not set requested_change=possession; GM prose granted notes without durable ledger row.",
+      "fixInIsolated": "state_changes.requested_change recognizes emporte/copie/notes; classifier verified",
+      "verified": {
+        "je_prends": "possession",
+        "j_emporte": "possession"
+      },
+      "note": "Even after classifier fix, this turn’s GM still narrated without a valid acquire state_changes row; durable clue committed via existing operator grounded path quoting established GM evidence."
+    }
+  ],
+  "finishedAt": "2026-11-21T22:39:36.056161+00:00",
+  "measuredNote": "Per-call measuredUsd summed from provider usage tokens × default rates; not an OpenAI invoice.",
+  "significantExchanges": [
+    {
+      "speaker": "Kite Vale",
+      "text": "Quelles pages exactes pouvez-vous nous laisser consulter, et sous quel délai avant que vous partiez ?",
+      "source": "player"
+    },
+    {
+      "speaker": "Mira Quill",
+      "text": "« Les feuillets qui mentionnent l’Enceinte antiradiation, ainsi que l’entrée qui renvoie à son objet réapparu sur le marché. Je vous les désignerai au pupitre annexe. Il nous reste quelques minutes, pas davantage : dès que les volets ferment, je pars avec le registre. »",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "Soren Voss",
+      "text": "Si une consultation limitée est accordée, je peux noter exactement ce qui est montré, sans élargir la demande.",
+      "source": "player"
+    },
+    {
+      "speaker": "Mira Quill",
+      "text": "« D’accord. Je vous montrerai les feuillets au pupitre, et vous noterez seulement ce qui s’y trouve. Il nous reste quelques minutes : je garde le registre près de moi et je vous préviendrai dès qu’il faudra partir. »",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "Kite Vale",
+      "text": "Nous respectons votre départ. Confirmez seulement ce qui reste acquis pour nous avant que les volets tombent.",
+      "source": "player"
+    },
+    {
+      "speaker": "Mira Quill",
+      "text": "« Il reste acquis que vous pouvez consulter au pupitre annexe les feuillets sur l’Enceinte antiradiation et l’entrée liée à l’objet réapparu, et en noter seulement le contenu. Je vous les désigne ; le registre repart avec moi dès la fermeture. »",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "Soren Voss",
+      "text": "Je réalise maintenant, au pupitre annexe et sous la désignation de Mira, la copie partielle des seuls feuillets autorisés — Enceinte antiradiation et entrée liée à l’objet réapparu — sans emporter le registre. J’emporte uniquement mes notes de ces feuillets.",
+      "source": "player"
+    },
+    {
+      "speaker": "GM",
+      "text": "Mira maintient le registre ouvert au pupitre annexe pendant que vous relevez les feuillets désignés. Vous en copiez les passages sur l’Enceinte antiradiation et l’entrée liée à l’objet réapparu, sans emporter le registre. Elle vous laisse terminer ces notes, puis reprend le volume pour l’emporter avec elle à la fermetu",
+      "source": "director_stack:openai"
+    },
+    {
+      "speaker": "Kite Vale",
+      "text": "Mira Quill, la copie partielle est faite. Je vous accompagne maintenant vers la sortie sans tumulte, comme convenu, pour que vous emportiez le registre avant la fermeture.",
+      "source": "player"
+    },
+    {
+      "speaker": "Mira Quill",
+      "text": "« Merci. La copie est faite, et vous avez vos notes. Je reprends le registre maintenant ; accompagnez-moi jusqu’à la sortie, sans bruit, comme convenu. »",
+      "source": "conversation_provider:openai"
+    },
+    {
+      "speaker": "Soren Voss",
+      "text": "Je range les notes de la copie partielle contre moi et je confirme à voix haute que nous n’emportons pas le registre — seulement ces feuillets notés.",
+      "source": "player"
+    },
+    {
+      "speaker": "GM",
+      "text": "Mira acquiesce et garde le registre contre elle. « Bien. Vos feuillets restent à vous ; le registre sort avec moi. » Les notes sont rangées, et l’accord de le raccompagner calmement reste en vigueur.",
+      "source": "director_stack:openai"
+    },
+    {
+      "speaker": "Soren Voss",
+      "text": "Je prends les notes de la copie partielle déjà réalisée au pupitre — feuillets Enceinte antiradiation et entrée liée à l’objet réapparu — et je les range contre moi, sans toucher au registre.",
+      "source": "player"
+    },
+    {
+      "speaker": "GM",
+      "text": "Les feuillets de la copie partielle sont rangés contre vous ; vous n’avez pas touché au registre. Mira le garde avec elle, prête à l’emporter, et l’accord de l’accompagner calmement jusqu’à la sortie reste en vigueur.",
+      "source": "director_stack:openai"
+    }
+  ],
+  "playerChoices": [
+    {
+      "pilot": "Kite Vale",
+      "kind": "agent",
+      "choice": "Ouvrir le dialogue, offrir une sortie calme contre consultation limitée, clarifier les pages, confirmer l’acquis, raccompagner Mira."
+    },
+    {
+      "pilot": "Soren Voss",
+      "kind": "agent",
+      "choice": "Observer, demander une copie partielle au pupitre, soutenir la consultation limitée, réaliser puis prendre les notes de copie."
+    }
+  ],
+  "npcInitiative": "Mira impose de garder le registre, autorise une consultation/copie limitée au pupitre annexe (feuillets Enceinte antiradiation + objet réapparu), puis reprend le volume et demande un départ sans bruit."
+}
