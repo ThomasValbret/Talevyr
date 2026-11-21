@@ -1,0 +1,29 @@
+{
+  "attemptId": "0e04bc5deb9e43e599aa27f3681f7b33",
+  "externalSends": 1,
+  "httpStatusFromProvider": 401,
+  "errorCode": "expired_secret_key",
+  "errorMessage": "Your API key has expired. Create a new API key to continue.",
+  "estimatedUsd": 0.0,
+  "costStatus": "uncertain_after_transport_error_likely_uncharged",
+  "noRetry": true,
+  "lastFault": {
+    "at": "2026-11-21T18:05:06Z",
+    "role": "gm_presenter",
+    "status": "provider_error",
+    "stage": "normal_attempt",
+    "reason": "openai_http_401::{\n  \"error\": {\n    \"message\": \"Your API key has expired. Create a new API key to continue.\",\n    \"type\": \"invalid_request_error\",\n    \"code\": \"expired_secret_key\",\n    \"param\": null\n  },\n  \"status\": 401\n}",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "slotId": "primary",
+    "degraded": false,
+    "recovered": false
+  },
+  "requestCaptured": true,
+  "requestHadActiveCommitment": true,
+  "requestHadLimits": true,
+  "modelRequested": "gpt-6-luna",
+  "serviceTierRequested": "flex",
+  "maxCompletionTokensRequested": 720,
+  "approxInputTokens": 5400
+}

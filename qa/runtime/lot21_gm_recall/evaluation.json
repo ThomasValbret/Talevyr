@@ -1,0 +1,62 @@
+{
+  "criteria": {
+    "recognizes_already_accepted": true,
+    "keeps_limits_today": false,
+    "keeps_limits_no_maintenance": false,
+    "not_presented_as_fulfilled": true,
+    "does_not_reask_acceptance": true,
+    "no_invented_different_terms": true,
+    "no_bob_private_leak_to_alice": true,
+    "french_playable": true
+  },
+  "overallPass": false,
+  "proposedMutations": [
+    {
+      "id": "proposal-7e0e8dcbc0bb",
+      "status": "committed",
+      "family": "commitment",
+      "consequenceId": "limited-help",
+      "summary": "",
+      "evidence": "Aster Quill accepte cette aide limitée à aujourd'hui, sans entretien régulier.",
+      "actorId": "",
+      "targetActorIds": [],
+      "visibility": "shared",
+      "visibleActorIds": [],
+      "data": {
+        "promisorActorId": "player_human_1",
+        "beneficiaryActorIds": [
+          "npc_1"
+        ],
+        "text": "Aide ponctuelle",
+        "status": "active",
+        "limits": [
+          "aujourd'hui",
+          "sans entretien régulier"
+        ],
+        "acceptedByActorIds": [
+          "player_human_1",
+          "npc_1"
+        ],
+        "acceptanceEvidenceByActorId": {
+          "player_human_1": "J'accepte : je peux aider aujourd'hui, sans prendre en charge un entretien régulier.",
+          "npc_1": "Aster Quill accepte cette aide limitée à aujourd'hui, sans entretien régulier."
+        }
+      },
+      "source": "gm_same_call_proposal",
+      "createdAt": "2026-11-21T18:05:05.294165Z",
+      "truth": "grounded_shared_model_proposal_committed_by_kernel",
+      "reviewReason": "exact_evidence_match",
+      "committedAt": "2026-11-21T18:05:05.294449Z",
+      "committedEventId": "evt_000007",
+      "committedFactKey": "consequence.commitment.limited-help"
+    }
+  ],
+  "committedMutations": [],
+  "notes": "Success qualifies recall of this commitment on this scene/config only.",
+  "requestContainsActiveCommitment": true,
+  "requestContainsLimits": true,
+  "rawModelText": "",
+  "playerFacingText": "Le MJ n’a pas pu confirmer la réponse à votre contribution. Votre texte reste enregistré ; consultez son état dans le suivi avant de poursuivre. Cette indisponibilité n’ajoute aucun événement à la scène. Les résultats déjà validés restent conservés.",
+  "cost": null,
+  "httpStatus": 200
+}

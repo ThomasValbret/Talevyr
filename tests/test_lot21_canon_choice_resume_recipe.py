@@ -1,6 +1,6 @@
 """Lot21 free recipe: canon → player choice → consequences → process resume → GM context.
 
-Uses an isolated disposable DB (lot5 game fixture). Simulated LLM only; no paid provider.
+Uses an isolated disposable QA directory. Simulated LLM only; no paid provider.
 """
 from __future__ import annotations
 
@@ -12,21 +12,65 @@ import tempfile
 from copy import deepcopy
 from pathlib import Path
 
-import pytest
+# Unique disposable QA root BEFORE any DB-bound imports.
+_QA_ROOT = Path(tempfile.mkdtemp(prefix='talevyr-lot21-recipe-'))
+_QA_DB = _QA_ROOT / 'game.sqlite'
+os.environ['DB_PATH'] = str(_QA_DB)
+os.environ.setdefault('TALEVYR_INFERENCE_PAUSED', '1')
+os.environ.setdefault('TALEVYR_SERVER_PROFILE', 'rpg')
 
-from test_talevyr_lot5_integration import game, join, post
-from test_talevyr_lot7 import persist, command
+import pytest
+from fastapi.testclient import TestClient
+from db.database import init_db
 from branch_demo import engine, providers, canonical_consequences as cc
+from branch_demo.router import PlayBootstrapRequest
 from branch_demo.session_authority import issue_capability, authority_snapshot
 from branch_demo.generation_cost import normalize_generation_cost_policy
+from main import app
+from test_talevyr_lot5_integration import join, post
+from test_talevyr_lot7 import persist, command
 
 COMMITMENT_ID = 'limited-help'
 PRIVATE_A_ID = 'aster-paraph'
 PRIVATE_B_ID = 'parcel-lease'
 SHARED_ID = 'archive-door'
 OFFER_TEXT = "J'accepte : je peux aider aujourd'hui, sans prendre en charge un entretien régulier."
-RECEIPT_DIR = Path(__file__).resolve().parents[1] / 'docs' / 'qa'
 RUNTIME_DIR = Path(__file__).resolve().parents[1] / 'qa' / 'runtime' / 'lot21_recipe'
+
+
+def _assert_db_inside_qa() -> Path:
+    db = Path(os.environ['DB_PATH']).resolve()
+    root = _QA_ROOT.resolve()
+    if root not in db.parents and db != root:
+        raise RuntimeError(f'refusing DB outside QA root: {db} not under {root}')
+    return db
+
+
+@pytest.fixture
+def game(monkeypatch):
+    db = _assert_db_inside_qa()
+    db.unlink(missing_ok=True)
+    init_db()
+    monkeypatch.setattr(engine, 'start_async_preparation_worker', lambda *_: None)
+    monkeypatch.setattr(engine, '_tick_async_preparation_state', lambda *a, **k: False)
+    monkeypatch.setattr(engine, 'call_chat_provider', lambda **k: {'text': 'Une porte s’ouvre.'})
+    monkeypatch.delenv('GRAPHWRITE_RPG_TRUSTED_LOCAL_LEGACY', raising=False)
+    created = engine.create_game_session(PlayBootstrapRequest(
+        campaignName='Lot21 recipe', humanPlayers=2, aiPlayers=1, language='fr',
+        scenarioMode='generate', settingGenre='hard_science', gmMode='human_gm',
+        stagedLaunch=True, waitForPlayers=True, managerCode='manager-5', joinCode='join-5',
+        characterAuthorshipMode='ai_assisted_partial', playerBiographySubmissionMode='full_biography',
+        seed=779,
+    ).model_dump())
+    sid = created['sessionId']
+    state = engine._load_session_state(sid)
+    state['lobby']['phase'] = 'character_build'
+    for t in state['asyncPreparation']['tasks'].values():
+        t.update(status='done', progress=1)
+    engine._sessions_api().update_session_workspace_state(sid, json.dumps(state))
+    yield TestClient(app), sid
+    db = _assert_db_inside_qa()
+    db.unlink(missing_ok=True)
 
 
 def open_both(game):
@@ -98,16 +142,33 @@ def player_cc(client, sid, token, actor_id):
     )
 
 
+def _bundle_records(body: dict) -> list:
+    for key in ('canonicalConsequences', 'consequenceSummary', 'summary'):
+        block = body.get(key)
+        if isinstance(block, dict) and isinstance(block.get('records'), list):
+            return block['records']
+    if isinstance(body.get('records'), list):
+        return body['records']
+    return []
+
+
 def ids_in_bundle(body):
-    records = _bundle_records(body)
     out = set()
-    for row in records:
+    for row in _bundle_records(body):
         if isinstance(row, dict):
             out.add(str(row.get('consequenceId') or ''))
             key = str(row.get('key') or '')
             if key.startswith('consequence.'):
                 out.add(key.split('.', 2)[-1])
     return out
+
+
+def _commitment_status(body: dict) -> str | None:
+    for row in _bundle_records(body):
+        if str(row.get('consequenceId') or '') == COMMITMENT_ID or str(row.get('key') or '').endswith(COMMITMENT_ID):
+            value = row.get('value') if isinstance(row.get('value'), dict) else {}
+            return str(value.get('status') or '')
+    return None
 
 
 def seed_scene(client, sid, alice_id, bob_id, npc):
@@ -195,46 +256,21 @@ def acceptance_response(npc_name, alice_id, npc_id):
     return public + '<canonical_consequences>' + json.dumps([row], ensure_ascii=False) + '</canonical_consequences>'
 
 
-def _bundle_records(body: dict) -> list:
-    for key in ('canonicalConsequences', 'consequenceSummary', 'summary'):
-        block = body.get(key)
-        if isinstance(block, dict) and isinstance(block.get('records'), list):
-            return block['records']
-    if isinstance(body.get('records'), list):
-        return body['records']
-    return []
-
-
-def _commitment_status(body: dict) -> str | None:
-    for row in _bundle_records(body):
-        if str(row.get('consequenceId') or '') == COMMITMENT_ID or str(row.get('key') or '').endswith(COMMITMENT_ID):
-            value = row.get('value') if isinstance(row.get('value'), dict) else {}
-            return str(value.get('status') or '')
-    return None
-
-
 def _write_receipt(payload: dict) -> Path:
     RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
-    RECEIPT_DIR.mkdir(parents=True, exist_ok=True)
     raw = RUNTIME_DIR / 'lot21_canon_choice_resume_last.json'
     raw.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8')
     return raw
 
 
 def test_lot21_canon_choice_consequences_resume_and_gm_context(game, monkeypatch):
-    """End-to-end free recipe on disposable QA instance."""
+    """End-to-end free recipe on disposable QA instance (native API + simulated provider)."""
     table = open_both(game)
     c, sid = table['client'], table['sid']
     alice, bob = table['alice'], table['bob']
     state = configure_ai_gm(sid, alice['actorId'])
     npc = state['actors']['npcs'][0]
     npc_name = str(npc.get('name') or 'PNJ')
-
-    # --- Expected visibility contract (defined before execution) ---
-    # A sees: private A, shared door, offered→active commitment
-    # B sees: private B, shared door, shared commitment (not private A)
-    # Private A never in B projection; private B never in A projection
-    # Accepting must yield status=active, never fulfilled
 
     seed_scene(c, sid, alice['actorId'], bob['actorId'], npc)
 
@@ -288,7 +324,6 @@ def test_lot21_canon_choice_consequences_resume_and_gm_context(game, monkeypatch
     assert fact['status'] == 'active', fact
     assert fact['status'] != 'fulfilled'
     assert fact.get('limits') == ["aujourd'hui", 'sans entretien régulier']
-    # Count ledger transitions: offered seed + active accept
     event_ids_before_restart = [
         e['id'] for e in (after.get('canonicalTimeline') or {}).get('events') or []
         if isinstance(e, dict) and e.get('kind') == 'consequence_commitment'
@@ -304,10 +339,8 @@ def test_lot21_canon_choice_consequences_resume_and_gm_context(game, monkeypatch
     assert SHARED_ID in ids_a1 and SHARED_ID in ids_b1
     assert _commitment_status(after_a.json()) == 'active'
     assert _commitment_status(after_b.json()) == 'active'
-    # Non-empty filtered sets prove filtering is not "empty list for everyone"
     assert ids_a1 and ids_b1 and ids_a1 != ids_b1
 
-    # Idempotent replay of the same player command — no second provider call / no double active event
     prompt_count = len(prompts)
     events_before_replay = len(event_ids_before_restart)
     replay = c.post(
@@ -335,8 +368,7 @@ def test_lot21_canon_choice_consequences_resume_and_gm_context(game, monkeypatch
     assert len(event_ids_after_replay) == events_before_replay
     assert after_replay['canonicalConsequenceLedger']['records'][f'consequence.commitment.{COMMITMENT_ID}']['value']['status'] == 'active'
 
-    # --- Real process boundary: stop in-process view, spawn fresh interpreter on same DB ---
-    db_path = os.environ['DB_PATH']
+    db_path = str(_assert_db_inside_qa())
     resume_script = r'''
 import json, os, sys
 os.environ["DB_PATH"] = sys.argv[1]
@@ -353,7 +385,6 @@ key = "consequence.commitment.limited-help"
 fact = state["canonicalConsequenceLedger"]["records"][key]["value"]
 assert fact["status"] == "active", fact
 events = [e for e in state.get("canonicalTimeline", {}).get("events", []) if e.get("kind") == "consequence_commitment"]
-# Actor-scoped summaries after cold load
 sa = __import__("branch_demo.canonical_consequences", fromlist=["cc"]).consequence_summary(state, actor_id=alice_id)
 sb = __import__("branch_demo.canonical_consequences", fromlist=["cc"]).consequence_summary(state, actor_id=bob_id)
 ids_a = {r.get("consequenceId") for r in sa["records"]}
@@ -379,11 +410,11 @@ payload = {
     "commitmentEventCount": len(events),
     "durableFrame": frame,
     "userPromptHasActive": "active" in user_prompt and "limited-help" in (frame + user_prompt),
-    "userPromptHasOfferedOnly": ("offered" in user_prompt and "active" not in frame),
     "gmContextSnippet": gm_fmt[:4000],
     "userPromptSnippet": user_prompt[:6000],
     "idsA": sorted(ids_a),
     "idsB": sorted(ids_b),
+    "contextReconstruction": "helpers rebuilt after cold load; not a captured final provider invocation",
 }
 print(json.dumps(payload, ensure_ascii=False))
 '''
@@ -402,69 +433,11 @@ print(json.dumps(payload, ensure_ascii=False))
     assert resume['userPromptHasActive'] is True
     assert 'limited-help' in resume['durableFrame'] or 'Aide ponctuelle' in resume['durableFrame']
     assert 'active' in resume['durableFrame']
-    # Assembled GM/context must carry canonical status (persisted + present in context)
     combined = resume['durableFrame'] + resume['userPromptSnippet'] + resume['gmContextSnippet']
     assert 'active' in combined
     assert COMMITMENT_ID in combined or 'Aide ponctuelle' in combined
     assert "aujourd'hui" in combined or 'sans entretien' in combined
 
-    transcript = [
-        {'who': 'operator', 'did': 'seed private A/B, shared door, commitment offered'},
-        {'who': 'Alice', 'did': OFFER_TEXT, 'got': 'commitment limited-help → active'},
-        {'who': 'Bob', 'did': 'read canonical-consequences', 'got': 'shared + private B; no private A'},
-        {'who': 'process', 'did': 'cold subprocess reload same DB_PATH', 'got': 'active preserved, no extra commitment events'},
-    ]
-
-    receipt = {
-        'recipe': 'lot21_canon_choice_resume',
-        'testedSha': '5fa62066bce2c0c580972322f5c66dbe31604e4f',
-        'servedBetaShaUnchanged': '778d6d431f412b1c7b293e63694c1c644a022864',
-        'dbPath': db_path,
-        'sessionId': sid,
-        'simulation': {
-            'provider': 'monkeypatched call_chat_provider',
-            'modelLabel': 'gpt-6-luna-sim',
-            'paidExternalCalls': 0,
-            'proofLimit': 'Persisted + present in assembled GM context; not proof of live model use',
-        },
-        'initial': {
-            'privateA': PRIVATE_A_ID,
-            'privateB': PRIVATE_B_ID,
-            'shared': SHARED_ID,
-            'commitment': {'id': COMMITMENT_ID, 'status': 'offered'},
-        },
-        'playerAction': {
-            'actorId': alice['actorId'],
-            'text': OFFER_TEXT,
-            'commandId': command_id,
-            'path': f'POST /api/play/sessions/{sid}/action',
-        },
-        'observedConsequence': {
-            'status': 'active',
-            'notFulfilled': True,
-            'aliceIds': sorted(ids_a1),
-            'bobIds': sorted(ids_b1),
-            'crossActorReadStatus': cross.status_code,
-        },
-        'idempotence': {'duplicateReplay': True, 'extraProviderCalls': 0},
-        'resume': {
-            'operation': 'subprocess cold load of same DB_PATH (process restart, not page reload)',
-            'status': resume['status'],
-            'commitmentEventCount': resume['commitmentEventCount'],
-            'noDoubleApply': resume['commitmentEventCount'] == len(event_ids_after_replay),
-        },
-        'gmAssembledContext': {
-            'durableFramePresent': bool(resume['durableFrame']),
-            'hasActiveStatus': 'active' in combined,
-            'hasCommitmentIdOrTerms': COMMITMENT_ID in combined or 'Aide ponctuelle' in combined,
-            'snippet': resume['durableFrame'][:1500],
-        },
-        'transcript': transcript,
-        'defectsFixed': [],
-    }
-    _write_receipt(receipt)
-
-    # Still offered≠fulfilled: a fulfilled proposal without material evidence must not commit
     trial = deepcopy(after_replay)
     bad = cc.process_gm_consequence_proposals(
         trial,
@@ -494,3 +467,67 @@ print(json.dumps(payload, ensure_ascii=False))
     )
     assert not bad.get('committed')
     assert trial['canonicalConsequenceLedger']['records'][f'consequence.commitment.{COMMITMENT_ID}']['value']['status'] == 'active'
+
+    # Artifact only after all assertions succeed.
+    receipt = {
+        'recipe': 'lot21_canon_choice_resume',
+        'testedSha': 'ce0d8d5ab976764ac9966f6d689149bdbf097582',
+        'servedBetaShaUnchanged': '778d6d431f412b1c7b293e63694c1c644a022864',
+        'qaRoot': str(_QA_ROOT),
+        'dbPath': db_path,
+        'sessionId': sid,
+        'simulation': {
+            'kind': 'native_engine_api_with_simulated_provider',
+            'provider': 'monkeypatched call_chat_provider',
+            'modelLabel': 'gpt-6-luna-sim',
+            'paidExternalCalls': 0,
+            'proofLimit': 'Persisted + reconstructed context components after cold load; not a captured final provider invocation after resume',
+        },
+        'initial': {
+            'privateA': PRIVATE_A_ID,
+            'privateB': PRIVATE_B_ID,
+            'shared': SHARED_ID,
+            'commitment': {'id': COMMITMENT_ID, 'status': 'offered'},
+        },
+        'playerAction': {
+            'actorId': alice['actorId'],
+            'text': OFFER_TEXT,
+            'commandId': command_id,
+            'path': f'POST /api/play/sessions/{sid}/action',
+        },
+        'observedConsequence': {
+            'status': 'active',
+            'notFulfilled': True,
+            'aliceIds': sorted(ids_a1),
+            'bobIds': sorted(ids_b1),
+            'crossActorReadStatus': cross.status_code,
+        },
+        'idempotence': {'duplicateReplay': True, 'extraProviderCalls': 0},
+        'resume': {
+            'operation': 'new Python interpreter loading the same DB_PATH (process restart, not page reload)',
+            'status': resume['status'],
+            'commitmentEventCount': resume['commitmentEventCount'],
+            'noDoubleApply': resume['commitmentEventCount'] == len(event_ids_after_replay),
+            'contextNote': resume.get('contextReconstruction'),
+        },
+        'gmAssembledContext': {
+            'kind': 'reconstructed_helpers_after_cold_load',
+            'durableFramePresent': bool(resume['durableFrame']),
+            'hasActiveStatus': 'active' in combined,
+            'hasCommitmentIdOrTerms': COMMITMENT_ID in combined or 'Aide ponctuelle' in combined,
+            'snippet': resume['durableFrame'][:1500],
+            'notACapturedFinalInvocation': True,
+        },
+        'transcript': [
+            {'who': 'operator', 'did': 'seed private A/B, shared door, commitment offered'},
+            {'who': 'Alice', 'did': OFFER_TEXT, 'got': 'commitment limited-help → active'},
+            {'who': 'Bob', 'did': 'read canonical-consequences', 'got': 'shared + private B; no private A'},
+            {'who': 'process', 'did': 'cold subprocess reload same DB_PATH', 'got': 'active preserved, no extra commitment events'},
+        ],
+        'defectsFixed': [
+            'DB_PATH unique under disposable QA root before imports',
+            'fixture cleanup refuses paths outside QA root',
+            'success artifact written only after all assertions',
+        ],
+    }
+    _write_receipt(receipt)

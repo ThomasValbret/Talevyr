@@ -1,14 +1,16 @@
 {
   "recipe": "lot21_canon_choice_resume",
-  "testedSha": "5fa62066bce2c0c580972322f5c66dbe31604e4f",
+  "testedSha": "ce0d8d5ab976764ac9966f6d689149bdbf097582",
   "servedBetaShaUnchanged": "778d6d431f412b1c7b293e63694c1c644a022864",
-  "dbPath": "/tmp/talevyr_lot5_integration.db",
-  "sessionId": "190798b1-69e7-4058-b342-d41d1b4ff8fd",
+  "qaRoot": "/tmp/talevyr-lot21-recipe-ix_n7a3y",
+  "dbPath": "/tmp/talevyr-lot21-recipe-ix_n7a3y/game.sqlite",
+  "sessionId": "2c5261e8-87bc-4571-aa8d-5e09c5c7f57c",
   "simulation": {
+    "kind": "native_engine_api_with_simulated_provider",
     "provider": "monkeypatched call_chat_provider",
     "modelLabel": "gpt-6-luna-sim",
     "paidExternalCalls": 0,
-    "proofLimit": "Persisted + present in assembled GM context; not proof of live model use"
+    "proofLimit": "Persisted + reconstructed context components after cold load; not a captured final provider invocation after resume"
   },
   "initial": {
     "privateA": "aster-paraph",
@@ -22,8 +24,8 @@
   "playerAction": {
     "actorId": "player_human_1",
     "text": "J'accepte : je peux aider aujourd'hui, sans prendre en charge un entretien régulier.",
-    "commandId": "1061e0975bc049f8a53ac5511a5c61e5",
-    "path": "POST /api/play/sessions/190798b1-69e7-4058-b342-d41d1b4ff8fd/action"
+    "commandId": "5b6e52e8f54a4233bf9e961c2de10f53",
+    "path": "POST /api/play/sessions/2c5261e8-87bc-4571-aa8d-5e09c5c7f57c/action"
   },
   "observedConsequence": {
     "status": "active",
@@ -47,16 +49,19 @@
     "extraProviderCalls": 0
   },
   "resume": {
-    "operation": "subprocess cold load of same DB_PATH (process restart, not page reload)",
+    "operation": "new Python interpreter loading the same DB_PATH (process restart, not page reload)",
     "status": "active",
     "commitmentEventCount": 2,
-    "noDoubleApply": true
+    "noDoubleApply": true,
+    "contextNote": "helpers rebuilt after cold load; not a captured final provider invocation"
   },
   "gmAssembledContext": {
+    "kind": "reconstructed_helpers_after_cold_load",
     "durableFramePresent": true,
     "hasActiveStatus": true,
     "hasCommitmentIdOrTerms": true,
-    "snippet": "Known durable world/commitment consequences (actor-known versions only; an offer is not acceptance, acceptance is not fulfillment):\n[{\"key\": \"consequence.commitment.limited-help\", \"family\": \"commitment\", \"consequenceId\": \"limited-help\", \"value\": {\"promisorActorId\": \"player_human_1\", \"beneficiaryActorIds\": [\"npc_1\"], \"text\": \"Aide ponctuelle\", \"status\": \"active\", \"limits\": [\"aujourd'hui\", \"sans entretien régulier\"], \"id\": \"limited-help\", \"family\": \"commitment\", \"updatedAt\": \"2026-11-21T17:29:28.298354Z\", \"costLevel\": \"none\", \"costBearerActorId\": \"\", \"sacrifice\": false, \"supportType\": \"\", \"supportEpisodeId\": \"\", \"promisorActorIdName\": \"Kite Vale\", \"acceptedByActorIds\": [\"player_human_1\", \"npc_1\"], \"acceptanceEvidenceByActorId\": {\"player_human_1\": \"J'accepte : je peux aider aujourd'hui, sans prendre en charge un entretien régulier.\", \"npc_1\": \"Aster Quill accepte cette aide limitée à aujourd'hui, sans entretien régulier.\"}, \"acceptedAtSeq\": 7}, \"eventId\": \"evt_000007\", \"knowledgeStatus\": \"believed_current\"}, {\"key\": \"consequence.location_state.archive-door\", \"family\": \"location_state\", \"consequenceId\": \"archive-door\", \"value\": {\"locationId\": \"Relais cyclique\", \"label\": \"Porte des archives\", \"condition\": \"ajar\", \"accessible\": true, \"transformations\": [\"Porte entrouverte\"], \"id\": \"archive-door\", \"family\": \"location_state\", \"updatedAt\": \"2026-11-21T17:29:27.779980Z\"}, \"eventId\": \"evt_000005\", \"knowledgeStatus\": \"believed_current\"}, {\"key\": \"consequence.location_state.aster-paraph\","
+    "snippet": "Known durable world/commitment consequences (actor-known versions only; an offer is not acceptance, acceptance is not fulfillment):\n[{\"key\": \"consequence.commitment.limited-help\", \"family\": \"commitment\", \"consequenceId\": \"limited-help\", \"value\": {\"promisorActorId\": \"player_human_1\", \"beneficiaryActorIds\": [\"npc_1\"], \"text\": \"Aide ponctuelle\", \"status\": \"active\", \"limits\": [\"aujourd'hui\", \"sans entretien régulier\"], \"id\": \"limited-help\", \"family\": \"commitment\", \"updatedAt\": \"2026-11-21T18:05:48.849605Z\", \"costLevel\": \"none\", \"costBearerActorId\": \"\", \"sacrifice\": false, \"supportType\": \"\", \"supportEpisodeId\": \"\", \"promisorActorIdName\": \"Kite Vale\", \"acceptedByActorIds\": [\"player_human_1\", \"npc_1\"], \"acceptanceEvidenceByActorId\": {\"player_human_1\": \"J'accepte : je peux aider aujourd'hui, sans prendre en charge un entretien régulier.\", \"npc_1\": \"Aster Quill accepte cette aide limitée à aujourd'hui, sans entretien régulier.\"}, \"acceptedAtSeq\": 7}, \"eventId\": \"evt_000007\", \"knowledgeStatus\": \"believed_current\"}, {\"key\": \"consequence.location_state.archive-door\", \"family\": \"location_state\", \"consequenceId\": \"archive-door\", \"value\": {\"locationId\": \"Relais cyclique\", \"label\": \"Porte des archives\", \"condition\": \"ajar\", \"accessible\": true, \"transformations\": [\"Porte entrouverte\"], \"id\": \"archive-door\", \"family\": \"location_state\", \"updatedAt\": \"2026-11-21T18:05:48.321416Z\"}, \"eventId\": \"evt_000005\", \"knowledgeStatus\": \"believed_current\"}, {\"key\": \"consequence.location_state.aster-paraph\",",
+    "notACapturedFinalInvocation": true
   },
   "transcript": [
     {
@@ -79,5 +84,9 @@
       "got": "active preserved, no extra commitment events"
     }
   ],
-  "defectsFixed": []
+  "defectsFixed": [
+    "DB_PATH unique under disposable QA root before imports",
+    "fixture cleanup refuses paths outside QA root",
+    "success artifact written only after all assertions"
+  ]
 }

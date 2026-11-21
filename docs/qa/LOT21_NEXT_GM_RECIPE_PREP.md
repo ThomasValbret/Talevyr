@@ -21,7 +21,7 @@ Espace / partie **QA synthétique** dédiée (pas les parties historiques person
 | D. Canon après choix | `limited-help` → `active` ; pas de fuite privé ; historique append-only |
 | E. Reprise | Sous-processus froid / même `DB_PATH` → même canon |
 | F. MJ (assemblage) | Cadre durable + prompt user + `gm_presenter` context : statut `active` présent |
-| G. MJ cognitif payant | **préparé, non lancé** (voir reçu) |
+| G. MJ cognitif payant | **1 envoi tenté** — 401 clé expirée ; voir `LOT21_GM_PRESENTER_RECALL_ONCE_RECEIPT.md` |
 
 ## Hors périmètre (toujours)
 

@@ -1,0 +1,36 @@
+{
+  "attemptId": "0e04bc5deb9e43e599aa27f3681f7b33",
+  "codeSha": "ce0d8d5ab976764ac9966f6d689149bdbf097582",
+  "qaRoot": "/tmp/talevyr-lot21-gm-recall-uq8raut8",
+  "dbPath": "/tmp/talevyr-lot21-gm-recall-uq8raut8/game.sqlite",
+  "startedAt": "2026-11-21T18:05:01.918372+00:00",
+  "ceilingUsd": 0.05,
+  "model": "gpt-6-luna",
+  "serviceTier": "flex",
+  "maxInputTokens": 8000,
+  "maxOutputTokens": 1000,
+  "playerText": "Avant de repartir, rappelle-moi notre accord.",
+  "externalSends": 1,
+  "abortedBeforeSend": false,
+  "preflightCost": {
+    "flexAtCapUsd": 0.00125,
+    "standardBoundAtCapUsd": 0.002501,
+    "ceilingUsd": 0.05
+  },
+  "dryRunRoles": [
+    "gm_presenter"
+  ],
+  "dryRunCallCount": 1,
+  "httpStatus": 200,
+  "finishedAt": "2026-11-21T18:05:06.991580+00:00",
+  "requestHasActive": true,
+  "requestHasLimits": true,
+  "overallPass": false,
+  "cost": null,
+  "artifacts": {
+    "request": "/tmp/talevyr-lot21-gm-recall-uq8raut8/artifacts/captured_request.json",
+    "response": "/tmp/talevyr-lot21-gm-recall-uq8raut8/artifacts/model_response.json",
+    "evaluation": "/tmp/talevyr-lot21-gm-recall-uq8raut8/artifacts/evaluation.json",
+    "spend": "/tmp/talevyr-lot21-gm-recall-uq8raut8/spend.json"
+  }
+}
