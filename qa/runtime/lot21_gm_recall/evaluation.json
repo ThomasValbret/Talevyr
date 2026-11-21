@@ -12,7 +12,7 @@
   "overallPass": false,
   "proposedMutations": [
     {
-      "id": "proposal-0154da3c36a5",
+      "id": "proposal-1ccf50ccb261",
       "status": "committed",
       "family": "commitment",
       "consequenceId": "limited-help",
@@ -43,10 +43,10 @@
         }
       },
       "source": "gm_same_call_proposal",
-      "createdAt": "2026-11-21T21:59:43.136305Z",
+      "createdAt": "2026-11-21T22:04:21.259304Z",
       "truth": "grounded_shared_model_proposal_committed_by_kernel",
       "reviewReason": "exact_evidence_match",
-      "committedAt": "2026-11-21T21:59:43.136624Z",
+      "committedAt": "2026-11-21T22:04:21.259595Z",
       "committedEventId": "evt_000007",
       "committedFactKey": "consequence.commitment.limited-help"
     }

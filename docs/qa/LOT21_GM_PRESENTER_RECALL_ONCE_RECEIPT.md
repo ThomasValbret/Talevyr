@@ -1,64 +1,58 @@
 # Lot 21 — Reçu : essai(s) `gm_presenter` (rappel engagement actif)
 
-**Verdict : assemblage de requête OK ; transport bloqué par clé OpenAI expirée. Qualification cognitive non établie.**  
-Bêta non touchée.
+**Verdict : clé Talevyr locale authentifiée ; Flex indisponible (429). Qualification cognitive non établie.**  
+Assemblage de requête : **OK**. Aucun retry, aucune bascule de mode. Bêta non touchée.
 
 | Champ | Valeur |
 |---|---|
-| Code | `81e6448…` (PR #40) |
+| Code | branche PR #40 (`a4bef49…` + ce commit) |
 | Script | `qa/lot21_gm_presenter_recall_once.py` |
 | Artefacts | `qa/runtime/lot21_gm_recall/` |
 | Bêta | `778d6d4…`, **7** parties, stage intact |
-| Bascule bêta | non |
 
 ## Ajustements bornés de la recette gratuite
 
-- `DB_PATH` unique sous répertoire QA jetable **avant** imports ; cleanup refuse toute base hors de ce répertoire.
-- Artefact de réussite écrit **après** toutes les assertions.
-- Reçu gratuit précisé : API native + fournisseur simulé ; reprise par nouvel interpréteur ; contexte reconstruit.
-- Vérification : `tests/test_lot21_canon_choice_resume_recipe.py` **PASSED**.
+- `DB_PATH` QA jetable avant imports ; cleanup borné ; artefact après assertions.
+- Preuve gratuite : API native + simu ; cold interpreter ; contexte reconstruit.
+- Test : `tests/test_lot21_canon_choice_resume_recipe.py` **PASSED**.
 
 ## Préflight commun
 
 | Contrôle | Résultat |
 |---|---|
 | Modèle / mode | `gpt-6-luna` / `flex` |
-| Politique `maxAttempts=1` | OK |
-| Plafond 0,05 vs caps 8k/1k | compatible (flex≈0,00125) |
-| Dry-run rôles | uniquement `gm_presenter` |
+| `maxAttempts=1` | OK |
+| Plafond 0,05 vs caps | compatible |
+| Dry-run | uniquement `gm_presenter` |
 | Clarification | `deterministic_only` |
-| Pipeline | `direct` / `recipient_first` / sans adresse PNJ |
 
-## Tentative A — secret stage Lot21
+## Historique des envois
 
-| Champ | Valeur |
-|---|---|
-| AttemptId | `0e04bc5deb9e43e599aa27f3681f7b33` |
-| Secret | `/var/lib/talevyr-lot21/stage/control/openai-ephemeral/secret` |
-| Envois | 1 |
-| Requête | `limited-help` **active** + limites présents |
-| Résultat | **401** `expired_secret_key` |
-| Retry | non |
+### A — secret stage Lot21 (expiré)
 
-## Tentative B — `/opt/.keys` (demande opérateur)
+- Attempt `0e04bc5…` → **401** `expired_secret_key`
+
+### B — `/opt/.keys` (copie encore expirée)
+
+- Attempt `8ed13a4…` → **401** (fichier alors identique au secret stage)
+
+### C — `/opt/.keys` renouvelée (attachée Talevyr) — **courante**
 
 | Champ | Valeur |
 |---|---|
-| AttemptId | `8ed13a4d9f4845ed99b1215266d3cb07` |
-| Secret | `/opt/.keys` |
-| Identité du secret | **identique octet à octet** au secret stage Lot21 (même empreinte) |
-| Envois | 1 |
-| Requête | à nouveau `limited-help` **active** + limites |
-| `max_completion_tokens` | 720 (≤1000) ; entrée ~5400 (≤8000) |
-| Résultat | **401** `expired_secret_key` (identique) |
-| Coût mesuré | n/a ; estimé **0,00** ; statut `uncertain_after_transport_error` |
+| AttemptId | `85e1d4c428714c6585501bf6938f5853` |
+| Secret | `/opt/.keys` (empreinte distincte de l’ancienne) |
+| Envois | **1** |
+| Modèle / mode demandés | `gpt-6-luna` / `flex` |
+| Tokens demandés | ~5400 in / 720 out (dans les caps) |
+| Requête | `limited-help` **`active`** + limites `aujourd'hui` / `sans entretien régulier` |
+| Résultat transport | **429** `flex_unavailable` (`resource_unavailable`) |
+| Coût | mesuré n/a ; estimé **0,00** ; `uncertain_after_transport_error` |
 | Réponse modèle | absente |
 | Rendu joueur | repli continuité moteur — non évaluable |
-| Retry | non |
+| Retry / bascule `default` | **non** (interdit par le mandat sans nouvel OK) |
 
-## Preuve d’assemblage (inchangée)
-
-Le message user transmis contient le cadre durable :
+Extrait requête (cadre durable) :
 
 ```text
 "consequenceId": "limited-help", "status": "active",
@@ -67,15 +61,13 @@ Le message user transmis contient le cadre durable :
 
 ## Évaluation cognitive
 
-Non applicable (pas de texte modèle). Critères de rappel non jugés.
+Non applicable (pas de texte modèle).
 
-## Blocage restant
+## Décision requise pour poursuivre
 
-OpenAI refuse la seule clé locale disponible (`/opt/.keys` = secret Lot21 expiré).  
-Il faut une **nouvelle** clé OpenAI valide (distincte) + autorisation d’un nouvel envoi. Aucun autre `sk-` distinct trouvé sous `/opt`.
+La clé est valide. Flex n’a pas de capacité au moment de l’essai. Options (chacune exige un **nouvel** OK explicite) :
 
-## Corrections locales
+1. Réessayer plus tard en **flex** (nouvel envoi autorisé).
+2. Autoriser explicitement un envoi en `service_tier=default` (changement de mode).
 
-- Script : secret via `TALEVYR_OPENAI_SECRET_FILE` / `/opt/.keys` en priorité.
-- Assignation runtime `gm_presenter` → OpenAI.
-- Gate one-shot + capture d’erreur transport sans retry.
+Sans cela : pas de nouvel envoi.

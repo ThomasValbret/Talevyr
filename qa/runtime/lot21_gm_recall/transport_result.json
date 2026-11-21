@@ -1,17 +1,19 @@
 {
-  "attemptId": "8ed13a4d9f4845ed99b1215266d3cb07",
+  "attemptId": "85e1d4c428714c6585501bf6938f5853",
   "secretSource": "/opt/.keys",
-  "sameAsLot21EphemeralSecret": true,
+  "secretChangedFromExpiredLot21Copy": true,
   "externalSends": 1,
-  "httpStatusFromProvider": 401,
-  "errorCode": "expired_secret_key",
+  "httpStatusFromProvider": 429,
+  "errorCode": "flex_unavailable",
+  "errorType": "resource_unavailable",
   "estimatedUsd": 0.0,
   "costStatus": "uncertain_after_transport_error",
   "noRetry": true,
+  "noModeSwitch": true,
+  "requestedModel": "gpt-6-luna",
+  "requestedTier": "flex",
   "requestHadActiveCommitment": true,
   "requestHadLimits": true,
-  "modelRequested": "gpt-6-luna",
-  "serviceTierRequested": "flex",
-  "note": "Local /opt/.keys is byte-identical to the expired Lot21 stage ephemeral secret; OpenAI still returns 401.",
-  "recordedAt": "2026-11-21T22:00:16.679015+00:00"
+  "note": "New Talevyr-attached key authenticated; Flex capacity unavailable. Mandate forbids automatic retry or switch to default.",
+  "recordedAt": "2026-11-21T22:04:37.088663+00:00"
 }

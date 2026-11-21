@@ -1,4 +1,4 @@
 {
-  "error": "openai_http_401::{\n  \"error\": {\n    \"message\": \"Your API key has expired. Create a new API key to continue.\",\n    \"type\": \"invalid_request_error\",\n    \"code\": \"expired_secret_key\",\n    \"param\": null\n  },\n  \"status\": 401\n}",
+  "error": "openai_http_429::{\n  \"error\": {\n    \"message\": \"Flex does not have sufficient resources available to fulfill your request. You can try again later in case more resources are available, or change service_tier=default. Visit the docs at https://platform.openai.com/docs/guides/flex-processing to learn more.\",\n    \"type\": \"resource_unavailable\",\n    \"param\": null,\n    \"code\": \"flex_unavailable\"\n  }\n}",
   "httpFailed": true
 }
