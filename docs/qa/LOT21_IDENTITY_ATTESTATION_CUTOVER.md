@@ -1,8 +1,9 @@
 # Lot 21 — Plan d’intervention : attestation portail (sans bascule)
 
-**Statut :** préparation uniquement. **Aucun redémarrage / déploiement** sans accord explicite d’interruption.  
+**Statut :** **déployé et vérifié** le 2026-11-21 (voir `LOT21_IDENTITY_ATTESTATION_CUTOVER_RECEIPT.md`).  
 **Base :** correctif `TALEVYR_BETA_PUBLISH_IDENTITY` + publication hors import module.  
-**Release actuellement servie :** `1a0be34…` (ne pas modifier l’archive immuable ni réécrire manuellement `identity.json`).
+**Release servie :** `778d6d431f412b1c7b293e63694c1c644a022864`.  
+**Rollback documenté :** `1a0be34…` + image `9342ef1d…`.
 
 ## Objectif
 
