@@ -449,15 +449,24 @@ def _portrait_svg(name: str, *, archetype: str, look: str, species: str, theme: 
 
 
 def _choose_name(theme: str, rng: random.Random, used: set[str], fallback_prefix: str) -> str:
-    bank = NAME_BANK.get(theme) or ['Alex', 'Sam', 'Jordan', 'Taylor']
-    for _ in range(24):
-        first = rng.choice(bank)
-        last = rng.choice(['Voss', 'Vale', 'Kane', 'Morrow', 'Ash', 'Fen', 'Drake', 'Serrat'])
-        name = f'{first} {last}'
-        if name not in used:
+    """Compose a person name; do not pick a fixed full proper name from a closed list."""
+    from branch_demo.world_naming import WorldNameLedger
+    genre = {
+        'fantasy': 'fantasy',
+        'grimdark': 'grim_fantasy',
+        'transhuman': 'transhuman_scifi',
+        'mythos': 'mythos_horror',
+        'urban_gothic': 'urban_gothic',
+    }.get(theme, 'fantasy')
+    ledger = WorldNameLedger(seed=rng.randint(1, 10_000_000), language='en', genre=genre, era='medieval')
+    for prior in used:
+        ledger.used.add(str(prior).casefold())
+    for attempt in range(32):
+        name = ledger.name(f'charstudio:{fallback_prefix}:{attempt}:{len(used)}', kind='person', role=fallback_prefix)
+        if name.casefold() not in {u.casefold() for u in used}:
             used.add(name)
             return name
-    value = f'{fallback_prefix} {len(used) + 1}'
+    value = ledger.name(f'charstudio:fallback:{len(used)}', kind='person', role=fallback_prefix)
     used.add(value)
     return value
 

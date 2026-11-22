@@ -491,18 +491,50 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
     characters: list[dict[str, Any]] = []
     npc_rows = [dict(n) for n in (game.get('npcs') or []) if isinstance(n, dict)]
     archetypes = list((GENRE_BLUEPRINTS.get(resolved_genre) or {}).get('archetypes') or ['Witness', 'Guide', 'Rival', 'Keeper'])
+    from branch_demo.world_naming import WorldNameLedger
+    naming_raw = (
+        (game.get('namingLedger') if isinstance(game.get('namingLedger'), dict) else None)
+        or ((foundry.get('namingLedger') if isinstance(foundry, dict) else None))
+        or {}
+    )
+    naming = WorldNameLedger.from_snapshot(naming_raw) if naming_raw else WorldNameLedger(
+        seed=seed,
+        language=str(frame.get('language') or 'fr'),
+        genre=resolved_genre,
+        era=era or 'medieval',
+        tone=tone or 'heroic',
+    )
+    for place in places:
+        if isinstance(place, dict) and place.get('id') and place.get('name'):
+            naming.register_canon(str(place['id']), str(place['name']), kind='place', reason='world_document_place')
+    for npc in npc_rows:
+        if isinstance(npc, dict) and npc.get('name'):
+            naming.register_canon(
+                str(npc.get('id') or npc.get('name')),
+                str(npc.get('name')),
+                kind='person',
+                reason='frame_or_pack_npc',
+            )
     # Population may exceed legacy create_game_session [:8] truncations; selection stays lot-based.
     target_pop = max(12, int((COMPLEXITY_BLUEPRINTS.get(extent) or {}).get('factions') or 4) * 3)
     while len(npc_rows) < target_pop:
         i = len(npc_rows)
         role = archetypes[i % len(archetypes)]
         place = places[i % len(places)] if places else {}
+        family_id = f'family:place:{place.get("id") or i}' if i % 5 == 0 else ''
+        eid = stable_id('char', world_id, 'gen', role, digest=f'{seed + 120 + i:x}')
+        person_name = naming.name(
+            eid, kind='person', role=str(role), function=str(role),
+            family_id=family_id, related_place=str(place.get('name') or ''),
+        )
         npc_rows.append({
-            'name': f'{role} of {place.get("name") or "the marches"} {i + 1}',
+            'id': eid,
+            'name': person_name,
             'role': role,
             'summary': f'{role} tied to {place.get("name") or "the prepared region"}.',
             'knownInfo': [f'Knows a local detail about {place.get("name") or "here"}.'],
             'secrets': [f'Private pressure linked to {place.get("landmark") or place.get("name") or "the site"}.'],
+            'familyId': family_id,
         })
     unresolved_place_refs: list[str] = []
     for idx, npc in enumerate(npc_rows):
@@ -510,8 +542,9 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         place_id, place_issue = _resolve_entity_place_id(npc, places, fallback_index=idx)
         if place_issue:
             unresolved_place_refs.append(f'{npc.get("id") or name}:{place_id}')
+        cid = str(npc.get('id') or stable_id('char', world_id, name, digest=f'{seed + 120 + idx:x}'))
         characters.append({
-            'id': str(npc.get('id') or stable_id('char', world_id, name, digest=f'{seed + 120 + idx:x}')),
+            'id': cid,
             'name': name,
             'role': str(npc.get('role') or 'witness'),
             'summary': str(npc.get('summary') or npc.get('biography') or '')[:800],
@@ -519,8 +552,10 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'secrets': list(npc.get('secrets') or [])[:6],
             'knownInfo': list(npc.get('knownInfo') or npc.get('known_info') or [])[:8],
             'genre': resolved_genre,
+            'familyId': str(npc.get('familyId') or ''),
             **({'placeRefUnresolved': True} if place_issue else {}),
         })
+    naming_snapshot = naming.snapshot()
 
     constraints = _genre_constraints(
         resolved_genre, magic,
@@ -575,6 +610,7 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         'places': places,
         'institutions': institutions,
         'characters': characters,
+        'namingLedger': naming_snapshot,
         'sourcePackId': str(record.get('id') or ''),
         'createdAt': _utc(),
     }
@@ -786,7 +822,7 @@ def run_deterministic_prep_chain(
             'complexityLevel': extent,
             'genre': genre,
             'detailDepth': 'table_ready',
-            'title': f'Prepared world ({genre}/{extent})',
+            'language': 'fr',
         })
         world_doc = build_world_document_from_frame(frame, extent=extent, seed=seed, genre=genre)
         _accept_step(plan, 'physical_world', {
@@ -816,7 +852,10 @@ def run_deterministic_prep_chain(
     world_doc = ((steps.get('present_state') or {}).get('artifact') or {}).get('worldDocument')
     if not isinstance(world_doc, dict):
         # Rebuild from physical_world if resume mid-chain without present_state artifact body
-        frame = generate_world_frame({'seed': seed, 'complexityLevel': extent, 'genre': genre, 'detailDepth': 'table_ready'})
+        frame = generate_world_frame({
+            'seed': seed, 'complexityLevel': extent, 'genre': genre,
+            'detailDepth': 'table_ready', 'language': 'fr',
+        })
         world_doc = build_world_document_from_frame(frame, extent=extent, seed=seed, genre=genre)
 
     world_ready = world_readiness(world_doc, extent=extent)
@@ -2244,6 +2283,7 @@ def _frame_result_from_selected_pack(
         'detailDepth': str(frame.get('detailDepth') or 'table_ready'),
         'title': title,
         'description': str(game.get('summary') or world_snap.get('summary') or world_snap.get('description') or ''),
+        'language': str(frame.get('language') or world_snap.get('language') or 'fr'),
     })
     gen_record = generated.get('record') if isinstance(generated.get('record'), dict) else {}
     gen_game = gen_record.get('game') if isinstance(gen_record.get('game'), dict) else {}

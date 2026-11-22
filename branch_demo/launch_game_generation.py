@@ -178,9 +178,11 @@ def _world_generation_payload(intent: dict[str, Any], *, seed: int, language: st
     magic = DEFAULT_MAGIC_BY_SETTING.get(setting, 'none')
     tech = DEFAULT_TECH_BY_SETTING.get(setting, 'iron')
     secrecy = 'hidden_orders' if {'investigation', 'horror'} & set(game_types) else 'open'
+    # Title is composed inside generate_world_frame unless the table/pack supplies one.
+    authored_title = str(intent.get('worldTitle') or intent.get('title') or '').strip()
     return {
         'id': f'generated_world_{seed}',
-        'title': ({'realistic':'Les chemins du quotidien','fantasy':'Les terres des serments','cyberpunk':'La cité des réseaux','steampunk':'Les cités de vapeur','hard_science':'Les routes du vide','science_fiction':'Les mondes du relais'}[setting] if str(language).startswith('fr') else ''),
+        'title': authored_title,
         'seed': seed,
         'genre': SETTING_TO_WORLD_GENRE[setting],
         'era': str(intent.get('era') or ERA_DEFAULTS[setting]),
