@@ -1398,9 +1398,14 @@ def enrich_world_from_provider_foundry(
                 merged_routes = [r for r in (existing.get('routes') or []) if isinstance(r, dict)]
                 for route in routes:
                     if isinstance(route, dict):
-                        merged_routes.append(dict(route))
+                        stamped = dict(route)
+                        stamped.setdefault('source', 'provider_world_foundry')
+                        merged_routes.append(stamped)
                     elif str(route).strip():
-                        merged_routes.append({'to': str(route).strip()})
+                        merged_routes.append({
+                            'to': str(route).strip(),
+                            'source': 'provider_world_foundry',
+                        })
                 existing['routes'] = merged_routes[:8]
                 if existing.get('kind') == 'region':
                     existing['kind'] = 'route_node'
@@ -2654,13 +2659,25 @@ def _iter_established_routes(
     for place in world_doc.get('places') or []:
         if not isinstance(place, dict):
             continue
-        authored = bool(place.get('authorProvided') or place.get('source') in {'author', 'pack', 'authored'})
         for route in place.get('routes') or []:
             if not isinstance(route, dict):
                 continue
             origin, dest, status = _route_endpoints_resolved(
                 origin_place=place, route=route, by_id=by_id, by_name=by_name,
             )
+            route_authored = bool(
+                route.get('authorProvided')
+                or str(route.get('source') or '') in {'author', 'pack', 'authored'}
+            )
+            route_foundry = str(route.get('source') or '') in {
+                'provider_world_foundry', 'foundry', 'world_foundry',
+            }
+            if route_authored:
+                priority, source = 0, 'author'
+            elif route_foundry:
+                priority, source = 2, 'foundry'
+            else:
+                priority, source = 1, 'place'
             rows.append({
                 'origin': origin,
                 'destination': dest,
@@ -2668,8 +2685,8 @@ def _iter_established_routes(
                 'distance': route.get('distance') or route.get('duration'),
                 'accessCondition': route.get('accessCondition') or route.get('access'),
                 'ordinaryUse': route.get('ordinaryUse'),
-                'priority': 0 if authored or route.get('authorProvided') else 1,
-                'source': 'author' if authored or route.get('authorProvided') else 'place',
+                'priority': priority,
+                'source': source,
                 'raw': route,
             })
     if isinstance(foundry, dict):
@@ -2697,7 +2714,8 @@ def _iter_established_routes(
                     'source': 'foundry',
                     'raw': route,
                 })
-    rows.sort(key=lambda r: int(r.get('priority') or 99))
+    # Priority 0 is author — must not fall through `or 99` (0 is falsy).
+    rows.sort(key=lambda r: int(r['priority']) if r.get('priority') is not None else 99)
     return rows
 
 
@@ -2707,6 +2725,150 @@ def _travel_from_resolved_route(route_row: dict[str, Any], tmpl: dict[str, str])
         'accessCondition': str(route_row.get('accessCondition') or tmpl['access']),
         'ordinaryUse': str(route_row.get('ordinaryUse') or tmpl['ordinaryUse']),
     }
+
+
+def _explicit_travel_token(value: Any) -> str:
+    return str(value or '').strip()
+
+
+def _merge_travel_for_pair(
+    *,
+    world_doc: dict[str, Any],
+    foundry: dict[str, Any] | None,
+    pair: frozenset[str],
+    tmpl: dict[str, str],
+) -> tuple[dict[str, str], str, dict[str, str]]:
+    """Preserve explicit higher-priority fields; fill gaps from lower sources.
+
+    Priority order is already encoded in ``_iter_established_routes``
+    (author → place → foundry). Genre defaults fill only still-empty fields.
+    """
+    travel = {
+        'duration': tmpl['duration'],
+        'accessCondition': tmpl['access'],
+        'ordinaryUse': tmpl['ordinaryUse'],
+    }
+    provenance = {
+        'duration': 'genre_default',
+        'accessCondition': 'genre_default',
+        'ordinaryUse': 'genre_default',
+    }
+    for row in _iter_established_routes(world_doc, foundry=foundry):
+        if row.get('status') != 'resolved':
+            continue
+        if _pair_ids(row.get('origin'), row.get('destination')) != pair:
+            continue
+        source = str(row.get('source') or 'resolved_route')
+        candidates = {
+            'duration': _explicit_travel_token(row.get('distance')),
+            'accessCondition': _explicit_travel_token(row.get('accessCondition')),
+            'ordinaryUse': _explicit_travel_token(row.get('ordinaryUse')),
+        }
+        for field, explicit in candidates.items():
+            if not explicit:
+                continue
+            if provenance[field] != 'genre_default':
+                # Higher-priority source already set this field.
+                continue
+            travel[field] = explicit
+            provenance[field] = source
+    # Primary travelSource: first non-genre field source, else genre_default.
+    primary = next(
+        (provenance[f] for f in ('duration', 'accessCondition', 'ordinaryUse') if provenance[f] != 'genre_default'),
+        'genre_default',
+    )
+    return travel, primary, provenance
+
+
+def _usage_witness_profile(ordinary_use: str, tmpl: dict[str, str]) -> dict[str, Any]:
+    """Derive routine / fact framing from accepted ordinary use (not genre alone)."""
+    use = str(ordinary_use or '').casefold()
+    if any(token in use for token in (
+        'audience', 'invitation', 'conseil', 'council', 'hearing', 'summons', 'summoned',
+    )):
+        return {
+            'routine': 'holds the invitation list and ushers summoned parties for the council window',
+            'factReason': 'kept the invitation roster for that audience window',
+            'factPattern': (
+                'On {link}, {witness} keeps the invitation roster between {from_place} and {to_place}: '
+                'who was summoned on their window is known and can arrange an audience, confirm a summons, '
+                'or find who answered the council.'
+            ),
+            'roleHints': ('clerk', 'herald', 'usher', 'secretary', 'mediator', 'council', 'conseil', 'chancellor'),
+            'institutionHints': ('council', 'conseil', 'assembly', 'board', 'chamber'),
+            'initiativeHints': ('request an audience', 'confirm a summons', 'find who answered the council'),
+            'usageKind': 'council_invitation',
+        }
+    # Avoid bare "relief" — fantasy watch-relief defaults must keep crossing language.
+    if any(token in use for token in (
+        'technical relief', 'crew relief', 'relève technique', 'hand-off', 'handoff',
+        'technical', 'crew', 'airlock', 'cycle board', 'pressurization',
+        'delivery', 'deliveries', 'maintenance shift',
+    )) or ('cycle' in use and any(t in use for t in ('board', 'lock', 'crew', 'airlock'))):
+        return {
+            'routine': 'works the cycle board and logs who passes during their technical relief shift',
+            'factReason': 'stood the duty board for that technical relief window',
+            'factPattern': (
+                'On {link}, {witness} keeps the cycle board between {from_place} and {to_place}: '
+                'who used the passage on their relief shift is logged and can be asked for a meeting, '
+                'a delivery, or a missing hand-off.'
+            ),
+            'roleHints': ('engineer', 'tech', 'technician', 'dock', 'lock', 'crew', 'mechanic', 'ops'),
+            'institutionHints': ('dock', 'ops', 'maintenance', 'engineering', 'airlock'),
+            'initiativeHints': ('ask for a meeting', 'trace a delivery', 'find a missing hand-off'),
+            'usageKind': 'technical_relief',
+        }
+    return {
+        'routine': tmpl['routine'],
+        'factReason': tmpl['factReason'],
+        'factPattern': tmpl['factPattern'],
+        'roleHints': (),
+        'institutionHints': (),
+        'initiativeHints': ('find someone', 'arrange a meeting', 'confirm a delivery'),
+        'usageKind': 'genre_default',
+    }
+
+
+def _pick_witness_for_usage(
+    *,
+    characters: list[dict[str, Any]],
+    institutions: list[dict[str, Any]],
+    place_ids: set[str],
+    profile: dict[str, Any],
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """Prefer inhabitants / institutions that actually serve the accepted usage at the places."""
+    role_hints = tuple(str(x).casefold() for x in (profile.get('roleHints') or ()))
+    inst_hints = tuple(str(x).casefold() for x in (profile.get('institutionHints') or ()))
+
+    def _role_blob(row: dict[str, Any]) -> str:
+        return ' '.join(
+            str(row.get(k) or '') for k in ('role', 'title', 'summary', 'name', 'temperament')
+        ).casefold()
+
+    local_chars = [
+        c for c in characters
+        if str(c.get('placeId') or '') in place_ids or not place_ids
+    ] or list(characters)
+    witness = None
+    if role_hints:
+        for char in local_chars:
+            blob = _role_blob(char)
+            if any(h in blob for h in role_hints):
+                witness = char
+                break
+    if witness is None and local_chars:
+        witness = local_chars[0]
+
+    institution = None
+    if inst_hints:
+        for inst in institutions:
+            blob = _role_blob(inst)
+            if any(h in blob for h in inst_hints):
+                institution = inst
+                break
+    if institution is None and institutions:
+        institution = institutions[0]
+    return witness, institution
 
 
 def build_playable_region(
@@ -2737,47 +2899,38 @@ def build_playable_region(
     link_label = f"{place_a.get('name')} ↔ {place_b.get('name')}"
     pair = _pair_ids(place_a, place_b)
 
-    # Inherit duration/access only after BOTH ends resolve to this link pair.
+    # Inherit field-by-field only after BOTH ends resolve to this link pair.
     # Broken or unexplored proposals never overwrite the playable link travel.
+    travel_full, travel_source, travel_provenance = _merge_travel_for_pair(
+        world_doc=world_doc, foundry=foundry, pair=pair, tmpl=tmpl,
+    )
     travel = {
-        'duration': tmpl['duration'],
-        'accessCondition': tmpl['access'],
+        'duration': travel_full['duration'],
+        'accessCondition': travel_full['accessCondition'],
     }
-    ordinary_use = tmpl['ordinaryUse']
-    travel_source = 'genre_default'
-    for row in _iter_established_routes(world_doc, foundry=foundry):
-        if row.get('status') != 'resolved':
-            continue
-        if _pair_ids(row.get('origin'), row.get('destination')) != pair:
-            continue
-        inherited = _travel_from_resolved_route(row, tmpl)
-        travel = {
-            'duration': inherited['duration'],
-            'accessCondition': inherited['accessCondition'],
-        }
-        ordinary_use = inherited['ordinaryUse']
-        travel_source = str(row.get('source') or 'resolved_route')
-        break
+    ordinary_use = travel_full['ordinaryUse']
+    usage_profile = _usage_witness_profile(ordinary_use, tmpl)
 
-    # Dependent actor: prefer a character already tied to either place, else first character, else institution.
-    witness = None
-    for char in characters:
-        if str(char.get('placeId') or '') in {str(place_a.get('id')), str(place_b.get('id'))}:
-            witness = char
-            break
-    if witness is None and characters:
-        witness = characters[0]
-    institution = institutions[0] if institutions else None
+    place_ids = {str(place_a.get('id') or ''), str(place_b.get('id') or '')}
+    witness, institution = _pick_witness_for_usage(
+        characters=characters,
+        institutions=institutions,
+        place_ids=place_ids,
+        profile=usage_profile,
+    )
     dependent = {
         'characterId': str((witness or {}).get('id') or ''),
         'characterName': str((witness or {}).get('name') or ''),
         'institutionId': str((institution or {}).get('id') or ''),
         'institutionName': str((institution or {}).get('name') or ''),
-        'routine': tmpl['routine'],
+        'routine': str(usage_profile.get('routine') or tmpl['routine']),
         'dependsOnLinkId': link_id,
+        'usageKind': str(usage_profile.get('usageKind') or ''),
+        'initiativeHints': list(usage_profile.get('initiativeHints') or [])[:4],
     }
     fact_id = stable_id('fact', link_id, 'witness', digest=f'{seed + 23:x}')
-    fact_text = tmpl['factPattern'].format(
+    fact_pattern = str(usage_profile.get('factPattern') or tmpl['factPattern'])
+    fact_text = fact_pattern.format(
         link=link_label,
         witness=str((witness or {}).get('name') or 'the local keeper'),
         from_place=str(place_a.get('name') or 'the first site'),
@@ -2787,11 +2940,12 @@ def build_playable_region(
         'id': fact_id,
         'text': fact_text,
         'knownByCharacterId': str((witness or {}).get('id') or ''),
-        'reason': tmpl['factReason'],
+        'reason': str(usage_profile.get('factReason') or tmpl['factReason']),
         'linkId': link_id,
         'fromPlaceId': str(place_a.get('id') or ''),
         'toPlaceId': str(place_b.get('id') or ''),
         'usefulWithoutScenarioHook': True,
+        'usageKind': str(usage_profile.get('usageKind') or ''),
     }
     region = {
         'version': 'playable_region_v1',
@@ -2810,6 +2964,7 @@ def build_playable_region(
             'travel': travel,
             'ordinaryUse': ordinary_use,
             'travelSource': travel_source,
+            'travelProvenance': travel_provenance,
         },
         'dependentActor': dependent,
         'witnessFact': fact,
@@ -2849,6 +3004,8 @@ def attach_playable_region_to_world(
                 'ordinaryUse': link.get('ordinaryUse'),
                 'linkId': link.get('id'),
                 'destinationStatus': 'resolved',
+                'travelSource': link.get('travelSource'),
+                'travelProvenance': deepcopy(link.get('travelProvenance') or {}),
             })
             place['routes'] = routes[:6]
         elif pid == to_id:
@@ -2862,6 +3019,8 @@ def attach_playable_region_to_world(
                 'ordinaryUse': link.get('ordinaryUse'),
                 'linkId': link.get('id'),
                 'destinationStatus': 'resolved',
+                'travelSource': link.get('travelSource'),
+                'travelProvenance': deepcopy(link.get('travelProvenance') or {}),
             })
             place['routes'] = routes[:6]
     # Witness-only knowledge: do not broadcast the fact to the whole cast.
@@ -2909,12 +3068,16 @@ def playable_region_for_prompt(world_doc: dict[str, Any] | None) -> dict[str, An
             'travel': deepcopy(link.get('travel') or {}),
             'ordinaryUse': link.get('ordinaryUse'),
             'travelSource': link.get('travelSource'),
+            'travelProvenance': deepcopy(link.get('travelProvenance') or {}),
         },
         'dependentActor': {
             'characterId': dependent.get('characterId'),
             'characterName': dependent.get('characterName'),
             'institutionId': dependent.get('institutionId'),
+            'institutionName': dependent.get('institutionName'),
             'routine': dependent.get('routine'),
+            'usageKind': dependent.get('usageKind'),
+            'initiativeHints': list(dependent.get('initiativeHints') or [])[:4],
         },
         'witnessFact': {
             'id': fact.get('id'),
@@ -2922,6 +3085,7 @@ def playable_region_for_prompt(world_doc: dict[str, Any] | None) -> dict[str, An
             'knownByCharacterId': fact.get('knownByCharacterId'),
             'reason': fact.get('reason'),
             'usefulWithoutScenarioHook': True,
+            'usageKind': fact.get('usageKind'),
         },
     }
 

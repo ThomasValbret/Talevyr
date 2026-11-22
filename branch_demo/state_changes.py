@@ -73,6 +73,7 @@ def _assert_playable_link_allows_move(state, *, origin: str, destination: str) -
     """Reject arrival across a playable link that a location_state consequence has closed.
 
     Other routes from the same origin remain usable when they are not that link.
+    Origin/destination may be a place name or a stable placeId (resume often pins ids).
     """
     try:
         from branch_demo.world_prep_contract import (
@@ -89,14 +90,41 @@ def _assert_playable_link_allows_move(state, *, origin: str, destination: str) -
     if not access.get('ready') or access.get('accessible', True):
         return
     region = playable_region_for_prompt(world)
-    places = {
+    places_by_id = {
         str(p.get('id') or ''): str(p.get('name') or '')
         for p in (region.get('places') or [])
-        if isinstance(p, dict)
+        if isinstance(p, dict) and p.get('id')
+    }
+    # Also index full accepted world places so resume ids outside the compact region resolve.
+    for place in (world.get('places') or []) if isinstance(world, dict) else []:
+        if isinstance(place, dict) and place.get('id'):
+            places_by_id.setdefault(str(place.get('id') or ''), str(place.get('name') or ''))
+    places_by_name = {
+        name.casefold(): pid
+        for pid, name in places_by_id.items()
+        if name
     }
     from_id = str(access.get('fromPlaceId') or '')
     to_id = str(access.get('toPlaceId') or '')
-    names = {places.get(from_id, ''), places.get(to_id, ''), str(access.get('label') or '')}
+
+    def _canonical_place_id(ref: str) -> str:
+        raw = str(ref or '').strip()
+        if not raw:
+            return ''
+        if raw in places_by_id:
+            return raw
+        return str(places_by_name.get(raw.casefold()) or '')
+
+    origin_id = _canonical_place_id(origin)
+    dest_id = _canonical_place_id(destination)
+    ends = {x for x in (from_id, to_id) if x}
+    if origin_id and dest_id and origin_id in ends and dest_id in ends and origin_id != dest_id:
+        raise ValueError(
+            f"Passage indisponible ({access.get('condition') or 'sealed'}). "
+            f"Utilisez un autre accès du lieu."
+        )
+    # Name-only fallback when ids cannot be resolved (label fragments, aliases).
+    names = {places_by_id.get(from_id, ''), places_by_id.get(to_id, ''), str(access.get('label') or '')}
     origin_n = normalized(origin)
     dest_n = normalized(destination)
     endpoints = {normalized(n) for n in names if n}

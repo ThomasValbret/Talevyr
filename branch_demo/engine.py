@@ -25491,7 +25491,13 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
         )
         return fallback_text, 'engine_resolved_effect_fallback', default_ruling
     fallback_text = _minimum_continuity_text_from_state(state, anchor=continuity_anchor, failure_reason=fallback_reason)
-    if fallback_reason == 'Destination absente ou imprécise.':
+    if 'Passage indisponible' in str(fallback_reason or ''):
+        fallback_text = (
+            f"{fallback_reason} Votre personnage reste à sa position actuelle ; le passage fermé n’est pas traversé."
+            if _is_french(state) else
+            f"{fallback_reason} Your character stays at the current position; the closed passage is not crossed."
+        )
+    elif fallback_reason == 'Destination absente ou imprécise.':
         fallback_text = ('Le lieu que vous désignez ne permet pas de confirmer votre destination. Précisez le lieu ou le repère visé avant de poursuivre. Votre personnage reste à sa position actuelle ; votre demande est conservée.' if _is_french(state) else
                          'The place you refer to does not identify a confirmed destination. Specify the place or landmark before proceeding. Your character stays at the current position and your request is saved.')
     _record_runtime_fault_event(
