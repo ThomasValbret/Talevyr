@@ -32,12 +32,21 @@ from branch_demo.world_prep_contract import (
     accepted_scenario_document,
     accepted_world_document,
     apply_recorded_world_event,
+    build_scenario_document,
+    build_world_document_from_frame,
+    enrich_scenario_from_provider_plan,
+    enrich_world_from_provider_foundry,
+    enrich_world_from_session_actors,
     project_knowledge_for_capability,
+    resolve_place_references,
+    scenario_readiness,
     simulate_llm_creative_critique_response,
     simulate_llm_npc_cast_response,
     simulate_llm_scenario_plan_response,
     simulate_llm_world_foundry_response,
+    sync_accepted_scenario_after_cast,
 )
+from branch_demo.world_studio import generate_world_frame
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -200,14 +209,133 @@ def test_llm_productions_enrich_accepted_world_and_scenario(monkeypatch):
     assert set(scenario['regionPlaceIds']) <= {p['id'] for p in world['places']}
     assert set(scenario['castCharacterIds']) <= {c['id'] for c in world['characters']}
     assert scenario.get('creativeProvenance', {}).get('providerScenarioPlan') is True
+    # Narrative geography must resolve to foundry places, not unrelated pack leftovers.
+    region_names = {
+        str(p.get('name') or '')
+        for p in world['places']
+        if p.get('id') in set(scenario['regionPlaceIds'])
+    }
+    assert expected_region in region_names
+    assert scenario.get('centralPlaceId') in set(scenario['regionPlaceIds'])
+    for place in scenario['playablePlaces']:
+        for opp in place.get('opportunities') or []:
+            assert isinstance(opp, dict)
+            assert opp.get('id') or opp.get('approachId')
+            assert str(opp.get('consequence')) != 'None'
+    for approach in scenario['openApproaches']:
+        assert isinstance(approach, dict)
+        assert approach.get('consequenceKind')
+        assert str(approach.get('consequence')) != 'None'
+        assert approach.get('exhaustive') is False
+    for dev in scenario['possibleDevelopments']:
+        if str(dev.get('ifPlayersAct')) == str(dev.get('ifPlayersIgnore')):
+            assert str(dev.get('invariantReason') or '').strip()
+    assert scenario_readiness(scenario, world)['ready'] is True
 
-    # Cast enrichment lands without truncating population.
+    # Cast enrichment lands without truncating population; scenario cast refreshed after npc_and_cast.
     char_names = [str(c.get('name') or '') for c in world['characters']]
     assert expected_extra in char_names
+    assert scenario.get('castSync', {}).get('castCount', 0) >= len(scenario['castCharacterIds']) or scenario.get('importantNpcs')
 
     ctx = build_role_context(state, role='gm_presenter', include_gm_secrets=True)
     assert ctx['acceptedWorldPrep']['world']['worldId'] == world['worldId']
     assert ctx['acceptedWorldCallContext']['storedCharacterCount'] == len(world['characters'])
+
+
+def test_example_seed_scenario_geography_approaches_and_cast_coherence():
+    """Regression against the published Lot23 example failure modes (seed 2310)."""
+    seed = 2310
+    genre = 'fantasy'
+    primary = _sim_token(genre, 'region', seed, 0)
+    secondary = _sim_token(genre, 'region', seed, 1)
+    frame = generate_world_frame({
+        'seed': seed, 'complexityLevel': 'medium', 'genre': genre,
+        'detailDepth': 'table_ready', 'title': 'Les terres des serments',
+    })
+    world = build_world_document_from_frame(frame, extent='medium', seed=seed, genre=genre)
+    # Duplicate-name characters to prove cast updates do not clobber by label alone.
+    world['characters'].append({
+        'id': 'char.dup-a', 'name': 'Figure 0', 'role': 'witness', 'secrets': ['old-a'], 'knownInfo': [], 'objectives': [],
+    })
+    world['characters'].append({
+        'id': 'char.dup-b', 'name': 'Figure 0', 'role': 'rival', 'secrets': ['old-b'], 'knownInfo': [], 'objectives': [],
+    })
+    foundry = simulate_llm_world_foundry_response(genre=genre, seed=seed, choice_tags=['generate', 'medium'])
+    world = enrich_world_from_provider_foundry(world, foundry, None, seed=seed)
+    plan = simulate_llm_scenario_plan_response(genre=genre, seed=seed, choice_tags=['generate', 'medium'])
+    scenario = build_scenario_document(
+        world_doc=world,
+        campaign_pack={'title': plan['title']},
+        seed=seed + 17,
+        player_character_ids=['player_human_1'],
+    )
+    scenario = enrich_scenario_from_provider_plan(
+        scenario, world, plan,
+        player_rows=[{'id': 'player_human_1', 'name': 'PJ', 'privateObjective': 'Tenir'}],
+        npc_cast=None,
+    )
+
+    resolution = resolve_place_references(world, [primary, secondary])
+    assert not resolution['ambiguous'] and not resolution['unresolved']
+    assert set(scenario['regionPlaceIds']) == set(resolution['resolvedIds']) or set(resolution['resolvedIds']) <= set(scenario['regionPlaceIds'])
+    assert scenario['centralPlaceId'] in set(scenario['regionPlaceIds'])
+    assert scenario['centralPlaceId'] == resolution['resolvedIds'][0]
+    # Must not keep unrelated early pack places as the scenario region when the plan names foundry sites.
+    region_names = {
+        str(p.get('name') or '')
+        for p in world['places'] if p.get('id') in set(scenario['regionPlaceIds'])
+    }
+    assert primary in region_names and secondary in region_names
+    assert 'Northmarch' not in region_names
+    assert 'Pilgrim Vale' not in region_names
+
+    for approach in scenario['openApproaches']:
+        assert isinstance(approach, dict)
+        assert str(approach.get('consequence')) not in {'None', 'none', ''}
+        assert approach.get('consequenceKind') in {'possible', 'cost_or_risk', 'intentional_none', 'undetermined'}
+        assert approach.get('exhaustive') is False
+    for place in scenario['playablePlaces']:
+        assert place['placeId'] in set(scenario['regionPlaceIds'])
+        assert all(isinstance(opp, dict) for opp in place['opportunities'])
+        assert not any(isinstance(opp, str) for opp in place['opportunities'])
+    for dev in scenario['possibleDevelopments']:
+        if dev['ifPlayersAct'] == dev['ifPlayersIgnore']:
+            assert str(dev.get('invariantReason') or '').strip()
+        else:
+            assert dev['ifPlayersAct'] != dev['ifPlayersIgnore']
+
+    ready = scenario_readiness(scenario, world)
+    assert ready['ready'] is True, ready['missing']
+
+    cast = simulate_llm_npc_cast_response(genre=genre, seed=seed)
+    # Ambiguous Figure 0 update must not rewrite either duplicate.
+    before_secrets = {
+        c['id']: list(c.get('secrets') or [])
+        for c in world['characters'] if c.get('name') == 'Figure 0'
+    }
+    state = {
+        'actors': {'npcs': [
+            {'id': 'char.dup-a', 'name': 'Figure 0', 'secrets': ['old-a']},
+            {'id': 'char.dup-b', 'name': 'Figure 0', 'secrets': ['old-b']},
+            {'id': 'char.guide', 'name': _sim_token(genre, 'figure', seed, 9), 'providerAgenda': 'Trade once', 'providerSecret': 'sketch'},
+        ]},
+        'preparedScenario': {'providerNpcCast': cast},
+    }
+    synced_world = enrich_world_from_session_actors(world, state, seed=seed + 281)
+    after = {c['id']: c for c in synced_world['characters'] if c.get('id') in before_secrets}
+    assert after['char.dup-a']['secrets'] == before_secrets['char.dup-a']
+    assert after['char.dup-b']['secrets'] == before_secrets['char.dup-b']
+    guide = next(c for c in synced_world['characters'] if c.get('name') == _sim_token(genre, 'figure', seed, 9))
+    guide_id = guide['id']
+    synced_scenario = sync_accepted_scenario_after_cast(scenario, synced_world, cast)
+    assert guide_id in set(synced_scenario['castCharacterIds']) or any(
+        row.get('characterId') == guide_id for row in synced_scenario.get('importantNpcs') or []
+    )
+    # Identities preserved through sync.
+    assert synced_scenario['scenarioId'] == scenario['scenarioId']
+    assert synced_scenario['centralPlaceId'] == scenario['centralPlaceId']
+    assert synced_scenario['regionPlaceIds'] == scenario['regionPlaceIds']
+    assert scenario_readiness(synced_scenario, synced_world)['ready'] is True
 
 
 def test_world_event_preserves_ids_and_secrets_use_capability_frontier(monkeypatch):

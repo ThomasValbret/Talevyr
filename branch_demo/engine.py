@@ -4182,7 +4182,11 @@ def _normalize_provider_scenario_plan(payload: dict[str, Any]) -> dict[str, Any]
         name = str(item.get('name') or item.get('label') or '').strip()
         pressure = str(item.get('pressure') or item.get('threat') or item.get('agenda') or '').strip()
         if name or pressure:
-            fronts.append({'name': name or 'front', 'pressure': pressure or 'pressure pending'})
+            front = {'name': name or 'front', 'pressure': pressure or 'pressure pending'}
+            for key in ('ifPlayersAct', 'ifPlayersIgnore', 'invariantReason', 'factionInitiative', 'independentOfPlayers'):
+                if item.get(key) is not None and str(item.get(key) or '').strip() != '':
+                    front[key] = item.get(key)
+            fronts.append(front)
 
     beats = []
     for item in beats_raw[:8]:
@@ -4191,20 +4195,38 @@ def _normalize_provider_scenario_plan(payload: dict[str, Any]) -> dict[str, Any]
         label = str(item.get('label') or item.get('name') or '').strip()
         purpose = str(item.get('purpose') or item.get('effect') or item.get('text') or '').strip()
         if label or purpose:
-            beats.append({'label': label or 'beat', 'purpose': purpose or 'push the table toward a visible choice'})
+            beat = {'label': label or 'beat', 'purpose': purpose or 'push the table toward a visible choice'}
+            if item.get('consequence') is not None:
+                beat['consequence'] = deepcopy(item.get('consequence'))
+            if item.get('consequenceKind'):
+                beat['consequenceKind'] = str(item.get('consequenceKind'))
+            beats.append(beat)
 
     hooks = [str(item).strip() for item in hooks_raw[:8] if str(item).strip()]
     memory = [str(item).strip() for item in memory_raw[:8] if str(item).strip()]
+    region_refs = []
+    for item in list(row.get('regionPlaceRefs') or row.get('placeRefs') or row.get('focusPlaces') or [])[:8]:
+        if isinstance(item, dict):
+            token = str(item.get('id') or item.get('placeId') or item.get('name') or item.get('ref') or '').strip()
+        else:
+            token = str(item or '').strip()
+        if token:
+            region_refs.append(token)
+    approaches = [deepcopy(item) for item in list(row.get('openApproaches') or row.get('approaches') or [])[:8] if isinstance(item, dict) or str(item).strip()]
     plan = {
         'version': 'provider_scenario_plan_v1',
         'title': str(row.get('title') or '').strip(),
         'summary': str(row.get('summary') or row.get('premise') or '').strip(),
         'tone': str(row.get('tone') or '').strip(),
         'openingPressure': str(row.get('openingPressure') or row.get('opening') or '').strip(),
+        'openingLocation': str(row.get('openingLocation') or row.get('centralPlace') or row.get('primaryPlace') or '').strip(),
+        'regionPlaceRefs': region_refs,
+        'openApproaches': approaches,
         'fronts': fronts,
         'beats': beats,
         'npcHooks': hooks,
         'memorySeeds': memory,
+        'leadWeb': [deepcopy(item) for item in list(row.get('leadWeb') or [])[:6] if isinstance(item, dict)],
         'raw': row,
     }
     evidence_count = sum(1 for value in [plan['summary'], plan['openingPressure'], fronts, beats, hooks, memory] if bool(value))
@@ -5258,17 +5280,23 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             state['preparationArtifacts'] = store
             return True
         provider_cast = prepared.get('providerNpcCast') if isinstance(prepared.get('providerNpcCast'), dict) else {}
-        # Fold cast enrichments into accepted world characters (same DAG, no parallel orchestrator).
+        # Fold cast enrichments into accepted world + refresh scenario cast facts (same DAG).
         from branch_demo.world_prep_contract import (
             accepted_world_document,
             enrich_world_from_session_actors,
             ensure_world_prep_store,
+            sync_accepted_scenario_after_cast,
         )
         world_doc = accepted_world_document(state)
+        store_wp = ensure_world_prep_store(state)
         if isinstance(world_doc, dict):
             synced = enrich_world_from_session_actors(world_doc, state, seed=int(state.get('seed') or 0) + 281)
-            store_wp = ensure_world_prep_store(state)
             store_wp['acceptedWorld'] = synced
+            scenario_doc = store_wp.get('acceptedScenario') if isinstance(store_wp.get('acceptedScenario'), dict) else None
+            if isinstance(scenario_doc, dict):
+                store_wp['acceptedScenario'] = sync_accepted_scenario_after_cast(
+                    scenario_doc, synced, provider_cast if provider_cast else None
+                )
             store_wp['updatedAt'] = now
             state['worldPrep'] = store_wp
         artifact['summary'] = 'Cast checkpointed through provider branch.' if provider_cast else 'Cast checkpointed through local/disabled NPC bootstrap branch.'
@@ -5280,6 +5308,7 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             'providerNpcUpdates': len(provider_cast.get('npcUpdates') or []) if provider_cast else 0,
             'providerCastNotes': len(provider_cast.get('castNotes') or []) if provider_cast else 0,
             'acceptedWorldCharacterCount': len(((state.get('worldPrep') or {}).get('acceptedWorld') or {}).get('characters') or []),
+            'acceptedScenarioCastCount': len((((state.get('worldPrep') or {}).get('acceptedScenario') or {}).get('castCharacterIds') or [])),
         }
         connector['currentBinding'] = str(branch.get('status') or connector.get('currentBinding') or '')
         connector['fallback'] = 'local_bootstrap_only_when_provider_not_required'

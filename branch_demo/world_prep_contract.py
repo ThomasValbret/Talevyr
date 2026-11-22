@@ -203,26 +203,93 @@ def scenario_readiness(scenario_doc: dict[str, Any], world_doc: dict[str, Any]) 
     if len(approaches) < 2:
         missing.append('openApproaches')
     else:
-        # Approaches must declare distinct consequences when structured.
         structured = [a for a in approaches if isinstance(a, dict)]
-        if structured:
-            consequences = [str(a.get('consequence') or a.get('outcome') or '').strip() for a in structured]
-            if any(not c for c in consequences):
-                missing.append('approach_missing_consequence')
-            elif len(set(consequences)) < 2:
+        if len(structured) < 2:
+            missing.append('approaches_not_structured')
+        else:
+            consequence_keys: list[str] = []
+            for approach in structured:
+                if not str(approach.get('id') or '').strip():
+                    missing.append('approach_missing_id')
+                kind = str(approach.get('consequenceKind') or '').strip()
+                text = str(approach.get('consequence') or approach.get('outcome') or '').strip()
+                if _is_empty_consequence_token(text) or text == 'None':
+                    missing.append('approach_none_consequence')
+                elif kind and kind not in CONSEQUENCE_KINDS:
+                    missing.append(f'approach_bad_consequence_kind:{kind}')
+                elif not kind:
+                    missing.append('approach_missing_consequence_kind')
+                else:
+                    consequence_keys.append(f'{kind}:{text.casefold()}')
+            if consequence_keys and len(set(consequence_keys)) < 2:
                 missing.append('approaches_not_distinct')
+            if any(a.get('exhaustive') is True for a in structured):
+                missing.append('approaches_marked_exhaustive')
     optional = scenario_doc.get('optionalThreads') if isinstance(scenario_doc.get('optionalThreads'), list) else []
     if optional and not any(isinstance(t, dict) and t.get('required') is False for t in optional):
         missing.append('optional_threads_unmarked')
     causal = scenario_doc.get('causalSituation') if isinstance(scenario_doc.get('causalSituation'), dict) else {}
     if not str(causal.get('summary') or '').strip():
         missing.append('causalSituation')
+    # Central intrigue place must sit inside accessible scenario geography.
+    geo = scenario_doc.get('geographyResolution') if isinstance(scenario_doc.get('geographyResolution'), dict) else {}
+    if geo.get('ambiguous'):
+        missing.append('ambiguous_place_refs')
+    if geo.get('unresolved'):
+        missing.append('unresolved_place_refs')
+    central_ids = [str(x) for x in (geo.get('centralPlaceIds') or []) if str(x).strip()]
+    if not central_ids:
+        central_token = str(
+            causal.get('centralPlaceId')
+            or causal.get('placeId')
+            or scenario_doc.get('centralPlaceId')
+            or ''
+        ).strip()
+        if central_token:
+            central_ids = [central_token]
+    for pid in central_ids:
+        if pid not in world_place_ids:
+            missing.append(f'central_place_unknown:{pid}')
+        elif region_ids and pid not in set(region_ids):
+            missing.append(f'central_place_outside_region:{pid}')
     playable = scenario_doc.get('playablePlaces') if isinstance(scenario_doc.get('playablePlaces'), list) else []
     if region_ids and len(playable) < 1:
         missing.append('playablePlaces')
+    else:
+        playable_ids = {str(p.get('placeId') or '') for p in playable if isinstance(p, dict)}
+        for pid in region_ids:
+            if pid not in playable_ids:
+                missing.append(f'playable_missing_region:{pid}')
+        for row in playable:
+            if not isinstance(row, dict):
+                missing.append('playable_shape')
+                continue
+            opps = row.get('opportunities')
+            if not isinstance(opps, list) or not opps:
+                missing.append('playable_opportunities_missing')
+                continue
+            for opp in opps:
+                if not isinstance(opp, dict):
+                    missing.append('playable_opportunity_not_structured')
+                    break
+                if not str(opp.get('id') or opp.get('approachId') or '').strip():
+                    missing.append('playable_opportunity_missing_id')
+                if _is_empty_consequence_token(opp.get('consequence')) or str(opp.get('consequence')) == 'None':
+                    missing.append('playable_opportunity_none_consequence')
     developments = scenario_doc.get('possibleDevelopments') if isinstance(scenario_doc.get('possibleDevelopments'), list) else []
     if len(developments) < 1:
         missing.append('possibleDevelopments')
+    else:
+        for dev in developments:
+            if not isinstance(dev, dict):
+                missing.append('development_shape')
+                continue
+            act = str(dev.get('ifPlayersAct') or '').strip()
+            ignore = str(dev.get('ifPlayersIgnore') or '').strip()
+            if not act or not ignore:
+                missing.append('development_missing_branch')
+            elif act == ignore and not str(dev.get('invariantReason') or '').strip():
+                missing.append('development_invariant_undocumented')
     if not isinstance(scenario_doc.get('ifIgnored'), dict) or not str((scenario_doc.get('ifIgnored') or {}).get('summary') or '').strip():
         missing.append('ifIgnored')
     return {
@@ -238,6 +305,11 @@ def scenario_readiness(scenario_doc: dict[str, Any], world_doc: dict[str, Any]) 
             'developments': len(developments),
         },
         'validationKind': 'structural',
+        'geographyResolution': {
+            'ambiguous': list(geo.get('ambiguous') or []),
+            'unresolved': list(geo.get('unresolved') or []),
+            'centralPlaceIds': central_ids,
+        },
     }
 
 
@@ -430,7 +502,10 @@ def build_scenario_document(
 ) -> dict[str, Any]:
     places = [p for p in (world_doc.get('places') or []) if isinstance(p, dict)]
     characters = [c for c in (world_doc.get('characters') or []) if isinstance(c, dict)]
-    region_ids = [str(p['id']) for p in places[: max(1, region_count)]]
+    # Prefer foundry / route_node places when present; pack order alone is not narrative truth.
+    preferred = [p for p in places if str(p.get('source') or '') == 'provider_world_foundry']
+    ordered_places = preferred + [p for p in places if p not in preferred]
+    region_ids = [str(p['id']) for p in ordered_places[: max(1, region_count)]]
     cast_ids = [str(c['id']) for c in characters[: max(2, cast_count)]]
     pc_ids = [str(x) for x in (player_character_ids or []) if str(x).strip()]
     attach_ids = [str(x) for x in (attachment_character_ids or []) if str(x).strip()]
@@ -444,42 +519,63 @@ def build_scenario_document(
     hooks = list(preview.get('entryFrames') or preview.get('openingVariations') or game.get('hooks') or [])
     approaches: list[dict[str, Any]] = []
     for idx, item in enumerate(hooks[:6]):
-        if isinstance(item, dict):
-            text = str(item.get('text') or item.get('label') or item.get('summary') or item.get('visibleHook') or '').strip()
-        else:
-            text = str(item).strip()
-        if text:
-            approaches.append({
-                'id': stable_id('approach', scenario_id, text[:40], digest=f'{seed + 10 + idx:x}'),
-                'label': text[:240],
-                'consequence': str(item.get('consequence') if isinstance(item, dict) else '')[:240]
-                or f'Consequence path {idx + 1}: alters pressure at a concrete place.',
-            })
+        normalized = normalize_approach(item, scenario_id=scenario_id, idx=idx, seed=seed)
+        if normalized:
+            approaches.append(normalized)
     visible = str(preview.get('visibleHook') or '').strip()
     if visible and not any(a.get('label') == visible[:240] for a in approaches):
-        approaches.insert(0, {
+        approaches.insert(0, normalize_approach(
+            {
+                'label': visible[:240],
+                'consequence': {
+                    'kind': 'cost_or_risk',
+                    'text': 'Engagement public qui déplace l’attention d’une faction.',
+                },
+            },
+            scenario_id=scenario_id,
+            idx=0,
+            seed=seed + 9,
+        ) or {
             'id': stable_id('approach', scenario_id, 'visible', digest=f'{seed + 9:x}'),
             'label': visible[:240],
-            'consequence': 'Public commitment that shifts faction attention.',
+            'consequence': 'Engagement public qui déplace l’attention d’une faction.',
+            'consequenceKind': 'cost_or_risk',
+            'exhaustive': False,
         })
     if len(approaches) < 2:
         approaches = [
-            {
-                'id': stable_id('approach', scenario_id, 'negotiate', digest=f'{seed + 11:x}'),
-                'label': 'Négocier avec les figures présentes sur place.',
-                'consequence': 'Gagne un allié local mais expose une dette publique.',
-            },
-            {
-                'id': stable_id('approach', scenario_id, 'observe', digest=f'{seed + 12:x}'),
-                'label': 'Observer discrètement un site persistant avant d’agir.',
-                'consequence': 'Conserve la discrétion mais laisse avancer une horloge adverse.',
-            },
-            {
-                'id': stable_id('approach', scenario_id, 'side', digest=f'{seed + 13:x}'),
-                'label': 'Suivre une piste secondaire facultative sans bloquer l’objectif.',
-                'consequence': 'Ouvre une intrigue optionnelle sans résoudre le front principal.',
-            },
+            normalize_approach(
+                {
+                    'label': 'Négocier avec les figures présentes sur place.',
+                    'consequence': {
+                        'kind': 'cost_or_risk',
+                        'text': 'Gagne un allié local mais expose une dette publique.',
+                    },
+                },
+                scenario_id=scenario_id, idx=0, seed=seed + 11,
+            ),
+            normalize_approach(
+                {
+                    'label': 'Observer discrètement un site persistant avant d’agir.',
+                    'consequence': {
+                        'kind': 'possible',
+                        'text': 'Conserve la discrétion mais laisse avancer une horloge adverse.',
+                    },
+                },
+                scenario_id=scenario_id, idx=1, seed=seed + 12,
+            ),
+            normalize_approach(
+                {
+                    'label': 'Suivre une piste secondaire facultative sans bloquer l’objectif.',
+                    'consequence': {
+                        'kind': 'possible',
+                        'text': 'Ouvre une intrigue optionnelle sans résoudre le front principal.',
+                    },
+                },
+                scenario_id=scenario_id, idx=2, seed=seed + 13,
+            ),
         ]
+        approaches = [a for a in approaches if isinstance(a, dict)]
     # Bind stakes to real PCs when available, else to cast attachments.
     stake_targets = pc_ids or attach_ids or cast_ids
     stakes = []
@@ -859,6 +955,296 @@ def _merge_unique_entries(existing: list[Any], incoming: list[Any], *, keyfn) ->
     return out
 
 
+_EMPTY_CONSEQUENCE_TOKENS = frozenset({'', 'none', 'null', 'nil', 'n/a', 'na'})
+CONSEQUENCE_KINDS = ('possible', 'cost_or_risk', 'intentional_none', 'undetermined')
+
+
+def _is_empty_consequence_token(value: Any) -> bool:
+    if value is None:
+        return True
+    return str(value).strip().casefold() in _EMPTY_CONSEQUENCE_TOKENS
+
+
+def normalize_consequence(raw: Any, *, default_kind: str = 'possible', default_text: str = '') -> dict[str, Any]:
+    """Structured consequence. Never stores the literal string \"None\" as text."""
+    kind = default_kind if default_kind in CONSEQUENCE_KINDS else 'possible'
+    text = str(default_text or '').strip()
+    if isinstance(raw, dict):
+        raw_kind = str(raw.get('kind') or raw.get('consequenceKind') or '').strip()
+        if raw_kind in CONSEQUENCE_KINDS:
+            kind = raw_kind
+        candidate = raw.get('text', raw.get('summary', raw.get('label', raw.get('consequence'))))
+        if not _is_empty_consequence_token(candidate):
+            text = str(candidate).strip()[:320]
+        elif raw.get('intentionalNone') is True or kind == 'intentional_none':
+            kind = 'intentional_none'
+            text = str(raw.get('note') or 'Aucun effet intentionnel sur l’état durable.').strip()[:320]
+        elif candidate is None and not text:
+            kind = 'undetermined'
+            text = ''
+    elif _is_empty_consequence_token(raw):
+        if default_kind == 'intentional_none':
+            kind = 'intentional_none'
+            text = text or 'Aucun effet intentionnel sur l’état durable.'
+        else:
+            kind = 'undetermined'
+            text = ''
+    else:
+        text = str(raw).strip()[:320]
+        lowered = text.casefold()
+        if any(tok in lowered for tok in ('risk', 'cost', 'coût', 'risque', 'expose', 'dette')):
+            kind = 'cost_or_risk'
+        elif any(tok in lowered for tok in ('no durable', 'aucun effet', 'intentional none', 'sans effet')):
+            kind = 'intentional_none'
+    if _is_empty_consequence_token(text) and kind not in {'intentional_none', 'undetermined'}:
+        kind = 'undetermined'
+        text = ''
+    if kind == 'intentional_none' and not text:
+        text = 'Aucun effet intentionnel sur l’état durable.'
+    if kind == 'undetermined' and not text:
+        text = 'Conséquence encore indéterminée au moment de la préparation.'
+    return {'kind': kind, 'text': text[:320]}
+
+
+def normalize_approach(item: Any, *, scenario_id: str, idx: int, seed: int = 0) -> dict[str, Any] | None:
+    """Keep approaches as reusable structured objects (never str(dict))."""
+    if isinstance(item, dict):
+        label = str(
+            item.get('label') or item.get('text') or item.get('summary') or item.get('purpose') or item.get('visibleHook') or ''
+        ).strip()
+        approach_id = str(item.get('id') or '').strip() or stable_id(
+            'approach', scenario_id, label[:40] or f'a{idx}', digest=f'{seed + 10 + idx:x}'
+        )
+        raw_consequence = item.get('consequence')
+        if raw_consequence is None and item.get('consequenceKind') == 'intentional_none':
+            raw_consequence = {'kind': 'intentional_none'}
+        if raw_consequence is None and item.get('purpose') and not item.get('outcome'):
+            # Beat purpose without consequence → undetermined, not the string \"None\".
+            consequence = normalize_consequence(None, default_kind='undetermined')
+        else:
+            consequence = normalize_consequence(
+                raw_consequence if raw_consequence is not None else item.get('outcome'),
+                default_kind='possible',
+                default_text=f'Conséquence possible de l’approche {idx + 1} sur un lieu concret.',
+            )
+        note = str(item.get('note') or item.get('playerNote') or '').strip()
+    else:
+        label = str(item or '').strip()
+        if not label:
+            return None
+        approach_id = stable_id('approach', scenario_id, label[:40], digest=f'{seed + 10 + idx:x}')
+        consequence = normalize_consequence(
+            None,
+            default_kind='possible',
+            default_text=f'Conséquence possible de l’approche {idx + 1} sur un lieu concret.',
+        )
+        note = ''
+    if not label:
+        return None
+    return {
+        'id': approach_id,
+        'label': label[:240],
+        'consequence': consequence['text'],
+        'consequenceKind': consequence['kind'],
+        'note': note[:240],
+        'exhaustive': False,
+    }
+
+
+def resolve_place_references(
+    world_doc: dict[str, Any],
+    refs: list[Any],
+) -> dict[str, Any]:
+    """Resolve explicit place ids / names / aliases once. Ambiguous refs are reported, not guessed."""
+    places = [p for p in (world_doc.get('places') or []) if isinstance(p, dict) and p.get('id')]
+    by_id = {str(p.get('id')): p for p in places}
+    by_name: dict[str, list[dict[str, Any]]] = {}
+    for place in places:
+        keys = [str(place.get('name') or '').casefold()]
+        keys.extend(str(a).casefold() for a in (place.get('aliases') or []) if str(a).strip())
+        for key in keys:
+            if not key:
+                continue
+            by_name.setdefault(key, []).append(place)
+    resolved_ids: list[str] = []
+    ambiguous: list[dict[str, Any]] = []
+    unresolved: list[str] = []
+    seen: set[str] = set()
+    for raw in refs:
+        if isinstance(raw, dict):
+            token = str(raw.get('id') or raw.get('placeId') or raw.get('name') or raw.get('ref') or '').strip()
+        else:
+            token = str(raw or '').strip()
+        if not token:
+            continue
+        if token in by_id:
+            pid = token
+            if pid not in seen:
+                resolved_ids.append(pid)
+                seen.add(pid)
+            continue
+        matches = by_name.get(token.casefold()) or []
+        # De-duplicate match list by id
+        uniq: dict[str, dict[str, Any]] = {str(m.get('id')): m for m in matches}
+        if len(uniq) == 1:
+            pid = next(iter(uniq))
+            if pid not in seen:
+                resolved_ids.append(pid)
+                seen.add(pid)
+        elif len(uniq) > 1:
+            ambiguous.append({'ref': token, 'candidates': list(uniq.keys())})
+        else:
+            unresolved.append(token)
+    return {
+        'resolvedIds': resolved_ids,
+        'ambiguous': ambiguous,
+        'unresolved': unresolved,
+    }
+
+
+def extract_narrative_place_refs(plan: dict[str, Any] | None, scenario_doc: dict[str, Any] | None = None) -> list[str]:
+    """Collect explicit geographic refs from the narrative plan (and dossier fields)."""
+    refs: list[str] = []
+    plan = plan if isinstance(plan, dict) else {}
+    scenario_doc = scenario_doc if isinstance(scenario_doc, dict) else {}
+    for key in ('openingLocation', 'centralPlace', 'primaryPlace'):
+        val = plan.get(key)
+        if val:
+            refs.append(str(val).strip())
+    for key in ('regionPlaceRefs', 'placeRefs', 'focusPlaces', 'geographyRefs'):
+        for item in list(plan.get(key) or []):
+            if isinstance(item, dict):
+                token = str(item.get('id') or item.get('placeId') or item.get('name') or item.get('ref') or '').strip()
+            else:
+                token = str(item or '').strip()
+            if token:
+                refs.append(token)
+    for lead in list(plan.get('leadWeb') or []):
+        if isinstance(lead, dict):
+            for key in ('placeId', 'placeRef', 'location', 'place'):
+                if lead.get(key):
+                    refs.append(str(lead.get(key)).strip())
+    causal = scenario_doc.get('causalSituation') if isinstance(scenario_doc.get('causalSituation'), dict) else {}
+    for key in ('placeId', 'placeRef', 'centralPlaceId'):
+        if causal.get(key):
+            refs.append(str(causal.get(key)).strip())
+        if plan.get(key):
+            refs.append(str(plan.get(key)).strip())
+    has_plan_geo = bool(refs)
+    # Keep prior region ids only when the plan did not name geography (local bootstrap).
+    if not has_plan_geo:
+        for pid in list(scenario_doc.get('regionPlaceIds') or []):
+            if str(pid).strip():
+                refs.append(str(pid).strip())
+    # Stable unique order
+    out: list[str] = []
+    seen: set[str] = set()
+    for ref in refs:
+        key = ref.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(ref)
+    return out
+
+
+def select_scenario_region_place_ids(
+    world_doc: dict[str, Any],
+    plan: dict[str, Any] | None,
+    *,
+    fallback_ids: list[str] | None = None,
+    scenario_doc: dict[str, Any] | None = None,
+    max_count: int = 4,
+) -> dict[str, Any]:
+    """Pick region places from narrative targets first; report unresolved/ambiguous refs."""
+    refs = extract_narrative_place_refs(plan, scenario_doc)
+    resolution = resolve_place_references(world_doc, refs)
+    region_ids = list(resolution['resolvedIds'])
+    places = [p for p in (world_doc.get('places') or []) if isinstance(p, dict)]
+    by_id = {str(p.get('id')): p for p in places}
+    by_name = {str(p.get('name') or '').casefold(): str(p.get('id')) for p in places if p.get('name')}
+    central_refs = [
+        str(x).strip()
+        for x in (
+            (plan or {}).get('openingLocation'),
+            (plan or {}).get('centralPlace'),
+            (plan or {}).get('primaryPlace'),
+        )
+        if str(x or '').strip()
+    ]
+    # Pull route neighbours of resolved narrative places when still short.
+    for pid in list(region_ids):
+        place = by_id.get(pid) or {}
+        for route in list(place.get('routes') or [])[:4]:
+            if not isinstance(route, dict):
+                continue
+            dest = str(route.get('to') or route.get('placeId') or '').strip()
+            if not dest:
+                continue
+            dest_id = dest if dest in by_id else by_name.get(dest.casefold(), '')
+            if dest_id and dest_id not in region_ids:
+                region_ids.append(dest_id)
+    # Pack fallbacks only when the plan did not name a central place.
+    if not region_ids and not central_refs:
+        for pid in fallback_ids or []:
+            if pid in by_id and pid not in region_ids:
+                region_ids.append(pid)
+            if len(region_ids) >= max_count:
+                break
+    region_ids = region_ids[: max(1, max_count)] if region_ids else []
+    central_resolved_ids: list[str] = []
+    for ref in central_refs:
+        hit = resolve_place_references(world_doc, [ref])
+        central_resolved_ids.extend(hit['resolvedIds'])
+    return {
+        'regionPlaceIds': region_ids,
+        'resolution': resolution,
+        'centralRefs': central_refs,
+        'centralResolvedIds': list(dict.fromkeys(central_resolved_ids)),
+        'centralResolved': bool(central_refs) and bool(central_resolved_ids) and not resolution['unresolved'] and not resolution['ambiguous'],
+    }
+
+
+def normalize_development(item: dict[str, Any], *, scenario_id: str, idx: int = 0) -> dict[str, Any]:
+    """Conditional evolutions: distinguish act vs ignore, or document causal invariance."""
+    label = _label_of(item) or f'Development {idx + 1}'
+    act = str(item.get('ifPlayersAct') or item.get('onAct') or item.get('whenPlayersAct') or '').strip()
+    ignore = str(item.get('ifPlayersIgnore') or item.get('onIgnore') or item.get('whenPlayersIgnore') or '').strip()
+    pressure = str(item.get('pressure') or item.get('summary') or '').strip()
+    invariant = str(item.get('invariantReason') or item.get('sameOutcomeReason') or '').strip()
+    independent = item.get('independentOfPlayers')
+    if not act and not ignore and pressure:
+        # Single pressure without branches: treat as independent clock unless told otherwise.
+        if independent is False:
+            act = f'Intervention des PJ : la pression « {pressure} » est contestée ou réorientée.'
+            ignore = pressure
+        else:
+            act = pressure
+            ignore = pressure
+            invariant = invariant or (
+                'Horloge ou initiative indépendante : le même résultat s’applique que les PJ agissent ou non.'
+            )
+    if not act:
+        act = 'Les approches ouvertes modifient les lieux persistants.'
+    if not ignore:
+        ignore = 'Les horloges du présent avancent sans les PJ.'
+    if act == ignore and not invariant:
+        invariant = (
+            'Même issue causale documentée : aucune différence justifiée entre agir et ne pas agir.'
+        )
+    return {
+        'id': str(item.get('id') or '') or stable_id(
+            'dev', scenario_id, label, digest=hashlib.sha256(f'{label}:{idx}'.encode()).hexdigest()[:8]
+        ),
+        'label': label[:240],
+        'ifPlayersAct': act[:320],
+        'ifPlayersIgnore': ignore[:320],
+        'invariantReason': invariant[:320],
+        'independentOfPlayers': bool(independent) if independent is not None else bool(invariant and act == ignore),
+        'factionInitiative': str(item.get('factionInitiative') or item.get('npcInitiative') or '').strip()[:240],
+    }
+
+
 def enrich_world_from_provider_foundry(
     world_doc: dict[str, Any],
     foundry: dict[str, Any] | None,
@@ -1019,7 +1405,14 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
     places = doc.get('places') or []
     characters = list(doc.get('characters') or [])
     by_id = {str(c.get('id')): idx for idx, c in enumerate(characters) if isinstance(c, dict)}
-    by_name = {str(c.get('name') or '').casefold(): idx for idx, c in enumerate(characters) if isinstance(c, dict)}
+
+    def _unique_name_index(label: str) -> int | None:
+        hits = [
+            idx for idx, c in enumerate(characters)
+            if isinstance(c, dict) and str(c.get('name') or '').casefold() == label.casefold()
+        ]
+        return hits[0] if len(hits) == 1 else None
+
     for idx, npc in enumerate(actors.get('npcs') or []):
         if not isinstance(npc, dict):
             continue
@@ -1046,12 +1439,12 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
             'source': 'session_actors',
         }
         target = by_id.get(nid) if nid else None
-        if target is None:
-            target = by_name.get(name.casefold()) if name else None
+        if target is None and name:
+            # Name match only when unique — never rewrite another character sharing a label.
+            target = _unique_name_index(name)
         if target is None:
             characters.append(payload)
             by_id[payload['id']] = len(characters) - 1
-            by_name[payload['name'].casefold()] = len(characters) - 1
         else:
             # Enrich without erasing prior facts / stable id.
             prev = characters[target]
@@ -1063,6 +1456,66 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
             if prev.get('placeId'):
                 payload['placeId'] = prev.get('placeId')
             characters[target] = payload
+            by_id[payload['id']] = target
+    # Also fold providerNpcCast newNpcs / updates carried on preparedScenario when present.
+    prepared = state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}
+    provider_cast = prepared.get('providerNpcCast') if isinstance(prepared.get('providerNpcCast'), dict) else {}
+    for idx, newbie in enumerate(list(provider_cast.get('newNpcs') or [])[:8]):
+        if not isinstance(newbie, dict):
+            continue
+        name = str(newbie.get('name') or '')
+        nid = str(newbie.get('id') or '')
+        target = by_id.get(nid) if nid else None
+        if target is None and name:
+            target = _unique_name_index(name)
+        payload = {
+            'id': nid or stable_id('char', doc.get('worldId', 'world'), name or f'cast-{idx}', digest=f'{seed + 800 + idx:x}'),
+            'name': name or f'Cast {idx + 1}',
+            'role': str(newbie.get('role') or 'witness'),
+            'summary': str(newbie.get('agenda') or newbie.get('hook') or '')[:800],
+            'placeId': places[idx % len(places)]['id'] if places else '',
+            'secrets': [str(newbie.get('secret') or '')] if newbie.get('secret') else [],
+            'knownInfo': [str(newbie.get('hook') or '')] if newbie.get('hook') else [],
+            'objectives': [str(newbie.get('agenda') or '')] if newbie.get('agenda') else [],
+            'source': 'provider_npc_cast',
+        }
+        if target is None:
+            characters.append(payload)
+            by_id[payload['id']] = len(characters) - 1
+        else:
+            prev = characters[target]
+            payload['id'] = str(prev.get('id') or payload['id'])
+            payload['secrets'] = list(dict.fromkeys(list(prev.get('secrets') or []) + payload['secrets']))[:8]
+            payload['knownInfo'] = list(dict.fromkeys(list(prev.get('knownInfo') or []) + payload['knownInfo']))[:10]
+            if prev.get('placeId'):
+                payload['placeId'] = prev.get('placeId')
+            characters[target] = payload
+    for upd in list(provider_cast.get('npcUpdates') or [])[:12]:
+        if not isinstance(upd, dict):
+            continue
+        target_row, how = _match_cast_update_target(characters, upd)
+        if target_row is None or how == 'ambiguous_name':
+            continue
+        tid = str(target_row.get('id') or '')
+        tidx = by_id.get(tid)
+        if tidx is None:
+            continue
+        prev = characters[tidx]
+        secrets = list(prev.get('secrets') or [])
+        if upd.get('secret'):
+            secrets.append(str(upd.get('secret')))
+        known = list(prev.get('knownInfo') or [])
+        if upd.get('hook'):
+            known.append(str(upd.get('hook')))
+        objectives = list(prev.get('objectives') or [])
+        if upd.get('agenda'):
+            objectives.append(str(upd.get('agenda')))
+        prev['secrets'] = list(dict.fromkeys(str(x) for x in secrets if str(x).strip()))[:8]
+        prev['knownInfo'] = list(dict.fromkeys(str(x) for x in known if str(x).strip()))[:10]
+        prev['objectives'] = list(dict.fromkeys(str(x) for x in objectives if str(x).strip()))[:6]
+        if upd.get('role') and not prev.get('role'):
+            prev['role'] = str(upd.get('role'))
+        characters[tidx] = prev
     doc['characters'] = characters
     cats = doc.setdefault('categories', {})
     cats['characters'] = {
@@ -1070,6 +1523,39 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
         'entries': [{'id': c['id'], 'label': c['name'], 'placeId': c.get('placeId')} for c in characters if isinstance(c, dict)],
     }
     return doc
+
+
+def effective_provider_plan(provider_plan: dict[str, Any] | None) -> dict[str, Any]:
+    """Merge normalized plan with raw payload so geography/approaches survive engine normalization."""
+    plan = provider_plan if isinstance(provider_plan, dict) else {}
+    raw = plan.get('raw') if isinstance(plan.get('raw'), dict) else {}
+    out = dict(raw)
+    out.update({k: v for k, v in plan.items() if k != 'raw'})
+    for key in (
+        'openingLocation', 'centralPlace', 'primaryPlace', 'regionPlaceRefs', 'placeRefs',
+        'focusPlaces', 'openApproaches', 'approaches', 'leadWeb',
+    ):
+        if not out.get(key) and raw.get(key):
+            out[key] = deepcopy(raw.get(key))
+    # Restore causal front branches stripped by thin normalizers.
+    raw_fronts = [f for f in (raw.get('fronts') or []) if isinstance(f, dict)]
+    if raw_fronts and out.get('fronts'):
+        by_name = {
+            str(f.get('name') or f.get('label') or '').casefold(): f
+            for f in raw_fronts
+        }
+        merged_fronts = []
+        for front in list(out.get('fronts') or []):
+            if not isinstance(front, dict):
+                continue
+            raw_front = by_name.get(str(front.get('name') or front.get('label') or '').casefold()) or {}
+            row = dict(front)
+            for key in ('ifPlayersAct', 'ifPlayersIgnore', 'invariantReason', 'factionInitiative', 'independentOfPlayers', 'pressure'):
+                if not row.get(key) and raw_front.get(key) is not None:
+                    row[key] = raw_front.get(key)
+            merged_fronts.append(row)
+        out['fronts'] = merged_fronts
+    return out
 
 
 def enrich_scenario_from_provider_plan(
@@ -1082,12 +1568,37 @@ def enrich_scenario_from_provider_plan(
 ) -> dict[str, Any]:
     """Build a true scenario dossier on top of accepted world + provider plan + PCs."""
     doc = deepcopy(scenario_doc)
-    plan = provider_plan if isinstance(provider_plan, dict) else {}
+    plan = effective_provider_plan(provider_plan)
     world_chars = {str(c.get('id')): c for c in (world_doc.get('characters') or []) if isinstance(c, dict)}
     world_places = {str(p.get('id')): p for p in (world_doc.get('places') or []) if isinstance(p, dict)}
+    scenario_id = str(doc.get('scenarioId') or 'scenario')
 
     if plan.get('title'):
         doc['title'] = str(plan.get('title'))
+
+    # Resolve narrative geography once before acceptance.
+    region_selection = select_scenario_region_place_ids(
+        world_doc,
+        plan,
+        fallback_ids=list(doc.get('regionPlaceIds') or []),
+        scenario_doc=doc,
+        max_count=max(2, len(list(doc.get('regionPlaceIds') or [])) or 2),
+    )
+    region_ids = list(region_selection['regionPlaceIds'])
+    resolution = region_selection['resolution']
+    central_place_ids = list(region_selection.get('centralResolvedIds') or [])
+    if not central_place_ids and region_selection['centralRefs'] and resolution['resolvedIds']:
+        central_place_ids = resolution['resolvedIds'][:1]
+    doc['regionPlaceIds'] = region_ids
+    doc['centralPlaceId'] = central_place_ids[0] if central_place_ids else ''
+    doc['geographyResolution'] = {
+        'resolvedIds': list(resolution['resolvedIds']),
+        'ambiguous': list(resolution['ambiguous']),
+        'unresolved': list(resolution['unresolved']),
+        'centralPlaceIds': central_place_ids,
+        'centralRefs': list(region_selection['centralRefs']),
+    }
+
     causal_summary = str(
         plan.get('summary')
         or plan.get('openingPressure')
@@ -1107,6 +1618,7 @@ def enrich_scenario_from_provider_plan(
         'summary': causal_summary[:1200],
         'tone': str(plan.get('tone') or ''),
         'openingPressure': str(plan.get('openingPressure') or '')[:800],
+        'centralPlaceId': doc.get('centralPlaceId') or '',
         'source': 'provider_scenario_plan' if plan else 'local_bootstrap',
     }
     # Collective + individual stakes from real PCs.
@@ -1131,34 +1643,71 @@ def enrich_scenario_from_provider_plan(
         })
     doc['personalStakes'] = stakes
 
-    # Important NPCs: objectives + knowledge from world / cast updates.
-    important = []
-    for cid in list(doc.get('castCharacterIds') or [])[:8]:
-        char = world_chars.get(str(cid)) or {}
-        important.append({
-            'characterId': str(cid),
-            'name': str(char.get('name') or ''),
-            'objectives': list(char.get('objectives') or [])[:4],
-            'knownInfo': list(char.get('knownInfo') or [])[:6],
-            'secrets': list(char.get('secrets') or [])[:4],
+    # Approaches: structured objects with reusable ids (possibilities, not an exhaustive action list).
+    approaches: list[dict[str, Any]] = []
+    raw_approaches = list(plan.get('openApproaches') or plan.get('approaches') or [])
+    if not raw_approaches:
+        raw_approaches = list(doc.get('openApproaches') or [])
+    for beat in list(plan.get('beats') or [])[:4]:
+        raw_approaches.append(beat if isinstance(beat, dict) else {'label': str(beat)})
+    if plan.get('openingPressure'):
+        raw_approaches.insert(0, {
+            'label': str(plan.get('openingPressure'))[:240],
+            'consequence': {
+                'kind': 'cost_or_risk',
+                'text': 'Engagement visible qui déplace l’attention locale.',
+            },
         })
-    if isinstance(npc_cast, dict):
-        for upd in list(npc_cast.get('npcUpdates') or [])[:8]:
-            if not isinstance(upd, dict):
-                continue
-            important.append({
-                'characterId': str(upd.get('id') or ''),
-                'name': str(upd.get('name') or ''),
-                'objectives': [str(upd.get('agenda') or '')] if upd.get('agenda') else [],
-                'knownInfo': [str(upd.get('hook') or '')] if upd.get('hook') else [],
-                'secrets': [str(upd.get('secret') or '')] if upd.get('secret') else [],
-                'source': 'provider_npc_cast',
-            })
-    doc['importantNpcs'] = important
+    seen_labels: set[str] = set()
+    for idx, item in enumerate(raw_approaches[:8]):
+        normalized = normalize_approach(item, scenario_id=scenario_id, idx=idx, seed=idx + 3)
+        if not normalized:
+            continue
+        key = str(normalized.get('label') or '').casefold()
+        if key in seen_labels:
+            continue
+        seen_labels.add(key)
+        approaches.append(normalized)
+    if len(approaches) < 2:
+        for idx, fallback in enumerate([
+            {
+                'label': 'Approche publique sur le lieu central.',
+                'consequence': {'kind': 'cost_or_risk', 'text': 'Gagne du temps visible mais attire une faction.'},
+            },
+            {
+                'label': 'Approche discrète via un corridor secondaire.',
+                'consequence': {'kind': 'possible', 'text': 'Préserve la discrétion au prix d’un risque de preuve perdue.'},
+            },
+        ]):
+            normalized = normalize_approach(fallback, scenario_id=scenario_id, idx=20 + idx, seed=20 + idx)
+            if normalized and str(normalized['label']).casefold() not in seen_labels:
+                approaches.append(normalized)
+    doc['openApproaches'] = approaches
+    doc['approachPolicy'] = {
+        'kind': 'prepared_possibilities',
+        'exhaustive': False,
+        'note': 'Les approches préparées sont des possibilités, jamais la liste exhaustive des actions autorisées.',
+    }
 
-    # Playable places with persistent layout elements.
+    # Important NPCs from world cast ids; optional cast payload applied via sync helper.
+    doc['importantNpcs'] = _important_npcs_from_world(doc, world_chars)
+    if isinstance(npc_cast, dict):
+        doc = sync_accepted_scenario_after_cast(doc, world_doc, npc_cast)
+
+    # Playable places with structured opportunity objects (ids reusable).
     playable = []
-    for pid in list(doc.get('regionPlaceIds') or []):
+    opportunity_rows = [
+        {
+            'id': str(a.get('id') or ''),
+            'approachId': str(a.get('id') or ''),
+            'label': str(a.get('label') or ''),
+            'consequence': str(a.get('consequence') or ''),
+            'consequenceKind': str(a.get('consequenceKind') or 'possible'),
+        }
+        for a in approaches[:4]
+        if isinstance(a, dict)
+    ]
+    for pid in region_ids:
         place = world_places.get(str(pid)) or {}
         playable.append({
             'placeId': str(pid),
@@ -1167,29 +1716,44 @@ def enrich_scenario_from_provider_plan(
             'persistentElements': [
                 x for x in [place.get('landmark'), *(place.get('resources') or [])] if x
             ][:6],
-            'opportunities': [str(h) for h in (doc.get('openApproaches') or [])[:2]],
+            'opportunities': deepcopy(opportunity_rows),
             'obstacles': list((doc.get('concretePuzzle') and [doc['concretePuzzle'].get('label')]) or [])[:3],
         })
     doc['playablePlaces'] = playable
+    if isinstance(doc.get('concretePuzzle'), dict) and region_ids:
+        doc['concretePuzzle']['placeId'] = doc.get('centralPlaceId') or region_ids[0]
     doc['cluesAndInfo'] = [str(x) for x in (plan.get('memorySeeds') or plan.get('npcHooks') or []) if str(x).strip()][:10]
 
-    # Possible developments + ignore/abandon branch.
+    # Possible developments with causal act/ignore branches (or documented invariance).
     fronts = [f for f in (plan.get('fronts') or []) if isinstance(f, dict)]
-    developments = []
-    for fr in fronts[:6]:
-        developments.append({
-            'id': stable_id('dev', doc.get('scenarioId', 'sc'), _label_of(fr), digest=hashlib.sha256(_label_of(fr).encode()).hexdigest()[:8]),
-            'label': _label_of(fr),
-            'ifPlayersAct': str(fr.get('pressure') or 'La pression se déplace selon l’approche choisie.')[:320],
-            'ifPlayersIgnore': str(fr.get('pressure') or 'La situation empire hors champ.')[:320],
-        })
+    developments = [normalize_development(fr, scenario_id=scenario_id, idx=idx) for idx, fr in enumerate(fronts[:6])]
+    # Preserve independent faction / NPC initiatives from the accepted world present state.
+    present = world_doc.get('presentState') if isinstance(world_doc.get('presentState'), dict) else {}
+    for idx, evo in enumerate(list(present.get('independentEvolutions') or [])[:4]):
+        if not isinstance(evo, dict):
+            continue
+        developments.append(normalize_development(
+            {
+                'id': str(evo.get('id') or ''),
+                'label': str(evo.get('text') or 'Initiative indépendante')[:240],
+                'pressure': str(evo.get('text') or ''),
+                'independentOfPlayers': True,
+                'invariantReason': 'Initiative indépendante de faction/PNJ déjà présente dans le présent du monde.',
+                'factionInitiative': str(evo.get('text') or '')[:240],
+            },
+            scenario_id=scenario_id,
+            idx=100 + idx,
+        ))
     if not developments:
-        developments = [{
-            'id': stable_id('dev', doc.get('scenarioId', 'sc'), 'idle', digest='idle'),
-            'label': 'Pression locale',
-            'ifPlayersAct': 'Les approches ouvertes modifient les lieux persistants.',
-            'ifPlayersIgnore': 'Les horloges du présentState avancent sans les PJ.',
-        }]
+        developments = [normalize_development(
+            {
+                'label': 'Pression locale',
+                'ifPlayersAct': 'Les approches ouvertes modifient les lieux persistants.',
+                'ifPlayersIgnore': 'Les horloges du présentState avancent sans les PJ.',
+            },
+            scenario_id=scenario_id,
+            idx=0,
+        )]
     doc['possibleDevelopments'] = developments
     doc['ifIgnored'] = {
         'summary': 'Si les PJ abandonnent, les pressions du présent et les fronts locaux évoluent sans réécrire les identités.',
@@ -1207,13 +1771,149 @@ def enrich_scenario_from_provider_plan(
     doc['prepTools'] = {
         'fronts': fronts[:6],
         'beats': list(plan.get('beats') or [])[:8],
-        'note': 'Fronts and beats are preparation tools, not a mandatory script.',
+        'note': 'Fronts and beats are preparation tools, not a mandatory script. Approaches are possibilities only.',
     }
     doc['creativeProvenance'] = {
         'providerScenarioPlan': bool(plan),
         'provider': str(plan.get('provider') or ''),
         'model': str(plan.get('model') or ''),
         'integratedAt': _utc(),
+    }
+    return doc
+
+
+def _important_npcs_from_world(scenario_doc: dict[str, Any], world_chars: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    important = []
+    for cid in list(scenario_doc.get('castCharacterIds') or [])[:12]:
+        char = world_chars.get(str(cid)) or {}
+        important.append({
+            'characterId': str(cid),
+            'name': str(char.get('name') or ''),
+            'objectives': list(char.get('objectives') or [])[:4],
+            'knownInfo': list(char.get('knownInfo') or [])[:6],
+            'secrets': list(char.get('secrets') or [])[:4],
+        })
+    return important
+
+
+def _match_cast_update_target(
+    characters: list[dict[str, Any]],
+    update: dict[str, Any],
+) -> tuple[dict[str, Any] | None, str]:
+    """Match cast enrichments by id first; name only when unique. Never clobber ambiguous names."""
+    uid = str(update.get('id') or update.get('characterId') or '').strip()
+    by_id = {str(c.get('id')): c for c in characters if isinstance(c, dict) and c.get('id')}
+    if uid and uid in by_id:
+        return by_id[uid], 'id'
+    name = str(update.get('name') or '').strip()
+    if not name:
+        return None, 'unmatched'
+    hits = [c for c in characters if isinstance(c, dict) and str(c.get('name') or '').casefold() == name.casefold()]
+    if len(hits) == 1:
+        return hits[0], 'unique_name'
+    if len(hits) > 1:
+        return None, 'ambiguous_name'
+    return None, 'unmatched'
+
+
+def sync_accepted_scenario_after_cast(
+    scenario_doc: dict[str, Any],
+    world_doc: dict[str, Any],
+    npc_cast: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Refresh scenario cast facts from world after npc_and_cast without changing identity ids."""
+    doc = deepcopy(scenario_doc)
+    characters = [c for c in (world_doc.get('characters') or []) if isinstance(c, dict)]
+    world_chars = {str(c.get('id')): c for c in characters}
+    cast_ids = [str(x) for x in (doc.get('castCharacterIds') or []) if str(x).strip()]
+    important = _important_npcs_from_world(doc, world_chars)
+    by_important = {str(row.get('characterId')): idx for idx, row in enumerate(important) if row.get('characterId')}
+    match_log: list[dict[str, Any]] = []
+    if isinstance(npc_cast, dict):
+        for upd in list(npc_cast.get('npcUpdates') or [])[:12]:
+            if not isinstance(upd, dict):
+                continue
+            target, how = _match_cast_update_target(characters, upd)
+            match_log.append({
+                'name': str(upd.get('name') or ''),
+                'id': str(upd.get('id') or ''),
+                'match': how,
+                'characterId': str((target or {}).get('id') or ''),
+            })
+            if target is None:
+                # Ambiguous or unmatched updates must not rewrite another character.
+                continue
+            cid = str(target.get('id') or '')
+            row = {
+                'characterId': cid,
+                'name': str(target.get('name') or upd.get('name') or ''),
+                'objectives': list(dict.fromkeys(
+                    list(target.get('objectives') or [])
+                    + ([str(upd.get('agenda') or '')] if upd.get('agenda') else [])
+                ))[:4],
+                'knownInfo': list(dict.fromkeys(
+                    list(target.get('knownInfo') or [])
+                    + ([str(upd.get('hook') or '')] if upd.get('hook') else [])
+                ))[:6],
+                # Preserve prior secrets and rights; append only newly provided secret text.
+                'secrets': list(dict.fromkeys(
+                    list(target.get('secrets') or [])
+                    + ([str(upd.get('secret') or '')] if upd.get('secret') else [])
+                ))[:4],
+                'source': 'provider_npc_cast',
+            }
+            if cid in by_important:
+                important[by_important[cid]] = row
+            else:
+                by_important[cid] = len(important)
+                important.append(row)
+                if cid not in cast_ids:
+                    cast_ids.append(cid)
+        for newbie in list(npc_cast.get('newNpcs') or [])[:6]:
+            if not isinstance(newbie, dict):
+                continue
+            target, how = _match_cast_update_target(characters, newbie)
+            match_log.append({
+                'name': str(newbie.get('name') or ''),
+                'id': str(newbie.get('id') or ''),
+                'match': how or 'new',
+                'characterId': str((target or {}).get('id') or ''),
+            })
+            if target is None:
+                continue
+            cid = str(target.get('id') or '')
+            if cid in by_important:
+                # Already cited: refresh without changing id.
+                prev = important[by_important[cid]]
+                prev['objectives'] = list(dict.fromkeys(list(prev.get('objectives') or []) + (
+                    [str(newbie.get('agenda') or '')] if newbie.get('agenda') else []
+                )))[:4]
+                prev['knownInfo'] = list(dict.fromkeys(list(prev.get('knownInfo') or []) + (
+                    [str(newbie.get('hook') or '')] if newbie.get('hook') else []
+                )))[:6]
+                prev['secrets'] = list(dict.fromkeys(list(prev.get('secrets') or []) + (
+                    [str(newbie.get('secret') or '')] if newbie.get('secret') else []
+                )))[:4]
+                continue
+            important.append({
+                'characterId': cid,
+                'name': str(target.get('name') or newbie.get('name') or ''),
+                'objectives': [str(newbie.get('agenda') or '')] if newbie.get('agenda') else list(target.get('objectives') or [])[:4],
+                'knownInfo': [str(newbie.get('hook') or '')] if newbie.get('hook') else list(target.get('knownInfo') or [])[:6],
+                'secrets': list(dict.fromkeys(list(target.get('secrets') or []) + (
+                    [str(newbie.get('secret') or '')] if newbie.get('secret') else []
+                )))[:4],
+                'source': 'provider_npc_cast_new',
+            })
+            by_important[cid] = len(important) - 1
+            if cid not in cast_ids:
+                cast_ids.append(cid)
+    doc['castCharacterIds'] = cast_ids
+    doc['importantNpcs'] = important
+    doc['castSync'] = {
+        'updatedAt': _utc(),
+        'matches': match_log[:20],
+        'castCount': len(cast_ids),
     }
     return doc
 
@@ -1582,23 +2282,54 @@ def simulate_llm_scenario_plan_response(
     tags = [str(t) for t in (choice_tags or []) if str(t).strip()][:4]
     tag_note = f" informed by {', '.join(tags)}" if tags else ''
     primary = _sim_token(genre, 'region', seed, 0)
+    secondary = _sim_token(genre, 'region', seed, 1)
     situation = _sim_token(genre, 'situation', seed, 0)
     return {
         'title': situation,
         'summary': f'A local pressure at {primary} forces a choice between public and covert approaches{tag_note}.',
         'tone': f'{genre}-table tension',
         'openingPressure': f'The clock at {primary} advances while evidence can still be secured or lost.',
-        'fronts': [{'name': _sim_token(genre, 'front', seed, 0), 'pressure': 'evidence fades if ignored for a day'}],
-        'beats': [{'label': _sim_token(genre, 'beat', seed, 0), 'purpose': 'force a visible public or covert choice'}],
+        'openingLocation': primary,
+        'regionPlaceRefs': [primary, secondary],
+        'fronts': [{
+            'name': _sim_token(genre, 'front', seed, 0),
+            'pressure': 'evidence fades if ignored for a day',
+            'ifPlayersAct': 'Evidence is secured or contested in public, slowing the fade.',
+            'ifPlayersIgnore': 'evidence fades if ignored for a day',
+            'factionInitiative': f'{_sim_token(genre, "faction", seed, 0)} keeps moving the contested access',
+        }],
+        'beats': [{
+            'label': _sim_token(genre, 'beat', seed, 0),
+            'purpose': 'force a visible public or covert choice',
+            'consequence': {
+                'kind': 'possible',
+                'text': 'A prepared possibility shifts who holds the contested access.',
+            },
+        }],
+        'openApproaches': [
+            {
+                'label': f'Approche publique à {primary}',
+                'consequence': {
+                    'kind': 'cost_or_risk',
+                    'text': 'Engagement visible qui attire une faction locale.',
+                },
+            },
+            {
+                'label': f'Approche discrète via {secondary}',
+                'consequence': {
+                    'kind': 'possible',
+                    'text': 'Préserve la discrétion au prix d’un risque sur la preuve.',
+                },
+            },
+        ],
         'npcHooks': [f'A local witness knows which access point was altered near {primary}.'],
         'memorySeeds': [f'A path around {primary} is missing from official records.'],
         # Required by narrative_focus.replace_generated_plan for generate mode:
         'hiddenTruth': f'The omitted path around {primary} is deliberate{tag_note}.',
         'objective': f'Secure or expose the contested access at {primary} before the clock closes.',
-        'openingLocation': primary,
         'leadWeb': [
-            {'playerView': f'Public rumor points to {primary} as the immediate site.'},
-            {'playerView': f'A quieter corridor offers another approach without committing the table.'},
+            {'playerView': f'Public rumor points to {primary} as the immediate site.', 'placeRef': primary},
+            {'playerView': f'A quieter corridor offers another approach without committing the table.', 'placeRef': secondary},
         ],
     }
 

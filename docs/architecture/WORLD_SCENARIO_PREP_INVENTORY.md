@@ -100,6 +100,11 @@ Génération **hybride** : socle procédural (`world_studio` / choix) + enrichis
 Fixtures simulées : jetons `genre-kind-seed-index` — **aucun nom propre ni scénario préécrit**
 dans le code de test. Les titres pack `world_studio` restent procéduraux locaux.
 
+**Cohérence dossier accepté :** région scénario résolue depuis le plan narratif ; approches /
+opportunités structurées (pas de `str(dict)` ni `"None"`) ; évolutions causales ou invariance
+documentée ; sync cast après `npc_and_cast` sans collision de noms ambigus ;
+`scenario_readiness` renforcé.
+
 Preuves : `tests/test_lot23_creative_world_scenario.py` ; reçu `docs/qa/LOT23_CREATIVE_INTEGRATION_RECEIPT.md` ;
 exemple `docs/qa/LOT23_EXAMPLE_WORLD_SCENARIO.json`.
 
