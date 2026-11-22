@@ -334,7 +334,9 @@ def test_scenario_gm_npc_receive_region_facts_not_json_only(monkeypatch):
     o_packet = build_role_context(state, role='npc_director', actor=other_actor, query='passage')
     assert w_packet.get('regionKnowledge', {}).get('hasWitnessFact') is True
     assert 'worldPrep.witnessFact' in (w_packet.get('sources') or [])
-    assert fact.get('text') in format_role_context_for_prompt(w_packet)
+    w_fmt = format_role_context_for_prompt(w_packet)
+    assert 'Witness region fact (this actor only):' in w_fmt
+    assert str(fact.get('text') or '')[:80] in w_fmt
     assert o_packet.get('regionKnowledge', {}).get('hasWitnessFact') is False
     assert 'worldPrep.witnessFact.absent_for_actor' in (o_packet.get('sources') or [])
     assert 'Witness region fact: [none for this actor]' in format_role_context_for_prompt(o_packet)
@@ -356,8 +358,14 @@ def test_refuse_hook_leaves_region_routine_intelligible():
     scenario = ((state.get('worldPrep') or {}).get('acceptedScenario') or {})
     approaches = [str(a.get('label') or '') for a in (scenario.get('openApproaches') or []) if isinstance(a, dict)]
     assert fact.get('text')
-    assert all(str(fact.get('text')) not in a for a in approaches) or True  # fact is independent of approach list
+    # Refusing the scenario hook must leave an intelligible local routine.
+    # Approaches may be empty if scenario dossier is still provisional; the region itself must stand alone.
     assert (link.get('travel') or {}).get('accessCondition')
+    assert (region.get('dependentActor') or {}).get('routine')
+    assert fact.get('usefulWithoutScenarioHook') is True
+    assert 'cycle board' in str(fact.get('text') or '').casefold() or 'crossing' in str(fact.get('text') or '').casefold() or 'register' in str(fact.get('text') or '').casefold()
+    if approaches:
+        assert all(str(fact.get('text'))[:48] not in a for a in approaches)
 
 
 def test_free_action_uses_region_detail_then_survives_save_reload(monkeypatch):

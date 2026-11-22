@@ -283,6 +283,8 @@ def build_role_context(
                 accepted_world_document,
                 accepted_scenario_document,
                 playable_region_for_prompt,
+                effective_link_access,
+                place_routes_with_effective_access,
             )
             accepted = gm_accepted_prep_context(state)
             packet['acceptedWorldPrep'] = accepted
@@ -294,9 +296,22 @@ def build_role_context(
                     world_doc=world_doc, scenario_doc=scenario_doc, max_entities=8,
                 )
                 packet['playableRegion'] = playable_region_for_prompt(world_doc)
+                packet['linkAccess'] = effective_link_access(state, world_doc)
+                scene_slice = packet.get('scene') if isinstance(packet.get('scene'), dict) else {}
+                scene_loc = str(scene_slice.get('location') or '')
+                place_id = ''
+                for p in (world_doc.get('places') or []):
+                    if isinstance(p, dict) and str(p.get('name') or '') == scene_loc:
+                        place_id = str(p.get('id') or '')
+                        break
+                packet['placeRoutes'] = place_routes_with_effective_access(
+                    world_doc, state, place_id=place_id,
+                )[:8]
                 packet['sources'].append('worldPrep.call_context')
                 if packet.get('playableRegion'):
                     packet['sources'].append('worldPrep.playableRegion')
+                if packet.get('linkAccess', {}).get('ready'):
+                    packet['sources'].append('worldPrep.linkAccess')
         except Exception:
             pass
     if role_name in {'npc_director', 'companion_director'}:
@@ -395,12 +410,23 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             f"duration={travel.get('duration') or ''} access={travel.get('accessCondition') or ''} "
             f"use={link.get('ordinaryUse') or ''}"
         )
+    access = packet.get('linkAccess') if isinstance(packet.get('linkAccess'), dict) else {}
+    if access.get('ready'):
+        eff = access.get('effectiveTravel') if isinstance(access.get('effectiveTravel'), dict) else {}
+        lines.append(
+            f"Effective link access: accessible={access.get('accessible')} "
+            f"condition={access.get('condition') or ''} "
+            f"rule={eff.get('accessCondition') or ((access.get('ordinaryTravel') or {}) if isinstance(access.get('ordinaryTravel'), dict) else {}).get('accessCondition') or ''} "
+            f"source={access.get('source') or ''}"
+        )
     knowledge = packet.get('regionKnowledge') if isinstance(packet.get('regionKnowledge'), dict) else {}
     if knowledge.get('hasWitnessFact') and isinstance(knowledge.get('fact'), dict):
         lines.append(
             f"Witness region fact (this actor only): {str((knowledge.get('fact') or {}).get('text') or '')[:240]} "
             f"reason={str((knowledge.get('fact') or {}).get('reason') or '')}"
         )
+        if knowledge.get('knowsLaterAccessChange') is False:
+            lines.append('Witness later access change: [unknown — routine duty only]')
     elif 'worldPrep.witnessFact.absent_for_actor' in list(packet.get('sources') or []):
         lines.append('Witness region fact: [none for this actor]')
     return '\n'.join(lines)

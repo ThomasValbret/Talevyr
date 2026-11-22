@@ -2552,33 +2552,160 @@ def normalize_and_validate_place_routes(world_doc: dict[str, Any]) -> dict[str, 
 
 
 def _playable_region_templates(genre: str) -> dict[str, str]:
-    """Genre-aware phrasing only — names and places come from the accepted world."""
+    """Genre-aware defaults only — names and places come from the accepted world."""
     g = str(genre or 'fantasy')
     if g in {'hard_science', 'science_fiction', 'cyberpunk'}:
         return {
             'duration': 'one pressurization window (about twelve minutes)',
             'access': 'only while the local airlock cycle is green',
-            'ordinaryUse': 'crew relief and cargo hand-off during the cycle',
+            'ordinaryUse': 'crew relief, hand-offs and scheduled deliveries during the cycle',
             'routine': 'works the cycle board and logs who passes during their shift',
             'factReason': 'stood the duty board for that cycle window',
-            'factPattern': 'During the last green cycle on {link}, {witness} saw a traveller leave {from_place} toward {to_place} without logging a return.',
+            'factPattern': (
+                'On {link}, {witness} keeps the cycle board between {from_place} and {to_place}: '
+                'who used the passage on their shift is logged and can be asked for a meeting, a delivery, or a missing hand-off.'
+            ),
         }
     if g in {'realistic', 'steampunk'}:
         return {
             'duration': 'one scheduled crossing (about twenty minutes)',
             'access': 'only while the ferry / bridge window is open',
-            'ordinaryUse': 'workers and messengers crossing on the posted timetable',
+            'ordinaryUse': 'workers, messengers and deliveries on the posted timetable',
             'routine': 'keeps the crossing register and watches the berth',
             'factReason': 'kept the crossing register for that window',
-            'factPattern': 'On the last open window of {link}, {witness} marked a passenger leaving {from_place} for {to_place} who never reappeared on the return slip.',
+            'factPattern': (
+                'On {link}, {witness} keeps the crossing register between {from_place} and {to_place}: '
+                'who boarded on their window is written down and can be used to find someone, set a rendezvous, or confirm a delivery.'
+            ),
         }
     return {
         'duration': 'half a watch on foot',
         'access': 'only while the ford / gate remains passable',
-        'ordinaryUse': 'porters and watch relief moving between the two sites',
+        'ordinaryUse': 'porters, watch relief and parcels moving between the two sites',
         'routine': 'watches the approach and notes who uses the crossing',
         'factReason': 'stood watch over the crossing for that half-watch',
-        'factPattern': 'During the last open crossing on {link}, {witness} saw someone leave {from_place} toward {to_place} and not return before the way closed.',
+        'factPattern': (
+            'On {link}, {witness} watches the crossing between {from_place} and {to_place}: '
+            'who used it on their watch is known locally and can help locate someone, arrange a meeting, or track a delivery.'
+        ),
+    }
+
+
+def _place_indexes(world_doc: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    places = [p for p in (world_doc.get('places') or []) if isinstance(p, dict)]
+    by_id = {str(p.get('id') or ''): p for p in places if p.get('id')}
+    by_name = {str(p.get('name') or '').casefold(): p for p in places if p.get('name')}
+    return by_id, by_name
+
+
+def _resolve_place_ref(
+    token: str,
+    by_id: dict[str, dict[str, Any]],
+    by_name: dict[str, dict[str, Any]],
+) -> dict[str, Any] | None:
+    raw = str(token or '').strip()
+    if not raw:
+        return None
+    if raw in by_id:
+        return by_id[raw]
+    return by_name.get(raw.casefold())
+
+
+def _route_endpoints_resolved(
+    *,
+    origin_place: dict[str, Any],
+    route: dict[str, Any],
+    by_id: dict[str, dict[str, Any]],
+    by_name: dict[str, dict[str, Any]],
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str]:
+    """Resolve both ends by id/name before reading duration or access."""
+    dest_token = str(
+        route.get('toPlaceId') or route.get('to') or route.get('placeId') or route.get('destination') or ''
+    ).strip()
+    origin = origin_place if origin_place.get('id') else None
+    if not origin:
+        origin_token = str(route.get('fromPlaceId') or route.get('from') or '').strip()
+        origin = _resolve_place_ref(origin_token, by_id, by_name)
+    dest = _resolve_place_ref(dest_token, by_id, by_name)
+    explicit_unexplored = bool(route.get('unexplored')) or str(route.get('destinationStatus') or '') == 'unexplored'
+    if origin and dest:
+        status = 'resolved'
+    elif origin and explicit_unexplored and dest_token:
+        status = 'unexplored'
+    elif origin and dest_token:
+        status = 'broken'
+    else:
+        status = 'broken'
+    return origin, dest, status
+
+
+def _pair_ids(a: dict[str, Any] | None, b: dict[str, Any] | None) -> frozenset[str]:
+    return frozenset(str(x.get('id') or '') for x in (a, b) if isinstance(x, dict) and x.get('id'))
+
+
+def _iter_established_routes(
+    world_doc: dict[str, Any],
+    *,
+    foundry: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Author/place routes first, then foundry proposals — each with resolved endpoints."""
+    by_id, by_name = _place_indexes(world_doc)
+    rows: list[dict[str, Any]] = []
+    for place in world_doc.get('places') or []:
+        if not isinstance(place, dict):
+            continue
+        authored = bool(place.get('authorProvided') or place.get('source') in {'author', 'pack', 'authored'})
+        for route in place.get('routes') or []:
+            if not isinstance(route, dict):
+                continue
+            origin, dest, status = _route_endpoints_resolved(
+                origin_place=place, route=route, by_id=by_id, by_name=by_name,
+            )
+            rows.append({
+                'origin': origin,
+                'destination': dest,
+                'status': status,
+                'distance': route.get('distance') or route.get('duration'),
+                'accessCondition': route.get('accessCondition') or route.get('access'),
+                'ordinaryUse': route.get('ordinaryUse'),
+                'priority': 0 if authored or route.get('authorProvided') else 1,
+                'source': 'author' if authored or route.get('authorProvided') else 'place',
+                'raw': route,
+            })
+    if isinstance(foundry, dict):
+        for geo in list(foundry.get('geography') or []):
+            if not isinstance(geo, dict):
+                continue
+            origin = _resolve_place_ref(str(geo.get('name') or geo.get('id') or ''), by_id, by_name)
+            if origin is None:
+                # Origin itself unknown — keep proposal reparable, do not invent a place.
+                continue
+            for route in list(geo.get('routes') or []):
+                if not isinstance(route, dict):
+                    continue
+                _origin, dest, status = _route_endpoints_resolved(
+                    origin_place=origin, route=route, by_id=by_id, by_name=by_name,
+                )
+                rows.append({
+                    'origin': origin,
+                    'destination': dest,
+                    'status': status,
+                    'distance': route.get('distance') or route.get('duration'),
+                    'accessCondition': route.get('accessCondition') or route.get('access'),
+                    'ordinaryUse': route.get('ordinaryUse'),
+                    'priority': 2,
+                    'source': 'foundry',
+                    'raw': route,
+                })
+    rows.sort(key=lambda r: int(r.get('priority') or 99))
+    return rows
+
+
+def _travel_from_resolved_route(route_row: dict[str, Any], tmpl: dict[str, str]) -> dict[str, str]:
+    return {
+        'duration': str(route_row.get('distance') or tmpl['duration']),
+        'accessCondition': str(route_row.get('accessCondition') or tmpl['access']),
+        'ordinaryUse': str(route_row.get('ordinaryUse') or tmpl['ordinaryUse']),
     }
 
 
@@ -2608,26 +2735,29 @@ def build_playable_region(
     world_id = str(world_doc.get('worldId') or 'world')
     link_id = stable_id('link', world_id, str(place_a['id']), str(place_b['id']), digest=f'{seed + 17:x}')
     link_label = f"{place_a.get('name')} ↔ {place_b.get('name')}"
+    pair = _pair_ids(place_a, place_b)
 
-    # Foundry may propose a matching link without replacing stable ids.
-    if isinstance(foundry, dict):
-        for row in list(foundry.get('geography') or []):
-            if not isinstance(row, dict):
-                continue
-            routes = list(row.get('routes') or [])
-            for route in routes:
-                if not isinstance(route, dict):
-                    continue
-                dest = str(route.get('to') or route.get('toPlaceId') or '')
-                origin = str(row.get('name') or '')
-                if origin and dest and (
-                    origin.casefold() in {str(place_a.get('name') or '').casefold(), str(place_b.get('name') or '').casefold()}
-                    or dest.casefold() in {str(place_a.get('name') or '').casefold(), str(place_b.get('name') or '').casefold()}
-                ):
-                    if route.get('distance'):
-                        tmpl = dict(tmpl)
-                        tmpl['duration'] = str(route.get('distance'))
-                    break
+    # Inherit duration/access only after BOTH ends resolve to this link pair.
+    # Broken or unexplored proposals never overwrite the playable link travel.
+    travel = {
+        'duration': tmpl['duration'],
+        'accessCondition': tmpl['access'],
+    }
+    ordinary_use = tmpl['ordinaryUse']
+    travel_source = 'genre_default'
+    for row in _iter_established_routes(world_doc, foundry=foundry):
+        if row.get('status') != 'resolved':
+            continue
+        if _pair_ids(row.get('origin'), row.get('destination')) != pair:
+            continue
+        inherited = _travel_from_resolved_route(row, tmpl)
+        travel = {
+            'duration': inherited['duration'],
+            'accessCondition': inherited['accessCondition'],
+        }
+        ordinary_use = inherited['ordinaryUse']
+        travel_source = str(row.get('source') or 'resolved_route')
+        break
 
     # Dependent actor: prefer a character already tied to either place, else first character, else institution.
     witness = None
@@ -2677,11 +2807,9 @@ def build_playable_region(
             'label': link_label,
             'fromPlaceId': str(place_a.get('id') or ''),
             'toPlaceId': str(place_b.get('id') or ''),
-            'travel': {
-                'duration': tmpl['duration'],
-                'accessCondition': tmpl['access'],
-            },
-            'ordinaryUse': tmpl['ordinaryUse'],
+            'travel': travel,
+            'ordinaryUse': ordinary_use,
+            'travelSource': travel_source,
         },
         'dependentActor': dependent,
         'witnessFact': fact,
@@ -2780,6 +2908,7 @@ def playable_region_for_prompt(world_doc: dict[str, Any] | None) -> dict[str, An
             'toPlaceId': link.get('toPlaceId'),
             'travel': deepcopy(link.get('travel') or {}),
             'ordinaryUse': link.get('ordinaryUse'),
+            'travelSource': link.get('travelSource'),
         },
         'dependentActor': {
             'characterId': dependent.get('characterId'),
@@ -2797,17 +2926,137 @@ def playable_region_for_prompt(world_doc: dict[str, Any] | None) -> dict[str, An
     }
 
 
+def _link_consequence_matches(value: dict[str, Any], *, link_id: str, place_ids: set[str]) -> bool:
+    if str(value.get('regionLinkId') or value.get('linkId') or '') == link_id:
+        return True
+    loc = str(value.get('locationId') or '')
+    if loc and loc == link_id:
+        return True
+    if loc in place_ids and str(value.get('regionLinkId') or value.get('linkId') or ''):
+        return str(value.get('regionLinkId') or value.get('linkId') or '') == link_id
+    return False
+
+
+def effective_link_access(
+    state: dict[str, Any] | None,
+    world_doc: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Baseline playable-link routine + current access from matching location_state consequences.
+
+    Closing one passage affects only that linkId. Other routes from the same place stay available.
+    Witness routine knowledge is separate and does not inherit later changes automatically.
+    """
+    from branch_demo.canonical_consequences import consequence_summary
+
+    if world_doc is None and isinstance(state, dict):
+        world_doc = accepted_world_document(state)
+    region = playable_region_for_prompt(world_doc)
+    link = region.get('link') if isinstance(region.get('link'), dict) else {}
+    link_id = str(link.get('id') or '')
+    if not link_id:
+        return {'ready': False, 'accessible': True, 'condition': 'no_playable_link'}
+    place_ids = {str(x) for x in (region.get('placeIds') or []) if str(x)}
+    travel = link.get('travel') if isinstance(link.get('travel'), dict) else {}
+    baseline = {
+        'ready': True,
+        'linkId': link_id,
+        'label': link.get('label'),
+        'fromPlaceId': link.get('fromPlaceId'),
+        'toPlaceId': link.get('toPlaceId'),
+        'ordinaryTravel': deepcopy(travel),
+        'ordinaryUse': link.get('ordinaryUse'),
+        'accessible': True,
+        'condition': 'ordinary',
+        'blockedReason': '',
+        'source': 'playable_region_baseline',
+        'consequenceId': '',
+    }
+    if not isinstance(state, dict):
+        return baseline
+    matching: list[dict[str, Any]] = []
+    for row in consequence_summary(state, actor_id='').get('records') or []:
+        if not isinstance(row, dict) or str(row.get('family') or '') != 'location_state':
+            continue
+        value = row.get('value') if isinstance(row.get('value'), dict) else {}
+        cid = str(row.get('consequenceId') or '')
+        if _link_consequence_matches(value, link_id=link_id, place_ids=place_ids) or (link_id and link_id in cid):
+            matching.append(row)
+    if not matching:
+        return baseline
+    latest = matching[-1]
+    value = latest.get('value') if isinstance(latest.get('value'), dict) else {}
+    accessible = value.get('accessible')
+    if accessible is None:
+        accessible = str(value.get('condition') or '').casefold() not in {
+            'sealed', 'sealed_during_cycle', 'closed', 'blocked', 'collapsed',
+        }
+    accessible = bool(accessible)
+    condition = str(value.get('condition') or ('open' if accessible else 'sealed'))
+    return {
+        **baseline,
+        'accessible': accessible,
+        'condition': condition,
+        'blockedReason': '' if accessible else f'link condition is {condition}',
+        'source': 'canonical_location_state',
+        'consequenceId': str(latest.get('consequenceId') or ''),
+        'effectiveTravel': {
+            'duration': travel.get('duration'),
+            'accessCondition': (
+                travel.get('accessCondition') if accessible
+                else f"blocked ({condition}); ordinary rule was: {travel.get('accessCondition') or ''}"
+            ),
+        },
+    }
+
+
+def place_routes_with_effective_access(
+    world_doc: dict[str, Any] | None,
+    state: dict[str, Any] | None = None,
+    *,
+    place_id: str = '',
+) -> list[dict[str, Any]]:
+    """List routes from a place; the playable link reflects effective access, others stay as prepared."""
+    if not isinstance(world_doc, dict):
+        return []
+    access = effective_link_access(state, world_doc)
+    link_id = str(access.get('linkId') or '')
+    out: list[dict[str, Any]] = []
+    for place in world_doc.get('places') or []:
+        if not isinstance(place, dict):
+            continue
+        if place_id and str(place.get('id') or '') != str(place_id):
+            continue
+        for route in place.get('routes') or []:
+            if not isinstance(route, dict):
+                continue
+            row = dict(route)
+            if link_id and str(row.get('linkId') or '') == link_id:
+                row['effectiveAccessible'] = bool(access.get('accessible', True))
+                row['effectiveCondition'] = access.get('condition')
+                eff = access.get('effectiveTravel') if isinstance(access.get('effectiveTravel'), dict) else {}
+                row['effectiveAccessCondition'] = eff.get('accessCondition') or row.get('accessCondition')
+            else:
+                row.setdefault('effectiveAccessible', row.get('destinationStatus', 'resolved') == 'resolved')
+                row.setdefault('effectiveCondition', 'ordinary')
+            out.append(row)
+    return out
+
+
 def witness_region_knowledge_for_character(world_doc: dict[str, Any] | None, character_id: str) -> dict[str, Any]:
-    """Return the playable-region fact only if this character is the stamped witness."""
+    """Return the playable-region fact only if this character is the stamped witness.
+
+    Does not include later link-access changes — those require a separate observation.
+    """
     region = playable_region_for_prompt(world_doc)
     fact = region.get('witnessFact') if isinstance(region.get('witnessFact'), dict) else {}
     if not fact or str(fact.get('knownByCharacterId') or '') != str(character_id or ''):
-        return {'hasWitnessFact': False, 'fact': None, 'link': None}
+        return {'hasWitnessFact': False, 'fact': None, 'link': None, 'knowsLaterAccessChange': False}
     return {
         'hasWitnessFact': True,
         'fact': deepcopy(fact),
         'link': deepcopy(region.get('link') or {}),
         'routine': ((region.get('dependentActor') or {}) if isinstance(region.get('dependentActor'), dict) else {}).get('routine'),
+        'knowsLaterAccessChange': False,
     }
 
 

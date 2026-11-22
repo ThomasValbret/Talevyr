@@ -69,6 +69,44 @@ def grounded_seizure_request(state, actor_id, text):
     return {'kind':'seize_possession', 'actorId':str(actor_id), 'sourceActorId':str(target['id']), 'item':str(item)}
 
 
+def _assert_playable_link_allows_move(state, *, origin: str, destination: str) -> None:
+    """Reject arrival across a playable link that a location_state consequence has closed.
+
+    Other routes from the same origin remain usable when they are not that link.
+    """
+    try:
+        from branch_demo.world_prep_contract import (
+            accepted_world_document,
+            effective_link_access,
+            playable_region_for_prompt,
+        )
+    except Exception:
+        return
+    world = accepted_world_document(state)
+    if not world:
+        return
+    access = effective_link_access(state, world)
+    if not access.get('ready') or access.get('accessible', True):
+        return
+    region = playable_region_for_prompt(world)
+    places = {
+        str(p.get('id') or ''): str(p.get('name') or '')
+        for p in (region.get('places') or [])
+        if isinstance(p, dict)
+    }
+    from_id = str(access.get('fromPlaceId') or '')
+    to_id = str(access.get('toPlaceId') or '')
+    names = {places.get(from_id, ''), places.get(to_id, ''), str(access.get('label') or '')}
+    origin_n = normalized(origin)
+    dest_n = normalized(destination)
+    endpoints = {normalized(n) for n in names if n}
+    if origin_n in endpoints and dest_n in endpoints and origin_n != dest_n:
+        raise ValueError(
+            f"Passage indisponible ({access.get('condition') or 'sealed'}). "
+            f"Utilisez un autre accès du lieu."
+        )
+
+
 def _movement_requested(text):
     """Recognize asserted travel while leaving questions, negations and plans alone."""
     if intent_kind(text) == 'move' or asserted_route_movement(text):
@@ -538,6 +576,7 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
                 raise ValueError('Destination absente ou imprécise.')
             if not _movement_arrival_confirmed(actor, roster, acting_actor_id=actor_id, destination=destination, evidence=row.get('evidence',''), public_text=public_text):
                 raise ValueError('Arrivée du personnage à cette destination non confirmée par la narration.')
+            _assert_playable_link_allows_move(trial, origin=str(origin or ''), destination=destination)
             actor['currentLocation'] = destination
             facts = [{'key': f'actor.{aid}.location', 'value': destination, 'visibility':'actors', 'visibleActorIds':[aid]}]
             if aid == actor_id:
