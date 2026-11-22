@@ -372,6 +372,42 @@ def _genre_constraints(
     }
 
 
+def _resolve_entity_place_id(
+    entity: dict[str, Any],
+    places: list[dict[str, Any]],
+    *,
+    fallback_index: int = 0,
+) -> tuple[str, str | None]:
+    """Resolve an authored place reference; default only when the place is unknown.
+
+    Returns ``(place_id, issue)`` where ``issue`` is set when an explicit author
+    reference cannot be matched — the unresolved id is kept so readiness can
+    surface ``broken_place_ref``.
+    """
+    place_by_id = {str(p.get('id') or ''): p for p in places if isinstance(p, dict) and p.get('id')}
+    place_by_name = {
+        str(p.get('name') or '').casefold(): p
+        for p in places if isinstance(p, dict) and str(p.get('name') or '').strip()
+    }
+    explicit = str(
+        entity.get('placeId')
+        or entity.get('placeRef')
+        or entity.get('locationId')
+        or ''
+    ).strip()
+    if explicit:
+        if explicit in place_by_id:
+            return explicit, None
+        by_name = place_by_name.get(explicit.casefold())
+        if by_name:
+            return str(by_name.get('id') or ''), None
+        # Keep the authored token so structural validation can flag it.
+        return explicit, 'unresolved_place_ref'
+    if places:
+        return str(places[fallback_index % len(places)].get('id') or ''), None
+    return '', None
+
+
 def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str, seed: int, genre: str = 'fantasy') -> dict[str, Any]:
     """Normalize world_studio generate_world_frame output into a durable world doc."""
     record = frame_result.get('record') if isinstance(frame_result.get('record'), dict) else {}
@@ -442,9 +478,9 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         if not isinstance(fac, dict):
             continue
         name = str(fac.get('name') or f'Faction {idx + 1}')
-        place_id = places[idx % len(places)]['id'] if places else ''
+        place_id, _issue = _resolve_entity_place_id(fac, places, fallback_index=idx)
         institutions.append({
-            'id': stable_id('inst', world_id, name, digest=f'{seed + 80 + idx:x}'),
+            'id': str(fac.get('id') or stable_id('inst', world_id, name, digest=f'{seed + 80 + idx:x}')),
             'name': name,
             'kind': 'institution',
             'summary': ' · '.join(str(fac.get(k) or '') for k in ('agenda', 'method', 'signature') if fac.get(k))[:800],
@@ -468,9 +504,12 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'knownInfo': [f'Knows a local detail about {place.get("name") or "here"}.'],
             'secrets': [f'Private pressure linked to {place.get("landmark") or place.get("name") or "the site"}.'],
         })
+    unresolved_place_refs: list[str] = []
     for idx, npc in enumerate(npc_rows):
         name = str(npc.get('name') or f'Character {idx + 1}')
-        place_id = places[idx % len(places)]['id'] if places else ''
+        place_id, place_issue = _resolve_entity_place_id(npc, places, fallback_index=idx)
+        if place_issue:
+            unresolved_place_refs.append(f'{npc.get("id") or name}:{place_id}')
         characters.append({
             'id': str(npc.get('id') or stable_id('char', world_id, name, digest=f'{seed + 120 + idx:x}')),
             'name': name,
@@ -480,6 +519,7 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'secrets': list(npc.get('secrets') or [])[:6],
             'knownInfo': list(npc.get('knownInfo') or npc.get('known_info') or [])[:8],
             'genre': resolved_genre,
+            **({'placeRefUnresolved': True} if place_issue else {}),
         })
 
     constraints = _genre_constraints(
@@ -523,7 +563,7 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'entries': [{'id': c['id'], 'label': c['name'], 'placeId': c.get('placeId')} for c in characters],
         },
     }
-    return {
+    doc = {
         'version': WORLD_PREP_CONTRACT_VERSION,
         'kind': 'world_initial',
         'worldId': world_id,
@@ -538,6 +578,9 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         'sourcePackId': str(record.get('id') or ''),
         'createdAt': _utc(),
     }
+    if unresolved_place_refs:
+        doc['unresolvedPlaceRefs'] = unresolved_place_refs[:24]
+    return doc
 
 
 def build_scenario_document(
@@ -1477,16 +1520,18 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
         known = list(npc.get('knownInfo') or [])
         if npc.get('providerNpcHook'):
             known.append(str(npc.get('providerNpcHook')))
+        place_id, place_issue = _resolve_entity_place_id(npc, places, fallback_index=idx)
         payload = {
             'id': nid or stable_id('char', doc.get('worldId', 'world'), name or f'npc-{idx}', digest=f'{seed + 700 + idx:x}'),
             'name': name or f'NPC {idx + 1}',
             'role': str(npc.get('narrativeRole') or npc.get('role') or 'witness'),
             'summary': str(npc.get('biography') or npc.get('summary') or npc.get('providerAgenda') or '')[:800],
-            'placeId': places[idx % len(places)]['id'] if places else '',
+            'placeId': place_id,
             'secrets': list(dict.fromkeys(secrets))[:8],
             'knownInfo': list(dict.fromkeys(str(x) for x in known if str(x).strip()))[:10],
             'objectives': [str(npc.get('providerAgenda') or '')] if npc.get('providerAgenda') else [],
             'source': 'session_actors',
+            **({'placeRefUnresolved': True} if place_issue else {}),
         }
         target = by_id.get(nid) if nid else None
         if target is None and name:
@@ -1496,15 +1541,25 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
             characters.append(payload)
             by_id[payload['id']] = len(characters) - 1
         else:
-            # Enrich without erasing prior facts / stable id.
+            # Enrich without erasing prior facts / stable id / authored place.
             prev = characters[target]
             payload['id'] = str(prev.get('id') or payload['id'])
             payload['secrets'] = list(dict.fromkeys(list(prev.get('secrets') or []) + payload['secrets']))[:8]
             payload['knownInfo'] = list(dict.fromkeys(list(prev.get('knownInfo') or []) + payload['knownInfo']))[:10]
             if prev.get('summary') and not payload.get('summary'):
                 payload['summary'] = prev.get('summary')
-            if prev.get('placeId'):
+            incoming_explicit = str(npc.get('placeId') or npc.get('placeRef') or npc.get('locationId') or '').strip()
+            if incoming_explicit:
+                resolved_id, issue = _resolve_entity_place_id(npc, places, fallback_index=idx)
+                payload['placeId'] = resolved_id
+                if issue:
+                    payload['placeRefUnresolved'] = True
+                else:
+                    payload.pop('placeRefUnresolved', None)
+            elif prev.get('placeId'):
                 payload['placeId'] = prev.get('placeId')
+                if prev.get('placeRefUnresolved'):
+                    payload['placeRefUnresolved'] = True
             characters[target] = payload
             by_id[payload['id']] = target
     # Also fold providerNpcCast newNpcs / updates carried on preparedScenario when present.
@@ -1518,16 +1573,18 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
         target = by_id.get(nid) if nid else None
         if target is None and name:
             target = _unique_name_index(name)
+        place_id, place_issue = _resolve_entity_place_id(newbie, places, fallback_index=idx)
         payload = {
             'id': nid or stable_id('char', doc.get('worldId', 'world'), name or f'cast-{idx}', digest=f'{seed + 800 + idx:x}'),
             'name': name or f'Cast {idx + 1}',
             'role': str(newbie.get('role') or 'witness'),
             'summary': str(newbie.get('agenda') or newbie.get('hook') or '')[:800],
-            'placeId': places[idx % len(places)]['id'] if places else '',
+            'placeId': place_id,
             'secrets': [str(newbie.get('secret') or '')] if newbie.get('secret') else [],
             'knownInfo': [str(newbie.get('hook') or '')] if newbie.get('hook') else [],
             'objectives': [str(newbie.get('agenda') or '')] if newbie.get('agenda') else [],
             'source': 'provider_npc_cast',
+            **({'placeRefUnresolved': True} if place_issue else {}),
         }
         if target is None:
             characters.append(payload)
@@ -1537,7 +1594,15 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
             payload['id'] = str(prev.get('id') or payload['id'])
             payload['secrets'] = list(dict.fromkeys(list(prev.get('secrets') or []) + payload['secrets']))[:8]
             payload['knownInfo'] = list(dict.fromkeys(list(prev.get('knownInfo') or []) + payload['knownInfo']))[:10]
-            if prev.get('placeId'):
+            incoming_explicit = str(newbie.get('placeId') or newbie.get('placeRef') or '').strip()
+            if incoming_explicit:
+                resolved_id, issue = _resolve_entity_place_id(newbie, places, fallback_index=idx)
+                payload['placeId'] = resolved_id
+                if issue:
+                    payload['placeRefUnresolved'] = True
+                else:
+                    payload.pop('placeRefUnresolved', None)
+            elif prev.get('placeId'):
                 payload['placeId'] = prev.get('placeId')
             characters[target] = payload
     for upd in list(provider_cast.get('npcUpdates') or [])[:12]:
@@ -2034,6 +2099,43 @@ def _merge_missing_frame_fields(frame: dict[str, Any], defaults: dict[str, str])
     return out
 
 
+def _authored_geography_names(game: dict[str, Any], foundry: dict[str, Any]) -> set[str]:
+    names: set[str] = set()
+    for row in list(game.get('places') or []) + list(game.get('locations') or []) + list(foundry.get('regions') or []):
+        if isinstance(row, dict):
+            label = str(row.get('name') or row.get('label') or '').strip()
+            if label:
+                names.add(label.casefold())
+    for label in list(game.get('startingLocations') or []):
+        token = str(label or '').strip()
+        if token:
+            names.add(token.casefold())
+    return names
+
+
+def _geography_seed_count(game: dict[str, Any], foundry: dict[str, Any]) -> int:
+    """Approximate distinct geography seeds already supplied by the pack."""
+    return len(_authored_geography_names(game, foundry))
+
+
+def _authored_factions(game: dict[str, Any], foundry: dict[str, Any]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for src in (foundry.get('factions'), game.get('factions'), game.get('institutions')):
+        for row in list(src or []):
+            if isinstance(row, dict) and str(row.get('name') or '').strip():
+                rows.append(row)
+    return rows
+
+
+def _pack_sections_complete(game: dict[str, Any], foundry: dict[str, Any], *, extent: str) -> bool:
+    """True only when structural geography + society sections are already present.
+
+    A summary or a few startingLocations alone never counts as a complete studio pack.
+    """
+    needed = int((COMPLEXITY_BLUEPRINTS.get(extent) or COMPLEXITY_BLUEPRINTS['medium']).get('regions') or 4)
+    return _geography_seed_count(game, foundry) >= needed and len(_authored_factions(game, foundry)) >= 1
+
+
 def _frame_result_from_selected_pack(
     world_snap: dict[str, Any],
     game: dict[str, Any],
@@ -2042,31 +2144,22 @@ def _frame_result_from_selected_pack(
     extent: str,
     seed: int,
 ) -> dict[str, Any]:
-    """Reuse World Studio data already present on the selected pack when possible."""
+    """Reuse authored pack data; generate only sections that are truly missing."""
     game = deepcopy(game) if isinstance(game, dict) else {}
     foundry = game.get('worldFoundry') if isinstance(game.get('worldFoundry'), dict) else {}
     if not foundry and isinstance(world_snap.get('worldFoundry'), dict):
         foundry = deepcopy(world_snap['worldFoundry'])
         game['worldFoundry'] = foundry
     pack_frame = game.get('frame') if isinstance(game.get('frame'), dict) else {}
-    # Detect authored / studio content BEFORE filling missing frame defaults.
-    has_studio = bool(
-        foundry.get('regions')
-        or foundry.get('premise')
-        or game.get('startingLocations')
-        or game.get('places')
-        or game.get('locations')
-        or pack_frame.get('techLevel')
-        or pack_frame.get('magicLevel')
-        or pack_frame.get('era')
-        or game.get('summary')
-        or foundry.get('invariants')
-    )
     frame = _merge_missing_frame_fields(pack_frame, resolved)
     game['frame'] = frame
     title = str(world_snap.get('title') or game.get('title') or f"Prepared world ({resolved['genre']}/{extent})")
     pack_id = str(world_snap.get('id') or game.get('id') or f'generated_world_{seed}')
-    if has_studio:
+    authored_regions = [r for r in list(foundry.get('regions') or []) if isinstance(r, dict)]
+    authored_factions = _authored_factions(game, foundry)
+    sections_complete = _pack_sections_complete(game, foundry, extent=extent)
+
+    if sections_complete:
         if not str(game.get('summary') or '').strip() and foundry.get('premise'):
             game['summary'] = str(foundry.get('premise'))
         return {
@@ -2079,15 +2172,17 @@ def _frame_result_from_selected_pack(
                 'title': title,
                 'genre': resolved['genre'],
                 'premise': str(foundry.get('premise') or game.get('summary') or world_snap.get('summary') or ''),
-                'regions': list(foundry.get('regions') or []),
-                'factions': list(foundry.get('factions') or []),
+                'regions': list(authored_regions),
+                'factions': list(authored_factions),
                 'worldTimeline': list(foundry.get('worldTimeline') or []),
                 'adventureSeeds': list(foundry.get('adventureSeeds') or []),
                 'pillars': list(foundry.get('pillars') or []),
                 'invariants': list(foundry.get('invariants') or []),
             },
+            'completion': {'generatedSections': [], 'preserved': ['places', 'factions', 'frame', 'npcs', 'context']},
         }
-    # Partial / legacy pack: generate only the missing scaffold from known constraints.
+
+    # Partial library / author pack: generate missing geography/society under pack+table constraints.
     generated = generate_world_frame({
         'seed': seed,
         'complexityLevel': str(frame.get('complexityLevel') or extent),
@@ -2100,43 +2195,138 @@ def _frame_result_from_selected_pack(
         'secrecy': resolved['secrecy'],
         'detailDepth': str(frame.get('detailDepth') or 'table_ready'),
         'title': title,
+        'description': str(game.get('summary') or world_snap.get('summary') or world_snap.get('description') or ''),
     })
     gen_record = generated.get('record') if isinstance(generated.get('record'), dict) else {}
     gen_game = gen_record.get('game') if isinstance(gen_record.get('game'), dict) else {}
-    # Overlay any authored fragments so custom places / NPCs survive completion.
+    gen_preview = generated.get('preview') if isinstance(generated.get('preview'), dict) else {}
+    gen_foundry = gen_game.get('worldFoundry') if isinstance(gen_game.get('worldFoundry'), dict) else {}
+
     merged_game = deepcopy(gen_game) if gen_game else {}
     merged_frame = _merge_missing_frame_fields(
         merged_game.get('frame') if isinstance(merged_game.get('frame'), dict) else {},
         resolved,
     )
-    # Prefer pack frame fields when present (author / prior studio).
-    pack_frame = game.get('frame') if isinstance(game.get('frame'), dict) else {}
     for key, value in pack_frame.items():
         if str(value or '').strip():
             merged_frame[key] = value
     merged_game['frame'] = merged_frame
-    for key in ('places', 'locations', 'startingLocations', 'npcs', 'locationAliases', 'hooks'):
+
+    # Preserve authored fragments (never overwrite with generated copies).
+    for key in ('places', 'locations', 'startingLocations', 'npcs', 'locationAliases', 'hooks', 'sceneTags', 'startingInventory', 'characterOptions'):
         if game.get(key):
             merged_game[key] = deepcopy(game.get(key))
     if game.get('summary'):
         merged_game['summary'] = game.get('summary')
-    if foundry:
-        base_foundry = merged_game.get('worldFoundry') if isinstance(merged_game.get('worldFoundry'), dict) else {}
-        merged_game['worldFoundry'] = {**base_foundry, **deepcopy(foundry)}
-    generated = dict(generated)
-    generated['record'] = {
-        'id': pack_id,
+
+    known_names = _authored_geography_names(game, foundry)
+    needed_regions = int((COMPLEXITY_BLUEPRINTS.get(extent) or COMPLEXITY_BLUEPRINTS['medium']).get('regions') or 4)
+    merged_regions: list[dict[str, Any]] = list(authored_regions)
+    generated_region_names: list[str] = []
+    for row in list(gen_preview.get('regions') or gen_foundry.get('regions') or []):
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get('name') or '').strip()
+        if not name or name.casefold() in known_names:
+            continue
+        # Anchor generated regions to existing society/places when the pack already has starts.
+        if game.get('startingLocations') and not row.get('anchor'):
+            anchor = str((game.get('startingLocations') or [''])[len(merged_regions) % max(1, len(game.get('startingLocations') or []))] or '')
+            if anchor:
+                row = dict(row)
+                row['anchor'] = anchor
+                summary_bits = [str(row.get('function') or ''), str(row.get('pressure') or '')]
+                row['function'] = str(row.get('function') or f'pressure around {anchor}')
+                if not row.get('landmark'):
+                    row['landmark'] = f'Approach from {anchor}'
+        merged_regions.append(row)
+        known_names.add(name.casefold())
+        generated_region_names.append(name)
+        if len(known_names) >= needed_regions and len(merged_regions) >= needed_regions:
+            break
+    # Ensure starting locations appear as region seeds when foundry had none.
+    for label in list(game.get('startingLocations') or []):
+        token = str(label or '').strip()
+        if not token:
+            continue
+        if token.casefold() in {str(r.get('name') or '').casefold() for r in merged_regions if isinstance(r, dict)}:
+            continue
+        # startingLocations become places in build_world_document_from_frame; keep regions for fill only.
+
+    merged_factions: list[dict[str, Any]] = list(authored_factions)
+    known_faction_names = {str(f.get('name') or '').casefold() for f in merged_factions}
+    generated_faction_names: list[str] = []
+    for row in list(gen_preview.get('factions') or gen_foundry.get('factions') or []):
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get('name') or '').strip()
+        if not name or name.casefold() in known_faction_names:
+            continue
+        row = dict(row)
+        # Anchor institutions to an authored starting place when available.
+        starts = [str(x) for x in (game.get('startingLocations') or []) if str(x).strip()]
+        if starts and not row.get('placeId') and not row.get('signatureLocation'):
+            row['signatureLocation'] = starts[len(merged_factions) % len(starts)]
+        merged_factions.append(row)
+        known_faction_names.add(name.casefold())
+        generated_faction_names.append(name)
+        if len(merged_factions) >= max(1, int((COMPLEXITY_BLUEPRINTS.get(extent) or {}).get('factions') or 1)):
+            break
+
+    base_foundry = merged_game.get('worldFoundry') if isinstance(merged_game.get('worldFoundry'), dict) else {}
+    merged_foundry = {**base_foundry, **deepcopy(foundry)}
+    merged_foundry['regions'] = merged_regions
+    merged_foundry['factions'] = merged_factions
+    if game.get('summary') and not merged_foundry.get('premise'):
+        merged_foundry['premise'] = str(game.get('summary'))
+    # Keep authored pillars/invariants/hooks context when present.
+    for key in ('pillars', 'invariants', 'adventureSeeds', 'worldTimeline', 'gmTruths', 'guardrails'):
+        if foundry.get(key):
+            merged_foundry[key] = deepcopy(foundry.get(key))
+    merged_game['worldFoundry'] = merged_foundry
+
+    generated_sections: list[str] = []
+    if generated_region_names or (_geography_seed_count(game, foundry) < needed_regions and merged_regions):
+        generated_sections.append('geography')
+    if generated_faction_names or not authored_factions:
+        generated_sections.append('institutions')
+    if not pack_frame:
+        generated_sections.append('frame_defaults')
+
+    preview = {
         'title': title,
-        'game': merged_game,
+        'genre': resolved['genre'],
+        'premise': str(
+            foundry.get('premise')
+            or game.get('summary')
+            or world_snap.get('summary')
+            or gen_preview.get('premise')
+            or ''
+        ),
+        'regions': merged_regions,
+        'factions': merged_factions,
+        'worldTimeline': list(foundry.get('worldTimeline') or gen_preview.get('worldTimeline') or [])[:12],
+        'adventureSeeds': list(foundry.get('adventureSeeds') or gen_preview.get('adventureSeeds') or [])[:8],
+        'pillars': list(foundry.get('pillars') or gen_preview.get('pillars') or []),
+        'invariants': list(foundry.get('invariants') or gen_preview.get('invariants') or []),
     }
-    preview = generated.get('preview') if isinstance(generated.get('preview'), dict) else {}
-    preview = dict(preview)
-    preview['title'] = title
-    preview['genre'] = resolved['genre']
-    if merged_game.get('summary'):
-        preview['premise'] = str(merged_game.get('summary'))
-    generated['preview'] = preview
-    return generated
+    return {
+        'record': {
+            'id': pack_id,
+            'title': title,
+            'game': merged_game,
+        },
+        'preview': preview,
+        'completion': {
+            'generatedSections': generated_sections,
+            'generatedRegionNames': generated_region_names[:12],
+            'generatedFactionNames': generated_faction_names[:12],
+            'preservedStartingLocations': list(game.get('startingLocations') or [])[:8],
+            'preservedNpcNames': [
+                str(n.get('name') or '') for n in (game.get('npcs') or []) if isinstance(n, dict)
+            ][:12],
+        },
+    }
 
 
 def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict[str, Any]:
@@ -2179,6 +2369,9 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
     world_doc = build_world_document_from_frame(
         frame_result, extent=extent_for_doc, seed=seed, genre=resolved['genre'],
     )
+    completion = frame_result.get('completion') if isinstance(frame_result.get('completion'), dict) else {}
+    if completion:
+        world_doc['packCompletion'] = deepcopy(completion)
     # Ensure constraints carry the table/pack physical choices explicitly.
     constraints = world_doc.get('constraints') if isinstance(world_doc.get('constraints'), dict) else {}
     constraints.update({
@@ -2206,7 +2399,7 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
         characters = []
         for idx, npc in enumerate(pack_npcs):
             name = str(npc.get('name') or f'Character {idx + 1}')
-            place_id = str(npc.get('placeId') or '') or (places[idx % len(places)]['id'] if places else '')
+            place_id, place_issue = _resolve_entity_place_id(npc, places, fallback_index=idx)
             characters.append({
                 'id': str(npc.get('id') or stable_id('char', world_doc['worldId'], name, digest=f'{seed + 120 + idx:x}')),
                 'name': name,
@@ -2216,6 +2409,7 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
                 'secrets': list(npc.get('secrets') or [])[:6],
                 'knownInfo': list(npc.get('knownInfo') or npc.get('known_info') or [])[:8],
                 'genre': resolved['genre'],
+                **({'placeRefUnresolved': True} if place_issue else {}),
             })
         world_doc['characters'] = characters
         world_doc['categories']['characters'] = {
@@ -2234,7 +2428,7 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
         name = str(npc.get('name') or '')
         if nid in existing_ids or name.casefold() in existing_names:
             continue
-        place_id = places[idx % len(places)]['id'] if places else ''
+        place_id, place_issue = _resolve_entity_place_id(npc, places, fallback_index=idx)
         world_doc['characters'].append({
             'id': nid or stable_id('char', world_doc['worldId'], name or f'npc-{idx}', digest=f'{seed + 500 + idx:x}'),
             'name': name or f'NPC {idx + 1}',
@@ -2244,6 +2438,7 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
             'secrets': [str(npc.get('secret') or '')] if npc.get('secret') else list(npc.get('secrets') or [])[:6],
             'knownInfo': list(npc.get('knownInfo') or [])[:8],
             'genre': resolved['genre'],
+            **({'placeRefUnresolved': True} if place_issue else {}),
         })
         existing_ids.add(str(world_doc['characters'][-1]['id']))
     world_doc['categories']['characters']['entries'] = [
