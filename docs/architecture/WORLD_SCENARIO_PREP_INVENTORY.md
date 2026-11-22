@@ -91,6 +91,18 @@ Persistance : `state.worldPrep` + invalidation via `campaign_frame.invalidate_ch
 Ouverture staged : `world_prep_opening_blockers` + tâches async.  
 Preuve : `tests/test_lot22_world_prep_normal_path.py` ; reçu `docs/qa/LOT22_WORLD_PREP_WIRING_RECEIPT.md`.
 
+## Lot23 — enrichissement créatif générique
+
+Génération **hybride** : socle procédural (`world_studio` / choix) + enrichissements LLM
+(`world_foundry` / `creative_critique` / `scenario_plan` / `npc_and_cast`) qui rejoignent
+`worldPrep.acceptedWorld` / `acceptedScenario` (pas seulement `preparedScenario.provider*`).
+
+Fixtures simulées : jetons `genre-kind-seed-index` — **aucun nom propre ni scénario préécrit**
+dans le code de test. Les titres pack `world_studio` restent procéduraux locaux.
+
+Preuves : `tests/test_lot23_creative_world_scenario.py` ; reçu `docs/qa/LOT23_CREATIVE_INTEGRATION_RECEIPT.md` ;
+exemple `docs/qa/LOT23_EXAMPLE_WORLD_SCENARIO.json`.
+
 ## Travail restant (profondeur narrative)
 
 - Enrichissement LLM multi-lots réel (qualité) avec budget estimé — voir `docs/qa/LOT22_CREATIVE_RECIPE_PREP.md`.

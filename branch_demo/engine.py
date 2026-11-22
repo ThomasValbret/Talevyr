@@ -5258,6 +5258,19 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             state['preparationArtifacts'] = store
             return True
         provider_cast = prepared.get('providerNpcCast') if isinstance(prepared.get('providerNpcCast'), dict) else {}
+        # Fold cast enrichments into accepted world characters (same DAG, no parallel orchestrator).
+        from branch_demo.world_prep_contract import (
+            accepted_world_document,
+            enrich_world_from_session_actors,
+            ensure_world_prep_store,
+        )
+        world_doc = accepted_world_document(state)
+        if isinstance(world_doc, dict):
+            synced = enrich_world_from_session_actors(world_doc, state, seed=int(state.get('seed') or 0) + 281)
+            store_wp = ensure_world_prep_store(state)
+            store_wp['acceptedWorld'] = synced
+            store_wp['updatedAt'] = now
+            state['worldPrep'] = store_wp
         artifact['summary'] = 'Cast checkpointed through provider branch.' if provider_cast else 'Cast checkpointed through local/disabled NPC bootstrap branch.'
         artifact['facts'] = {
             'humans': len(actors.get('humans') or []),
@@ -5266,6 +5279,7 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             'providerStatus': str(branch.get('status') or 'local_bootstrap'),
             'providerNpcUpdates': len(provider_cast.get('npcUpdates') or []) if provider_cast else 0,
             'providerCastNotes': len(provider_cast.get('castNotes') or []) if provider_cast else 0,
+            'acceptedWorldCharacterCount': len(((state.get('worldPrep') or {}).get('acceptedWorld') or {}).get('characters') or []),
         }
         connector['currentBinding'] = str(branch.get('status') or connector.get('currentBinding') or '')
         connector['fallback'] = 'local_bootstrap_only_when_provider_not_required'
