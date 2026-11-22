@@ -406,44 +406,75 @@ def validate_power(state, actor, text, action_id=''):
             raise ValueError('Votre personnage ne possède pas ce pouvoir magique. Décrivez une tentative utilisant ses compétences ou son matériel.')
 
 
-def _gm_prose_asserts_possession_grant(public_text: str) -> bool:
-    """True when GM prose claims the acting player obtained/holds the taken object.
+_REFUSAL_TAKE_CLAUSE = re.compile(
+    r'\b(?:ne (?:pouvez|peux|peut) pas (?:le |la |les )?(?:prendre|porter|emporter|ramasser)'
+    r'|impossible (?:de |a )?prendre|n aboutit pas|reste[nt]? fix|ne change pas de detenteur'
+    r'|you (?:cannot|can t|couldn t) (?:take|carry)|does not change (?:hands|holders?))\b'
+)
+_GRANT_TAKE_CLAUSE = re.compile(
+    r'\b(?:'
+    r'(?:vous|tu) (?:prenez|prends|emportez|emportes|recuperez|recuperes|ramassez|ramasses)'
+    r'|rang[eé]e?s? contre (?:vous|toi)'
+    r'|passent? sous votre garde'
+    r'|you (?:take|took|pocket|now (?:hold|have|carry))'
+    r'|now (?:in|inside) your (?:bag|pack|hand|hands|inventory)'
+    r')\b'
+)
+# Complements that mention an already-held container/tool, not the acquired object.
+_CONTAINER_OR_INSTRUMENT_COMPLEMENT = re.compile(
+    r'\b(?:'
+    r'dans (?:mon|ma|mes|ton|ta|tes|son|sa|ses|votre|vos|le|la|les|l|un|une)'
+    r'|avec (?:mon|ma|mes|ton|ta|tes|son|sa|ses|votre|vos|le|la|les|l|un|une)'
+    r'|in (?:my|your|his|her|their|the|a|an)'
+    r'|with (?:my|your|his|her|their|the|a|an)'
+    r') (?:[A-Za-zÀ-ÿ0-9\'-]+(?:\s+[A-Za-zÀ-ÿ0-9\'-]+){0,2})',
+    re.I,
+)
 
-    Used only to reject an empty state_changes list that would otherwise publish
-    a narrated take without a validated acquire/transfer/seize row. Real refusals
-    and unsuccessful attempts must keep empty lists.
+
+def _clauses(text: str) -> list[str]:
+    return [
+        part for part in re.split(r'[.!?;:\n]|\b(?:mais|but|puis|ensuite|then)\b', str(text or ''))
+        if str(part or '').strip()
+    ]
+
+
+def _gm_prose_asserts_possession_grant(public_text: str) -> bool:
+    """True when at least one clause claims the acting player obtained an object.
+
+    A refusal clause about one object must not cancel a grant clause about another.
+    Whole-answer refusals with no grant clause keep empty state_changes valid.
     """
-    value = normalized(public_text)
-    if not value:
-        return False
-    # Explicit refusal / impossibility of the take → empty list remains valid.
-    if re.search(
-        r'\b(?:ne (?:pouvez|peux|peut) pas (?:le |la |les )?(?:prendre|porter|emporter|ramasser)'
-        r'|impossible (?:de |a )?prendre|n aboutit pas|reste[nt]? fix|ne change pas de detenteur'
-        r'|you (?:cannot|can t|couldn t) (?:take|carry)|does not change (?:hands|holders?))\b',
-        value,
-    ):
-        return False
-    return bool(re.search(
-        r'\b(?:'
-        r'(?:vous|tu) (?:prenez|prends|emportez|emportes|recuperez|recuperes|ramassez|ramasses)'
-        r'|rang[eé]e?s? contre (?:vous|toi)'
-        r'|dans (?:votre|ton) sac'
-        r'|passent? sous votre garde'
-        r'|(?:vos|tes) (?:notes|feuillets) restent? a (?:vous|toi)'
-        r'|you (?:take|took|pocket|now (?:hold|have|carry))'
-        r'|now (?:in|inside) your'
-        r')\b',
-        value,
-    ))
+    saw_grant = False
+    for clause in _clauses(public_text):
+        value = normalized(clause)
+        if not value:
+            continue
+        if _REFUSAL_TAKE_CLAUSE.search(value):
+            continue
+        if _GRANT_TAKE_CLAUSE.search(value):
+            saw_grant = True
+    return saw_grant
+
+
+def _declaration_without_held_complements(action_text: str) -> str:
+    """Strip container/instrument complements so held bags/tools are not the take focus."""
+    return _CONTAINER_OR_INSTRUMENT_COMPLEMENT.sub(' ', str(action_text or ''))
 
 
 def _actor_already_holds_declared_item(state, actor_id, action_text) -> bool:
+    """True only when inventory already holds the object being taken/stowed.
+
+    Mentions of a held container or tool in the declaration do not count.
+    """
     actor = actors(state).get(str(actor_id or '')) or {}
     inventory = actor.get('inventory') if isinstance(actor.get('inventory'), list) else []
     if not inventory:
         return False
-    return any(_declared_item_matches(item, inventory, action_text) for item in dict.fromkeys(inventory))
+    focus_text = _declaration_without_held_complements(action_text)
+    if not normalized(asserted_text(focus_text)).strip():
+        return False
+    return any(_declared_item_matches(item, inventory, focus_text) for item in dict.fromkeys(inventory))
 
 
 def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='freeform'):

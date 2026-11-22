@@ -84,6 +84,56 @@ def test_empty_list_with_success_prose_rejected_even_for_je_prends():
     assert state == before
 
 
+def test_held_container_does_not_excuse_missing_acquire_confirmation():
+    """Inventory already holding a bag/tool must not satisfy a take of another object."""
+    state = small_state()
+    state['actors']['humans'][0]['inventory'] = ['sac']
+    state['actors']['humans'][0]['equipment'] = {'bag': ['sac'], 'equipped': []}
+    before = deepcopy(state)
+    with pytest.raises(ValueError, match='acquisition sans ligne state_changes'):
+        mutation(
+            state, [],
+            'Je prends les notes et je les range dans mon sac.',
+            'Vous prenez les notes et les rangez dans votre sac.',
+        )
+    assert state == before
+
+
+def test_same_object_already_held_allows_empty_reminder_or_stow():
+    state = small_state()
+    state['actors']['humans'][0]['inventory'] = ['notes de copie partielle']
+    state['actors']['humans'][0]['equipment'] = {'bag': ['notes de copie partielle'], 'equipped': []}
+    before = deepcopy(state)
+    # Stow / remind without a new acquire row.
+    mutation(
+        state, [],
+        'Je range les notes de copie partielle dans mon sac.',
+        'Vous rangez les notes de copie partielle dans votre sac ; rien de plus ne change.',
+    )
+    assert state['actors']['humans'][0]['inventory'] == before['actors']['humans'][0]['inventory']
+    # Grant-shaped prose is still fine when the same object is already held.
+    mutation(
+        state, [],
+        'Je prends les notes de copie partielle.',
+        'Vous prenez les notes de copie partielle ; elles étaient déjà à vous.',
+    )
+    assert state['actors']['humans'][0]['inventory'] == before['actors']['humans'][0]['inventory']
+
+
+def test_partial_refusal_does_not_mask_affirmed_take_of_another_object():
+    state = small_state()
+    state['actors']['humans'][0]['inventory'] = []
+    state['actors']['humans'][0]['equipment'] = {'bag': [], 'equipped': []}
+    before = deepcopy(state)
+    with pytest.raises(ValueError, match='acquisition sans ligne state_changes'):
+        mutation(
+            state, [],
+            'Je prends les notes de copie partielle.',
+            'Vous ne pouvez pas emporter le registre, mais vous prenez les notes de copie partielle.',
+        )
+    assert state == before
+
+
 def test_valid_acquire_commits_once_via_gm_repair(game, monkeypatch):
     _, sid = game
     state = engine._load_session_state(sid)

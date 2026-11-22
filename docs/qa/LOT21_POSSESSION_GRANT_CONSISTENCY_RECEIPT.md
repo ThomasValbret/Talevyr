@@ -47,6 +47,24 @@ Dans `branch_demo/state_changes.py` :
 - Validations acteur / objet / détenteur / outcome / évidence inchangées.
 - Pas de fallback opérateur automatisé.
 
+### Portée (correctifs après `d3d1677`)
+
+Deux faux négatifs permettaient encore « prose d’acquisition + `[]` accepté » :
+
+1. **Objet déjà détenu trop large** — un contenant/outil en inventaire (ex. `sac`
+   mentionné dans « range dans mon sac ») satisfaisait
+   `_actor_already_holds_declared_item` alors que l’objet pris (ex. notes) était
+   absent. Correction : retirer les compléments de contenant/instrument
+   (`dans|avec mon/ma/…`, `in|with my/…`) avant le rapprochement inventaire ;
+   seuls les jetons de l’objet pris/rangé comptent.
+2. **Refus global** — un refus sur un autre objet (ex. registre) faisait
+   retourner `False` pour toute la réponse, même si une autre clause affirmait
+   une prise. Correction : détection **par clause** ; un refus n’annule pas une
+   clause d’acquisition distincte.
+
+Aucune exception nominative (`sac` / `notes` / `registre`). Aucune mutation
+fabriquée depuis la seule prose.
+
 ## Preuve (action joueur, sans opérateur)
 
 `tests/test_lot21_possession_grant_consistency.py` :
@@ -54,10 +72,12 @@ Dans `branch_demo/state_changes.py` :
 - capture land → rejet hors ligne ;
 - refus réel → aucun objet ;
 - narration + `[]` → pas de réussite silencieuse ;
+- **contenant déjà détenu** → ne dispense pas de confirmer l’acquisition ;
+- **même objet réellement détenu** → rappel/rangement + `[]` accepté ;
+- **refus partiel + prise d’un autre objet** → confirmation requise ;
 - repair simulé → `acquire` une seule fois (inventaire + ledger) ;
-- `POST …/action` joueur + provider simulé → possession `notes de copie partielle`
-  pour le PJ, registre non acquis ; rejeu même `commandId` sans double effet ;
-- relecture session → même détenteur.
+- `POST …/action` joueur + provider simulé → possession une fois ; rejeu
+  `commandId` sans double ; relecture session → même détenteur.
 
 Lot12 conservés : refus sans effet, confirmation manquante puis commit unique,
 atomicité (hors test transfer sans `currentLocation` déjà fragile sur la branche).
@@ -72,4 +92,5 @@ atomicité (hors test transfer sans `currentLocation` déjà fragile sur la bran
 
 ## SHA / tests
 
-Voir commit de cette mission sur `qa/lot21-canon-choice-resume-recipe`.
+Branche `qa/lot21-canon-choice-resume-recipe` — SHA du commit de cette mission
+(rapporté dans le compte rendu / description PR #40).
