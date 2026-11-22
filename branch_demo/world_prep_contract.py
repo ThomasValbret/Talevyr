@@ -346,11 +346,26 @@ def select_call_context(
     }
 
 
-def _genre_constraints(genre: str, magic_level: str) -> dict[str, Any]:
+def _genre_constraints(
+    genre: str,
+    magic_level: str,
+    *,
+    tech_level: str = '',
+    era: str = '',
+    tone: str = '',
+    secrecy: str = '',
+    extent: str = '',
+) -> dict[str, Any]:
     blueprint = GENRE_BLUEPRINTS.get(genre) or GENRE_BLUEPRINTS.get('fantasy') or {}
     forbidden = (blueprint.get('forbidden_templates') or {}).get(magic_level) or (blueprint.get('forbidden_templates') or {}).get('medium') or []
     return {
         'genre': genre,
+        'era': str(era or ''),
+        'techLevel': str(tech_level or ''),
+        'magicLevel': str(magic_level or ''),
+        'tone': str(tone or ''),
+        'secrecy': str(secrecy or ''),
+        'extent': str(extent or ''),
         'pillars': list(blueprint.get('world_pillar_templates') or [])[:6],
         'forbidden': list(forbidden)[:6],
         'tags': list(blueprint.get('tags') or []),
@@ -369,12 +384,36 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
     resolved_genre = str(genre or frame.get('genre') or preview.get('genre') or 'fantasy')
     magic = str(frame.get('magicLevel') or 'medium')
     tech = str(frame.get('techLevel') or 'iron')
+    era = str(frame.get('era') or '')
+    tone = str(frame.get('tone') or '')
+    secrecy = str(frame.get('secrecy') or '')
 
     places: list[dict[str, Any]] = []
+    seen_place_names: set[str] = set()
+    # Author-supplied places keep their identities when present.
+    for idx, row in enumerate(list(game.get('places') or game.get('locations') or [])):
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get('name') or row.get('label') or f'Place {idx + 1}').strip()
+        if not name:
+            continue
+        pid = str(row.get('id') or row.get('placeId') or '').strip() or stable_id('place', world_id, name, digest=f'{seed + idx:x}')
+        places.append({
+            'id': pid,
+            'name': name,
+            'kind': str(row.get('kind') or 'location'),
+            'summary': str(row.get('summary') or row.get('description') or '')[:800],
+            'landmark': str(row.get('landmark') or ''),
+            'tags': list(row.get('tags') or [])[:6],
+            'authorProvided': True,
+        })
+        seen_place_names.add(name.casefold())
     for idx, row in enumerate(list(preview.get('regions') or [])):
         if not isinstance(row, dict):
             continue
         name = str(row.get('name') or f'Region {idx + 1}')
+        if name.casefold() in seen_place_names:
+            continue
         places.append({
             'id': stable_id('place', world_id, name, digest=f'{seed + idx:x}'),
             'name': name,
@@ -383,9 +422,10 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'landmark': str(row.get('landmark') or ''),
             'tags': [str(row.get('pressure') or ''), str(row.get('function') or '')][:4],
         })
+        seen_place_names.add(name.casefold())
     for idx, name in enumerate(list(game.get('startingLocations') or [])[:8]):
         label = str(name).strip()
-        if not label:
+        if not label or label.casefold() in seen_place_names:
             continue
         places.append({
             'id': stable_id('place', world_id, 'start', label, digest=f'{seed + 40 + idx:x}'),
@@ -395,6 +435,7 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'tags': ['starting'],
             'parentRegionId': places[0]['id'] if places else '',
         })
+        seen_place_names.add(label.casefold())
 
     institutions: list[dict[str, Any]] = []
     for idx, fac in enumerate(list(preview.get('factions') or [])):
@@ -441,16 +482,23 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'genre': resolved_genre,
         })
 
-    constraints = _genre_constraints(resolved_genre, magic)
+    constraints = _genre_constraints(
+        resolved_genre, magic,
+        tech_level=tech, era=era, tone=tone, secrecy=secrecy, extent=extent,
+    )
     timeline = list(preview.get('worldTimeline') or foundry.get('worldTimeline') or [])[:12]
+    geography_summary = str(game.get('summary') or preview.get('premise') or foundry.get('premise') or '')[:600]
+    if era and era.replace('_', ' ') not in geography_summary.casefold() and geography_summary:
+        # Keep era visible as a world fact when an older pack summary omitted it.
+        geography_summary = f'{geography_summary} Era constraint: {era.replace("_", " ")}.'[:600]
     categories = {
         'geography': {
-            'summary': str(game.get('summary') or preview.get('premise') or '')[:600],
+            'summary': geography_summary,
             'entries': [{'id': p['id'], 'label': p['name']} for p in places],
         },
         'history': {
             'summary': 'History threads and clocks prepared with the world frame.',
-            'entries': timeline or list(preview.get('adventureSeeds') or [])[:8],
+            'entries': timeline or list(preview.get('adventureSeeds') or foundry.get('adventureSeeds') or [])[:8],
         },
         'civilizations': {
             'summary': 'Societies and customs derived from factions and genre pillars.',
@@ -461,8 +509,10 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'entries': [{'id': i['id'], 'label': i['name'], 'placeId': i.get('placeId')} for i in institutions],
         },
         'technologies': {
-            'summary': f'Tech/magic posture: tech={tech}, magic={magic}.',
-            'entries': list(constraints.get('pillars') or [])[:6],
+            'summary': f'Tech/magic posture: tech={tech}, magic={magic}, era={era or "unspecified"}.',
+            'entries': list(constraints.get('pillars') or [])[:6] + (
+                list(foundry.get('invariants') or [])[:4] if isinstance(foundry.get('invariants'), list) else []
+            ),
         },
         'fauna_flora': {
             'summary': 'Local landmarks and ecological pressure points.',
@@ -1951,24 +2001,204 @@ def project_knowledge_for_capability(
     )
 
 
+def _default_world_choice_fields(setting: str, intent: dict[str, Any]) -> dict[str, str]:
+    """Resolved table defaults for physical world laws (not player activity)."""
+    from branch_demo.launch_game_generation import (
+        DEFAULT_MAGIC_BY_SETTING,
+        DEFAULT_TECH_BY_SETTING,
+        ERA_DEFAULTS,
+        SETTING_TO_WORLD_GENRE,
+    )
+    setting_key = str(setting or 'fantasy')
+    game_types = set(intent.get('gameTypes') or [])
+    horror = 'psychological' if 'horror' in game_types else 'none'
+    tone = 'paranoid' if 'horror' in game_types else ('mystic' if setting_key == 'fantasy' else 'heroic')
+    secrecy = 'hidden_orders' if {'investigation', 'horror'} & game_types else 'open'
+    return {
+        'genre': SETTING_TO_WORLD_GENRE.get(setting_key, setting_key),
+        'era': str(intent.get('era') or ERA_DEFAULTS.get(setting_key) or 'medieval'),
+        'techLevel': DEFAULT_TECH_BY_SETTING.get(setting_key, 'iron'),
+        'magicLevel': DEFAULT_MAGIC_BY_SETTING.get(setting_key, 'none'),
+        'tone': tone,
+        'horrorMode': horror,
+        'secrecy': secrecy,
+    }
+
+
+def _merge_missing_frame_fields(frame: dict[str, Any], defaults: dict[str, str]) -> dict[str, Any]:
+    """Complete only absent frame fields; never overwrite authored World Studio values."""
+    out = dict(frame or {})
+    for key, value in defaults.items():
+        if not str(out.get(key) or '').strip():
+            out[key] = value
+    return out
+
+
+def _frame_result_from_selected_pack(
+    world_snap: dict[str, Any],
+    game: dict[str, Any],
+    *,
+    resolved: dict[str, str],
+    extent: str,
+    seed: int,
+) -> dict[str, Any]:
+    """Reuse World Studio data already present on the selected pack when possible."""
+    game = deepcopy(game) if isinstance(game, dict) else {}
+    foundry = game.get('worldFoundry') if isinstance(game.get('worldFoundry'), dict) else {}
+    if not foundry and isinstance(world_snap.get('worldFoundry'), dict):
+        foundry = deepcopy(world_snap['worldFoundry'])
+        game['worldFoundry'] = foundry
+    pack_frame = game.get('frame') if isinstance(game.get('frame'), dict) else {}
+    # Detect authored / studio content BEFORE filling missing frame defaults.
+    has_studio = bool(
+        foundry.get('regions')
+        or foundry.get('premise')
+        or game.get('startingLocations')
+        or game.get('places')
+        or game.get('locations')
+        or pack_frame.get('techLevel')
+        or pack_frame.get('magicLevel')
+        or pack_frame.get('era')
+        or game.get('summary')
+        or foundry.get('invariants')
+    )
+    frame = _merge_missing_frame_fields(pack_frame, resolved)
+    game['frame'] = frame
+    title = str(world_snap.get('title') or game.get('title') or f"Prepared world ({resolved['genre']}/{extent})")
+    pack_id = str(world_snap.get('id') or game.get('id') or f'generated_world_{seed}')
+    if has_studio:
+        if not str(game.get('summary') or '').strip() and foundry.get('premise'):
+            game['summary'] = str(foundry.get('premise'))
+        return {
+            'record': {
+                'id': pack_id,
+                'title': title,
+                'game': game,
+            },
+            'preview': {
+                'title': title,
+                'genre': resolved['genre'],
+                'premise': str(foundry.get('premise') or game.get('summary') or world_snap.get('summary') or ''),
+                'regions': list(foundry.get('regions') or []),
+                'factions': list(foundry.get('factions') or []),
+                'worldTimeline': list(foundry.get('worldTimeline') or []),
+                'adventureSeeds': list(foundry.get('adventureSeeds') or []),
+                'pillars': list(foundry.get('pillars') or []),
+                'invariants': list(foundry.get('invariants') or []),
+            },
+        }
+    # Partial / legacy pack: generate only the missing scaffold from known constraints.
+    generated = generate_world_frame({
+        'seed': seed,
+        'complexityLevel': str(frame.get('complexityLevel') or extent),
+        'genre': resolved['genre'],
+        'era': resolved['era'],
+        'tone': resolved['tone'],
+        'magicLevel': resolved['magicLevel'],
+        'techLevel': resolved['techLevel'],
+        'horrorMode': resolved['horrorMode'],
+        'secrecy': resolved['secrecy'],
+        'detailDepth': str(frame.get('detailDepth') or 'table_ready'),
+        'title': title,
+    })
+    gen_record = generated.get('record') if isinstance(generated.get('record'), dict) else {}
+    gen_game = gen_record.get('game') if isinstance(gen_record.get('game'), dict) else {}
+    # Overlay any authored fragments so custom places / NPCs survive completion.
+    merged_game = deepcopy(gen_game) if gen_game else {}
+    merged_frame = _merge_missing_frame_fields(
+        merged_game.get('frame') if isinstance(merged_game.get('frame'), dict) else {},
+        resolved,
+    )
+    # Prefer pack frame fields when present (author / prior studio).
+    pack_frame = game.get('frame') if isinstance(game.get('frame'), dict) else {}
+    for key, value in pack_frame.items():
+        if str(value or '').strip():
+            merged_frame[key] = value
+    merged_game['frame'] = merged_frame
+    for key in ('places', 'locations', 'startingLocations', 'npcs', 'locationAliases', 'hooks'):
+        if game.get(key):
+            merged_game[key] = deepcopy(game.get(key))
+    if game.get('summary'):
+        merged_game['summary'] = game.get('summary')
+    if foundry:
+        base_foundry = merged_game.get('worldFoundry') if isinstance(merged_game.get('worldFoundry'), dict) else {}
+        merged_game['worldFoundry'] = {**base_foundry, **deepcopy(foundry)}
+    generated = dict(generated)
+    generated['record'] = {
+        'id': pack_id,
+        'title': title,
+        'game': merged_game,
+    }
+    preview = generated.get('preview') if isinstance(generated.get('preview'), dict) else {}
+    preview = dict(preview)
+    preview['title'] = title
+    preview['genre'] = resolved['genre']
+    if merged_game.get('summary'):
+        preview['premise'] = str(merged_game.get('summary'))
+    generated['preview'] = preview
+    return generated
+
+
 def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict[str, Any]:
-    """Build a durable world document from session packs / choices (deterministic scaffold)."""
+    """Build a durable world document from the selected pack + resolved table choices.
+
+    Uses World Studio data already present in ``content.world.gameSnapshot`` so the
+    accepted world matches the launch pack (era / tech / magic / places). Partial
+    packs are completed from known constraints without discarding authored ids.
+    """
     content = state.get('content') if isinstance(state.get('content'), dict) else {}
     world_snap = content.get('world') if isinstance(content.get('world'), dict) else {}
     game = world_snap.get('gameSnapshot') if isinstance(world_snap.get('gameSnapshot'), dict) else {}
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
     intent = config.get('launchIntent') if isinstance(config.get('launchIntent'), dict) else {}
-    genre = str(intent.get('settingGenre') or game.get('genre') or 'fantasy')
-    extent = str(config.get('worldComplexity') or (state.get('meta') or {}).get('worldComplexity') or 'medium') or 'medium'
-    # Prefer regenerating a structured frame from table choices so categories are complete.
-    frame = generate_world_frame({
-        'seed': seed,
-        'complexityLevel': extent,
-        'genre': genre,
-        'detailDepth': 'table_ready',
-        'title': str(world_snap.get('title') or f'Prepared world ({genre}/{extent})'),
+    pack_frame = game.get('frame') if isinstance(game.get('frame'), dict) else {}
+    genre = str(
+        pack_frame.get('genre')
+        or intent.get('settingGenre')
+        or game.get('genre')
+        or world_snap.get('genre')
+        or 'fantasy'
+    )
+    extent = str(
+        pack_frame.get('complexityLevel')
+        or config.get('worldComplexity')
+        or (state.get('meta') or {}).get('worldComplexity')
+        or 'medium'
+    ) or 'medium'
+    # Studio complexityLevel values (major/extended/…) are valid blueprint keys when present.
+    extent_for_doc = extent if extent in COMPLEXITY_BLUEPRINTS else 'medium'
+    resolved = _default_world_choice_fields(str(intent.get('settingGenre') or genre), intent)
+    # Pack frame wins for physical laws already baked by World Studio / author.
+    for key in ('genre', 'era', 'techLevel', 'magicLevel', 'tone', 'horrorMode', 'secrecy'):
+        if str(pack_frame.get(key) or '').strip():
+            resolved[key] = str(pack_frame.get(key))
+    resolved['genre'] = str(resolved.get('genre') or genre)
+    frame_result = _frame_result_from_selected_pack(
+        world_snap, game, resolved=resolved, extent=extent_for_doc, seed=seed,
+    )
+    world_doc = build_world_document_from_frame(
+        frame_result, extent=extent_for_doc, seed=seed, genre=resolved['genre'],
+    )
+    # Ensure constraints carry the table/pack physical choices explicitly.
+    constraints = world_doc.get('constraints') if isinstance(world_doc.get('constraints'), dict) else {}
+    constraints.update({
+        'genre': resolved['genre'],
+        'era': resolved['era'],
+        'techLevel': resolved['techLevel'],
+        'magicLevel': resolved['magicLevel'],
+        'tone': resolved['tone'],
+        'secrecy': resolved['secrecy'],
+        'extent': extent_for_doc,
+        # Activity is recorded for scenario prep but does not rewrite physical laws.
+        'activityTypes': list(intent.get('gameTypes') or []),
     })
-    world_doc = build_world_document_from_frame(frame, extent=extent, seed=seed, genre=genre)
+    world_doc['constraints'] = constraints
+    tech_block = (world_doc.get('categories') or {}).get('technologies') if isinstance(world_doc.get('categories'), dict) else None
+    if isinstance(tech_block, dict):
+        tech_block['summary'] = (
+            f"Tech/magic posture: tech={resolved['techLevel']}, "
+            f"magic={resolved['magicLevel']}, era={resolved['era']}."
+        )
     # Preserve authored NPC population from the pack when larger than generated cast.
     pack_npcs = [n for n in (game.get('npcs') or []) if isinstance(n, dict)]
     if len(pack_npcs) > len(world_doc.get('characters') or []):
@@ -1976,7 +2206,7 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
         characters = []
         for idx, npc in enumerate(pack_npcs):
             name = str(npc.get('name') or f'Character {idx + 1}')
-            place_id = places[idx % len(places)]['id'] if places else ''
+            place_id = str(npc.get('placeId') or '') or (places[idx % len(places)]['id'] if places else '')
             characters.append({
                 'id': str(npc.get('id') or stable_id('char', world_doc['worldId'], name, digest=f'{seed + 120 + idx:x}')),
                 'name': name,
@@ -1985,7 +2215,7 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
                 'placeId': place_id,
                 'secrets': list(npc.get('secrets') or [])[:6],
                 'knownInfo': list(npc.get('knownInfo') or npc.get('known_info') or [])[:8],
-                'genre': genre,
+                'genre': resolved['genre'],
             })
         world_doc['characters'] = characters
         world_doc['categories']['characters'] = {
@@ -2013,7 +2243,7 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
             'placeId': place_id,
             'secrets': [str(npc.get('secret') or '')] if npc.get('secret') else list(npc.get('secrets') or [])[:6],
             'knownInfo': list(npc.get('knownInfo') or [])[:8],
-            'genre': genre,
+            'genre': resolved['genre'],
         })
         existing_ids.add(str(world_doc['characters'][-1]['id']))
     world_doc['categories']['characters']['entries'] = [

@@ -61,6 +61,28 @@ ERA_DEFAULTS = {
     'science_fiction': 'far_future',
 }
 
+# Player activity at the table (distinct from settingGenre / physical world laws).
+# Romance is preserved through scenario prep; deep relationship generation comes later.
+KNOWN_ACTIVITY_TYPES = ('adventure', 'investigation', 'horror', 'romance')
+
+DEFAULT_TECH_BY_SETTING = {
+    'realistic': 'modern',
+    'fantasy': 'iron',
+    'cyberpunk': 'posthuman',
+    'steampunk': 'powder',
+    'hard_science': 'hard_science',
+    'science_fiction': 'posthuman',
+}
+
+DEFAULT_MAGIC_BY_SETTING = {
+    'realistic': 'none',
+    'fantasy': 'medium',
+    'cyberpunk': 'none',
+    'steampunk': 'low',
+    'hard_science': 'none',
+    'science_fiction': 'none',
+}
+
 
 def normalize_launch_intent(config: dict[str, Any] | None) -> dict[str, Any]:
     cfg = config if isinstance(config, dict) else {}
@@ -70,7 +92,7 @@ def normalize_launch_intent(config: dict[str, Any] | None) -> dict[str, Any]:
     types = []
     for item in (raw_types if isinstance(raw_types, list) else []):
         token = str(item or '').strip().lower().replace('-', '_')
-        if token in {'adventure', 'investigation', 'horror'} and token not in types:
+        if token in KNOWN_ACTIVITY_TYPES and token not in types:
             types.append(token)
     if not types:
         types = ['adventure']
@@ -115,13 +137,12 @@ def _world_generation_payload(intent: dict[str, Any], *, seed: int, language: st
     game_types = list(intent.get('gameTypes') or [])
     profile = str(intent.get('generationProfile') or 'balanced')
     complexity = {'economy': 'medium', 'balanced': 'major', 'rich': 'extended'}[profile]
+    # Horror pressure can color tone/secrecy; romance alone does not rewrite physical laws.
     horror = 'psychological' if 'horror' in game_types else 'none'
     tone = 'paranoid' if 'horror' in game_types else ('mystic' if setting == 'fantasy' else 'heroic')
-    magic = 'medium' if setting == 'fantasy' else ('low' if setting == 'steampunk' else 'none')
-    tech = {
-        'realistic': 'modern', 'fantasy': 'iron', 'cyberpunk': 'posthuman',
-        'steampunk': 'powder', 'hard_science': 'hard_science', 'science_fiction': 'posthuman',
-    }[setting]
+    magic = DEFAULT_MAGIC_BY_SETTING.get(setting, 'none')
+    tech = DEFAULT_TECH_BY_SETTING.get(setting, 'iron')
+    secrecy = 'hidden_orders' if {'investigation', 'horror'} & set(game_types) else 'open'
     return {
         'id': f'generated_world_{seed}',
         'title': ({'realistic':'Les chemins du quotidien','fantasy':'Les terres des serments','cyberpunk':'La cité des réseaux','steampunk':'Les cités de vapeur','hard_science':'Les routes du vide','science_fiction':'Les mondes du relais'}[setting] if str(language).startswith('fr') else ''),
@@ -132,7 +153,7 @@ def _world_generation_payload(intent: dict[str, Any], *, seed: int, language: st
         'magicLevel': magic,
         'techLevel': tech,
         'horrorMode': horror,
-        'secrecy': 'hidden_orders' if {'investigation', 'horror'} & set(game_types) else 'open',
+        'secrecy': secrecy,
         'detailDepth': 'table_ready' if profile == 'economy' else 'deep',
         'surpriseMode': 'hidden_to_players',
         'coherenceBias': 'strict' if setting in {'realistic', 'hard_science'} else 'balanced',

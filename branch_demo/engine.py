@@ -4237,6 +4237,7 @@ def _normalize_provider_scenario_plan(payload: dict[str, Any]) -> dict[str, Any]
 
 def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     from branch_demo.play_contracts import character_brief_roster
+    from branch_demo.world_prep_contract import accepted_world_document
     char_service.refresh_party_contract(state)
     content = state.get('content') if isinstance(state.get('content'), dict) else {}
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
@@ -4246,6 +4247,21 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     scenario = content.get('scenario') if isinstance(content.get('scenario'), dict) else {}
     cast = content.get('cast') if isinstance(content.get('cast'), dict) else {}
     local_plan = prepared.get('scenarioGenerationPlan') if isinstance(prepared.get('scenarioGenerationPlan'), dict) else {}
+    accepted_world = accepted_world_document(state) or {}
+    accepted_constraints = accepted_world.get('constraints') if isinstance(accepted_world.get('constraints'), dict) else {}
+    accepted_places = [
+        {
+            'id': str(p.get('id') or ''),
+            'name': str(p.get('name') or ''),
+            'kind': str(p.get('kind') or ''),
+            'summary': str(p.get('summary') or '')[:240],
+        }
+        for p in (accepted_world.get('places') or [])
+        if isinstance(p, dict) and str(p.get('id') or '').strip()
+    ][:16]
+    accepted_tech = ((accepted_world.get('categories') or {}).get('technologies') or {}) if isinstance(accepted_world.get('categories'), dict) else {}
+    accepted_geo = ((accepted_world.get('categories') or {}).get('geography') or {}) if isinstance(accepted_world.get('categories'), dict) else {}
+    launch_intent = deepcopy(config.get('launchIntent') or {})
     system = (
         'Tu es un architecte de scénario pour une table de jeu de rôle papier assistée par IA. '
         'Tu dois produire uniquement un objet JSON strict, court, sans markdown. '
@@ -4272,10 +4288,27 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'consequenceReferences': [{'family':'location_state','consequenceId':'stable-material-id','locationId':'an exact accepted campaignFrame location id','label':'readable mechanism name'}],
             'characterBriefs': [{'id': 'existing character id from charactersToPrepare', 'biography': '80-1600 characters: a concrete past event, a specific reason to be here and a relationship grounded in this world; respect the supplied profession and equipment', 'motivation': 'one distinct practical personal goal, no secret of another character'}],
         },
-        'world': {'id': world.get('id'), 'title': world.get('title'), 'summary': world.get('summary')},
+        'world': {
+            'id': world.get('id'),
+            'title': world.get('title'),
+            'summary': world.get('summary'),
+            'acceptedWorldId': accepted_world.get('worldId') or '',
+            'constraints': deepcopy(accepted_constraints),
+            'places': accepted_places,
+            'technologies': {
+                'summary': str(accepted_tech.get('summary') or '')[:400],
+                'entries': list(accepted_tech.get('entries') or [])[:8],
+            },
+            'geography': {
+                'summary': str(accepted_geo.get('summary') or '')[:600],
+                'entries': list(accepted_geo.get('entries') or [])[:12],
+            },
+        },
         'ruleset': {'id': ruleset.get('id'), 'title': ruleset.get('title'), 'summary': ruleset.get('summary')},
         'ruleDoctrine': deepcopy((state.get('ruleSystem') or {}).get('gmDoctrine') or {}) if isinstance(state.get('ruleSystem'), dict) else {},
-        'launchIntent': deepcopy(config.get('launchIntent') or {}),
+        'launchIntent': launch_intent,
+        # Explicit activity for the scenario planner (romance etc.); does not redefine world physics.
+        'activityTypes': list(launch_intent.get('gameTypes') or []),
         'scenario': {'id': scenario.get('id'), 'title': scenario.get('title'), 'summary': scenario.get('summary')},
         'cast': {'id': cast.get('id'), 'title': cast.get('title'), 'summary': cast.get('summary')},
         'partyContract':deepcopy(prepared.get('partyIntegration') or {}),
@@ -4290,6 +4323,8 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'keep it playable for a tabletop group',
             'make recovery possible: no hidden dependency on unavailable tools',
             'avoid long prose',
+            'obey accepted world constraints (era, techLevel, magicLevel) and reference accepted place ids when locating scenes',
+            'respect activityTypes without rewriting the physical world laws',
             'begin with concrete daily activities, relationships and reasons to be here when the chosen opening is calm',
             'give NPCs different practical motives, concrete answers and actions; avoid endless ominous warnings or withholding every clue',
             'include at least two usable ways forward and consequences that change established facts rather than repeating pressure',

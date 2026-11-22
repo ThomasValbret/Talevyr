@@ -64,7 +64,17 @@ def validate_opening(state, proposal):
 
 def fingerprint(state, task):
     content=state.get('content') or {}; frame=state.get('campaignFrame') or {}
-    if task=='world_context': value=content.get('world')
+    intent=((state.get('config') or {}).get('launchIntent') or {}) if isinstance(state.get('config'), dict) else {}
+    if task=='world_context':
+        # Physical world choices only — activityTypes (romance vs investigation) must not
+        # invalidate an already accepted station / world document.
+        value={
+            'world': content.get('world'),
+            'worldChoices': {
+                'settingGenre': intent.get('settingGenre') or (frame.get('choices') or {}).get('settingGenre'),
+                'era': intent.get('era') or (frame.get('choices') or {}).get('era'),
+            },
+        }
     elif task=='rules_context': value=content.get('ruleset')
     elif task=='scenario_plan':
         value={'world':content.get('world'),'rules':content.get('ruleset'),'scenario':content.get('scenario'),'choices':frame.get('choices')}
@@ -72,6 +82,8 @@ def fingerprint(state, task):
         # changed explicit brief invalidates only this plan and its dependants.
         brief=str((state.get('config') or {}).get('prepNotes') or '').strip()[:1500]
         if brief:value['tableBrief']=brief
+        # Activity changes must refresh scenario prep while keeping the world stable.
+        value['activityTypes']=list(intent.get('gameTypes') or (frame.get('choices') or {}).get('gameTypes') or [])
     else:
         value={'plan':fingerprint(state,'scenario_plan'),'cast':content.get('cast'),'characters':context(state)['characters']}
         if task=='opening_frame':value.update(location=frame.get('sceneLocationId'),style=state.get('config',{}).get('openingStyle'))
