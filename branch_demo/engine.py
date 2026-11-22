@@ -5028,7 +5028,66 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
     if task_id == 'world_context':
         world = content.get('world') if isinstance(content.get('world'), dict) else {}
         foundry = _apply_provider_world_foundry_branch(state)
+        if str(foundry.get('status') or '') == 'failed_recoverable':
+            artifact['effectApplied'] = False
+            artifact['summary'] = 'World foundry provider branch failed; session is suspended for provider replacement and retry.'
+            artifact['facts'] = {
+                'status': 'failed_recoverable',
+                'reason': str(foundry.get('reason') or ''),
+                'worldId': str(world.get('id') or ''),
+                'worldFoundry': deepcopy(foundry),
+            }
+            connector['currentBinding'] = 'provider_failed_recoverable'
+            connector['fallback'] = 'none_until_provider_recovery'
+            connector['recoveryRequired'] = True
+            connector['bindingStatus'] = 'provider_failed_recoverable'
+            artifact['connector'] = connector
+            if isinstance(task, dict):
+                task['status'] = 'failed'
+                task['progress'] = 1.0
+                task['failedAt'] = now
+                task['failureReason'] = str(foundry.get('reason') or '')[:500]
+                task['recoverable'] = True
+                task['connector'] = deepcopy(connector)
+            tasks[str(task_id)] = artifact
+            store['tasks'] = tasks
+            store['updatedAt'] = now
+            events = store.get('events') if isinstance(store.get('events'), list) else []
+            events.append({'at': now, 'kind': 'preparation_effect_failed_recoverable', 'taskId': str(task_id), 'summary': artifact['summary']})
+            store['events'] = events[-80:]
+            state['preparationArtifacts'] = store
+            return True
         critique = _apply_provider_creative_critique_branch(state, subject='world_foundry', proposal=foundry)
+        if str(critique.get('status') or '') == 'failed_recoverable' and _creative_critique_provider_required(state):
+            artifact['effectApplied'] = False
+            artifact['summary'] = 'Creative critique provider branch failed; session is suspended for provider replacement and retry.'
+            artifact['facts'] = {
+                'status': 'failed_recoverable',
+                'reason': str(critique.get('reason') or ''),
+                'worldId': str(world.get('id') or ''),
+                'worldFoundry': deepcopy(foundry),
+                'creativeCritique': deepcopy(critique),
+            }
+            connector['currentBinding'] = 'provider_failed_recoverable'
+            connector['fallback'] = 'none_until_provider_recovery'
+            connector['recoveryRequired'] = True
+            connector['bindingStatus'] = 'provider_failed_recoverable'
+            artifact['connector'] = connector
+            if isinstance(task, dict):
+                task['status'] = 'failed'
+                task['progress'] = 1.0
+                task['failedAt'] = now
+                task['failureReason'] = str(critique.get('reason') or '')[:500]
+                task['recoverable'] = True
+                task['connector'] = deepcopy(connector)
+            tasks[str(task_id)] = artifact
+            store['tasks'] = tasks
+            store['updatedAt'] = now
+            events = store.get('events') if isinstance(store.get('events'), list) else []
+            events.append({'at': now, 'kind': 'preparation_effect_failed_recoverable', 'taskId': str(task_id), 'summary': artifact['summary']})
+            store['events'] = events[-80:]
+            state['preparationArtifacts'] = store
+            return True
         artifact['summary'] = 'World pack projected into launch runtime.' + (
             ' World foundry provider enrichment applied.' if foundry.get('status') == 'provider_enriched' else ''
         ) + (
@@ -9886,15 +9945,35 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
 
     npc_enabled = bool(config.get('npcEnabled', True))
     npc_density = str(config.get('npcDensity') or 'normal')
+    # Lot21: no arbitrary population ceiling. npcDensity prefers deep-sim count;
+    # ordinary roster entries remain available beyond that preference.
+    from branch_demo.ordinary_npc import initial_deep_sim_preference
     if requested_npcs is not None:
-        active_npcs = _normalize_generated_actor_rows(requested_npcs, actor_kind='npc', ruleset_pack=ruleset, shared_inventory=shared_inventory)[:8]
+        active_npcs = _normalize_generated_actor_rows(
+            requested_npcs, actor_kind='npc', ruleset_pack=ruleset, shared_inventory=shared_inventory,
+        )
+        active_npcs = enrich_npc_rows_with_histories(
+            world_pack=world, scenario_pack=scenario, rows=active_npcs, seed=seed + 281,
+        )
     else:
         active_npcs = _build_npcs(world, scenario, npc_enabled, npc_density, ruleset, shared_inventory, seed=seed)
-        desired_npc_count = {'off': 0, 'low': 1, 'normal': 2, 'high': 4}.get(npc_density, 2) if npc_enabled else 0
-        if len(active_npcs) < desired_npc_count:
-            generated_npcs = generate_characters(world_pack=world, ruleset_pack=ruleset, count=desired_npc_count - len(active_npcs), role_type='npc', seed=seed + 181)
-            active_npcs.extend(_normalize_generated_actor_rows(generated_npcs, actor_kind='npc', ruleset_pack=ruleset, shared_inventory=shared_inventory))
-        active_npcs = enrich_npc_rows_with_histories(world_pack=world, scenario_pack=scenario, rows=active_npcs[:8], seed=seed + 281)
+        desired_deep = initial_deep_sim_preference(npc_density) if npc_enabled else 0
+        deep_now = sum(
+            1 for row in active_npcs
+            if str((row.get('ordinaryNpc') or {}).get('simulationTier') or '') != 'figure'
+            and str(row.get('actorImportance') or '') != 'ordinary'
+        )
+        if deep_now < desired_deep:
+            generated_npcs = generate_characters(
+                world_pack=world, ruleset_pack=ruleset,
+                count=desired_deep - deep_now, role_type='npc', seed=seed + 181,
+            )
+            extra = _normalize_generated_actor_rows(
+                generated_npcs, actor_kind='npc', ruleset_pack=ruleset, shared_inventory=shared_inventory,
+            )
+            active_npcs.extend(enrich_npc_rows_with_histories(
+                world_pack=world, scenario_pack=scenario, rows=extra, seed=seed + 281,
+            ))
 
     gm_mode = str(config.get('gmMode') or 'ai_gm')
     staged_launch = bool(config.get('stagedLaunch', False) or config.get('launchPreparationMode'))

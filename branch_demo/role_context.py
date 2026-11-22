@@ -162,31 +162,45 @@ def _select_actor_memories(state: dict[str, Any], *, actor: dict[str, Any] | Non
         summary = consequence_summary(state, actor_id=actor_id) if callable(consequence_summary) else {}
         rows: list[dict[str, Any]] = []
         if isinstance(summary, dict):
-            for key in ('committed', 'active', 'rows', 'facts'):
-                block = summary.get(key)
-                if isinstance(block, list):
-                    rows.extend([r for r in block if isinstance(r, dict)][:4])
+            # consequence_summary returns {records, counts, ...} — not committed/active/rows/facts.
+            block = summary.get('records')
+            if isinstance(block, list):
+                rows.extend([r for r in block if isinstance(r, dict)][:4])
         out = []
         for row in rows[:4]:
-            text = str(row.get('summary') or row.get('text') or row.get('label') or '').strip()
+            value = row.get('value') if isinstance(row.get('value'), dict) else {}
+            text = str(
+                row.get('label') or value.get('label') or value.get('text')
+                or row.get('summary') or value.get('summary') or ''
+            ).strip()
             if text:
-                out.append({'text': text[:240], 'id': str(row.get('id') or '')})
+                out.append({
+                    'text': text[:240],
+                    'id': str(row.get('consequenceId') or value.get('id') or row.get('id') or ''),
+                })
         return out
 
     def _load_cluster():
         from branch_demo.memory_cluster import search_memory, memory_scope
         if not callable(search_memory):
             raise ImportError('search_memory')
-        hits = search_memory(
+        result = search_memory(
             project_id=memory_scope(state),
             query=str(query or actor.get('name') or '')[:240],
-            actor_id=actor_id,
-            limit=3,
-        ) or []
+            viewer_actor_id=str(actor_id or ''),
+            actor_context=bool(actor_id),
+            top_k=3,
+        ) or {}
+        hits = result.get('items') if isinstance(result, dict) else []
+        if not isinstance(hits, list):
+            hits = []
         out = []
         for hit in hits[:3]:
             if isinstance(hit, dict):
-                text = str(hit.get('text') or hit.get('summary') or '').strip()
+                text = str(
+                    hit.get('snippet') or hit.get('fallbackSummary') or hit.get('body')
+                    or hit.get('text') or hit.get('summary') or ''
+                ).strip()
                 if text:
                     out.append({'text': text[:240], 'id': str(hit.get('id') or '')})
         return out
