@@ -277,7 +277,13 @@ def build_role_context(
         packet['sources'].append('gmPrepRuntime')
         # Feed MJ context from accepted world/scenario documents (full population retained in store).
         try:
-            from branch_demo.world_prep_contract import gm_accepted_prep_context, select_call_context, accepted_world_document, accepted_scenario_document
+            from branch_demo.world_prep_contract import (
+                gm_accepted_prep_context,
+                select_call_context,
+                accepted_world_document,
+                accepted_scenario_document,
+                playable_region_for_prompt,
+            )
             accepted = gm_accepted_prep_context(state)
             packet['acceptedWorldPrep'] = accepted
             packet['sources'].append('worldPrep.accepted')
@@ -287,9 +293,24 @@ def build_role_context(
                 packet['acceptedWorldCallContext'] = select_call_context(
                     world_doc=world_doc, scenario_doc=scenario_doc, max_entities=8,
                 )
+                packet['playableRegion'] = playable_region_for_prompt(world_doc)
                 packet['sources'].append('worldPrep.call_context')
+                if packet.get('playableRegion'):
+                    packet['sources'].append('worldPrep.playableRegion')
         except Exception:
             pass
+    if role_name in {'npc_director', 'companion_director'}:
+        try:
+            from branch_demo.world_prep_contract import accepted_world_document, witness_region_knowledge_for_character
+            world_doc = accepted_world_document(state)
+            actor_id = str((actor or {}).get('id') or '')
+            packet['regionKnowledge'] = witness_region_knowledge_for_character(world_doc, actor_id)
+            if packet['regionKnowledge'].get('hasWitnessFact'):
+                packet['sources'].append('worldPrep.witnessFact')
+            else:
+                packet['sources'].append('worldPrep.witnessFact.absent_for_actor')
+        except Exception:
+            packet['regionKnowledge'] = {'hasWitnessFact': False, 'fact': None, 'link': None}
     if role_name in {'npc_director', 'companion_director', 'perception_dispatcher', 'gm_presenter'}:
         memory = _select_actor_memories(state, actor=actor, query=query, role=role_name)
         packet['memory'] = memory
@@ -365,6 +386,23 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             f"Accepted prep: world={world.get('worldId') or ''} places={world.get('placeCount') or 0} "
             f"characters={world.get('characterCount') or 0} scenario={scenario.get('scenarioId') or ''}"
         )
+    region = packet.get('playableRegion') if isinstance(packet.get('playableRegion'), dict) else {}
+    if region.get('link'):
+        link = region.get('link') or {}
+        travel = link.get('travel') if isinstance(link.get('travel'), dict) else {}
+        lines.append(
+            f"Playable region link: {link.get('label') or link.get('id') or ''} "
+            f"duration={travel.get('duration') or ''} access={travel.get('accessCondition') or ''} "
+            f"use={link.get('ordinaryUse') or ''}"
+        )
+    knowledge = packet.get('regionKnowledge') if isinstance(packet.get('regionKnowledge'), dict) else {}
+    if knowledge.get('hasWitnessFact') and isinstance(knowledge.get('fact'), dict):
+        lines.append(
+            f"Witness region fact (this actor only): {str((knowledge.get('fact') or {}).get('text') or '')[:240]} "
+            f"reason={str((knowledge.get('fact') or {}).get('reason') or '')}"
+        )
+    elif 'worldPrep.witnessFact.absent_for_actor' in list(packet.get('sources') or []):
+        lines.append('Witness region fact: [none for this actor]')
     return '\n'.join(lines)
 
 

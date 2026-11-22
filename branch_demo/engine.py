@@ -4237,7 +4237,7 @@ def _normalize_provider_scenario_plan(payload: dict[str, Any]) -> dict[str, Any]
 
 def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     from branch_demo.play_contracts import character_brief_roster
-    from branch_demo.world_prep_contract import accepted_world_document
+    from branch_demo.world_prep_contract import accepted_world_document, playable_region_for_prompt
     char_service.refresh_party_contract(state)
     content = state.get('content') if isinstance(state.get('content'), dict) else {}
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
@@ -4303,6 +4303,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
                 'summary': str(accepted_geo.get('summary') or '')[:600],
                 'entries': list(accepted_geo.get('entries') or [])[:12],
             },
+            'playableRegion': playable_region_for_prompt(accepted_world),
         },
         'ruleset': {'id': ruleset.get('id'), 'title': ruleset.get('title'), 'summary': ruleset.get('summary')},
         'ruleDoctrine': deepcopy((state.get('ruleSystem') or {}).get('gmDoctrine') or {}) if isinstance(state.get('ruleSystem'), dict) else {},
@@ -4329,6 +4330,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'give NPCs different practical motives, concrete answers and actions; avoid endless ominous warnings or withholding every clue',
             'include at least two usable ways forward and consequences that change established facts rather than repeating pressure',
             'use only available character abilities and provide alternate routes when a specialist is absent',
+            'when world.playableRegion is present, use its link travel conditions and witnessFact as local facts the planner and GM can consult; do not invent a contradictory crossing',
             'Only when the objective really depends on a material condition: define its optional completionRequirements and consequenceReferences together. Use stable lowercase hyphenated IDs; reference accepted location IDs. A future reference is not an already established material fact. For open/social/exploration objectives omit both fields. Do not prescribe a single action or force participation.',
         ],
     }
@@ -4454,13 +4456,24 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
         'requiredJsonShape': {
             'pillars': ['core world pillar'],
             'invariants': ['must-remain-true fact'],
-            'factions': [{'name': 'faction', 'aim': 'aim', 'pressure': 'pressure'}],
-            'geography': ['place or route with dramatic use'],
+            'factions': [{'name': 'faction', 'agenda': 'agenda', 'pressure': 'pressure'}],
+            'geography': [{
+                'name': 'place name',
+                'pressure': 'local pressure',
+                'routes': [{'to': 'existing place name or unexplored label', 'distance': 'travel cost', 'unexplored': False}],
+            }],
             'historyBeats': ['historical beat that still matters'],
             'improvisationHooks': ['safe improvisation lever for the GM'],
             'contradictionsToWatch': ['tension the model should not flatten'],
         },
-        'hardConstraints': ['JSON only', 'respect existing title/id', 'prefer original ideas over template lists', 'do not invent player characters'],
+        'hardConstraints': [
+            'JSON only',
+            'respect existing title/id',
+            'prefer original ideas over template lists',
+            'do not invent player characters',
+            'use agenda (not aim) for faction purpose; legacy aim is still accepted when reading',
+            'route.to must name an existing place or set unexplored=true for a voluntary unknown destination',
+        ],
     }
     return system, json.dumps(user, ensure_ascii=False)
 
@@ -10036,7 +10049,15 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     custom_scenario = config.get('customScenario') if isinstance(config.get('customScenario'), dict) else None
     custom_prompt_bundle = config.get('customPromptBundle') if isinstance(config.get('customPromptBundle'), dict) else {}
 
-    launch_intent = normalize_launch_intent(config)
+    # Resolve an explicit world pack before intent normalization so pack compatibility
+    # metadata can fill unset setting/era defaults. An explicit table settingGenre wins
+    # (intentional hybrids remain possible).
+    world = None
+    if config.get('worldId') or custom_world is not None:
+        world = resolve_or_inline_selection(
+            'worlds', chosen_id=config.get('worldId'), custom_payload=custom_world, rng=rng,
+        )
+    launch_intent = normalize_launch_intent(config, pack=world)
     # The explicit creation mode wins over old browser drafts. World/rules/cast
     # remain usable constraints, but a saved scenario must not silently replace
     # the new scenario the host asked us to generate.
@@ -10045,10 +10066,11 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
         config['scenarioId'] = ''
         config['customScenario'] = None
         custom_scenario = None
-    if auto_generate and not config.get('worldId') and custom_world is None:
-        world = generate_world_from_minimal_intent(launch_intent, seed=seed, language=_normalize_language(config.get('language')))
-    else:
-        world = (resolve_or_inline_selection('worlds', chosen_id=config.get('worldId'), custom_payload=custom_world, rng=rng) if config.get('worldId') or custom_world is not None else campaign_frame.default_pack('worlds', launch_intent['settingGenre'], randomize=randomize, rng=rng))
+    if world is None:
+        if auto_generate and not config.get('worldId') and custom_world is None:
+            world = generate_world_from_minimal_intent(launch_intent, seed=seed, language=_normalize_language(config.get('language')))
+        else:
+            world = campaign_frame.default_pack('worlds', launch_intent['settingGenre'], randomize=randomize, rng=rng)
     effective_ruleset_id = str(config.get('rulesetId') or '')
     if not effective_ruleset_id and custom_ruleset is None:
         effective_ruleset_id = recommended_ruleset_id(launch_intent)

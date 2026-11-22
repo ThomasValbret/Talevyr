@@ -595,10 +595,15 @@ def build_scenario_document(
 ) -> dict[str, Any]:
     places = [p for p in (world_doc.get('places') or []) if isinstance(p, dict)]
     characters = [c for c in (world_doc.get('characters') or []) if isinstance(c, dict)]
-    # Prefer foundry / route_node places when present; pack order alone is not narrative truth.
-    preferred = [p for p in places if str(p.get('source') or '') == 'provider_world_foundry']
-    ordered_places = preferred + [p for p in places if p not in preferred]
-    region_ids = [str(p['id']) for p in ordered_places[: max(1, region_count)]]
+    # Prefer the playable region link when ready; else foundry / route_node places.
+    playable = world_doc.get('playableRegion') if isinstance(world_doc.get('playableRegion'), dict) else {}
+    playable_ids = [str(x) for x in (playable.get('placeIds') or []) if str(x).strip()]
+    if playable.get('ready') and len(playable_ids) >= 2:
+        region_ids = playable_ids[: max(2, region_count)]
+    else:
+        preferred = [p for p in places if str(p.get('source') or '') == 'provider_world_foundry']
+        ordered_places = preferred + [p for p in places if p not in preferred]
+        region_ids = [str(p['id']) for p in ordered_places[: max(1, region_count)]]
     cast_ids = [str(c['id']) for c in characters[: max(2, cast_count)]]
     pc_ids = [str(x) for x in (player_character_ids or []) if str(x).strip()]
     attach_ids = [str(x) for x in (attachment_character_ids or []) if str(x).strip()]
@@ -731,6 +736,7 @@ def build_scenario_document(
             'text': 'Un détail matériel du lieu (sceau, registre, mécanisme) doit être confronté avant de conclure.',
             'placeId': region_ids[0] if region_ids else '',
         },
+        'playableRegion': playable_region_for_prompt(world_doc),
         'createdAt': _utc(),
     }
 
@@ -1362,18 +1368,43 @@ def enrich_world_from_provider_foundry(
     }
 
     # Geography → places (routes/resources when present).
+    # Enrich matching accepted places in place; only append truly new names.
+    by_name = {
+        str(p.get('name') or '').casefold(): p
+        for p in places if isinstance(p, dict) and p.get('name')
+    }
     new_places = []
     for idx, row in enumerate(list(foundry.get('geography') or [])):
         if isinstance(row, dict):
             name = _label_of(row)
             summary = str(row.get('pressure') or row.get('summary') or row.get('function') or '')[:800]
             resources = list(row.get('resources') or [])[:6]
-            routes = list(row.get('routes') or row.get('distances') or [])[:6]
+            routes = [r for r in list(row.get('routes') or row.get('distances') or [])[:6] if isinstance(r, dict) or str(r).strip()]
         else:
             name = _label_of(row)
             summary = ''
             resources, routes = [], []
         if not name:
+            continue
+        existing = by_name.get(name.casefold())
+        if existing is not None:
+            if summary and not str(existing.get('summary') or '').strip():
+                existing['summary'] = summary
+            if resources:
+                existing['resources'] = list(dict.fromkeys(
+                    list(existing.get('resources') or []) + resources
+                ))[:8]
+            if routes:
+                merged_routes = [r for r in (existing.get('routes') or []) if isinstance(r, dict)]
+                for route in routes:
+                    if isinstance(route, dict):
+                        merged_routes.append(dict(route))
+                    elif str(route).strip():
+                        merged_routes.append({'to': str(route).strip()})
+                existing['routes'] = merged_routes[:8]
+                if existing.get('kind') == 'region':
+                    existing['kind'] = 'route_node'
+            existing.setdefault('source', 'provider_world_foundry')
             continue
         place = {
             'id': stable_id('place', world_id, 'foundry', name, digest=f'{seed + 900 + idx:x}'),
@@ -1381,10 +1412,11 @@ def enrich_world_from_provider_foundry(
             'kind': 'region' if not routes else 'route_node',
             'summary': summary or f'Geography pressure around {name}.',
             'resources': resources,
-            'routes': routes,
+            'routes': [dict(r) if isinstance(r, dict) else {'to': str(r)} for r in routes],
             'source': 'provider_world_foundry',
         }
         new_places.append(place)
+        by_name[name.casefold()] = place
     places[:] = _merge_unique_entries(
         [p for p in places if isinstance(p, dict)],
         new_places,
@@ -1412,14 +1444,17 @@ def enrich_world_from_provider_foundry(
         name = _label_of(fac)
         if not name:
             continue
+        agenda = _faction_agenda(fac)
+        summary_bits = [agenda] + [str(fac.get(k) or '') for k in ('method', 'signature', 'pressure') if fac.get(k)]
         new_inst.append({
             'id': stable_id('inst', world_id, 'foundry', name, digest=f'{seed + 950 + idx:x}'),
             'name': name,
             'kind': 'faction',
-            'summary': ' · '.join(str(fac.get(k) or '') for k in ('agenda', 'method', 'signature', 'pressure') if fac.get(k))[:800]
+            'summary': ' · '.join(x for x in summary_bits if x)[:800]
             or str(fac.get('summary') or '')[:800],
             'placeId': place_ids[idx % len(place_ids)] if place_ids else '',
-            'objectives': [str(fac.get('agenda') or '')] if fac.get('agenda') else [],
+            'objectives': [agenda] if agenda else [],
+            'agenda': agenda,
             'source': 'provider_world_foundry',
         })
     institutions[:] = _merge_unique_entries(
@@ -1427,6 +1462,8 @@ def enrich_world_from_provider_foundry(
         new_inst,
         keyfn=lambda i: str(i.get('name') or '').casefold(),
     )
+    # Normalize foundry routes against known places; mark broken vs unexplored.
+    doc = normalize_and_validate_place_routes(doc)
 
     pillars = [str(x) for x in (foundry.get('pillars') or []) if str(x).strip()]
     invariants = [str(x) for x in (foundry.get('invariants') or []) if str(x).strip()]
@@ -1469,8 +1506,14 @@ def enrich_world_from_provider_foundry(
         geo['summary'] = (str(critique.get('revisedSummary') or '')[:600] + ' ' + str(geo.get('summary') or '')).strip()[:800]
 
     # Refresh category indexes from entities (do not invent antagonists per region).
+    _pressures = list(((doc.get('presentState') or {}).get('pressures') or []))
+    _pressure0 = _pressures[0] if _pressures and isinstance(_pressures[0], dict) else {}
     categories['geography'] = {
-        'summary': str((categories.get('geography') or {}).get('summary') or doc.get('presentState', {}).get('pressures', [{}])[0].get('text') or 'Geography enriched by foundry.')[:800],
+        'summary': str(
+            (categories.get('geography') or {}).get('summary')
+            or _pressure0.get('text')
+            or 'Geography enriched by foundry.'
+        )[:800],
         'entries': [{'id': p['id'], 'label': p['name'], 'resources': p.get('resources'), 'routes': p.get('routes')} for p in places if isinstance(p, dict)][:40],
     }
     categories['civilizations'] = {
@@ -2449,6 +2492,325 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
     return world_doc
 
 
+def _faction_agenda(fac: dict[str, Any]) -> str:
+    """Read faction purpose from agenda or legacy aim."""
+    return str(fac.get('agenda') or fac.get('aim') or fac.get('goal') or '').strip()
+
+
+def normalize_and_validate_place_routes(world_doc: dict[str, Any]) -> dict[str, Any]:
+    """Normalize route destinations; distinguish resolved / unexplored / broken."""
+    doc = world_doc if isinstance(world_doc, dict) else {}
+    places = [p for p in (doc.get('places') or []) if isinstance(p, dict)]
+    by_id = {str(p.get('id') or ''): p for p in places if p.get('id')}
+    by_name = {str(p.get('name') or '').casefold(): p for p in places if p.get('name')}
+    issues: list[dict[str, str]] = []
+    for place in places:
+        routes = place.get('routes') if isinstance(place.get('routes'), list) else []
+        normalized = []
+        for route in routes:
+            if not isinstance(route, dict):
+                continue
+            row = dict(route)
+            dest = str(row.get('toPlaceId') or row.get('to') or row.get('placeId') or row.get('destination') or '').strip()
+            explicit_unexplored = bool(row.get('unexplored')) or str(row.get('destinationStatus') or '') == 'unexplored'
+            if not dest:
+                row['destinationStatus'] = 'broken'
+                issues.append({
+                    'kind': 'route_missing_destination',
+                    'placeId': str(place.get('id') or ''),
+                    'detail': 'route has no destination token',
+                })
+            elif dest in by_id:
+                row['toPlaceId'] = dest
+                row['to'] = str(by_id[dest].get('name') or dest)
+                row['destinationStatus'] = 'resolved'
+            elif dest.casefold() in by_name:
+                target = by_name[dest.casefold()]
+                row['toPlaceId'] = str(target.get('id') or '')
+                row['to'] = str(target.get('name') or dest)
+                row['destinationStatus'] = 'resolved'
+            elif explicit_unexplored:
+                row['destinationStatus'] = 'unexplored'
+                row['to'] = dest
+            else:
+                row['destinationStatus'] = 'broken'
+                row['to'] = dest
+                issues.append({
+                    'kind': 'route_broken_destination',
+                    'placeId': str(place.get('id') or ''),
+                    'destination': dest,
+                    'detail': 'destination is neither an accepted place nor marked unexplored',
+                })
+            normalized.append(row)
+        place['routes'] = normalized
+    doc['routeValidation'] = {
+        'ok': not issues,
+        'issues': issues[:24],
+        'validatedAt': _utc(),
+    }
+    return doc
+
+
+def _playable_region_templates(genre: str) -> dict[str, str]:
+    """Genre-aware phrasing only — names and places come from the accepted world."""
+    g = str(genre or 'fantasy')
+    if g in {'hard_science', 'science_fiction', 'cyberpunk'}:
+        return {
+            'duration': 'one pressurization window (about twelve minutes)',
+            'access': 'only while the local airlock cycle is green',
+            'ordinaryUse': 'crew relief and cargo hand-off during the cycle',
+            'routine': 'works the cycle board and logs who passes during their shift',
+            'factReason': 'stood the duty board for that cycle window',
+            'factPattern': 'During the last green cycle on {link}, {witness} saw a traveller leave {from_place} toward {to_place} without logging a return.',
+        }
+    if g in {'realistic', 'steampunk'}:
+        return {
+            'duration': 'one scheduled crossing (about twenty minutes)',
+            'access': 'only while the ferry / bridge window is open',
+            'ordinaryUse': 'workers and messengers crossing on the posted timetable',
+            'routine': 'keeps the crossing register and watches the berth',
+            'factReason': 'kept the crossing register for that window',
+            'factPattern': 'On the last open window of {link}, {witness} marked a passenger leaving {from_place} for {to_place} who never reappeared on the return slip.',
+        }
+    return {
+        'duration': 'half a watch on foot',
+        'access': 'only while the ford / gate remains passable',
+        'ordinaryUse': 'porters and watch relief moving between the two sites',
+        'routine': 'watches the approach and notes who uses the crossing',
+        'factReason': 'stood watch over the crossing for that half-watch',
+        'factPattern': 'During the last open crossing on {link}, {witness} saw someone leave {from_place} toward {to_place} and not return before the way closed.',
+    }
+
+
+def build_playable_region(
+    world_doc: dict[str, Any],
+    *,
+    seed: int = 0,
+    foundry: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build a minimal playable region: two places, one conditioned link, a dependent actor, one witness fact."""
+    places = [p for p in (world_doc.get('places') or []) if isinstance(p, dict) and p.get('id')]
+    characters = [c for c in (world_doc.get('characters') or []) if isinstance(c, dict) and c.get('id')]
+    institutions = [i for i in (world_doc.get('institutions') or []) if isinstance(i, dict) and i.get('id')]
+    if len(places) < 2:
+        return {
+            'version': 'playable_region_v1',
+            'ready': False,
+            'missing': ['need_two_places'],
+        }
+    # Prefer authored / starting places when present.
+    preferred = [p for p in places if p.get('authorProvided') or 'starting' in list(p.get('tags') or [])]
+    ordered = preferred + [p for p in places if p not in preferred]
+    place_a = ordered[0]
+    place_b = ordered[1]
+    genre = str((world_doc.get('constraints') or {}).get('genre') or world_doc.get('genre') or 'fantasy')
+    tmpl = _playable_region_templates(genre)
+    world_id = str(world_doc.get('worldId') or 'world')
+    link_id = stable_id('link', world_id, str(place_a['id']), str(place_b['id']), digest=f'{seed + 17:x}')
+    link_label = f"{place_a.get('name')} ↔ {place_b.get('name')}"
+
+    # Foundry may propose a matching link without replacing stable ids.
+    if isinstance(foundry, dict):
+        for row in list(foundry.get('geography') or []):
+            if not isinstance(row, dict):
+                continue
+            routes = list(row.get('routes') or [])
+            for route in routes:
+                if not isinstance(route, dict):
+                    continue
+                dest = str(route.get('to') or route.get('toPlaceId') or '')
+                origin = str(row.get('name') or '')
+                if origin and dest and (
+                    origin.casefold() in {str(place_a.get('name') or '').casefold(), str(place_b.get('name') or '').casefold()}
+                    or dest.casefold() in {str(place_a.get('name') or '').casefold(), str(place_b.get('name') or '').casefold()}
+                ):
+                    if route.get('distance'):
+                        tmpl = dict(tmpl)
+                        tmpl['duration'] = str(route.get('distance'))
+                    break
+
+    # Dependent actor: prefer a character already tied to either place, else first character, else institution.
+    witness = None
+    for char in characters:
+        if str(char.get('placeId') or '') in {str(place_a.get('id')), str(place_b.get('id'))}:
+            witness = char
+            break
+    if witness is None and characters:
+        witness = characters[0]
+    institution = institutions[0] if institutions else None
+    dependent = {
+        'characterId': str((witness or {}).get('id') or ''),
+        'characterName': str((witness or {}).get('name') or ''),
+        'institutionId': str((institution or {}).get('id') or ''),
+        'institutionName': str((institution or {}).get('name') or ''),
+        'routine': tmpl['routine'],
+        'dependsOnLinkId': link_id,
+    }
+    fact_id = stable_id('fact', link_id, 'witness', digest=f'{seed + 23:x}')
+    fact_text = tmpl['factPattern'].format(
+        link=link_label,
+        witness=str((witness or {}).get('name') or 'the local keeper'),
+        from_place=str(place_a.get('name') or 'the first site'),
+        to_place=str(place_b.get('name') or 'the second site'),
+    )
+    fact = {
+        'id': fact_id,
+        'text': fact_text,
+        'knownByCharacterId': str((witness or {}).get('id') or ''),
+        'reason': tmpl['factReason'],
+        'linkId': link_id,
+        'fromPlaceId': str(place_a.get('id') or ''),
+        'toPlaceId': str(place_b.get('id') or ''),
+        'usefulWithoutScenarioHook': True,
+    }
+    region = {
+        'version': 'playable_region_v1',
+        'ready': True,
+        'worldId': world_id,
+        'placeIds': [str(place_a.get('id') or ''), str(place_b.get('id') or '')],
+        'places': [
+            {'id': place_a.get('id'), 'name': place_a.get('name')},
+            {'id': place_b.get('id'), 'name': place_b.get('name')},
+        ],
+        'link': {
+            'id': link_id,
+            'label': link_label,
+            'fromPlaceId': str(place_a.get('id') or ''),
+            'toPlaceId': str(place_b.get('id') or ''),
+            'travel': {
+                'duration': tmpl['duration'],
+                'accessCondition': tmpl['access'],
+            },
+            'ordinaryUse': tmpl['ordinaryUse'],
+        },
+        'dependentActor': dependent,
+        'witnessFact': fact,
+        'source': 'procedural_with_optional_foundry' if foundry else 'procedural',
+    }
+    return region
+
+
+def attach_playable_region_to_world(
+    world_doc: dict[str, Any],
+    *,
+    seed: int = 0,
+    foundry: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Install playable region + bidirectional resolved routes; stamp witness knowledge."""
+    doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    region = build_playable_region(doc, seed=seed, foundry=foundry)
+    doc['playableRegion'] = region
+    if not region.get('ready'):
+        return normalize_and_validate_place_routes(doc)
+    link = region.get('link') if isinstance(region.get('link'), dict) else {}
+    from_id = str(link.get('fromPlaceId') or '')
+    to_id = str(link.get('toPlaceId') or '')
+    travel = link.get('travel') if isinstance(link.get('travel'), dict) else {}
+    for place in doc.get('places') or []:
+        if not isinstance(place, dict):
+            continue
+        pid = str(place.get('id') or '')
+        if pid == from_id:
+            routes = [r for r in (place.get('routes') or []) if isinstance(r, dict)]
+            routes = [r for r in routes if str(r.get('toPlaceId') or r.get('to') or '') not in {to_id, str(link.get('label') or '')}]
+            routes.insert(0, {
+                'toPlaceId': to_id,
+                'to': next((p.get('name') for p in (doc.get('places') or []) if str(p.get('id')) == to_id), to_id),
+                'distance': travel.get('duration'),
+                'accessCondition': travel.get('accessCondition'),
+                'ordinaryUse': link.get('ordinaryUse'),
+                'linkId': link.get('id'),
+                'destinationStatus': 'resolved',
+            })
+            place['routes'] = routes[:6]
+        elif pid == to_id:
+            routes = [r for r in (place.get('routes') or []) if isinstance(r, dict)]
+            routes = [r for r in routes if str(r.get('toPlaceId') or r.get('to') or '') not in {from_id}]
+            routes.insert(0, {
+                'toPlaceId': from_id,
+                'to': next((p.get('name') for p in (doc.get('places') or []) if str(p.get('id')) == from_id), from_id),
+                'distance': travel.get('duration'),
+                'accessCondition': travel.get('accessCondition'),
+                'ordinaryUse': link.get('ordinaryUse'),
+                'linkId': link.get('id'),
+                'destinationStatus': 'resolved',
+            })
+            place['routes'] = routes[:6]
+    # Witness-only knowledge: do not broadcast the fact to the whole cast.
+    fact = region.get('witnessFact') if isinstance(region.get('witnessFact'), dict) else {}
+    witness_id = str(fact.get('knownByCharacterId') or '')
+    if witness_id and fact.get('text'):
+        for char in doc.get('characters') or []:
+            if not isinstance(char, dict):
+                continue
+            if str(char.get('id') or '') != witness_id:
+                # Strip accidental copies of this fact from other characters.
+                known = [k for k in list(char.get('knownInfo') or []) if str(k) != str(fact.get('text'))]
+                char['knownInfo'] = known[:10]
+                continue
+            known = list(char.get('knownInfo') or [])
+            known.append(str(fact.get('text')))
+            char['knownInfo'] = list(dict.fromkeys(str(x) for x in known if str(x).strip()))[:10]
+            secrets = list(char.get('secrets') or [])
+            reason = str(fact.get('reason') or '').strip()
+            if reason:
+                secrets.append(f"Region duty: {reason}")
+            char['secrets'] = list(dict.fromkeys(str(x) for x in secrets if str(x).strip()))[:8]
+            char['regionLinkId'] = link.get('id')
+    return normalize_and_validate_place_routes(doc)
+
+
+def playable_region_for_prompt(world_doc: dict[str, Any] | None) -> dict[str, Any]:
+    """Compact playable-region projection for scenario / GM / NPC prompts."""
+    if not isinstance(world_doc, dict):
+        return {}
+    region = world_doc.get('playableRegion') if isinstance(world_doc.get('playableRegion'), dict) else {}
+    if not region.get('ready'):
+        return {}
+    link = region.get('link') if isinstance(region.get('link'), dict) else {}
+    fact = region.get('witnessFact') if isinstance(region.get('witnessFact'), dict) else {}
+    dependent = region.get('dependentActor') if isinstance(region.get('dependentActor'), dict) else {}
+    return {
+        'placeIds': list(region.get('placeIds') or []),
+        'places': list(region.get('places') or [])[:2],
+        'link': {
+            'id': link.get('id'),
+            'label': link.get('label'),
+            'fromPlaceId': link.get('fromPlaceId'),
+            'toPlaceId': link.get('toPlaceId'),
+            'travel': deepcopy(link.get('travel') or {}),
+            'ordinaryUse': link.get('ordinaryUse'),
+        },
+        'dependentActor': {
+            'characterId': dependent.get('characterId'),
+            'characterName': dependent.get('characterName'),
+            'institutionId': dependent.get('institutionId'),
+            'routine': dependent.get('routine'),
+        },
+        'witnessFact': {
+            'id': fact.get('id'),
+            'text': fact.get('text'),
+            'knownByCharacterId': fact.get('knownByCharacterId'),
+            'reason': fact.get('reason'),
+            'usefulWithoutScenarioHook': True,
+        },
+    }
+
+
+def witness_region_knowledge_for_character(world_doc: dict[str, Any] | None, character_id: str) -> dict[str, Any]:
+    """Return the playable-region fact only if this character is the stamped witness."""
+    region = playable_region_for_prompt(world_doc)
+    fact = region.get('witnessFact') if isinstance(region.get('witnessFact'), dict) else {}
+    if not fact or str(fact.get('knownByCharacterId') or '') != str(character_id or ''):
+        return {'hasWitnessFact': False, 'fact': None, 'link': None}
+    return {
+        'hasWitnessFact': True,
+        'fact': deepcopy(fact),
+        'link': deepcopy(region.get('link') or {}),
+        'routine': ((region.get('dependentActor') or {}) if isinstance(region.get('dependentActor'), dict) else {}).get('routine'),
+    }
+
+
 def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int = 0) -> dict[str, Any]:
     """Accept distinct world artefacts into state['worldPrep'] during world_context."""
     store = ensure_world_prep_store(state)
@@ -2458,6 +2820,13 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
     present = steps.get('present_state') if isinstance(steps.get('present_state'), dict) else {}
     if present.get('accepted') and isinstance(store.get('acceptedWorld'), dict):
         world_doc = deepcopy(store['acceptedWorld'])
+        region = world_doc.get('playableRegion') if isinstance(world_doc.get('playableRegion'), dict) else {}
+        if not region.get('ready'):
+            world_doc = attach_playable_region_to_world(
+                world_doc, seed=seed or int(state.get('seed') or 0),
+            )
+            store['acceptedWorld'] = deepcopy(world_doc)
+            state['worldPrep'] = store
         ready = world_readiness(world_doc, extent=str(plan.get('extent') or 'medium'))
         return {
             'worldReady': ready['ready'],
@@ -2473,6 +2842,7 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
     # Creative productions must land in accepted entities (not only preparedScenario.*).
     world_doc = enrich_world_from_provider_foundry(world_doc, foundry, critique, seed=seed or int(state.get('seed') or 0))
     world_doc = enrich_world_from_session_actors(world_doc, state, seed=seed or int(state.get('seed') or 0))
+    world_doc = attach_playable_region_to_world(world_doc, seed=seed or int(state.get('seed') or 0), foundry=foundry)
     store['provisional']['worldDocument'] = deepcopy(world_doc)
     choices = {
         'extent': plan.get('extent'),
@@ -2487,6 +2857,8 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
         'geography': world_doc['categories']['geography'],
         'resources': [p.get('resources') for p in world_doc['places'] if isinstance(p, dict) and p.get('resources')],
         'routes': [p.get('routes') for p in world_doc['places'] if isinstance(p, dict) and p.get('routes')],
+        'playableRegion': deepcopy(world_doc.get('playableRegion') or {}),
+        'routeValidation': deepcopy(world_doc.get('routeValidation') or {}),
         'creativeSource': bool(foundry),
     })
     _accept_step(plan, 'history_societies', {
@@ -2802,6 +3174,8 @@ def gm_accepted_prep_context(state: dict[str, Any]) -> dict[str, Any]:
             'placeCount': len((world or {}).get('places') or []),
             'characterCount': len((world or {}).get('characters') or []),
             'eventLog': list((world or {}).get('eventLog') or [])[-8:],
+            'playableRegion': playable_region_for_prompt(world),
+            'routeValidation': deepcopy((world or {}).get('routeValidation') or {}),
         } if world else None,
         'scenario': {
             'scenarioId': (scenario or {}).get('scenarioId'),

@@ -15,6 +15,55 @@ _THEME_ALIASES = {
     'noir_mirage_city': 'urban_noir',
 }
 
+def _pack_compat_tokens(pack: PackRecord | None) -> str:
+    """Metadata used for compatibility inference — hints/tags/title/frame, not a world-id table."""
+    if not pack:
+        return ''
+    frame = (pack.game or {}).get('frame') if isinstance((pack.game or {}).get('frame'), dict) else {}
+    hints = [str(v).lower() for v in (getattr(pack.module, 'themeHints', None) or [])]
+    tags = [str(v).lower() for v in ((pack.game or {}).get('sceneTags') or [])]
+    return ' '.join(
+        hints
+        + tags
+        + [
+            str(frame.get('genre') or '').lower(),
+            str(pack.title or '').lower(),
+            str((pack.game or {}).get('summary') or '').lower()[:240],
+        ]
+    )
+
+
+def setting_genre_from_pack(pack: PackRecord | None) -> str | None:
+    """Infer a launch settingGenre from pack compatibility metadata.
+
+    Explicit table choices must win elsewhere. This helper never looks up a
+    hard-coded world id table — only frame / themeHints / sceneTags / title.
+    """
+    if not pack:
+        return None
+    frame = (pack.game or {}).get('frame') if isinstance((pack.game or {}).get('frame'), dict) else {}
+    declared = str(frame.get('genre') or '').strip().lower().replace('-', '_')
+    from branch_demo.launch_game_generation import SETTING_TO_WORLD_GENRE
+    if declared in SETTING_TO_WORLD_GENRE:
+        return declared
+    joined = _pack_compat_tokens(pack)
+    if not joined.strip():
+        return None
+    if 'steampunk' in joined:
+        return 'steampunk'
+    if 'cyberpunk' in joined or ' cyber' in f' {joined}':
+        return 'cyberpunk'
+    if 'hard_science' in joined or 'hard science' in joined:
+        return 'hard_science'
+    if any(token in joined for token in ('transhuman', 'eclipse', 'scifi', 'science_fiction', 'mesh', 'habitat', 'solar')):
+        return 'science_fiction'
+    if any(token in joined for token in ('noir', 'urban', 'mythos', 'gothic', 'contemporary', 'realistic', 'masquerade')):
+        return 'realistic'
+    if any(token in joined for token in ('fantasy', 'grim', 'medieval', 'd20')):
+        return 'fantasy'
+    return None
+
+
 def _pack_theme(pack: PackRecord | None) -> str:
     if not pack:
         return 'generic'
@@ -22,15 +71,13 @@ def _pack_theme(pack: PackRecord | None) -> str:
     declared_themes = {'fantasy':'fantasy', 'hard_science':'transhuman', 'science_fiction':'transhuman', 'cyberpunk':'transhuman', 'realistic':'urban_noir', 'steampunk':'urban_noir'}
     if declared in declared_themes:
         return declared_themes[declared]
-    if pack.id in _THEME_ALIASES:
-        return _THEME_ALIASES[pack.id]
-    hints = [str(v).lower() for v in (pack.module.themeHints or [])]
-    joined = ' '.join(hints + [pack.id.lower(), pack.title.lower()])
+    # Prefer metadata tokens; id aliases remain a last-resort compatibility aid for older packs.
+    joined = _pack_compat_tokens(pack) + ' ' + str(pack.id or '').lower()
     if 'mythos' in joined or 'cthul' in joined or 'horror' in joined:
         return 'mythos'
     if 'urban_gothic' in joined or 'masquerade' in joined or 'vamp' in joined:
         return 'urban_gothic'
-    if any(token in joined for token in ('transhuman', 'eclipse', 'scifi', 'science_fiction', 'hard_science', 'cyberpunk')):
+    if any(token in joined for token in ('transhuman', 'eclipse', 'scifi', 'science_fiction', 'hard_science', 'cyberpunk', 'mesh', 'habitat')):
         return 'transhuman'
     if 'grim' in joined and 'sci' in joined:
         return 'grimdark_scifi'
@@ -40,6 +87,8 @@ def _pack_theme(pack: PackRecord | None) -> str:
         return 'fantasy'
     if 'noir' in joined:
         return 'urban_noir'
+    if pack.id in _THEME_ALIASES:
+        return _THEME_ALIASES[pack.id]
     return 'generic'
 
 def _rules_family(pack: PackRecord | None) -> str:

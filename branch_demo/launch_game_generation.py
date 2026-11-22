@@ -84,7 +84,7 @@ DEFAULT_MAGIC_BY_SETTING = {
 }
 
 
-def normalize_launch_intent(config: dict[str, Any] | None) -> dict[str, Any]:
+def normalize_launch_intent(config: dict[str, Any] | None, *, pack: Any = None) -> dict[str, Any]:
     cfg = config if isinstance(config, dict) else {}
     raw_types = cfg.get('gameTypes')
     if isinstance(raw_types, str):
@@ -96,10 +96,43 @@ def normalize_launch_intent(config: dict[str, Any] | None) -> dict[str, Any]:
             types.append(token)
     if not types:
         types = ['adventure']
-    setting = str(cfg.get('settingGenre') or 'fantasy').strip().lower().replace('-', '_')
+    # Public bootstrap may inject schema defaults (e.g. settingGenre='fantasy').
+    # Only fields listed in _explicitFields (router model_fields_set) count as table choices.
+    explicit_fields = {
+        str(x) for x in (cfg.get('_explicitFields') or [])
+    } if isinstance(cfg.get('_explicitFields'), (list, tuple, set)) else set()
+    # Direct engine callers without _explicitFields: a non-empty settingGenre is treated as explicit.
+    if not explicit_fields and str(cfg.get('settingGenre') or '').strip():
+        explicit_fields.add('settingGenre')
+    if not explicit_fields and str(cfg.get('era') or '').strip():
+        explicit_fields.add('era')
+    raw_setting = str(cfg.get('settingGenre') or '').strip().lower().replace('-', '_')
+    raw_era = str(cfg.get('era') or '').strip().lower().replace('-', '_')
+    if 'settingGenre' in explicit_fields and raw_setting:
+        setting = raw_setting
+        setting_source = 'explicit'
+    else:
+        inferred = None
+        if pack is not None:
+            from branch_demo.compatibility import setting_genre_from_pack
+            inferred = setting_genre_from_pack(pack)
+        if inferred:
+            setting = inferred
+            setting_source = 'pack_compat'
+        else:
+            setting = raw_setting if raw_setting in SETTING_TO_WORLD_GENRE else 'fantasy'
+            setting_source = 'default'
     if setting not in SETTING_TO_WORLD_GENRE:
         raise ValueError('Genre non disponible : choisissez un genre proposé ou un cadre personnalisé explicite.')
-    era = str(cfg.get('era') or '').strip().lower().replace('-', '_') or ERA_DEFAULTS[setting]
+    if 'era' in explicit_fields and raw_era:
+        era = raw_era
+        era_source = 'explicit'
+    elif setting_source == 'pack_compat':
+        era = ERA_DEFAULTS[setting]
+        era_source = 'pack_compat'
+    else:
+        era = ERA_DEFAULTS[setting]
+        era_source = 'default'
     scenario_mode = str(cfg.get('scenarioMode') or 'library').strip().lower()
     if scenario_mode not in {'generate', 'library'}:
         scenario_mode = 'generate'
@@ -115,6 +148,8 @@ def normalize_launch_intent(config: dict[str, Any] | None) -> dict[str, Any]:
         'generationProfile': profile,
         'humanPlayers': int(cfg.get('humanPlayers') or 0),
         'aiPlayers': int(cfg.get('aiPlayers') or 0),
+        'settingGenreSource': setting_source,
+        'eraSource': era_source,
     }
 
 
