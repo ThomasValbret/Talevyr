@@ -275,6 +275,21 @@ def build_role_context(
             'hiddenPrepPresent': bool(state.get('gmPrepRuntime')),
         }
         packet['sources'].append('gmPrepRuntime')
+        # Feed MJ context from accepted world/scenario documents (full population retained in store).
+        try:
+            from branch_demo.world_prep_contract import gm_accepted_prep_context, select_call_context, accepted_world_document, accepted_scenario_document
+            accepted = gm_accepted_prep_context(state)
+            packet['acceptedWorldPrep'] = accepted
+            packet['sources'].append('worldPrep.accepted')
+            world_doc = accepted_world_document(state)
+            scenario_doc = accepted_scenario_document(state)
+            if world_doc:
+                packet['acceptedWorldCallContext'] = select_call_context(
+                    world_doc=world_doc, scenario_doc=scenario_doc, max_entities=8,
+                )
+                packet['sources'].append('worldPrep.call_context')
+        except Exception:
+            pass
     if role_name in {'npc_director', 'companion_director', 'perception_dispatcher', 'gm_presenter'}:
         memory = _select_actor_memories(state, actor=actor, query=query, role=role_name)
         packet['memory'] = memory
@@ -342,6 +357,14 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
     if packet.get('scenarioPlan'):
         plan = packet['scenarioPlan']
         lines.append(f"Campaign frame: {plan.get('title') or ''} — {str(plan.get('summary') or '')[:240]}")
+    accepted = packet.get('acceptedWorldPrep') if isinstance(packet.get('acceptedWorldPrep'), dict) else {}
+    if accepted.get('world') or accepted.get('scenario'):
+        world = accepted.get('world') or {}
+        scenario = accepted.get('scenario') or {}
+        lines.append(
+            f"Accepted prep: world={world.get('worldId') or ''} places={world.get('placeCount') or 0} "
+            f"characters={world.get('characterCount') or 0} scenario={scenario.get('scenarioId') or ''}"
+        )
     return '\n'.join(lines)
 
 

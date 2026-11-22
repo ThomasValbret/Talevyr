@@ -1,72 +1,75 @@
 # Lot22 — Recette créative réelle (préparation uniquement)
 
-**Statut :** non exécutée. Aucun appel payant dans la passe Lot22.  
-**Prérequis techniques :** chaîne déterministe verte (`test_lot22_world_prep_priority`) + raccordements rich/world_context/PNJ/role_context.
+**Statut :** non exécutée. Aucun appel payant dans les passes Lot22.  
+**Prérequis techniques :**  
+- chaîne déterministe + wiring parcours normal verts  
+  (`test_lot22_world_prep_priority`, `test_lot22_world_prep_normal_path`)  
+- artefacts **réellement utilisés par le jeu** : `state.worldPrep.acceptedWorld` /
+  `acceptedScenario` produits par le DAG async (`world_context` → `scenario_plan`),
+  consultés via `gm_accepted_prep_context` / `build_role_context(gm_presenter)`.
 
 ## Objectif
 
-Évaluer la **qualité narrative** d’un monde + scénario produits avec le plan d’artefacts (pas seulement la cohérence structurelle).
+Évaluer la **qualité narrative** des artefacts acceptés du parcours normal
+(pas seulement la chaîne déterministe isolée ni des packs non reliés).
 
 ## Périmètre proposé
 
 | Paramètre | Valeur |
 |---|---|
-| Étendue monde | `medium` (régions + cast > ancien plafond 8) |
-| Genre | `fantasy` (contraintes genre explicites) |
-| Scénario | une région détaillée + enjeux personnels + ≥2 approches |
-| Politique coût | `rich` (`world_foundry`, `scenario_plan`, `npc_and_cast`, `opening_frame`, `creative_critique`) |
+| Création | bootstrap staged + `preparation/tick` jusqu’à artefacts acceptés |
+| Étendue monde | `medium` (cast > 8, conservation après relecture) |
+| Genre | `fantasy` (contraintes genre dans le dossier accepté) |
+| Politique coût | `rich` (`world_foundry` → `creative_critique` → plan/cast/opening) |
 | Mode | session jetable / DB isolée — **pas** de bascule bêta |
-| Lots PNJ | ≥2 lots si population > préférence deep-sim (sélection active explicite) |
+| Lots PNJ | ≥2 lots si population > préférence deep-sim |
+| Ouverture | uniquement après `world_prep_opening_blockers(state) == []` |
 
-Hors périmètre v1 recette : multi-scénarios campagne longue, réparation itérative illimitée, UI lobby complète.
+Hors périmètre v1 : multi-scénarios campagne longue, réparation illimitée, UI lobby complète.
+
+## Artefacts à scorer (ceux du jeu)
+
+1. `worldPrep.plan.steps.physical_world` … `present_state` (acceptés)
+2. `worldPrep.acceptedWorld` (places, institutions, characters, categories, constraints)
+3. `worldPrep.acceptedScenario` (regionPlaceIds, personalStakes→PJ, openApproaches+conséquences, optionalThreads, concretePlaces)
+4. Projections MJ : `build_role_context(..., role='gm_presenter')['acceptedWorldPrep']`
+5. Évolutions : `eventLog` / conséquences canoniques après un événement enregistré
 
 ## Estimation d’appels (ordre de grandeur)
 
-Découle du travail, pas d’un plafond « 1 appel monde / 1 scénario ».
-
-| Étape artefact | Tâche provider typique | Appels estimés | Notes |
-|---|---|---|---|
-| choices_constraints | — (table / intent) | 0 | deterministic + lobby |
-| physical_world + history_societies | `world_foundry` | 1–2 | +1 si repair recoverable |
-| establishments_characters | `npc_and_cast` (+ lots) | 1–3 | 1 par lot sélectionné |
-| present_state | (peut fusionner foundry) | 0–1 | selon binding |
-| local_scenario | `scenario_plan` | 1–2 | + critique |
-| verify / polish | `creative_critique`, `opening_frame` | 1–2 | |
-| **Total nominal** | | **5–10** | rich sans cascade de repairs |
-| **Avec 2 repairs** | | **7–12** | borne opérateur |
-
-Tokens indicatifs (famille OpenAI, ordres de grandeur engine) : foundry ~1600, critique ~900, plan/cast/opening dans les budgets existants `_provider_call_budget`.
+| Étape DAG / artefact | Tâche provider | Appels estimés |
+|---|---|---|
+| world_context | `world_foundry` | 1–2 |
+| world_context | `creative_critique` | 1 |
+| scenario_plan | `scenario_plan` | 1–2 |
+| npc_and_cast | `npc_and_cast` (+ lots) | 1–3 |
+| opening_frame | `opening_frame` | 1 |
+| **Nominal rich** | | **5–10** |
+| **+ 2 repairs** | | **7–12** |
 
 ## Budget proposé (autorisation séparée)
 
 | Poste | Proposition |
 |---|---|
-| Plafond spend | **USD 2.00** hard stop (reservation + compteur session) |
-| Plafond appels | **12** (au-delà → stop + artefacts partiels inspectables) |
-| Modèle défaut | même tier que Lot21 post-flex (documenter le modèle réellement utilisé au run) |
-| Critère d’arrêt | `worldReady` + `scenarioReady` **ou** budget/appels épuisés avec `ready=false` explicite |
-
-Ne pas lancer sans autorisation explicite de budget et de clé.
+| Plafond spend | **USD 2.00** hard stop |
+| Plafond appels | **12** |
+| Modèle défaut | même tier Lot21 post-flex (documenter au run) |
+| Critère d’arrêt | artefacts acceptés + ouverture possible **ou** budget épuisé avec `ready=false` |
 
 ## Critères d’évaluation qualité (humain)
 
-1. Cohérence géographie ↔ institutions ↔ personnages (refs `place.*` / `char.*`).
-2. Enjeux personnels jouables ; situations ouvertes ; ≥2 approches crédibles.
-3. Lieux persistants réutilisables ; intrigues secondaires facultatives.
-4. Antagoniste / énigmes concrètes si le genre le demande.
-5. Secrets limités aux acteurs concernés (pas de fuite dans le brief joueur).
-6. Distinction genres (fantasy vs autres) respectée dans le fond, pas seulement les labels.
-
-Les checks structurels Lot22 restent obligatoires en plus de cette grille.
+1. Cohérence géographie ↔ institutions ↔ personnages (ids stables).
+2. Enjeux personnels liés aux vrais PJ / attaches.
+3. Lieux concrets ; ≥2 approches à conséquences distinctes ; intrigues facultatives.
+4. Antagoniste / énigme concrète si le genre le demande.
+5. Secrets limités au lecteur autorisé (self / GM).
+6. Distinction de genre respectée dans le fond.
+7. Après reprise / invalidation de choix : artefacts encore cohérents avec le parcours normal.
 
 ## Procédure d’exécution (future)
 
-1. Isoler `DB_PATH` / projet QA ; `TALEVYR_INFERENCE_PAUSED=0` uniquement pour la fenêtre autorisée.
-2. Forcer politique `rich` ; démarrer prep staged ; journaliser chaque `task_id` + tokens + coût.
-3. Sur `failed_recoverable` : une seule retry bornée par tâche, puis stop inspectable.
-4. Exporter monde + scénario + plan d’artefacts + reçu coût.
-5. Revue humaine grille ci-dessus ; **ne pas** déclarer prêt sur le seul `published` déterministe.
-
-## Livrable attendu du futur run
-
-`docs/qa/LOT22_CREATIVE_RECIPE_RECEIPT.md` avec SHA, modèle, appels, coût réel, scores grille, défauts narratifs, et décision (itérer / élargir lots / ajuster prompts).
+1. Isoler `DB_PATH` ; lever pause inference uniquement pour la fenêtre autorisée.
+2. Bootstrap staged + politique `rich` ; tick jusqu’à acceptation ; journaliser `task_id` / tokens / coût.
+3. Exporter `worldPrep` + `preparationArtifacts` + reçu coût.
+4. Revue humaine sur les artefacts listés ci-dessus.
+5. Livrer `docs/qa/LOT22_CREATIVE_RECIPE_RECEIPT.md`.

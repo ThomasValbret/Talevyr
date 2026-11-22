@@ -180,13 +180,17 @@ def test_deterministic_world_scenario_chain_end_to_end():
     assert place['lastEventId'] == 'evt-levy'
     same = next(p for p in evolved['places'] if p['id'] == pid)
     assert same['id'] == pid
-    # Knowledge / secrets scoped to actor.
+    # Knowledge / secrets scoped by authorization (character_id alone is not enough).
     secret_bearer = next(c for c in world['characters'] if c.get('secrets'))
-    slice_own = actor_knowledge_slice(world, secret_bearer['id'])
-    assert slice_own['secrets']
+    denied = actor_knowledge_slice(world, secret_bearer['id'])
+    assert denied['secrets'] == [] and denied['authorized'] is False
+    slice_own = actor_knowledge_slice(world, secret_bearer['id'], viewer_actor_id=secret_bearer['id'])
+    assert slice_own['secrets'] and slice_own['authorized'] is True
     other = next(c for c in world['characters'] if c['id'] != secret_bearer['id'])
-    slice_other = actor_knowledge_slice(world, other['id'])
-    assert slice_other['secrets'] != slice_own['secrets'] or other.get('secrets') != secret_bearer.get('secrets')
+    slice_other = actor_knowledge_slice(world, secret_bearer['id'], viewer_actor_id=other['id'])
+    assert slice_other['secrets'] == []
+    gm_slice = actor_knowledge_slice(world, secret_bearer['id'], viewer_role='gm_presenter')
+    assert gm_slice['secrets']
     # Incomplete never ready.
     broken = deepcopy(world)
     broken['categories'] = {}

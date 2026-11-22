@@ -107,6 +107,10 @@ def invalidate_changed(state):
         _replace_opening_scene_history_event(state, opening)
         prepared['openingSceneFrame']=deepcopy(opening)
         if prepared.get('onboardingFrame'):prepared['onboardingFrame']=deepcopy(opening)
+    # Keep worldPrep in the same invalidation path (no parallel orchestrator).
+    if changed & {'world_context', 'scenario_plan'}:
+        from branch_demo.world_prep_contract import invalidate_world_prep_steps
+        invalidate_world_prep_steps(state, task_ids=sorted(changed & {'world_context', 'scenario_plan'}))
     prep.update(status='running',completedAt='')
     prep.setdefault('events',[]).append({'kind':'accepted_inputs_changed','tasks':sorted(changed),'summary':'Reprise des seules étapes dépendantes des choix modifiés.'})
     return sorted(changed)

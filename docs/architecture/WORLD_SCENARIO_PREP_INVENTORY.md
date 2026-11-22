@@ -83,9 +83,16 @@ Preuve gratuite : `tests/test_lot22_world_prep_priority.py` (5 tests).
 
 ---
 
+## Raccord parcours normal (passe suivante)
+
+Le contrat n’est **pas** un second orchestre : `materialize_*_for_session` est appelé depuis
+`_apply_async_preparation_task_effect` (`world_context` / `scenario_plan`).  
+Persistance : `state.worldPrep` + invalidation via `campaign_frame.invalidate_changed`.  
+Ouverture staged : `world_prep_opening_blockers` + tâches async.  
+Preuve : `tests/test_lot22_world_prep_normal_path.py` ; reçu `docs/qa/LOT22_WORLD_PREP_WIRING_RECEIPT.md`.
+
 ## Travail restant (profondeur narrative)
 
 - Enrichissement LLM multi-lots réel (qualité) avec budget estimé — voir `docs/qa/LOT22_CREATIVE_RECIPE_PREP.md`.
 - Lots de génération PNJ sélectionnables côté UI (mécanisme runtime déjà sans plafond arbitraire).
 - Fusion campagne persistante multi-scénarios au-delà de `eventLog` local du contrat.
-- Brancher `world_prep_contract` comme orchestrateur primaire du DAG engine (aujourd’hui parallèle / vérifiable).

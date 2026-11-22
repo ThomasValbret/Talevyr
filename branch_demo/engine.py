@@ -4415,12 +4415,13 @@ def _apply_provider_world_foundry_branch(state: dict[str, Any]) -> dict[str, Any
     if not str(cfg.get('provider') or '').strip() or not str(cfg.get('model') or '').strip():
         cfg = state.get('provider') if isinstance(state.get('provider'), dict) else {}
     if not str(cfg.get('provider') or '').strip() or not str(cfg.get('model') or '').strip():
-        return {'status': 'skipped', 'reason': 'no_provider_for_world_foundry'}
+        # Required foundry without a provider stays incomplete (opening must not treat this as done).
+        return {'status': 'incomplete', 'reason': 'no_provider_for_world_foundry'}
     system_prompt, user_prompt = _world_foundry_prompt_bundle(state)
     budget = _provider_call_budget(state, task_id='world_foundry', cfg=cfg)
     reservation = reserve_generation_call(state, phase='preGame', role='world_foundry', task_id='world_foundry', requested_tokens=int(budget.get('maxTokens') or 0))
     if not reservation.get('allowed'):
-        return {'status': 'budget_exhausted', 'reason': str(reservation.get('reason') or 'pregame_budget'), 'generationCost': deepcopy(reservation)}
+        return {'status': 'incomplete', 'reason': str(reservation.get('reason') or 'pregame_budget'), 'generationCost': deepcopy(reservation)}
     try:
         result = _call_chat_provider_with_budget(
             provider=str(cfg.get('provider') or ''),
@@ -4487,7 +4488,7 @@ def _apply_provider_creative_critique_branch(state: dict[str, Any], *, subject: 
     if not str(cfg.get('provider') or '').strip() or not str(cfg.get('model') or '').strip():
         cfg = state.get('provider') if isinstance(state.get('provider'), dict) else {}
     if not str(cfg.get('provider') or '').strip():
-        return {'status': 'skipped', 'reason': 'no_provider_for_creative_critique'}
+        return {'status': 'incomplete', 'reason': 'no_provider_for_creative_critique'}
     from branch_demo.role_context import role_system_prompt, build_role_context, format_role_context_for_prompt
     draft = proposal.get('providerWorldFoundry') or proposal.get('providerScenarioPlan') or proposal
     system_prompt = role_system_prompt(state, 'creative_critique')
@@ -4501,9 +4502,10 @@ def _apply_provider_creative_critique_branch(state: dict[str, Any], *, subject: 
         "Do not invent a new world; revise the given proposal."
     )
     budget = _provider_call_budget(state, task_id='creative_critique', cfg=cfg)
-    reservation = reserve_generation_call(state, phase='preGame', role='gm_presenter', task_id='creative_critique', requested_tokens=int(budget.get('maxTokens') or 0))
+    reservation = reserve_generation_call(state, phase='preGame', role='creative_critique', task_id='creative_critique', requested_tokens=int(budget.get('maxTokens') or 0))
     if not reservation.get('allowed'):
-        return {'status': 'skipped', 'reason': str(reservation.get('reason') or 'budget'), 'budget': deepcopy(budget)}
+        # Required critique without budget stays incomplete (not a silent skip).
+        return {'status': 'incomplete', 'reason': str(reservation.get('reason') or 'budget'), 'budget': deepcopy(budget), 'generationCost': deepcopy(reservation)}
     try:
         result = _call_chat_provider_with_budget(
             provider=str(cfg.get('provider') or ''),
@@ -4513,8 +4515,9 @@ def _apply_provider_creative_critique_branch(state: dict[str, Any], *, subject: 
             temperature=0.3,
             base_url=str(cfg.get('baseUrl') or ''),
             api_key_env=str(cfg.get('apiKeyEnv') or ''),
-            timeout_seconds=float(budget.get('timeoutSeconds') or 45),
-            max_tokens=int(budget.get('maxTokens') or 900),
+            budget=budget,
+            state=state,
+            task_id='creative_critique',
         )
         raw = str((result or {}).get('text') or '').strip()
         payload = json.loads(raw[raw.find('{'):raw.rfind('}')+1]) if '{' in raw and '}' in raw else {}
@@ -5028,11 +5031,13 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
     if task_id == 'world_context':
         world = content.get('world') if isinstance(content.get('world'), dict) else {}
         foundry = _apply_provider_world_foundry_branch(state)
-        if str(foundry.get('status') or '') == 'failed_recoverable':
+        foundry_status = str(foundry.get('status') or '')
+        # Required foundry without provider/budget/success stays incomplete; true not_required proceeds.
+        if foundry_status in {'failed_recoverable', 'incomplete', 'budget_exhausted', 'skipped'} and _world_foundry_provider_required(state):
             artifact['effectApplied'] = False
-            artifact['summary'] = 'World foundry provider branch failed; session is suspended for provider replacement and retry.'
+            artifact['summary'] = 'World foundry required step incomplete; session remains blocked until provider/budget recovery.'
             artifact['facts'] = {
-                'status': 'failed_recoverable',
+                'status': foundry_status if foundry_status != 'skipped' else 'incomplete',
                 'reason': str(foundry.get('reason') or ''),
                 'worldId': str(world.get('id') or ''),
                 'worldFoundry': deepcopy(foundry),
@@ -5046,7 +5051,7 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
                 task['status'] = 'failed'
                 task['progress'] = 1.0
                 task['failedAt'] = now
-                task['failureReason'] = str(foundry.get('reason') or '')[:500]
+                task['failureReason'] = str(foundry.get('reason') or foundry_status)[:500]
                 task['recoverable'] = True
                 task['connector'] = deepcopy(connector)
             tasks[str(task_id)] = artifact
@@ -5058,11 +5063,12 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             state['preparationArtifacts'] = store
             return True
         critique = _apply_provider_creative_critique_branch(state, subject='world_foundry', proposal=foundry)
-        if str(critique.get('status') or '') == 'failed_recoverable' and _creative_critique_provider_required(state):
+        critique_status = str(critique.get('status') or '')
+        if critique_status in {'failed_recoverable', 'incomplete', 'skipped'} and _creative_critique_provider_required(state):
             artifact['effectApplied'] = False
-            artifact['summary'] = 'Creative critique provider branch failed; session is suspended for provider replacement and retry.'
+            artifact['summary'] = 'Creative critique required step incomplete; session remains blocked until provider/budget recovery.'
             artifact['facts'] = {
-                'status': 'failed_recoverable',
+                'status': critique_status if critique_status != 'skipped' else 'incomplete',
                 'reason': str(critique.get('reason') or ''),
                 'worldId': str(world.get('id') or ''),
                 'worldFoundry': deepcopy(foundry),
@@ -5077,7 +5083,7 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
                 task['status'] = 'failed'
                 task['progress'] = 1.0
                 task['failedAt'] = now
-                task['failureReason'] = str(critique.get('reason') or '')[:500]
+                task['failureReason'] = str(critique.get('reason') or critique_status)[:500]
                 task['recoverable'] = True
                 task['connector'] = deepcopy(connector)
             tasks[str(task_id)] = artifact
@@ -5088,17 +5094,57 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             store['events'] = events[-80:]
             state['preparationArtifacts'] = store
             return True
+        # Reuse existing prep DAG: accept distinct world artefacts (no parallel orchestrator).
+        from branch_demo.world_prep_contract import materialize_world_artifacts_for_session
+        world_prep = materialize_world_artifacts_for_session(state, seed=int(state.get('seed') or 0))
+        if not world_prep.get('worldReady'):
+            artifact['effectApplied'] = False
+            artifact['summary'] = 'World preparation artefacts incomplete; opening remains blocked.'
+            artifact['facts'] = {
+                'status': 'incomplete',
+                'reason': 'world_prep_not_ready',
+                'worldId': str(world.get('id') or ''),
+                'worldFoundry': deepcopy(foundry),
+                'creativeCritique': deepcopy(critique),
+                'worldPrep': deepcopy(world_prep.get('readiness') or {}),
+            }
+            connector['currentBinding'] = 'world_prep_incomplete'
+            connector['fallback'] = 'none_until_world_artefacts_accepted'
+            connector['recoveryRequired'] = True
+            connector['bindingStatus'] = 'world_prep_incomplete'
+            artifact['connector'] = connector
+            if isinstance(task, dict):
+                task['status'] = 'failed'
+                task['progress'] = 1.0
+                task['failedAt'] = now
+                task['failureReason'] = 'world_prep_not_ready'
+                task['recoverable'] = True
+                task['connector'] = deepcopy(connector)
+            tasks[str(task_id)] = artifact
+            store['tasks'] = tasks
+            store['updatedAt'] = now
+            events = store.get('events') if isinstance(store.get('events'), list) else []
+            events.append({'at': now, 'kind': 'preparation_effect_incomplete', 'taskId': str(task_id), 'summary': artifact['summary']})
+            store['events'] = events[-80:]
+            state['preparationArtifacts'] = store
+            return True
         artifact['summary'] = 'World pack projected into launch runtime.' + (
             ' World foundry provider enrichment applied.' if foundry.get('status') == 'provider_enriched' else ''
         ) + (
             ' Creative critique revised the foundry proposal.' if critique.get('status') == 'provider_revised' else ''
-        )
+        ) + ' World prep artefacts accepted.'
         artifact['facts'] = {
             'worldId': str(world.get('id') or ''),
             'title': str(world.get('title') or ''),
             'summaryChars': len(str(world.get('summary') or '')),
             'worldFoundry': deepcopy(foundry),
             'creativeCritique': deepcopy(critique),
+            'worldPrep': {
+                'worldId': str((world_prep.get('world') or {}).get('worldId') or ''),
+                'acceptedSteps': list(world_prep.get('acceptedSteps') or []),
+                'characterCount': len(((world_prep.get('world') or {}).get('characters') or [])),
+                'placeCount': len(((world_prep.get('world') or {}).get('places') or [])),
+            },
         }
     elif task_id == 'rules_context':
         rules = content.get('ruleset') if isinstance(content.get('ruleset'), dict) else {}
@@ -5132,7 +5178,41 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             return True
         plan = prepared.get('scenarioGenerationPlan') if isinstance(prepared.get('scenarioGenerationPlan'), dict) else {}
         provider_overlay = prepared.get('providerScenarioPlan') if isinstance(prepared.get('providerScenarioPlan'), dict) else {}
-        artifact['summary'] = 'Scenario plan checkpointed through provider branch.' if provider_overlay else 'Scenario plan checkpointed through local/human bootstrap branch.'
+        from branch_demo.world_prep_contract import materialize_scenario_artifact_for_session
+        scenario_prep = materialize_scenario_artifact_for_session(state, seed=int(state.get('seed') or 0) + 17)
+        if not scenario_prep.get('scenarioReady'):
+            artifact['effectApplied'] = False
+            artifact['summary'] = 'Scenario dossier incomplete; opening remains blocked until artefacts are accepted.'
+            artifact['facts'] = {
+                'status': 'incomplete',
+                'reason': 'scenario_prep_not_ready',
+                'providerStatus': str(branch.get('status') or 'local_bootstrap'),
+                'scenarioPrep': deepcopy(scenario_prep.get('readiness') or {}),
+            }
+            connector['currentBinding'] = 'scenario_prep_incomplete'
+            connector['fallback'] = 'none_until_scenario_dossier_accepted'
+            connector['recoveryRequired'] = True
+            connector['bindingStatus'] = 'scenario_prep_incomplete'
+            artifact['connector'] = connector
+            if isinstance(task, dict):
+                task['status'] = 'failed'
+                task['progress'] = 1.0
+                task['failedAt'] = now
+                task['failureReason'] = 'scenario_prep_not_ready'
+                task['recoverable'] = True
+                task['connector'] = deepcopy(connector)
+            tasks[str(task_id)] = artifact
+            store['tasks'] = tasks
+            store['updatedAt'] = now
+            events = store.get('events') if isinstance(store.get('events'), list) else []
+            events.append({'at': now, 'kind': 'preparation_effect_incomplete', 'taskId': str(task_id), 'summary': artifact['summary']})
+            store['events'] = events[-80:]
+            state['preparationArtifacts'] = store
+            return True
+        artifact['summary'] = (
+            'Scenario plan checkpointed through provider branch.' if provider_overlay
+            else 'Scenario plan checkpointed through local/human bootstrap branch.'
+        ) + ' Scenario dossier accepted.'
         artifact['facts'] = {
             'hasPlan': bool(plan),
             'providerStatus': str(branch.get('status') or 'local_bootstrap'),
@@ -5141,6 +5221,11 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             'beatCount': len(provider_overlay.get('beats') or []) if provider_overlay else 0,
             'momentFamilyCount': len(plan.get('momentFamilies') or {}) if isinstance(plan.get('momentFamilies'), dict) else 0,
             'preferredPatternId': str((prepared.get('compiledScenePosture') or {}).get('preferredPatternId') or '') if isinstance(prepared.get('compiledScenePosture'), dict) else '',
+            'scenarioPrep': {
+                'scenarioId': str((scenario_prep.get('scenario') or {}).get('scenarioId') or ''),
+                'worldId': str((scenario_prep.get('scenario') or {}).get('worldId') or ''),
+                'castCount': len((scenario_prep.get('scenario') or {}).get('castCharacterIds') or []),
+            },
         }
         connector['currentBinding'] = str(branch.get('status') or connector.get('currentBinding') or '')
         connector['fallback'] = 'local_bootstrap_only_when_provider_not_required'
@@ -12388,6 +12473,11 @@ def advance_lobby_phase(session_id: str, *, manager_code: str, phase: str) -> di
         if bool(async_summary.get('enabled')) and int(async_summary.get('blockingCount') or 0) > 0:
             running = ', '.join(async_summary.get('runningLabels') or async_summary.get('nextQueuedLabels') or [])
             raise ValueError(f'Préparation asynchrone encore en cours avant la première scène: {running or "tâches bloquantes"}.')
+        if bool(async_summary.get('enabled')):
+            from branch_demo.world_prep_contract import world_prep_opening_blockers
+            world_blockers = world_prep_opening_blockers(state)
+            if world_blockers:
+                raise ValueError('Ouverture en attente : ' + ' ; '.join(world_blockers) + '.')
     if phase in {'world_vote', 'rules_vote', 'character_build'} and phase != str((state.get('lobby') or {}).get('phase')):
         state.setdefault('lobby', {})['ready'] = {}
     _set_lobby_phase(state, phase)

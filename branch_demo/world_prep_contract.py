@@ -49,10 +49,12 @@ def _utc() -> str:
 
 
 def stable_id(prefix: str, *parts: str, digest: str = '') -> str:
+    """Stable entity id. Long names never collide: content hash survives truncation."""
     raw = '-'.join(str(p).strip().lower() for p in parts if str(p).strip())
     slug = _SAFE.sub('-', raw).strip('-') or 'anon'
-    tail = (digest or uuid4().hex[:8]).lower()
-    return f'{prefix}.{slug}.{tail}'[:120]
+    content_hash = hashlib.sha256(f'{raw}|{digest}'.encode()).hexdigest()[:10]
+    short_slug = slug[:48]
+    return f'{prefix}.{short_slug}.{content_hash}'
 
 
 def empty_artifact_plan(*, extent: str = 'medium', genre: str = 'fantasy') -> dict[str, Any]:
@@ -167,12 +169,44 @@ def scenario_readiness(scenario_doc: dict[str, Any], world_doc: dict[str, Any]) 
     approaches = scenario_doc.get('openApproaches') if isinstance(scenario_doc.get('openApproaches'), list) else []
     if len(stakes) < 1:
         missing.append('personalStakes')
+    else:
+        # Personal stakes must point at real PCs (or attached cast) when bindings exist.
+        pc_ids = {str(x) for x in (scenario_doc.get('playerCharacterIds') or []) if str(x).strip()}
+        attach_ids = {str(x) for x in (scenario_doc.get('attachmentCharacterIds') or []) if str(x).strip()}
+        allowed = pc_ids | attach_ids | set(cast_ids) | world_char_ids
+        for stake in stakes:
+            if not isinstance(stake, dict):
+                missing.append('stake_shape')
+                continue
+            ref = str(stake.get('actorRef') or stake.get('playerCharacterId') or '').strip()
+            if not ref:
+                missing.append('stake_missing_actor_ref')
+            elif allowed and ref not in allowed:
+                missing.append(f'stake_unknown_actor:{ref}')
     if len(approaches) < 2:
         missing.append('openApproaches')
+    else:
+        # Approaches must declare distinct consequences when structured.
+        structured = [a for a in approaches if isinstance(a, dict)]
+        if structured:
+            consequences = [str(a.get('consequence') or a.get('outcome') or '').strip() for a in structured]
+            if any(not c for c in consequences):
+                missing.append('approach_missing_consequence')
+            elif len(set(consequences)) < 2:
+                missing.append('approaches_not_distinct')
+    optional = scenario_doc.get('optionalThreads') if isinstance(scenario_doc.get('optionalThreads'), list) else []
+    if optional and not any(isinstance(t, dict) and t.get('required') is False for t in optional):
+        missing.append('optional_threads_unmarked')
     return {
         'ready': not missing,
         'missing': sorted(set(missing)),
-        'counts': {'regionPlaceIds': len(region_ids), 'castCharacterIds': len(cast_ids), 'stakes': len(stakes), 'approaches': len(approaches)},
+        'counts': {
+            'regionPlaceIds': len(region_ids),
+            'castCharacterIds': len(cast_ids),
+            'stakes': len(stakes),
+            'approaches': len(approaches),
+            'optionalThreads': len(optional),
+        },
     }
 
 
@@ -360,11 +394,15 @@ def build_scenario_document(
     seed: int,
     region_count: int = 2,
     cast_count: int = 4,
+    player_character_ids: list[str] | None = None,
+    attachment_character_ids: list[str] | None = None,
 ) -> dict[str, Any]:
     places = [p for p in (world_doc.get('places') or []) if isinstance(p, dict)]
     characters = [c for c in (world_doc.get('characters') or []) if isinstance(c, dict)]
     region_ids = [str(p['id']) for p in places[: max(1, region_count)]]
     cast_ids = [str(c['id']) for c in characters[: max(2, cast_count)]]
+    pc_ids = [str(x) for x in (player_character_ids or []) if str(x).strip()]
+    attach_ids = [str(x) for x in (attachment_character_ids or []) if str(x).strip()]
     record = campaign_pack.get('record') if isinstance(campaign_pack.get('record'), dict) else {}
     preview = campaign_pack.get('preview') if isinstance(campaign_pack.get('preview'), dict) else {}
     game = record.get('game') if isinstance(record.get('game'), dict) else (
@@ -373,27 +411,65 @@ def build_scenario_document(
     title = str(record.get('title') or preview.get('title') or campaign_pack.get('title') or game.get('title') or 'Local scenario')
     scenario_id = stable_id('scenario', world_doc.get('worldId', 'world'), title, digest=f'{seed:x}')
     hooks = list(preview.get('entryFrames') or preview.get('openingVariations') or game.get('hooks') or [])
-    approaches = []
-    for item in hooks[:6]:
+    approaches: list[dict[str, Any]] = []
+    for idx, item in enumerate(hooks[:6]):
         if isinstance(item, dict):
             text = str(item.get('text') or item.get('label') or item.get('summary') or item.get('visibleHook') or '').strip()
         else:
             text = str(item).strip()
         if text:
-            approaches.append(text[:240])
+            approaches.append({
+                'id': stable_id('approach', scenario_id, text[:40], digest=f'{seed + 10 + idx:x}'),
+                'label': text[:240],
+                'consequence': str(item.get('consequence') if isinstance(item, dict) else '')[:240]
+                or f'Consequence path {idx + 1}: alters pressure at a concrete place.',
+            })
     visible = str(preview.get('visibleHook') or '').strip()
-    if visible and visible not in approaches:
-        approaches.insert(0, visible[:240])
+    if visible and not any(a.get('label') == visible[:240] for a in approaches):
+        approaches.insert(0, {
+            'id': stable_id('approach', scenario_id, 'visible', digest=f'{seed + 9:x}'),
+            'label': visible[:240],
+            'consequence': 'Public commitment that shifts faction attention.',
+        })
     if len(approaches) < 2:
         approaches = [
-            'Négocier avec les figures présentes sur place.',
-            'Observer discrètement un site persistant avant d’agir.',
-            'Suivre une piste secondaire facultative sans bloquer l’objectif.',
+            {
+                'id': stable_id('approach', scenario_id, 'negotiate', digest=f'{seed + 11:x}'),
+                'label': 'Négocier avec les figures présentes sur place.',
+                'consequence': 'Gagne un allié local mais expose une dette publique.',
+            },
+            {
+                'id': stable_id('approach', scenario_id, 'observe', digest=f'{seed + 12:x}'),
+                'label': 'Observer discrètement un site persistant avant d’agir.',
+                'consequence': 'Conserve la discrétion mais laisse avancer une horloge adverse.',
+            },
+            {
+                'id': stable_id('approach', scenario_id, 'side', digest=f'{seed + 13:x}'),
+                'label': 'Suivre une piste secondaire facultative sans bloquer l’objectif.',
+                'consequence': 'Ouvre une intrigue optionnelle sans résoudre le front principal.',
+            },
         ]
-    stakes = [
-        {'actorRef': cast_ids[0] if cast_ids else '', 'text': 'Protéger une obligation personnelle avant la fermeture du lieu.'},
-        {'actorRef': cast_ids[1] if len(cast_ids) > 1 else '', 'text': 'Obtenir une information que seul un personnage local détient.'},
-    ]
+    # Bind stakes to real PCs when available, else to cast attachments.
+    stake_targets = pc_ids or attach_ids or cast_ids
+    stakes = []
+    if stake_targets:
+        stakes.append({
+            'actorRef': stake_targets[0],
+            'playerCharacterId': stake_targets[0] if stake_targets[0] in pc_ids else '',
+            'text': 'Protéger une obligation personnelle avant la fermeture du lieu.',
+        })
+    if len(stake_targets) > 1:
+        stakes.append({
+            'actorRef': stake_targets[1],
+            'playerCharacterId': stake_targets[1] if stake_targets[1] in pc_ids else '',
+            'text': 'Obtenir une information que seul un personnage local détient.',
+        })
+    elif stake_targets:
+        stakes.append({
+            'actorRef': stake_targets[0],
+            'playerCharacterId': stake_targets[0] if stake_targets[0] in pc_ids else '',
+            'text': 'Choisir quelle attache personnelle sacrifier pour avancer.',
+        })
     antagonist_id = ''
     for c in characters:
         role = str(c.get('role') or '').casefold()
@@ -406,6 +482,13 @@ def build_scenario_document(
         {'id': stable_id('thread', scenario_id, 'side', digest=f'{seed + 1:x}'), 'label': 'Rumeur locale facultative', 'required': False},
         {'id': stable_id('thread', scenario_id, 'debt', digest=f'{seed + 2:x}'), 'label': 'Dettes d’un établissement', 'required': False},
     ]
+    concrete_places = [
+        {
+            'placeId': pid,
+            'detail': next((str(p.get('landmark') or p.get('summary') or p.get('name') or '') for p in places if str(p.get('id')) == pid), ''),
+        }
+        for pid in region_ids
+    ]
     return {
         'version': WORLD_PREP_CONTRACT_VERSION,
         'kind': 'scenario_dossier',
@@ -414,14 +497,19 @@ def build_scenario_document(
         'title': title,
         'regionPlaceIds': region_ids,
         'castCharacterIds': cast_ids,
+        'playerCharacterIds': pc_ids,
+        'attachmentCharacterIds': attach_ids,
         'personalStakes': stakes,
         'openApproaches': approaches,
         'optionalThreads': optional_threads,
+        'concretePlaces': concrete_places,
         'antagonistCharacterId': antagonist_id,
+        'genreConstraints': deepcopy(world_doc.get('constraints') or {}),
         'concretePuzzle': {
             'id': stable_id('puzzle', scenario_id, digest=f'{seed + 3:x}'),
             'label': 'Repère concret à vérifier sur place',
             'text': 'Un détail matériel du lieu (sceau, registre, mécanisme) doit être confronté avant de conclure.',
+            'placeId': region_ids[0] if region_ids else '',
         },
         'createdAt': _utc(),
     }
@@ -597,14 +685,398 @@ def apply_recorded_world_event(world_doc: dict[str, Any], *, event_id: str, plac
     return doc
 
 
-def actor_knowledge_slice(world_doc: dict[str, Any], character_id: str) -> dict[str, Any]:
-    """Secrets stay with the owning character; knownInfo is what they can share."""
-    for row in world_doc.get('characters') or []:
-        if isinstance(row, dict) and str(row.get('id')) == str(character_id):
-            return {
-                'characterId': character_id,
-                'knownInfo': list(row.get('knownInfo') or []),
-                'secrets': list(row.get('secrets') or []),
-                'note': 'Callers must not expose secrets to other actors without an explicit reveal event.',
-            }
-    return {'characterId': character_id, 'knownInfo': [], 'secrets': [], 'missing': True}
+def actor_knowledge_slice(
+    world_doc: dict[str, Any],
+    character_id: str,
+    *,
+    viewer_actor_id: str = '',
+    viewer_role: str = '',
+    include_gm_secrets: bool = False,
+) -> dict[str, Any]:
+    """Project knowledge for one character. Passing character_id alone never authorizes secrets.
+
+    Secrets are returned only when the viewer is that character, or when an explicit
+    GM/operator role is authorized via viewer_role / include_gm_secrets.
+    """
+    row = next(
+        (c for c in (world_doc.get('characters') or []) if isinstance(c, dict) and str(c.get('id')) == str(character_id)),
+        None,
+    )
+    if not isinstance(row, dict):
+        return {'characterId': character_id, 'knownInfo': [], 'secrets': [], 'missing': True, 'authorized': False}
+    known = list(row.get('knownInfo') or [])
+    secrets = list(row.get('secrets') or [])
+    gm_roles = {'gm', 'gm_presenter', 'operator', 'creative_critique', 'campaign_architect', 'world_foundry'}
+    is_self = bool(viewer_actor_id) and str(viewer_actor_id) == str(character_id)
+    is_gm = bool(include_gm_secrets) or str(viewer_role or '').strip().lower() in gm_roles
+    authorized = is_self or is_gm
+    return {
+        'characterId': character_id,
+        'knownInfo': known,
+        'secrets': secrets if authorized else [],
+        'authorized': authorized,
+        'authorization': 'self' if is_self else ('gm_role' if is_gm else 'denied'),
+        'note': 'character_id alone does not authorize secret disclosure.',
+    }
+
+
+def ensure_world_prep_store(state: dict[str, Any]) -> dict[str, Any]:
+    """Persist worldPrep beside preparationArtifacts; not a second orchestrator."""
+    store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
+    if str(store.get('version') or '') != WORLD_PREP_CONTRACT_VERSION:
+        extent = str(((state.get('config') or {}).get('worldComplexity') or (state.get('meta') or {}).get('worldComplexity') or 'medium'))
+        genre = str((((state.get('meta') or {}).get('launchIntent') or {}).get('settingGenre') or ((state.get('config') or {}).get('launchIntent') or {}).get('settingGenre') or 'fantasy'))
+        store = {
+            'version': WORLD_PREP_CONTRACT_VERSION,
+            'plan': empty_artifact_plan(extent=extent or 'medium', genre=genre or 'fantasy'),
+            'acceptedWorld': None,
+            'acceptedScenario': None,
+            'provisional': {},
+            'updatedAt': _utc(),
+        }
+    state['worldPrep'] = store
+    return store
+
+
+def accepted_world_document(state: dict[str, Any]) -> dict[str, Any] | None:
+    store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
+    doc = store.get('acceptedWorld')
+    return deepcopy(doc) if isinstance(doc, dict) else None
+
+
+def accepted_scenario_document(state: dict[str, Any]) -> dict[str, Any] | None:
+    store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
+    doc = store.get('acceptedScenario')
+    return deepcopy(doc) if isinstance(doc, dict) else None
+
+
+def world_prep_opening_blockers(state: dict[str, Any]) -> list[str]:
+    """Opening depends on accepted world + scenario artefacts."""
+    blockers: list[str] = []
+    store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
+    world = store.get('acceptedWorld') if isinstance(store.get('acceptedWorld'), dict) else None
+    scenario = store.get('acceptedScenario') if isinstance(store.get('acceptedScenario'), dict) else None
+    if not world:
+        blockers.append('Monde préparé non accepté')
+    else:
+        ready = world_readiness(world, extent=str((store.get('plan') or {}).get('extent') or world.get('extent') or 'medium'))
+        if not ready['ready']:
+            blockers.append('Monde incomplet: ' + ', '.join(ready['missing'][:4]))
+    if not scenario:
+        blockers.append('Dossier de scénario non accepté')
+    elif world:
+        sready = scenario_readiness(scenario, world)
+        if not sready['ready']:
+            blockers.append('Scénario incomplet: ' + ', '.join(sready['missing'][:4]))
+    return blockers
+
+
+def invalidate_world_prep_steps(state: dict[str, Any], *, task_ids: list[str] | None = None) -> list[str]:
+    """Clear accepted artefacts when upstream prep tasks are invalidated."""
+    store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else None
+    if not isinstance(store, dict):
+        return []
+    changed = set(task_ids or [])
+    cleared: list[str] = []
+    plan = store.get('plan') if isinstance(store.get('plan'), dict) else empty_artifact_plan()
+    steps = plan.get('steps') if isinstance(plan.get('steps'), dict) else {}
+    if 'world_context' in changed:
+        for step_id in ('physical_world', 'history_societies', 'establishments_characters', 'present_state', 'local_scenario', 'verify_publish'):
+            row = steps.get(step_id) if isinstance(steps.get(step_id), dict) else None
+            if row:
+                row.update({'status': 'pending', 'accepted': False, 'fingerprint': '', 'artifact': None, 'missing': [], 'updatedAt': _utc()})
+                cleared.append(step_id)
+        store['acceptedWorld'] = None
+        store['acceptedScenario'] = None
+        store['provisional'] = {}
+    elif 'scenario_plan' in changed:
+        for step_id in ('local_scenario', 'verify_publish'):
+            row = steps.get(step_id) if isinstance(steps.get(step_id), dict) else None
+            if row:
+                row.update({'status': 'pending', 'accepted': False, 'fingerprint': '', 'artifact': None, 'missing': [], 'updatedAt': _utc()})
+                cleared.append(step_id)
+        store['acceptedScenario'] = None
+    plan['steps'] = steps
+    store['plan'] = plan
+    store['updatedAt'] = _utc()
+    state['worldPrep'] = store
+    return cleared
+
+
+def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict[str, Any]:
+    """Build a durable world document from session packs / choices (deterministic)."""
+    content = state.get('content') if isinstance(state.get('content'), dict) else {}
+    world_snap = content.get('world') if isinstance(content.get('world'), dict) else {}
+    game = world_snap.get('gameSnapshot') if isinstance(world_snap.get('gameSnapshot'), dict) else {}
+    config = state.get('config') if isinstance(state.get('config'), dict) else {}
+    intent = config.get('launchIntent') if isinstance(config.get('launchIntent'), dict) else {}
+    genre = str(intent.get('settingGenre') or game.get('genre') or 'fantasy')
+    extent = str(config.get('worldComplexity') or (state.get('meta') or {}).get('worldComplexity') or 'medium') or 'medium'
+    # Prefer regenerating a structured frame from table choices so categories are complete.
+    frame = generate_world_frame({
+        'seed': seed,
+        'complexityLevel': extent,
+        'genre': genre,
+        'detailDepth': 'table_ready',
+        'title': str(world_snap.get('title') or f'Prepared world ({genre}/{extent})'),
+    })
+    world_doc = build_world_document_from_frame(frame, extent=extent, seed=seed, genre=genre)
+    # Preserve authored NPC population from the pack when larger than generated cast.
+    pack_npcs = [n for n in (game.get('npcs') or []) if isinstance(n, dict)]
+    if len(pack_npcs) > len(world_doc.get('characters') or []):
+        places = world_doc.get('places') or []
+        characters = []
+        for idx, npc in enumerate(pack_npcs):
+            name = str(npc.get('name') or f'Character {idx + 1}')
+            place_id = places[idx % len(places)]['id'] if places else ''
+            characters.append({
+                'id': str(npc.get('id') or stable_id('char', world_doc['worldId'], name, digest=f'{seed + 120 + idx:x}')),
+                'name': name,
+                'role': str(npc.get('role') or 'witness'),
+                'summary': str(npc.get('summary') or npc.get('biography') or '')[:800],
+                'placeId': place_id,
+                'secrets': list(npc.get('secrets') or [])[:6],
+                'knownInfo': list(npc.get('knownInfo') or npc.get('known_info') or [])[:8],
+                'genre': genre,
+            })
+        world_doc['characters'] = characters
+        world_doc['categories']['characters'] = {
+            'summary': f'{len(characters)} characterized figures retained from session pack.',
+            'entries': [{'id': c['id'], 'label': c['name'], 'placeId': c.get('placeId')} for c in characters],
+        }
+    # Also fold session actors that are NPCs into the world cast without truncating.
+    actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
+    existing_ids = {str(c.get('id')) for c in (world_doc.get('characters') or []) if isinstance(c, dict)}
+    existing_names = {str(c.get('name') or '').casefold() for c in (world_doc.get('characters') or []) if isinstance(c, dict)}
+    places = world_doc.get('places') or []
+    for idx, npc in enumerate(actors.get('npcs') or []):
+        if not isinstance(npc, dict):
+            continue
+        nid = str(npc.get('id') or '')
+        name = str(npc.get('name') or '')
+        if nid in existing_ids or name.casefold() in existing_names:
+            continue
+        place_id = places[idx % len(places)]['id'] if places else ''
+        world_doc['characters'].append({
+            'id': nid or stable_id('char', world_doc['worldId'], name or f'npc-{idx}', digest=f'{seed + 500 + idx:x}'),
+            'name': name or f'NPC {idx + 1}',
+            'role': str(npc.get('role') or 'witness'),
+            'summary': str(npc.get('biography') or npc.get('summary') or '')[:800],
+            'placeId': place_id,
+            'secrets': [str(npc.get('secret') or '')] if npc.get('secret') else list(npc.get('secrets') or [])[:6],
+            'knownInfo': list(npc.get('knownInfo') or [])[:8],
+            'genre': genre,
+        })
+        existing_ids.add(str(world_doc['characters'][-1]['id']))
+    world_doc['categories']['characters']['entries'] = [
+        {'id': c['id'], 'label': c['name'], 'placeId': c.get('placeId')}
+        for c in world_doc['characters'] if isinstance(c, dict)
+    ]
+    world_doc['categories']['characters']['summary'] = f"{len(world_doc['characters'])} characterized figures; prompt batches select subsets without truncating storage."
+    return world_doc
+
+
+def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int = 0) -> dict[str, Any]:
+    """Accept distinct world artefacts into state['worldPrep'] during world_context."""
+    store = ensure_world_prep_store(state)
+    plan = store.get('plan') if isinstance(store.get('plan'), dict) else empty_artifact_plan()
+    steps = plan.setdefault('steps', {})
+    # Resume: reuse accepted present_state world document when fingerprint still valid.
+    present = steps.get('present_state') if isinstance(steps.get('present_state'), dict) else {}
+    if present.get('accepted') and isinstance(store.get('acceptedWorld'), dict):
+        world_doc = deepcopy(store['acceptedWorld'])
+        ready = world_readiness(world_doc, extent=str(plan.get('extent') or 'medium'))
+        return {
+            'worldReady': ready['ready'],
+            'world': world_doc,
+            'readiness': ready,
+            'acceptedSteps': [k for k, v in steps.items() if isinstance(v, dict) and v.get('accepted')],
+            'resumed': True,
+        }
+    world_doc = _world_doc_from_session_content(state, seed=seed or int(state.get('seed') or 0))
+    store['provisional']['worldDocument'] = deepcopy(world_doc)
+    choices = {
+        'extent': plan.get('extent'),
+        'genre': plan.get('genre'),
+        'seed': seed,
+        'launchIntent': deepcopy(((state.get('config') or {}).get('launchIntent') or {})),
+        'constraints': deepcopy(world_doc.get('constraints') or {}),
+    }
+    _accept_step(plan, 'choices_constraints', choices)
+    _accept_step(plan, 'physical_world', {
+        'places': world_doc['places'],
+        'geography': world_doc['categories']['geography'],
+    })
+    _accept_step(plan, 'history_societies', {
+        'history': world_doc['categories']['history'],
+        'civilizations': world_doc['categories']['civilizations'],
+        'constraints': world_doc['constraints'],
+    })
+    _accept_step(plan, 'establishments_characters', {
+        'institutions': world_doc['institutions'],
+        'characters': world_doc['characters'],
+        'establishments': world_doc['categories']['establishments'],
+    })
+    _accept_step(plan, 'present_state', {
+        'worldId': world_doc['worldId'],
+        'technologies': world_doc['categories']['technologies'],
+        'fauna_flora': world_doc['categories']['fauna_flora'],
+        'worldDocument': world_doc,
+    })
+    ready = world_readiness(world_doc, extent=str(plan.get('extent') or 'medium'))
+    if ready['ready']:
+        store['acceptedWorld'] = deepcopy(world_doc)
+        store['provisional'].pop('worldDocument', None)
+    else:
+        store['acceptedWorld'] = None
+    store['plan'] = plan
+    store['updatedAt'] = _utc()
+    state['worldPrep'] = store
+    return {
+        'worldReady': ready['ready'],
+        'world': world_doc,
+        'readiness': ready,
+        'acceptedSteps': [k for k, v in steps.items() if isinstance(v, dict) and v.get('accepted')],
+        'resumed': False,
+    }
+
+
+def materialize_scenario_artifact_for_session(state: dict[str, Any], *, seed: int = 0) -> dict[str, Any]:
+    """Accept scenario dossier into state['worldPrep'] during scenario_plan."""
+    store = ensure_world_prep_store(state)
+    plan = store.get('plan') if isinstance(store.get('plan'), dict) else empty_artifact_plan()
+    steps = plan.setdefault('steps', {})
+    world_doc = store.get('acceptedWorld') if isinstance(store.get('acceptedWorld'), dict) else None
+    if not isinstance(world_doc, dict):
+        # World must already be accepted via world_context; do not invent a parallel path.
+        return {
+            'scenarioReady': False,
+            'scenario': None,
+            'readiness': {'ready': False, 'missing': ['accepted_world_required']},
+        }
+    local = steps.get('local_scenario') if isinstance(steps.get('local_scenario'), dict) else {}
+    if local.get('accepted') and isinstance(store.get('acceptedScenario'), dict):
+        scenario_doc = deepcopy(store['acceptedScenario'])
+        ready = scenario_readiness(scenario_doc, world_doc)
+        return {
+            'scenarioReady': ready['ready'],
+            'scenario': scenario_doc,
+            'readiness': ready,
+            'resumed': True,
+        }
+    actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
+    pc_ids = [str(a.get('id')) for a in (actors.get('humans') or []) if isinstance(a, dict) and a.get('id')]
+    # Attachments: NPCs explicitly linked to a PC via relationship or attachment field.
+    attach_ids: list[str] = []
+    for npc in actors.get('npcs') or []:
+        if not isinstance(npc, dict):
+            continue
+        linked = str(npc.get('attachedToActorId') or npc.get('attachmentActorId') or '')
+        if linked and linked in pc_ids:
+            attach_ids.append(str(npc.get('id')))
+    content = state.get('content') if isinstance(state.get('content'), dict) else {}
+    scenario_snap = content.get('scenario') if isinstance(content.get('scenario'), dict) else {}
+    campaign_pack = {
+        'title': str(scenario_snap.get('title') or 'Local scenario'),
+        'game': scenario_snap.get('gameSnapshot') if isinstance(scenario_snap.get('gameSnapshot'), dict) else {},
+        'preview': {},
+        'record': {'title': scenario_snap.get('title'), 'game': scenario_snap.get('gameSnapshot') if isinstance(scenario_snap.get('gameSnapshot'), dict) else {}},
+    }
+    prepared = state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}
+    provider_plan = prepared.get('providerScenarioPlan') if isinstance(prepared.get('providerScenarioPlan'), dict) else {}
+    if provider_plan:
+        campaign_pack['preview'] = {
+            'visibleHook': str(provider_plan.get('openingPressure') or provider_plan.get('summary') or ''),
+            'entryFrames': list(provider_plan.get('beats') or [])[:6],
+        }
+        campaign_pack['title'] = str(provider_plan.get('title') or campaign_pack['title'])
+    scenario_doc = build_scenario_document(
+        world_doc=world_doc,
+        campaign_pack=campaign_pack,
+        seed=seed or int(state.get('seed') or 0) + 17,
+        player_character_ids=pc_ids,
+        attachment_character_ids=attach_ids,
+    )
+    store['provisional']['scenarioDocument'] = deepcopy(scenario_doc)
+    ready = scenario_readiness(scenario_doc, world_doc)
+    _accept_step(plan, 'local_scenario', {'scenarioDocument': scenario_doc}, missing=ready['missing'])
+    missing = list(world_readiness(world_doc, extent=str(plan.get('extent') or 'medium'))['missing'])
+    missing.extend([f'scenario:{m}' for m in ready['missing']])
+    _accept_step(plan, 'verify_publish', {
+        'worldId': world_doc.get('worldId'),
+        'scenarioId': scenario_doc.get('scenarioId'),
+        'publishedAt': _utc() if not missing else '',
+    }, missing=missing)
+    if ready['ready'] and not missing:
+        store['acceptedScenario'] = deepcopy(scenario_doc)
+        store['provisional'].pop('scenarioDocument', None)
+    else:
+        store['acceptedScenario'] = None
+    store['plan'] = plan
+    store['updatedAt'] = _utc()
+    state['worldPrep'] = store
+    # Mirror into preparedScenario for GM consultation without a second orchestrator.
+    prepared['acceptedWorldPrep'] = {
+        'worldId': world_doc.get('worldId'),
+        'scenarioId': scenario_doc.get('scenarioId'),
+        'acceptedAt': store.get('updatedAt'),
+    }
+    state['preparedScenario'] = prepared
+    return {
+        'scenarioReady': ready['ready'] and not missing,
+        'scenario': scenario_doc,
+        'readiness': ready,
+        'resumed': False,
+    }
+
+
+def simulate_llm_world_foundry_response(*, title: str = 'Simulated foundry') -> dict[str, Any]:
+    """Free adapter fixture: shape expected by the normal foundry consumer."""
+    return {
+        'pillars': [f'{title} pillar A', f'{title} pillar B'],
+        'invariants': ['No silent truncation of stored cast', 'Genre constraints bind improvisation'],
+        'factions': [{'name': 'Watch', 'agenda': 'Control the gate'}],
+        'geography': [{'name': 'Lower quay', 'pressure': 'flood clocks'}],
+        'historyBeats': ['The levy failed last winter'],
+        'improvisationHooks': ['A courier refuses the sealed pouch'],
+        'contradictionsToWatch': ['Official maps omit the undercroft'],
+    }
+
+
+def simulate_llm_creative_critique_response(*, subject: str = 'world_foundry') -> dict[str, Any]:
+    """Free adapter fixture for creative_critique JSON shape."""
+    return {
+        'revisedSummary': f'Revised {subject}: clearer stakes, playable hooks retained.',
+        'strengths': ['Concrete places', 'Distinct approaches'],
+        'risks': ['Cast density may overwhelm opening'],
+        'revisedHooks': ['Press the levy ledger before midnight', 'Offer safe passage for a secret'],
+        'keepInvariants': ['Genre constraints', 'Stable entity ids'],
+    }
+
+
+def gm_accepted_prep_context(state: dict[str, Any]) -> dict[str, Any]:
+    """Projection for MJ consultation of accepted artefacts and their evolutions."""
+    world = accepted_world_document(state)
+    scenario = accepted_scenario_document(state)
+    store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
+    return {
+        'version': WORLD_PREP_CONTRACT_VERSION,
+        'world': {
+            'worldId': (world or {}).get('worldId'),
+            'title': (world or {}).get('title'),
+            'placeCount': len((world or {}).get('places') or []),
+            'characterCount': len((world or {}).get('characters') or []),
+            'eventLog': list((world or {}).get('eventLog') or [])[-8:],
+        } if world else None,
+        'scenario': {
+            'scenarioId': (scenario or {}).get('scenarioId'),
+            'title': (scenario or {}).get('title'),
+            'regionPlaceIds': list((scenario or {}).get('regionPlaceIds') or []),
+            'personalStakes': list((scenario or {}).get('personalStakes') or [])[:6],
+            'openApproaches': list((scenario or {}).get('openApproaches') or [])[:6],
+            'optionalThreads': list((scenario or {}).get('optionalThreads') or [])[:4],
+        } if scenario else None,
+        'plan': deepcopy(store.get('plan') or {}),
+        'provisionalKeys': list((store.get('provisional') or {}).keys()),
+        'openingBlockers': world_prep_opening_blockers(state),
+    }
