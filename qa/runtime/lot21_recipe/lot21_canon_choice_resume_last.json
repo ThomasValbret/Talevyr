@@ -1,0 +1,92 @@
+{
+  "recipe": "lot21_canon_choice_resume",
+  "testedSha": "ce0d8d5ab976764ac9966f6d689149bdbf097582",
+  "servedBetaShaUnchanged": "778d6d431f412b1c7b293e63694c1c644a022864",
+  "qaRoot": "/tmp/talevyr-lot21-recipe-ix_n7a3y",
+  "dbPath": "/tmp/talevyr-lot21-recipe-ix_n7a3y/game.sqlite",
+  "sessionId": "2c5261e8-87bc-4571-aa8d-5e09c5c7f57c",
+  "simulation": {
+    "kind": "native_engine_api_with_simulated_provider",
+    "provider": "monkeypatched call_chat_provider",
+    "modelLabel": "gpt-6-luna-sim",
+    "paidExternalCalls": 0,
+    "proofLimit": "Persisted + reconstructed context components after cold load; not a captured final provider invocation after resume"
+  },
+  "initial": {
+    "privateA": "aster-paraph",
+    "privateB": "parcel-lease",
+    "shared": "archive-door",
+    "commitment": {
+      "id": "limited-help",
+      "status": "offered"
+    }
+  },
+  "playerAction": {
+    "actorId": "player_human_1",
+    "text": "J'accepte : je peux aider aujourd'hui, sans prendre en charge un entretien régulier.",
+    "commandId": "5b6e52e8f54a4233bf9e961c2de10f53",
+    "path": "POST /api/play/sessions/2c5261e8-87bc-4571-aa8d-5e09c5c7f57c/action"
+  },
+  "observedConsequence": {
+    "status": "active",
+    "notFulfilled": true,
+    "aliceIds": [
+      "archive-door",
+      "aster-paraph",
+      "limited-help",
+      "player-human-1-player-human-2"
+    ],
+    "bobIds": [
+      "archive-door",
+      "limited-help",
+      "parcel-lease",
+      "player-human-1-player-human-2"
+    ],
+    "crossActorReadStatus": 403
+  },
+  "idempotence": {
+    "duplicateReplay": true,
+    "extraProviderCalls": 0
+  },
+  "resume": {
+    "operation": "new Python interpreter loading the same DB_PATH (process restart, not page reload)",
+    "status": "active",
+    "commitmentEventCount": 2,
+    "noDoubleApply": true,
+    "contextNote": "helpers rebuilt after cold load; not a captured final provider invocation"
+  },
+  "gmAssembledContext": {
+    "kind": "reconstructed_helpers_after_cold_load",
+    "durableFramePresent": true,
+    "hasActiveStatus": true,
+    "hasCommitmentIdOrTerms": true,
+    "snippet": "Known durable world/commitment consequences (actor-known versions only; an offer is not acceptance, acceptance is not fulfillment):\n[{\"key\": \"consequence.commitment.limited-help\", \"family\": \"commitment\", \"consequenceId\": \"limited-help\", \"value\": {\"promisorActorId\": \"player_human_1\", \"beneficiaryActorIds\": [\"npc_1\"], \"text\": \"Aide ponctuelle\", \"status\": \"active\", \"limits\": [\"aujourd'hui\", \"sans entretien régulier\"], \"id\": \"limited-help\", \"family\": \"commitment\", \"updatedAt\": \"2026-11-21T18:05:48.849605Z\", \"costLevel\": \"none\", \"costBearerActorId\": \"\", \"sacrifice\": false, \"supportType\": \"\", \"supportEpisodeId\": \"\", \"promisorActorIdName\": \"Kite Vale\", \"acceptedByActorIds\": [\"player_human_1\", \"npc_1\"], \"acceptanceEvidenceByActorId\": {\"player_human_1\": \"J'accepte : je peux aider aujourd'hui, sans prendre en charge un entretien régulier.\", \"npc_1\": \"Aster Quill accepte cette aide limitée à aujourd'hui, sans entretien régulier.\"}, \"acceptedAtSeq\": 7}, \"eventId\": \"evt_000007\", \"knowledgeStatus\": \"believed_current\"}, {\"key\": \"consequence.location_state.archive-door\", \"family\": \"location_state\", \"consequenceId\": \"archive-door\", \"value\": {\"locationId\": \"Relais cyclique\", \"label\": \"Porte des archives\", \"condition\": \"ajar\", \"accessible\": true, \"transformations\": [\"Porte entrouverte\"], \"id\": \"archive-door\", \"family\": \"location_state\", \"updatedAt\": \"2026-11-21T18:05:48.321416Z\"}, \"eventId\": \"evt_000005\", \"knowledgeStatus\": \"believed_current\"}, {\"key\": \"consequence.location_state.aster-paraph\",",
+    "notACapturedFinalInvocation": true
+  },
+  "transcript": [
+    {
+      "who": "operator",
+      "did": "seed private A/B, shared door, commitment offered"
+    },
+    {
+      "who": "Alice",
+      "did": "J'accepte : je peux aider aujourd'hui, sans prendre en charge un entretien régulier.",
+      "got": "commitment limited-help → active"
+    },
+    {
+      "who": "Bob",
+      "did": "read canonical-consequences",
+      "got": "shared + private B; no private A"
+    },
+    {
+      "who": "process",
+      "did": "cold subprocess reload same DB_PATH",
+      "got": "active preserved, no extra commitment events"
+    }
+  ],
+  "defectsFixed": [
+    "DB_PATH unique under disposable QA root before imports",
+    "fixture cleanup refuses paths outside QA root",
+    "success artifact written only after all assertions"
+  ]
+}

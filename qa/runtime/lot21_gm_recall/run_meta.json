@@ -1,0 +1,62 @@
+{
+  "attemptId": "e26ec7c7b5bc40b1b8ffbed7e48920d0",
+  "codeSha": "f69c6c6b5b46cfa78dd862b4a0ea6268240c07a7",
+  "qaRoot": "/tmp/talevyr-lot21-gm-recall-fp1i3m41",
+  "dbPath": "/tmp/talevyr-lot21-gm-recall-fp1i3m41/game.sqlite",
+  "startedAt": "2026-11-21T22:06:04.658686+00:00",
+  "ceilingUsd": 0.05,
+  "model": "gpt-6-luna",
+  "serviceTier": "default",
+  "maxInputTokens": 8000,
+  "maxOutputTokens": 1000,
+  "playerText": "Avant de repartir, rappelle-moi notre accord.",
+  "externalSends": 1,
+  "abortedBeforeSend": false,
+  "preflightCost": {
+    "requestedTier": "default",
+    "tierAtCapUsd": 0.0025,
+    "standardBoundAtCapUsd": 0.002501,
+    "ceilingUsd": 0.05
+  },
+  "dryRunRoles": [
+    "gm_presenter"
+  ],
+  "dryRunCallCount": 1,
+  "httpStatus": 200,
+  "finishedAt": "2026-11-21T22:06:10.866996+00:00",
+  "requestHasActive": true,
+  "requestHasLimits": true,
+  "overallPass": true,
+  "cost": {
+    "measuredFromUsageUsd": 0.0012085,
+    "estimated": true,
+    "conservativePreSendBoundUsd": 0.0067855,
+    "tierEstimateAtCapUsd": 0.00171025,
+    "requestedTier": "default",
+    "ceilingUsd": 0.05,
+    "usage": {
+      "prompt_tokens": 4748,
+      "completion_tokens": 43,
+      "total_tokens": 4791,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 4745,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "servedTier": "default",
+    "servedModel": "gpt-6-luna"
+  },
+  "artifacts": {
+    "request": "/tmp/talevyr-lot21-gm-recall-fp1i3m41/artifacts/captured_request.json",
+    "response": "/tmp/talevyr-lot21-gm-recall-fp1i3m41/artifacts/model_response.json",
+    "evaluation": "/tmp/talevyr-lot21-gm-recall-fp1i3m41/artifacts/evaluation.json",
+    "spend": "/tmp/talevyr-lot21-gm-recall-fp1i3m41/spend.json"
+  }
+}
