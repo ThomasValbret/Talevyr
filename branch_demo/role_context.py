@@ -286,6 +286,7 @@ def build_role_context(
                 effective_link_access,
                 place_routes_with_effective_access,
             )
+            from branch_demo.inhabited_region import inhabited_region_for_prompt, who_would_be_here
             accepted = gm_accepted_prep_context(state)
             packet['acceptedWorldPrep'] = accepted
             packet['sources'].append('worldPrep.accepted')
@@ -299,19 +300,36 @@ def build_role_context(
                 packet['linkAccess'] = effective_link_access(state, world_doc)
                 scene_slice = packet.get('scene') if isinstance(packet.get('scene'), dict) else {}
                 scene_loc = str(scene_slice.get('location') or '')
-                place_id = ''
+                place_id = str(scene_slice.get('locationId') or '')
                 for p in (world_doc.get('places') or []):
-                    if isinstance(p, dict) and str(p.get('name') or '') == scene_loc:
+                    if isinstance(p, dict) and (
+                        str(p.get('name') or '') == scene_loc or str(p.get('id') or '') == place_id
+                    ):
                         place_id = str(p.get('id') or '')
                         break
                 packet['placeRoutes'] = place_routes_with_effective_access(
                     world_doc, state, place_id=place_id,
                 )[:8]
+                packet['inhabitedRegion'] = inhabited_region_for_prompt(world_doc, state)
+                packet['whoWouldBeHere'] = who_would_be_here(
+                    world_doc, place_id=place_id, place_name=scene_loc, moment_key='now', limit=3,
+                )
+                if isinstance(scenario_doc, dict) and isinstance(scenario_doc.get('situationCast'), dict):
+                    packet['situationCast'] = {
+                        'main': scenario_doc['situationCast'].get('mainIntrigue'),
+                        'secondary': scenario_doc['situationCast'].get('secondaryIntrigue'),
+                        'ordinaryContacts': list(scenario_doc['situationCast'].get('ordinaryContacts') or [])[:4],
+                        'castCharacterIds': list(scenario_doc['situationCast'].get('castCharacterIds') or [])[:8],
+                    }
                 packet['sources'].append('worldPrep.call_context')
                 if packet.get('playableRegion'):
                     packet['sources'].append('worldPrep.playableRegion')
                 if packet.get('linkAccess', {}).get('ready'):
                     packet['sources'].append('worldPrep.linkAccess')
+                if packet.get('inhabitedRegion', {}).get('ready'):
+                    packet['sources'].append('worldPrep.inhabitedRegion')
+                if packet.get('situationCast'):
+                    packet['sources'].append('worldPrep.situationCast')
         except Exception:
             pass
     if role_name in {'npc_director', 'companion_director'}:
@@ -429,6 +447,36 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             lines.append('Witness later access change: [unknown — routine duty only]')
     elif 'worldPrep.witnessFact.absent_for_actor' in list(packet.get('sources') or []):
         lines.append('Witness region fact: [none for this actor]')
+    inhabited = packet.get('inhabitedRegion') if isinstance(packet.get('inhabitedRegion'), dict) else {}
+    if inhabited.get('ready'):
+        agg = inhabited.get('aggregate') or {}
+        lines.append(
+            f"Inhabited footing: written={agg.get('totalWritten') or 0} "
+            f"magnitude≈{agg.get('totalMagnitudeEstimate') or 0} "
+            f"patterns={','.join(str(x) for x in (agg.get('presencePatterns') or [])[:4])}"
+        )
+    presence = packet.get('whoWouldBeHere') if isinstance(packet.get('whoWouldBeHere'), dict) else {}
+    if presence.get('ready'):
+        names = [
+            str(p.get('characterName') or '')
+            for p in (presence.get('present') or [])[:3]
+            if isinstance(p, dict)
+        ]
+        lines.append(
+            f"Who would be here ({presence.get('presencePattern') or ''}, "
+            f"mag={presence.get('populationMagnitude') or 0}): "
+            f"{', '.join(n for n in names if n) or '[none written]'} — {presence.get('whyHere') or ''}"
+        )
+    situ = packet.get('situationCast') if isinstance(packet.get('situationCast'), dict) else {}
+    if situ:
+        main = situ.get('main') if isinstance(situ.get('main'), dict) else {}
+        secondary = situ.get('secondary') if isinstance(situ.get('secondary'), dict) else {}
+        contacts = situ.get('ordinaryContacts') if isinstance(situ.get('ordinaryContacts'), list) else []
+        lines.append(
+            f"Situation cast: main={main.get('characterName') or '—'} "
+            f"secondary={secondary.get('characterName') or '—'} "
+            f"ordinary={len(contacts)}"
+        )
     return '\n'.join(lines)
 
 

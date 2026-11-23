@@ -1,0 +1,37 @@
+[
+  {
+    "phase": "before_action",
+    "declaration": "(ouverture — cast de situation déjà lié)",
+    "public": "Avant d’agir : intrigue principale — Dr. Ilex Mora (fork broker). Secondaire — Driex Krembroul. Contact ordinaire — Plaua Guthrill-Kim (travel)."
+  },
+  {
+    "phase": "free_contact",
+    "declaration": "Je parle à Kite-17 et je lui demande une faveur libre liée à son travail.",
+    "public": "Vous trouvez Kite-17 (salvage pilot) hors du chemin préparé. A personnellement vu : une audience de conseil qui a scellé qui parle encore pour le quai. Iel écoute votre demande libre."
+  },
+  {
+    "phase": "time_passed",
+    "declaration": "Je me repose et je laisse passer du temps sur le quai.",
+    "public": "Dans la scène, la tentative de Jui Vri-Kim sur « Je me repose et je laisse passer du temps sur le quai. » ne ferme pas encore toutes les possibilités. La tentative modifie la scène de façon limitée mais concrète. Aucun gain immédiat ni montée de pression n’est verrouillé. Aucun coût immédiat supplémentaire n’est verrouillé au-delà de l’état de scène. Le statut de scène reste active."
+  },
+  {
+    "phase": "after_resume_other_view",
+    "declaration": "Je parle à Plaua Guthrill-Kim.",
+    "public": "La routine du lieu continue. Plaua Guthrill-Kim croise votre route : pour iel, La pratique des créneaux devient publique au quai. change surtout Même lieu (Baie Ristwaun) et activité liée à salvage pilot — pas comme pour Kite-17.",
+    "samePerson": "Kite-17",
+    "otherPerson": "Plaua Guthrill-Kim",
+    "promiseKept": true
+  },
+  {
+    "phase": "bifurcation_abstention",
+    "why_different": "Sans promesse, l’affaire hors scène suit le plan initial de la personne ; pas d’ouverture du registre.",
+    "promises": [],
+    "refusals": [
+      {
+        "text": "Aucun engagement pris.",
+        "kind": "refusal",
+        "sharedWith": "private"
+      }
+    ]
+  }
+]

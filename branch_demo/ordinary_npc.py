@@ -81,10 +81,106 @@ def spawn_ordinary_npc(
     source: str = 'fiction_contact',
     provisional: bool = True,
 ) -> dict[str, Any]:
-    """Create a minimal ordinary NPC without a full dossier."""
+    """Create a minimal ordinary NPC — prefer individualizing from inhabited population."""
     actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
     npcs = [row for row in (actors.get('npcs') or []) if isinstance(row, dict)]
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
+    loc = str(location or scene.get('location') or scene.get('locationId') or '')[:120]
+    # Continuity: reuse a previously contacted person by name/place before inventing.
+    from branch_demo.inhabited_region import (
+        individualize_from_population,
+        lookup_individualized,
+    )
+    from branch_demo.world_prep_contract import accepted_world_document
+    world_doc = accepted_world_document(state)
+    prior = None
+    if name:
+        prior = lookup_individualized(state, character_name=name)
+    if prior is None and loc:
+        prior = lookup_individualized(state, place_id=loc)
+    if isinstance(prior, dict) and prior.get('characterId'):
+        existing = next(
+            (r for r in npcs if str(r.get('id') or '') == str(prior.get('characterId'))
+             or str(r.get('name') or '').casefold() == str(prior.get('characterName') or '').casefold()),
+            None,
+        )
+        if isinstance(existing, dict):
+            return deepcopy(existing)
+    individualized = None
+    if isinstance(world_doc, dict) and (world_doc.get('inhabitedRegion') or {}).get('ready'):
+        individualized = individualize_from_population(
+            world_doc,
+            state,
+            place_id=str(scene.get('locationId') or ''),
+            place_name=loc,
+            hint=' '.join([str(name or ''), str(role or ''), str(function_in_scene or '')]),
+            seed=int(state.get('seed') or 0) + len(npcs),
+        )
+        # Persist world mutations (new sheet / continuity) back into prep store.
+        store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
+        if store.get('acceptedWorld') is not None:
+            store['acceptedWorld'] = world_doc
+            state['worldPrep'] = store
+    if isinstance(individualized, dict) and individualized.get('characterId'):
+        actor_id = str(individualized['characterId'])
+        display_name = str(name or individualized.get('characterName') or '').strip() or (
+            'Figurant' if _french(state) else 'Extra'
+        )
+        # If already on the roster, return it (identity continuity).
+        existing = next((r for r in npcs if str(r.get('id') or '') == actor_id), None)
+        if isinstance(existing, dict):
+            return deepcopy(existing)
+        known = list(known_info or [])
+        if individualized.get('observed'):
+            known.insert(0, str(individualized.get('observed')))
+        row = {
+            'id': actor_id,
+            'name': display_name[:80] if name else str(individualized.get('characterName') or display_name)[:80],
+            'type': 'npc',
+            'role': str(role or individualized.get('occupation') or 'passerby')[:80],
+            'actorCategory': 'npc_figure_support',
+            'actorImportance': 'ordinary',
+            'biography': str(function_in_scene or individualized.get('personalInterest') or '')[:400],
+            'policy': ', '.join(str(t)[:40] for t in (traits or [])[:4]),
+            'knownInfo': [str(item)[:160] for item in known[:6] if str(item).strip()],
+            'attitude': str(attitude or 'neutral')[:80],
+            'currentLocation': loc or str(individualized.get('placeName') or '')[:120],
+            'lifeStatus': 'active',
+            'placeId': individualized.get('placeId'),
+            'fromPopulation': True,
+            'magnitudeUnchanged': bool(individualized.get('magnitudeUnchanged')),
+            'ordinaryNpc': {
+                'version': ORDINARY_NPC_VERSION,
+                'provisional': bool(provisional),
+                'functionInScene': str(function_in_scene or individualized.get('observed') or '')[:240],
+                'spawnedAt': _utc(),
+                'source': str(source or 'population_individualize')[:80],
+                'simulationTier': 'figure',
+                'fromPopulation': True,
+            },
+        }
+        frame = sync_npc_frame(
+            row,
+            templates=state.get('npcTemplates') if isinstance(state.get('npcTemplates'), list) else [],
+            scene_no=int((state.get('scene') or {}).get('round') or 1) if isinstance(state.get('scene'), dict) else 1,
+        )
+        frame['simulationTier'] = 'figure'
+        row['npcFrame'] = frame
+        npcs.append(row)
+        actors['npcs'] = npcs
+        state['actors'] = actors
+        log = state.get('ordinaryNpcLog') if isinstance(state.get('ordinaryNpcLog'), list) else []
+        entry = {
+            'id': f'ord_{uuid4().hex[:10]}',
+            'actorId': actor_id,
+            'name': row['name'],
+            'source': 'population_individualize',
+            'at': _utc(),
+            'fromPopulation': True,
+        }
+        log.append(entry)
+        state['ordinaryNpcLog'] = log[-48:]
+        return deepcopy(row)
     actor_id = f'npc_ord_{uuid4().hex[:10]}'
     display_name = str(name or '').strip() or ('Figurant' if _french(state) else 'Extra')
     row = {
@@ -98,7 +194,7 @@ def spawn_ordinary_npc(
         'policy': ', '.join(str(t)[:40] for t in (traits or [])[:4]),
         'knownInfo': [str(item)[:160] for item in (known_info or [])[:6] if str(item).strip()],
         'attitude': str(attitude or 'neutral')[:80],
-        'currentLocation': str(location or scene.get('location') or '')[:120],
+        'currentLocation': loc,
         'lifeStatus': 'active',
         'ordinaryNpc': {
             'version': ORDINARY_NPC_VERSION,

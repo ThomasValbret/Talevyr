@@ -686,7 +686,6 @@ def build_scenario_document(
         preferred = [p for p in places if str(p.get('source') or '') == 'provider_world_foundry']
         ordered_places = preferred + [p for p in places if p not in preferred]
         region_ids = [str(p['id']) for p in ordered_places[: max(1, region_count)]]
-    cast_ids = [str(c['id']) for c in characters[: max(2, cast_count)]]
     pc_ids = [str(x) for x in (player_character_ids or []) if str(x).strip()]
     attach_ids = [str(x) for x in (attachment_character_ids or []) if str(x).strip()]
     record = campaign_pack.get('record') if isinstance(campaign_pack.get('record'), dict) else {}
@@ -696,6 +695,29 @@ def build_scenario_document(
     )
     title = str(record.get('title') or preview.get('title') or campaign_pack.get('title') or game.get('title') or 'Local scenario')
     scenario_id = stable_id('scenario', world_doc.get('worldId', 'world'), title, digest=f'{seed:x}')
+    # Bind cast from inhabited population (main / secondary / ordinary contacts) when ready.
+    from branch_demo.inhabited_region import bind_situation_cast, who_would_be_here
+    central_place = ''
+    playable_central = playable.get('placeIds') if isinstance(playable.get('placeIds'), list) else []
+    if playable_central:
+        central_place = str(playable_central[0] or '')
+    elif region_ids:
+        central_place = str(region_ids[0] or '')
+    lang = str(world_doc.get('language') or (world_doc.get('constraints') or {}).get('language') or 'fr')
+    situation_cast = bind_situation_cast(
+        world_doc,
+        scenario_seed=seed,
+        central_place_id=central_place,
+        language=lang,
+    )
+    cast_ids = list(situation_cast.get('castCharacterIds') or [])
+    if len(cast_ids) < max(2, cast_count):
+        for c in characters:
+            cid = str(c.get('id') or '')
+            if cid and cid not in cast_ids:
+                cast_ids.append(cid)
+            if len(cast_ids) >= max(2, cast_count):
+                break
     hooks = list(preview.get('entryFrames') or preview.get('openingVariations') or game.get('hooks') or [])
     approaches: list[dict[str, Any]] = []
     for idx, item in enumerate(hooks[:6]):
@@ -778,24 +800,47 @@ def build_scenario_document(
             'text': 'Choisir quelle attache personnelle sacrifier pour avancer.',
         })
     antagonist_id = ''
-    for c in characters:
-        role = str(c.get('role') or '').casefold()
-        if any(tok in role for tok in ('rival', 'antagon', 'hunter', 'warden', 'tax')):
-            antagonist_id = str(c.get('id') or '')
-            break
+    main = situation_cast.get('mainIntrigue') if isinstance(situation_cast.get('mainIntrigue'), dict) else {}
+    if main.get('characterId'):
+        antagonist_id = str(main.get('characterId') or '')
+    if not antagonist_id:
+        for c in characters:
+            role = str(c.get('role') or '').casefold()
+            if any(tok in role for tok in ('rival', 'antagon', 'hunter', 'warden', 'tax')):
+                antagonist_id = str(c.get('id') or '')
+                break
     if not antagonist_id and cast_ids:
         antagonist_id = cast_ids[-1]
+    secondary = situation_cast.get('secondaryIntrigue') if isinstance(situation_cast.get('secondaryIntrigue'), dict) else {}
     optional_threads = [
-        {'id': stable_id('thread', scenario_id, 'side', digest=f'{seed + 1:x}'), 'label': 'Rumeur locale facultative', 'required': False},
-        {'id': stable_id('thread', scenario_id, 'debt', digest=f'{seed + 2:x}'), 'label': 'Dettes d’un établissement', 'required': False},
+        {
+            'id': stable_id('thread', scenario_id, 'side', digest=f'{seed + 1:x}'),
+            'label': (
+                f"Intrigue secondaire — {secondary.get('characterName') or 'acteur local'}"
+                if secondary else 'Rumeur locale facultative'
+            ),
+            'required': False,
+            'characterId': secondary.get('characterId') or '',
+        },
+        {
+            'id': stable_id('thread', scenario_id, 'debt', digest=f'{seed + 2:x}'),
+            'label': 'Dettes d’un établissement',
+            'required': False,
+        },
     ]
     concrete_places = [
         {
             'placeId': pid,
             'detail': next((str(p.get('landmark') or p.get('summary') or p.get('name') or '') for p in places if str(p.get('id')) == pid), ''),
+            'whoWouldBeHere': who_would_be_here(world_doc, place_id=pid, moment_key='opening', limit=3),
         }
         for pid in region_ids
     ]
+    mystery_facts = []
+    for row in (main, secondary):
+        fact = row.get('mysteryFact') if isinstance(row, dict) else None
+        if isinstance(fact, dict) and fact.get('text'):
+            mystery_facts.append(fact)
     return {
         'version': WORLD_PREP_CONTRACT_VERSION,
         'kind': 'scenario_dossier',
@@ -811,12 +856,19 @@ def build_scenario_document(
         'optionalThreads': optional_threads,
         'concretePlaces': concrete_places,
         'antagonistCharacterId': antagonist_id,
+        'situationCast': situation_cast,
+        'mysteryFacts': mystery_facts,
         'genreConstraints': deepcopy(world_doc.get('constraints') or {}),
         'concretePuzzle': {
             'id': stable_id('puzzle', scenario_id, digest=f'{seed + 3:x}'),
             'label': 'Repère concret à vérifier sur place',
-            'text': 'Un détail matériel du lieu (sceau, registre, mécanisme) doit être confronté avant de conclure.',
+            'text': (
+                mystery_facts[0].get('text')
+                if mystery_facts
+                else 'Un détail matériel du lieu (sceau, registre, mécanisme) doit être confronté avant de conclure.'
+            ),
             'placeId': region_ids[0] if region_ids else '',
+            'holderId': mystery_facts[0].get('holderId') if mystery_facts else '',
         },
         'playableRegion': playable_region_for_prompt(world_doc),
         'createdAt': _utc(),
