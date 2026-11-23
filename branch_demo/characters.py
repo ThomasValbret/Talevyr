@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+import secrets
 from copy import deepcopy
 from typing import Any
 
@@ -448,31 +449,100 @@ def _portrait_svg(name: str, *, archetype: str, look: str, species: str, theme: 
 </svg>'''
 
 
-def _choose_name(theme: str, rng: random.Random, used: set[str], fallback_prefix: str) -> str:
-    """Compose a person name; do not pick a fixed full proper name from a closed list."""
-    from branch_demo.world_naming import WorldNameLedger
+def _pack_culture(world_pack: PackRecord) -> dict[str, str]:
+    game = world_pack.game if isinstance(getattr(world_pack, 'game', None), dict) else {}
+    frame = game.get('frame') if isinstance(game.get('frame'), dict) else {}
+    theme = _world_theme(world_pack)
     genre = {
         'fantasy': 'fantasy',
         'grimdark': 'grim_fantasy',
         'transhuman': 'transhuman_scifi',
         'mythos': 'mythos_horror',
         'urban_gothic': 'urban_gothic',
-    }.get(theme, 'fantasy')
-    ledger = WorldNameLedger(seed=rng.randint(1, 10_000_000), language='en', genre=genre, era='medieval')
-    for prior in used:
-        ledger.used.add(str(prior).casefold())
-    for attempt in range(32):
-        name = ledger.name(f'charstudio:{fallback_prefix}:{attempt}:{len(used)}', kind='person', role=fallback_prefix)
-        if name.casefold() not in {u.casefold() for u in used}:
+    }.get(theme, str(frame.get('genre') or theme or 'fantasy'))
+    return {
+        'language': str(frame.get('language') or game.get('language') or 'fr'),
+        'genre': genre,
+        'era': str(frame.get('era') or 'medieval'),
+        'tone': str(frame.get('tone') or 'heroic'),
+        'worldId': str(getattr(world_pack, 'id', None) or 'world'),
+    }
+
+
+def _choose_name(
+    theme: str,
+    rng: random.Random,
+    used: set[str],
+    fallback_prefix: str,
+    *,
+    language: str = 'fr',
+    genre: str = 'fantasy',
+    era: str = 'medieval',
+    tone: str = 'heroic',
+    world_id: str = 'world',
+    identity: str = '',
+    ledger: Any | None = None,
+    reserved: set[str] | None = None,
+) -> str:
+    """Compose a person name from table language + local culture; never reuse reserved full names."""
+    from branch_demo.world_naming import WorldNameLedger
+    naming = ledger if ledger is not None else WorldNameLedger(
+        seed=rng.randint(1, 10_000_000),
+        language=language,
+        genre=genre,
+        era=era,
+        tone=tone,
+    )
+    blocked = {str(u).casefold() for u in used}
+    blocked |= {str(u).casefold() for u in (reserved or set()) if str(u).strip()}
+    for prior in blocked:
+        naming.used.add(prior)
+    eid = identity or f'charstudio:{world_id}:{fallback_prefix}:{len(used)}:{rng.randint(1, 10_000_000)}'
+    for attempt in range(48):
+        name = naming.name(
+            f'{eid}:try{attempt}', kind='person', role=fallback_prefix, function=fallback_prefix,
+        )
+        if name.casefold() not in blocked:
             used.add(name)
             return name
-    value = ledger.name(f'charstudio:fallback:{len(used)}', kind='person', role=fallback_prefix)
+    value = naming.name(f'{eid}:fallback', kind='person', role=fallback_prefix)
     used.add(value)
     return value
 
 
-def generate_characters(*, world_pack: PackRecord, ruleset_pack: PackRecord, count: int, role_type: str = 'player', archetype: str = '', seed: int | None = None, names: list[str] | None = None) -> list[dict[str, Any]]:
-    rng = random.Random(seed or 0)
+def generate_characters(
+    *,
+    world_pack: PackRecord,
+    ruleset_pack: PackRecord,
+    count: int,
+    role_type: str = 'player',
+    archetype: str = '',
+    seed: int | None = None,
+    names: list[str] | None = None,
+    language: str | None = None,
+    naming_ledger: dict[str, Any] | None = None,
+    reserved_names: list[str] | None = None,
+    creation_nonce: str | None = None,
+) -> list[dict[str, Any]]:
+    """Draw each new inhabitant from their identity in this world.
+
+    - ``seed`` set → deterministic for that world identity.
+    - ``seed`` omitted → fresh draw (two successive creations differ).
+    - ``reserved_names`` blocks reassigning full names of important NPCs already met
+      when the same table starts an independent world.
+    """
+    culture = _pack_culture(world_pack)
+    lang = str(language or culture['language'] or 'fr')
+    # Never collapse "no seed" onto Random(0) — that made 2731/2732 share the same three NPCs.
+    if seed is None:
+        draw_seed = secrets.randbelow(2**31 - 1) + 1
+        deterministic = False
+    else:
+        draw_seed = int(seed)
+        deterministic = True
+    nonce = str(creation_nonce or '')
+    if not deterministic and not nonce:
+        nonce = secrets.token_hex(4)
     options = _character_options_payload(world_pack, ruleset_pack)
     theme = _world_theme(world_pack)
     rules_profile = dict(options.get('rulesProfile') or canonical_rules_profile(ruleset_pack))
@@ -480,12 +550,22 @@ def generate_characters(*, world_pack: PackRecord, ruleset_pack: PackRecord, cou
     canonical_role = canonical_role_type(role_type)
     actor_kind = actor_kind_for_role_type(canonical_role)
     used_names: set[str] = set()
+    reserved = {str(n).strip() for n in (reserved_names or []) if str(n).strip()}
+    from branch_demo.world_naming import WorldNameLedger
+    ledger = WorldNameLedger.from_snapshot(naming_ledger) if isinstance(naming_ledger, dict) and naming_ledger else WorldNameLedger(
+        seed=draw_seed,
+        language=lang,
+        genre=culture['genre'],
+        era=culture['era'],
+        tone=culture['tone'],
+    )
     rows: list[dict[str, Any]] = []
     archetypes = options['archetypes']
     looks = options['looks']
     species_rows = options['species']
     fallback_role = 'player character' if category.get('tableRole') == 'player_character' else ('antagonist' if category.get('tableRole') == 'antagonist' else 'npc')
     for idx in range(max(0, count)):
+        person_rng = _derived_rng(draw_seed, 'person', culture['worldId'], role_type, archetype or '', idx, nonce)
         chosen_arch = archetype or archetypes[idx % len(archetypes)]
         primary = ROLE_PRIORITY.get(chosen_arch, 'wits')
         secondary = 'grit' if primary != 'grit' else 'presence'
@@ -494,7 +574,13 @@ def generate_characters(*, world_pack: PackRecord, ruleset_pack: PackRecord, cou
         name = str((names or [None] * count)[idx] or '').strip() if names and idx < len(names) else ''
         if not name:
             prefix = 'Antagonist' if canonical_role == 'antagonist' else ('Companion' if canonical_role == 'player_ai' else 'Character')
-            name = _choose_name(theme, rng, used_names, prefix)
+            identity = f"charstudio:{culture['worldId']}:{canonical_role}:{chosen_arch}:{idx}:{nonce or draw_seed}"
+            name = _choose_name(
+                theme, person_rng, used_names, prefix,
+                language=lang, genre=culture['genre'], era=culture['era'], tone=culture['tone'],
+                world_id=culture['worldId'], identity=identity, ledger=ledger, reserved=reserved,
+            )
+        rng = person_rng  # looks/species still drawn per identity
         look = looks[idx % len(looks)]
         species = species_rows[idx % len(species_rows)]
         inventory = []
@@ -512,8 +598,9 @@ def generate_characters(*, world_pack: PackRecord, ruleset_pack: PackRecord, cou
         inventory.extend(item for item in world_items if item not in inventory)
         rules_sheet = _build_rules_sheet(rules_profile=rules_profile, stats=stats, species=species, category=category, archetype=chosen_arch, theme=theme, rng=rng)
         resources = deepcopy(rules_sheet.get('resourceTracks') or [])
+        person_id = f'{canonical_role}_{culture["worldId"]}_{idx + 1}_{draw_seed & 0xffff:x}'
         rows.append({
-            'id': f'{canonical_role}_{idx + 1}',
+            'id': person_id,
             'name': name,
             'role': fallback_role,
             'archetype': chosen_arch,
@@ -537,14 +624,22 @@ def generate_characters(*, world_pack: PackRecord, ruleset_pack: PackRecord, cou
             'portraitSvg': _portrait_svg(name, archetype=chosen_arch, look=look, species=species, theme=theme),
             'voice': 'steady',
             'policy': ROLE_PRIORITY.get(chosen_arch, 'wits').replace('presence', 'parley').replace('agility', 'sneak').replace('might', 'attack').replace('wits', 'search').replace('grit', 'resist'),
-            'tags': [theme, chosen_arch.lower().replace(' ', '_'), canonical_role],
+            'tags': [theme, chosen_arch.lower().replace(' ', '_'), canonical_role, lang],
+            'worldId': culture['worldId'],
+            'culture': {'language': lang, 'genre': culture['genre'], 'era': culture['era']},
+            'drawSeed': draw_seed,
         })
     from branch_demo import character_rules as cr
     ctx=cr.catalog(world_pack)
     if archetype and not any(r['label']==archetype for r in ctx['roles']):raise ValueError('Métier indisponible dans ce monde.')
     bucket='humans' if actor_kind=='human' else 'aiPlayers' if actor_kind=='ai' else 'npcs'
     plan=cr.party_plan(ctx,len(rows) if bucket=='humans' else 0,len(rows) if bucket=='aiPlayers' else 0,False)
-    return cr.cast({bucket:rows},ruleset_pack,ctx,plan,{},int(seed or 0))[bucket]
+    cast_rows = cr.cast({bucket:rows},ruleset_pack,ctx,plan,{},int(draw_seed))[bucket]
+    # Attach ledger snapshot so save/resume can restore assigned names.
+    for row in cast_rows:
+        if isinstance(row, dict):
+            row['namingLedger'] = ledger.snapshot()
+    return cast_rows
 
 
 def _foundries(world_pack: PackRecord, scenario_pack: PackRecord | None = None) -> tuple[dict[str, Any], dict[str, Any]]:

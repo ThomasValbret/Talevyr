@@ -715,16 +715,29 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
         'publicAtlas': document_bundle['publicAtlas'],
         'hiddenAtlas': document_bundle['hiddenAtlas'],
     }
-    household = f'family:local:{seed % 89}'
-    gate_name = naming.name(
-        'npc:gatekeeper', kind='person', role='gatekeeper', function='gatekeeper',
-        family_id=household, related_place=regions[0]['name'],
+    # Starter locals from the milieu — not a fixed related gatekeeper/broker couple.
+    from branch_demo.inhabited_region import _MILIEU, _milieu_kind, localize_occupation
+    milieu_bank = _MILIEU[_milieu_kind(genre, era)]
+    occ_a = milieu_bank['occupations'][seed % len(milieu_bank['occupations'])]
+    occ_b = milieu_bank['occupations'][(seed + 3) % len(milieu_bank['occupations'])]
+    if occ_b == occ_a:
+        occ_b = milieu_bank['occupations'][(seed + 5) % len(milieu_bank['occupations'])]
+    local_a_name = naming.name(
+        'npc:local:a', kind='person', role=occ_a, function=occ_a,
+        related_place=regions[0]['name'],
     )
-    broker_name = naming.name(
-        'npc:broker', kind='person', role='broker', function='broker',
-        family_id=household, related_place=regions[0]['name'],
+    local_b_name = naming.name(
+        'npc:local:b', kind='person', role=occ_b, function=occ_b,
+        related_place=regions[1]['name'] if len(regions) > 1 else regions[0]['name'],
     )
     world_foundry['namingLedger'] = naming.snapshot()
+    world_foundry['milieuHints'] = {
+        'settlementReason': milieu_bank['settlementReasons'][seed % len(milieu_bank['settlementReasons'])],
+        'livelihood': milieu_bank['livelihoods'][seed % len(milieu_bank['livelihoods'])],
+        'exchange': milieu_bank['exchanges'][seed % len(milieu_bank['exchanges'])],
+        'resourceControl': milieu_bank['resourceControls'][seed % len(milieu_bank['resourceControls'])],
+        'pastEvent': milieu_bank['pastEvents'][seed % len(milieu_bank['pastEvents'])],
+    }
     game = {
         'summary': summary,
         'startingLocations': [regions[0]['name'], regions[1]['name'], chosen_landmarks[0]],
@@ -732,14 +745,20 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
         'sceneTags': list(dict.fromkeys(tags)),
         'npcs': [
             {
-                'id': 'npc:gatekeeper', 'name': gate_name, 'role': 'gatekeeper',
+                'id': 'npc:local:a', 'name': local_a_name,
+                'role': localize_occupation(occ_a, language=language),
                 'temperament': tone, 'species': species[0],
-                'agenda': faction_rows[0]['agenda'], 'familyId': household,
+                'agenda': faction_rows[0]['agenda'],
+                'placeHint': regions[0]['name'],
+                'observed': milieu_bank['pastEvents'][seed % len(milieu_bank['pastEvents'])],
             },
             {
-                'id': 'npc:broker', 'name': broker_name, 'role': 'broker',
+                'id': 'npc:local:b', 'name': local_b_name,
+                'role': localize_occupation(occ_b, language=language),
                 'temperament': secrecy, 'species': species[0],
-                'agenda': faction_rows[1]['agenda'], 'familyId': household,
+                'agenda': faction_rows[1]['agenda'] if len(faction_rows) > 1 else faction_rows[0]['agenda'],
+                'placeHint': regions[1]['name'] if len(regions) > 1 else regions[0]['name'],
+                'observed': milieu_bank['pastEvents'][(seed + 1) % len(milieu_bank['pastEvents'])],
             },
         ],
         'characterOptions': {'archetypes': archetypes, 'species': species},

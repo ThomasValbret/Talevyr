@@ -154,15 +154,20 @@ def test_explicit_seed_deterministic_and_unseeded_differs():
 def test_kinship_and_event_trace_have_reasons():
     frame = generate_world_frame({'seed': 2710, 'genre': 'fantasy', 'language': 'fr', 'era': 'medieval'})
     game = frame['record']['game']
-    npcs = game['npcs']
-    assert npcs[0]['familyId'] and npcs[0]['familyId'] == npcs[1]['familyId']
-    s0, s1 = npcs[0]['name'].split()[-1], npcs[1]['name'].split()[-1]
-    assert s0 == s1
     ledger = WorldNameLedger.from_snapshot(game['namingLedger'])
-    fam = ledger.families.get(npcs[0]['familyId'])
+    # Intentional household continuity (not the removed gatekeeper/broker couple).
+    fam_id = 'family:test:kinship'
+    a = ledger.name('npc:kin:a', kind='person', role='jardinier', family_id=fam_id, related_place='le gué')
+    b = ledger.name('npc:kin:b', kind='person', role='porteur', family_id=fam_id, related_place='le gué')
+    assert a.split()[-1] == b.split()[-1]
+    fam = ledger.families.get(fam_id)
     assert fam and 'household' in str(fam.get('reason') or '').casefold()
     # First two landmarks/regions share an event stem reason.
     assert any(str(v.get('reason') or '') for v in ledger.event_traces.values())
+    # Starter locals are distinct people (no forced shared surname pair).
+    npcs = game['npcs']
+    assert npcs[0]['name'] != npcs[1]['name']
+    assert npcs[0]['name'].split()[-1] != npcs[1]['name'].split()[-1]
 
 
 def test_partial_author_pack_preserves_names_through_prep_scenario_resume():

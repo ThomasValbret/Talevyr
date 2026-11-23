@@ -935,14 +935,45 @@ def _normalize_generated_actor_rows(rows: list[dict[str, Any]] | None, *, actor_
     return normalized
 
 
-def generate_character_studio_bundle(*, world: PackRecord, ruleset: PackRecord, count: int, role_type: str = 'player', archetype: str = '', seed: int | None = None, names: list[str] | None = None) -> dict[str, Any]:
-    roster = generate_characters(world_pack=world, ruleset_pack=ruleset, count=count, role_type=role_type, archetype=archetype, seed=seed, names=names)
+def generate_character_studio_bundle(
+    *,
+    world: PackRecord,
+    ruleset: PackRecord,
+    count: int,
+    role_type: str = 'player',
+    archetype: str = '',
+    seed: int | None = None,
+    names: list[str] | None = None,
+    language: str | None = None,
+    naming_ledger: dict[str, Any] | None = None,
+    reserved_names: list[str] | None = None,
+    creation_nonce: str | None = None,
+) -> dict[str, Any]:
+    roster = generate_characters(
+        world_pack=world,
+        ruleset_pack=ruleset,
+        count=count,
+        role_type=role_type,
+        archetype=archetype,
+        seed=seed,
+        names=names,
+        language=language,
+        naming_ledger=naming_ledger,
+        reserved_names=reserved_names,
+        creation_nonce=creation_nonce,
+    )
+    ledger = None
+    if roster and isinstance(roster[0], dict) and isinstance(roster[0].get('namingLedger'), dict):
+        ledger = roster[0]['namingLedger']
     return {
         'world': _pack_snapshot(world),
         'ruleset': _pack_snapshot(ruleset),
         'roleType': role_type,
         'count': count,
+        'language': language or ((world.game or {}).get('frame') or {}).get('language') or 'fr',
         'characters': roster,
+        'namingLedger': ledger,
+        'reservedNames': list(reserved_names or []),
     }
 
 

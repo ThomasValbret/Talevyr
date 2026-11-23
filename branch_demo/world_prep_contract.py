@@ -544,25 +544,43 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
                 reason='frame_or_pack_npc',
             )
     # Population may exceed legacy create_game_session [:8] truncations; selection stays lot-based.
+    # Occupations localized; kinship only when a household is explicitly shared (not every 5th NPC).
+    from branch_demo.inhabited_region import localize_occupation
+    lang = str(frame.get('language') or 'fr')
     target_pop = max(12, int((COMPLEXITY_BLUEPRINTS.get(extent) or {}).get('factions') or 4) * 3)
     while len(npc_rows) < target_pop:
         i = len(npc_rows)
-        role = archetypes[i % len(archetypes)]
+        role_raw = archetypes[i % len(archetypes)]
+        role = localize_occupation(str(role_raw), language=lang)
         place = places[i % len(places)] if places else {}
-        family_id = f'family:place:{place.get("id") or i}' if i % 5 == 0 else ''
-        eid = stable_id('char', world_id, 'gen', role, digest=f'{seed + 120 + i:x}')
+        family_id = ''
+        eid = stable_id('char', world_id, 'gen', role_raw, digest=f'{seed + 120 + i:x}')
         person_name = naming.name(
-            eid, kind='person', role=str(role), function=str(role),
+            eid, kind='person', role=str(role_raw), function=str(role_raw),
             family_id=family_id, related_place=str(place.get('name') or ''),
         )
+        place_label = place.get('name') or ('la région préparée' if lang.startswith('fr') else 'the prepared region')
         npc_rows.append({
             'id': eid,
             'name': person_name,
             'role': role,
-            'summary': f'{role} tied to {place.get("name") or "the prepared region"}.',
-            'knownInfo': [f'Knows a local detail about {place.get("name") or "here"}.'],
-            'secrets': [f'Private pressure linked to {place.get("landmark") or place.get("name") or "the site"}.'],
+            'summary': (
+                f'{person_name} vit près de {place_label} comme {role}.'
+                if lang.startswith('fr')
+                else f'{role_raw} tied to {place_label}.'
+            ),
+            'knownInfo': [
+                f'Connaît un détail local sur {place_label}.'
+                if lang.startswith('fr')
+                else f'Knows a local detail about {place_label}.'
+            ],
+            'secrets': [
+                f'Pression privée liée à {place.get("landmark") or place_label}.'
+                if lang.startswith('fr')
+                else f'Private pressure linked to {place.get("landmark") or place_label}.'
+            ],
             'familyId': family_id,
+            'placeId': str(place.get('id') or ''),
         })
     unresolved_place_refs: list[str] = []
     for idx, npc in enumerate(npc_rows):
@@ -3356,10 +3374,28 @@ def attach_playable_region_to_world(
     *,
     seed: int = 0,
     foundry: dict[str, Any] | None = None,
+    language: str = '',
 ) -> dict[str, Any]:
-    """Install playable region + bidirectional resolved routes; stamp witness knowledge."""
+    """Install inhabited population (pre-scenario), then playable region + routes."""
     doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    lang = str(
+        language
+        or ((doc.get('constraints') or {}).get('language') if isinstance(doc.get('constraints'), dict) else '')
+        or 'fr'
+    )
+    from branch_demo.inhabited_region import build_inhabited_region, merge_inhabited_into_world
+    from branch_demo.world_naming import WorldNameLedger
+    naming_raw = doc.get('namingLedger') if isinstance(doc.get('namingLedger'), dict) else {}
+    naming = WorldNameLedger.from_snapshot(naming_raw) if naming_raw else None
+    inhabited = build_inhabited_region(doc, seed=seed, language=lang, naming=naming)
+    doc = merge_inhabited_into_world(doc, inhabited)
     region = build_playable_region(doc, seed=seed, foundry=foundry)
+    if region.get('ready') and inhabited.get('ready'):
+        region['inhabitedRef'] = {
+            'ready': True,
+            'inhabitantCount': len(inhabited.get('inhabitants') or []),
+            'milieuKind': ((inhabited.get('milieu') or {}) if isinstance(inhabited.get('milieu'), dict) else {}).get('kind'),
+        }
     doc['playableRegion'] = region
     if not region.get('ready'):
         return normalize_and_validate_place_routes(doc)

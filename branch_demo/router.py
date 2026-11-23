@@ -595,6 +595,10 @@ class CharacterGenerateRequest(BaseModel):
     archetype: str = ''
     seed: int | None = None
     names: list[str] | None = None
+    language: str | None = None
+    namingLedger: dict[str, Any] | None = None
+    reservedNames: list[str] | None = None
+    creationNonce: str | None = None
 
 
 class PlayAdminPasswordRequest(BaseModel):
@@ -1066,6 +1070,10 @@ def api_character_generate(body: CharacterGenerateRequest):
             archetype=body.archetype,
             seed=body.seed,
             names=body.names,
+            language=body.language,
+            naming_ledger=body.namingLedger,
+            reserved_names=body.reservedNames,
+            creation_nonce=body.creationNonce,
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f'Unknown content id: {exc.args[0]}') from exc
