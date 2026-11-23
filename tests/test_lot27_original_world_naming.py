@@ -257,63 +257,36 @@ def test_partial_author_pack_preserves_names_through_prep_scenario_resume():
     assert region.get('ready') is True or world.get('playableRegion', {}).get('ready') is True
 
 
-def test_two_same_theme_worlds_differ_when_names_masked():
-    """Identical parameters, different seeds → distinct playable facts after masking names."""
-    def _world(seed: int):
-        intent = {
-            'settingGenre': 'hard_science',
-            'era': 'far_future',
-            'gameTypes': ['adventure'],
-            'generationProfile': 'balanced',
-        }
-        pack = generate_world_from_minimal_intent(intent, seed=seed, language='fr')
-        frame = {
-            'record': pack.raw,
-            'preview': {
-                'title': pack.title,
-                'regions': (pack.game.get('worldFoundry') or {}).get('regions') or [],
-                'factions': (pack.game.get('worldFoundry') or {}).get('factions') or [],
-                'worldTimeline': (pack.game.get('worldFoundry') or {}).get('worldTimeline') or [],
-                'adventureSeeds': (pack.game.get('worldFoundry') or {}).get('adventureSeeds') or [],
-                'premise': (pack.game.get('worldFoundry') or {}).get('premise') or '',
-            },
-        }
-        doc = build_world_document_from_frame(frame, extent='medium', seed=seed, genre='hard_science')
-        return attach_playable_region_to_world(doc, seed=seed)
-
-    w1 = _world(2731)
-    w2 = _world(2732)
-    r1 = playable_region_for_prompt(w1)
-    r2 = playable_region_for_prompt(w2)
-    assert r1.get('link') and r2.get('link')
-    assert w1['title'] != w2['title']
-    fact1 = str((r1.get('witnessFact') or {}).get('text') or '')
-    fact2 = str((r2.get('witnessFact') or {}).get('text') or '')
-    use1 = str((r1.get('link') or {}).get('ordinaryUse') or '')
-    use2 = str((r2.get('link') or {}).get('ordinaryUse') or '')
-    travel1 = str(((r1.get('link') or {}).get('travel') or {}))
-    travel2 = str(((r2.get('link') or {}).get('travel') or {}))
-    # Masked names: structural travel may match genre defaults; witness fact text differs by place/person.
-    assert _mask_proper_names(fact1) != _mask_proper_names(fact2) or _mask_proper_names(w1['title']) != _mask_proper_names(w2['title'])
-    # Concrete play difference: who to see / what was observed.
-    dep1 = r1.get('dependentActor') or {}
-    dep2 = r2.get('dependentActor') or {}
-    assert dep1.get('characterName') != dep2.get('characterName')
-    card1 = {
-        'see': dep1.get('characterName'),
-        'observed': (r1.get('witnessFact') or {}).get('reason'),
-        'initiative': list(dep1.get('initiativeHints') or []),
-        'use': use1,
+def test_naming_ledger_restores_assigned_names_across_save():
+    """Lot 28 replaces the masked-name diversity criterion; ledger restore stays here."""
+    intent = {
+        'settingGenre': 'hard_science',
+        'era': 'far_future',
+        'gameTypes': ['adventure'],
+        'generationProfile': 'balanced',
     }
-    card2 = {
-        'see': dep2.get('characterName'),
-        'observed': (r2.get('witnessFact') or {}).get('reason'),
-        'initiative': list(dep2.get('initiativeHints') or []),
-        'use': use2,
+    pack = generate_world_from_minimal_intent(intent, seed=2731, language='fr')
+    frame = {
+        'record': pack.raw,
+        'preview': {
+            'title': pack.title,
+            'regions': (pack.game.get('worldFoundry') or {}).get('regions') or [],
+            'factions': (pack.game.get('worldFoundry') or {}).get('factions') or [],
+            'worldTimeline': (pack.game.get('worldFoundry') or {}).get('worldTimeline') or [],
+            'adventureSeeds': (pack.game.get('worldFoundry') or {}).get('adventureSeeds') or [],
+            'premise': (pack.game.get('worldFoundry') or {}).get('premise') or '',
+        },
     }
-    assert card1 != card2
-    # Persist naming ledger through save snapshot.
-    assert isinstance(w1.get('namingLedger'), dict) and w1['namingLedger'].get('byId')
-    restored = WorldNameLedger.from_snapshot(w1['namingLedger'])
-    first_id = next(iter(w1['namingLedger']['byId']))
-    assert restored.get(first_id) == w1['namingLedger']['byId'][first_id]['name']
+    doc = build_world_document_from_frame(frame, extent='medium', seed=2731, genre='hard_science')
+    world = attach_playable_region_to_world(doc, seed=2731)
+    assert isinstance(world.get('namingLedger'), dict) and world['namingLedger'].get('byId')
+    restored = WorldNameLedger.from_snapshot(world['namingLedger'])
+    first_id = next(iter(world['namingLedger']['byId']))
+    assert restored.get(first_id) == world['namingLedger']['byId'][first_id]['name']
+    # Invented person names are composed (multi-token), not fixed forename pools.
+    people = [
+        c.get('name') for c in (world.get('characters') or [])
+        if isinstance(c, dict) and c.get('name')
+    ]
+    assert people
+    assert any(len(str(n).split()) >= 2 for n in people)

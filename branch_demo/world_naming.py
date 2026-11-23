@@ -71,20 +71,21 @@ _TITLE_FORMS = {
         'spacefaring': ('Routes of {stem}', 'Orbit of {stem}', 'Relays of {stem}', 'Habitats of {stem}'),
     },
 }
-_PERSON_GIVEN = {
+# Given-name endings only — never emitted alone as a finished first name.
+_GIVEN_ENDINGS = {
     'fr': {
-        'archaic': ('Aël', 'Bram', 'Cael', 'Edda', 'Ilan', 'Mael', 'Nora', 'Soren', 'Tamsin', 'Yse'),
-        'early_modern': ('Adèle', 'Camille', 'Étienne', 'Hélène', 'Jules', 'Lucie', 'Marc', 'Nina'),
-        'industrial': ('Albert', 'Clara', 'Emma', 'Henri', 'Léa', 'Otto', 'Rose', 'Victor'),
-        'contemporary': ('Ada', 'Noé', 'Samir', 'Léna', 'Inès', 'Yanis', 'Mira', 'Owen'),
-        'spacefaring': ('Ari', 'Cinder', 'Ilex', 'Juno', 'Kite', 'Nova', 'Orin', 'Sable'),
+        'archaic': ('ael', 'en', 'eth', 'is', 'or', 'yn', 'el'),
+        'early_modern': ('ette', 'ine', 'ard', 'eau', 'ès', 'on'),
+        'industrial': ('ine', 'ette', 'ard', 'el', 'ette'),
+        'contemporary': ('a', 'o', 'el', 'an', 'ia', 'ys'),
+        'spacefaring': ('i', 'a', 'en', 'or', 'yn', 'ex'),
     },
     'en': {
-        'archaic': ('Bram', 'Cael', 'Edda', 'Lyra', 'Mael', 'Soren', 'Tor', 'Wren'),
-        'early_modern': ('Anne', 'Edith', 'Hugh', 'Jane', 'Miles', 'Ruth', 'Thomas'),
-        'industrial': ('Ada', 'Clara', 'Henry', 'Ivy', 'Oscar', 'Pearl', 'Victor'),
-        'contemporary': ('Alex', 'Jordan', 'Morgan', 'Riley', 'Sam', 'Taylor'),
-        'spacefaring': ('Ari', 'Cinder', 'Ilex', 'Juno', 'Kite', 'Nova', 'Orin', 'Sable'),
+        'archaic': ('en', 'or', 'yn', 'a', 'el', 'ith'),
+        'early_modern': ('a', 'en', 'el', 'ith', 'on'),
+        'industrial': ('a', 'el', 'en', 'y', 'or'),
+        'contemporary': ('a', 'en', 'or', 'y', 'an'),
+        'spacefaring': ('i', 'a', 'en', 'or', 'yn', 'ex'),
     },
 }
 _PERSON_SURNAME_PATTERNS = {
@@ -136,6 +137,21 @@ def invent_stem(rng: random.Random, *, syllables: int | None = None) -> str:
         parts.append(rng.choice(_ONSETS) + rng.choice(_NUCLEI) + rng.choice(_CODAS))
     stem = ''.join(parts)
     return stem[:1].upper() + stem[1:]
+
+
+def invent_given(rng: random.Random, *, language: str, family: str) -> str:
+    """Compose a given name from phonemes + era/language endings (no fixed forenames)."""
+    lang = _language(language)
+    fam = family if family in _GIVEN_ENDINGS[lang] else 'archaic'
+    onset = rng.choice(_ONSETS)
+    nucleus = rng.choice(_NUCLEI)
+    ending = rng.choice(_GIVEN_ENDINGS[lang][fam])
+    # Avoid clumsy double vowels when ending starts with the same vowel the nucleus ends on.
+    if ending and ending[0] in 'aeiouy' and nucleus and nucleus[-1] == ending[0]:
+        trimmed = ending[1:]
+        ending = trimmed if trimmed else rng.choice(('n', 'r', 'l', 's', 'th'))
+    raw = f'{onset}{nucleus}{ending}'
+    return raw[:1].upper() + raw[1:]
 
 
 def _unique(ledger: 'WorldNameLedger', candidate: str) -> str:
@@ -285,8 +301,6 @@ class WorldNameLedger:
         reason_bits: list[str] = []
 
         if kind in {'person', 'npc', 'character'}:
-            given_pool = list(_PERSON_GIVEN[lang][family])
-            self.rng.shuffle(given_pool)
             used_givens = {
                 str(row.get('name') or '').split()[0].casefold()
                 for row in self.by_id.values()
@@ -298,7 +312,11 @@ class WorldNameLedger:
                     for row in self.by_id.values()
                     if str(row.get('familyId') or '') == str(family_id) and str(row.get('name') or '').split()
                 }
-            given = next((g for g in given_pool if g.casefold() not in used_givens), given_pool[0])
+            given = invent_given(self.rng, language=lang, family=family)
+            for _ in range(24):
+                if given.casefold() not in used_givens:
+                    break
+                given = invent_given(self.rng, language=lang, family=family)
             if family_id:
                 fam = self.ensure_family(family_id, reason=f'household continuity around {related_place or fn or "the locality"}')
                 surname = str(fam['surname'])
@@ -308,6 +326,7 @@ class WorldNameLedger:
                 pattern = self.rng.choice(_PERSON_SURNAME_PATTERNS[lang][family])
                 surname = pattern.format(stem=stem)
             label = _unique(self, f'{given} {surname}'.strip())
+            reason_bits.append(f'given composed for {family} {lang}')
             # Keep familyId on the assignment for later kinship queries.
             family_id = str(family_id or '')
         elif kind in {'world', 'title'}:

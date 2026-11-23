@@ -434,7 +434,7 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         if not name:
             continue
         pid = str(row.get('id') or row.get('placeId') or '').strip() or stable_id('place', world_id, name, digest=f'{seed + idx:x}')
-        places.append({
+        place_row: dict[str, Any] = {
             'id': pid,
             'name': name,
             'kind': str(row.get('kind') or 'location'),
@@ -442,7 +442,24 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'landmark': str(row.get('landmark') or ''),
             'tags': list(row.get('tags') or [])[:6],
             'authorProvided': True,
-        })
+        }
+        # Preserve authored routes field-by-field (duration / access / ordinaryUse + provenance flags).
+        authored_routes: list[dict[str, Any]] = []
+        for route in list(row.get('routes') or []):
+            if not isinstance(route, dict):
+                continue
+            stamped = deepcopy(route)
+            src = str(stamped.get('source') or '')
+            if src not in {'provider_world_foundry', 'foundry', 'world_foundry'}:
+                stamped.setdefault('authorProvided', True)
+                if not src:
+                    stamped['source'] = 'author'
+            authored_routes.append(stamped)
+        if authored_routes:
+            place_row['routes'] = authored_routes[:8]
+        if row.get('resources'):
+            place_row['resources'] = list(row.get('resources') or [])[:8]
+        places.append(place_row)
         seen_place_names.add(name.casefold())
     for idx, row in enumerate(list(preview.get('regions') or [])):
         if not isinstance(row, dict):
@@ -483,7 +500,10 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'id': str(fac.get('id') or stable_id('inst', world_id, name, digest=f'{seed + 80 + idx:x}')),
             'name': name,
             'kind': 'institution',
-            'summary': ' · '.join(str(fac.get(k) or '') for k in ('agenda', 'method', 'signature') if fac.get(k))[:800],
+            'role': str(fac.get('role') or fac.get('kind') or 'institution'),
+            'summary': ' · '.join(
+                str(fac.get(k) or '') for k in ('agenda', 'method', 'signature', 'summary') if fac.get(k)
+            )[:800],
             'placeId': place_id,
             'weakness': str(fac.get('weakness') or ''),
         })
@@ -507,6 +527,14 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
     for place in places:
         if isinstance(place, dict) and place.get('id') and place.get('name'):
             naming.register_canon(str(place['id']), str(place['name']), kind='place', reason='world_document_place')
+    for inst in institutions:
+        if isinstance(inst, dict) and inst.get('id') and inst.get('name'):
+            naming.register_canon(
+                str(inst['id']),
+                str(inst['name']),
+                kind='institution',
+                reason='world_document_institution',
+            )
     for npc in npc_rows:
         if isinstance(npc, dict) and npc.get('name'):
             naming.register_canon(
@@ -2823,9 +2851,68 @@ def _merge_travel_for_pair(
 def _usage_witness_profile(ordinary_use: str, tmpl: dict[str, str]) -> dict[str, Any]:
     """Derive routine / fact framing from accepted ordinary use (not genre alone)."""
     use = str(ordinary_use or '').casefold()
+    # Specific practice phrases first — an institution named « Conseil … » must not
+    # reclassify a ledger/allotment/mess usage as a council invitation.
     if any(token in use for token in (
-        'audience', 'invitation', 'conseil', 'council', 'hearing', 'summons', 'summoned',
+        'ledger', 'account', 'facture', 'invoice', 'market', 'marché', 'wage', 'pay window',
+        'spare-part', 'spare part', 'cargo book', 'compte', 'settlement',
     )):
+        return {
+            'routine': 'posts the economic ledger and notes who settled accounts during the pay window',
+            'factReason': 'kept the ledger for that pay window',
+            'factPattern': (
+                'On {link}, {witness} keeps the ledger between {from_place} and {to_place}: '
+                'who settled, owed or collected on their window is recorded and can clear a debt, '
+                'confirm a payment, or find who still holds a credit.'
+            ),
+            'roleHints': ('clerk', 'bookkeeper', 'merchant', 'trader', 'cashier', 'factor', 'compt'),
+            'institutionHints': ('guild', 'market', 'bureau', 'comptoir', 'syndicate', 'dock', 'company'),
+            'initiativeHints': ('clear a debt', 'confirm a payment', 'find who holds a credit'),
+            'usageKind': 'economic_ledger',
+            'practiceKind': 'economic',
+        }
+    if any(token in use for token in (
+        'ration', 'water allotment', 'allotment', 'garden shift', 'jardin', 'recycling',
+        'chore', 'domestic', 'laundry', 'lessive', 'hearth', 'foyer',
+    )):
+        return {
+            'routine': 'records the household allotment and who traded chores during the domestic window',
+            'factReason': 'kept the allotment slate for that domestic turn',
+            'factPattern': (
+                'On {link}, {witness} keeps the allotment slate between {from_place} and {to_place}: '
+                'who traded water, garden time or chores on their turn is written down and can settle a share, '
+                'confirm a swap, or find who still owes a domestic duty.'
+            ),
+            'roleHints': ('steward', 'gardener', 'caretaker', 'house', 'domestic', 'allotment', 'warden'),
+            'institutionHints': ('household', 'allotment', 'garden', 'ward', 'commune', 'foyer'),
+            'initiativeHints': ('settle a share', 'confirm a chore swap', 'find who owes a domestic duty'),
+            'usageKind': 'domestic_allotment',
+            'practiceKind': 'domestic',
+        }
+    if any(token in use for token in (
+        'mess', 'canteen', 'réfectoire', 'refectory', 'shared meal', 'repas partagé',
+        'shared sitting', 'neighbor', 'voisin', 'watch circle', 'cercle de veille', 'gossip',
+    )):
+        return {
+            'routine': 'hosts the shared table and notes who sat together during the social window',
+            'factReason': 'kept the mess roster for that shared sitting',
+            'factPattern': (
+                'On {link}, {witness} keeps the mess roster between {from_place} and {to_place}: '
+                'who shared the table on their sitting is known and can introduce a neighbour, '
+                'confirm who was present, or arrange a quiet word.'
+            ),
+            'roleHints': ('host', 'cook', 'steward', 'mess', 'canteen', 'neighbour', 'neighbor', 'keeper'),
+            'institutionHints': ('mess', 'canteen', 'ward', 'quartier', 'assembly', 'kitchen'),
+            'initiativeHints': ('ask for an introduction', 'confirm who sat together', 'arrange a quiet word'),
+            'usageKind': 'shared_mess',
+            'practiceKind': 'social',
+        }
+    if any(token in use for token in (
+        'audience', 'invitation', 'hearing', 'summons', 'summoned',
+    )) or (
+        ('council' in use or 'conseil' in use)
+        and any(t in use for t in ('invitation', 'audience', 'summons', 'roster', 'hearing'))
+    ):
         return {
             'routine': 'holds the invitation list and ushers summoned parties for the council window',
             'factReason': 'kept the invitation roster for that audience window',
@@ -2838,6 +2925,7 @@ def _usage_witness_profile(ordinary_use: str, tmpl: dict[str, str]) -> dict[str,
             'institutionHints': ('council', 'conseil', 'assembly', 'board', 'chamber'),
             'initiativeHints': ('request an audience', 'confirm a summons', 'find who answered the council'),
             'usageKind': 'council_invitation',
+            'practiceKind': 'social',
         }
     # Avoid bare "relief" — fantasy watch-relief defaults must keep crossing language.
     if any(token in use for token in (
@@ -2857,6 +2945,7 @@ def _usage_witness_profile(ordinary_use: str, tmpl: dict[str, str]) -> dict[str,
             'institutionHints': ('dock', 'ops', 'maintenance', 'engineering', 'airlock'),
             'initiativeHints': ('ask for a meeting', 'trace a delivery', 'find a missing hand-off'),
             'usageKind': 'technical_relief',
+            'practiceKind': 'economic',
         }
     return {
         'routine': tmpl['routine'],
@@ -2866,6 +2955,194 @@ def _usage_witness_profile(ordinary_use: str, tmpl: dict[str, str]) -> dict[str,
         'institutionHints': (),
         'initiativeHints': ('find someone', 'arrange a meeting', 'confirm a delivery'),
         'usageKind': 'genre_default',
+        'practiceKind': 'economic',
+    }
+
+
+_PRACTICE_SEED_TEMPLATES = (
+    {
+        'kind': 'social',
+        'pressureTokens': (
+            'council', 'conseil', 'audience', 'assembly', 'gossip', 'neighbor', 'voisin', 'mess',
+            'political', 'hinge', 'surveillance', 'public scandal', 'assembly window',
+        ),
+        'ordinaryUse': 'shared mess sittings and neighbour introductions during the social window',
+        'duration': 'one shared sitting (about twenty minutes)',
+        'access': 'only while the mess / assembly window is open',
+    },
+    {
+        'kind': 'domestic',
+        'pressureTokens': (
+            'ration', 'water', 'garden', 'jardin', 'allotment', 'recycling', 'chore', 'foyer', 'hearth',
+            'life support', 'disease', 'quarantine', 'habitat care', 'domestic',
+        ),
+        'ordinaryUse': 'water allotment trades and garden chore swaps during the domestic turn',
+        'duration': 'one allotment turn (about fifteen minutes)',
+        'access': 'only while the household allotment board is open',
+    },
+    {
+        'kind': 'economic',
+        'pressureTokens': (
+            'ledger', 'market', 'marché', 'cargo', 'wage', 'spare', 'delivery', 'facture',
+            'trade', 'debt', 'monetize', 'artery', 'pay window', 'invoice',
+        ),
+        'ordinaryUse': 'ledger settlements and spare-part hand-offs during the pay window',
+        'duration': 'one pay window (about eighteen minutes)',
+        'access': 'only while the ledger desk accepts settlements',
+    },
+)
+
+
+def _local_pressure_candidates(world_doc: dict[str, Any], place_a: dict[str, Any], place_b: dict[str, Any]) -> list[dict[str, Any]]:
+    """Gather already-prepared local constraints / events tied to the playable places."""
+    candidates: list[dict[str, Any]] = []
+    place_ids = {str(place_a.get('id') or ''), str(place_b.get('id') or '')}
+    place_names = {
+        str(place_a.get('name') or '').casefold(),
+        str(place_b.get('name') or '').casefold(),
+    }
+    for place in (place_a, place_b):
+        blob = ' '.join(
+            str(place.get(k) or '') for k in ('summary', 'landmark', 'kind')
+        ) + ' ' + ' '.join(str(t) for t in (place.get('tags') or []))
+        if blob.strip():
+            candidates.append({
+                'text': blob.strip()[:240],
+                'placeId': str(place.get('id') or ''),
+                'source': 'place',
+            })
+    for key in ('eventLog',):
+        for row in list(world_doc.get(key) or [])[:12]:
+            if not isinstance(row, dict):
+                continue
+            text = str(row.get('summary') or row.get('text') or row.get('pressure') or '').strip()
+            if not text:
+                continue
+            pid = str(row.get('placeId') or '')
+            if pid and pid not in place_ids:
+                continue
+            candidates.append({'text': text[:240], 'placeId': pid, 'source': 'event'})
+    history = (world_doc.get('categories') or {}).get('history') if isinstance(world_doc.get('categories'), dict) else {}
+    for row in list((history or {}).get('entries') or [])[:8]:
+        if isinstance(row, dict):
+            text = str(row.get('summary') or row.get('pressure') or row.get('text') or row.get('title') or '').strip()
+        else:
+            text = str(row or '').strip()
+        if text:
+            candidates.append({'text': text[:240], 'placeId': '', 'source': 'timeline'})
+    constraints = world_doc.get('constraints') if isinstance(world_doc.get('constraints'), dict) else {}
+    for pillar in list(constraints.get('pillars') or [])[:6]:
+        text = str(pillar or '').strip()
+        if text:
+            candidates.append({'text': text[:240], 'placeId': '', 'source': 'constraint'})
+    # Prefer pressures that mention the chosen places when possible.
+    ranked = sorted(
+        candidates,
+        key=lambda c: (
+            0 if str(c.get('placeId') or '') in place_ids else 1,
+            0 if any(n and n in str(c.get('text') or '').casefold() for n in place_names) else 1,
+        ),
+    )
+    return ranked[:12]
+
+
+def _derive_local_practice_from_facts(
+    *,
+    world_doc: dict[str, Any],
+    place_a: dict[str, Any],
+    place_b: dict[str, Any],
+    characters: list[dict[str, Any]],
+    institutions: list[dict[str, Any]],
+    seed: int,
+    tmpl: dict[str, str],
+) -> dict[str, Any]:
+    """Without an author route: choose place + pressure + institution + dependent inhabitant."""
+    pressures = _local_pressure_candidates(world_doc, place_a, place_b)
+    if not pressures:
+        pressures = [{
+            'text': str(place_a.get('summary') or place_a.get('landmark') or place_a.get('name') or 'local pressure'),
+            'placeId': str(place_a.get('id') or ''),
+            'source': 'place',
+        }]
+    # Prefer place / event / timeline pressures; skip global genre pillars unless nothing else hits.
+    place_tied = [
+        p for p in pressures
+        if p.get('source') in {'place', 'event', 'timeline'} or p.get('placeId')
+    ]
+    scan_rows = place_tied or [p for p in pressures if p.get('source') != 'constraint'] or pressures
+
+    matched_template = None
+    pressure = scan_rows[0]
+    for tmpl_row in _PRACTICE_SEED_TEMPLATES:
+        # Match on place / timeline / event pressure only — not bare institution names
+        # (e.g. a "Dock Ops" label must not flip every SF link into an economic ledger).
+        for row in scan_rows:
+            blob = str(row.get('text') or '').casefold()
+            if any(tok in blob for tok in tmpl_row['pressureTokens']):
+                matched_template = tmpl_row
+                pressure = row
+                break
+        if matched_template:
+            break
+    if matched_template is None:
+        # No local social/domestic/economic signal → keep genre defaults (Lot 25 contracts).
+        return {}
+
+    # Institution that answers the pressure (hint match, else first local / first listed).
+    inst_hints = tuple(matched_template['pressureTokens'])
+    institution = None
+    for inst in institutions:
+        blob = ' '.join(str(inst.get(k) or '') for k in ('name', 'role', 'summary', 'kind')).casefold()
+        if any(h in blob for h in inst_hints):
+            institution = inst
+            break
+    if institution is None and institutions:
+        institution = institutions[int(seed) % len(institutions)]
+
+    place_ids = {str(place_a.get('id') or ''), str(place_b.get('id') or '')}
+    local_chars = [
+        c for c in characters
+        if str(c.get('placeId') or '') in place_ids or not place_ids
+    ] or list(characters)
+    # Prefer an inhabitant whose activity mentions the institution or pressure.
+    inst_name = str((institution or {}).get('name') or '').casefold()
+    witness = None
+    for char in local_chars:
+        blob = ' '.join(str(char.get(k) or '') for k in ('role', 'summary', 'name')).casefold()
+        if inst_name and inst_name.split()[0] in blob:
+            witness = char
+            break
+        if any(tok in blob for tok in matched_template['pressureTokens']):
+            witness = char
+            break
+    if witness is None and local_chars:
+        witness = local_chars[int(seed) % len(local_chars)]
+
+    ordinary_use = str(matched_template['ordinaryUse'])
+    # Soft-bind institution name into usage so players see the responding body.
+    if institution and institution.get('name'):
+        if matched_template['kind'] == 'social':
+            ordinary_use = f"shared sittings under {institution['name']} during the social window"
+        elif matched_template['kind'] == 'domestic':
+            ordinary_use = f"allotment trades overseen by {institution['name']} during the domestic turn"
+        else:
+            ordinary_use = f"ledger settlements through {institution['name']} during the pay window"
+
+    return {
+        'duration': str(matched_template.get('duration') or tmpl['duration']),
+        'accessCondition': str(matched_template.get('access') or tmpl['access']),
+        'ordinaryUse': ordinary_use,
+        'practiceKind': matched_template['kind'],
+        'pressure': {
+            'text': str(pressure.get('text') or '')[:240],
+            'source': str(pressure.get('source') or 'prepared'),
+            'placeId': str(pressure.get('placeId') or ''),
+        },
+        'institutionId': str((institution or {}).get('id') or ''),
+        'institutionName': str((institution or {}).get('name') or ''),
+        'characterId': str((witness or {}).get('id') or ''),
+        'characterName': str((witness or {}).get('name') or ''),
+        'provenance': 'prepared_facts',
     }
 
 
@@ -2944,6 +3221,41 @@ def build_playable_region(
     travel_full, travel_source, travel_provenance = _merge_travel_for_pair(
         world_doc=world_doc, foundry=foundry, pair=pair, tmpl=tmpl,
     )
+    derived_practice: dict[str, Any] | None = None
+    # No author/place/foundry ordinaryUse → derive a local practice only when prepared
+    # facts carry a social / domestic / economic signal; otherwise keep genre defaults.
+    if travel_provenance.get('ordinaryUse') == 'genre_default':
+        candidate = _derive_local_practice_from_facts(
+            world_doc=world_doc,
+            place_a=place_a,
+            place_b=place_b,
+            characters=characters,
+            institutions=institutions,
+            seed=seed,
+            tmpl=tmpl,
+        )
+        if candidate and candidate.get('ordinaryUse'):
+            derived_practice = candidate
+            for field, key in (
+                ('duration', 'duration'),
+                ('accessCondition', 'accessCondition'),
+                ('ordinaryUse', 'ordinaryUse'),
+            ):
+                if travel_provenance.get(field) != 'genre_default':
+                    continue
+                explicit = str(derived_practice.get(key) or '').strip()
+                if not explicit:
+                    continue
+                travel_full[field] = explicit
+                travel_provenance[field] = 'prepared_facts'
+            travel_source = next(
+                (
+                    travel_provenance[f]
+                    for f in ('duration', 'accessCondition', 'ordinaryUse')
+                    if travel_provenance[f] != 'genre_default'
+                ),
+                travel_source,
+            )
     travel = {
         'duration': travel_full['duration'],
         'accessCondition': travel_full['accessCondition'],
@@ -2958,6 +3270,20 @@ def build_playable_region(
         place_ids=place_ids,
         profile=usage_profile,
     )
+    # Prepared-fact derivation may already name the dependent inhabitant / institution.
+    if derived_practice:
+        if derived_practice.get('characterId'):
+            for char in characters:
+                if str(char.get('id') or '') == str(derived_practice.get('characterId')):
+                    witness = char
+                    break
+        if derived_practice.get('institutionId'):
+            for inst in institutions:
+                if str(inst.get('id') or '') == str(derived_practice.get('institutionId')):
+                    institution = inst
+                    break
+        if derived_practice.get('practiceKind') and not usage_profile.get('practiceKind'):
+            usage_profile['practiceKind'] = derived_practice['practiceKind']
     dependent = {
         'characterId': str((witness or {}).get('id') or ''),
         'characterName': str((witness or {}).get('name') or ''),
@@ -2966,6 +3292,7 @@ def build_playable_region(
         'routine': str(usage_profile.get('routine') or tmpl['routine']),
         'dependsOnLinkId': link_id,
         'usageKind': str(usage_profile.get('usageKind') or ''),
+        'practiceKind': str(usage_profile.get('practiceKind') or (derived_practice or {}).get('practiceKind') or ''),
         'initiativeHints': list(usage_profile.get('initiativeHints') or [])[:4],
     }
     fact_id = stable_id('fact', link_id, 'witness', digest=f'{seed + 23:x}')
@@ -2986,6 +3313,7 @@ def build_playable_region(
         'toPlaceId': str(place_b.get('id') or ''),
         'usefulWithoutScenarioHook': True,
         'usageKind': str(usage_profile.get('usageKind') or ''),
+        'practiceKind': str(usage_profile.get('practiceKind') or (derived_practice or {}).get('practiceKind') or ''),
     }
     region = {
         'version': 'playable_region_v1',
@@ -3010,6 +3338,16 @@ def build_playable_region(
         'witnessFact': fact,
         'source': 'procedural_with_optional_foundry' if foundry else 'procedural',
     }
+    if derived_practice:
+        region['localPractice'] = {
+            'practiceKind': derived_practice.get('practiceKind'),
+            'pressure': deepcopy(derived_practice.get('pressure') or {}),
+            'institutionId': derived_practice.get('institutionId'),
+            'institutionName': derived_practice.get('institutionName'),
+            'characterId': derived_practice.get('characterId'),
+            'characterName': derived_practice.get('characterName'),
+            'provenance': 'prepared_facts',
+        }
     return region
 
 
@@ -3033,19 +3371,28 @@ def attach_playable_region_to_world(
         if not isinstance(place, dict):
             continue
         pid = str(place.get('id') or '')
+        provenance = link.get('travelProvenance') if isinstance(link.get('travelProvenance'), dict) else {}
+        authored_route = (
+            str(link.get('travelSource') or '') == 'author'
+            or any(str(provenance.get(f) or '') == 'author' for f in ('duration', 'accessCondition', 'ordinaryUse'))
+        )
+        route_stamp = {
+            'distance': travel.get('duration'),
+            'accessCondition': travel.get('accessCondition'),
+            'ordinaryUse': link.get('ordinaryUse'),
+            'linkId': link.get('id'),
+            'destinationStatus': 'resolved',
+            'travelSource': link.get('travelSource'),
+            'travelProvenance': deepcopy(provenance),
+            **({'authorProvided': True, 'source': 'author'} if authored_route else {}),
+        }
         if pid == from_id:
             routes = [r for r in (place.get('routes') or []) if isinstance(r, dict)]
             routes = [r for r in routes if str(r.get('toPlaceId') or r.get('to') or '') not in {to_id, str(link.get('label') or '')}]
             routes.insert(0, {
                 'toPlaceId': to_id,
                 'to': next((p.get('name') for p in (doc.get('places') or []) if str(p.get('id')) == to_id), to_id),
-                'distance': travel.get('duration'),
-                'accessCondition': travel.get('accessCondition'),
-                'ordinaryUse': link.get('ordinaryUse'),
-                'linkId': link.get('id'),
-                'destinationStatus': 'resolved',
-                'travelSource': link.get('travelSource'),
-                'travelProvenance': deepcopy(link.get('travelProvenance') or {}),
+                **route_stamp,
             })
             place['routes'] = routes[:6]
         elif pid == to_id:
@@ -3054,13 +3401,7 @@ def attach_playable_region_to_world(
             routes.insert(0, {
                 'toPlaceId': from_id,
                 'to': next((p.get('name') for p in (doc.get('places') or []) if str(p.get('id')) == from_id), from_id),
-                'distance': travel.get('duration'),
-                'accessCondition': travel.get('accessCondition'),
-                'ordinaryUse': link.get('ordinaryUse'),
-                'linkId': link.get('id'),
-                'destinationStatus': 'resolved',
-                'travelSource': link.get('travelSource'),
-                'travelProvenance': deepcopy(link.get('travelProvenance') or {}),
+                **route_stamp,
             })
             place['routes'] = routes[:6]
     # Witness-only knowledge: do not broadcast the fact to the whole cast.
@@ -3117,6 +3458,7 @@ def playable_region_for_prompt(world_doc: dict[str, Any] | None) -> dict[str, An
             'institutionName': dependent.get('institutionName'),
             'routine': dependent.get('routine'),
             'usageKind': dependent.get('usageKind'),
+            'practiceKind': dependent.get('practiceKind'),
             'initiativeHints': list(dependent.get('initiativeHints') or [])[:4],
         },
         'witnessFact': {
@@ -3126,7 +3468,9 @@ def playable_region_for_prompt(world_doc: dict[str, Any] | None) -> dict[str, An
             'reason': fact.get('reason'),
             'usefulWithoutScenarioHook': True,
             'usageKind': fact.get('usageKind'),
+            'practiceKind': fact.get('practiceKind'),
         },
+        'localPractice': deepcopy(region.get('localPractice') or {}) or None,
     }
 
 
