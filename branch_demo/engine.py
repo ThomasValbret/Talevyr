@@ -12045,6 +12045,28 @@ def get_game_view(session_id: str, *, actor_id: str = '', seat_id: str = '') -> 
     return response
 
 
+
+def open_next_campaign_scenario_for_session(
+    session_id: str,
+    *,
+    seed: int = 0,
+    title: str = '',
+) -> dict[str, Any]:
+    """Public table path: open the next campaign scenario from current continuity."""
+    bundle = get_game_session(session_id)
+    state = deepcopy(bundle['state'])
+    from branch_demo.world_campaign_layers import open_next_campaign_scenario
+    result = open_next_campaign_scenario(state, seed=seed, title=title)
+    _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    return {
+        'sessionId': session_id,
+        'projectId': bundle['projectId'],
+        'projectName': bundle['projectName'],
+        'state': state,
+        **result,
+    }
+
+
 def save_game_session(session_id: str, *, slot_name: str, note: str = '') -> dict[str, Any]:
     bundle = get_game_session(session_id)
     state = deepcopy(bundle['state'])
@@ -15376,6 +15398,13 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
             structured_clarity_bypass = True
             existing_clarification['pending'] = None
             existing_clarification['status'] = 'accepted'
+    # Population acts (seek / ask / commitment / practice) are engine-footed: a short
+    # natural phrasing with « ici » must not freeze the table on a semantic-check
+    # that collapses to « répéter » when the provider is paused/unavailable.
+    from branch_demo.inhabited_region import _detect_population_act_kind
+    _population_kind_for_clarity = _detect_population_act_kind(str(original_text or ''))
+    if _population_kind_for_clarity:
+        structured_clarity_bypass = True
     if structured_clarity_bypass or (explicit_expression_class in {'table_talk','roleplay_utterance'} and pending_clarification and pending_clarification.get('sourceActorId') != actor_id):
         clarification = {
             'applies': False,
@@ -15383,7 +15412,11 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
             'contextualizedText': original_text,
             'originalText': original_text,
             'public': public_clarification_runtime(_ensure_clarification_runtime(state), viewer_actor_id=actor_id),
-            'reason': 'explicit_structured_action_is_mechanically_clear',
+            'reason': (
+                f'population_act_{_population_kind_for_clarity}_is_mechanically_clear'
+                if _population_kind_for_clarity
+                else 'explicit_structured_action_is_mechanically_clear'
+            ),
         }
     else:
         clarification = _process_recipient_clarification(
@@ -15447,6 +15480,15 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
                 arbitration_decision.pop('suggestedRoll', None)
                 state['lastArbitrationDecision'] = deepcopy(arbitration_decision)
                 resolved_action_hint_override = 'freeform'
+                # Do not leave a dangling roll request that would block the next speech act.
+                try:
+                    pending_rows = _pending_roll_requests(state)
+                    pending_rows[:] = [
+                        row for row in pending_rows
+                        if not isinstance(row, dict) or str(row.get('actorId') or '') != str(actor_id or '')
+                    ]
+                except Exception:
+                    pass
             else:
                 resolved_action_hint_override = ''
         else:

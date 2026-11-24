@@ -81,6 +81,7 @@ from branch_demo.engine import (
     roll_dice_on_table,
     request_table_roll,
     save_game_session,
+    open_next_campaign_scenario_for_session,
     arbitrate_intent,
     share_table_free_roll,
     get_world_memory_bundle,
@@ -406,6 +407,11 @@ class PlayReactionRequest(BaseModel):
 class PlaySaveRequest(BaseModel):
     slotName: str = Field(default='manual save', min_length=1, max_length=80)
     note: str = ''
+
+
+class PlayNextScenarioRequest(BaseModel):
+    title: str = Field(default='', max_length=120)
+    seed: int = Field(default=0, ge=0, le=2_147_483_647)
 
 
 class PlayLoadSlotRequest(BaseModel):
@@ -2292,6 +2298,35 @@ def api_play_save(
         _raise_authority_http(exc)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
+
+
+@router.post('/sessions/{session_id}/campaign/next-scenario')
+def api_play_campaign_next_scenario(
+    session_id: str,
+    body: PlayNextScenarioRequest,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+    x_command_id: str = Header(default='', alias='X-Command-Id'),
+    x_expected_revision: int | None = Header(default=None, alias='X-Expected-Revision'),
+):
+    """Open the next campaign scenario from current continuity (table path A → A2)."""
+    try:
+        return _execute_session_command_http(
+            session_id,
+            command_id=x_command_id,
+            expected_revision=x_expected_revision,
+            capability_token=x_table_capability,
+            command_type='OpenNextCampaignScenario',
+            required_scope='command:save',
+            handler=lambda: open_next_campaign_scenario_for_session(
+                session_id, seed=int(body.seed or 0), title=body.title.strip(),
+            ),
+        )
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail='Play session not found') from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 class TableRoundRequest(BaseModel):

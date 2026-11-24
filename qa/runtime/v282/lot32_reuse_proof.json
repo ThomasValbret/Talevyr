@@ -1,6 +1,6 @@
 {
   "campaignA": {
-    "version": "world.voidfront-mesh.ec3a714566@3ee8d561e32c2ec3",
+    "version": "world.voidfront-mesh.ec3a714566@ee9ca7d42a3a0ba4",
     "contentBefore": {
       "title": "Voidfront Mesh",
       "seed": null,
@@ -303,7 +303,7 @@
     }
   },
   "campaignB": {
-    "version": "world.voidfront-mesh.ec3a714566@3ee8d561e32c2ec3",
+    "version": "world.voidfront-mesh.ec3a714566@ee9ca7d42a3a0ba4",
     "content": {
       "title": "Voidfront Mesh",
       "seed": null,
@@ -457,11 +457,11 @@
     "matchesA": true
   },
   "autonomous": {
-    "version": "world.voidfront-mesh.ec3a714566@3ee8d561e32c2ec3",
+    "version": "world.voidfront-mesh.ec3a714566@ee9ca7d42a3a0ba4",
     "matchesA": true
   },
   "otherRoute": {
-    "version": "world.voidfront-mesh.133c7e0425@5fc55322a9702e15",
+    "version": "world.voidfront-mesh.133c7e0425@79d258d1ebfbc8af",
     "distinguishable": true
   },
   "fingerprintIndependentCompare": true

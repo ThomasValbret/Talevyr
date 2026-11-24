@@ -32,10 +32,10 @@
     }
   ],
   "current": {
-    "worldVersionId": "world.voidfront-mesh.72e0dbcdd3@ef95bc137c8ec633",
-    "reusableFingerprint": "ef95bc137c8ec6332ad8bbfa21ed7b2a6e8bf9580a41bdedbd4910fa94bec792",
+    "worldVersionId": "world.voidfront-mesh.72e0dbcdd3@cb7440dfa10714cc",
+    "reusableFingerprint": "cb7440dfa10714cc2ae3536639a38ff0b3c4c7e7501824961518bcadbe130dd4",
     "campaignId": "camp_lot31-public-a_3301",
-    "campaignRevision": 2,
+    "campaignRevision": 1,
     "campaignMode": "autonomous_scenario",
     "scenarioId": "scenario.world-voidfront-mesh-72e0dbcdd3-lot31.54fae1d6b5"
   }

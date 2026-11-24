@@ -29,13 +29,13 @@
       "kind": "ask_info",
       "outcome": "answered",
       "decision": null,
-      "publicHint": "Dr. Ilex Mora répond d’après ce qu’iel sait : A personnellement vu : un déficit de rations qui a forcé des échanges de corvées entre modules."
+      "publicHint": "Dr. Ilex Mora connaît les modalités de « allocation — le conseil d’habitat tient la liste des invitations et des créneaux. » via l’institution : Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
     },
     "durable": {
       "kind": "ask_info",
       "practiceShifted": false
     },
-    "public": "Dr. Ilex Mora répond d’après ce qu’iel sait : A personnellement vu : un déficit de rations qui a forcé des échanges de corvées entre modules."
+    "public": "Dr. Ilex Mora connaît les modalités de « allocation — le conseil d’habitat tient la liste des invitations et des créneaux. » via l’institution : Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
   },
   {
     "phase": "request_commitment",
@@ -47,7 +47,7 @@
     "arbitration": {
       "decision": "accept",
       "outcome": "accepted",
-      "publicHint": "Dr. Ilex Mora accepte et s’engage en privé envers vous. La promesse n’est pas encore exécutée."
+      "publicHint": "Dr. Ilex Mora accepte et s’engage en privé envers vous. Iel veut le faire, peut le promettre et a les moyens de le réaliser. La promesse n’est pas encore exécutée."
     },
     "durable": {
       "promises": [
@@ -69,7 +69,7 @@
       "refusals": [],
       "executed": false
     },
-    "public": "Dr. Ilex Mora accepte et s’engage en privé envers vous. La promesse n’est pas encore exécutée.",
+    "public": "Dr. Ilex Mora accepte et s’engage en privé envers vous. Iel veut le faire, peut le promettre et a les moyens de le réaliser. La promesse n’est pas encore exécutée.",
     "firstDiverge": "commitment_decision"
   },
   {

@@ -32,10 +32,10 @@
     }
   ],
   "current": {
-    "worldVersionId": "world.voidfront-mesh.824ff9a2fb@4dcb1f125ac9c40a",
-    "reusableFingerprint": "4dcb1f125ac9c40afeaefaf0d9bbd37c0d04bae63d05fd99a37a8c139fe0e731",
+    "worldVersionId": "world.voidfront-mesh.824ff9a2fb@e24561acde25d097",
+    "reusableFingerprint": "e24561acde25d097cd899c6d36fd1fca8a3efe3e18c4665b156a9c426ee2c89f",
     "campaignId": "camp_lot32-circuit-a_3302",
-    "campaignRevision": 2,
+    "campaignRevision": 3,
     "campaignMode": "campaign",
     "scenarioId": "scenario.world-voidfront-mesh-824ff9a2fb-lot32.c5ec2fc9e0"
   }

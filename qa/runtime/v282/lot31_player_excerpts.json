@@ -15,15 +15,15 @@
   {
     "phase": "branch_promise",
     "declaration": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai.",
-    "public": "Dr. Ilex Mora accepte et s’engage en privé envers vous. La promesse n’est pas encore exécutée.",
+    "public": "Dr. Ilex Mora peut promettre sous condition : sous réserve de ses moyens et de ses priorités. Ce n’est pas encore réalisé.",
     "firstDiverge": "promise_recorded",
     "promiseExecuted": false,
-    "decision": "accept"
+    "decision": "condition"
   },
   {
     "phase": "practice_and_time",
     "declaration": "Je demande que la pratique des créneaux passe en liste ouverte — que ce changement tienne pour tout le quai.",
-    "public": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé.",
+    "public": "Dr. Ilex Mora sait peut-être, mais ne peut pas décider. Iel propose : accompagner le PJ, réunir d’autres habitants, négocier avec un proche. Aucun changement collectif n’est encore en vigueur.",
     "shiftWrittenTo": "campaignContinuity.populationOverlays.practiceShifts"
   },
   {

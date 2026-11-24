@@ -1,23 +1,27 @@
 {
   "practice": {
-    "id": "practice.world-voidfront-mesh-a6d-livelihood-rota-place-world-voidfront-me.fbf63132c8",
-    "key": "livelihood_rota",
-    "label": "tours et allocation des ressources locales",
+    "id": "practice.world-voidfront-mesh-a6d-alloc-1801da91-tion-1-place-world-voidfront-me.076c8589fe",
+    "key": "alloc-1801da91-tion:1",
+    "dependencyKind": "allocate",
+    "label": "allocation — le conseil d’habitat tient la liste des invitations et des créneaux.",
     "modality": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
+    "whatMatters": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
     "placeId": "place.world-voidfront-mesh-a6d7d64656-anneau-braustcou.6d1801da91",
     "placeName": "Anneau Braustcou",
     "authorityRegime": "hierarchical_institution",
     "topicTokens": [
-      "tour",
       "allocation",
-      "creneau",
-      "créneau",
-      "jardin",
-      "eau",
-      "ration",
-      "horaire",
-      "heure",
-      "liste"
+      "conseil",
+      "habitat",
+      "tient",
+      "liste",
+      "invitations",
+      "créneaux.",
+      "ressource",
+      "tenue",
+      "anneau",
+      "controle",
+      "contrôle"
     ],
     "livedBy": [
       {
@@ -46,7 +50,8 @@
         "role": "knower",
         "authority": "knows_only",
         "knowledgeSource": "experience",
-        "knows": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
+        "knows": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
+        "knowledgeCurrency": "current"
       },
       {
         "characterId": "char.world-voidfront-mesh-a6d7d64656-dr-ilex-mora.9b7cde4174",
@@ -54,7 +59,8 @@
         "role": "knower",
         "authority": "can_decide",
         "knowledgeSource": "institution",
-        "knows": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
+        "knows": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
+        "knowledgeCurrency": "current"
       }
     ],
     "canModify": [
@@ -89,11 +95,15 @@
       "name": "Combine de Scies"
     },
     "household": null,
+    "linkedPlaceId": "",
+    "linkedPlaceName": "",
+    "implicationIfNoInstitution": "",
     "whatChanged": {
       "text": "Événement encore cité : une panne de pression encore citée quand on négocie un créneau.",
       "when": "encore cité localement",
       "why": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
-    }
+    },
+    "provenance": "place_dependency"
   },
   "mjBriefing": {
     "placeId": "place.world-voidfront-mesh-a6d7d64656-anneau-braustcou.6d1801da91",
@@ -102,7 +112,21 @@
       "usage": "Ils vivent surtout de : réparation de modules et échange de pièces détachées.",
       "presencePattern": "resident",
       "populationMagnitude": 90,
-      "summary": "military buffer"
+      "summary": "military buffer",
+      "dependsOn": [
+        {
+          "kind": "institution",
+          "id": "faction:1",
+          "name": "Combine de Scies",
+          "reason": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
+        },
+        {
+          "kind": "place",
+          "id": "place.world-voidfront-mesh-a6d7d64656-baie-de-simvroun.816593303b",
+          "name": "Baie de Simvroun",
+          "reason": "Ils échangent : crédits de registre et accès au conseil d’habitat."
+        }
+      ]
     },
     "whoCanKnowWhat": [
       {
@@ -110,14 +134,35 @@
         "characterName": "Roath Pillkoam",
         "knows": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
         "source": "experience",
-        "practiceId": "practice.world-voidfront-mesh-a6d-livelihood-rota-place-world-voidfront-me.fbf63132c8"
+        "practiceId": "practice.world-voidfront-mesh-a6d-alloc-1801da91-tion-1-place-world-voidfront-me.076c8589fe"
       },
       {
         "characterId": "char.world-voidfront-mesh-a6d7d64656-dr-ilex-mora.9b7cde4174",
         "characterName": "Dr. Ilex Mora",
         "knows": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
         "source": "institution",
-        "practiceId": "practice.world-voidfront-mesh-a6d-livelihood-rota-place-world-voidfront-me.fbf63132c8"
+        "practiceId": "practice.world-voidfront-mesh-a6d-alloc-1801da91-tion-1-place-world-voidfront-me.076c8589fe"
+      },
+      {
+        "characterId": "char.world-voidfront-mesh-a6d7d64656-dr-ilex-mora.9b7cde4174",
+        "characterName": "Dr. Ilex Mora",
+        "knows": "Ils échangent : crédits de registre et accès au conseil d’habitat.",
+        "source": "experience",
+        "practiceId": "practice.world-voidfront-mesh-a6d-exch-1801da91-93303b-place-world-voidfront-me.512e5834fb"
+      },
+      {
+        "characterId": "char.world-voidfront-mesh-a6d7d64656-gen-diplomat.17767af8da",
+        "characterName": "Spaex Vaishouss",
+        "knows": "Ils vivent surtout de : réparation de modules et échange de pièces détachées.",
+        "source": "household",
+        "practiceId": "practice.world-voidfront-mesh-a6d-house-5d739a13-place-world-voidfront-me.eb1cb1692e"
+      },
+      {
+        "characterId": "char.world-voidfront-mesh-a6d7d64656-dr-ilex-mora.9b7cde4174",
+        "characterName": "Dr. Ilex Mora",
+        "knows": "Ils vivent surtout de : réparation de modules et échange de pièces détachées.",
+        "source": "household",
+        "practiceId": "practice.world-voidfront-mesh-a6d-house-5d739a13-place-world-voidfront-me.eb1cb1692e"
       }
     ],
     "whatChanged": {
@@ -126,7 +171,9 @@
       "why": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
     },
     "ordinaryPracticeIds": [
-      "practice.world-voidfront-mesh-a6d-livelihood-rota-place-world-voidfront-me.fbf63132c8"
+      "practice.world-voidfront-mesh-a6d-alloc-1801da91-tion-1-place-world-voidfront-me.076c8589fe",
+      "practice.world-voidfront-mesh-a6d-exch-1801da91-93303b-place-world-voidfront-me.512e5834fb",
+      "practice.world-voidfront-mesh-a6d-house-5d739a13-place-world-voidfront-me.eb1cb1692e"
     ]
   },
   "contentBefore": {
@@ -137,7 +184,9 @@
         "name": "Anneau Braustcou",
         "populationMagnitude": 90,
         "ordinaryPracticeIds": [
-          "practice.world-voidfront-mesh-a6d-livelihood-rota-place-world-voidfront-me.fbf63132c8"
+          "practice.world-voidfront-mesh-a6d-alloc-1801da91-tion-1-place-world-voidfront-me.076c8589fe",
+          "practice.world-voidfront-mesh-a6d-exch-1801da91-93303b-place-world-voidfront-me.512e5834fb",
+          "practice.world-voidfront-mesh-a6d-house-5d739a13-place-world-voidfront-me.eb1cb1692e"
         ]
       },
       {
@@ -145,16 +194,14 @@
         "name": "Baie de Simvroun",
         "populationMagnitude": 20,
         "ordinaryPracticeIds": [
-          "practice.world-voidfront-mesh-a6d-household-care-place-world-voidfront-me.4bc9772619"
+          "practice.world-voidfront-mesh-a6d-alloc-6593303b-tion-2-place-world-voidfront-me.83e8040cee"
         ]
       },
       {
         "id": "place.world-voidfront-mesh-a6d7d64656-n-ud-braustcou.9e837a992e",
         "name": "Nœud Braustcou",
         "populationMagnitude": 3,
-        "ordinaryPracticeIds": [
-          "practice.world-voidfront-mesh-a6d-neighbour-exchange-place-world-voidfront-me.79e534e0cf"
-        ]
+        "ordinaryPracticeIds": []
       },
       {
         "id": "place.world-voidfront-mesh-a6d7d64656-spire-yeirtro.56460a91e2",
@@ -183,22 +230,28 @@
     ],
     "practices": [
       {
-        "id": "practice.world-voidfront-mesh-a6d-household-care-place-world-voidfront-me.4bc9772619",
-        "key": "household_care",
-        "authorityRegime": "family",
-        "placeId": "place.world-voidfront-mesh-a6d7d64656-baie-de-simvroun.816593303b"
-      },
-      {
-        "id": "practice.world-voidfront-mesh-a6d-livelihood-rota-place-world-voidfront-me.fbf63132c8",
-        "key": "livelihood_rota",
+        "id": "practice.world-voidfront-mesh-a6d-alloc-1801da91-tion-1-place-world-voidfront-me.076c8589fe",
+        "key": "alloc-1801da91-tion:1",
         "authorityRegime": "hierarchical_institution",
         "placeId": "place.world-voidfront-mesh-a6d7d64656-anneau-braustcou.6d1801da91"
       },
       {
-        "id": "practice.world-voidfront-mesh-a6d-neighbour-exchange-place-world-voidfront-me.79e534e0cf",
-        "key": "neighbour_exchange",
+        "id": "practice.world-voidfront-mesh-a6d-alloc-6593303b-tion-2-place-world-voidfront-me.83e8040cee",
+        "key": "alloc-6593303b-tion:2",
+        "authorityRegime": "hierarchical_institution",
+        "placeId": "place.world-voidfront-mesh-a6d7d64656-baie-de-simvroun.816593303b"
+      },
+      {
+        "id": "practice.world-voidfront-mesh-a6d-exch-1801da91-93303b-place-world-voidfront-me.512e5834fb",
+        "key": "exch-1801da91-93303b",
         "authorityRegime": "informal_community",
-        "placeId": "place.world-voidfront-mesh-a6d7d64656-n-ud-braustcou.9e837a992e"
+        "placeId": "place.world-voidfront-mesh-a6d7d64656-anneau-braustcou.6d1801da91"
+      },
+      {
+        "id": "practice.world-voidfront-mesh-a6d-house-5d739a13-place-world-voidfront-me.eb1cb1692e",
+        "key": "house-5d739a13",
+        "authorityRegime": "family",
+        "placeId": "place.world-voidfront-mesh-a6d7d64656-anneau-braustcou.6d1801da91"
       }
     ],
     "routes": [

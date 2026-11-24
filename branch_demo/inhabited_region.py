@@ -297,28 +297,57 @@ def build_inhabited_region(
     # Prefer enriching existing cast; otherwise compose new locals.
     source_rows = list(characters) if characters else []
     target = max(6, min(12, len(occupied_places) * 3))
+    # Pair consecutive generated locals at the same place into one shared household.
+    pending_shared_hid: str | None = None
+    pending_shared_place: str | None = None
     while len(source_rows) < target:
         i = len(source_rows)
         place = occupied_places[i % len(occupied_places)]
+        place_id = str(place.get('id') or '')
         occupation = occ_pool[i % len(occ_pool)]
-        # Occasional shared household (same place, related activity) — not a fixed gatekeeper/broker pair.
-        shared = (i % 7 == 0) and (i + 1 < target)
-        hid = _household_id(world_id, str(place.get('id') or ''), i // 2 if shared else i, shared=shared)
+        if pending_shared_hid and pending_shared_place == place_id:
+            hid = pending_shared_hid
+            pending_shared_hid = None
+            pending_shared_place = None
+            family_id = hid
+        elif (i % 5 == 0) and (i + 1 < target):
+            hid = _household_id(world_id, place_id, i, shared=True)
+            pending_shared_hid = hid
+            pending_shared_place = place_id
+            family_id = hid
+        else:
+            hid = ''
+            family_id = ''
         eid = _stable_id('char', world_id, 'local', occupation, digest=f'{seed + 200 + i:x}')
         person = naming.name(
             eid, kind='person', role=occupation, function=occupation,
-            family_id=hid if shared or (i % 7 == 1) else '',
+            family_id=family_id,
             related_place=str(place.get('name') or ''),
         )
         source_rows.append({
             'id': eid,
             'name': person,
             'role': occupation,
-            'placeId': str(place.get('id') or ''),
-            'familyId': hid if shared or (i % 7 == 1) else '',
+            'placeId': place_id,
+            'familyId': family_id,
             'summary': '',
             'generatedLocal': True,
         })
+
+    # Ensure at least one multi-member household among cast at the densest place.
+    by_src_place: dict[str, list[dict[str, Any]]] = {}
+    for row in source_rows[:target]:
+        by_src_place.setdefault(str(row.get('placeId') or ''), []).append(row)
+    densest = max(by_src_place.values(), key=len) if by_src_place else []
+    if len(densest) >= 2 and not any(
+        str(a.get('familyId') or '') and str(a.get('familyId')) == str(b.get('familyId') or '')
+        for a, b in zip(densest, densest[1:])
+    ):
+        shared_hid = _household_id(
+            world_id, str(densest[0].get('placeId') or ''), seed % 97, shared=True,
+        )
+        densest[0]['familyId'] = shared_hid
+        densest[1]['familyId'] = shared_hid
 
     used_households: dict[str, dict[str, Any]] = {}
     for idx, row in enumerate(source_rows[:target]):
@@ -431,6 +460,14 @@ def build_inhabited_region(
                 'id': bound_institutions[idx % len(bound_institutions)].get('id'),
                 'name': bound_institutions[idx % len(bound_institutions)].get('name'),
                 'reason': bound_institutions[idx % len(bound_institutions)].get('controls'),
+            })
+        elif idx == 0:
+            # No institution on the world: the resource still matters, but nobody holds it alone.
+            depends_on.append({
+                'kind': 'resource',
+                'id': f'resource:{world_id}:control',
+                'name': (milieu.get('resourceControl') or '')[:80] or 'resource',
+                'reason': milieu.get('resourceControl') or milieu.get('livelihood') or '',
             })
         if idx + 1 < len(occupied_places):
             other = occupied_places[(idx + 1) % len(occupied_places)]
@@ -590,10 +627,11 @@ def _build_ordinary_practices(
     world_id: str,
     seed: int,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Ordinary practices rooted in generated places / households / institutions.
+    """Ordinary practices from concrete dependencies (people × place × what matters).
 
-    Same engine; three authority regimes answer differently:
-    informal_community · family · hierarchical_institution.
+    Family / institutional / informal are possibilities inferred from the facts —
+    not three fixed couples stamped on the first places. Absence of an institution
+    has real implications (no sole can_decide via institutional authority).
     """
     french = str(language).lower().startswith('fr')
     by_place: dict[str, list[dict[str, Any]]] = {}
@@ -606,75 +644,194 @@ def _build_ordinary_practices(
     if not occupied:
         return [], []
 
-    # Three seed practices from milieu facts already generated — not free-floating lore.
     livelihood = str(milieu.get('livelihood') or '')
     exchange = str(milieu.get('exchange') or '')
     control = str(milieu.get('resourceControl') or '')
     past = str(milieu.get('pastEvent') or '')
-    seeds = [
-        {
-            'key': 'livelihood_rota',
-            'regime': 'hierarchical_institution',
-            'label': (
-                'tours et allocation des ressources locales'
-                if french else 'local resource rota and allotment'
-            ),
-            'modality': control or livelihood,
-            'tokens': ('tour', 'allocation', 'creneau', 'créneau', 'jardin', 'eau', 'ration', 'horaire', 'heure', 'liste'),
-            'place': occupied[0],
-        },
-        {
-            'key': 'household_care',
-            'regime': 'family',
-            'label': (
-                'soins et linge du foyer'
-                if french else 'household care and linen'
-            ),
-            'modality': (
-                f"Dans le foyer, le linge et les soins suivent le rythme de : {livelihood.split(':', 1)[-1].strip()[:80]}"
-                if french else f"In the household, linen and care follow: {livelihood[:80]}"
-            ),
-            'tokens': ('linge', 'foyer', 'famille', 'soin', 'menage', 'ménage', 'laver', 'household', 'linen'),
-            'place': occupied[min(1, len(occupied) - 1)],
-        },
-        {
-            'key': 'neighbour_exchange',
-            'regime': 'informal_community',
-            'label': (
-                'échanges de voisinage et coups de main'
-                if french else 'neighbour exchanges and mutual help'
-            ),
-            'modality': exchange or livelihood,
-            'tokens': ('voisin', 'echange', 'échange', 'entraide', 'main', 'corvee', 'corvée', 'quartier'),
-            'place': occupied[min(2, len(occupied) - 1)],
-        },
-    ]
+    has_institutions = bool(institutions)
+
+    def _tokens_from(*blobs: str) -> list[str]:
+        stop = {
+            'les', 'des', 'une', 'un', 'et', 'ou', 'de', 'du', 'la', 'le', 'en', 'au', 'aux',
+            'pour', 'avec', 'dans', 'sur', 'qui', 'que', 'par', 'the', 'and', 'for', 'with',
+            'from', 'that', 'this', 'they', 'their', 'ils', 'elles', 'sont', 'est',
+        }
+        found: list[str] = []
+        for blob in blobs:
+            for tok in _normalize_act_text(blob).replace(':', ' ').split():
+                if len(tok) >= 4 and tok not in stop and tok not in found:
+                    found.append(tok)
+        return found[:10]
+
+    def _label_for(kind: str, what: str) -> str:
+        core = what.split(':', 1)[-1].strip()[:72] or what[:72]
+        if kind == 'allocate':
+            return (f"allocation — {core}" if french else f"allotment — {core}")
+        if kind == 'exchange':
+            return (f"échanges — {core}" if french else f"exchanges — {core}")
+        if kind == 'household':
+            return (f"entretien du foyer — {core}" if french else f"household upkeep — {core}")
+        return (f"usage local — {core}" if french else f"local usage — {core}")
+
+    # Concrete dependencies already on the place / milieu / foundry bindings.
+    candidates: list[dict[str, Any]] = []
+    for place in occupied:
+        pid = str(place.get('id') or '')
+        locals_here = list(by_place.get(pid) or [])
+        deps = list(place.get('dependsOn') or [])
+        for dep in deps:
+            if not isinstance(dep, dict):
+                continue
+            dkind = str(dep.get('kind') or '')
+            reason = str(dep.get('reason') or '')
+            if dkind == 'institution':
+                regime = 'hierarchical_institution' if has_institutions else 'informal_community'
+                candidates.append({
+                    'key': f"alloc-{pid[-8:]}-{str(dep.get('id') or '')[-6:]}",
+                    'kind': 'allocate',
+                    'regime': regime,
+                    'what': reason or control or livelihood,
+                    'how': reason or control,
+                    'place': place,
+                    'institutionId': str(dep.get('id') or ''),
+                    'institutionName': str(dep.get('name') or ''),
+                    'history': past,
+                    'implicationIfNoInstitution': (
+                        'Sans institution, personne ne tranche seul : il faut un accord local.'
+                        if french and not has_institutions else
+                        'Without an institution, nobody decides alone: a local accord is required.'
+                        if not has_institutions else ''
+                    ),
+                })
+            elif dkind == 'place':
+                candidates.append({
+                    'key': f"exch-{pid[-8:]}-{str(dep.get('id') or '')[-6:]}",
+                    'kind': 'exchange',
+                    'regime': 'informal_community',
+                    'what': reason or exchange or livelihood,
+                    'how': reason or exchange,
+                    'place': place,
+                    'linkedPlaceId': str(dep.get('id') or ''),
+                    'linkedPlaceName': str(dep.get('name') or ''),
+                    'history': past,
+                    'implicationIfNoInstitution': '',
+                })
+            elif dkind == 'resource':
+                candidates.append({
+                    'key': f"res-{pid[-8:]}-{str(dep.get('id') or '')[-6:]}",
+                    'kind': 'allocate',
+                    'regime': 'informal_community',
+                    'what': reason or control or livelihood,
+                    'how': reason or control,
+                    'place': place,
+                    'history': past,
+                    'implicationIfNoInstitution': (
+                        'Sans institution, personne ne tranche seul : il faut un accord local.'
+                        if french else
+                        'Without an institution, nobody decides alone: a local accord is required.'
+                    ),
+                })
+        # Shared household at this place → family upkeep dependency.
+        for person in locals_here:
+            hid = str(person.get('householdId') or '')
+            house = household_by_id.get(hid) or {}
+            members = list(house.get('memberIds') or [])
+            if len(members) >= 2:
+                candidates.append({
+                    'key': f"house-{hid[-8:] or pid[-8:]}",
+                    'kind': 'household',
+                    'regime': 'family',
+                    'what': str(house.get('livelihood') or livelihood or exchange),
+                    'how': str(house.get('livelihood') or livelihood),
+                    'place': place,
+                    'householdId': hid,
+                    'history': past,
+                    'implicationIfNoInstitution': '',
+                })
+                break
+        # Place with people but no deps yet: still a lived usage from place.usage.
+        if locals_here and not any(c.get('place') is place or str((c.get('place') or {}).get('id')) == pid for c in candidates):
+            candidates.append({
+                'key': f"usage-{pid[-8:]}",
+                'kind': 'usage',
+                'regime': 'informal_community' if not has_institutions else 'hierarchical_institution',
+                'what': str(place.get('usage') or livelihood or exchange),
+                'how': str(place.get('usage') or livelihood),
+                'place': place,
+                'institutionId': str((institutions[0] or {}).get('id') or '') if has_institutions else '',
+                'institutionName': str((institutions[0] or {}).get('name') or '') if has_institutions else '',
+                'history': past,
+                'implicationIfNoInstitution': (
+                    'Sans institution, l’usage ne change que par accord entre présents.'
+                    if french and not has_institutions else ''
+                ),
+            })
+
+    # Deduplicate by key; prefer regime diversity so family / institution / informal
+    # can all appear when the facts support them (not three fixed stamps).
+    seen_keys: set[str] = set()
+    unique: list[dict[str, Any]] = []
+    for row in candidates:
+        key = str(row.get('key') or '')
+        if not key or key in seen_keys:
+            continue
+        seen_keys.add(key)
+        unique.append(row)
+    preferred: list[dict[str, Any]] = []
+    seen_regimes: set[str] = set()
+    for row in unique:
+        regime = str(row.get('regime') or '')
+        if regime and regime not in seen_regimes:
+            preferred.append(row)
+            seen_regimes.add(regime)
+    for row in unique:
+        if row not in preferred:
+            preferred.append(row)
+    unique = preferred[:4]
 
     practices: list[dict[str, Any]] = []
-    for idx, seed_row in enumerate(seeds):
-        place = seed_row['place'] if isinstance(seed_row['place'], dict) else occupied[0]
+    for idx, cand in enumerate(unique):
+        place = cand['place'] if isinstance(cand.get('place'), dict) else occupied[0]
         pid = str(place.get('id') or '')
         locals_here = list(by_place.get(pid) or []) or list(inhabitants)[:3]
         if not locals_here:
             continue
-        regime = str(seed_row['regime'])
-        practice_id = _stable_id('practice', world_id, seed_row['key'], pid, digest=f'{seed + 40 + idx:x}')
-        lived_by = []
-        known_by = []
-        can_modify = []
+        regime = str(cand.get('regime') or 'informal_community')
+        # Absence of institution: demote hierarchical to informal with real stakes.
+        if regime == 'hierarchical_institution' and not has_institutions:
+            regime = 'informal_community'
+            cand['implicationIfNoInstitution'] = cand.get('implicationIfNoInstitution') or (
+                'Pas d’institution : personne ne peut trancher seul.'
+                if french else 'No institution: nobody may decide alone.'
+            )
+        what = str(cand.get('what') or '')
+        how = str(cand.get('how') or what)
+        history = str(cand.get('history') or past)
+        practice_id = _stable_id('practice', world_id, cand['key'], pid, digest=f'{seed + 40 + idx:x}')
+        label = _label_for(str(cand.get('kind') or 'usage'), what)
+        tokens = _tokens_from(label, what, how, str(place.get('name') or ''))
+        # Always allow discovery verbs tied to the dependency kind.
+        if cand.get('kind') == 'allocate':
+            tokens = list(dict.fromkeys(tokens + ['allocation', 'ressource', 'tient', 'controle', 'contrôle', 'liste']))
+        elif cand.get('kind') == 'exchange':
+            tokens = list(dict.fromkeys(tokens + ['echange', 'échange', 'voisin', 'contre']))
+        elif cand.get('kind') == 'household':
+            tokens = list(dict.fromkeys(tokens + ['foyer', 'entretien', 'famille', 'maison']))
 
-        # Participants: people who live the practice at this place.
-        for person in locals_here[:4]:
-            lived_by.append({
-                'characterId': person.get('id'),
-                'characterName': person.get('name'),
-                'role': 'participant',
-                'authority': 'knows_only',
-            })
+        lived_by = [{
+            'characterId': p.get('id'), 'characterName': p.get('name'),
+            'role': 'participant', 'authority': 'knows_only',
+        } for p in locals_here[:4]]
+        known_by: list[dict[str, Any]] = []
+        can_modify: list[dict[str, Any]] = []
+        institution_ref = None
+        household_ref = None
 
         if regime == 'hierarchical_institution':
-            inst = institutions[idx % len(institutions)] if institutions else None
-            # Prefer someone already tied to the institution.
+            inst_id = str(cand.get('institutionId') or '')
+            inst = next((i for i in institutions if str(i.get('id') or '') == inst_id), None)
+            if inst is None and institutions:
+                inst = institutions[idx % len(institutions)]
             decider = None
             for person in locals_here:
                 ties = list(person.get('ties') or [])
@@ -683,30 +840,23 @@ def _build_ordinary_practices(
                     break
             if decider is None:
                 decider = locals_here[0]
-            witness = locals_here[1] if len(locals_here) > 1 else locals_here[0]
+            witness = next((p for p in locals_here if p.get('id') != decider.get('id')), locals_here[0])
             known_by.append({
-                'characterId': witness.get('id'),
-                'characterName': witness.get('name'),
-                'role': 'knower',
-                'authority': 'knows_only',
-                'knowledgeSource': 'experience',
-                'knows': str(seed_row['modality'])[:240],
+                'characterId': witness.get('id'), 'characterName': witness.get('name'),
+                'role': 'knower', 'authority': 'knows_only',
+                'knowledgeSource': 'experience', 'knows': how[:240],
+                'knowledgeCurrency': 'current',
             })
             if witness.get('id') != decider.get('id'):
                 known_by.append({
-                    'characterId': decider.get('id'),
-                    'characterName': decider.get('name'),
-                    'role': 'knower',
-                    'authority': 'can_decide',
-                    'knowledgeSource': 'institution',
-                    'knows': str(seed_row['modality'])[:240],
+                    'characterId': decider.get('id'), 'characterName': decider.get('name'),
+                    'role': 'knower', 'authority': 'can_decide',
+                    'knowledgeSource': 'institution', 'knows': how[:240],
+                    'knowledgeCurrency': 'current',
                 })
             can_modify.append({
-                'characterId': decider.get('id'),
-                'characterName': decider.get('name'),
-                'role': 'modifier',
-                'capacity': 'modifier',
-                'authority': 'can_decide',
+                'characterId': decider.get('id'), 'characterName': decider.get('name'),
+                'role': 'modifier', 'capacity': 'modifier', 'authority': 'can_decide',
                 'means': (
                     f"autorité de {(inst or {}).get('name') or 'l’institution locale'}"
                     if french else f"authority of {(inst or {}).get('name') or 'the local institution'}"
@@ -714,16 +864,12 @@ def _build_ordinary_practices(
                 'needsAgreementFrom': str((inst or {}).get('id') or ''),
                 'needsAgreementName': str((inst or {}).get('name') or ''),
             })
-            # Non-decider may only take initiative.
             for person in locals_here:
                 if person.get('id') == decider.get('id'):
                     continue
                 can_modify.append({
-                    'characterId': person.get('id'),
-                    'characterName': person.get('name'),
-                    'role': 'initiative',
-                    'capacity': 'initiative',
-                    'authority': 'initiative_only',
+                    'characterId': person.get('id'), 'characterName': person.get('name'),
+                    'role': 'initiative', 'capacity': 'initiative', 'authority': 'initiative_only',
                     'means': (
                         'peut accompagner, réunir des voisins ou négocier avec un proche'
                         if french else 'may accompany, gather neighbours, or negotiate with a relative'
@@ -733,65 +879,37 @@ def _build_ordinary_practices(
                     'initiatives': ['accompany', 'gather_neighbours', 'negotiate_relative'],
                 })
                 break
-            institution_ref = {
-                'id': (inst or {}).get('id'),
-                'name': (inst or {}).get('name'),
-            }
-            household_ref = None
+            institution_ref = {'id': (inst or {}).get('id'), 'name': (inst or {}).get('name')}
         elif regime == 'family':
-            # Prefer a shared household at this place.
-            hid = ''
-            members = []
-            for person in locals_here:
-                cand = str(person.get('householdId') or '')
-                house = household_by_id.get(cand) or {}
-                mem = list(house.get('memberIds') or [])
-                if len(mem) >= 2 or cand:
-                    hid = cand
-                    members = [p for p in inhabitants if str(p.get('householdId') or '') == hid] or locals_here[:2]
-                    break
-            if not members:
-                members = locals_here[:2]
-            head = members[0]
-            junior = members[1] if len(members) > 1 else members[0]
+            hid = str(cand.get('householdId') or '')
+            members = [p for p in inhabitants if str(p.get('householdId') or '') == hid] or locals_here[:2]
+            head, junior = members[0], (members[1] if len(members) > 1 else members[0])
             known_by.append({
-                'characterId': junior.get('id'),
-                'characterName': junior.get('name'),
-                'role': 'knower',
-                'authority': 'knows_only',
-                'knowledgeSource': 'household',
-                'knows': str(seed_row['modality'])[:240],
+                'characterId': junior.get('id'), 'characterName': junior.get('name'),
+                'role': 'knower', 'authority': 'knows_only',
+                'knowledgeSource': 'household', 'knows': how[:240],
+                'knowledgeCurrency': 'current',
             })
             known_by.append({
-                'characterId': head.get('id'),
-                'characterName': head.get('name'),
-                'role': 'knower',
-                'authority': 'can_decide',
-                'knowledgeSource': 'household',
-                'knows': str(seed_row['modality'])[:240],
+                'characterId': head.get('id'), 'characterName': head.get('name'),
+                'role': 'knower', 'authority': 'can_decide',
+                'knowledgeSource': 'household', 'knows': how[:240],
+                'knowledgeCurrency': 'current',
             })
             can_modify.append({
-                'characterId': head.get('id'),
-                'characterName': head.get('name'),
-                'role': 'modifier',
-                'capacity': 'modifier',
-                'authority': 'can_decide',
+                'characterId': head.get('id'), 'characterName': head.get('name'),
+                'role': 'modifier', 'capacity': 'modifier', 'authority': 'can_decide',
                 'means': (
                     'accord du foyer et charge quotidienne'
                     if french else 'household agreement and daily charge'
                 ),
                 'needsAgreementFrom': hid,
-                'needsAgreementName': (
-                    f"foyer {hid[-6:]}" if french and hid else 'household'
-                ),
+                'needsAgreementName': (f"foyer {hid[-6:]}" if french and hid else 'household'),
             })
             if junior.get('id') != head.get('id'):
                 can_modify.append({
-                    'characterId': junior.get('id'),
-                    'characterName': junior.get('name'),
-                    'role': 'initiative',
-                    'capacity': 'initiative',
-                    'authority': 'initiative_only',
+                    'characterId': junior.get('id'), 'characterName': junior.get('name'),
+                    'role': 'initiative', 'capacity': 'initiative', 'authority': 'initiative_only',
                     'means': (
                         'peut convaincre un aîné du foyer ou accompagner le PJ'
                         if french else 'may persuade a household elder or accompany the PC'
@@ -800,43 +918,31 @@ def _build_ordinary_practices(
                     'needsAgreementName': str(head.get('name') or ''),
                     'initiatives': ['accompany', 'negotiate_relative', 'gather_neighbours'],
                 })
-            institution_ref = None
             household_ref = {'id': hid, 'memberIds': [m.get('id') for m in members[:4]]}
         else:  # informal_community
             witness = locals_here[0]
             ally = locals_here[1] if len(locals_here) > 1 else locals_here[0]
             known_by.append({
-                'characterId': witness.get('id'),
-                'characterName': witness.get('name'),
-                'role': 'knower',
-                'authority': 'knows_only',
-                'knowledgeSource': 'experience',
-                'knows': str(seed_row['modality'])[:240],
+                'characterId': witness.get('id'), 'characterName': witness.get('name'),
+                'role': 'knower', 'authority': 'knows_only',
+                'knowledgeSource': 'experience', 'knows': how[:240],
+                'knowledgeCurrency': 'current',
             })
-            # Informal: nobody decides alone — change needs gathered accord.
             can_modify.append({
-                'characterId': ally.get('id'),
-                'characterName': ally.get('name'),
-                'role': 'modifier',
-                'capacity': 'modifier',
-                'authority': 'needs_accord',
+                'characterId': ally.get('id'), 'characterName': ally.get('name'),
+                'role': 'modifier', 'capacity': 'modifier', 'authority': 'needs_accord',
                 'means': (
                     'réunir assez de voisins pour faire tenir un nouvel usage'
                     if french else 'gather enough neighbours for a new usage to hold'
                 ),
                 'needsAgreementFrom': 'neighbours',
-                'needsAgreementName': (
-                    'voisins du lieu' if french else 'local neighbours'
-                ),
+                'needsAgreementName': ('voisins du lieu' if french else 'local neighbours'),
                 'initiatives': ['gather_neighbours', 'accompany', 'negotiate_relative'],
             })
             if witness.get('id') != ally.get('id'):
                 can_modify.append({
-                    'characterId': witness.get('id'),
-                    'characterName': witness.get('name'),
-                    'role': 'initiative',
-                    'capacity': 'initiative',
-                    'authority': 'initiative_only',
+                    'characterId': witness.get('id'), 'characterName': witness.get('name'),
+                    'role': 'initiative', 'capacity': 'initiative', 'authority': 'initiative_only',
                     'means': (
                         'peut orienter vers qui tient l’usage et réunir des proches'
                         if french else 'may point to who keeps the usage and gather kin'
@@ -845,31 +951,34 @@ def _build_ordinary_practices(
                     'needsAgreementName': str(ally.get('name') or ''),
                     'initiatives': ['accompany', 'gather_neighbours', 'negotiate_relative'],
                 })
-            institution_ref = None
-            household_ref = None
 
         practices.append({
             'id': practice_id,
-            'key': seed_row['key'],
-            'label': seed_row['label'],
-            'modality': str(seed_row['modality'])[:320],
+            'key': cand['key'],
+            'dependencyKind': cand.get('kind'),
+            'label': label,
+            'modality': how[:320],
+            'whatMatters': what[:240],
             'placeId': pid,
             'placeName': place.get('name'),
             'authorityRegime': regime,
-            'topicTokens': list(seed_row['tokens']),
+            'topicTokens': tokens,
             'livedBy': lived_by[:4],
             'knownBy': known_by[:4],
             'canModify': can_modify[:4],
             'institution': institution_ref,
             'household': household_ref,
+            'linkedPlaceId': cand.get('linkedPlaceId') or '',
+            'linkedPlaceName': cand.get('linkedPlaceName') or '',
+            'implicationIfNoInstitution': cand.get('implicationIfNoInstitution') or '',
             'whatChanged': {
-                'text': past[:240],
+                'text': history[:240],
                 'when': ('encore cité localement' if french else 'still cited locally'),
-                'why': control[:160] or exchange[:160],
+                'why': (control or exchange or what)[:160],
             },
+            'provenance': 'place_dependency',
         })
 
-    # One MJ briefing per occupied place covered by at least one practice.
     briefings: list[dict[str, Any]] = []
     for place in occupied[:4]:
         pid = str(place.get('id') or '')
@@ -892,6 +1001,7 @@ def _build_ordinary_practices(
                 'presencePattern': place.get('presencePattern'),
                 'populationMagnitude': place.get('populationMagnitude'),
                 'summary': place.get('summary'),
+                'dependsOn': list(place.get('dependsOn') or [])[:3],
             },
             'whoCanKnowWhat': who_knows[:8],
             'whatChanged': (local_practices[0].get('whatChanged') if local_practices else {
@@ -902,6 +1012,7 @@ def _build_ordinary_practices(
             'ordinaryPracticeIds': [p.get('id') for p in local_practices],
         })
     return practices, briefings
+
 
 
 def kind_is_space(milieu: dict[str, Any] | str) -> bool:
@@ -2135,7 +2246,11 @@ def _concrete_practice_difference(shift_text: str, *, language: str = 'fr') -> s
 
 
 def ordinary_practices_from_state(state: dict[str, Any] | None, world_doc: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Resolve ordinary practices from effective/reusable world (never invent at play)."""
+    """Resolve ordinary practices from effective/reusable world (never invent at play).
+
+    Campaign overlays supply the *current* modality after a successful table act.
+    GM, NPCs and arbitration all read this same current state.
+    """
     docs: list[dict[str, Any]] = []
     if isinstance(world_doc, dict):
         docs.append(world_doc)
@@ -2153,12 +2268,132 @@ def ordinary_practices_from_state(state: dict[str, Any] | None, world_doc: dict[
             row = prep.get(key)
             if isinstance(row, dict):
                 docs.append(row)
+    base: list[dict[str, Any]] = []
     for doc in docs:
         region = doc.get('inhabitedRegion') if isinstance(doc.get('inhabitedRegion'), dict) else {}
         practices = list(region.get('ordinaryPractices') or [])
         if practices:
-            return [p for p in practices if isinstance(p, dict)]
-    return []
+            base = [deepcopy(p) for p in practices if isinstance(p, dict)]
+            break
+    if not base or not isinstance(state, dict):
+        return base
+    return apply_campaign_practice_state(state, base)
+
+
+def apply_campaign_practice_state(
+    state: dict[str, Any],
+    practices: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Merge campaign practiceStates into baseline practices; mark outdated knowers."""
+    from branch_demo.world_campaign_layers import campaign_continuity_document
+    continuity = campaign_continuity_document(state) or {}
+    overlays = continuity.get('populationOverlays') if isinstance(continuity.get('populationOverlays'), dict) else {}
+    practice_states = overlays.get('practiceStates') if isinstance(overlays.get('practiceStates'), dict) else {}
+    awareness = overlays.get('practiceAwareness') if isinstance(overlays.get('practiceAwareness'), dict) else {}
+    out: list[dict[str, Any]] = []
+    for practice in practices:
+        row = deepcopy(practice)
+        pid = str(row.get('id') or '')
+        st = practice_states.get(pid) if isinstance(practice_states.get(pid), dict) else None
+        if st:
+            row['initialModality'] = row.get('modality')
+            row['modality'] = str(st.get('modality') or row.get('modality') or '')[:320]
+            row['publicEffect'] = st.get('publicEffect') or st.get('concreteDifference') or ''
+            row['changedAt'] = st.get('changedAt')
+            row['changedBy'] = st.get('changedBy')
+            row['campaignRevision'] = st.get('revision')
+            row['currentState'] = 'changed'
+        else:
+            row['currentState'] = 'initial'
+        # Witnesses who never learned of the change still hold the initial modality.
+        knowers = []
+        for knower in list(row.get('knownBy') or []):
+            if not isinstance(knower, dict):
+                continue
+            k = deepcopy(knower)
+            cid = str(k.get('characterId') or '')
+            aware_rev = int(awareness.get(f'{pid}:{cid}') or 0)
+            cur_rev = int((st or {}).get('revision') or 0)
+            if st and aware_rev < cur_rev and k.get('authority') in {'knows_only', 'initiative_only', None, ''}:
+                k['knowledgeCurrency'] = 'outdated'
+                k['knows'] = str(st.get('previousModality') or practice.get('modality') or k.get('knows') or '')[:240]
+                k['outdatedBecause'] = 'practice_changed_without_witness'
+            else:
+                k['knowledgeCurrency'] = 'current'
+                if st and k.get('authority') in {'can_decide', 'needs_accord'}:
+                    k['knows'] = str(st.get('modality') or k.get('knows') or '')[:240]
+            knowers.append(k)
+        row['knownBy'] = knowers
+        out.append(row)
+    return out
+
+
+def record_campaign_practice_current_state(
+    state: dict[str, Any],
+    *,
+    practice_id: str,
+    previous_modality: str,
+    modality: str,
+    public_effect: str,
+    changed_by: str,
+    implementer_id: str = '',
+) -> dict[str, Any]:
+    """Durable current practice state for the campaign (distinct from witness knowledge)."""
+    from branch_demo.world_campaign_layers import ensure_campaign_continuity
+    continuity = ensure_campaign_continuity(state)
+    overlays = continuity.setdefault('populationOverlays', {})
+    states = overlays.setdefault('practiceStates', {})
+    if not isinstance(states, dict):
+        states = {}
+        overlays['practiceStates'] = states
+    prior = states.get(practice_id) if isinstance(states.get(practice_id), dict) else {}
+    revision = int(prior.get('revision') or 0) + 1
+    row = {
+        'practiceId': practice_id,
+        'previousModality': str(previous_modality or prior.get('modality') or '')[:320],
+        'modality': str(modality or '')[:320],
+        'publicEffect': str(public_effect or '')[:320],
+        'concreteDifference': str(public_effect or '')[:320],
+        'changedBy': str(changed_by or ''),
+        'implementerId': str(implementer_id or changed_by or ''),
+        'revision': revision,
+        'changedAt': __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat().replace('+00:00', 'Z'),
+    }
+    states[practice_id] = row
+    # Implementer is aware of the new state; other knowers stay outdated until told.
+    awareness = overlays.setdefault('practiceAwareness', {})
+    if not isinstance(awareness, dict):
+        awareness = {}
+        overlays['practiceAwareness'] = awareness
+    if implementer_id:
+        awareness[f'{practice_id}:{implementer_id}'] = revision
+    overlays['practiceStates'] = states
+    continuity['populationOverlays'] = overlays
+    continuity['revision'] = int(continuity.get('revision') or 1) + 1
+    state['campaignContinuity'] = continuity
+    return deepcopy(row)
+
+
+def mark_practice_awareness(
+    state: dict[str, Any],
+    *,
+    practice_id: str,
+    character_id: str,
+) -> None:
+    """A witness who just received current info is no longer outdated."""
+    from branch_demo.world_campaign_layers import ensure_campaign_continuity, campaign_continuity_document
+    continuity = ensure_campaign_continuity(state)
+    overlays = continuity.setdefault('populationOverlays', {})
+    states = overlays.get('practiceStates') if isinstance(overlays.get('practiceStates'), dict) else {}
+    st = states.get(practice_id) if isinstance(states.get(practice_id), dict) else {}
+    revision = int(st.get('revision') or 0)
+    awareness = overlays.setdefault('practiceAwareness', {})
+    if not isinstance(awareness, dict):
+        awareness = {}
+        overlays['practiceAwareness'] = awareness
+    awareness[f'{practice_id}:{character_id}'] = revision
+    continuity['populationOverlays'] = overlays
+    state['campaignContinuity'] = continuity
 
 
 def _match_practice(question: str, practices: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -2370,20 +2605,44 @@ def _answer_from_knowledge(
     # Matched ordinary practice: answer, redirect, or admit ignorance from roles.
     if practice:
         label = str(practice.get('label') or 'cette pratique')
-        if role.get('knows') or role.get('authority') in {'can_decide', 'knows_only', 'needs_accord'}:
-            known = str(role.get('knows') or practice.get('modality') or '')
-            source = str(role.get('knowledgeSource') or 'experience')
+        # Prefer the knower row (may be outdated after a campaign change).
+        knower_row = next(
+            (
+                k for k in list(practice.get('knownBy') or [])
+                if isinstance(k, dict)
+                and str(k.get('characterId') or '') == str(person.get('characterId') or person.get('id') or '')
+            ),
+            None,
+        )
+        currency = str((knower_row or {}).get('knowledgeCurrency') or role.get('knowledgeCurrency') or 'current')
+        if role.get('knows') or knower_row or role.get('authority') in {'can_decide', 'knows_only', 'needs_accord', 'initiative_only'}:
+            known = str(
+                (knower_row or {}).get('knows')
+                or role.get('knows')
+                or (practice.get('initialModality') if currency == 'outdated' else practice.get('modality'))
+                or ''
+            )
+            source = str(role.get('knowledgeSource') or (knower_row or {}).get('knowledgeSource') or 'experience')
             source_fr = {
                 'experience': 'par expérience',
                 'relation': 'par relation',
                 'institution': 'via l’institution',
                 'household': 'par le foyer',
             }.get(source, source)
-            answer = (
-                f"{name} connaît les modalités de « {label} » {source_fr} : {known[:240]}"
-                if french else
-                f"{name} knows how « {label} » works via {source}: {known[:240]}"
-            )
+            if currency == 'outdated':
+                answer = (
+                    f"{name} répond sincèrement d’après ce qu’iel savait encore de « {label} » "
+                    f"(information périmée) : {known[:220]}"
+                    if french else
+                    f"{name} answers sincerely from what they still knew of « {label} » "
+                    f"(outdated): {known[:220]}"
+                )
+            else:
+                answer = (
+                    f"{name} connaît les modalités de « {label} » {source_fr} : {known[:240]}"
+                    if french else
+                    f"{name} knows how « {label} » works via {source}: {known[:240]}"
+                )
             return {
                 'outcome': 'answered',
                 'answer': answer,
@@ -2391,6 +2650,8 @@ def _answer_from_knowledge(
                 'knownFact': known[:320],
                 'practiceId': practice.get('id'),
                 'knowledgeSource': source,
+                'knowledgeCurrency': currency,
+                'outdated': currency == 'outdated',
             }
         # Person does not know — point to an established knower when available.
         for knower in list(practice.get('knownBy') or []):
@@ -2654,6 +2915,13 @@ def apply_player_population_act(
             act_key=act_key,
             recipients=[actor_id] if actor_id else [],
         )
+        # Current answers update awareness; outdated ones stay sincere and unupdated.
+        if answered.get('practiceId') and not answered.get('outdated'):
+            mark_practice_awareness(
+                state,
+                practice_id=str(answered.get('practiceId') or ''),
+                character_id=target_id,
+            )
         packet = {
             'kind': 'ask_info',
             'outcome': answered.get('outcome'),
@@ -2664,6 +2932,8 @@ def apply_player_population_act(
             'redirectTo': answered.get('redirectTo'),
             'practiceId': answered.get('practiceId'),
             'knowledgeSource': answered.get('knowledgeSource'),
+            'knowledgeCurrency': answered.get('knowledgeCurrency'),
+            'outdated': bool(answered.get('outdated')),
             'practiceShifted': False,
             'writtenTo': 'campaignContinuity.populationContinuity',
             'actorId': actor_id,
@@ -2917,12 +3187,27 @@ def apply_player_population_act(
             state['lastPopulationAct'] = packet
             return packet
         difference = _concrete_practice_difference(request_text, language=lang)
+        previous_modality = str((practice or {}).get('modality') or '')
+        new_modality = (
+            f"{previous_modality} — désormais : {difference}"
+            if previous_modality else difference
+        )
         shift = apply_practice_shift_from_individual(
             world_doc, state,
             character_id=target_id,
             shift_text=request_text,
             implementer_id=target_id,
             concrete_difference=difference,
+        )
+        practice_id = str((practice or {}).get('id') or (shift or {}).get('id') or '')
+        current = record_campaign_practice_current_state(
+            state,
+            practice_id=practice_id,
+            previous_modality=previous_modality,
+            modality=new_modality[:320],
+            public_effect=difference,
+            changed_by=target_id,
+            implementer_id=target_id,
         )
         packet = {
             'kind': 'practice_shift',
@@ -2931,11 +3216,15 @@ def apply_player_population_act(
             'characterId': target_id,
             'characterName': target_name,
             'shift': shift,
+            'practiceId': practice_id,
             'implementerId': target_id,
             'implementerName': target_name,
             'concreteDifference': difference,
+            'previousModality': previous_modality,
+            'currentModality': new_modality[:320],
+            'practiceState': current,
             'capacity': capacity,
-            'writtenTo': 'campaignContinuity.populationOverlays.practiceShifts',
+            'writtenTo': 'campaignContinuity.populationOverlays.practiceShifts|practiceStates',
             'causingAct': request_text,
             'actorId': actor_id,
             'requestText': request_text,

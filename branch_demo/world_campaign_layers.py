@@ -491,6 +491,84 @@ def bind_scenario_to_layers(
     }
 
 
+def open_next_campaign_scenario(
+    state: dict[str, Any],
+    *,
+    seed: int = 0,
+    title: str = '',
+) -> dict[str, Any]:
+    """Table path: abandon current scenario prep and open the next from campaign state.
+
+    Reuses the sealed world + campaign overlays (effective world). Does not fire
+    abandoned scenario events. Suitable for A → A2 without hand-editing saves.
+    """
+    from branch_demo.world_prep_contract import (
+        build_scenario_document,
+        enrich_scenario_from_provider_plan,
+        materialize_scenario_artifact_for_session,
+        scenario_readiness,
+        accepted_world_document,
+    )
+    abandoned = abandon_scenario_prep(state)
+    world = effective_world_document(state) or accepted_world_document(state) or reusable_world_document(state)
+    if not isinstance(world, dict):
+        raise ValueError('no reusable world available for next scenario')
+    use_seed = int(seed or (int(state.get('seed') or 0) + 17))
+    result = materialize_scenario_artifact_for_session(state, seed=use_seed)
+    if not result.get('scenarioReady'):
+        pc_ids = [
+            str(a.get('id')) for a in (state.get('actors') or {}).get('humans') or []
+            if isinstance(a, dict) and a.get('id')
+        ]
+        scenario = build_scenario_document(
+            world_doc=world,
+            campaign_pack={
+                'title': str(title or 'Scénario suivant')[:120],
+                'game': {},
+                'preview': {'visibleHook': 'Reprise de campagne'},
+                'record': {},
+            },
+            seed=use_seed,
+            player_character_ids=pc_ids,
+        )
+        scenario = enrich_scenario_from_provider_plan(
+            scenario, world, None,
+            player_rows=list((state.get('actors') or {}).get('humans') or []),
+            npc_cast=None,
+        )
+        scenario.setdefault('causalSituation', {
+            'summary': 'La campagne reprend sur l’état courant du monde pour cette table.',
+            'source': 'campaign_next_scenario',
+            'centralPlaceId': (scenario.get('regionPlaceIds') or [None])[0],
+        })
+        bind_scenario_to_layers(state, scenario)
+        ready = scenario_readiness(scenario, world)
+        if not ready.get('ready'):
+            raise ValueError(f"next scenario not ready: {ready.get('missing')}")
+        result = {'scenarioReady': True, 'scenarioId': scenario.get('scenarioId')}
+    # Clear async opening gates so the table can resume play.
+    prep = state.setdefault('asyncPreparation', {})
+    if isinstance(prep, dict):
+        for _task_id, row in list((prep.get('tasks') or {}).items()):
+            if isinstance(row, dict):
+                row.update({'status': 'done', 'progress': 1.0, 'blocking': False, 'blocksOpening': False})
+        prep.update({'blockingCount': 0, 'status': 'done', 'enabled': True})
+    scene = state.setdefault('scene', {})
+    if isinstance(scene, dict):
+        scene['status'] = 'active'
+        scene.setdefault('flowMode', 'free')
+    return {
+        'operation': 'open_next_campaign_scenario',
+        'abandoned': abandoned,
+        'scenarioReady': bool(result.get('scenarioReady')),
+        'scenarioId': result.get('scenarioId'),
+        'sourceWorldVersionId': (campaign_continuity_document(state) or {}).get('sourceWorldVersionId'),
+        'reads': 'effective_world_document=reusableWorld+campaignOverlays',
+        'writes': 'worldPrep.acceptedScenario|campaignContinuity.scenarioHistory',
+        'eventsFired': False,
+    }
+
+
 def abandon_scenario_prep(state: dict[str, Any]) -> dict[str, Any]:
     """Clear prepared scenario without applying any of its possible evolutions."""
     from branch_demo.world_prep_contract import ensure_world_prep_store
