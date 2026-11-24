@@ -1,0 +1,101 @@
+{
+  "id": "graphwrite_edge",
+  "kind": "ruleset",
+  "title": "Graphwrite Edge",
+  "description": "Reference consequence-forward system promoted from Edge 2D6 for cyberpunk, science-fiction, dark industrial, steampunk, and grim profiles.",
+  "module": {
+    "id": "module_graphwrite_edge_rules",
+    "name": "Graphwrite Edge Rules",
+    "category": "rules",
+    "lineage": "branch_overlay",
+    "branchTargets": [
+      "main",
+      "jdr_demo"
+    ],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": [
+      "dice",
+      "paper"
+    ],
+    "compatibilityNotes": "v290 first-party reference system promoted from the existing edge_2d6 implementation; legacy pack remains available.",
+    "promptStrips": [
+      {
+        "id": "graphwrite_edge_gm_rules",
+        "name": "Graphwrite Edge GM Doctrine",
+        "description": "Genre-specific GM rules and adjudication doctrine.",
+        "body": "Use Graphwrite Edge. 10+ proposes strong success, 7-9 proposes meaningful progress with a visible cost, 6- advances hostile pressure. The GM remains the narrative adjudicator. Track heat, trace, gear, time, position, contacts, fallout, and scarcity when they are actually at stake; do not repeat unchanged checks."
+      }
+    ],
+    "promptAssignments": [
+      {
+        "id": "graphwrite_edge_gm_assignment",
+        "stripId": "graphwrite_edge_gm_rules",
+        "targetKind": "subagent",
+        "groupName": "cast",
+        "agentName": "gm",
+        "mergeMode": "append",
+        "order": 10
+      }
+    ],
+    "runtimeContext": [
+      {
+        "key": "ruleset_id",
+        "value": "graphwrite_edge"
+      },
+      {
+        "key": "dice_family",
+        "value": "2d6"
+      }
+    ]
+  },
+  "game": {
+    "dice": "2d6",
+    "bands": {
+      "strong": 10,
+      "mixed": 7
+    },
+    "skills": {
+      "attack": {
+        "stat": "might"
+      },
+      "search": {
+        "stat": "wits"
+      },
+      "sneak": {
+        "stat": "agility"
+      },
+      "parley": {
+        "stat": "presence"
+      },
+      "resist": {
+        "stat": "grit"
+      }
+    },
+    "harm": {
+      "maxHarm": 4,
+      "failureHarm": 1,
+      "mishapHarm": 2
+    },
+    "initiative": {
+      "formula": "2d6",
+      "stat": "agility"
+    },
+    "inventory": {
+      "encumbrance": "narrative",
+      "defaultSlots": 5
+    },
+    "scene": {
+      "clockTarget": 5,
+      "tags": [
+        "fallout",
+        "momentum"
+      ]
+    },
+    "sceneTags": [
+      "2d6",
+      "fallout"
+    ],
+    "playRegime": "structured_light",
+    "ruleContractId": "graphwrite_edge"
+  }
+}

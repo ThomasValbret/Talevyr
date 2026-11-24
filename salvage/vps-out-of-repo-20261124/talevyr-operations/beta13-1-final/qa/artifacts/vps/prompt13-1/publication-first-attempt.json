@@ -1,0 +1,31 @@
+{
+  "candidate": "e97c110f73c3dc888f675ca23db589563c4278de",
+  "image": "sha256:4d84fd5f150dbf7482ed0b0ba4b6c42f6810a192f5b129883fae3ab024a654cc",
+  "launchBackup": "/var/backups/talevyr/prompt13/update-20261116T224604Z-10e306ea",
+  "stage": "private-start",
+  "errors": [
+    {
+      "phase": "preflight",
+      "component": "beta.preflight",
+      "reason": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/opt/talevyr-beta-releases/e97c110f73c3dc888f675ca23db589563c4278de/beta/preflight.py\", line 12, in <module>\n    assert identity['pid']==pid and Path('/proc/'+str(pid)+'/cwd').resolve()==release\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+      "returncode": 1
+    },
+    {
+      "phase": "private-start",
+      "exceptionType": "InstallFailure",
+      "reason": "serving identity preflight failed"
+    }
+  ],
+  "resumed": [],
+  "writesReopened": false,
+  "writesSuspended": true,
+  "launchFilesChanged": true,
+  "dataRestored": false,
+  "status": "maintenance",
+  "recovery": "Donn\u00e9es actuelles et ancien lancement conserv\u00e9s. Corriger puis relancer un candidat13.1 qualifi\u00e9; aucune restauration automatique ni repli13 writable.",
+  "observedServices": {
+    "talevyr-beta-controller.timer": false,
+    "talevyr-beta-controller.service": false,
+    "talevyr-beta.service": false
+  }
+}

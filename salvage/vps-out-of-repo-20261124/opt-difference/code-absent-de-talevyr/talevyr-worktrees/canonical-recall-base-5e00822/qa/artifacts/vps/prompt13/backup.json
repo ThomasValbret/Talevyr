@@ -1,0 +1,12 @@
+{
+  "backup": "/var/backups/talevyr/prompt13/sealed-20261116T185607Z",
+  "restoredIntegrityCheck": "/var/lib/talevyr-beta-restore-check/20261116T185607Z",
+  "files": 36,
+  "bytes": 184979547,
+  "manifestSha256": "455c13d9bb6c2e8cae2e2bbe63817287790cbe65b9c2fe84432a5a5d93329ddb",
+  "allSqliteIntegrity": "ok",
+  "scope": "only new beta",
+  "coherence": "beta writers quiesced together",
+  "secrets": "private backup, never exported",
+  "stopStartElapsedSeconds": 2.086
+}

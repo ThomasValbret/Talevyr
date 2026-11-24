@@ -1,0 +1,13 @@
+{
+  "servedSha": "59c3f03d693f035502fb71c3c451b038686b7429",
+  "browser": "Chromium on VPS; actual isolated HTTPS localhost with internal cert accepted",
+  "viewport": 390,
+  "beforeDocumentWidth": 537,
+  "cause": "Branch and run selects inherit intrinsic widths487/412 from real UUIDs; flex labels have automatic minimum widths.",
+  "targetedCssDiagnostic": {
+    "appliedInBrowserOnly": true,
+    "documentWidthAfter": 390,
+    "offendingElementsAfter": 0
+  },
+  "finalServedCorrection": "Awaiting frozen artifact update; no claim of served CSS qualification yet."
+}

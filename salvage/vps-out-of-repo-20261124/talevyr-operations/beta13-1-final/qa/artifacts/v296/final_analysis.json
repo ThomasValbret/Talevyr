@@ -1,0 +1,141 @@
+{
+  "scope": "synthetic_structural_inter_scene_world_persistence_qa",
+  "realModelQualityClaim": false,
+  "status": "ok",
+  "caseCount": 3,
+  "cases": [
+    {
+      "case": "investigation_horror",
+      "status": "ok",
+      "checks": {
+        "fourTransitions": true,
+        "fiveSceneSequence": true,
+        "clockAdvanced": true,
+        "returnedToOpeningLocation": true,
+        "persistentOriginElementSurvived": true,
+        "transientElementsExpired": true,
+        "originAffordanceRestored": true,
+        "frontsMovedOffscreen": true,
+        "npcsActedOffscreen": true,
+        "sceneTransitionsCanonical": true,
+        "timePassageCanonical": true,
+        "npcStatusCanonical": true,
+        "publicProjectionHidesFronts": true,
+        "publicProjectionHidesBackgroundEvents": true,
+        "publicProjectionHidesFrontDrives": true,
+        "promptCarriesWorldContinuity": true,
+        "noExtraProviderCalls": true,
+        "transitionTextsPresent": true
+      },
+      "metrics": {
+        "elapsedMinutes": 1500,
+        "sceneCount": 5,
+        "archivedSceneCount": 4,
+        "locationCount": 3,
+        "frontAdvances": 8,
+        "npcOffscreenActions": 4,
+        "locationRevisits": 1,
+        "persistentOriginElementCount": 1,
+        "expiredElementCount": 5,
+        "restoredCounts": [
+          0,
+          0,
+          2,
+          1
+        ],
+        "providerCalls": 0
+      }
+    },
+    {
+      "case": "fantasy_adventure",
+      "status": "ok",
+      "checks": {
+        "fourTransitions": true,
+        "fiveSceneSequence": true,
+        "clockAdvanced": true,
+        "returnedToOpeningLocation": true,
+        "persistentOriginElementSurvived": true,
+        "transientElementsExpired": true,
+        "originAffordanceRestored": true,
+        "frontsMovedOffscreen": true,
+        "npcsActedOffscreen": true,
+        "sceneTransitionsCanonical": true,
+        "timePassageCanonical": true,
+        "npcStatusCanonical": true,
+        "publicProjectionHidesFronts": true,
+        "publicProjectionHidesBackgroundEvents": true,
+        "publicProjectionHidesFrontDrives": true,
+        "promptCarriesWorldContinuity": true,
+        "noExtraProviderCalls": true,
+        "transitionTextsPresent": true
+      },
+      "metrics": {
+        "elapsedMinutes": 1500,
+        "sceneCount": 5,
+        "archivedSceneCount": 4,
+        "locationCount": 3,
+        "frontAdvances": 6,
+        "npcOffscreenActions": 4,
+        "locationRevisits": 1,
+        "persistentOriginElementCount": 1,
+        "expiredElementCount": 5,
+        "restoredCounts": [
+          0,
+          0,
+          2,
+          1
+        ],
+        "providerCalls": 0
+      }
+    },
+    {
+      "case": "cyberpunk",
+      "status": "ok",
+      "checks": {
+        "fourTransitions": true,
+        "fiveSceneSequence": true,
+        "clockAdvanced": true,
+        "returnedToOpeningLocation": true,
+        "persistentOriginElementSurvived": true,
+        "transientElementsExpired": true,
+        "originAffordanceRestored": true,
+        "frontsMovedOffscreen": true,
+        "npcsActedOffscreen": true,
+        "sceneTransitionsCanonical": true,
+        "timePassageCanonical": true,
+        "npcStatusCanonical": true,
+        "publicProjectionHidesFronts": true,
+        "publicProjectionHidesBackgroundEvents": true,
+        "publicProjectionHidesFrontDrives": true,
+        "promptCarriesWorldContinuity": true,
+        "noExtraProviderCalls": true,
+        "transitionTextsPresent": true
+      },
+      "metrics": {
+        "elapsedMinutes": 1500,
+        "sceneCount": 5,
+        "archivedSceneCount": 4,
+        "locationCount": 3,
+        "frontAdvances": 10,
+        "npcOffscreenActions": 6,
+        "locationRevisits": 1,
+        "persistentOriginElementCount": 1,
+        "expiredElementCount": 5,
+        "restoredCounts": [
+          0,
+          0,
+          2,
+          1
+        ],
+        "providerCalls": 0
+      }
+    }
+  ],
+  "aggregate": {
+    "totalTransitions": 12,
+    "totalElapsedMinutes": 4500,
+    "totalFrontAdvances": 24,
+    "totalNpcOffscreenActions": 14,
+    "totalProviderCalls": 0
+  }
+}

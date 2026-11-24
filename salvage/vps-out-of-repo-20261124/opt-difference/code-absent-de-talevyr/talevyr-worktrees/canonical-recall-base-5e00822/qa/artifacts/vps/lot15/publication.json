@@ -1,0 +1,314 @@
+{
+  "merge": {
+    "pr": 18,
+    "head": "e1adcc3912fe6a0aaed0e3faece780fe6202860b",
+    "base": "f638249f6e20642bc7cde1107bbd9bc89078196d",
+    "applicationSha": "c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+    "normalMerge": {
+      "sha": "68b2ab4161f468e6122e4e2ed7ff8bb5088248cb",
+      "merged": true,
+      "message": "Pull Request successfully merged"
+    },
+    "workflows": 0,
+    "hooks": 0,
+    "protected": false,
+    "bypass": false
+  },
+  "backup": {
+    "backup": "/var/backups/talevyr/prompt13/sealed-20261117T070935Z-a292ff29",
+    "restoredIntegrityCheck": "/var/lib/talevyr-beta-restore-check/20261117T070935Z-a292ff29",
+    "scope": "only beta",
+    "backupComplete": true,
+    "errors": [],
+    "warnings": [],
+    "resumed": [
+      {
+        "component": "talevyr-beta-provider.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-89557f93-20b0-4658-8239-f903805843db",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-controller.timer",
+        "running": true
+      }
+    ],
+    "secrets": "private backup; subprocess output and secrets are not exported",
+    "files": 37,
+    "bytes": 187273415,
+    "manifestSha256": "222c163b30b808026cc3f20437ad4ef60625dc77484fc664857a6db37457b8a8",
+    "allSqliteIntegrity": "ok",
+    "coherence": "beta writers verified quiescent together",
+    "recoveryRequired": [],
+    "status": "ok",
+    "stopStartElapsedSeconds": 4.873
+  },
+  "install": {
+    "candidate": "c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+    "image": "sha256:4bc383948375a17d22c2d6e729394ae3841d13605b97a3008cef148eeaeb2414",
+    "launchBackup": "/var/backups/talevyr/prompt13/update-20261117T070955Z-d1134437",
+    "stage": "published",
+    "errors": [],
+    "resumed": [],
+    "writesReopened": true,
+    "writesSuspended": false,
+    "launchFilesChanged": true,
+    "dataRestored": false,
+    "readinessAttempts": [
+      {
+        "attempt": 1,
+        "elapsedSeconds": 0.353,
+        "ready": false,
+        "returncode": 1
+      },
+      {
+        "attempt": 2,
+        "elapsedSeconds": 1.097,
+        "ready": true,
+        "returncode": 0
+      }
+    ],
+    "readinessTimeoutSeconds": 30.0,
+    "readinessElapsedSeconds": 1.097,
+    "status": "ok",
+    "observedServices": {
+      "talevyr-beta-controller.timer": true,
+      "talevyr-beta-controller.service": false,
+      "talevyr-beta.service": true,
+      "talevyr-beta-provider.service": true
+    }
+  },
+  "serving": {
+    "utc": "2026-11-17T07:10:26.754499+00:00",
+    "sha": "c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+    "observation": "From VPS through public DNS and HTTPS; no authenticated exterior observation",
+    "realProviderAttempts": 0,
+    "portal": {
+      "pid": 2249651,
+      "cwd": "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+      "sha": "c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+      "startupModuleHashesMatch": true,
+      "startedUtc": "Tue 2026-11-17 07:10:01 UTC"
+    },
+    "transport": {
+      "pid": 2249466,
+      "cwd": "/opt/talevyr-beta-releases/c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+      "sha": "c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+      "startupModuleHashesMatch": true,
+      "startedUtc": "Tue 2026-11-17 07:09:57 UTC"
+    },
+    "engines": [
+      {
+        "space": "ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+        "status": "ready",
+        "image": "sha256:4bc383948375a17d22c2d6e729394ae3841d13605b97a3008cef148eeaeb2414",
+        "hostPid": 2249536,
+        "processPidInContainer": 1,
+        "startedUtc": "2026-11-17T07:09:57.961501701Z",
+        "profile": "rpg",
+        "controlledTransport": true,
+        "keylessNetworkNone": true,
+        "immutableModuleFilesMatch": [
+          "branch_demo/engine.py",
+          "branch_demo/canonical_consequences.py",
+          "branch_demo/temporal_memory.py",
+          "branch_demo/state_changes.py",
+          "branch_demo/table_round.py"
+        ]
+      },
+      {
+        "space": "89557f93-20b0-4658-8239-f903805843db",
+        "status": "ready",
+        "image": "sha256:4bc383948375a17d22c2d6e729394ae3841d13605b97a3008cef148eeaeb2414",
+        "hostPid": 2249630,
+        "processPidInContainer": 1,
+        "startedUtc": "2026-11-17T07:09:59.698845348Z",
+        "profile": "rpg",
+        "controlledTransport": true,
+        "keylessNetworkNone": true,
+        "immutableModuleFilesMatch": [
+          "branch_demo/engine.py",
+          "branch_demo/canonical_consequences.py",
+          "branch_demo/temporal_memory.py",
+          "branch_demo/state_changes.py",
+          "branch_demo/table_round.py"
+        ]
+      }
+    ],
+    "publicHttpsHealthAndResourceMatch": true,
+    "anonymousRefusals": {
+      "/regie?space=00000000-0000-0000-0000-000000000000&party=00000000-0000-0000-0000-000000000000": 401,
+      "/api/beta/me": 401,
+      "/play?space=00000000-0000-0000-0000-000000000000&party=00000000-0000-0000-0000-000000000000": 401,
+      "/api/play/sessions": 404
+    },
+    "maintenance": false
+  },
+  "preservation": {
+    "rightsAndSavedBindingsIdentical": true,
+    "tables": {
+      "control": {
+        "users": {
+          "count": 5,
+          "sha256": "04b1bdb63e69e5d884329bc709b43f1a3e4fbbd70e5fb0a20301a07897a1798e"
+        },
+        "memberships": {
+          "count": 4,
+          "sha256": "be58112f7817e7cd2d6218e75d8b154eb9ad747d17b91b9a2501063309120773"
+        },
+        "participants": {
+          "count": 7,
+          "sha256": "60012f0caf23a2f393f1f2d6abd4da140a517edcea085e3a285404eabf8aedf3"
+        },
+        "gm": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "saves": {
+          "count": 7,
+          "sha256": "24dd7a51aa95fa1565d17a1dc518bd70b4ab800c97b02f64144ae5f7344a6edf"
+        },
+        "party_sources": {
+          "count": 7,
+          "sha256": "d94be2ab65750a7ae6b2d0791c9919c86f0b297d382fbc402652762880ab7ef8"
+        },
+        "membership_state": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "participant_state": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "finance": {
+        "attempts": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "credentials": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "grants": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "selections": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "financial_context": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    },
+    "financialAttemptsIdentical": true,
+    "financial": {
+      "prompt11": {
+        "count": 15,
+        "sha256": "a447704c38a084c5ce4fd8888fb6b094a81d073cbf369159f45947a2d94066c6"
+      },
+      "lot14-real": {
+        "count": 8,
+        "sha256": "91b82ba0e4dc00604d5775f4e08e20420c54f5e7a03dd644312adacdf99d7983"
+      },
+      "beta": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "historicalServicesAndProxyIdentical": true,
+    "historical": {
+      "caddyFileSha256": "03af107373fd8a787ffeac6ade0bc75601c90deb785d3dedda0c789129d5282a",
+      "talevyr.service": {
+        "ActiveEnterTimestamp": "Mon 2026-11-16 12:13:17 UTC",
+        "MainPID": "235259",
+        "NRestarts": "0",
+        "WorkingDirectory": "/opt/talevyr-releases/a01c4d9-j20261115/app"
+      },
+      "talevyr-prompt12.service": {
+        "ActiveEnterTimestamp": "Mon 2026-11-16 16:00:03 UTC",
+        "MainPID": "628222",
+        "NRestarts": "0",
+        "WorkingDirectory": "/opt/talevyr-recipes/6463ad8-prompt12"
+      }
+    },
+    "noDataRestored": true,
+    "realProviderCalls": 0,
+    "gameSessions": [
+      {
+        "space": "ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+        "sessionCount": 8,
+        "canonicalStatesAndRevisionsIdentical": true,
+        "sha256": "1a5fc9682f97c102175145538eb65d6e07027884aa48672284135edfebd13948"
+      },
+      {
+        "space": "89557f93-20b0-4658-8239-f903805843db",
+        "sessionCount": 3,
+        "canonicalStatesAndRevisionsIdentical": true,
+        "sha256": "09df31388f6b1bb78af3d1c4df670ee493b81f01f3ccc4bb4ab5d1c87db35c20"
+      }
+    ]
+  },
+  "availability": {
+    "probe": "Local beta root page, no authentication or game mutation; .2s sampling; code0=connection unavailable",
+    "transitions": [
+      {
+        "utc": "2026-11-17T07:09:27.897457+00:00",
+        "code": 200,
+        "elapsedSeconds": 0.008
+      },
+      {
+        "utc": "2026-11-17T07:09:36.174907+00:00",
+        "code": 0,
+        "elapsedSeconds": 8.286
+      },
+      {
+        "utc": "2026-11-17T07:09:41.211922+00:00",
+        "code": 200,
+        "elapsedSeconds": 13.323
+      },
+      {
+        "utc": "2026-11-17T07:09:56.451155+00:00",
+        "code": 0,
+        "elapsedSeconds": 28.562
+      },
+      {
+        "utc": "2026-11-17T07:10:01.895173+00:00",
+        "code": 503,
+        "elapsedSeconds": 34.006
+      },
+      {
+        "utc": "2026-11-17T07:10:02.713512+00:00",
+        "code": 200,
+        "elapsedSeconds": 34.824
+      }
+    ]
+  },
+  "preflight": {
+    "ready": true,
+    "sha": "c40bf450f7c3197f3b793f8fe943d5d097c8b9b0",
+    "portalPid": 2249651,
+    "transportPid": 2249466,
+    "image": "sha256:4bc383948375a17d22c2d6e729394ae3841d13605b97a3008cef148eeaeb2414",
+    "ownerBinding": true,
+    "productionModified": false
+  },
+  "exteriorObservation": {
+    "attempted": true,
+    "result": "External web tool could not fetch the public health URL; no exterior observation claimed. Public DNS+TLS and resource checks succeeded from VPS using ordinary curl. Default urllib client received403, retained as client/edge measurement limit; no proxy changes."
+  },
+  "stagingFinal": "Own15 portal, provider, localTLS and Docker stopped; all synthetic grants revoked; data and artifacts preserved."
+}

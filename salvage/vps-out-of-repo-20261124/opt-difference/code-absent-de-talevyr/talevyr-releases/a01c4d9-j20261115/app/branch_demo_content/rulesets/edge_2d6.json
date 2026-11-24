@@ -1,0 +1,99 @@
+{
+  "id": "edge_2d6",
+  "kind": "ruleset",
+  "title": "Edge 2D6",
+  "description": "Narrative 2d6 ladder with strong success, mixed success, and consequence-forward failure.",
+  "module": {
+    "id": "module_edge_2d6_rules",
+    "name": "Edge 2D6 Rules",
+    "category": "rules",
+    "lineage": "branch_overlay",
+    "branchTargets": [
+      "main",
+      "jdr_demo"
+    ],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": [
+      "dice",
+      "paper"
+    ],
+    "compatibilityNotes": "Alternative bounded rules pack for the demo branch.",
+    "promptStrips": [
+      {
+        "id": "edge_rules_prompt",
+        "name": "Edge 2D6 GM Rules",
+        "description": "Rules guidance for the game master.",
+        "body": "Use Edge 2D6. Backend roll bands are binding: 10+ strong success, 7-9 mixed success, 6 or less failure with consequence. Narrate forward motion even on partial outcomes."
+      }
+    ],
+    "promptAssignments": [
+      {
+        "id": "edge_gm_rules",
+        "stripId": "edge_rules_prompt",
+        "targetKind": "subagent",
+        "groupName": "cast",
+        "agentName": "gm",
+        "mergeMode": "append",
+        "order": 10
+      }
+    ],
+    "runtimeContext": [
+      {
+        "key": "ruleset_id",
+        "value": "edge_2d6"
+      },
+      {
+        "key": "dice_family",
+        "value": "2d6"
+      }
+    ]
+  },
+  "game": {
+    "dice": "2d6",
+    "bands": {
+      "strong": 10,
+      "mixed": 7
+    },
+    "skills": {
+      "attack": {
+        "stat": "might"
+      },
+      "search": {
+        "stat": "wits"
+      },
+      "sneak": {
+        "stat": "agility"
+      },
+      "parley": {
+        "stat": "presence"
+      },
+      "resist": {
+        "stat": "grit"
+      }
+    },
+    "harm": {
+      "maxHarm": 4,
+      "failureHarm": 1,
+      "mishapHarm": 2
+    },
+    "initiative": {
+      "formula": "2d6",
+      "stat": "agility"
+    },
+    "inventory": {
+      "encumbrance": "narrative",
+      "defaultSlots": 5
+    },
+    "scene": {
+      "clockTarget": 5,
+      "tags": [
+        "fallout",
+        "momentum"
+      ]
+    },
+    "sceneTags": [
+      "2d6",
+      "fallout"
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+/* Lot 10: one layout contract for story, controls and personal tools. */
+body.tabletop-player-portal .shell { max-width: 1680px; width: 100%; padding: 14px 24px; box-sizing: border-box; }
+body.tabletop-player-portal.tabletop-live .table-portal-grid { max-width: none; width: 100%; margin: 0; }
+body.tabletop-player-portal.tabletop-live #table-state-panel { max-width: none; padding: 0; }
+body.tabletop-player-portal .tabletop-hero { margin-bottom: 12px; }
+body.tabletop-player-portal h1 { margin-top: 8px; font-size: 27px; }
+.tabletop-live-header { padding-top: 8px; margin-bottom: 10px; }
+@media (min-width: 801px) {
+  body.tabletop-player-portal .tabletop-hero { display: flex; justify-content: space-between; }
+}
+/* Feedback must not push the composer outside the viewport when it appears. */
+body.tabletop-live #table-action-status, body.tabletop-live #table-runtime-activity { position: fixed; z-index: 40; top: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(620px, calc(100vw - 32px)); box-shadow: 0 4px 18px #0002; background: var(--table-panel); }
+.tabletop-game-layout { grid-template-columns: minmax(0, 1fr) 350px; gap: 18px; }
+.tabletop-story-column, .tabletop-player-dock { height: max(540px, calc(100dvh - 166px)); min-height: 0; }
+.tabletop-story-column { overflow: hidden; }
+.tabletop-turn-card { padding: 10px 18px; }
+.tabletop-narrative-feed-section { flex: 1 1 auto; min-height: 130px; height: auto; padding: 22px clamp(18px, 3vw, 42px); }
+.tabletop-narrative-feed { max-width: 94ch; width: 100%; margin-inline: 0; gap: 24px; }
+.tabletop-narrative-line > div { font-size: 18px; line-height: 1.65; }
+.tabletop-composer { padding: 10px 16px; gap: 5px; flex: none; }
+.tabletop-composer textarea { min-height: 58px; height: 62px; max-height: 110px; }
+.tabletop-composer-label { font-size: 16px; }
+.tabletop-composer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabletop-composer #table-refresh-live, .table-send-shortcut, #table-open-pending-dice { display: none !important; }
+.tabletop-composer #table-draft-status:empty { display: none; }
+.tabletop-composer #table-clarification-loop:not(.hidden) { max-height: 84px; overflow: auto; padding: 7px 10px; }
+.tabletop-composer #table-clarification-loop h4 { margin: 0; }
+.table-pacing-options { border: 0; padding: 0; margin: 0; background: none; }
+.table-pacing-options summary { cursor: pointer; font-size: 11px; }
+.tabletop-composer .table-pacing-control { font-size: 12px; margin: 8px 0 0; }
+.tabletop-composer #table-pacing-status { margin: 0; font-size: 11px; }
+/* Optional controls stay in flow: they must never cover the draft or send button. */
+.tabletop-declaration-aids[open], .table-pacing-options[open] { position: static; max-height: 150px; overflow: auto; z-index: 15; padding: 14px; background: var(--table-panel); border: 1px solid var(--table-border); border-radius: 8px; box-shadow: 0 10px 40px #0003; }
+.table-tools-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 0 4px; }
+.table-tools-nav button { flex-direction: column; gap: 3px; padding: 8px 3px; font-size: 11px; }
+.tabletop-player-dock > section { padding: 20px; }
+.table-dice-stage { flex: none; padding: 9px 18px; max-height: 180px; overflow: auto; border-bottom: 1px solid var(--table-border); background: var(--table-accent-soft); }
+.dice-stage-heading { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+.dice-stage-heading label { display: flex !important; flex-direction: row; gap: 6px; align-items: center; }
+.dice-stage-heading input { width: auto; }
+.dice-stage-request { display: flex; gap: 14px; align-items: center; justify-content: space-between; margin-top: 8px; }
+.dice-stage-request p { margin: 0; font-size: 13px; line-height: 1.4; }
+.dice-stage-request button { flex: none; }
+.dice-result { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 8px; }
+.dice-result strong { display: grid; place-items: center; min-width: 38px; height: 38px; border: 1px solid var(--table-accent); border-radius: 8px; font-size: 23px; color: var(--table-accent); }
+.table-new-message { bottom: 265px; }
+.rolling .dice-stage-request { animation: dice-pulse .35s ease-in-out infinite alternate; }
+@keyframes dice-pulse { to { opacity: .55; transform: translateY(-2px); } }
+body[data-scene-mode="round_strict"] .tabletop-turn-card { border-left: 5px solid #b5643c; background: #b5643c16; }
+body[data-scene-mode="round_strict"] .tabletop-turn-card::before { content: "MODE TACTIQUE · initiative et actions selon les règles"; display: block; font-size: 11px; margin-bottom: 8px; }
+@media (max-width: 1100px) and (min-width: 801px) {
+  body.tabletop-player-portal .shell { padding-inline: 14px; }
+  .tabletop-game-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+  .tabletop-turn-loop .turn-order-strip { display: none; }
+}
+@media (max-width: 800px) {
+  body.tabletop-player-portal .shell { padding: 12px 12px 90px; }
+  .tabletop-game-layout { display: flex; }
+  .tabletop-story-column { height: auto; min-height: 600px; overflow: visible; }
+  .tabletop-narrative-feed-section { flex: none; height: 42dvh; min-height: 220px; padding: 18px; }
+  .tabletop-player-dock { height: auto; }
+  .table-tools-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tabletop-composer-actions { gap: 6px; }
+  .tabletop-composer-actions button { font-size: 12px; padding-inline: 10px; }
+  .table-dice-stage { padding: 8px 12px; }
+  .dice-stage-request { flex-wrap: wrap; gap: 8px; }
+  .table-new-message { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { .rolling .dice-stage-request { animation: none; } }

@@ -1,0 +1,15 @@
+{
+  "kind": "Local guard checks only; stage not started",
+  "wrongRootFixtureImport": "refused before beta/app imports",
+  "setupWithoutQualifiedFreezeFlag": "refused before directory/unit creation",
+  "stageExistedBefore": false,
+  "stageExistenceUnchanged": true,
+  "syntaxChecked": [
+    "qa/world_stage_setup.py",
+    "qa/world_recipe.py",
+    "qa/world_provider_fixture.py",
+    "qa/world_browser.cjs"
+  ],
+  "providerAttempts": 0,
+  "runtimeQualification": "pending frozen candidate and explicit integrator start"
+}

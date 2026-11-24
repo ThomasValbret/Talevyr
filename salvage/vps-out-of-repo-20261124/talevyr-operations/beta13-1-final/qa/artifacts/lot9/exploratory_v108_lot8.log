@@ -1,0 +1,21 @@
+.FFF.                                                                    [100%]
+=================================== FAILURES ===================================
+E   AssertionError: {"detail":"Le nombre de fiches importées doit correspondre au nombre de PJ humains."}
+    assert 422 == 200
+     +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+/workspace/scratch/9fb78dc97dcc/lot8-package-check/Talevyr-UI-Lot8/tests/test_v108_character_assets_compatibility_and_sync.py:79: AssertionError: {"detail":"Le nombre de fiches importées doit correspondre au nombre de PJ humains."}
+E   branch_demo.session_authority.AuthorityNotFound: play session not found
+/workspace/scratch/9fb78dc97dcc/lot8-package-check/Talevyr-UI-Lot8/branch_demo/session_authority.py:119: branch_demo.session_authority.AuthorityNotFound: play session not found
+E   branch_demo.session_authority.AuthorityNotFound: play session not found
+/workspace/scratch/9fb78dc97dcc/lot8-package-check/Talevyr-UI-Lot8/branch_demo/session_authority.py:119: branch_demo.session_authority.AuthorityNotFound: play session not found
+=============================== warnings summary ===============================
+../../audit_deps/fastapi/testclient.py:1
+  /workspace/scratch/9fb78dc97dcc/audit_deps/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_v108_character_assets_compatibility_and_sync.py::test_branch_character_library_can_store_and_reuse_roster_assets
+FAILED tests/test_v108_character_assets_compatibility_and_sync.py::test_all_ai_table_requires_explicit_ai_party_and_actor_sheets_are_thicker
+FAILED tests/test_v108_character_assets_compatibility_and_sync.py::test_table_sync_and_progression_revision_update_with_action
+3 failed, 2 passed, 1 warning in 1.07s

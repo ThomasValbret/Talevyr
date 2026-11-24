@@ -1,0 +1,18 @@
+✔ roll response wins over a stale concurrent read and remains numeric (114.45001ms)
+✔ unchanged polls preserve the exact dice button through a pointer gesture (26.055915ms)
+✔ yield is not silently lost while the AI is responding (26.30415ms)
+✔ authoritative commands wait for the previous revision; failed commands do not block the lane (3.519138ms)
+✔ inherited director slot uses the actual primary connection, explicit slots retain overrides (1.40254ms)
+✔ live director settings inherit the running session, not an unrelated setup draft (1.167815ms)
+✔ new roll demand never displays an old result above its launch button (100.229041ms)
+✔ dismissed result stays dismissed after script reload for same seat (29.337433ms)
+✔ busy command retries one stable identity only after revision refresh (1.93276ms)
+✔ ambiguous network failure is not blindly retried (1.194054ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 412.01859

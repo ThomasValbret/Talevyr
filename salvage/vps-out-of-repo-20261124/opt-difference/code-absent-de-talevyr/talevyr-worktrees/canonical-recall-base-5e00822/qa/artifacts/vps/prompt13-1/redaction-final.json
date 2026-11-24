@@ -1,0 +1,11 @@
+{
+  "rawDiagnosticMarkersAbsent": true,
+  "exportMarkersAbsent": true,
+  "narrativePreserved": true,
+  "attempts": 1,
+  "unknownReservationKept": true,
+  "transportCalls": 0,
+  "testing": "synthetic failures; no provider transport",
+  "opaqueAccessLabelScrubScope": "technical error/error_text fields and finish_attempt, not arbitrary narrative strings",
+  "fictionalPasswordNarrativePreserved": true
+}

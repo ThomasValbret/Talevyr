@@ -1,0 +1,998 @@
+{
+  "id": "black_lodge_investigators",
+  "title": "Black Lodge Investigators",
+  "description": "Fragile investigators suited for mythos sessions.",
+  "worldId": "black_lodge_mythos",
+  "rulesetId": "investigator_d100",
+  "playerCharacters": [
+    {
+      "id": "pc_edith",
+      "name": "Edith Vale",
+      "role": "player character",
+      "archetype": "Reporter",
+      "look": "ink-stained",
+      "species": "Human",
+      "stats": {
+        "might": 40,
+        "agility": 35,
+        "grit": 45,
+        "wits": 50,
+        "presence": 35
+      },
+      "inventory": [
+        "matériel professionnel"
+      ],
+      "type": "human",
+      "level": 1,
+      "rulesProfile": {
+        "id": "investigator_percentile",
+        "label": "Investigator D100",
+        "family": "d100",
+        "resolutionModel": "roll_under_percentile",
+        "targetNumberStyle": "skill_or_characteristic",
+        "primaryDie": "d100",
+        "supportDice": [
+          "d2",
+          "d4",
+          "d6",
+          "d8",
+          "d10",
+          "d12"
+        ],
+        "initiativeFormula": "1d10+0",
+        "advancementModel": "skill_growth",
+        "genreFit": [
+          "investigative_horror",
+          "fragile_occult",
+          "procedural_mystery"
+        ],
+        "characterColumns": [
+          "characteristics",
+          "perks",
+          "skills",
+          "powers"
+        ],
+        "attributeLabel": "Characteristics",
+        "attributes": {
+          "scale": "percentile",
+          "cap": 100,
+          "labels": [
+            "Strength",
+            "Constitution",
+            "Power",
+            "Dexterity",
+            "Appearance",
+            "Size",
+            "Intelligence",
+            "Education"
+          ],
+          "derivedRule": "roll under characteristic or trained skill",
+          "influencedBy": [
+            "background",
+            "occupation",
+            "age"
+          ]
+        },
+        "perkLabel": "Edges / background perks",
+        "perkScale": {
+          "cap": 3,
+          "advancement": "rare_story_or_improvement"
+        },
+        "skillLabel": "Skills",
+        "skillScale": {
+          "mode": "percentile",
+          "cap": 100,
+          "linkedAttributeMultiplier": 5
+        },
+        "powerLabel": "Occult powers",
+        "powerScale": {
+          "mode": "rare_occult",
+          "cap": 3
+        },
+        "resourceTracks": [
+          {
+            "id": "health",
+            "label": "Health",
+            "kind": "harm_track",
+            "default": 4
+          },
+          {
+            "id": "sanity",
+            "label": "Sanity",
+            "kind": "sanity_track",
+            "default": 55
+          },
+          {
+            "id": "luck",
+            "label": "Luck",
+            "kind": "fortune_track",
+            "default": 50
+          }
+        ],
+        "ancestryFamilies": [
+          "human_realist"
+        ],
+        "defaultSpecies": [
+          "Human"
+        ],
+        "sheetPrinciple": "Investigators are ordinary people made distinctive by occupation, key relationships, meaningful items, and an explicit sanity economy.",
+        "rulesetId": "investigator_d100",
+        "rulesetTitle": "Investigator D100",
+        "sceneTags": [
+          "d100",
+          "fragile",
+          "investigation"
+        ],
+        "diceExpression": "1d100"
+      },
+      "derivedStats": {
+        "might": 40,
+        "agility": 35,
+        "grit": 45,
+        "wits": 50,
+        "presence": 35
+      },
+      "resources": [
+        {
+          "id": "health",
+          "label": "Health",
+          "kind": "harm_track",
+          "default": 4,
+          "current": 4,
+          "max": 4
+        },
+        {
+          "id": "sanity",
+          "label": "Sanity",
+          "kind": "sanity_track",
+          "default": 55,
+          "current": 55,
+          "max": 55
+        },
+        {
+          "id": "luck",
+          "label": "Luck",
+          "kind": "fortune_track",
+          "default": 50,
+          "current": 50,
+          "max": 50
+        },
+        {
+          "id": "character_effort",
+          "label": "Effort",
+          "kind": "ability_track",
+          "current": 2,
+          "max": 2
+        }
+      ],
+      "progression": {
+        "level": 1
+      },
+      "equipment": {
+        "equipped": [
+          "matériel professionnel"
+        ],
+        "bag": []
+      },
+      "initiativeBonus": 2,
+      "rulesSheet": {
+        "version": "talevyr_sheet_v1",
+        "columns": [
+          "attributes",
+          "skills",
+          "perks",
+          "powers"
+        ],
+        "family": "d100",
+        "profileId": "investigator_percentile",
+        "profileLabel": "Investigator D100",
+        "attributes": [
+          {
+            "id": "strength",
+            "name": "Force",
+            "stat": "might",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 40,
+            "originBonus": 0,
+            "value": 40
+          },
+          {
+            "id": "constitution",
+            "name": "Endurance",
+            "stat": "grit",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 45,
+            "originBonus": 0,
+            "value": 45
+          },
+          {
+            "id": "will",
+            "name": "Volonté",
+            "stat": "presence",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 35,
+            "originBonus": 0,
+            "value": 35
+          },
+          {
+            "id": "dexterity",
+            "name": "Adresse",
+            "stat": "agility",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 35,
+            "originBonus": 0,
+            "value": 35
+          },
+          {
+            "id": "composure",
+            "name": "Aisance",
+            "stat": "presence",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 35,
+            "originBonus": 0,
+            "value": 35
+          },
+          {
+            "id": "size",
+            "name": "Gabarit",
+            "stat": "might",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 35,
+            "originBonus": 0,
+            "value": 35
+          },
+          {
+            "id": "intelligence",
+            "name": "Raisonnement",
+            "stat": "wits",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 50,
+            "originBonus": 0,
+            "value": 50
+          },
+          {
+            "id": "education",
+            "name": "Savoirs",
+            "stat": "wits",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 45,
+            "originBonus": 0,
+            "value": 45
+          }
+        ],
+        "skills": [
+          {
+            "id": "combat",
+            "name": "Combat",
+            "stat": "might",
+            "attributeId": "strength",
+            "attributeContribution": 40,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 40,
+            "cap": 95
+          },
+          {
+            "id": "athletics",
+            "name": "Mobilité",
+            "stat": "agility",
+            "attributeId": "dexterity",
+            "attributeContribution": 35,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 35,
+            "cap": 95
+          },
+          {
+            "id": "perception",
+            "name": "Observation",
+            "stat": "wits",
+            "attributeId": "intelligence",
+            "attributeContribution": 50,
+            "training": 15,
+            "perkBonus": 5,
+            "value": 70,
+            "cap": 95
+          },
+          {
+            "id": "investigation",
+            "name": "Enquête",
+            "stat": "wits",
+            "attributeId": "education",
+            "attributeContribution": 45,
+            "training": 15,
+            "perkBonus": 0,
+            "value": 60,
+            "cap": 95
+          },
+          {
+            "id": "stealth",
+            "name": "Discrétion",
+            "stat": "agility",
+            "attributeId": "dexterity",
+            "attributeContribution": 35,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 35,
+            "cap": 95
+          },
+          {
+            "id": "social",
+            "name": "Relations sociales",
+            "stat": "presence",
+            "attributeId": "composure",
+            "attributeContribution": 35,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 35,
+            "cap": 95
+          },
+          {
+            "id": "survival",
+            "name": "Survie",
+            "stat": "grit",
+            "attributeId": "size",
+            "attributeContribution": 35,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 35,
+            "cap": 95
+          },
+          {
+            "id": "resistance",
+            "name": "Sang-froid",
+            "stat": "grit",
+            "attributeId": "constitution",
+            "attributeContribution": 45,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 45,
+            "cap": 95
+          },
+          {
+            "id": "support",
+            "name": "Coopération",
+            "stat": "presence",
+            "attributeId": "will",
+            "attributeContribution": 35,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 35,
+            "cap": 95
+          },
+          {
+            "id": "special",
+            "name": "Expertise professionnelle",
+            "stat": "wits",
+            "attributeId": "education",
+            "attributeContribution": 45,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 45,
+            "cap": 95
+          }
+        ],
+        "perks": [
+          {
+            "id": "profession_training",
+            "name": "Expérience — Observation",
+            "skillId": "perception",
+            "bonus": 5,
+            "rank": 1,
+            "description": "Bonus de 5 déjà inclus dans cette compétence."
+          }
+        ],
+        "powers": [
+          {
+            "id": "focused_expertise",
+            "name": "Préparation méthodique — Observation",
+            "skillId": "perception",
+            "kind": "technique",
+            "bonus": 5,
+            "cost": 1,
+            "description": "Renforce le prochain jet de cette compétence. Réserve dépensée à l’activation, une seule capacité en attente."
+          }
+        ],
+        "resourceTracks": [
+          {
+            "id": "health",
+            "label": "Health",
+            "kind": "harm_track",
+            "default": 4,
+            "current": 4,
+            "max": 4
+          },
+          {
+            "id": "sanity",
+            "label": "Sanity",
+            "kind": "sanity_track",
+            "default": 55,
+            "current": 55,
+            "max": 55
+          },
+          {
+            "id": "luck",
+            "label": "Luck",
+            "kind": "fortune_track",
+            "default": 50,
+            "current": 50,
+            "max": 50
+          },
+          {
+            "id": "character_effort",
+            "label": "Effort",
+            "kind": "ability_track",
+            "current": 2,
+            "max": 2
+          }
+        ],
+        "activeAbility": null,
+        "creation": {
+          "budget": 32,
+          "minimums": {
+            "strength": 20,
+            "constitution": 35,
+            "will": 20,
+            "dexterity": 20,
+            "composure": 20,
+            "size": 20,
+            "intelligence": 50,
+            "education": 20
+          },
+          "level": 1
+        },
+        "ruleGame": {
+          "ruleContract": {
+            "family": "d100"
+          }
+        },
+        "context": {
+          "worldId": "black_lodge_mythos",
+          "scenarioId": "",
+          "setting": "realistic"
+        }
+      },
+      "characterBuild": {
+        "version": "talevyr_sheet_v1",
+        "roleId": "reporter",
+        "speciesId": "human",
+        "level": 1,
+        "allocation": {
+          "strength": 40,
+          "constitution": 45,
+          "will": 35,
+          "dexterity": 35,
+          "composure": 35,
+          "size": 35,
+          "intelligence": 50,
+          "education": 45
+        },
+        "slot": {
+          "roleId": "professor",
+          "publicBrief": ""
+        },
+        "imposed": false,
+        "revision": 1
+      },
+      "scenarioBond": {
+        "publicBrief": ""
+      },
+      "biography": "Edith Vale exerce comme reporter dans Black Lodge Coast.",
+      "playerFacingSummary": "Reporter · Human · Black Lodge Coast"
+    },
+    {
+      "id": "pc_marcus",
+      "name": "Marcus Fen",
+      "role": "player character",
+      "archetype": "Doctor",
+      "look": "immaculate",
+      "species": "Human",
+      "stats": {
+        "might": 40,
+        "agility": 35,
+        "grit": 45,
+        "wits": 50,
+        "presence": 35
+      },
+      "inventory": [
+        "matériel professionnel"
+      ],
+      "type": "human",
+      "level": 1,
+      "rulesProfile": {
+        "id": "investigator_percentile",
+        "label": "Investigator D100",
+        "family": "d100",
+        "resolutionModel": "roll_under_percentile",
+        "targetNumberStyle": "skill_or_characteristic",
+        "primaryDie": "d100",
+        "supportDice": [
+          "d2",
+          "d4",
+          "d6",
+          "d8",
+          "d10",
+          "d12"
+        ],
+        "initiativeFormula": "1d10+0",
+        "advancementModel": "skill_growth",
+        "genreFit": [
+          "investigative_horror",
+          "fragile_occult",
+          "procedural_mystery"
+        ],
+        "characterColumns": [
+          "characteristics",
+          "perks",
+          "skills",
+          "powers"
+        ],
+        "attributeLabel": "Characteristics",
+        "attributes": {
+          "scale": "percentile",
+          "cap": 100,
+          "labels": [
+            "Strength",
+            "Constitution",
+            "Power",
+            "Dexterity",
+            "Appearance",
+            "Size",
+            "Intelligence",
+            "Education"
+          ],
+          "derivedRule": "roll under characteristic or trained skill",
+          "influencedBy": [
+            "background",
+            "occupation",
+            "age"
+          ]
+        },
+        "perkLabel": "Edges / background perks",
+        "perkScale": {
+          "cap": 3,
+          "advancement": "rare_story_or_improvement"
+        },
+        "skillLabel": "Skills",
+        "skillScale": {
+          "mode": "percentile",
+          "cap": 100,
+          "linkedAttributeMultiplier": 5
+        },
+        "powerLabel": "Occult powers",
+        "powerScale": {
+          "mode": "rare_occult",
+          "cap": 3
+        },
+        "resourceTracks": [
+          {
+            "id": "health",
+            "label": "Health",
+            "kind": "harm_track",
+            "default": 4
+          },
+          {
+            "id": "sanity",
+            "label": "Sanity",
+            "kind": "sanity_track",
+            "default": 55
+          },
+          {
+            "id": "luck",
+            "label": "Luck",
+            "kind": "fortune_track",
+            "default": 50
+          }
+        ],
+        "ancestryFamilies": [
+          "human_realist"
+        ],
+        "defaultSpecies": [
+          "Human"
+        ],
+        "sheetPrinciple": "Investigators are ordinary people made distinctive by occupation, key relationships, meaningful items, and an explicit sanity economy.",
+        "rulesetId": "investigator_d100",
+        "rulesetTitle": "Investigator D100",
+        "sceneTags": [
+          "d100",
+          "fragile",
+          "investigation"
+        ],
+        "diceExpression": "1d100"
+      },
+      "derivedStats": {
+        "might": 40,
+        "agility": 35,
+        "grit": 45,
+        "wits": 50,
+        "presence": 35
+      },
+      "resources": [
+        {
+          "id": "health",
+          "label": "Health",
+          "kind": "harm_track",
+          "default": 4,
+          "current": 4,
+          "max": 4
+        },
+        {
+          "id": "sanity",
+          "label": "Sanity",
+          "kind": "sanity_track",
+          "default": 55,
+          "current": 55,
+          "max": 55
+        },
+        {
+          "id": "luck",
+          "label": "Luck",
+          "kind": "fortune_track",
+          "default": 50,
+          "current": 50,
+          "max": 50
+        },
+        {
+          "id": "character_effort",
+          "label": "Effort",
+          "kind": "ability_track",
+          "current": 2,
+          "max": 2
+        }
+      ],
+      "progression": {
+        "level": 1
+      },
+      "equipment": {
+        "equipped": [
+          "matériel professionnel"
+        ],
+        "bag": []
+      },
+      "initiativeBonus": 2,
+      "rulesSheet": {
+        "version": "talevyr_sheet_v1",
+        "columns": [
+          "attributes",
+          "skills",
+          "perks",
+          "powers"
+        ],
+        "family": "d100",
+        "profileId": "investigator_percentile",
+        "profileLabel": "Investigator D100",
+        "attributes": [
+          {
+            "id": "strength",
+            "name": "Force",
+            "stat": "might",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 40,
+            "originBonus": 0,
+            "value": 40
+          },
+          {
+            "id": "constitution",
+            "name": "Endurance",
+            "stat": "grit",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 45,
+            "originBonus": 0,
+            "value": 45
+          },
+          {
+            "id": "will",
+            "name": "Volonté",
+            "stat": "presence",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 35,
+            "originBonus": 0,
+            "value": 35
+          },
+          {
+            "id": "dexterity",
+            "name": "Adresse",
+            "stat": "agility",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 35,
+            "originBonus": 0,
+            "value": 35
+          },
+          {
+            "id": "composure",
+            "name": "Aisance",
+            "stat": "presence",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 35,
+            "originBonus": 0,
+            "value": 35
+          },
+          {
+            "id": "size",
+            "name": "Gabarit",
+            "stat": "might",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 35,
+            "originBonus": 0,
+            "value": 35
+          },
+          {
+            "id": "intelligence",
+            "name": "Raisonnement",
+            "stat": "wits",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 50,
+            "originBonus": 0,
+            "value": 50
+          },
+          {
+            "id": "education",
+            "name": "Savoirs",
+            "stat": "wits",
+            "min": 20,
+            "max": 80,
+            "step": 5,
+            "base": 45,
+            "originBonus": 0,
+            "value": 45
+          }
+        ],
+        "skills": [
+          {
+            "id": "combat",
+            "name": "Combat",
+            "stat": "might",
+            "attributeId": "strength",
+            "attributeContribution": 40,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 40,
+            "cap": 95
+          },
+          {
+            "id": "athletics",
+            "name": "Mobilité",
+            "stat": "agility",
+            "attributeId": "dexterity",
+            "attributeContribution": 35,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 35,
+            "cap": 95
+          },
+          {
+            "id": "perception",
+            "name": "Observation",
+            "stat": "wits",
+            "attributeId": "intelligence",
+            "attributeContribution": 50,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 50,
+            "cap": 95
+          },
+          {
+            "id": "investigation",
+            "name": "Enquête",
+            "stat": "wits",
+            "attributeId": "education",
+            "attributeContribution": 45,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 45,
+            "cap": 95
+          },
+          {
+            "id": "stealth",
+            "name": "Discrétion",
+            "stat": "agility",
+            "attributeId": "dexterity",
+            "attributeContribution": 35,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 35,
+            "cap": 95
+          },
+          {
+            "id": "social",
+            "name": "Relations sociales",
+            "stat": "presence",
+            "attributeId": "composure",
+            "attributeContribution": 35,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 35,
+            "cap": 95
+          },
+          {
+            "id": "survival",
+            "name": "Survie",
+            "stat": "grit",
+            "attributeId": "size",
+            "attributeContribution": 35,
+            "training": 15,
+            "perkBonus": 0,
+            "value": 50,
+            "cap": 95
+          },
+          {
+            "id": "resistance",
+            "name": "Sang-froid",
+            "stat": "grit",
+            "attributeId": "constitution",
+            "attributeContribution": 45,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 45,
+            "cap": 95
+          },
+          {
+            "id": "support",
+            "name": "Coopération",
+            "stat": "presence",
+            "attributeId": "will",
+            "attributeContribution": 35,
+            "training": 15,
+            "perkBonus": 5,
+            "value": 55,
+            "cap": 95
+          },
+          {
+            "id": "special",
+            "name": "Expertise professionnelle",
+            "stat": "wits",
+            "attributeId": "education",
+            "attributeContribution": 45,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 45,
+            "cap": 95
+          }
+        ],
+        "perks": [
+          {
+            "id": "profession_training",
+            "name": "Expérience — Coopération",
+            "skillId": "support",
+            "bonus": 5,
+            "rank": 1,
+            "description": "Bonus de 5 déjà inclus dans cette compétence."
+          }
+        ],
+        "powers": [
+          {
+            "id": "focused_expertise",
+            "name": "Préparation méthodique — Coopération",
+            "skillId": "support",
+            "kind": "technique",
+            "bonus": 5,
+            "cost": 1,
+            "description": "Renforce le prochain jet de cette compétence. Réserve dépensée à l’activation, une seule capacité en attente."
+          }
+        ],
+        "resourceTracks": [
+          {
+            "id": "health",
+            "label": "Health",
+            "kind": "harm_track",
+            "default": 4,
+            "current": 4,
+            "max": 4
+          },
+          {
+            "id": "sanity",
+            "label": "Sanity",
+            "kind": "sanity_track",
+            "default": 55,
+            "current": 55,
+            "max": 55
+          },
+          {
+            "id": "luck",
+            "label": "Luck",
+            "kind": "fortune_track",
+            "default": 50,
+            "current": 50,
+            "max": 50
+          },
+          {
+            "id": "character_effort",
+            "label": "Effort",
+            "kind": "ability_track",
+            "current": 2,
+            "max": 2
+          }
+        ],
+        "activeAbility": null,
+        "creation": {
+          "budget": 32,
+          "minimums": {
+            "strength": 20,
+            "constitution": 35,
+            "will": 20,
+            "dexterity": 20,
+            "composure": 20,
+            "size": 20,
+            "intelligence": 50,
+            "education": 20
+          },
+          "level": 1
+        },
+        "ruleGame": {
+          "ruleContract": {
+            "family": "d100"
+          }
+        },
+        "context": {
+          "worldId": "black_lodge_mythos",
+          "scenarioId": "",
+          "setting": "realistic"
+        }
+      },
+      "characterBuild": {
+        "version": "talevyr_sheet_v1",
+        "roleId": "doctor",
+        "speciesId": "human",
+        "level": 1,
+        "allocation": {
+          "strength": 40,
+          "constitution": 45,
+          "will": 35,
+          "dexterity": 35,
+          "composure": 35,
+          "size": 35,
+          "intelligence": 50,
+          "education": 45
+        },
+        "slot": {
+          "roleId": "reporter",
+          "publicBrief": ""
+        },
+        "imposed": false,
+        "revision": 1
+      },
+      "scenarioBond": {
+        "publicBrief": ""
+      },
+      "biography": "Marcus Fen exerce comme doctor dans Black Lodge Coast.",
+      "playerFacingSummary": "Doctor · Human · Black Lodge Coast"
+    }
+  ],
+  "aiCharacters": [],
+  "npcCharacters": [],
+  "tags": [
+    "mythos",
+    "starter",
+    "fragile"
+  ]
+}

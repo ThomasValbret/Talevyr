@@ -1,0 +1,23 @@
+
+# Talevyr Prompt12 — dedicated recipe; no production routing change.
+talevyr-recette.intelmusic.tech {
+    # Legacy owner setup/delegation mutations remain local-only; no owner claim from Internet.
+    @legacy_owner_mutation path /api/play/admin/configure /api/play/admin/change-password /api/play/admin/delegate /api/play/admin/delegate/redeem /api/play/admin/redeem
+    respond @legacy_owner_mutation "Administration locale requise" 403
+    @root path /
+    redir @root /regie 302
+    @foreign_origin {
+        method POST PUT PATCH DELETE
+        header Origin *
+        not header Origin https://talevyr-recette.intelmusic.tech
+    }
+    respond @foreign_origin "Origine non autorisée" 403
+    header {
+        Cache-Control "no-store"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+    reverse_proxy 127.0.0.1:18032 {
+        flush_interval -1
+    }
+}

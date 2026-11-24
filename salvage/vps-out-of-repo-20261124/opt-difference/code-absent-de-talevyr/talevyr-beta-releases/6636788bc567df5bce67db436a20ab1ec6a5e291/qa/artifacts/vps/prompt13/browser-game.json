@@ -1,0 +1,23 @@
+{
+  "sha": "22745c8e188c89fb41a8aa15991f6d66ad63fbfd",
+  "browser": "Chromium on VPS, public DNS/HTTPS; automated synthetic participants",
+  "stage": "after",
+  "checks": [
+    {
+      "mobile": false,
+      "current": "À la table",
+      "gameOpened": true,
+      "costPageLoaded": true,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "mobile": true,
+      "current": "À la table",
+      "gameOpened": true,
+      "costPageLoaded": true,
+      "overflow": false,
+      "errors": []
+    }
+  ]
+}

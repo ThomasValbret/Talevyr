@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Talevyr · Préparer une partie</title>
+    <link rel="stylesheet" href="/play-assets/play.css" />
+    <link rel="stylesheet" href="/play-assets/campaign-ui.css" />
+    <link rel="stylesheet" href="/play-assets/provider-settings.css" />
+  </head>
+  <body class="campaign-preparation">
+    <div class="shell">
+      <header class="hero">
+        <div>
+          <div class="eyebrow">TALEVYR · LE CARNET DU MENEUR</div>
+          <h1 data-i18n="heroTitle">Toute aventure commence ici.</h1>
+          <p class="lede" data-i18n="heroLede">Prépare une partie où le MJ IA gère par défaut le monde, les PNJ, les conséquences et les jets demandés. Le créateur configure puis lance ; les joueurs rejoignent ensuite une salle d’attente ou directement la table.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="ghost-link" href="/player">Portail joueur</a>
+          <details class="advanced-entry-links"><summary>Outils avancés</summary><a class="ghost-link" href="/regie">Régie privée</a><a class="ghost-link" href="/ai-costs">Coûts IA</a><a class="ghost-link" href="/character-studio">Personnages</a><a class="ghost-link" href="/world-studio">Univers</a><a class="ghost-link" href="/campaign-studio">Campagne</a><a class="ghost-link" href="/memory-studio">Mémoire</a></details>
+        </div>
+      </header>
+
+      <main class="grid" id="main-grid">
+        <section class="panel simple-mode" id="setup-panel">
+          <h2>Créer une partie</h2>
+          <div class="setup-mode-switch" role="tablist" aria-label="Détail des réglages">
+            <button type="button" role="tab" aria-selected="true" id="setup-mode-simple" class="mode-button active" data-i18n="setupModeSimple">Simple</button>
+            <button type="button" role="tab" aria-selected="false" id="setup-mode-advanced" class="mode-button secondary">Expert</button>
+          </div>
+          <p class="hint simple-lede" data-i18n="simpleSetupHint">Choisis le jeu et la table. Talevyr prépare ensuite le monde jouable et un scénario riche ; la configuration technique IA reste séparée plus bas.</p>
+          <nav class="campaign-navigation" id="setup-flow-stepper" aria-label="Préparer la partie"><a href="#campaign-settings">01 · La partie</a><a href="#campaign-characters">02 · Les personnages</a><a href="#campaign-providers">03 · IA et préparation</a></nav>
+          <div id="campaign-notice" role="status" aria-live="polite"></div>
+          <div id="setup-truth-summary" class="setup-truth-summary" aria-live="polite"></div>
+          <div id="launch-readiness-summary" class="launch-readiness-summary" aria-live="polite"></div>
+          <form id="setup-form" class="stacked-form">
+            <div class="form-grid simple-grid" id="campaign-settings">
+              <label>
+                <span data-i18n="campaignNameLabel">Nom de la partie</span>
+                <input type="text" name="campaignName" placeholder="La Tour des Cendres" data-i18n-placeholder="campaignNamePlaceholder" />
+              </label>
+              <label>
+                <span data-i18n="languageLabel">Langue du récit et des personnages</span>
+                <select name="language" id="language-select">
+                  <option value="fr" selected>Français</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <label><span>Début de partie</span><select name="openingStyle" id="opening-style"><option value="standard">Départ classique varié</option><option value="social">Rencontre et présentation</option><option value="mission">Préparation d’une mission</option><option value="journey">Arrivée et exploration</option><option value="mystery">Enquête progressive</option><option value="crisis">Situation de crise</option><option value="scenario">Ouverture prévue par le scénario</option></select></label>
+              <section class="prep-section game-intent-card">
+                <h3>Choix de jeu</h3>
+                <p class="hint">Le scénario automatique part uniquement de ces indices et de la composition de la table. Le détail est généré derrière.</p>
+                <div class="field-grid compact-grid">
+                  <div class="game-type-choice"><span>Type de jeu</span><div class="decision-grid compact"><label class="checkbox-card"><input type="checkbox" name="gameType" value="adventure" checked /> <span>Aventure</span></label><label class="checkbox-card"><input type="checkbox" name="gameType" value="investigation" /> <span>Investigation</span></label><label class="checkbox-card"><input type="checkbox" name="gameType" value="horror" /> <span>Horreur</span></label></div><small class="field-truth">Les types peuvent se combiner ; ils modifient la structure profonde du scénario, pas seulement son étiquette.</small></div>
+                  <label><span>Univers / ambiance</span><select name="settingGenre" id="setting-genre-select"><option value="realistic">Réaliste</option><option value="fantasy" selected>Fantastique</option><option value="cyberpunk">Cyberpunk</option><option value="steampunk">Steampunk</option><option value="hard_science">Hard science</option><option value="science_fiction">Science-fiction</option></select></label>
+                  <label><span>Époque</span><select name="era" id="era-select"><option value="">Auto selon l'univers</option><option value="ancient">Antiquité</option><option value="medieval">Médiéval</option><option value="early_modern">Renaissance / moderne ancien</option><option value="industrial">Industriel / XIXe</option><option value="modern">Contemporain</option><option value="near_future">Proche futur</option><option value="far_future">Lointain futur</option></select></label>
+                  <label><span>Scénario</span><select name="scenarioMode" id="scenario-mode-select"><option value="generate" selected>Générer automatiquement une partie riche</option><option value="library">Utiliser un scénario préparé</option></select></label>
+                </div>
+              </section>
+              <label>
+                <span data-i18n="humanPlayersLabel">Joueurs humains</span>
+                <input type="number" name="humanPlayers" min="0" max="6" value="1" />
+                <small class="field-truth">Le mode solo est pris en charge : un seul humain peut jouer avec plusieurs PJ IA et un MJ IA.</small>
+              </label>
+              <label>
+                <span data-i18n="aiPlayersLabel">PJ contrôlés par IA</span>
+                <input type="number" name="aiPlayers" min="0" max="6" value="1" />
+                <small class="field-truth">PJ ou compagnons contrôlés par IA, distincts du MJ IA. Valeurs prises en charge : 0 à 6.</small>
+              </label>
+              <label>
+                <span data-i18n="gmModeLabel">Meneur de jeu</span>
+                <select name="gmMode" id="gm-mode-select">
+                  <option value="ai_gm" selected>MJ IA</option>
+                  <option value="co_gm_ai_support">Table humaine · assistance IA</option>
+                  <option value="human_gm_ai_team">MJ humain · équipe IA</option>
+                  <option value="human_facilitated">MJ humain</option>
+                  <option value="all_ai_table">Table entièrement IA</option>
+                </select>
+                <small class="field-truth">Par défaut, le MJ IA arbitre les PNJ, la narration, les conséquences et les jets.</small>
+              </label>
+            </div>
+            <section class="prep-section provider-domain-card" id="campaign-providers">
+              <h3>L’IA du maître du jeu</h3>
+              <p class="hint">Choisissez le fournisseur, ajoutez sa clé si nécessaire, puis choisissez et testez un modèle.</p>
+              <p id="provider-setup-status" role="status">Chargement des connexions…</p>
+              <div class="form-grid simple-grid">
+              <label class="primary-provider-choice">
+                <span data-i18n="providerLabel">Provider IA</span>
+                <select name="provider" id="provider-select"></select>
+              </label>
+              <label>
+                <span data-i18n="modelLabel">Modèle</span>
+                <input type="text" name="model" placeholder="qwen2.5:7b-instruct ou gpt-4o-mini" data-i18n-placeholder="modelPlaceholder" />
+                <small class="field-truth">Laissez vide uniquement pour le fallback déterministe de secours.</small>
+              </label>
+              <div id="provider-truth-summary" class="provider-truth-summary" aria-live="polite"></div>
+              <div class="provider-validation-card" id="provider-validation-card">
+                <button type="button" id="validate-provider-button" class="secondary">Valider le provider MJ IA</button>
+                <div id="provider-validation-status" class="field-truth">Validation requise : le provider choisi doit répondre à une première amorce MJ avant création de partie.</div>
+              </div>
+              <div class="simple-ai-note simple-only"><p>La mémoire utilise la même connexion par défaut. Un seul modèle de MJ suffit pour commencer.</p><button type="button" class="secondary small-button" id="show-expert-ai">Personnaliser les IA et la mémoire</button></div>
+              <details class="prep-section advanced-only" id="advanced-ai-settings">
+              <summary>Réglages avancés de l’IA</summary>
+              <div class="stacked-form">
+              <label class="provider-streaming-mode-card">
+                <span>Streaming provider préparation</span>
+                <select name="providerStreamingMode" id="provider-streaming-mode">
+                  <option value="observe" selected>Observe · SSE actif, appels sync par défaut</option>
+                  <option value="auto">Auto · stream si provider compatible</option>
+                  <option value="enabled">Forcer streaming</option>
+                  <option value="disabled">Désactiver streaming</option>
+                </select>
+                <small class="field-truth">Contrôle le flux affiché en salle d’attente pour scenario_plan, PNJ et ouverture. Si le stream échoue avant token, le sync peut reprendre ; si le provider échoue vraiment, récupération provider.</small>
+              </label>
+              <section class="prep-section turn-compute-policy-card">
+                <h3>Budget de génération et fluidité de tour</h3>
+                <p class="hint">La génération pré-partie peut être longue si la table l’accepte. En jeu, le calcul est amorti par petites tranches entre les sorties MJ/PNJ.</p>
+                <div class="field-grid compact-grid">
+                  <label>
+                    <span>Profil de coût génératif</span>
+                    <select id="generation-cost-profile" name="generationCostProfile">
+                      <option value="economy">Économie · narration MJ concise ; auxiliaires minimisés</option>
+                      <option value="balanced" selected>Équilibré · narration MJ centrale ; ruling adaptatif borné</option>
+                      <option value="rich">Riche · narration MJ ample ; contexte et reprises renforcés</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Autorité d’arbitrage du MJ</span>
+                    <select id="gm-ruling-authority" name="gmRulingAuthority">
+                      <option value="adaptive" selected>Adaptative · règles conseillées, écarts bornés et tracés</option>
+                      <option value="table_fiat">Table libre · le MJ peut modifier ou écarter le ruling courant</option>
+                      <option value="advisory_only">Règles strictes · le MJ narre sans modifier le résultat mécanique</option>
+                    </select>
+                  </label>
+                  <label><span>Préparation acceptée avant partie (minutes)</span><input type="number" id="pre-game-accepted-minutes" name="preGameAcceptedMinutes" min="1" max="10080" value="60" /></label>
+                  <label><span>Attente visible cible par tour (secondes)</span><input type="number" id="turn-visible-wait-seconds" name="turnVisibleWaitSeconds" min="8" max="180" value="45" /></label>
+                  <label><span>Tranche de calcul en jeu (secondes)</span><input type="number" id="turn-slice-seconds" name="turnSliceSeconds" min="2" max="45" value="8" /></label>
+                </div>
+                <small class="field-truth">Le MJ narratif reste le centre dans les trois profils. Économie réduit surtout les appels auxiliaires, les retries et la longueur de sortie ; une place d’appel est réservée au beat MJ après une résolution. Équilibré conserve davantage de marge ; Riche autorise plus de contexte et de reprises. Les règles sont des suggestions d’arbitrage. Le mode Adaptatif borne les écarts ; Table libre autorise le MJ à modifier ou écarter le ruling courant avec justification et journalisation ; aucun mode ne réécrit le canon déjà commité. Les expositions déterministes servent de fallback et de preuve, pas de seconde narration. Aucune estimation en euros : facturation et tokens d’entrée dépendent du provider.</small>
+              </section>
+              <section class="prep-section clarification-policy-card">
+                <h3>Compréhension MJ/PJ IA</h3>
+                <p class="hint">Les phrases manifestement claires ou manifestement insuffisantes sont triées localement. Seules les ambiguïtés contextuelles plausibles déclenchent un contrôle sémantique, sans exposer au juge les secrets privés du destinataire.</p>
+                <div class="field-grid compact-grid">
+                  <label class="checkbox-card"><input type="checkbox" name="clarificationEnabled" checked /> <span>Activer la boucle de clarification</span></label>
+                  <label><span>Nombre maximal d’essais</span><input type="number" name="clarificationMaxAttempts" min="1" max="8" value="3" /></label>
+                  <label><span>Vote humain pour passer</span><select name="clarificationSkipVoteMode"><option value="majority" selected>Majorité</option><option value="unanimous">Unanimité</option></select></label>
+                </div>
+                <small class="field-truth">Aucune action, jet ou conséquence n’est appliqué tant que la phrase n’est pas comprise. Au dernier essai infructueux, le tour est passé automatiquement.</small>
+              </section>
+              <section class="prep-section ai-launch-section" id="ai-launch-section">
+                <h3>Configuration IA du MJ</h3>
+                <p class="hint">Visible quand le mode MJ IA est utilisé. Une seule IA validée suffit ; les rôles spécialisés absents retombent sur la meilleure IA généraliste disponible.</p>
+                <div class="ai-launch-card primary-ai-card" id="primary-ai-launch-block">
+                  <header><h4>Bloc IA principal</h4><span class="chip">all par défaut</span></header>
+                  <label>
+                    <span>Rôle de l’IA principale</span>
+                    <select id="primary-ai-role" name="primaryAiRole"></select>
+                  </label>
+                  <label class="hidden" id="primary-ai-extra-role-row">
+                    <span>Rôle supplémentaire confié à cette IA</span>
+                    <select id="primary-ai-extra-role"></select>
+                  </label>
+                  <label>
+                    <span>Puissance estimée</span>
+                    <select id="primary-ai-power" name="primaryAiPower"></select>
+                  </label>
+                  <label class="checkbox-card">
+                    <span>Afficher les hyperparamètres IA</span>
+                    <input id="ai-hyperparams-enabled" name="aiHyperparamsEnabled" type="checkbox" />
+                  </label>
+                  <div class="form-grid compact hidden" id="ai-hyperparams-block">
+                    <label><span>Top P</span><input id="ai-top-p" type="number" min="0" max="1" step="0.05" value="1" /></label>
+                    <label><span>Max output tokens</span><input id="ai-max-output-tokens" type="number" min="128" max="12000" step="1" value="1200" /></label>
+                  </div>
+                </div>
+                <div class="button-row compact-buttons">
+                  <button type="button" id="add-ai-launch-slot" class="secondary small-button">Ajouter une IA spécialisée</button>
+                </div>
+                <div id="ai-launch-secondary-slots" class="director-role-grid"></div>
+                <label class="checkbox-card">
+                  <span>Configuration IA discutée avec les joueurs</span>
+                  <input id="ai-selection-delegated" name="aiSelectionDelegatedToPlayers" type="checkbox" />
+                </label>
+                <div id="ai-launch-plan-summary" class="recent-list"></div>
+              </section>
+              </div>
+              </details>
+              </div>
+            </section>
+            <section class="prep-section campaign-opening-policy" id="campaign-opening-policy">
+              <h3>Quand ouvrir la table ?</h3>
+              <p class="hint">La qualité du scénario peut justifier une longue préparation. Les joueurs peuvent rejoindre le salon et travailler leurs fiches pendant ce temps.</p>
+              <input type="checkbox" name="stagedLaunch" checked hidden />
+              <div class="field-grid">
+                <label><span>Préparation attendue</span><select name="launchPreparationMode"><option value="complete" selected>Attendre toute la préparation</option><option value="essential">Ouvrir dès que le socle jouable est prêt</option></select></label>
+                <label class="checkbox-card"><input type="checkbox" name="waitForPlayers" checked /><span>Attendre que tous les joueurs aient rejoint et confirmé être prêts</span></label>
+              </div>
+              <p class="hint">Le socle comprend le monde, les règles, le scénario, la distribution et la première scène. Selon les dépendances, les deux modes peuvent finir au même moment. Décocher l’attente des joueurs autorise un départ avec des absents.</p>
+            </section>
+            <div class="form-grid advanced-only">
+              <label>
+                <span data-i18n="saveSlotLabel">Initial save slot</span>
+                <input type="text" name="saveSlotName" value="autosave" />
+              </label>
+              <label>
+                <span>Code gérant</span>
+                <input type="text" name="managerCode" placeholder="optionnel" />
+              </label>
+              <label>
+                <span>Code joueur</span>
+                <input type="text" name="joinCode" placeholder="optionnel" />
+              </label>
+              <label>
+                <span data-i18n="npcDensityLabel">NPC density</span>
+                <select name="npcDensity">
+                  <option value="off">Off</option>
+                  <option value="low">Low</option>
+                  <option value="normal" selected>Normal</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="interactionModeLabel">Interaction mode</span>
+                <select name="interactionMode" id="interaction-mode-select">
+                  <option value="shared_text" selected>Shared text table</option>
+                  <option value="seat_whispers">Seat whispers / private dispatches</option>
+                  <option value="browser_voice">Browser voice input</option>
+                  <option value="spoken_ai_gm">Spoken MJ IA bridge</option>
+                </select>
+              </label>
+            </div>
+
+
+            <details class="prep-section advanced-choice-drawer">
+              <summary>Options de groupe et votes</summary>
+              <p class="hint">Coche “choix par les joueurs” devant une catégorie si tu veux reporter cette décision dans la salle d’attente. Sinon, le choix actuel du créateur est utilisé. Tant qu’une catégorie est déléguée aux joueurs, elle n’a pas besoin d’être arrêtée avant la création.</p>
+              <div class="decision-grid">
+                <label class="checkbox-card"><input type="checkbox" name="voteWorld" /> <span>Univers choisi par les joueurs</span></label>
+                <label class="checkbox-card"><input type="checkbox" name="voteRuleset" /> <span>Règles choisies par les joueurs</span></label>
+                <label class="checkbox-card"><input type="checkbox" name="voteTableStyleMode" /> <span>Ambiance / style de table voté</span></label>
+                <label class="checkbox-card"><input type="checkbox" name="voteSimpleCharacterProfile" /> <span>Profil d’équipe voté</span></label>
+                <label class="checkbox-card"><input type="checkbox" name="votePartyKnowledgeMode" /> <span>Liens / connaissance du groupe votés</span></label>
+                <label class="checkbox-card"><input type="checkbox" name="votePersonalHistoryMode" /> <span>Passés personnels votés</span></label>
+              </div>
+            </details>
+
+            <details class="prep-section advanced-choice-drawer">
+              <summary>Bibliothèque et choix manuels</summary>
+              <div class="form-grid">
+                <label>
+                  <span data-i18n="universeLabel">Universe</span>
+                  <select name="worldId" id="world-select"></select>
+                </label>
+                <label>
+                  <span data-i18n="rulesetLabel">Ruleset</span>
+                  <select name="rulesetId" id="ruleset-select"></select>
+                </label>
+                <label>
+                  <span data-i18n="castPackLabel">Cast pack</span>
+                  <select name="castId" id="cast-select"></select>
+                </label>
+                <label>
+                  <span data-i18n="scenarioLabel">Scenario</span>
+                  <select name="scenarioId" id="scenario-select"></select>
+                </label>
+              </div>
+              <p class="hint" data-i18n="libraryHint">En génération automatique, ces sélections sont facultatives. En mode scénario préparé, choisis ici le monde/règles/cast/scénario à utiliser.</p>
+              <div id="compatibility-view" class="recent-list"></div>
+            </details>
+
+            <details class="prep-section advanced-only">
+              <summary>Inline world/rules authoring</summary>
+              <p class="hint">Optional. Use structured builder fields for quick authoring, then save to the branch-side library. Expert JSON remains available below as a last-resort surface, but you no longer need to do campaign prep in raw JSON.</p>
+              <div class="builder-grid" id="structured-authoring-grid">
+                <section class="builder-card">
+                  <header><h4>World builder</h4><button type="button" id="apply-world-builder" class="secondary small-button">Apply to campaign</button></header>
+                  <label><span>Title</span><input id="world-builder-title" type="text" placeholder="Custom Frontier" /></label>
+                  <label><span>Description</span><textarea id="world-builder-description" rows="2" placeholder="Dust, omens, frontier law, exhausted faith."></textarea></label>
+                  <label><span>Summary</span><textarea id="world-builder-summary" rows="2" placeholder="A dangerous threshold province where the gates never quite close."></textarea></label>
+                  <label><span>Starting locations</span><input id="world-builder-locations" type="text" placeholder="Dust Gate, Lantern Square" /></label>
+                  <label><span>Hooks</span><input id="world-builder-hooks" type="text" placeholder="missing caravan, relic tax, false saint" /></label>
+                  <label><span>Scene tags</span><input id="world-builder-tags" type="text" placeholder="dust, omens, frontier" /></label>
+                  <button type="button" class="secondary small-button save-library" data-kind="worlds" data-source="custom-world-json">Save world to library</button>
+                </section>
+                <section class="builder-card">
+                  <header><h4>Ruleset builder</h4><button type="button" id="apply-rules-builder" class="secondary small-button">Apply to campaign</button></header>
+                  <label><span>Title</span><input id="rules-builder-title" type="text" placeholder="House D20" /></label>
+                  <label><span>Summary</span><textarea id="rules-builder-summary" rows="2" placeholder="Fast d20 with bounded harm and visible clocks."></textarea></label>
+                  <div class="form-grid compact">
+                    <label><span>Clock target</span><input id="rules-builder-clock" type="number" min="2" max="12" value="5" /></label>
+                    <label><span>Max harm</span><input id="rules-builder-harm" type="number" min="1" max="12" value="4" /></label>
+                  </div>
+                  <label><span>Resolution note</span><input id="rules-builder-resolution" type="text" placeholder="Mixed success always costs something." /></label>
+                  <label><span>Scene tags</span><input id="rules-builder-tags" type="text" placeholder="attrition, pressure" /></label>
+                  <button type="button" class="secondary small-button save-library" data-kind="rulesets" data-source="custom-rules-json">Save ruleset to library</button>
+                </section>
+                <section class="builder-card">
+                  <header><h4>Cast builder</h4><button type="button" id="apply-cast-builder" class="secondary small-button">Apply to campaign</button></header>
+                  <label><span>Title</span><input id="cast-builder-title" type="text" placeholder="Field Team" /></label>
+                  <label><span>Summary</span><textarea id="cast-builder-summary" rows="2" placeholder="A practical team of scouts, guards, and survivors."></textarea></label>
+                  <label><span>Starting inventory</span><input id="cast-builder-inventory" type="text" placeholder="map, lantern, rope" /></label>
+                  <label><span>AI companion name</span><input id="cast-builder-ai-name" type="text" placeholder="Voss" /></label>
+                  <label><span>AI companion role</span><input id="cast-builder-ai-role" type="text" placeholder="tracker" /></label>
+                  <label><span>Cast tags</span><input id="cast-builder-tags" type="text" placeholder="crew, expedition" /></label>
+                  <button type="button" class="secondary small-button save-library" data-kind="casts" data-source="custom-cast-json">Save cast to library</button>
+                </section>
+                <section class="builder-card">
+                  <header><h4>Scenario builder</h4><button type="button" id="apply-scenario-builder" class="secondary small-button">Apply to campaign</button></header>
+                  <label><span>Title</span><input id="scenario-builder-title" type="text" placeholder="Broken Gate" /></label>
+                  <label><span>Objective</span><textarea id="scenario-builder-objective" rows="2" placeholder="Seal the breach before the city learns what crossed it."></textarea></label>
+                  <label><span>Danger</span><textarea id="scenario-builder-danger" rows="2" placeholder="The gate learns your fears and speaks with trusted voices."></textarea></label>
+                  <label><span>Opening</span><textarea id="scenario-builder-opening" rows="2" placeholder="The alarm bells stop all at once."></textarea></label>
+                  <label><span>Sample NPC</span><input id="scenario-builder-npc" type="text" placeholder="Kerr|captain|spent" /></label>
+                  <label><span>Scene tags</span><input id="scenario-builder-tags" type="text" placeholder="siege, breach, fear" /></label>
+                  <button type="button" class="secondary small-button save-library" data-kind="scenarios" data-source="custom-scenario-json">Save scenario to library</button>
+                </section>
+              </div>
+              <details class="prep-subsection">
+                <summary>Expert JSON authoring</summary>
+                <div class="json-grid">
+                  <label>
+                    <span>Custom world JSON</span>
+                    <textarea id="custom-world-json" rows="8" placeholder='{"title":"Custom Frontier","description":"...","game":{"summary":"...","startingLocations":["Gate"],"hooks":["..."],"sceneTags":["dust","omens"]}}'></textarea>
+                  </label>
+                  <label>
+                    <span>Custom ruleset JSON</span>
+                    <textarea id="custom-rules-json" rows="8" placeholder='{"title":"House D20","game":{"harm":{"maxHarm":4},"scene":{"clockTarget":5},"sceneTags":["attrition"]}}'></textarea>
+                  </label>
+                  <label>
+                    <span>Custom cast JSON</span>
+                    <textarea id="custom-cast-json" rows="8" placeholder='{"title":"Field Team","game":{"aiPlayers":[{"id":"ai_voss","name":"Voss","role":"tracker","stats":{"agility":2},"inventory":["lantern","rope"]}],"startingInventory":["map"]}}'></textarea>
+                  </label>
+                  <label>
+                    <span>Custom scenario JSON</span>
+                    <textarea id="custom-scenario-json" rows="8" placeholder='{"title":"Broken Gate","game":{"objective":"Seal the breach","danger":"The gate learns your fears","opening":"The alarm bells stop.","npcs":[{"name":"Kerr","role":"captain","temperament":"spent"}],"sceneTags":["siege"]}}'></textarea>
+                  </label>
+                </div>
+              </details>
+            </details>
+
+            <details class="prep-section campaign-characters" id="campaign-characters" open>
+              <summary>Les fiches et les personnages</summary>
+              <div class="field-grid campaign-character-policy">
+                <label class="check-row"><input type="checkbox" id="imposed-characters" name="imposedCharacters" /><span>Personnages imposés</span></label>
+                <label><span>Niveau initial</span><input name="startingLevel" type="number" min="1" max="10" value="1" /></label>
+                <label><span>Répartition des caractéristiques</span><select name="characterAllocationMode"><option value="point_buy">Budget de points, sous contraintes</option><option value="random">Au hasard, sous contraintes</option><option value="fixed">Répartition de métier</option></select></label>
+                <label><span>Métiers / rôles autorisés · facultatif</span><textarea name="allowedCharacterRoles" rows="3" placeholder="Un métier par ligne. Laisser vide pour utiliser ceux du monde et du scénario."></textarea></label>
+                <p class="hint">Les fiches utilisent les compétences, atouts et capacités de l’univers. En mode imposé, la distribution contient exactement autant de personnages que de PJ humains et IA.</p>
+                <label><span>Écriture des personnages</span><select name="characterAuthorshipMode"><option value="">Selon le scénario</option><option value="player_authored_only">Par les joueurs</option><option value="ai_assisted_partial">Avec l’aide de l’IA</option><option value="ai_assisted_background_only">IA pour le passé uniquement</option><option value="ai_full_biography">Biographies préparées par l’IA</option><option value="hybrid_prompted">Création guidée</option></select></label>
+              </div>
+              <label class="checkbox-card"><input type="checkbox" name="randomizeCharacterParametersTogether" /><span>Laisser le hasard choisir les paramètres des personnages, y compris leur mode de création</span></label>
+              <p class="hint">Préparez ou importez des fiches dans l’atelier existant. Sans import, le moteur compose une distribution à partir du monde et des règles. Les joueurs finalisent ensuite leur personnage dans le salon.</p>
+              <div class="button-row compact-buttons">
+                <a class="ghost-link" href="/character-studio" target="_blank" rel="noopener">Ouvrir l’atelier de personnages</a>
+                <button type="button" id="load-character-export">Importer le dernier export</button>
+              </div>
+              <div class="button-row compact-buttons">
+                <select id="character-asset-select"><option value="">Choisir des fiches enregistrées</option></select>
+                <button type="button" id="refresh-character-assets" class="secondary small-button">Actualiser les fiches</button>
+                <button type="button" id="load-character-asset">Importer ces fiches</button>
+              </div>
+              <div id="character-roster-summary" class="recent-list"></div>
+              <details class="prep-subsection">
+                <summary>Données des fiches · avancé</summary>
+                <div class="json-grid">
+                  <label>
+                    <span>Player characters JSON</span>
+                    <textarea id="player-characters-json" rows="8" placeholder='[{"name":"Lyra Fen","archetype":"Ranger","stats":{"agility":2},"inventory":["torch","rope"]}]'></textarea>
+                  </label>
+                  <label>
+                    <span>AI companion roster JSON</span>
+                    <textarea id="ai-characters-json" rows="8" placeholder='[{"name":"Bram","role":"ally","policy":"resist"}]'></textarea>
+                  </label>
+                  <label>
+                    <span>NPC roster JSON</span>
+                    <textarea id="npc-characters-json" rows="8" placeholder='[{"name":"Captain Kerr","role":"captain"}]'></textarea>
+                  </label>
+                </div>
+              </details>
+            </details>
+
+            <details class="prep-section advanced-only" open>
+              <summary>Prompt & role workshop</summary>
+              <div class="form-grid">
+                <label>
+                  <span>GM prompt profile</span>
+                  <select name="promptProfileId" id="prompt-profile-select"></select>
+                </label>
+                <label>
+                  <span>Preparation notes</span>
+                  <textarea id="prep-notes" name="prepNotes" rows="4" placeholder="Specific table contract, tone, forbidden content, or themes to emphasize."></textarea>
+                </label>
+              </div>
+              <p class="hint">Live play still hides prompt-editing. Preparation remains here. NPC prompt cards are generated at campaign prep time when AI-GM play is selected. The hidden engine now materializes a director stack: world foundry, campaign architect, rules arbiter, perception dispatcher, NPC director, narrator, and GM presenter.</p>
+              <div class="form-grid">
+                <label>
+                  <span>GM directives</span>
+                  <textarea id="gm-directives" rows="4" placeholder="Keep the mystery procedural, preserve player agency, and reveal consequences through the MJ voice."></textarea>
+                </label>
+                <label>
+                  <span>NPC director directives</span>
+                  <textarea id="npc-directives" rows="4" placeholder="NPCs protect themselves first, keep leverage, and speak through the MJ unless table policy allows otherwise."></textarea>
+                </label>
+                <label>
+                  <span>Companion directives</span>
+                  <textarea id="companion-directives" rows="4" placeholder="Allies warn before volunteering, share useful detail, and avoid overshadowing human players."></textarea>
+                </label>
+                <label>
+                  <span>Human GM notes</span>
+                  <textarea id="human-gm-notes" rows="4" placeholder="Optional notes for co-GM or human-facilitated modes. These do not replace the AI director stack."></textarea>
+                </label>
+                <label>
+                  <span>Scene clock target override</span>
+                  <input id="scene-clock-target" type="number" min="0" max="12" step="1" placeholder="Leave empty for pack default" />
+                </label>
+              </div>
+              <div class="prep-subsection">
+                <h3>Atelier des rôles IA</h3>
+                <p class="hint">Les huit rôles du moteur partagent par défaut l’IA principale. « Rôles gardés en mémoire » indique seulement les rôles à garder chargés : deux cases cochées ne désactivent ni les autres rôles ni les PNJ. Les règles et le filtrage des connaissances sont aussi contrôlés par le moteur, sans appel IA systématique.</p>
+                <div class="form-grid compact">
+                  <label>
+                    <span>Allocation mode</span>
+                    <select id="director-allocation-mode"></select>
+                  </label>
+                  <label class="checkbox-card">
+                    <span>Décharger les modèles entre deux rôles actifs</span>
+                    <input id="director-auto-unload" type="checkbox" checked />
+                  </label>
+                </div>
+                <div>
+                  <strong>Rôles IA gardés en mémoire</strong>
+                  <div id="director-warm-role-list" class="chip-grid"></div>
+                </div>
+                <div class="form-grid compact">
+                  <label>
+                    <span>Routing mode</span>
+                    <select id="director-routing-mode"></select>
+                  </label>
+                  <div class="stacked-form compact-stack">
+                    <span>Provider IA pool</span>
+                    <button type="button" id="add-provider-slot" class="secondary small-button">Add provider slot</button>
+                  </div>
+                </div>
+                <div id="provider-pool-list" class="director-role-grid"></div>
+                <div id="director-slot-readiness-summary" class="recent-list"></div>
+                <div id="director-slot-launch-reachability-summary" class="recent-list"></div>
+                <div id="director-slot-model-truth-summary" class="recent-list"></div>
+                <div id="director-cockpit-summary" class="recent-list"></div>
+                <div id="director-cockpit-flow" class="recent-list"></div>
+                <div id="director-cockpit-followup" class="recent-list"></div>
+                <div id="director-cockpit-warnings" class="recent-list"></div>
+                <div id="director-cockpit-actions" class="recent-list"></div>
+                <div id="director-cockpit-preview" class="recent-list"></div>
+                <div id="director-cockpit-commit" class="recent-list"></div>
+                <div id="director-cockpit-post-commit" class="recent-list"></div>
+                <div id="director-cockpit-reread" class="recent-list"></div>
+                <div id="director-cockpit-writeback-note" class="recent-list"></div>
+                <div class="form-grid compact">
+                  <label class="checkbox-card">
+                    <span>Enable AI player RAG</span>
+                    <input id="actor-rag-ai-enabled" type="checkbox" />
+                  </label>
+                  <label>
+                    <span>AI player RAG mode</span>
+                    <select id="actor-rag-ai-mode"></select>
+                  </label>
+                  <label>
+                    <span>AI player top K</span>
+                    <input id="actor-rag-ai-topk" type="number" min="0" max="12" value="0" />
+                  </label>
+                  <label class="checkbox-card">
+                    <span>Enable NPC RAG</span>
+                    <input id="actor-rag-npc-enabled" type="checkbox" />
+                  </label>
+                  <label>
+                    <span>NPC RAG mode</span>
+                    <select id="actor-rag-npc-mode"></select>
+                  </label>
+                  <label>
+                    <span>NPC top K</span>
+                    <input id="actor-rag-npc-topk" type="number" min="0" max="12" value="0" />
+                  </label>
+                </div>
+                <div class="form-grid compact">
+                  <label>
+                    <span>Scene speaker mode</span>
+                    <select id="director-scene-routing-mode"></select>
+                  </label>
+                  <label>
+                    <span>Visible AI voices</span>
+                    <select id="director-max-visible-speakers">
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                    </select>
+                  </label>
+                  <label class="checkbox-card">
+                    <span>Allow secondary visible voice</span>
+                    <input id="director-allow-secondary-speaker" type="checkbox" />
+                  </label>
+                  <label>
+                    <span>NPC direct speech</span>
+                    <select id="director-npc-direct-speech"></select>
+                  </label>
+                  <label>
+                    <span>Companion direct speech</span>
+                    <select id="director-companion-direct-speech"></select>
+                  </label>
+                  <label>
+                    <span>AI player initiative</span>
+                    <select id="director-ai-player-initiative"></select>
+                  </label>
+                  <label class="checkbox-card">
+                    <span>Open AI TTS seam</span>
+                    <input id="director-audio-tts-seam" type="checkbox" />
+                  </label>
+                  <label class="checkbox-card">
+                    <span>Open player voice seam</span>
+                    <input id="director-audio-player-voice" type="checkbox" />
+                  </label>
+                  <label>
+                    <span>Preload voices</span>
+                    <input id="director-audio-preload-voices" type="number" min="0" max="2" value="1" />
+                  </label>
+                </div>
+                <div id="director-role-workshop" class="director-role-grid"></div>
+              </div>
+            </details>
+
+            <details class="prep-section advanced-only">
+              <summary>Mes brouillons de préparation</summary><p class="hint">Enregistrés dans ce navigateur. Ils conservent la configuration, les fiches et les choix de modèles ; les codes d’accès et les validations IA doivent être renseignés à nouveau.</p>
+              <p class="hint">Save or reload bounded prep drafts locally in the browser. This keeps prompt and content authoring out of the live play panel while still giving you a reusable mini-library during campaign setup.</p>
+              <div class="button-row compact-buttons">
+                <input id="prep-draft-name" type="text" placeholder="draft name" />
+                <button type="button" id="save-prep-draft">Save current prep</button>
+              </div>
+              <div id="prep-drafts" class="recent-list"></div>
+            </details>
+
+            <details class="prep-section advanced-only" id="primary-connection-tuning">
+              <summary data-i18n="providerDetailsSummary">Provider IA details · only needed for local/API endpoints</summary>
+              <div class="form-grid provider-grid">
+                <label>
+                  <span data-i18n="baseUrlLabel">Base URL</span>
+                  <input type="text" name="baseUrl" placeholder="Optional; defaults from provider contracts" data-i18n-placeholder="baseUrlPlaceholder" />
+                </label>
+                <label>
+                  <span>API key env</span>
+                  <input type="text" name="apiKeyEnv" placeholder="OPENAI_API_KEY, LM_STUDIO_API_KEY…" />
+                </label>
+                <label>
+                  <span data-i18n="temperatureLabel">Temperature</span>
+                  <input type="number" step="0.1" min="0" max="1.5" name="temperature" value="0.4" />
+                </label>
+              </div>
+            </details>
+
+            <details class="prep-section advanced-only" id="embedding-launch-section">
+              <summary>Mémoire / embeddings au lancement</summary>
+              <p class="hint">Déclaration non bloquante pour préparer l’instanciation mémoire et le retrieval. Le pipeline RAG complet peut rester désactivé sans empêcher le lancement.</p>
+              <div class="form-grid compact">
+                <label class="checkbox-card"><span>Activer la mémoire vectorielle</span><input id="embedding-enabled" type="checkbox" checked /></label>
+                <label><span>Mode mémoire</span><select id="embedding-memory-mode"></select></label>
+                <label><span>Provider IA embeddings</span><select id="embedding-provider"></select></label>
+                <label><span>Modèle embeddings</span><input id="embedding-model" type="text" placeholder="nomic-embed-text, text-embedding-3-small…" /></label>
+                <label><span>Retrieval</span><select id="embedding-retrieval-mode"></select></label>
+                <label><span>Top K</span><input id="embedding-top-k" type="number" min="0" max="20" value="6" /></label>
+                <label><span>Chunk size</span><input id="embedding-chunk-size" type="number" min="128" max="6000" step="1" value="900" /></label>
+              </div>
+            </details>
+
+            <div class="checkbox-row legacy-launch-options">
+              <label><input type="checkbox" name="npcEnabled" checked /> Activer les PNJ <small class="field-truth inline">Ils sont interprétés par le MJ, sauf configuration experte contraire.</small></label>
+              <label><input type="checkbox" name="randomize" /> Compléter aléatoirement les choix vides <small class="field-truth inline">N’affecte que les sélections laissées vides en mode expert.</small></label>
+            </div>
+            <div class="button-row">
+              <button type="submit" id="launch-play-button" data-i18n="launchButton" disabled>Créer la partie</button>
+              <button type="button" id="load-recent" data-i18n="recentSessionsButton">Recharger les parties récentes</button>
+            </div>
+            <p class="hint">Par défaut, le MJ IA est attendu. OpenAI n’est pas obligatoire : Ollama, LM Studio, llama.cpp ou un endpoint compatible peuvent être validés. Après création, le studio est verrouillé et la session passe en salle d’attente ou vers /player.</p>
+          </form>
+          <div id="recent-sessions" class="recent-list hidden"></div>
+        </section>
+
+        <section class="panel hidden launch-room-panel" id="launch-room-panel">
+          <div class="flow-stepper active-launch"><span class="flow-step done">1 · Génération</span><span class="flow-step active">2 · Salle d’attente</span><span class="flow-step">3 · Table</span></div>
+          <h2>Salle d’attente de la table</h2>
+          <p class="hint">La partie est créée. Les paramètres de lancement ne sont plus modifiables ici. Les joueurs rejoignent, votent si nécessaire, discutent, puis passent vers la création de personnage ou la première scène.</p>
+          <div id="launch-room-summary" class="summary-card"></div>
+          <div id="launch-room-party-code" class="summary-card launch-room-party-code"></div>
+          <div id="launch-room-countdown" class="summary-card launch-room-countdown hidden" aria-live="assertive"></div>
+          <div id="launch-room-progress" class="summary-card launch-room-ambience-progress"></div>
+          <div id="launch-room-provider-stream" class="summary-card launch-room-provider-stream hidden" aria-live="polite"></div>
+          <div id="launch-room-provider-recovery" class="summary-card provider-recovery-card hidden"></div>
+          <section class="prep-section launch-room-corridor" id="launch-room-corridor">
+            <h3>Le salon des joueurs</h3>
+            <p class="hint">État des joueurs, décisions de groupe éventuelles et passage vers la première scène. Les choix déjà validés par l’hôte restent appliqués.</p>
+            <div id="launch-room-phase-status" class="recent-list"></div>
+            <div id="launch-room-vote-status" class="recent-list"></div>
+            <label>
+              <span>Code gérant</span>
+              <input type="password" autocomplete="off" id="launch-room-manager-code" placeholder="code gérant" />
+              <small class="field-truth">Prérempli après création quand le navigateur est l’hôte. Requis pour changer de phase.</small>
+            </label>
+            <div class="button-row compact-buttons launch-room-actions">
+              <button type="button" id="launch-room-phase-world" class="secondary small-button">Vote univers</button>
+              <button type="button" id="launch-room-phase-rules" class="secondary small-button">Vote règles</button>
+              <button type="button" id="launch-room-phase-build" class="secondary small-button">Création personnage</button>
+              <button type="button" id="launch-room-phase-ready" class="secondary small-button">Vérifier prêts</button>
+              <button type="button" id="launch-room-phase-play" class="small-button">Première scène</button>
+            </div>
+          </section>
+          <section class="prep-section"><h3>Chat de salle</h3><div id="launch-room-chat" class="recent-list"></div><label><span>Message hôte</span><textarea id="launch-room-chat-input" rows="3" placeholder="Message aux joueurs…"></textarea></label><button type="button" id="launch-room-chat-send" class="secondary">Envoyer</button></section>
+        </section>
+
+        <section class="panel hidden" id="play-panel">
+          <div class="play-header">
+            <div>
+              <div class="eyebrow" id="session-meta">No active session</div>
+              <h2 id="scene-title">Scene</h2>
+              <div class="campaign-line" id="campaign-line"></div>
+            </div>
+            <div class="pill-row">
+              <span class="pill" id="world-pill">World</span>
+              <span class="pill" id="rules-pill">Rules</span>
+              <span class="pill" id="scenario-pill">Scenario</span>
+            </div>
+            <div class="play-shell-controls button-row compact-buttons">
+              <button type="button" id="toggle-setup-panel" class="secondary small-button">Setup verrouillé</button>
+              <button type="button" id="toggle-table-details" class="secondary small-button">Show table details</button>
+              <button type="button" id="toggle-regie-panels" class="secondary small-button">Show regie</button>
+            </div>
+          </div>
+          <div class="play-grid">
+            <div class="transcript-panel">
+              <div id="play-runtime-activity" class="summary-card runtime-activity-banner hidden"></div>
+              <div id="transcript" class="transcript"></div>
+              <form id="action-form" class="action-form">
+                <label>
+                  <span>Speaker</span>
+                  <select id="actor-select" name="actorId"></select>
+                </label>
+                <details class="prep-subsection composer-aids" id="composer-aids-panel">
+                  <summary>Optional play aids</summary>
+                  <div class="form-grid compact">
+                    <label>
+                      <span>Structured aid (optional)</span>
+                      <select id="action-select" name="actionId"></select>
+                    </label>
+                    <label>
+                      <span>Mechanical target</span>
+                      <select id="target-actor-select" name="targetActorId"></select>
+                    </label>
+                    <label>
+                      <span>Addressed to (public by default)</span>
+                      <select id="addressed-actor-select" name="addressedToActorId"></select>
+                    </label>
+                    <label>
+                      <span>Quick roll</span>
+                      <select id="quick-roll">
+                        <option value="">No explicit roll</option>
+                        <option value="1d20+1|search">Search (d20)</option>
+                        <option value="1d20+1|attack">Attack (d20)</option>
+                        <option value="1d20+1|parley">Parley (d20)</option>
+                        <option value="2d6+1|search">Search (2d6)</option>
+                        <option value="2d6+1|attack">Attack (2d6)</option>
+                        <option value="2d6+1|parley">Parley (2d6)</option>
+                        <option value="1d6+1|search">Search (d6)</option>
+                        <option value="1d100|search">Search (d100)</option>
+                      </select>
+                    </label>
+                  </div>
+                </details>
+                <div id="action-legality-hint" class="hint" style="margin-bottom:8px">Free declaration is primary. Optional play aids stay folded unless they are useful.</div>
+                <div id="action-turn-indicator" class="hint action-turn-indicator">Free scene by default: speaking stays open, while resolved actions still pass through runtime arbitration.</div>
+                <label>
+                  <span>Intent</span>
+                  <textarea id="action-text" name="text" rows="3" placeholder="Say what the selected actor says or tries to do. Speech stays free; concrete risky attempts still go through arbitration."></textarea>
+                </label>
+                <div id="action-mode-hint" class="hint">Detected mode: declaration. The runtime will treat this as a candidate action unless it clearly reads as table talk or spoken roleplay. Addressing a character does not make the exchange private by itself.</div>
+                <div class="voice-row">
+                  <button type="button" id="voice-dictate" class="secondary small-button">🎙️ Dictate</button>
+                  <button type="button" id="voice-stop" class="secondary small-button">Stop</button>
+                  <label class="voice-toggle"><input type="checkbox" id="voice-autospeak" /> Read GM aloud</label>
+                  <span id="voice-status" class="hint inline-hint">Browser voice idle.</span>
+                </div>
+                <div class="button-row">
+                  <button type="submit">Send declaration</button>
+                  <button type="button" id="advance-ai">Advance AI turn</button>
+                  <button type="button" id="refresh-session">Reload session</button>
+                </div>
+              </form>
+            </div>
+            <aside class="sidebar-panel">
+              <div class="stat-block contextual-block" id="scene-clocks-block">
+                <h3>Scene clocks</h3>
+                <div id="clocks"></div>
+              </div>
+              <div class="stat-block contextual-block" id="objective-block">
+                <h3>Objective</h3>
+                <p id="objective"></p>
+              </div>
+              <div class="stat-block contextual-block" id="danger-block">
+                <h3>Danger</h3>
+                <p id="danger"></p>
+              </div>
+              <div class="stat-block contextual-block" id="scene-tags-block">
+                <h3>Scene tags</h3>
+                <div id="scene-tags" class="chip-row"></div>
+              </div>
+              <div class="stat-block contextual-block" id="initiative-block">
+                <h3>Initiative</h3>
+                <div id="turn-order"></div>
+              </div>
+              <div class="stat-block secondary-play-block" id="cast-block">
+                <h3>Cast</h3>
+                <div id="cast-list"></div>
+              </div>
+              <div class="stat-block secondary-play-block" id="table-sync-block">
+                <h3>Table sync</h3>
+                <div class="button-row compact-buttons">
+                  <input id="seat-display-name" type="text" placeholder="seat name" />
+                  <button type="button" id="join-seat" class="secondary small-button">Join selected actor</button>
+                  <button type="button" id="refresh-sync" class="secondary small-button">Refresh sync</button>
+                </div>
+                <div id="table-sync-view" class="recent-list"></div>
+              </div>
+              <div class="stat-block secondary-play-block" id="lobby-block">
+                <h3>Lobby / pré-partie</h3>
+                <div id="lobby-summary" class="recent-list"></div>
+                <div class="button-row compact-buttons">
+                  <input id="lobby-manager-code" type="text" placeholder="code gérant" />
+                  <button type="button" id="lobby-refresh" class="secondary small-button">Refresh lobby</button>
+                </div>
+                <div class="button-row compact-buttons">
+                  <button type="button" id="lobby-phase-world" class="secondary small-button">Vote univers</button>
+                  <button type="button" id="lobby-phase-rules" class="secondary small-button">Valider règles</button>
+                  <button type="button" id="lobby-phase-build" class="secondary small-button">Créa persos</button>
+                  <button type="button" id="lobby-phase-ready" class="secondary small-button">Prêts ?</button>
+                  <button type="button" id="lobby-phase-play" class="secondary small-button">Lancer</button>
+                </div>
+              </div>
+              <div class="stat-block" id="dice-tray-block">
+                <h3>Dice tray</h3>
+                <div class="stacked-form compact-stack">
+                  <div class="dice-controls">
+                    <input id="dice-formula" type="text" value="1d20+1" placeholder="1d20+1" />
+                    <input id="dice-label" type="text" placeholder="attack / search / save" />
+                  </div>
+                  <div class="button-row compact-buttons">
+                    <select id="dice-visibility">
+                      <option value="public">Public table roll</option>
+                      <option value="secret_gm">Secret GM roll</option>
+                    </select>
+                    <button type="button" id="roll-dice">Roll on table</button>
+                    <button type="button" id="request-roll" class="secondary small-button">Request roll</button>
+                    <button type="button" id="roll-d20" class="secondary small-button">d20</button>
+                    <button type="button" id="roll-2d6" class="secondary small-button">2d6</button>
+                  </div>
+                  <div class="hint" style="margin:6px 0 8px">Pending public roll requests stay clickable here so players can launch the exact jet asked by the MJ. Free public rolls remain visible, but wrong dice stay unbound and do not settle a request.</div>
+                  <div id="pending-roll-requests" class="recent-list"></div>
+                  <div id="dice-tray" class="dice-tray"></div>
+                  <div id="dice-history" class="recent-list"></div>
+                </div>
+              </div>
+              <div class="stat-block secondary-play-block" id="scene-sketch-block">
+                <h3>Scene sketch</h3>
+                <div class="button-row compact-buttons">
+                  <button type="button" id="capture-sketch">Capture sketch</button>
+                  <button type="button" id="refresh-sketch" class="secondary small-button">Refresh gallery</button>
+                </div>
+                <div id="scene-sketch-stage" class="scene-sketch-stage">No sketch captured yet.</div>
+                <div id="scene-sketch-gallery" class="recent-list"></div>
+              </div>
+              <div class="stat-block secondary-play-block" id="save-slots-block">
+                <h3>Save slots</h3>
+                <div class="stacked-form compact-stack">
+                  <input id="slot-name" type="text" placeholder="manual save" />
+                  <textarea id="slot-note" rows="2" placeholder="Optional note"></textarea>
+                  <button type="button" id="save-slot">Create save slot</button>
+                  <div id="slot-list" class="recent-list"></div>
+                </div>
+              </div>
+              <div class="stat-block">
+                <h3>Campaign assets</h3>
+                <button type="button" id="load-assets" class="secondary small-button">Refresh asset library</button>
+                <pre id="assets-view">Assets hidden until requested.</pre>
+              </div>
+              <div class="stat-block">
+                <h3>GM assist bundle</h3>
+                <p class="hint">Useful for human-facilitated or co-Meneur de jeus. Keeps one table-facing GM voice without collapsing world, campaign, rules, perception, and NPC duties into one opaque prompt.</p>
+                <div class="button-row compact-buttons">
+                  <button type="button" id="load-gm-assist" class="secondary small-button">Refresh GM assist</button>
+                </div>
+                <div id="gm-assist-view" class="recent-list">GM assist hidden until requested.</div>
+              </div>
+              <div class="stat-block regie-play-block" id="world-continuity-regie-block">
+                <h3>Monde, temps et changement de scène</h3>
+                <p class="hint">Transition autoritative : archive la scène en cours, fait avancer le temps, laisse agir les fronts et PNJ hors champ, puis reconstruit le lieu d’arrivée sans effacer ses conséquences.</p>
+                <div class="stacked-form compact-stack">
+                  <label><span>Lieu d’arrivée</span><input id="scene-transition-location" type="text" placeholder="Nom du lieu" /></label>
+                  <label><span>Temps écoulé (minutes)</span><input id="scene-transition-minutes" type="number" min="0" max="43200" step="15" value="60" /></label>
+                  <label><span>Nouvel objectif (facultatif)</span><input id="scene-transition-objective" type="text" placeholder="Objectif de la nouvelle scène" /></label>
+                  <label><span>Nouveau danger (facultatif)</span><input id="scene-transition-danger" type="text" placeholder="Pression visible de la nouvelle scène" /></label>
+                  <label><span>Raison / mode de passage</span><textarea id="scene-transition-reason" rows="2" placeholder="trajet, repos, ellipse, poursuite…"></textarea></label>
+                  <button type="button" id="transition-scene-authoritative" class="secondary small-button">Faire passer le temps et ouvrir la scène</button>
+                  <div id="world-continuity-regie-status" class="recent-list hint">Aucune transition inter-scène demandée depuis cette interface.</div>
+                </div>
+              </div>
+              <div class="stat-block regie-play-block" id="gm-regie-block">
+                <h3>GM regie</h3>
+                <p class="hint">Live AI MJ console: inspect role routing, steer per-role provider/model overrides, guide NPC mediation, and inspect seat-private views without bypassing the GM facade. The MJ stays a single table-facing AI voice even when the hidden stack is split into world, campaign, rules, NPC, and narrator roles.</p>
+                <div class="button-row compact-buttons">
+                  <button type="button" id="load-gm-regie" class="secondary small-button">Refresh regie</button>
+                  <button type="button" id="save-director-runtime" class="secondary small-button">Apply AI runtime changes</button>
+                </div>
+                <div id="gm-regie-summary" class="recent-list"></div>
+                <section class="prep-section generation-cost-live-card">
+                  <h4>Coût génératif en cours de partie</h4>
+                  <p class="hint">Change le plafond des prochains appels sans réécrire l’historique ni remettre les compteurs à zéro.</p>
+                  <div class="form-grid compact">
+                    <label><span>Profil actif</span><select id="regie-generation-cost-profile"><option value="economy">Économie</option><option value="balanced">Équilibré</option><option value="rich">Riche</option></select></label>
+                    <button type="button" id="apply-generation-cost-profile" class="secondary small-button">Appliquer aux prochains appels</button>
+                  </div>
+                  <div id="generation-cost-live-status" class="recent-list"></div>
+                </section>
+                <div id="runtime-telemetry-legend" class="recent-list"></div>
+                <div class="form-grid compact">
+                  <label>
+                    <span>Allocation mode</span>
+                    <select id="regie-allocation-mode"></select>
+                  </label>
+                  <label>
+                    <span>Active AI role</span>
+                    <select id="regie-active-role"></select>
+                  </label>
+                  <label class="checkbox-card">
+                    <span>Auto-unload idle AI roles</span>
+                    <input id="regie-auto-unload" type="checkbox" checked />
+                  </label>
+                </div>
+                <div>
+                  <strong>Rôles IA gardés en mémoire</strong>
+                  <div id="regie-warm-role-list" class="chip-grid"></div>
+                </div>
+                <div class="form-grid compact">
+                  <label>
+                    <span>Routing mode</span>
+                    <select id="regie-routing-mode"></select>
+                  </label>
+                  <div class="stacked-form compact-stack">
+                    <span>Provider IA pool</span>
+                    <button type="button" id="regie-add-provider-slot" class="secondary small-button">Add runtime slot</button>
+                  </div>
+                </div>
+                <div id="regie-provider-pool-list" class="director-role-grid"></div>
+                <div id="regie-slot-readiness-summary" class="recent-list"></div>
+                <div id="regie-slot-launch-reachability-summary" class="recent-list"></div>
+                <div id="regie-slot-runtime-reachability-summary" class="recent-list"></div>
+                <div id="regie-slot-model-truth-summary" class="recent-list"></div>
+                <div id="regie-cockpit-summary" class="recent-list"></div>
+                <div id="regie-cockpit-flow" class="recent-list"></div>
+                <div id="regie-cockpit-followup" class="recent-list"></div>
+                <div id="regie-cockpit-warnings" class="recent-list"></div>
+                <div id="regie-cockpit-actions" class="recent-list"></div>
+                <div id="regie-cockpit-preview" class="recent-list"></div>
+                <div id="regie-cockpit-commit" class="recent-list"></div>
+                <div id="regie-cockpit-post-commit" class="recent-list"></div>
+                <div id="regie-cockpit-reread" class="recent-list"></div>
+                <div id="regie-cockpit-writeback-note" class="recent-list"></div>
+                <div class="form-grid compact">
+                  <label class="checkbox-card">
+                    <span>AI player RAG</span>
+                    <input id="regie-actor-rag-ai-enabled" type="checkbox" />
+                  </label>
+                  <label>
+                    <span>Player RAG mode</span>
+                    <select id="regie-actor-rag-ai-mode"></select>
+                  </label>
+                  <label>
+                    <span>Player top K</span>
+                    <input id="regie-actor-rag-ai-topk" type="number" min="0" max="12" value="0" />
+                  </label>
+                  <label class="checkbox-card">
+                    <span>NPC RAG</span>
+                    <input id="regie-actor-rag-npc-enabled" type="checkbox" />
+                  </label>
+                  <label>
+                    <span>NPC RAG mode</span>
+                    <select id="regie-actor-rag-npc-mode"></select>
+                  </label>
+                  <label>
+                    <span>NPC top K</span>
+                    <input id="regie-actor-rag-npc-topk" type="number" min="0" max="12" value="0" />
+                  </label>
+                </div>
+                <div class="form-grid compact">
+                  <label>
+                    <span>Scene speaker mode</span>
+                    <select id="regie-scene-routing-mode"></select>
+                  </label>
+                  <label>
+                    <span>Visible AI voices</span>
+                    <select id="regie-max-visible-speakers">
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                    </select>
+                  </label>
+                  <label class="checkbox-card">
+                    <span>Allow secondary visible voice</span>
+                    <input id="regie-allow-secondary-speaker" type="checkbox" />
+                  </label>
+                  <label>
+                    <span>NPC direct speech</span>
+                    <select id="regie-npc-direct-speech"></select>
+                  </label>
+                  <label>
+                    <span>Companion direct speech</span>
+                    <select id="regie-companion-direct-speech"></select>
+                  </label>
+                  <label>
+                    <span>AI player initiative</span>
+                    <select id="regie-ai-player-initiative"></select>
+                  </label>
+                  <label class="checkbox-card">
+                    <span>AI TTS seam</span>
+                    <input id="regie-audio-tts-seam" type="checkbox" />
+                  </label>
+                  <label class="checkbox-card">
+                    <span>Player voice seam</span>
+                    <input id="regie-audio-player-voice" type="checkbox" />
+                  </label>
+                  <label>
+                    <span>Preload voices</span>
+                    <input id="regie-audio-preload-voices" type="number" min="0" max="2" value="1" />
+                  </label>
+                </div>
+                <div id="director-runtime-cards" class="director-role-grid"></div>
+                <details class="prep-subsection">
+                  <summary>Raw regie artifact</summary>
+                  <pre id="gm-regie-view">GM regie hidden until requested.</pre>
+                </details>
+              </div>
+              <div class="stat-block regie-play-block" id="npc-regie-block">
+                <h3>Live NPC regie</h3>
+                <p class="hint">Tune live NPC posture without letting them bypass the MJ. Prompts here are guidance for the AI NPC director and the table-facing presenter, not direct dialogue output.</p>
+                <form id="npc-regie-form" class="stacked-form compact-stack">
+                  <div class="button-row compact-buttons">
+                    <select id="npc-regie-select"><option value="">Select NPC</option></select>
+                    <button type="button" id="load-npc-regie" class="secondary small-button">Load NPC</button>
+                    <button type="button" id="save-npc-regie" class="secondary small-button">Apply NPC live override</button>
+                  </div>
+                  <div class="form-grid compact">
+                    <label class="checkbox-card">
+                      <span>NPC active in live direction</span>
+                      <input id="npc-enabled" type="checkbox" checked />
+                    </label>
+                    <label>
+                      <span>Temperament</span>
+                      <input id="npc-temperament" type="text" placeholder="guarded, reckless, devout..." />
+                    </label>
+                    <label>
+                      <span>Mediation</span>
+                      <select id="npc-mediation"></select>
+                    </label>
+                    <label>
+                      <span>Agenda</span>
+                      <textarea id="npc-agenda" rows="3" placeholder="Protect the relic, delay the table, secure escape..."></textarea>
+                    </label>
+                    <label>
+                      <span>Prompt override</span>
+                      <textarea id="npc-prompt-override" rows="3" placeholder="Speak as if every answer costs leverage or blood."></textarea>
+                    </label>
+                    <label>
+                      <span>MJ notes</span>
+                      <textarea id="npc-gm-notes" rows="3" placeholder="Keep this NPC wary, withholding, and useful for delayed reveals."></textarea>
+                    </label>
+                  </div>
+                </form>
+              </div>
+              <div class="stat-block regie-play-block" id="private-view-block">
+                <h3>Seat-private view inspector</h3>
+                <p class="hint">Inspect one seat or actor-filtered view while preserving GM mediation at the table. Useful for whispers, stealth, and partial perception.</p>
+                <div class="button-row compact-buttons">
+                  <select id="private-view-option"><option value="">Select seat / actor view</option></select>
+                  <button type="button" id="load-private-view" class="secondary small-button">Load private view</button>
+                </div>
+                <div id="private-view-summary" class="recent-list"></div>
+                <pre id="private-view-output">Private view hidden until requested.</pre>
+              </div>
+              <div class="stat-block secondary-play-block" id="last-resolution-block">
+                <h3>Last resolution</h3>
+                <pre id="last-resolution">No roll yet.</pre>
+              </div>
+              <details class="stat-block regie-play-block" id="debug-block">
+                <summary>Hidden engine debug</summary>
+                <div class="button-row compact-buttons">
+                  <button type="button" id="load-debug" class="secondary small-button">Refresh debug</button>
+                  <button type="button" id="load-graph" class="secondary small-button">Graph artifact</button>
+                </div>
+                <pre id="graph-view">Graph hidden until requested.</pre>
+                <pre id="debug-view">Debug hidden until requested.</pre>
+              </details>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="legacy-setup-qa-contract">
+      <select><option value="ai_gm" selected>AI GM</option></select>
+    </template>
+    <dialog id="campaign-resume-dialog" aria-labelledby="campaign-resume-title">
+      <form method="dialog" id="campaign-resume-form"><h2 id="campaign-resume-title">Reprendre la préparation</h2><p>Le code gérant protège l’accès à la régie de cette partie.</p><label>Code gérant<input id="campaign-resume-code" type="password" autocomplete="off" required /></label><div class="button-row"><button type="submit">Reprendre</button><button type="button" class="secondary" id="campaign-resume-cancel">Annuler</button></div></form>
+    </dialog>
+    <script src="/play-assets/play.js" defer></script>
+    <script src="/play-assets/campaign-ui.js" defer></script>
+    <script src="/play-assets/provider-settings.js" defer></script>
+  </body>
+</html>

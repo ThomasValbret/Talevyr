@@ -1,0 +1,121 @@
+{
+  "observedUtc": "2026-11-18T09:41:22.781677+00:00",
+  "firstPreparation": [
+    {
+      "id": "421effe6c87044c48ec508c16d1c079b",
+      "phase": "scenario_plan",
+      "status": "completed",
+      "modelRequested": "gpt-6-luna",
+      "modelServed": "gpt-6-luna",
+      "tier": "flex",
+      "usage": {
+        "prompt_tokens": 78,
+        "completion_tokens": 34,
+        "total_tokens": 112,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "estimatedNusd": 18250,
+      "heldNusd": 0,
+      "started": "2026-11-18T09:36:08.915184+00:00",
+      "ended": "2026-11-18T09:36:12.707443+00:00"
+    },
+    {
+      "id": "95ba37b5a20f4c888046f64b85144cc0",
+      "phase": "scenario_plan",
+      "status": "completed",
+      "modelRequested": "gpt-6-luna",
+      "modelServed": "gpt-6-luna",
+      "tier": "flex",
+      "usage": {
+        "prompt_tokens": 4113,
+        "completion_tokens": 1819,
+        "total_tokens": 5932,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 4110,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "estimatedNusd": 968875,
+      "heldNusd": 0,
+      "started": "2026-11-18T09:36:13.163922+00:00",
+      "ended": "2026-11-18T09:36:34.489295+00:00"
+    },
+    {
+      "id": "b245cba2dd4d430ebe7374632e7f94ea",
+      "phase": "npc_and_cast",
+      "status": "completed",
+      "modelRequested": "gpt-6-luna",
+      "modelServed": "gpt-6-luna",
+      "tier": "flex",
+      "usage": {
+        "prompt_tokens": 3247,
+        "completion_tokens": 459,
+        "total_tokens": 3706,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3244,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "estimatedNusd": 520625,
+      "heldNusd": 0,
+      "started": "2026-11-18T09:36:34.760977+00:00",
+      "ended": "2026-11-18T09:36:59.073949+00:00"
+    },
+    {
+      "id": "0a6541ac3e224af59be495fda2443a0f",
+      "phase": "opening_frame",
+      "status": "completed",
+      "modelRequested": "gpt-6-luna",
+      "modelServed": "gpt-6-luna",
+      "tier": "flex",
+      "usage": {
+        "prompt_tokens": 5667,
+        "completion_tokens": 530,
+        "total_tokens": 6197,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 5664,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "estimatedNusd": 840875,
+      "heldNusd": 0,
+      "started": "2026-11-18T09:36:59.503657+00:00",
+      "ended": "2026-11-18T09:37:28.399198+00:00"
+    }
+  ],
+  "knownEstimatedNusd": 2348625,
+  "heldNusd": 0,
+  "real": true,
+  "notSupplierInvoice": true
+}

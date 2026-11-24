@@ -1,0 +1,14 @@
+✔ real page displays native sheet and blocks incomplete budget (172.086459ms)
+✔ balanced edits revoke ready and persist before confirmation (190.724998ms)
+✔ imposed and random modes lock only the intended controls (125.734332ms)
+✔ preview failure restores editable controls and safe labels (111.870143ms)
+✔ pending draft survives refresh and stale server revision prevents silent overwrite (73.379019ms)
+✔ unsaved biography cannot be overwritten while applying a mechanical draft (101.857355ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1101.125564

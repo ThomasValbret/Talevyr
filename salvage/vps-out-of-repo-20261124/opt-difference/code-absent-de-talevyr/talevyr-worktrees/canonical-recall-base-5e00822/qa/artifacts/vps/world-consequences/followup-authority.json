@@ -1,0 +1,159 @@
+{
+  "sha": "bf815394da28c9ac372b5165a6e3f9c76355a678",
+  "denials": [
+    {
+      "kind": "Old branch command replay after restore",
+      "status": 409,
+      "effect": "No redirection, no inference"
+    },
+    {
+      "kind": "Actor substitution with Bob capability",
+      "status": 403
+    },
+    {
+      "who": "alice",
+      "surface": "/regie",
+      "status": 403
+    },
+    {
+      "who": "alice",
+      "surface": "/regie/export.json",
+      "status": 403
+    },
+    {
+      "who": "alice",
+      "surface": "/regie/export.html",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "surface": "/regie",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "surface": "/regie/export.json",
+      "status": 403
+    },
+    {
+      "who": "bob",
+      "surface": "/regie/export.html",
+      "status": 403
+    }
+  ],
+  "denialReadsNoMutationOrInference": true,
+  "laterNegotiation": {
+    "request": {
+      "id": "rq_5c04cbac89114f0caed0e230c3c25f44",
+      "actorId": "player_human_1",
+      "formula": "1d20",
+      "label": "parley",
+      "difficulty": "opposed",
+      "stat": "presence",
+      "skill": "communication",
+      "status": "pending"
+    },
+    "socialResolutionFrame": {
+      "sheetGrounded": true,
+      "kind": "social_opposed_resolution",
+      "resolutionKind": "opposed_check",
+      "rulesetId": "graphwrite_adventure",
+      "rulesetFamily": "d20",
+      "attemptKind": "social_attempt",
+      "attemptSubtype": "negotiation",
+      "stakes": "social_leverage",
+      "referencePolicy": "public_offense_secret_defense",
+      "targetSocialPosture": {
+        "attitude": "favorable",
+        "pressureState": "fearful",
+        "dominantLever": "duty",
+        "commitmentStrength": "fanatic",
+        "stakesLevel": "high",
+        "detailLevel": "major",
+        "source": "derived_plus_canonical_relationship",
+        "canonicalRelationship": {
+          "trust": 1,
+          "stance": "warm",
+          "conflict": "",
+          "source": "commitment_fulfilled"
+        }
+      },
+      "postureAdjustment": {
+        "totalModifier": 2,
+        "reasons": [
+          "attitude:favorable:-1",
+          "pressure:fearful:-1",
+          "commitment:fanatic:+2",
+          "stakes:high:+2"
+        ]
+      },
+      "offenseProfile": {
+        "actorId": "player_human_1",
+        "actorName": "Bram Drake",
+        "stat": "presence",
+        "skill": "communication",
+        "modifier": 0,
+        "formula": "1d20",
+        "visibility": "public"
+      },
+      "defenseProfile": {
+        "actorId": "npc_1",
+        "actorName": "Aster Quill",
+        "stat": "wits",
+        "skill": "resolve",
+        "baseModifier": 1,
+        "postureModifier": 2,
+        "modifier": 3,
+        "formula": "1d20+3",
+        "visibility": "secret_gm",
+        "resolution": "backend_secret_roll"
+      },
+      "outcomeMapping": {
+        "success": "The target yields, slips, or reveals more than intended.",
+        "mixed_success": "The target gives ground, but only partially or at a cost.",
+        "failure": "The target resists, stalls, or turns the pressure back."
+      }
+    },
+    "canonicalRelationship": [
+      {
+        "actorIds": [
+          "npc_1",
+          "player_human_1"
+        ],
+        "conflict": "",
+        "family": "relationship",
+        "id": "npc-1-player-human-1",
+        "lastCommitmentId": "limited-help",
+        "perspectives": {
+          "npc_1": {
+            "conflict": "",
+            "lastCommitmentId": "limited-help",
+            "lastOutcome": "",
+            "lastResponseShape": "",
+            "pressure": "",
+            "relation": "",
+            "source": "commitment_fulfilled",
+            "stance": "warm",
+            "trust": 1
+          },
+          "player_human_1": {
+            "conflict": "",
+            "lastCommitmentId": "",
+            "lastOutcome": "",
+            "lastResponseShape": "",
+            "pressure": "",
+            "relation": "",
+            "source": "legacy_or_unspecified",
+            "stance": "working",
+            "trust": 0
+          }
+        },
+        "stance": "warm",
+        "trust": 1,
+        "updatedAt": "2026-11-17T14:46:18.389134Z"
+      }
+    ],
+    "humanRollNotTriggered": true
+  },
+  "realProviderAttempts": 0
+}

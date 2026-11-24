@@ -1,0 +1,1345 @@
+{
+  "id": "sunfall_starter_party",
+  "title": "Sunfall Starter Party",
+  "description": "A balanced high-fantasy starter roster for quick campaign bootstrap.",
+  "worldId": "sunfall_realms_high_fantasy",
+  "rulesetId": "d20_light",
+  "playerCharacters": [
+    {
+      "id": "pc_lyra",
+      "name": "Lyra Fen",
+      "role": "player character",
+      "archetype": "Ranger",
+      "look": "travel-worn",
+      "species": "Human",
+      "stats": {
+        "might": 1,
+        "agility": 2,
+        "grit": 1,
+        "wits": 0,
+        "presence": 0
+      },
+      "inventory": [
+        "matériel de voyage"
+      ],
+      "type": "human",
+      "level": 1,
+      "rulesProfile": {
+        "id": "heroic_d20",
+        "label": "Heroic D20",
+        "family": "d20",
+        "resolutionModel": "roll_high_vs_dc",
+        "targetNumberStyle": "dc_or_ac",
+        "primaryDie": "d20",
+        "supportDice": [
+          "d2",
+          "d4",
+          "d6",
+          "d8",
+          "d10",
+          "d12"
+        ],
+        "initiativeFormula": "1d20+0",
+        "advancementModel": "level_based",
+        "genreFit": [
+          "heroic_fantasy",
+          "dungeon_expedition",
+          "adventure_quest"
+        ],
+        "characterColumns": [
+          "attributes",
+          "perks",
+          "skills",
+          "powers"
+        ],
+        "attributeLabel": "Attributes",
+        "attributes": {
+          "scale": "score_1_20",
+          "cap": 20,
+          "labels": [
+            "Strength",
+            "Dexterity",
+            "Constitution",
+            "Intelligence",
+            "Wisdom",
+            "Charisma"
+          ],
+          "derivedRule": "modifier = floor((score-10)/2)",
+          "influencedBy": [
+            "species",
+            "background",
+            "age"
+          ]
+        },
+        "perkLabel": "Perks / feats",
+        "perkScale": {
+          "cap": 3,
+          "advancement": "choice_every_4_levels"
+        },
+        "skillLabel": "Skills",
+        "skillScale": {
+          "mode": "bonus",
+          "cap": 10,
+          "linkedAttributeMultiplier": 2
+        },
+        "powerLabel": "Spells / class powers",
+        "powerScale": {
+          "mode": "active_features",
+          "cap": 5
+        },
+        "resourceTracks": [
+          {
+            "id": "health",
+            "label": "Health",
+            "kind": "harm_track",
+            "default": 6
+          },
+          {
+            "id": "survival",
+            "label": "Supply / survival",
+            "kind": "pressure_track",
+            "default": 3
+          }
+        ],
+        "ancestryFamilies": [
+          "fantasy"
+        ],
+        "defaultSpecies": [
+          "Human",
+          "Elf",
+          "Dwarf",
+          "Halfling",
+          "Half-Elf",
+          "Orc",
+          "Fair Folk"
+        ],
+        "sheetPrinciple": "Heroic adventurers rely on six broad attributes, trained skills, and class-like active powers.",
+        "rulesetId": "d20_light",
+        "rulesetTitle": "D20 Light",
+        "sceneTags": [
+          "d20",
+          "frontline"
+        ],
+        "diceExpression": "1d20"
+      },
+      "derivedStats": {
+        "might": 12,
+        "agility": 14,
+        "grit": 13,
+        "wits": 11,
+        "presence": 11
+      },
+      "resources": [
+        {
+          "id": "health",
+          "label": "Health",
+          "kind": "harm_track",
+          "default": 6,
+          "current": 6,
+          "max": 6
+        },
+        {
+          "id": "survival",
+          "label": "Supply / survival",
+          "kind": "pressure_track",
+          "default": 3,
+          "current": 3,
+          "max": 3
+        },
+        {
+          "id": "character_effort",
+          "label": "Effort",
+          "kind": "ability_track",
+          "current": 2,
+          "max": 2
+        }
+      ],
+      "progression": {
+        "level": 1
+      },
+      "equipment": {
+        "equipped": [
+          "matériel de voyage"
+        ],
+        "bag": []
+      },
+      "initiativeBonus": 2,
+      "rulesSheet": {
+        "version": "talevyr_sheet_v1",
+        "columns": [
+          "attributes",
+          "skills",
+          "perks",
+          "powers"
+        ],
+        "family": "d20",
+        "profileId": "heroic_d20",
+        "profileLabel": "Heroic D20",
+        "attributes": [
+          {
+            "id": "strength",
+            "name": "Force",
+            "stat": "might",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 12,
+            "originBonus": 0,
+            "value": 12
+          },
+          {
+            "id": "dexterity",
+            "name": "Adresse",
+            "stat": "agility",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 14,
+            "originBonus": 0,
+            "value": 14
+          },
+          {
+            "id": "constitution",
+            "name": "Endurance",
+            "stat": "grit",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 13,
+            "originBonus": 0,
+            "value": 13
+          },
+          {
+            "id": "intelligence",
+            "name": "Analyse",
+            "stat": "wits",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 11,
+            "originBonus": 0,
+            "value": 11
+          },
+          {
+            "id": "wisdom",
+            "name": "Vigilance",
+            "stat": "wits",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 11,
+            "originBonus": 0,
+            "value": 11
+          },
+          {
+            "id": "charisma",
+            "name": "Présence",
+            "stat": "presence",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 11,
+            "originBonus": 0,
+            "value": 11
+          }
+        ],
+        "skills": [
+          {
+            "id": "combat",
+            "name": "Armes",
+            "stat": "might",
+            "attributeId": "strength",
+            "attributeContribution": 1,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 1,
+            "cap": 10
+          },
+          {
+            "id": "athletics",
+            "name": "Athlétisme",
+            "stat": "agility",
+            "attributeId": "dexterity",
+            "attributeContribution": 2,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 2,
+            "cap": 10
+          },
+          {
+            "id": "perception",
+            "name": "Vigilance",
+            "stat": "wits",
+            "attributeId": "wisdom",
+            "attributeContribution": 0,
+            "training": 2,
+            "perkBonus": 0,
+            "value": 2,
+            "cap": 10
+          },
+          {
+            "id": "investigation",
+            "name": "Savoirs",
+            "stat": "wits",
+            "attributeId": "intelligence",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "stealth",
+            "name": "Discrétion",
+            "stat": "agility",
+            "attributeId": "dexterity",
+            "attributeContribution": 2,
+            "training": 2,
+            "perkBonus": 1,
+            "value": 5,
+            "cap": 10
+          },
+          {
+            "id": "social",
+            "name": "Négociation",
+            "stat": "presence",
+            "attributeId": "charisma",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "survival",
+            "name": "Survie",
+            "stat": "grit",
+            "attributeId": "wisdom",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "resistance",
+            "name": "Résistance",
+            "stat": "grit",
+            "attributeId": "constitution",
+            "attributeContribution": 1,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 1,
+            "cap": 10
+          },
+          {
+            "id": "support",
+            "name": "Entraide",
+            "stat": "presence",
+            "attributeId": "charisma",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "special",
+            "name": "Arts du monde",
+            "stat": "wits",
+            "attributeId": "intelligence",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          }
+        ],
+        "perks": [
+          {
+            "id": "profession_training",
+            "name": "Apprentissage — Discrétion",
+            "skillId": "stealth",
+            "bonus": 1,
+            "rank": 1,
+            "description": "Bonus de 1 déjà inclus dans cette compétence."
+          }
+        ],
+        "powers": [
+          {
+            "id": "focused_expertise",
+            "name": "Concentration — Discrétion",
+            "skillId": "stealth",
+            "kind": "technique",
+            "bonus": 1,
+            "cost": 1,
+            "description": "Renforce le prochain jet de cette compétence. Réserve dépensée à l’activation, une seule capacité en attente."
+          }
+        ],
+        "resourceTracks": [
+          {
+            "id": "health",
+            "label": "Health",
+            "kind": "harm_track",
+            "default": 6,
+            "current": 6,
+            "max": 6
+          },
+          {
+            "id": "survival",
+            "label": "Supply / survival",
+            "kind": "pressure_track",
+            "default": 3,
+            "current": 3,
+            "max": 3
+          },
+          {
+            "id": "character_effort",
+            "label": "Effort",
+            "kind": "ability_track",
+            "current": 2,
+            "max": 2
+          }
+        ],
+        "activeAbility": null,
+        "creation": {
+          "budget": 24,
+          "minimums": {
+            "strength": 8,
+            "dexterity": 12,
+            "constitution": 10,
+            "intelligence": 8,
+            "wisdom": 8,
+            "charisma": 8
+          },
+          "level": 1
+        },
+        "ruleGame": {
+          "ruleContract": {
+            "family": "d20"
+          }
+        },
+        "context": {
+          "worldId": "sunfall_realms_high_fantasy",
+          "scenarioId": "",
+          "setting": "fantasy"
+        }
+      },
+      "characterBuild": {
+        "version": "talevyr_sheet_v1",
+        "roleId": "ranger",
+        "speciesId": "human",
+        "level": 1,
+        "allocation": {
+          "strength": 12,
+          "dexterity": 14,
+          "constitution": 13,
+          "intelligence": 11,
+          "wisdom": 11,
+          "charisma": 11
+        },
+        "slot": {},
+        "imposed": false,
+        "revision": 2
+      },
+      "scenarioBond": {
+        "publicBrief": "Votre groupe peut prendre ses repères et préciser ses intentions."
+      },
+      "biography": "Lyra Fen exerce comme ranger dans Sunfall Realms. \n\nVotre groupe peut prendre ses repères et préciser ses intentions.",
+      "playerFacingSummary": "Ranger · Human · Sunfall Realms"
+    },
+    {
+      "id": "pc_tor",
+      "name": "Tor Vale",
+      "role": "player character",
+      "archetype": "Fighter",
+      "look": "scarred",
+      "species": "Dwarf",
+      "stats": {
+        "might": 2,
+        "agility": 1,
+        "grit": 1,
+        "wits": 0,
+        "presence": 0
+      },
+      "inventory": [
+        "matériel de voyage"
+      ],
+      "type": "human",
+      "level": 1,
+      "rulesProfile": {
+        "id": "heroic_d20",
+        "label": "Heroic D20",
+        "family": "d20",
+        "resolutionModel": "roll_high_vs_dc",
+        "targetNumberStyle": "dc_or_ac",
+        "primaryDie": "d20",
+        "supportDice": [
+          "d2",
+          "d4",
+          "d6",
+          "d8",
+          "d10",
+          "d12"
+        ],
+        "initiativeFormula": "1d20+0",
+        "advancementModel": "level_based",
+        "genreFit": [
+          "heroic_fantasy",
+          "dungeon_expedition",
+          "adventure_quest"
+        ],
+        "characterColumns": [
+          "attributes",
+          "perks",
+          "skills",
+          "powers"
+        ],
+        "attributeLabel": "Attributes",
+        "attributes": {
+          "scale": "score_1_20",
+          "cap": 20,
+          "labels": [
+            "Strength",
+            "Dexterity",
+            "Constitution",
+            "Intelligence",
+            "Wisdom",
+            "Charisma"
+          ],
+          "derivedRule": "modifier = floor((score-10)/2)",
+          "influencedBy": [
+            "species",
+            "background",
+            "age"
+          ]
+        },
+        "perkLabel": "Perks / feats",
+        "perkScale": {
+          "cap": 3,
+          "advancement": "choice_every_4_levels"
+        },
+        "skillLabel": "Skills",
+        "skillScale": {
+          "mode": "bonus",
+          "cap": 10,
+          "linkedAttributeMultiplier": 2
+        },
+        "powerLabel": "Spells / class powers",
+        "powerScale": {
+          "mode": "active_features",
+          "cap": 5
+        },
+        "resourceTracks": [
+          {
+            "id": "health",
+            "label": "Health",
+            "kind": "harm_track",
+            "default": 6
+          },
+          {
+            "id": "survival",
+            "label": "Supply / survival",
+            "kind": "pressure_track",
+            "default": 3
+          }
+        ],
+        "ancestryFamilies": [
+          "fantasy"
+        ],
+        "defaultSpecies": [
+          "Human",
+          "Elf",
+          "Dwarf",
+          "Halfling",
+          "Half-Elf",
+          "Orc",
+          "Fair Folk"
+        ],
+        "sheetPrinciple": "Heroic adventurers rely on six broad attributes, trained skills, and class-like active powers.",
+        "rulesetId": "d20_light",
+        "rulesetTitle": "D20 Light",
+        "sceneTags": [
+          "d20",
+          "frontline"
+        ],
+        "diceExpression": "1d20"
+      },
+      "derivedStats": {
+        "might": 14,
+        "agility": 12,
+        "grit": 13,
+        "wits": 11,
+        "presence": 11
+      },
+      "resources": [
+        {
+          "id": "health",
+          "label": "Health",
+          "kind": "harm_track",
+          "default": 6,
+          "current": 6,
+          "max": 6
+        },
+        {
+          "id": "survival",
+          "label": "Supply / survival",
+          "kind": "pressure_track",
+          "default": 3,
+          "current": 3,
+          "max": 3
+        },
+        {
+          "id": "character_effort",
+          "label": "Effort",
+          "kind": "ability_track",
+          "current": 2,
+          "max": 2
+        }
+      ],
+      "progression": {
+        "level": 1
+      },
+      "equipment": {
+        "equipped": [
+          "matériel de voyage"
+        ],
+        "bag": []
+      },
+      "initiativeBonus": 1,
+      "rulesSheet": {
+        "version": "talevyr_sheet_v1",
+        "columns": [
+          "attributes",
+          "skills",
+          "perks",
+          "powers"
+        ],
+        "family": "d20",
+        "profileId": "heroic_d20",
+        "profileLabel": "Heroic D20",
+        "attributes": [
+          {
+            "id": "strength",
+            "name": "Force",
+            "stat": "might",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 14,
+            "originBonus": 0,
+            "value": 14
+          },
+          {
+            "id": "dexterity",
+            "name": "Adresse",
+            "stat": "agility",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 12,
+            "originBonus": 0,
+            "value": 12
+          },
+          {
+            "id": "constitution",
+            "name": "Endurance",
+            "stat": "grit",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 13,
+            "originBonus": 0,
+            "value": 13
+          },
+          {
+            "id": "intelligence",
+            "name": "Analyse",
+            "stat": "wits",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 11,
+            "originBonus": 0,
+            "value": 11
+          },
+          {
+            "id": "wisdom",
+            "name": "Vigilance",
+            "stat": "wits",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 11,
+            "originBonus": 0,
+            "value": 11
+          },
+          {
+            "id": "charisma",
+            "name": "Présence",
+            "stat": "presence",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 11,
+            "originBonus": 0,
+            "value": 11
+          }
+        ],
+        "skills": [
+          {
+            "id": "combat",
+            "name": "Armes",
+            "stat": "might",
+            "attributeId": "strength",
+            "attributeContribution": 2,
+            "training": 2,
+            "perkBonus": 1,
+            "value": 5,
+            "cap": 10
+          },
+          {
+            "id": "athletics",
+            "name": "Athlétisme",
+            "stat": "agility",
+            "attributeId": "dexterity",
+            "attributeContribution": 1,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 1,
+            "cap": 10
+          },
+          {
+            "id": "perception",
+            "name": "Vigilance",
+            "stat": "wits",
+            "attributeId": "wisdom",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "investigation",
+            "name": "Savoirs",
+            "stat": "wits",
+            "attributeId": "intelligence",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "stealth",
+            "name": "Discrétion",
+            "stat": "agility",
+            "attributeId": "dexterity",
+            "attributeContribution": 1,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 1,
+            "cap": 10
+          },
+          {
+            "id": "social",
+            "name": "Négociation",
+            "stat": "presence",
+            "attributeId": "charisma",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "survival",
+            "name": "Survie",
+            "stat": "grit",
+            "attributeId": "wisdom",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "resistance",
+            "name": "Résistance",
+            "stat": "grit",
+            "attributeId": "constitution",
+            "attributeContribution": 1,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 1,
+            "cap": 10
+          },
+          {
+            "id": "support",
+            "name": "Entraide",
+            "stat": "presence",
+            "attributeId": "charisma",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "special",
+            "name": "Arts du monde",
+            "stat": "wits",
+            "attributeId": "intelligence",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          }
+        ],
+        "perks": [
+          {
+            "id": "profession_training",
+            "name": "Apprentissage — Armes",
+            "skillId": "combat",
+            "bonus": 1,
+            "rank": 1,
+            "description": "Bonus de 1 déjà inclus dans cette compétence."
+          }
+        ],
+        "powers": [
+          {
+            "id": "focused_expertise",
+            "name": "Concentration — Armes",
+            "skillId": "combat",
+            "kind": "technique",
+            "bonus": 1,
+            "cost": 1,
+            "description": "Renforce le prochain jet de cette compétence. Réserve dépensée à l’activation, une seule capacité en attente."
+          }
+        ],
+        "resourceTracks": [
+          {
+            "id": "health",
+            "label": "Health",
+            "kind": "harm_track",
+            "default": 6,
+            "current": 6,
+            "max": 6
+          },
+          {
+            "id": "survival",
+            "label": "Supply / survival",
+            "kind": "pressure_track",
+            "default": 3,
+            "current": 3,
+            "max": 3
+          },
+          {
+            "id": "character_effort",
+            "label": "Effort",
+            "kind": "ability_track",
+            "current": 2,
+            "max": 2
+          }
+        ],
+        "activeAbility": null,
+        "creation": {
+          "budget": 24,
+          "minimums": {
+            "strength": 12,
+            "dexterity": 8,
+            "constitution": 10,
+            "intelligence": 8,
+            "wisdom": 8,
+            "charisma": 8
+          },
+          "level": 1
+        },
+        "ruleGame": {
+          "ruleContract": {
+            "family": "d20"
+          }
+        },
+        "context": {
+          "worldId": "sunfall_realms_high_fantasy",
+          "scenarioId": "",
+          "setting": "fantasy"
+        }
+      },
+      "characterBuild": {
+        "version": "talevyr_sheet_v1",
+        "roleId": "fighter",
+        "speciesId": "dwarf",
+        "level": 1,
+        "allocation": {
+          "strength": 14,
+          "dexterity": 12,
+          "constitution": 13,
+          "intelligence": 11,
+          "wisdom": 11,
+          "charisma": 11
+        },
+        "slot": {},
+        "imposed": false,
+        "revision": 2
+      },
+      "scenarioBond": {
+        "publicBrief": "Votre groupe peut prendre ses repères et préciser ses intentions."
+      },
+      "biography": "Tor Vale exerce comme fighter dans Sunfall Realms. \n\nVotre groupe peut prendre ses repères et préciser ses intentions.",
+      "playerFacingSummary": "Fighter · Dwarf · Sunfall Realms"
+    }
+  ],
+  "aiCharacters": [
+    {
+      "id": "ai_maelin",
+      "name": "Maelin Ash",
+      "role": "ally",
+      "archetype": "Wizard",
+      "look": "arcane-marked",
+      "species": "Elf",
+      "stats": {
+        "might": 1,
+        "agility": 0,
+        "grit": 1,
+        "wits": 1,
+        "presence": 0
+      },
+      "inventory": [
+        "matériel de voyage"
+      ],
+      "type": "ai",
+      "level": 1,
+      "rulesProfile": {
+        "id": "heroic_d20",
+        "label": "Heroic D20",
+        "family": "d20",
+        "resolutionModel": "roll_high_vs_dc",
+        "targetNumberStyle": "dc_or_ac",
+        "primaryDie": "d20",
+        "supportDice": [
+          "d2",
+          "d4",
+          "d6",
+          "d8",
+          "d10",
+          "d12"
+        ],
+        "initiativeFormula": "1d20+0",
+        "advancementModel": "level_based",
+        "genreFit": [
+          "heroic_fantasy",
+          "dungeon_expedition",
+          "adventure_quest"
+        ],
+        "characterColumns": [
+          "attributes",
+          "perks",
+          "skills",
+          "powers"
+        ],
+        "attributeLabel": "Attributes",
+        "attributes": {
+          "scale": "score_1_20",
+          "cap": 20,
+          "labels": [
+            "Strength",
+            "Dexterity",
+            "Constitution",
+            "Intelligence",
+            "Wisdom",
+            "Charisma"
+          ],
+          "derivedRule": "modifier = floor((score-10)/2)",
+          "influencedBy": [
+            "species",
+            "background",
+            "age"
+          ]
+        },
+        "perkLabel": "Perks / feats",
+        "perkScale": {
+          "cap": 3,
+          "advancement": "choice_every_4_levels"
+        },
+        "skillLabel": "Skills",
+        "skillScale": {
+          "mode": "bonus",
+          "cap": 10,
+          "linkedAttributeMultiplier": 2
+        },
+        "powerLabel": "Spells / class powers",
+        "powerScale": {
+          "mode": "active_features",
+          "cap": 5
+        },
+        "resourceTracks": [
+          {
+            "id": "health",
+            "label": "Health",
+            "kind": "harm_track",
+            "default": 6
+          },
+          {
+            "id": "survival",
+            "label": "Supply / survival",
+            "kind": "pressure_track",
+            "default": 3
+          }
+        ],
+        "ancestryFamilies": [
+          "fantasy"
+        ],
+        "defaultSpecies": [
+          "Human",
+          "Elf",
+          "Dwarf",
+          "Halfling",
+          "Half-Elf",
+          "Orc",
+          "Fair Folk"
+        ],
+        "sheetPrinciple": "Heroic adventurers rely on six broad attributes, trained skills, and class-like active powers.",
+        "rulesetId": "d20_light",
+        "rulesetTitle": "D20 Light",
+        "sceneTags": [
+          "d20",
+          "frontline"
+        ],
+        "diceExpression": "1d20"
+      },
+      "derivedStats": {
+        "might": 12,
+        "agility": 11,
+        "grit": 12,
+        "wits": 13,
+        "presence": 11
+      },
+      "resources": [
+        {
+          "id": "health",
+          "label": "Health",
+          "kind": "harm_track",
+          "default": 6,
+          "current": 6,
+          "max": 6
+        },
+        {
+          "id": "survival",
+          "label": "Supply / survival",
+          "kind": "pressure_track",
+          "default": 3,
+          "current": 3,
+          "max": 3
+        },
+        {
+          "id": "character_effort",
+          "label": "Effort",
+          "kind": "ability_track",
+          "current": 2,
+          "max": 2
+        }
+      ],
+      "progression": {
+        "level": 1
+      },
+      "equipment": {
+        "equipped": [
+          "matériel de voyage"
+        ],
+        "bag": []
+      },
+      "initiativeBonus": 0,
+      "rulesSheet": {
+        "version": "talevyr_sheet_v1",
+        "columns": [
+          "attributes",
+          "skills",
+          "perks",
+          "powers"
+        ],
+        "family": "d20",
+        "profileId": "heroic_d20",
+        "profileLabel": "Heroic D20",
+        "attributes": [
+          {
+            "id": "strength",
+            "name": "Force",
+            "stat": "might",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 12,
+            "originBonus": 0,
+            "value": 12
+          },
+          {
+            "id": "dexterity",
+            "name": "Adresse",
+            "stat": "agility",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 11,
+            "originBonus": 0,
+            "value": 11
+          },
+          {
+            "id": "constitution",
+            "name": "Endurance",
+            "stat": "grit",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 12,
+            "originBonus": 0,
+            "value": 12
+          },
+          {
+            "id": "intelligence",
+            "name": "Analyse",
+            "stat": "wits",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 13,
+            "originBonus": 0,
+            "value": 13
+          },
+          {
+            "id": "wisdom",
+            "name": "Vigilance",
+            "stat": "wits",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 13,
+            "originBonus": 0,
+            "value": 13
+          },
+          {
+            "id": "charisma",
+            "name": "Présence",
+            "stat": "presence",
+            "min": 8,
+            "max": 18,
+            "step": 1,
+            "base": 11,
+            "originBonus": 0,
+            "value": 11
+          }
+        ],
+        "skills": [
+          {
+            "id": "combat",
+            "name": "Armes",
+            "stat": "might",
+            "attributeId": "strength",
+            "attributeContribution": 1,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 1,
+            "cap": 10
+          },
+          {
+            "id": "athletics",
+            "name": "Athlétisme",
+            "stat": "agility",
+            "attributeId": "dexterity",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "perception",
+            "name": "Vigilance",
+            "stat": "wits",
+            "attributeId": "wisdom",
+            "attributeContribution": 1,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 1,
+            "cap": 10
+          },
+          {
+            "id": "investigation",
+            "name": "Savoirs",
+            "stat": "wits",
+            "attributeId": "intelligence",
+            "attributeContribution": 1,
+            "training": 2,
+            "perkBonus": 0,
+            "value": 3,
+            "cap": 10
+          },
+          {
+            "id": "stealth",
+            "name": "Discrétion",
+            "stat": "agility",
+            "attributeId": "dexterity",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "social",
+            "name": "Négociation",
+            "stat": "presence",
+            "attributeId": "charisma",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "survival",
+            "name": "Survie",
+            "stat": "grit",
+            "attributeId": "wisdom",
+            "attributeContribution": 1,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 1,
+            "cap": 10
+          },
+          {
+            "id": "resistance",
+            "name": "Résistance",
+            "stat": "grit",
+            "attributeId": "constitution",
+            "attributeContribution": 1,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 1,
+            "cap": 10
+          },
+          {
+            "id": "support",
+            "name": "Entraide",
+            "stat": "presence",
+            "attributeId": "charisma",
+            "attributeContribution": 0,
+            "training": 0,
+            "perkBonus": 0,
+            "value": 0,
+            "cap": 10
+          },
+          {
+            "id": "special",
+            "name": "Arts du monde",
+            "stat": "wits",
+            "attributeId": "intelligence",
+            "attributeContribution": 1,
+            "training": 2,
+            "perkBonus": 1,
+            "value": 4,
+            "cap": 10
+          }
+        ],
+        "perks": [
+          {
+            "id": "profession_training",
+            "name": "Apprentissage — Arts du monde",
+            "skillId": "special",
+            "bonus": 1,
+            "rank": 1,
+            "description": "Bonus de 1 déjà inclus dans cette compétence."
+          }
+        ],
+        "powers": [
+          {
+            "id": "focused_expertise",
+            "name": "Canalisation — Arts du monde",
+            "skillId": "special",
+            "kind": "magic",
+            "bonus": 1,
+            "cost": 1,
+            "description": "Renforce le prochain jet de cette compétence. Réserve dépensée à l’activation, une seule capacité en attente."
+          }
+        ],
+        "resourceTracks": [
+          {
+            "id": "health",
+            "label": "Health",
+            "kind": "harm_track",
+            "default": 6,
+            "current": 6,
+            "max": 6
+          },
+          {
+            "id": "survival",
+            "label": "Supply / survival",
+            "kind": "pressure_track",
+            "default": 3,
+            "current": 3,
+            "max": 3
+          },
+          {
+            "id": "character_effort",
+            "label": "Effort",
+            "kind": "ability_track",
+            "current": 2,
+            "max": 2
+          }
+        ],
+        "activeAbility": null,
+        "creation": {
+          "budget": 24,
+          "minimums": {
+            "strength": 8,
+            "dexterity": 8,
+            "constitution": 10,
+            "intelligence": 12,
+            "wisdom": 8,
+            "charisma": 8
+          },
+          "level": 1
+        },
+        "ruleGame": {
+          "ruleContract": {
+            "family": "d20"
+          }
+        },
+        "context": {
+          "worldId": "sunfall_realms_high_fantasy",
+          "scenarioId": "",
+          "setting": "fantasy"
+        }
+      },
+      "characterBuild": {
+        "version": "talevyr_sheet_v1",
+        "roleId": "wizard",
+        "speciesId": "elf",
+        "level": 1,
+        "allocation": {
+          "strength": 12,
+          "dexterity": 11,
+          "constitution": 12,
+          "intelligence": 13,
+          "wisdom": 13,
+          "charisma": 11
+        },
+        "slot": {},
+        "imposed": false,
+        "revision": 2
+      },
+      "scenarioBond": {
+        "publicBrief": "Votre groupe peut prendre ses repères et préciser ses intentions."
+      },
+      "biography": "Maelin Ash exerce comme wizard dans Sunfall Realms. \n\nVotre groupe peut prendre ses repères et préciser ses intentions.",
+      "playerFacingSummary": "Wizard · Elf · Sunfall Realms"
+    }
+  ],
+  "npcCharacters": [],
+  "tags": [
+    "fantasy",
+    "starter"
+  ]
+}

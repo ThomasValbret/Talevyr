@@ -1,0 +1,20 @@
+{
+  "recordedUtc": "2026-11-17T00:06:21.619137+00:00",
+  "shaAtRun": "e7ebd7245f3b5a83a0617d2a06f489b4ce4f91c5",
+  "testSource": "tests/test_lot14_finance.py working changes",
+  "command": "TALEVYR_BETA_ROOT=/var/lib/talevyr-lot14/finance-focused /opt/talevyr-beta-env/bin/python -m pytest -q tests/test_lot14_finance.py",
+  "result": "13 passed; 2 failed",
+  "applicationFailure": {
+    "case": "test_completed_receipt_cannot_be_reassigned_to_another_active_participant",
+    "setup": "completed synthetic provider command, then same party/native/command/phase/payload with another active authorized participant",
+    "expected": "explicit refusal; no new transport or receipt reassignment",
+    "observed": "second execute returned instead of raising HTTPException; denial assertion failed",
+    "cause": "request key included account and created a separate attempt instead of enforcing command author identity"
+  },
+  "nonApplicationFailure": {
+    "case": "test_lower_ceiling_preserves_engagement_and_blocks_new_admission",
+    "observed": "equivalent Decimal string5E-7 compared against fixed string0.0000005; corrected test to numeric Decimal comparison"
+  },
+  "paidCalls": 0,
+  "providers": "synthetic sender only"
+}

@@ -1,0 +1,9 @@
+{
+  "sha": "aab00c60672cbce8757b32130729624ba3a6cc3b",
+  "files": {
+    "deploy/beta/install.py": "73c87cf39071f349123de2c2a53d806385a6833f462f7e59e030eb0ff8616122",
+    "deploy/beta/backup.py": "0efee5e9ec125b9b5fe2c667c35f7d52bfe38cf47773962edc4257dec7f8c9ff",
+    "deploy/beta/ops_runtime.py": "0c83af1f8b92d54ff97da9e85408f68736bf11455cc37f96339e8582384a0ad4",
+    "branch_demo/regie.py": "e798e2ff1ff7de30b8af5c16b590fec219c188231044fa1a3450a783c769cfc4"
+  }
+}

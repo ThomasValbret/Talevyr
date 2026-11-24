@@ -1,0 +1,77 @@
+{
+  "base": "634a77960a158e1c36cea33201bc7183257dedf9",
+  "applicationSha": "22745c8e188c89fb41a8aa15991f6d66ad63fbfd",
+  "release": "/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd",
+  "image": "sha256:0bc72224820fbd33342a0d21f377812a10cd188a3766704acd91313a5d74c360",
+  "portalPid": 940584,
+  "url": "https://talevyr.intelmusic.tech",
+  "modules": {
+    "/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd/beta/app.py": "c860a3fa2d3bfb6e300f0d35e0bda1415d0b9fcf190835822c60399e05fc955d",
+    "/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd/beta/store.py": "30b919f56df657cfab629c468e6dc0513f24204e6445fe32791d2377ec2d30f7",
+    "/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd/beta/game_bridge.js": "255e83a1711f80803c8b6e0521fc3f571a67dc3c5c8d578a3846d4b30a4e3333",
+    "/opt/talevyr-beta-releases/22745c8e188c89fb41a8aa15991f6d66ad63fbfd/beta/portal.html": "768ecc5baa2e50360c15a6c5232a92fe86b6966dd046270bf2c84c9e3022ab5e"
+  },
+  "profile": "rpg engines; separate account gateway",
+  "spaces": 2,
+  "parties": 4,
+  "quentin": {
+    "id": "8e945000-0f78-4e20-907b-ee1ae3d36a0c",
+    "status": "activation",
+    "superStableId": true,
+    "passwordUnset": true,
+    "activationSecret": "private root-only file; not exported"
+  },
+  "authority": [
+    "pending blocked",
+    "global invite atomic via concurrent HTTP",
+    "global validation independent from party invitation",
+    "organizer != MJ",
+    "current membership checked per request and stream chunk",
+    "cross-space actor/capability substitutions denied",
+    "cost sharing and memberships outside fiction saves",
+    "legacy public bootstrap/admin/delegate/manager routes absent from beta",
+    "first owner binding missing/invalid/unreadable fails 503"
+  ],
+  "qualification": {
+    "accounts": 7,
+    "A": 1,
+    "B": 5,
+    "regie": 14,
+    "costs": 6,
+    "D": "three fresh processes; checkpoints preserved",
+    "F_JS_tests": 4,
+    "browserWidths": [
+      1440,
+      390
+    ],
+    "browser": "Chromium on VPS, public DNS/HTTPS; no independent external observation",
+    "backendEvidenceSha": "348f0bbe891c7c3b1359ae675bbfd7262e5d7b00",
+    "backendUnchangedSinceEvidence": true,
+    "finalGameReplayAndAllCostViewsAtApplicationSha": true,
+    "ownerGateOsProcess": "real unprivileged process, file root-owned mode000 plus missing/invalid cases"
+  },
+  "corrections": [
+    "fail-closed owner setup; delegates cannot change owner password or delegate",
+    "durable creation request UUID; lost response recovers canonical game",
+    "recovery preserves pending status and revokes old recovery codes",
+    "cost lineage survives fiction restoration without copying expenses",
+    "cost sharing revocation stored outside fictional snapshots",
+    "cost DOM adapter preserves required element; mobile horizontal table scroll"
+  ],
+  "paidCalls": 0,
+  "historicalProduction": {
+    "service": "talevyr.service",
+    "pid": 235259,
+    "sha": "a01c4d9140fff3d9e6b718f477be28db13cf4400",
+    "unchanged": true
+  },
+  "historicalIncident": "Existing evidence establishes neither intrusion nor its absence; retained, no general rotation",
+  "limits": [
+    "no real provider financing in new spaces",
+    "workshops/BYOK/payments/advanced lobby not exposed",
+    "human GM grant separate; party audit API, no new pilot chat",
+    "no external browser observation",
+    "bounded beta capacity four owner spaces, two currently synthetic",
+    "new backup integrity checked on copied SQLite, full host-loss recovery not exercised"
+  ]
+}

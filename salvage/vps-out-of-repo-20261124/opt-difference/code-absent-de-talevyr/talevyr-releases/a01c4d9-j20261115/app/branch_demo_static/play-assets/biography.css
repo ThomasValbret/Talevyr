@@ -1,0 +1,9 @@
+.bio-proposals { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 1rem; margin: 1rem 0; }
+.bio-proposal { border: 1px solid var(--border, #554d42); border-radius: 12px; padding: 1rem; background: rgba(170,145,102,.06); }
+.bio-proposal h4 { margin: 0 0 .7rem; }
+.bio-proposal p { white-space: pre-wrap; line-height: 1.65; }
+.bio-error { color: var(--danger, #bf5444); }
+#table-bio-status { min-height: 1.5em; }
+#table-bio-edit { line-height: 1.7; }
+#bio-ai-controls { display: grid; gap: .65rem; }
+#bio-ai-controls[hidden] { display: none; }

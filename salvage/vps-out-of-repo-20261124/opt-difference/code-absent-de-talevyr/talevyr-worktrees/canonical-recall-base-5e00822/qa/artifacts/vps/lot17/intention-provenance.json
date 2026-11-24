@@ -1,0 +1,19 @@
+{
+  "observedUtc": "2026-11-17T10:53:27.578990+00:00",
+  "base": "a65098ec43a459b1ad7efa648fbb0c0433917cca",
+  "source": "/opt/Talevyr-lot17",
+  "kind": "authenticated CP with explicit engine-RPC fixtures; DOM fixture only",
+  "files": {
+    "beta/contributions.py": "383ccfbc9f5b98643d3da08192af20593f8b5c3035532655e1cad5de6dcac445",
+    "branch_demo_static/play-assets/table-contributions.js": "72a1b45b57e3a4cf4206a268ccb0c1472db77ec30e385103abc7d3ef050c27ea",
+    "tests/test_lot17_intention_recovery.py": "ecbe0450f07f5938417d484421363146eb5f49607db6686dd119b9c709d96de1",
+    "qa/test_lot16_contributions_ui.cjs": "efbcae25ee51db51736b3d34d494040f98f6e3b518e4fbb5839d0f337f2d0706"
+  },
+  "pythonTests": 27,
+  "newPythonTests": 10,
+  "domTests": 16,
+  "newDomTests": 4,
+  "paidCalls": 0,
+  "liveModified": false,
+  "initialDefect": "needs_confirmation kept original receipt without linked reconsideration/cancellation path"
+}

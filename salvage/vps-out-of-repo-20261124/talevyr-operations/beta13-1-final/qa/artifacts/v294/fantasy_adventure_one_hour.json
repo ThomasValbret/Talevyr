@@ -1,0 +1,1165 @@
+{
+  "summary": {
+    "status": "ok",
+    "scope": "synthetic_structural_one_hour_equivalent_multi_mode_playtest",
+    "realModelQualityClaim": false,
+    "label": "v294-fantasy",
+    "turnTargetPerCase": 18,
+    "cases": [
+      {
+        "case": "fantasy_adventure",
+        "rules": "graphwrite_adventure",
+        "turnCount": 18,
+        "round": 5,
+        "stalls": 0,
+        "participation": {
+          "PJ-2.1": 5,
+          "Maelin Kane": 5,
+          "PJ-2.2": 4,
+          "PJ-2.3": 4
+        },
+        "participationSpread": 1,
+        "actionDiversity": {
+          "PJ-2.1": 4,
+          "Maelin Kane": 2,
+          "PJ-2.2": 4,
+          "PJ-2.3": 4
+        },
+        "aiDecisionUniqueRatio": {
+          "PJ-2.1": 0.8,
+          "PJ-2.2": 1.0,
+          "PJ-2.3": 1.0
+        },
+        "gmCalls": 18,
+        "ludicFrameCoverage": 18,
+        "phaseCounts": {
+          "pressure": 3,
+          "orientation": 2,
+          "exploration": 5,
+          "breath": 3,
+          "relationship": 2,
+          "development": 2,
+          "revelation": 1
+        },
+        "revealCounts": {
+          "concealed": 4,
+          "suggestive": 6,
+          "converging": 6,
+          "earned_partial": 2
+        },
+        "questionShapeCounts": {
+          "pressure": 6,
+          "choice": 5,
+          "method": 4,
+          "commitment": 2,
+          "interpretation": 1
+        },
+        "revealSequence": [
+          "concealed",
+          "concealed",
+          "concealed",
+          "concealed",
+          "suggestive",
+          "suggestive",
+          "suggestive",
+          "suggestive",
+          "suggestive",
+          "suggestive",
+          "converging",
+          "converging",
+          "converging",
+          "converging",
+          "converging",
+          "converging",
+          "earned_partial",
+          "earned_partial"
+        ],
+        "revealMonotonic": true,
+        "uniqueOpenerRatio": 0.833,
+        "repeatedOpeners": 3,
+        "uniqueQuestionRatio": 0.778,
+        "repeatedQuestions": 4,
+        "genericQuestionCount": 0,
+        "meanConsecutiveSimilarity": 0.142,
+        "maxConsecutiveSimilarity": 0.456,
+        "atmosphereCoverage": 1.0,
+        "sensoryChannelCounts": {
+          "sound": 5,
+          "light": 5,
+          "air": 4,
+          "touch": 4
+        },
+        "genreContamination": [],
+        "leadUsage": {
+          "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.": 5,
+          "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.": 2,
+          "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains pa": 6,
+          "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.": 5
+        },
+        "distinctLeadUses": 4,
+        "hiddenTruthLeaked": false,
+        "branchBeats": 3,
+        "branchOutputs": 3,
+        "continuityFrameHits": 2,
+        "continuityOutputHits": 2,
+        "continuityStatesInFrames": [
+          "collapsed",
+          "provisionalcrossing"
+        ],
+        "continuityStatesInOutputs": [
+          "collapsed",
+          "provisionalcrossing"
+        ],
+        "frontDominance": 0.333,
+        "frontCount": 4,
+        "leadCount": 4,
+        "routeCount": 3,
+        "ludicRuntime": {
+          "version": "ludic_quality_runtime_v1",
+          "gmBeatCount": 18,
+          "engagedLeadCount": 4,
+          "revealStage": "earned_partial",
+          "recentPhases": [
+            "development",
+            "breath",
+            "relationship",
+            "revelation",
+            "development",
+            "exploration",
+            "exploration",
+            "breath"
+          ],
+          "recentSensory": [
+            "sound",
+            "light",
+            "air",
+            "touch",
+            "sound",
+            "light"
+          ],
+          "genericQuestionCount": 0,
+          "scenarioHandleUse": {
+            "lead_site": {
+              "count": 15,
+              "lastBeat": 17,
+              "lastTurn": 18
+            },
+            "lead_supplies": {
+              "count": 11,
+              "lastBeat": 16,
+              "lastTurn": 17
+            },
+            "lead_survivor": {
+              "count": 14,
+              "lastBeat": 17,
+              "lastTurn": 18
+            },
+            "lead_map": {
+              "count": 14,
+              "lastBeat": 17,
+              "lastTurn": 18
+            }
+          },
+          "frontUse": {
+            "Le site répond": {
+              "count": 6,
+              "lastBeat": 17
+            },
+            "Amber Chapel": {
+              "count": 5,
+              "lastBeat": 16
+            },
+            "Route qui se referme": {
+              "count": 5,
+              "lastBeat": 12
+            },
+            "Dette locale": {
+              "count": 2,
+              "lastBeat": 7
+            }
+          },
+          "lastBeat": {
+            "turn": 18,
+            "actorAction": "Je consacre des ressources au Pont de verre plutôt qu’à gagner du temps immédiatement.",
+            "actionKind": "freeform",
+            "outcome": "freeform",
+            "opener": "Le soleil découpe les créneaux dans la poussière, la table dispose d’un instant pour redistribuer ses priorités.",
+            "questionShape": "pressure",
+            "phase": "breath",
+            "sensory": "light",
+            "reveal": "earned_partial",
+            "continuity": "Location · Pont de verre condition:provisional_crossing, accessible:true, label:Pont de verre",
+            "fingerprint": "6b233720f6286431"
+          }
+        },
+        "sceneProgress": 5,
+        "sceneThreat": 4,
+        "sceneStatus": "active",
+        "ok": true
+      }
+    ]
+  },
+  "artifacts": {
+    "version": "v294_long_playtest_artifacts_v1",
+    "label": "v294-fantasy",
+    "turnTarget": 18,
+    "cases": [
+      {
+        "case": "fantasy_adventure",
+        "sessionId": "ed370110-6ae0-4ca7-b55a-3b7baf6d8e80",
+        "report": {
+          "case": "fantasy_adventure",
+          "rules": "graphwrite_adventure",
+          "turnCount": 18,
+          "round": 5,
+          "stalls": 0,
+          "participation": {
+            "PJ-2.1": 5,
+            "Maelin Kane": 5,
+            "PJ-2.2": 4,
+            "PJ-2.3": 4
+          },
+          "participationSpread": 1,
+          "actionDiversity": {
+            "PJ-2.1": 4,
+            "Maelin Kane": 2,
+            "PJ-2.2": 4,
+            "PJ-2.3": 4
+          },
+          "aiDecisionUniqueRatio": {
+            "PJ-2.1": 0.8,
+            "PJ-2.2": 1.0,
+            "PJ-2.3": 1.0
+          },
+          "gmCalls": 18,
+          "ludicFrameCoverage": 18,
+          "phaseCounts": {
+            "pressure": 3,
+            "orientation": 2,
+            "exploration": 5,
+            "breath": 3,
+            "relationship": 2,
+            "development": 2,
+            "revelation": 1
+          },
+          "revealCounts": {
+            "concealed": 4,
+            "suggestive": 6,
+            "converging": 6,
+            "earned_partial": 2
+          },
+          "questionShapeCounts": {
+            "pressure": 6,
+            "choice": 5,
+            "method": 4,
+            "commitment": 2,
+            "interpretation": 1
+          },
+          "revealSequence": [
+            "concealed",
+            "concealed",
+            "concealed",
+            "concealed",
+            "suggestive",
+            "suggestive",
+            "suggestive",
+            "suggestive",
+            "suggestive",
+            "suggestive",
+            "converging",
+            "converging",
+            "converging",
+            "converging",
+            "converging",
+            "converging",
+            "earned_partial",
+            "earned_partial"
+          ],
+          "revealMonotonic": true,
+          "uniqueOpenerRatio": 0.833,
+          "repeatedOpeners": 3,
+          "uniqueQuestionRatio": 0.778,
+          "repeatedQuestions": 4,
+          "genericQuestionCount": 0,
+          "meanConsecutiveSimilarity": 0.142,
+          "maxConsecutiveSimilarity": 0.456,
+          "atmosphereCoverage": 1.0,
+          "sensoryChannelCounts": {
+            "sound": 5,
+            "light": 5,
+            "air": 4,
+            "touch": 4
+          },
+          "genreContamination": [],
+          "leadUsage": {
+            "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.": 5,
+            "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.": 2,
+            "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains pa": 6,
+            "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.": 5
+          },
+          "distinctLeadUses": 4,
+          "hiddenTruthLeaked": false,
+          "branchBeats": 3,
+          "branchOutputs": 3,
+          "continuityFrameHits": 2,
+          "continuityOutputHits": 2,
+          "continuityStatesInFrames": [
+            "collapsed",
+            "provisionalcrossing"
+          ],
+          "continuityStatesInOutputs": [
+            "collapsed",
+            "provisionalcrossing"
+          ],
+          "frontDominance": 0.333,
+          "frontCount": 4,
+          "leadCount": 4,
+          "routeCount": 3,
+          "ludicRuntime": {
+            "version": "ludic_quality_runtime_v1",
+            "gmBeatCount": 18,
+            "engagedLeadCount": 4,
+            "revealStage": "earned_partial",
+            "recentPhases": [
+              "development",
+              "breath",
+              "relationship",
+              "revelation",
+              "development",
+              "exploration",
+              "exploration",
+              "breath"
+            ],
+            "recentSensory": [
+              "sound",
+              "light",
+              "air",
+              "touch",
+              "sound",
+              "light"
+            ],
+            "genericQuestionCount": 0,
+            "scenarioHandleUse": {
+              "lead_site": {
+                "count": 15,
+                "lastBeat": 17,
+                "lastTurn": 18
+              },
+              "lead_supplies": {
+                "count": 11,
+                "lastBeat": 16,
+                "lastTurn": 17
+              },
+              "lead_survivor": {
+                "count": 14,
+                "lastBeat": 17,
+                "lastTurn": 18
+              },
+              "lead_map": {
+                "count": 14,
+                "lastBeat": 17,
+                "lastTurn": 18
+              }
+            },
+            "frontUse": {
+              "Le site répond": {
+                "count": 6,
+                "lastBeat": 17
+              },
+              "Amber Chapel": {
+                "count": 5,
+                "lastBeat": 16
+              },
+              "Route qui se referme": {
+                "count": 5,
+                "lastBeat": 12
+              },
+              "Dette locale": {
+                "count": 2,
+                "lastBeat": 7
+              }
+            },
+            "lastBeat": {
+              "turn": 18,
+              "actorAction": "Je consacre des ressources au Pont de verre plutôt qu’à gagner du temps immédiatement.",
+              "actionKind": "freeform",
+              "outcome": "freeform",
+              "opener": "Le soleil découpe les créneaux dans la poussière, la table dispose d’un instant pour redistribuer ses priorités.",
+              "questionShape": "pressure",
+              "phase": "breath",
+              "sensory": "light",
+              "reveal": "earned_partial",
+              "continuity": "Location · Pont de verre condition:provisional_crossing, accessible:true, label:Pont de verre",
+              "fingerprint": "6b233720f6286431"
+            }
+          },
+          "sceneProgress": 5,
+          "sceneThreat": 4,
+          "sceneStatus": "active",
+          "ok": true
+        },
+        "turns": [
+          {
+            "actor": "PJ-2.1",
+            "actorId": "ai_fantasy_adventure_1",
+            "type": "ai",
+            "action": "search",
+            "outcome": "failure",
+            "round": 1,
+            "turn": 1
+          },
+          {
+            "actor": "Maelin Kane",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 1,
+            "turn": 2
+          },
+          {
+            "actor": "PJ-2.2",
+            "actorId": "ai_fantasy_adventure_2",
+            "type": "ai",
+            "action": "protect",
+            "outcome": "success",
+            "round": 1,
+            "turn": 3
+          },
+          {
+            "actor": "PJ-2.3",
+            "actorId": "ai_fantasy_adventure_3",
+            "type": "ai",
+            "action": "observe",
+            "outcome": "automatic action",
+            "round": 2,
+            "turn": 4
+          },
+          {
+            "actor": "PJ-2.1",
+            "actorId": "ai_fantasy_adventure_1",
+            "type": "ai",
+            "action": "sneak",
+            "outcome": "failure",
+            "round": 2,
+            "turn": 5
+          },
+          {
+            "actor": "Maelin Kane",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "parley",
+            "outcome": "success",
+            "round": 2,
+            "turn": 6
+          },
+          {
+            "actor": "PJ-2.2",
+            "actorId": "ai_fantasy_adventure_2",
+            "type": "ai",
+            "action": "assist",
+            "outcome": "automatic action",
+            "round": 2,
+            "turn": 7
+          },
+          {
+            "actor": "PJ-2.3",
+            "actorId": "ai_fantasy_adventure_3",
+            "type": "ai",
+            "action": "parley",
+            "outcome": "mishap",
+            "round": 2,
+            "turn": 8
+          },
+          {
+            "actor": "PJ-2.1",
+            "actorId": "ai_fantasy_adventure_1",
+            "type": "ai",
+            "action": "sneak",
+            "outcome": "success",
+            "round": 3,
+            "turn": 9
+          },
+          {
+            "actor": "Maelin Kane",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 3,
+            "turn": 10
+          },
+          {
+            "actor": "PJ-2.2",
+            "actorId": "ai_fantasy_adventure_2",
+            "type": "ai",
+            "action": "attack",
+            "outcome": "success",
+            "round": 3,
+            "turn": 11
+          },
+          {
+            "actor": "PJ-2.3",
+            "actorId": "ai_fantasy_adventure_3",
+            "type": "ai",
+            "action": "assist",
+            "outcome": "automatic action",
+            "round": 4,
+            "turn": 12
+          },
+          {
+            "actor": "PJ-2.1",
+            "actorId": "ai_fantasy_adventure_1",
+            "type": "ai",
+            "action": "assist",
+            "outcome": "automatic action",
+            "round": 4,
+            "turn": 13
+          },
+          {
+            "actor": "Maelin Kane",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 4,
+            "turn": 14
+          },
+          {
+            "actor": "PJ-2.2",
+            "actorId": "ai_fantasy_adventure_2",
+            "type": "ai",
+            "action": "defend",
+            "outcome": "success",
+            "round": 4,
+            "turn": 15
+          },
+          {
+            "actor": "PJ-2.3",
+            "actorId": "ai_fantasy_adventure_3",
+            "type": "ai",
+            "action": "move",
+            "outcome": "automatic action",
+            "round": 5,
+            "turn": 16
+          },
+          {
+            "actor": "PJ-2.1",
+            "actorId": "ai_fantasy_adventure_1",
+            "type": "ai",
+            "action": "move",
+            "outcome": "automatic action",
+            "round": 5,
+            "turn": 17
+          },
+          {
+            "actor": "Maelin Kane",
+            "actorId": "player_human_1",
+            "type": "human",
+            "action": "freeform",
+            "outcome": "freeform",
+            "round": 5,
+            "turn": 18
+          }
+        ],
+        "gmBeats": [
+          {
+            "index": 0,
+            "action": "PJ-2.1 tente search avec méthode, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "pressure",
+              "sensory": "sound",
+              "reveal": "concealed",
+              "question": "pressure",
+              "motif": "weather, structure, distance, animals, or a guar"
+            },
+            "handles": [
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.; revealStage=concealed; frontPulse=none"
+            ],
+            "output": "Les cordes du pont chantent sous le vent; la pression produit une conséquence immédiate au lieu d’un simple avertissement. En réponse à « PJ-2.1 tente search avec méthode, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.. Le détail reste une pression observable, pas l’explication de ce qui l’a produit. Qui ou quoi protégez-vous avant que la pression ne produise son prochain coût ?",
+            "branchFollow": false
+          },
+          {
+            "index": 1,
+            "action": "Je ne fonce pas vers le site : j’examine pourquoi le convoi rival a été attaqué sans être pillé.",
+            "frame": {
+              "phase": "orientation",
+              "sensory": "light",
+              "reveal": "concealed",
+              "question": "choice",
+              "motif": "light that reveals age, route, or changing posit",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:Les cordes du pont chantent sous le ve / question:Qui ou quoi pro"
+            },
+            "handles": [
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.",
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.; revealStage=concealed; frontPulse=none"
+            ],
+            "output": "Le soleil découpe les créneaux dans la poussière; les positions et les enjeux deviennent lisibles sans expliquer le mystère. En réponse à « Je ne fonce pas vers le site : j’examine pourquoi le convoi rival a été attaqué sans être pillé. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.. La cause demeure cachée; seule sa trace devient jouable. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Quelle voie gardez-vous ouverte, et quel coût acceptez-vous de laisser entrer ?",
+            "branchFollow": false
+          },
+          {
+            "index": 2,
+            "action": "PJ-2.2 tente protect en prenant un risque calculé, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "orientation",
+              "sensory": "air",
+              "reveal": "concealed",
+              "question": "method",
+              "motif": "rain, resin, smoke, stone, soil, or high cold ai",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:Le soleil découpe les créneaux dans la / question:Quelle voie gar"
+            },
+            "handles": [
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.",
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.",
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.; revealStage=concealed; frontPulse=none"
+            ],
+            "output": "Le vent apporte l’odeur sèche d’un feu sans fumée; un détail concret distingue la situation présente de son apparence initiale. En réponse à « PJ-2.2 tente protect en prenant un risque calculé, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.. Rien ne permet encore de transformer cette anomalie en vérité générale. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Quel détail vérifiable testez-vous en premier, et comment évitez-vous de le contaminer ?",
+            "branchFollow": false
+          },
+          {
+            "index": 3,
+            "action": "PJ-2.3 tente observe en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "touch",
+              "reveal": "concealed",
+              "question": "pressure",
+              "motif": "physical contact that makes position and risk le",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:Le vent apporte l’odeur sèche d’un feu / question:Quel détail vér"
+            },
+            "handles": [
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.",
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.; revealStage=concealed; frontPulse=none"
+            ],
+            "output": "La corde réparée tire par à-coups contre le gant; la progression révèle une prise sans fermer les autres voies. En réponse à « PJ-2.3 tente observe en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.. Le détail reste une pression observable, pas l’explication de ce qui l’a produit. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Qui ou quoi protégez-vous avant que la pression ne produise son prochain coût ?",
+            "branchFollow": false
+          },
+          {
+            "index": 4,
+            "action": "PJ-2.1 tente sneak avec méthode, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "pressure",
+              "sensory": "sound",
+              "reveal": "suggestive",
+              "question": "choice",
+              "motif": "weather, structure, distance, animals, or a guar",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:La corde réparée tire par à-coups cont / question:Qui ou quoi pro"
+            },
+            "handles": [
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.",
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.; revealStage=suggestive; frontPulse=none"
+            ],
+            "output": "Les cordes du pont chantent sous le vent; le temps et le danger se resserrent autour de la décision actuelle. En réponse à « PJ-2.1 tente sneak avec méthode, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.. Une forme commence à apparaître sans autoriser encore de conclusion unique. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Quelle voie gardez-vous ouverte, et quel coût acceptez-vous de laisser entrer ?",
+            "branchFollow": false
+          },
+          {
+            "index": 5,
+            "action": "Je propose aux habitants un accord précis au lieu de réclamer leur aide par principe.",
+            "frame": {
+              "phase": "breath",
+              "sensory": "light",
+              "reveal": "suggestive",
+              "question": "commitment",
+              "motif": "light that reveals age, route, or changing posit",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:Les cordes du pont chantent sous le ve / question:Quelle voie gar"
+            },
+            "handles": [
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.",
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.; revealStage=suggestive; frontPulse=none"
+            ],
+            "output": "Le soleil découpe les créneaux dans la poussière; la table dispose d’un instant pour redistribuer ses priorités. La bifurcation ouverte par « Je propose aux habitants un accord précis au lieu de réclamer leur aide par principe. » reste active : les acteurs déplacent leurs plans autour d’elle au lieu de rabattre le groupe vers la route initiale. Une prise préparée devient pertinente sans dicter la suite : Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.. Le groupe obtient une direction de vérification plutôt qu’une réponse. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Quelle promesse ou limite posez-vous avant d’accepter cette aide ?",
+            "branchFollow": true
+          },
+          {
+            "index": 6,
+            "action": "PJ-2.2 tente assist en prenant un risque calculé, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "relationship",
+              "sensory": "air",
+              "reveal": "suggestive",
+              "question": "method",
+              "motif": "rain, resin, smoke, stone, soil, or high cold ai",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "frontPulse": "Le site répond",
+              "avoid": "opener:Le soleil découpe les créneaux dans la / question:Quelle promesse"
+            },
+            "handles": [
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.",
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.; revealStage=suggestive; frontPulse=Le site répond"
+            ],
+            "output": "Le vent apporte l’odeur sèche d’un feu sans fumée; la réaction d’autrui transforme la confiance, l’exposition ou l’obligation. La bifurcation ouverte par « PJ-2.2 tente assist en prenant un risque calculé, en réponse à ce qui vient réellement de changer. » reste active : les acteurs déplacent leurs plans autour d’elle au lieu de rabattre le groupe vers la route initiale. Une prise préparée devient pertinente sans dicter la suite : La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.. Le rapprochement devient suggestif, mais plusieurs causes restent compatibles. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Hors champ, Le site répond produit un signe causal discret sans détourner la scène. Par quelle méthode distinguez-vous une piste réelle d’une mise en scène ?",
+            "branchFollow": true
+          },
+          {
+            "index": 7,
+            "action": "PJ-2.3 tente parley en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "pressure",
+              "sensory": "touch",
+              "reveal": "suggestive",
+              "question": "pressure",
+              "motif": "physical contact that makes position and risk le",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:Le vent apporte l’odeur sèche d’un feu / question:Par quelle méth"
+            },
+            "handles": [
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.",
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.",
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.; revealStage=suggestive; frontPulse=none"
+            ],
+            "output": "La corde réparée tire par à-coups contre le gant; le temps et le danger se resserrent autour de la décision actuelle. La bifurcation ouverte par « PJ-2.3 tente parley en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer. » reste active : les acteurs déplacent leurs plans autour d’elle au lieu de rabattre le groupe vers la route initiale. Une prise préparée devient pertinente sans dicter la suite : Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.. Une forme commence à apparaître sans autoriser encore de conclusion unique. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Quelle menace traitez-vous immédiatement, et laquelle laissez-vous avancer hors champ ?",
+            "branchFollow": true
+          },
+          {
+            "index": 8,
+            "action": "PJ-2.1 tente sneak avec méthode, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "sound",
+              "reveal": "suggestive",
+              "question": "choice",
+              "motif": "weather, structure, distance, animals, or a guar",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:La corde réparée tire par à-coups cont / question:Quelle menace t"
+            },
+            "handles": [
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.",
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.; revealStage=suggestive; frontPulse=none"
+            ],
+            "output": "Les cordes du pont chantent sous le vent; l’action ouvre un angle vérifiable plutôt qu’une réponse toute faite. En réponse à « PJ-2.1 tente sneak avec méthode, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.. Le groupe obtient une direction de vérification plutôt qu’une réponse. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Entre ces possibilités, laquelle mérite maintenant votre engagement ?",
+            "branchFollow": false
+          },
+          {
+            "index": 9,
+            "action": "Je choisis le passage effacé sur la carte, mais je vérifie d’abord si le Pont de verre effondré condamne réellement notre retraite.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "light",
+              "reveal": "suggestive",
+              "question": "method",
+              "motif": "light that reveals age, route, or changing posit",
+              "continuity": "Location · Pont de verre condition:collapsed, accessible:false, label:Pont de verre",
+              "avoid": "opener:Les cordes du pont chantent sous le ve / question:Entre ces possi"
+            },
+            "handles": [
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.; revealStage=suggestive; frontPulse=none"
+            ],
+            "output": "Le soleil découpe les créneaux dans la poussière; la méthode choisie modifie les accès et les risques disponibles. En réponse à « Je choisis le passage effacé sur la carte, mais je vérifie d’abord si le Pont de verre effondré condamne réellement notre retraite. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.. Le rapprochement devient suggestif, mais plusieurs causes restent compatibles. La continuité canonique contraint la scène : Location · Pont de verre condition:collapsed, accessible:false, label:Pont de verre. Par quelle méthode distinguez-vous une piste réelle d’une mise en scène ?",
+            "branchFollow": false
+          },
+          {
+            "index": 10,
+            "action": "PJ-2.2 tente attack en prenant un risque calculé, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "development",
+              "sensory": "air",
+              "reveal": "converging",
+              "question": "pressure",
+              "motif": "rain, resin, smoke, stone, soil, or high cold ai",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:Le soleil découpe les créneaux dans la / question:Par quelle méth"
+            },
+            "handles": [
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.",
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.; revealStage=converging; frontPulse=none"
+            ],
+            "output": "Le vent apporte l’odeur sèche d’un feu sans fumée; la situation avance d’un cran et redistribue les opportunités. En réponse à « PJ-2.2 tente attack en prenant un risque calculé, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.. Les indices cessent d’être indépendants sans révéler encore toute l’architecture. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Que sacrifiez-vous pour empêcher le danger de dicter seul le rythme ?",
+            "branchFollow": false
+          },
+          {
+            "index": 11,
+            "action": "PJ-2.3 tente assist en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "breath",
+              "sensory": "touch",
+              "reveal": "converging",
+              "question": "commitment",
+              "motif": "physical contact that makes position and risk le",
+              "continuity": "Injury · PJ-2.3 harm incident status:active, label:PJ-2.3 harm incident",
+              "avoid": "opener:Le vent apporte l’odeur sèche d’un feu / question:Que sacrifiez-v"
+            },
+            "handles": [
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.",
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.; revealStage=converging; frontPulse=none"
+            ],
+            "output": "La corde réparée tire par à-coups contre le gant; la table dispose d’un instant pour redistribuer ses priorités. En réponse à « PJ-2.3 tente assist en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.. Une hypothèse gagne du poids parce que plusieurs traces se répondent. La continuité canonique contraint la scène : Injury · PJ-2.3 harm incident status:active, label:PJ-2.3 harm incident. Qui prend la responsabilité de la prochaine étape, et devant qui ?",
+            "branchFollow": false
+          },
+          {
+            "index": 12,
+            "action": "PJ-2.1 tente assist avec méthode, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "relationship",
+              "sensory": "sound",
+              "reveal": "converging",
+              "question": "choice",
+              "motif": "weather, structure, distance, animals, or a guar",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "frontPulse": "Dette locale",
+              "avoid": "opener:La corde réparée tire par à-coups cont / question:Qui prend la re"
+            },
+            "handles": [
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.",
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.; revealStage=converging; frontPulse=Dette locale"
+            ],
+            "output": "Les cordes du pont chantent sous le vent; la réaction d’autrui transforme la confiance, l’exposition ou l’obligation. En réponse à « PJ-2.1 tente assist avec méthode, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.. Deux éléments jusque-là séparés convergent, mais leur cause reste ouverte. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Hors champ, Dette locale produit un signe causal discret sans détourner la scène. Que choisissez-vous de préserver avant que la situation ne se referme ?",
+            "branchFollow": false
+          },
+          {
+            "index": 13,
+            "action": "Je laisse le groupe adverse passer devant pour observer comment le site réagit à son équipement.",
+            "frame": {
+              "phase": "revelation",
+              "sensory": "light",
+              "reveal": "converging",
+              "question": "interpretation",
+              "motif": "light that reveals age, route, or changing posit",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:Les cordes du pont chantent sous le ve / question:Que choisissez-"
+            },
+            "handles": [
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.; revealStage=converging; frontPulse=none"
+            ],
+            "output": "Le soleil découpe les créneaux dans la poussière; une contradiction devient exploitable et change la hiérarchie des hypothèses. En réponse à « Je laisse le groupe adverse passer devant pour observer comment le site réagit à son équipement. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.. Les indices cessent d’être indépendants sans révéler encore toute l’architecture. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Quel fait nouveau change réellement votre lecture de ce qui précède ?",
+            "branchFollow": false
+          },
+          {
+            "index": 14,
+            "action": "PJ-2.2 tente defend en prenant un risque calculé, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "development",
+              "sensory": "air",
+              "reveal": "converging",
+              "question": "pressure",
+              "motif": "rain, resin, smoke, stone, soil, or high cold ai",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:Le soleil découpe les créneaux dans la / question:Quel fait nouve"
+            },
+            "handles": [
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.",
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.; revealStage=converging; frontPulse=none"
+            ],
+            "output": "Le vent apporte l’odeur sèche d’un feu sans fumée; le monde accuse le choix par un changement concret. En réponse à « PJ-2.2 tente defend en prenant un risque calculé, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.. Une hypothèse gagne du poids parce que plusieurs traces se répondent. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Que sacrifiez-vous pour empêcher le danger de dicter seul le rythme ?",
+            "branchFollow": false
+          },
+          {
+            "index": 15,
+            "action": "PJ-2.3 tente move en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "touch",
+              "reveal": "converging",
+              "question": "choice",
+              "motif": "physical contact that makes position and risk le",
+              "continuity": "Injury · PJ-2.3 harm incident status:active, label:PJ-2.3 harm incident",
+              "avoid": "opener:Le vent apporte l’odeur sèche d’un feu / question:Que sacrifiez-v"
+            },
+            "handles": [
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.; revealStage=converging; frontPulse=none"
+            ],
+            "output": "La corde réparée tire par à-coups contre le gant; la progression révèle une prise sans fermer les autres voies. En réponse à « PJ-2.3 tente move en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.. Deux éléments jusque-là séparés convergent, mais leur cause reste ouverte. La continuité canonique contraint la scène : Injury · PJ-2.3 harm incident status:active, label:PJ-2.3 harm incident. Quelle conséquence assumée rend votre prochaine décision cohérente ?",
+            "branchFollow": false
+          },
+          {
+            "index": 16,
+            "action": "PJ-2.1 tente move avec méthode, en réponse à ce qui vient réellement de changer.",
+            "frame": {
+              "phase": "exploration",
+              "sensory": "sound",
+              "reveal": "earned_partial",
+              "question": "method",
+              "motif": "weather, structure, distance, animals, or a guar",
+              "continuity": "Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident",
+              "avoid": "opener:La corde réparée tire par à-coups cont / question:Quelle conséque"
+            },
+            "handles": [
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.",
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.; revealStage=earned_partial; frontPulse=none"
+            ],
+            "output": "Les cordes du pont chantent sous le vent; l’action ouvre un angle vérifiable plutôt qu’une réponse toute faite. En réponse à « PJ-2.1 tente move avec méthode, en réponse à ce qui vient réellement de changer. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.. Une portion de la vérité devient défendable, tandis que le moteur profond reste hors de portée. La continuité canonique contraint la scène : Injury · PJ-2.1 harm incident status:active, label:PJ-2.1 harm incident. Quel outil, témoin ou accès utilisez-vous pour vérifier cette hypothèse ?",
+            "branchFollow": false
+          },
+          {
+            "index": 17,
+            "action": "Je consacre des ressources au Pont de verre plutôt qu’à gagner du temps immédiatement.",
+            "frame": {
+              "phase": "breath",
+              "sensory": "light",
+              "reveal": "earned_partial",
+              "question": "pressure",
+              "motif": "light that reveals age, route, or changing posit",
+              "continuity": "Location · Pont de verre condition:provisional_crossing, accessible:true, label:Pont de verre",
+              "avoid": "opener:Les cordes du pont chantent sous le ve / question:Quel outil, tém"
+            },
+            "handles": [
+              "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.",
+              "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.; revealStage=earned_partial; frontPulse=none"
+            ],
+            "output": "Le soleil découpe les créneaux dans la poussière; la table dispose d’un instant pour redistribuer ses priorités. En réponse à « Je consacre des ressources au Pont de verre plutôt qu’à gagner du temps immédiatement. », le monde change matériellement les options présentes. Une prise préparée devient pertinente sans dicter la suite : Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.. La découverte obtenue ferme une erreur possible mais laisse plusieurs conséquences ouvertes. La continuité canonique contraint la scène : Location · Pont de verre condition:provisional_crossing, accessible:true, label:Pont de verre. Comment répartissez-vous le risque avant le prochain basculement ?",
+            "branchFollow": false
+          }
+        ],
+        "aiDecisions": [
+          {
+            "actor": "PJ-2.1",
+            "promptIndex": 0,
+            "structured": true,
+            "output": "ACTION: search\nTARGET: \nTEXT: PJ-2.1 tente search avec méthode, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.2",
+            "promptIndex": 0,
+            "structured": true,
+            "output": "ACTION: protect\nTARGET: ai_fantasy_adventure_1\nTEXT: PJ-2.2 tente protect en prenant un risque calculé, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.3",
+            "promptIndex": 0,
+            "structured": true,
+            "output": "ACTION: observe\nTARGET: \nTEXT: PJ-2.3 tente observe en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.1",
+            "promptIndex": 1,
+            "structured": true,
+            "output": "ACTION: sneak\nTARGET: \nTEXT: PJ-2.1 tente sneak avec méthode, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.2",
+            "promptIndex": 1,
+            "structured": true,
+            "output": "ACTION: assist\nTARGET: ai_fantasy_adventure_1\nTEXT: PJ-2.2 tente assist en prenant un risque calculé, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.3",
+            "promptIndex": 1,
+            "structured": true,
+            "output": "ACTION: parley\nTARGET: ai_fantasy_adventure_1\nTEXT: PJ-2.3 tente parley en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.1",
+            "promptIndex": 2,
+            "structured": true,
+            "output": "ACTION: sneak\nTARGET: \nTEXT: PJ-2.1 tente sneak avec méthode, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.2",
+            "promptIndex": 2,
+            "structured": true,
+            "output": "ACTION: attack\nTARGET: ai_fantasy_adventure_1\nTEXT: PJ-2.2 tente attack en prenant un risque calculé, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.3",
+            "promptIndex": 2,
+            "structured": true,
+            "output": "ACTION: assist\nTARGET: ai_fantasy_adventure_1\nTEXT: PJ-2.3 tente assist en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.1",
+            "promptIndex": 3,
+            "structured": true,
+            "output": "ACTION: assist\nTARGET: ai_fantasy_adventure_2\nTEXT: PJ-2.1 tente assist avec méthode, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.2",
+            "promptIndex": 3,
+            "structured": true,
+            "output": "ACTION: defend\nTARGET: \nTEXT: PJ-2.2 tente defend en prenant un risque calculé, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.3",
+            "promptIndex": 3,
+            "structured": true,
+            "output": "ACTION: move\nTARGET: \nTEXT: PJ-2.3 tente move en protégeant la cohésion du groupe, en réponse à ce qui vient réellement de changer."
+          },
+          {
+            "actor": "PJ-2.1",
+            "promptIndex": 4,
+            "structured": true,
+            "output": "ACTION: move\nTARGET: \nTEXT: PJ-2.1 tente move avec méthode, en réponse à ce qui vient réellement de changer."
+          }
+        ],
+        "preparedScenario": {
+          "title": "",
+          "hiddenTruthHash": "3036ae8eaa58fec0",
+          "fronts": [
+            {
+              "name": "Amber Chapel",
+              "drive": "atteindre le cœur du site avant les autres et contrôler ce qui en ressort",
+              "pressure": "rivalité",
+              "escalation": "éclaireurs, offres, sabotage et confrontation"
+            },
+            {
+              "name": "Route qui se referme",
+              "drive": "rendre le voyage et le retour progressivement plus coûteux",
+              "pressure": "temps",
+              "escalation": "pont perdu, météo, ravitaillement coupé"
+            },
+            {
+              "name": "Le site répond",
+              "drive": "faire sentir que le lieu a ses propres règles et gardiens",
+              "pressure": "danger",
+              "escalation": "passages déplacés, défenses réveillées, pactes activés"
+            },
+            {
+              "name": "Dette locale",
+              "drive": "lier l’expédition aux habitants et aux conséquences du passage",
+              "pressure": "réputation",
+              "escalation": "alliances, serments et demandes incompatibles"
+            }
+          ],
+          "leadWeb": [
+            {
+              "id": "lead_map",
+              "kind": "route_fragment",
+              "playerView": "La carte du convoi montre deux accès à Sunken watchtower, dont un passage effacé à la main.",
+              "surfaceQuestion": "Pourquoi cacher une voie qui semble plus sûre ?",
+              "hiddenMeaning": "Le passage mène vers la partie du site que la faction veut contrôler.",
+              "lane": "exploration",
+              "front": "Amber Chapel",
+              "escalationIfIgnored": "un rival emprunte la voie cachée"
+            },
+            {
+              "id": "lead_survivor",
+              "kind": "witness_chain",
+              "playerView": "Un survivant affirme que les attaquants ont exigé un nom et non l’or du convoi.",
+              "surfaceQuestion": "Quel nom cherchaient-ils ?",
+              "hiddenMeaning": "Le nom renvoie au pacte ou gardien central du site.",
+              "lane": "social",
+              "front": "Dette locale",
+              "escalationIfIgnored": "le témoin disparaît avec une autre expédition"
+            },
+            {
+              "id": "lead_site",
+              "kind": "site_anomaly",
+              "playerView": "Des marques récentes autour de Sunken watchtower montrent que le site modifie ou referme certains passages après usage.",
+              "surfaceQuestion": "Le lieu réagit-il aux intrus ou à quelque chose qu’ils transportent ?",
+              "hiddenMeaning": "Les règles du site sont cohérentes et peuvent être apprises.",
+              "lane": "exploration",
+              "front": "Le site répond",
+              "escalationIfIgnored": "un accès sûr devient dangereux"
+            },
+            {
+              "id": "lead_supplies",
+              "kind": "resource_pressure",
+              "playerView": "Un relais de Northmarch refuse soudain de ravitailler les expéditions allant vers Sunken watchtower.",
+              "surfaceQuestion": "Qui paie pour bloquer cette route ?",
+              "hiddenMeaning": "La pression logistique sert les intérêts de Amber Chapel.",
+              "lane": "logistics",
+              "front": "Route qui se referme",
+              "escalationIfIgnored": "le retour devient plus coûteux"
+            }
+          ],
+          "contingencyRoutes": [
+            {
+              "name": "Route d’exploration",
+              "guidance": "Si le groupe quitte la voie prévue, utiliser géographie, gardiens et ressources du même site plutôt qu’inventer un nouveau donjon."
+            },
+            {
+              "name": "Route de faction",
+              "guidance": "Permettre négociation, alliance, tromperie ou rivalité avec les groupes déjà présents; aucun combat n’est obligatoire."
+            },
+            {
+              "name": "Route de retrait",
+              "guidance": "Un retrait doit rester jouable avec cartes, dettes, pertes ou informations comme gains partiels."
+            }
+          ],
+          "narrativeBeats": [
+            {
+              "name": "Route disputée",
+              "purpose": "Donner au groupe plusieurs moyens d’atteindre le site et montrer qu’un rival agit déjà.",
+              "failureRedirect": "Le coût porte sur temps, position ou ressource."
+            },
+            {
+              "name": "Première règle du site",
+              "purpose": "Faire découvrir une logique exploitable du lieu plutôt qu’un piège arbitraire.",
+              "failureRedirect": "Montrer la règle par une conséquence lisible."
+            },
+            {
+              "name": "Choix de faction",
+              "purpose": "Faire apparaître des intérêts incompatibles sans imposer d’alliance.",
+              "failureRedirect": "Transformer l’hostilité en coût ou dette plutôt qu’en combat automatique."
+            },
+            {
+              "name": "Vraie valeur du site",
+              "purpose": "Recontextualiser le but de l’expédition et laisser plusieurs fins possibles.",
+              "failureRedirect": "Offrir une sortie imparfaite mais significative."
+            }
+          ]
+        },
+        "opening": [
+          {
+            "type": "gm",
+            "speaker": "MJ",
+            "text": "Northmarch. Les meurtrières découpent le jour en lames pâles; un choc étouffé remonte d’un escalier étroit. L’air sent la pluie froide et la poussière de chaux.\n\nAu premier regard, une chose s’impose : un objet lié à Sunken watchtower réapparaît sur le marché alors que l’endroit est censé être inaccessible depuis une génération. La pression d’ouverture est nette : Donner au groupe plusieurs moyens d’atteindre le site et montrer qu’un rival agit déjà. Derrière la scène, Amber Chapel cherche déjà à atteindre le cœur du site avant les autres et contrôler ce qui en ressort. Ici, le lieu et la tension se lisent avant toute explication complète.\n\nLa tour donne l’impression d’avoir reçu une mauvaise nouvelle avant vous. Ce qui compte maintenant est simple : Atteindre le site, comprendre ce que les factions cherchent réellement et décider ce que le groupe rapporte, détruit, protège ou négocie. Le groupe a à peine le temps de prendre ses repères qu’il faut déjà choisir comment répondre. À partir d’ici, un choix, une question, ou un faux pas peut faire basculer la scène vers regarder de plus près, se couvrir.",
+            "visibility": "shared",
+            "actorIds": [],
+            "seatIds": [],
+            "details": {
+              "kind": "opening_scene_frame",
+              "title": "Entrée en scène — Route disputée",
+              "location": "Northmarch",
+              "motif": "tower",
+              "beatSeedId": "opening_1_shared_pressure",
+              "beatSeedFamily": "opening",
+              "certainty": "framed"
+            },
+            "source": "opening_scene_frame"
+          }
+        ],
+        "continuityFacts": {
+          "consequence.location_state.glass-bridge": {
+            "key": "consequence.location_state.glass-bridge",
+            "value": {
+              "locationId": "glass-bridge",
+              "label": "Pont de verre",
+              "accessible": true,
+              "condition": "provisional_crossing",
+              "transformations": [
+                "cordages et madriers posés par le groupe"
+              ],
+              "id": "glass-bridge",
+              "family": "location_state",
+              "updatedAt": "2026-08-13T06:32:23.308573Z"
+            },
+            "label": "Location · Pont de verre",
+            "category": "location_state",
+            "visibility": "shared",
+            "visibleActorIds": [],
+            "validFromEventId": "evt_000029",
+            "validFromSeq": 29,
+            "validToEventId": "",
+            "supersedesEventId": "evt_000014",
+            "source": "v294_playtest_fixture",
+            "updatedAt": "2026-08-13T06:32:23.308630Z"
+          }
+        }
+      }
+    ]
+  }
+}

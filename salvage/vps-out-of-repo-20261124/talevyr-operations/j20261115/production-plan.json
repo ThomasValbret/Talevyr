@@ -1,0 +1,15 @@
+{
+  "unit": "talevyr.service",
+  "stage_port": 18020,
+  "port": 8000,
+  "candidate": "/opt/talevyr-releases/a01c4d9-j20261115",
+  "fallback": "/opt/talevyr-releases/229307f-j20261115",
+  "data": "/var/lib/talevyr/production-v2",
+  "recovery_data": "/var/lib/talevyr/recovered-pre-a01c4d9",
+  "source_config": "/var/lib/talevyr-j-20261115/active-paths.json",
+  "final_backup": "/var/backups/talevyr/j-20261115/final-cutover",
+  "config": "/etc/talevyr/release.json",
+  "work": "/var/lib/talevyr-j-20261115/production-switch",
+  "password_file": "/etc/talevyr/admin-password",
+  "create_unit": false
+}

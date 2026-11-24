@@ -1,0 +1,51 @@
+{
+  "id": "voidfront_transhuman",
+  "kind": "world",
+  "title": "Voidfront Mesh",
+  "description": "A fractured transhuman solar frontier of habitats, forks, ghosts, and post-collapse intrigue.",
+  "module": {
+    "id": "module_voidfront_world",
+    "name": "Voidfront Mesh World Pack",
+    "category": "world",
+    "lineage": "branch_overlay",
+    "branchTargets": ["main", "jdr_demo"],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": ["transhuman", "scifi", "mesh"],
+    "compatibilityNotes": "Solar-system transhuman world pack for branch-side play.",
+    "promptStrips": [{
+      "id": "voidfront_world_canon",
+      "name": "Voidfront Canon",
+      "description": "Keep the future tactile, technical, and precarious.",
+      "body": "The world is Voidfront: a transhuman solar frontier of habitats, forks, salvage, encrypted favors, and fragile trust. Bodies are tools, identity can fork, and environments kill the unprepared. Keep the tone sharp, lucid, and materially grounded."
+    }],
+    "promptAssignments": [{
+      "id": "voidfront_gm",
+      "stripId": "voidfront_world_canon",
+      "targetKind": "subagent",
+      "groupName": "cast",
+      "agentName": "gm",
+      "mergeMode": "prepend",
+      "order": 0
+    }],
+    "runtimeContext": [{"key": "world_id", "value": "voidfront_transhuman"}]
+  },
+  "game": {
+    "summary": "Habitat intrigue, salvage contracts, ego backups, and unstable networks.",
+    "startingLocations": ["Ganymede Dock Nine", "The Mirrorglass Habitat", "Burn Scar Relay"],
+    "hooks": [
+      "A backup stack arrived without its owner and three factions want it first.",
+      "A habitat maintenance swarm has begun carving religious patterns into the hull."
+    ],
+    "sceneTags": ["transhuman", "habitat", "mesh"],
+    "startingInventory": ["mesh inserts", "vac patch", "habitat map"],
+    "npcs": [
+      {"name": "Dr. Ilex Mora", "role": "fork broker", "temperament": "careful and exploitative"},
+      {"name": "Kite-17", "role": "salvage pilot", "temperament": "amused and reckless"}
+    ],
+    "characterOptions": {
+      "archetypes": ["Firewall Sentinel", "Mesh Ghost", "Salvage Diver", "Habitat Mediator", "Forked Analyst"],
+      "looks": ["augmented", "sleepless", "vac-scarred", "glass-eyed", "chrome-threaded"],
+      "species": ["Baseline", "Splicer", "Synthetic", "Forked Ego"]
+    }
+  }
+}

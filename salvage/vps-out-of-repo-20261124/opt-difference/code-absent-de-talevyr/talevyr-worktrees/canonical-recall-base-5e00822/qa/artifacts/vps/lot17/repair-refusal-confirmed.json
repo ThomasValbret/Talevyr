@@ -1,0 +1,23 @@
+{
+  "observedUtc": "2026-11-17T11:36:42.083007+00:00",
+  "source": "authoritative isolated lot17 real-recipe finance ledger, read-only query",
+  "attemptId": "81cee396377c4aad81a3eb7e715b0e04",
+  "commandId": "contribution-c33ee12d0e82501d8a56b244fb7d7e4b",
+  "stepId": "1e16ca1b8e2d4768a7c49dfa31acf990",
+  "function": "gm_presenter",
+  "status": "uncertain",
+  "startedUtc": "2026-11-17T11:05:43.128263+00:00",
+  "endedUtc": "2026-11-17T11:05:44.037718+00:00",
+  "error": "HTTP 429 — Quota ou limite de débit atteint chez le fournisseur.",
+  "usage": null,
+  "boundNanoUsd": 9384000,
+  "estimatedCostNanoUsd": null,
+  "simulation": false,
+  "reservationRetainedUsd": "0.009384",
+  "correction": "Earlier no-attempt inference refuted: first sampling preceded financial persistence; ledger retained the real attempt and HTTP429. The fiction rollback lost its local diagnostic due to dictionary aliasing.",
+  "originalAttemptRetried": false,
+  "reservationReleased": false,
+  "ledgerModifiedByThisQuery": false,
+  "newPaidCalls": 0,
+  "supersedesConclusionIn": "repair-transport-replay.json (kept as historical diagnostic progression)"
+}

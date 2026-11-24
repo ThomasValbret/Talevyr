@@ -1,0 +1,713 @@
+{
+  "base": "29d9b2599f909d7faf4352788510b579af6c112c",
+  "tested_application_sha": "bca14dd67ddf005d869450256d38ab94412a982a",
+  "branch": "codex/prompt11-regie-2026-11-16",
+  "campaign_id": "bab22d71-f187-4f4d-bc56-ebeb10547df0",
+  "run_id": "prompt11-20261116",
+  "automation": "Codex pilote deux sièges configurés humains; pas de joueurs indépendants",
+  "instance": {
+    "pid": 526714,
+    "sha": "bca14dd67ddf005d869450256d38ab94412a982a",
+    "root": "/opt/Talevyr-regie",
+    "database": "/var/lib/talevyr-prompt11/db/campaign.sqlite",
+    "diagnostics": "/var/lib/talevyr-prompt11/regie.sqlite",
+    "profile": "rpg",
+    "module_hashes": {
+      "branch_demo/engine.py": "c79e05e42d0cf900f8728a51b732f7ba900b50c3fffe4972f745463a0fc2154b",
+      "branch_demo/providers.py": "7901e584a5a3dbb19a18b047028595aa3f323c11727d42a28574b8f77ba338d7",
+      "branch_demo/regie.py": "9844cdf11f7044668317407b2b70e1e3a443a1f1b107838d9695230041dbf16a"
+    }
+  },
+  "budget": {
+    "limit_usd": 1,
+    "limit_attempts": 80,
+    "attempts": 15,
+    "known_usage_attempts": 14,
+    "estimated_conservative_subtotal_usd": 0.007748375,
+    "unknown_reservations_usd": 0.0016699999999999998,
+    "held_plus_estimated_usd": 0.009418375,
+    "invoice": false,
+    "inferences_paused": true
+  },
+  "attempts": [
+    {
+      "id": "ee4df9b1177e44dc81b8929550a7e647",
+      "phase": "probe",
+      "status": "uncertain",
+      "cost": null,
+      "bound": 0.0016699999999999998,
+      "started": "2026-11-16T13:15:43.411458+00:00",
+      "ended": "2026-11-16T13:15:43.815032+00:00",
+      "application_sha": "ee59d80d301e9753cc836e5c3a57278a94472e7e",
+      "model": "gpt-6-luna",
+      "served_mode": null,
+      "usage": null,
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "8528432e2c8f44a1b40d3e4fcb77c2b9",
+      "phase": "probe",
+      "status": "completed",
+      "cost": 3.5e-05,
+      "bound": 0.0016699999999999998,
+      "started": "2026-11-16T13:16:53.514826+00:00",
+      "ended": "2026-11-16T13:17:06.495502+00:00",
+      "application_sha": "ee59d80d301e9753cc836e5c3a57278a94472e7e",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 78,
+        "completion_tokens": 31,
+        "total_tokens": 109,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "92e5f832b2cd470da6c2444852a85195",
+      "phase": "scenario_plan",
+      "status": "completed",
+      "cost": 0.00144,
+      "bound": 0.0058745,
+      "started": "2026-11-16T13:17:17.429755+00:00",
+      "ended": "2026-11-16T13:18:03.236381+00:00",
+      "application_sha": "ee59d80d301e9753cc836e5c3a57278a94472e7e",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 2758,
+        "completion_tokens": 1501,
+        "total_tokens": 4259,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 2755,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "5f75dd847ba147fca21c58108a404ad4",
+      "phase": "npc_and_cast",
+      "status": "completed",
+      "cost": 0.00076575,
+      "bound": 0.00338975,
+      "started": "2026-11-16T13:18:03.480806+00:00",
+      "ended": "2026-11-16T13:18:20.414755+00:00",
+      "application_sha": "ee59d80d301e9753cc836e5c3a57278a94472e7e",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 1847,
+        "completion_tokens": 608,
+        "total_tokens": 2455,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1844,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "2d9b141a6be24961a11680d764ea85ce",
+      "phase": "opening_frame",
+      "status": "completed",
+      "cost": 0.00113825,
+      "bound": 0.00617875,
+      "started": "2026-11-16T13:18:24.786295+00:00",
+      "ended": "2026-11-16T13:18:35.962312+00:00",
+      "application_sha": "ee59d80d301e9753cc836e5c3a57278a94472e7e",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 3883,
+        "completion_tokens": 335,
+        "total_tokens": 4218,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3880,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "4e18f1b3f5ac41f09f10cb9cf754e3c7",
+      "phase": "npc_director",
+      "status": "completed",
+      "cost": 0.00017315,
+      "bound": 0.002707,
+      "started": "2026-11-16T13:21:18.173582+00:00",
+      "ended": "2026-11-16T13:21:23.839979+00:00",
+      "application_sha": "d929390086636928aa02db6da3857eddfa526a90",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 1211,
+        "completion_tokens": 88,
+        "total_tokens": 1299,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1208,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "4979a7c3640c46a6b7aae8d78f31c1c5",
+      "phase": "gm_presenter",
+      "status": "completed",
+      "cost": 0.00033902499999999996,
+      "bound": 0.004429,
+      "started": "2026-11-16T13:22:18.852023+00:00",
+      "ended": "2026-11-16T13:22:29.915639+00:00",
+      "application_sha": "d929390086636928aa02db6da3857eddfa526a90",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 2594,
+        "completion_tokens": 60,
+        "total_tokens": 2654,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 2591,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "6a2ebf68569f48dc90a063114f1fc15f",
+      "phase": "npc_director",
+      "status": "completed",
+      "cost": 0.00018165,
+      "bound": 0.0028365,
+      "started": "2026-11-16T13:23:18.227348+00:00",
+      "ended": "2026-11-16T13:23:21.141519+00:00",
+      "application_sha": "d929390086636928aa02db6da3857eddfa526a90",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 1321,
+        "completion_tokens": 67,
+        "total_tokens": 1388,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1318,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "9c1aca51030f4db3abd82adf208f034a",
+      "phase": "gm_presenter",
+      "status": "completed",
+      "cost": 0.000772025,
+      "bound": 0.00779075,
+      "started": "2026-11-16T13:24:35.499196+00:00",
+      "ended": "2026-11-16T13:24:44.808850+00:00",
+      "application_sha": "d929390086636928aa02db6da3857eddfa526a90",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 5638,
+        "completion_tokens": 270,
+        "total_tokens": 5908,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 5635,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "c6069c77619e4a56a786ca42b6090011",
+      "phase": "npc_director",
+      "status": "completed",
+      "cost": 0.000192275,
+      "bound": 0.0029815,
+      "started": "2026-11-16T13:25:10.240890+00:00",
+      "ended": "2026-11-16T13:25:13.008637+00:00",
+      "application_sha": "d929390086636928aa02db6da3857eddfa526a90",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 1418,
+        "completion_tokens": 61,
+        "total_tokens": 1479,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1415,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "93842fcfcf30489091ba7b9664630316",
+      "phase": "npc_director",
+      "status": "completed",
+      "cost": 0.000167025,
+      "bound": 0.0027135,
+      "started": "2026-11-16T13:26:09.066973+00:00",
+      "ended": "2026-11-16T13:26:12.514286+00:00",
+      "application_sha": "d929390086636928aa02db6da3857eddfa526a90",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 1212,
+        "completion_tokens": 63,
+        "total_tokens": 1275,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1209,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "a19775145dd54253936e8ecdf58c1cab",
+      "phase": "gm_presenter",
+      "status": "completed",
+      "cost": 0.00075515,
+      "bound": 0.007821499999999999,
+      "started": "2026-11-16T13:26:44.688445+00:00",
+      "ended": "2026-11-16T13:26:50.603535+00:00",
+      "application_sha": "d929390086636928aa02db6da3857eddfa526a90",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 5739,
+        "completion_tokens": 152,
+        "total_tokens": 5891,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 5736,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "137a29e864634788b9b1a2efbd644731",
+      "phase": "gm_presenter",
+      "status": "completed",
+      "cost": 0.0007586499999999999,
+      "bound": 0.007882249999999999,
+      "started": "2026-11-16T13:32:12.260106+00:00",
+      "ended": "2026-11-16T13:32:19.188397+00:00",
+      "application_sha": "43cfb38b5ddd5144955ed3e54172803b3ba97650",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 5785,
+        "completion_tokens": 143,
+        "total_tokens": 5928,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 5782,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "ebb181d6e2b545b1befb178a3fdab2e9",
+      "phase": "gm_presenter",
+      "status": "completed",
+      "cost": 0.0007764,
+      "bound": 0.007935499999999998,
+      "started": "2026-11-16T13:33:08.520409+00:00",
+      "ended": "2026-11-16T13:33:17.257460+00:00",
+      "application_sha": "43cfb38b5ddd5144955ed3e54172803b3ba97650",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 5821,
+        "completion_tokens": 196,
+        "total_tokens": 6017,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 5818,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    },
+    {
+      "id": "381f5d261da943aca53674681be5a20d",
+      "phase": "companion_director",
+      "status": "completed",
+      "cost": 0.000254025,
+      "bound": 0.0033395,
+      "started": "2026-11-16T13:49:09.946234+00:00",
+      "ended": "2026-11-16T13:49:14.575855+00:00",
+      "application_sha": "bb3435c2d6b16312dd98394c0472e141bdae2f5a",
+      "model": "gpt-6-luna",
+      "served_mode": "flex",
+      "usage": {
+        "prompt_tokens": 1872,
+        "completion_tokens": 81,
+        "total_tokens": 1953,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1869,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "pricing_date": "2026-11-16"
+    }
+  ],
+  "interventions": [
+    {
+      "index": 1,
+      "step_id": "14188f8d982e4bee94966df56f0c1896",
+      "verdict": "utilisable telle quelle",
+      "observation": "La coursière donne une condition compréhensible de consultation, sans exposer les habitants.",
+      "hypothesis": "Réponse utile et intérêts distincts.",
+      "evidence": "browser-avant-reprise.json"
+    },
+    {
+      "index": 2,
+      "step_id": "8d4f0951bd4f495f80552697ffa8995c",
+      "verdict": "à reprendre",
+      "observation": "Contribution concomitante refusée 409, non mise en file.",
+      "hypothesis": "Ne pas assimiler réception HTTP et acceptation; raccordement de file à prévoir.",
+      "evidence": "paired_contributions.py et chronologie serveur"
+    },
+    {
+      "index": 3,
+      "step_id": "05654508caf549febc27479ee0749453",
+      "verdict": "utilisable telle quelle",
+      "observation": "La consultation expurgée est acceptée sous condition.",
+      "hypothesis": "Aucun transfert d’objet fictif confirmé.",
+      "evidence": "intervention-03-receipt.json"
+    },
+    {
+      "index": 4,
+      "step_id": "11098df7bdac4cb4afcf318e93989841",
+      "verdict": "utilisable telle quelle",
+      "observation": "Accès accompagné proposé, avec consignation de chaque consultation.",
+      "hypothesis": "Autorité fictionnelle distincte des capacités applicatives.",
+      "evidence": "intervention-04-after.json"
+    },
+    {
+      "index": 5,
+      "step_id": "09a34d1b46e048218438f6242ca22e48",
+      "verdict": "à reprendre",
+      "observation": "Jet réel 10+3=13 contre 12, progression +1. La proposition clue reste pending: invalid_clue_shape.",
+      "hypothesis": "Mécanique utilisable; proposition structurée non canonique à raccorder.",
+      "evidence": "roll5-output.json et canonicalConsequenceProposals"
+    },
+    {
+      "index": 6,
+      "step_id": "47cfe47fac6f4f7789216e8e85164fc3",
+      "verdict": "utilisable telle quelle",
+      "observation": "Méthode libre de rapprochement des dates acceptée verbalement.",
+      "hypothesis": "Un propos accepté ne vaut pas mutation mécanique.",
+      "evidence": "intervention-06-after.json"
+    },
+    {
+      "index": 7,
+      "step_id": "bc763d7476184691aad9c079c2479b60",
+      "verdict": "à reprendre",
+      "observation": "Je vais est interprété comme une parole adressée au PNJ; aucune position modifiée.",
+      "hypothesis": "Priorité de classification ou clarification d’intention à améliorer.",
+      "evidence": "intervention-07-after.json"
+    },
+    {
+      "index": 8,
+      "step_id": "aa1639fe739e44cdb7bb2bcd04e3a664",
+      "verdict": "bloquante avant correction",
+      "observation": "Le modèle narre le déplacement sans evidence dans state_changes. Le validateur retient toute mutation.",
+      "hypothesis": "Pseudo-exemple de contrat mal formé confirmé; omission fournisseur observée.",
+      "evidence": "tentative a19775145dd54253936e8ecdf58c1cab"
+    },
+    {
+      "index": 9,
+      "step_id": "e3d6416b048c4047a2fd822e12452fec",
+      "verdict": "utilisable telle quelle",
+      "observation": "Rejeu après correction: déplacement de Jonah et du guide, autres personnages conservés.",
+      "hypothesis": "Comparaison figée validée sur copie, puis trajet réel confirmé.",
+      "evidence": "contract-comparison.json et intervention-09-after.json"
+    },
+    {
+      "index": 10,
+      "step_id": "87ba4013c9104fdd976a2658315a7e66",
+      "verdict": "utilisable telle quelle",
+      "observation": "Question personnelle traitée sans jet ni inférence; réponse privée à son auteur.",
+      "hypothesis": "Le contenu choisi est biographique et déjà public, pas une preuve de secret inédit.",
+      "evidence": "intervention-10-receipt.json"
+    },
+    {
+      "index": 11,
+      "step_id": "9f845f04396545a9923bdcdd6fcc696b",
+      "verdict": "utilisable dans ce périmètre",
+      "observation": "Partage explicite local: acteurs autorisés Jonah et Custodian Thread. Événement absent de l’autre siège.",
+      "hypothesis": "Valide l’audience locale; ne démontre pas une messagerie privée à distance.",
+      "evidence": "separated-seat-views.json"
+    },
+    {
+      "index": 12,
+      "step_id": "ddc110bc4f0d4f50925e2cdf3c955bfb",
+      "verdict": "utilisable telle quelle",
+      "observation": "Après redémarrage, Sable propose une vérification à 02 h 14 sans déplacer Jonah ni décider pour lui.",
+      "hypothesis": "Continuité de la campagne active vérifiée; le slot a été consulté séparément.",
+      "evidence": "browser-reprise.json et intervention-12-after.json"
+    }
+  ],
+  "exports": {
+    "known_access_values_in_exports": false,
+    "read_purity": true,
+    "private_root": "/var/lib/talevyr-prompt11/exports",
+    "files": {
+      "interventions.json": {
+        "bytes": 4433,
+        "sha256": "efea4935703bc9ac8c88ffcab603fec909051befaf259278293ac594e6576f10"
+      },
+      "costs.csv": {
+        "bytes": 3669,
+        "sha256": "f3d9d8b109aeb234183b2595840e249cceb9a9d1cfb05aa03936af991cd347c9"
+      },
+      "regie.json": {
+        "bytes": 52899209,
+        "sha256": "b3998477423fcf5604b8ed2f3edf4ee5937a963e5597afa4f468d2f13dd8145c"
+      },
+      "costs.json": {
+        "bytes": 27193,
+        "sha256": "f17cf0f43306f06c86b7302f4b272ef5415ec7537e8aa98baf839dbc4a0f8885"
+      },
+      "regie.html": {
+        "bytes": 55682622,
+        "sha256": "8d9502172d64e115bd981da323185039afe2d3321d7355f0f85f4f4ad8a987a7"
+      }
+    }
+  },
+  "browser_costs": {
+    "browser": "Chromium desktop actual recipe data",
+    "evidence": [
+      {
+        "view": "overview",
+        "summary": {
+          "estimated_subtotal": 0.007748375,
+          "reservations": 0.0016699999999999998,
+          "unknown_attempts": 1,
+          "attempts": 15,
+          "duration_seconds": 148.679793
+        },
+        "rows": 15,
+        "coverage": {
+          "provenance": null,
+          "complete_for_this_run": true,
+          "first_captured_utc": "2026-11-16T13:15:43.411458+00:00",
+          "label": "Collecte active avant création; préparation dédiée incluse",
+          "reuse": "Les coûts historiques d’autres campagnes ne sont pas recopiés; aucune clé de répartition inventée."
+        },
+        "chartTableSameFilteredSum": true
+      },
+      {
+        "view": "roles",
+        "summary": {
+          "estimated_subtotal": 0.007748375,
+          "reservations": 0.0016699999999999998,
+          "unknown_attempts": 1,
+          "attempts": 15,
+          "duration_seconds": 148.679793
+        },
+        "rows": 15,
+        "coverage": {
+          "provenance": null,
+          "complete_for_this_run": true,
+          "first_captured_utc": "2026-11-16T13:15:43.411458+00:00",
+          "label": "Collecte active avant création; préparation dédiée incluse",
+          "reuse": "Les coûts historiques d’autres campagnes ne sont pas recopiés; aucune clé de répartition inventée."
+        },
+        "chartTableSameFilteredSum": true
+      },
+      {
+        "view": "models",
+        "summary": {
+          "estimated_subtotal": 0.007748375,
+          "reservations": 0.0016699999999999998,
+          "unknown_attempts": 1,
+          "attempts": 15,
+          "duration_seconds": 148.679793
+        },
+        "rows": 15,
+        "coverage": {
+          "provenance": null,
+          "complete_for_this_run": true,
+          "first_captured_utc": "2026-11-16T13:15:43.411458+00:00",
+          "label": "Collecte active avant création; préparation dédiée incluse",
+          "reuse": "Les coûts historiques d’autres campagnes ne sont pas recopiés; aucune clé de répartition inventée."
+        },
+        "chartTableSameFilteredSum": true
+      },
+      {
+        "view": "journal",
+        "summary": {
+          "estimated_subtotal": 0.007748375,
+          "reservations": 0.0016699999999999998,
+          "unknown_attempts": 1,
+          "attempts": 15,
+          "duration_seconds": 148.679793
+        },
+        "rows": 15,
+        "coverage": {
+          "provenance": null,
+          "complete_for_this_run": true,
+          "first_captured_utc": "2026-11-16T13:15:43.411458+00:00",
+          "label": "Collecte active avant création; préparation dédiée incluse",
+          "reuse": "Les coûts historiques d’autres campagnes ne sont pas recopiés; aucune clé de répartition inventée."
+        },
+        "chartTableSameFilteredSum": true
+      },
+      {
+        "filtersPersistAcrossTabs": true,
+        "filteredSubtotal": 0.0007141000000000001
+      },
+      {
+        "chartClickFiltersTable": true
+      },
+      {
+        "sharing": {
+          "details": 200,
+          "export": 200,
+          "regie": 403,
+          "hasNarrativePayload": false
+        },
+        "revocationClearsPlayerDOM": true
+      }
+    ],
+    "errors": []
+  },
+  "browser_offline": {
+    "autonomousExport": true,
+    "historicalSteps": 65,
+    "navigation": true,
+    "csvRows": 15,
+    "errors": []
+  },
+  "chiasme": {
+    "durable_ack": true,
+    "run_report_url": "https://api.chiasme.art/dashboard/couts-ia/runs/prompt11-20261116",
+    "replay": {
+      "result": {
+        "sent": true,
+        "run_id": "prompt11-20261116",
+        "already_acknowledged": true,
+        "queued": false
+      },
+      "attempts_before": 15,
+      "attempts_after": 15,
+      "new_expense": false
+    },
+    "ack_path": "/var/lib/talevyr-prompt11/cost-outbox/talevyr.prompt11-20261116.acked.json",
+    "unknown_cost_remains": true
+  },
+  "production": {
+    "sha": "a01c4d9140fff3d9e6b718f477be28db13cf4400",
+    "pid": 235259,
+    "started_utc": "2026-11-16T12:13:17Z",
+    "untouched": true,
+    "paid_calls": 0
+  },
+  "integration": {
+    "pr": "https://github.com/ThomasValbret/Talevyr/pull/11",
+    "path": "normal PR merge; final main SHA and tree equality attested in closing PR comment",
+    "deployment": false
+  }
+}

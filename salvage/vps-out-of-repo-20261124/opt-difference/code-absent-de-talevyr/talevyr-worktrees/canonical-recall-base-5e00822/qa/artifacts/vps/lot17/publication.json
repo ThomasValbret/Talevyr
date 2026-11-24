@@ -1,0 +1,220 @@
+{
+  "merge": {
+    "pr": 22,
+    "url": "https://github.com/ThomasValbret/Talevyr/pull/22",
+    "head": "93e8e2b9712d51af8391eacdddd27b51e6ea44e0",
+    "base": "9207896732902ba1b84ddb60f999d5337cf0eef2",
+    "applicationSha": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+    "main": "fafe6dd542de8c1aac15e740a61035d6351356af",
+    "normalMerge": true,
+    "workflows": 0,
+    "hooks": 0,
+    "bypass": false
+  },
+  "backup": {
+    "backup": "/var/backups/talevyr/prompt13/sealed-20261117T130959Z-7a49c96a",
+    "restoredIntegrityCheck": "/var/lib/talevyr-beta-restore-check/20261117T130959Z-7a49c96a",
+    "scope": "only beta",
+    "backupComplete": true,
+    "errors": [],
+    "warnings": [],
+    "resumed": [
+      {
+        "component": "talevyr-beta-provider.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-89557f93-20b0-4658-8239-f903805843db",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-contributions.service",
+        "running": true
+      },
+      {
+        "component": "talevyr-beta-controller.timer",
+        "running": true
+      }
+    ],
+    "secrets": "private backup; subprocess output and secrets are not exported",
+    "files": 37,
+    "bytes": 187306183,
+    "manifestSha256": "e42938a7be32726399c177ed146c0421d34182a23274e420150150603f417f47",
+    "allSqliteIntegrity": "ok",
+    "coherence": "beta writers verified quiescent together",
+    "recoveryRequired": [],
+    "status": "ok",
+    "stopStartElapsedSeconds": 5.224
+  },
+  "install": {
+    "candidate": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+    "image": "sha256:928bff955fe96c6096a1b87cd9b6cd25467460a651a4ce8c8c9cc0cc4fd6d05b",
+    "launchBackup": "/var/backups/talevyr/prompt13/update-20261117T131019Z-8d03274f",
+    "stage": "published",
+    "errors": [],
+    "resumed": [],
+    "writesReopened": true,
+    "writesSuspended": false,
+    "launchFilesChanged": true,
+    "dataRestored": false,
+    "readinessAttempts": [
+      {
+        "attempt": 1,
+        "elapsedSeconds": 0.242,
+        "ready": false,
+        "returncode": 1
+      },
+      {
+        "attempt": 2,
+        "elapsedSeconds": 0.747,
+        "ready": true,
+        "returncode": 0
+      }
+    ],
+    "readinessTimeoutSeconds": 30.0,
+    "readinessElapsedSeconds": 0.747,
+    "status": "ok",
+    "observedServices": {
+      "talevyr-beta-controller.timer": true,
+      "talevyr-beta-controller.service": false,
+      "talevyr-beta.service": true,
+      "talevyr-beta-provider.service": true,
+      "talevyr-beta-contributions.service": true
+    }
+  },
+  "serving": {
+    "utc": "2026-11-17T13:12:17.426920+00:00",
+    "sha": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+    "identity": {
+      "portal": {
+        "pid": 2909593,
+        "sha": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+        "cwd": "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+        "pidMatches": true,
+        "moduleHashesMatch": true,
+        "startedUtc": "Tue 2026-11-17 13:10:24 UTC"
+      },
+      "transport": {
+        "pid": 2909410,
+        "sha": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+        "cwd": "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+        "pidMatches": true,
+        "moduleHashesMatch": true,
+        "startedUtc": "Tue 2026-11-17 13:10:21 UTC"
+      },
+      "consumer": {
+        "pid": 2909595,
+        "sha": "3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+        "cwd": "/opt/talevyr-beta-releases/3b1c5530327ee6a9edb458c2ca50347ae14b0f0f",
+        "pidMatches": true,
+        "moduleHashesMatch": true,
+        "startedUtc": "Tue 2026-11-17 13:10:24 UTC"
+      }
+    },
+    "engines": [
+      {
+        "space": "89557f93-20b0-4658-8239-f903805843db",
+        "image": "sha256:928bff955fe96c6096a1b87cd9b6cd25467460a651a4ce8c8c9cc0cc4fd6d05b",
+        "hostPid": 2909578,
+        "startedUtc": "2026-11-17T13:10:23.390363489Z",
+        "processPidInContainer": 1,
+        "profile": "rpg",
+        "controlledTransport": true,
+        "engineOrigin": "/app/branch_demo/engine.py",
+        "startupEngineHashMatches": true,
+        "immutableFiles": {
+          "branch_demo/engine.py": "4cf827860a3416934ec5fb58caa6960e9ebd9bf334d5e1c2a4304d71ec0ded52",
+          "branch_demo/narrative_focus.py": "169d8a6f0ebeca8eeb68d979a958e593408bf09d8e4e08ce3bf4541b64ada3f5",
+          "branch_demo/characters.py": "b200c64d33c7328c1eac0aa2e898f37978a35f57d2ea94b2e026d1149050fd19",
+          "branch_demo/table_intents.py": "40c171f709a90f833e7c904540353f69d33e471109e3ed21a7bae5c28ccf7f41",
+          "branch_demo/state_changes.py": "483310d1c6104b74c4b692216163c7c236cb40e0341d9e12f6e678d88bcb47ca",
+          "branch_demo/regie.py": "fd0cfee73531e14edceb7926c62f024966e4246b1d4093de1a2987c69fa24459",
+          "branch_demo_static/play-assets/table-contributions.js": "72a1b45b57e3a4cf4206a268ccb0c1472db77ec30e385103abc7d3ef050c27ea"
+        },
+        "keylessNetworkNone": true
+      },
+      {
+        "space": "ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+        "image": "sha256:928bff955fe96c6096a1b87cd9b6cd25467460a651a4ce8c8c9cc0cc4fd6d05b",
+        "hostPid": 2909477,
+        "startedUtc": "2026-11-17T13:10:21.620677771Z",
+        "processPidInContainer": 1,
+        "profile": "rpg",
+        "controlledTransport": true,
+        "engineOrigin": "/app/branch_demo/engine.py",
+        "startupEngineHashMatches": true,
+        "immutableFiles": {
+          "branch_demo/engine.py": "4cf827860a3416934ec5fb58caa6960e9ebd9bf334d5e1c2a4304d71ec0ded52",
+          "branch_demo/narrative_focus.py": "169d8a6f0ebeca8eeb68d979a958e593408bf09d8e4e08ce3bf4541b64ada3f5",
+          "branch_demo/characters.py": "b200c64d33c7328c1eac0aa2e898f37978a35f57d2ea94b2e026d1149050fd19",
+          "branch_demo/table_intents.py": "40c171f709a90f833e7c904540353f69d33e471109e3ed21a7bae5c28ccf7f41",
+          "branch_demo/state_changes.py": "483310d1c6104b74c4b692216163c7c236cb40e0341d9e12f6e678d88bcb47ca",
+          "branch_demo/regie.py": "fd0cfee73531e14edceb7926c62f024966e4246b1d4093de1a2987c69fa24459",
+          "branch_demo_static/play-assets/table-contributions.js": "72a1b45b57e3a4cf4206a268ccb0c1472db77ec30e385103abc7d3ef050c27ea"
+        },
+        "keylessNetworkNone": true
+      }
+    ],
+    "publicPortalHash": "2b6f65d3774f34e56d83b80db4fa4c4dfb328cc2e7f226516e2dd794d6162e01",
+    "portalResourceMatches": true,
+    "anonymousRefusals": [
+      {
+        "path": "/api/beta/me",
+        "status": 401
+      },
+      {
+        "path": "/api/beta/admin",
+        "status": 401
+      }
+    ],
+    "observation": "VPS through real public DNS/TLS. External web tool inaccessible, not proof of an outage; no authenticated exterior qualification.",
+    "betaRealAttemptsBeforeAfter": 0
+  },
+  "preserved": {
+    "control": true,
+    "finance": true,
+    "engines": true,
+    "historicalPids": true
+  },
+  "observedDowntime": [
+    {
+      "firstUnavailableUtc": "2026-11-17T13:09:59.821846+00:00",
+      "firstRecoveredUtc": "2026-11-17T13:10:05.370334+00:00",
+      "sampledUnavailableSeconds": 5.532,
+      "samplingSeconds": 0.25,
+      "timeoutSeconds": 0.8
+    },
+    {
+      "firstUnavailableUtc": "2026-11-17T13:10:19.859814+00:00",
+      "firstRecoveredUtc": "2026-11-17T13:10:25.908484+00:00",
+      "sampledUnavailableSeconds": 6.044,
+      "samplingSeconds": 0.25,
+      "timeoutSeconds": 0.8
+    }
+  ],
+  "historicalPids": {
+    "talevyr.service": "235259",
+    "talevyr-prompt12.service": "628222"
+  },
+  "dataRestored": false,
+  "newDelegationsOnBeta": 0,
+  "recipeCosts": {
+    "realAttempts": 32,
+    "knownEstimatedUsd": "0.020317665",
+    "unknownReservedUsd": "0.01882775",
+    "unknownAttempts": 2,
+    "simulatedPreparations": 4,
+    "simulationUsd": "0",
+    "grantsRevoked": true,
+    "providerStopped": true
+  },
+  "exteriorWebTool": "Not accessible via this tool; unavailable observation only"
+}

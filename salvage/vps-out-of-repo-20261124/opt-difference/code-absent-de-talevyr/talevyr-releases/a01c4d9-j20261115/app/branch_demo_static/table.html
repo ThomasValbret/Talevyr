@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Talevyr · La table</title>
+    <link rel="stylesheet" href="/play-assets/play.css" />
+    <link rel="stylesheet" href="/play-assets/table-ui.css" />
+    <link rel="stylesheet" href="/play-assets/biography.css" />
+    <link rel="stylesheet" href="/play-assets/character-sheet.css" />
+    <link rel="stylesheet" href="/play-assets/table-round.css" />
+    <link rel="stylesheet" href="/play-assets/table-lot7.css" />
+</head>
+  <body class="tabletop-player-portal">
+    <a class="table-skip-link" href="#table-declaration-input">Aller à ma déclaration</a>
+    <div class="shell">
+      <header class="hero tabletop-hero">
+        <div>
+          <div class="table-brand"><span class="table-brand-mark" aria-hidden="true">T</span> TALEVYR <span class="table-brand-divider">/</span> <span class="table-brand-context">La table de jeu</span></div>
+          <h1 id="table-campaign-title">La table</h1>
+          <p class="lede">Installez-vous. La prochaine page de l’histoire vous appartient.</p>
+        </div>
+        <div class="hero-actions tabletop-hero-actions">
+          <span id="table-connection-status" class="table-connection" role="status">Connexion…</span>
+          <details class="table-settings" id="table-settings">
+            <summary>Table <span aria-hidden="true">⌄</span></summary>
+            <div class="table-settings-menu">
+              <label class="visual-theme-select"><span>Ambiance</span><select id="table-theme-select"><option value="obsidian">Nocturne</option><option value="parchment">Parchemin</option><option value="orbital">Néon orbital</option></select></label>
+              <button type="button" id="toggle-table-join-details" class="secondary" aria-controls="table-primary-panel" aria-expanded="false">Accès joueur</button>
+              <button type="button" id="toggle-table-details" class="secondary" aria-controls="table-state-panel" aria-expanded="false">Salon</button>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <main class="grid table-portal-grid simple-grid">
+        <section class="panel" id="table-primary-panel">
+          <div class="eyebrow">Votre aventure commence ici</div>
+          <h2>Prenez place à la table</h2>
+          <p class="hint">Saisissez les informations transmises par l’hôte et choisissez le nom sous lequel vous jouerez.</p>
+
+          <div id="table-launch-transition" class="summary-card table-launch-transition hidden"></div>
+          <div id="table-joined-summary" class="summary-card hidden"></div>
+
+          <div id="table-join-panel">
+            <form id="table-join-form" class="stacked-form compact-stack">
+              <label><span>Identifiant de la partie</span><input id="table-session-id" type="text" placeholder="Transmis par votre hôte" required autocomplete="off" spellcheck="false" /></label>
+              <label><span>Votre nom à la table</span><input id="table-seat-name" type="text" placeholder="Mara" autocomplete="nickname" /></label>
+              <label><span>Code joueur</span><input id="table-join-code" type="password" placeholder="Code d’invitation" autocomplete="off" /></label>
+              <details id="table-join-preferences" class="prep-section">
+                <summary>Personnage et présentation · facultatif</summary>
+                <label><span>Personnage préféré</span><select id="table-actor-id"><option value="">M’attribuer une fiche disponible</option></select></label>
+                <label><span>Note biographique initiale</span><textarea id="table-bio" rows="4" placeholder="Origine, profession, phobies, dette, guilde, religion, liens..."></textarea></label>
+              </details>
+              <div class="button-row">
+                <button type="submit">Rejoindre la table</button>
+                <button type="button" id="table-refresh" class="secondary">Rafraîchir</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="table-join-status" class="recent-list" role="status"></div>
+        </section>
+
+        <section class="panel" id="table-state-panel">
+          <h2>Le salon</h2>
+          <div id="table-phase-callout" class="summary-card"></div>
+
+          <div id="table-live-state" class="recent-list"></div>
+
+          <section id="table-vote-section" class="prep-section hidden">
+            <h3>Votes de salle</h3>
+            <p class="hint">Seules les catégories réellement déléguées aux joueurs apparaissent. Tu peux changer ton vote tant que la phase n’est pas close.</p>
+            <div class="form-grid compact">
+              <label id="table-world-vote-wrap"><span>Univers</span><select id="table-world-vote"></select></label>
+              <label id="table-rules-vote-wrap"><span>Règles</span><select id="table-rules-vote"></select></label>
+            </div>
+            <div class="button-row">
+              <button type="button" id="vote-world" class="secondary">Voter univers</button>
+              <button type="button" id="vote-rules" class="secondary">Voter règles</button>
+            </div>
+            <div id="table-parameter-votes" class="recent-list"></div>
+          </section>
+
+          <section id="table-lobby-chat-section" class="prep-section">
+            <h3>Chat de salle</h3>
+            <p class="hint">Disponible pendant la salle d’attente et en jeu. Ce chat sert à coordonner les votes et la préparation sans rouvrir le studio.</p>
+            <div id="table-lobby-chat" class="recent-list"></div>
+            <label><span>Message</span><textarea id="table-lobby-chat-input" rows="3" placeholder="Je vote pour une ambiance plus occulte…"></textarea></label>
+            <button type="button" id="table-lobby-chat-send" class="secondary">Envoyer au salon</button>
+          </section>
+
+          <section id="table-bio-section" class="prep-section hidden">
+            <h3 id="table-character-name">Votre personnage</h3>
+            <p id="table-character-kind" class="hint"></p>
+            <section id="table-character-creation" aria-label="Fiche mécanique du personnage"></section>
+            <div id="bio-ai-controls">
+              <label><span>Une idée pour l’IA · facultatif</span><input id="bio-inspiration" maxlength="600" placeholder="Un ancien médecin qui cherche à réparer une erreur…" /></label>
+              <button type="button" id="generate-bio" class="secondary">Proposer des bios avec l’IA</button>
+              <p class="hint">Le modèle configuré pour les personnages propose deux histoires au choix. Elles restent modifiables et ne sont enregistrées qu’après votre validation.</p>
+            </div>
+            <div id="table-bio-proposals" class="bio-proposals"></div>
+            <label><span>Biographie / éléments de personnage</span><textarea id="table-bio-edit" rows="8" maxlength="4000" placeholder="Son passé, une motivation et ce qui le relie au groupe…"></textarea></label>
+            <p id="table-bio-status" class="hint" role="status" aria-live="polite"></p>
+            <div class="button-row">
+              <button type="button" id="save-bio" class="secondary">Enregistrer la bio</button>
+              <button type="button" id="mark-ready">Enregistrer et confirmer</button>
+              <button type="button" id="mark-not-ready" class="secondary">Modifier ma fiche</button>
+            </div>
+          </section>
+
+          <details id="table-details-panel" class="prep-section hidden">
+            <summary>Détails de la partie</summary>
+            <div id="table-lobby-status" class="recent-list"></div>
+          </details>
+        </section>
+
+        <section class="panel hidden tabletop-play-panel" id="table-play-section">
+          <div class="tabletop-live-header">
+            <div>
+              <div class="eyebrow">Scène en cours</div>
+              <h2 id="table-scene-title">Le récit</h2>
+            </div>
+            <div id="table-live-mirror-summary" class="tabletop-scene-strip"></div>
+          </div>
+
+          <div id="table-runtime-activity" class="summary-card runtime-activity-banner hidden" aria-live="polite"></div>
+          <div id="table-action-status" class="tabletop-action-status hidden" aria-live="assertive"></div>
+
+          <div class="tabletop-game-layout">
+            <div class="tabletop-story-column" id="table-pane-story" tabindex="-1">
+              <section class="tabletop-turn-card" aria-label="Tour de jeu">
+                <div id="table-turn-loop" class="tabletop-turn-loop"></div>
+              </section>
+              <section id="table-dice-stage" class="table-dice-stage" aria-label="Plateau de dés" hidden>
+                <div class="dice-stage-heading"><strong>Plateau de dés</strong><label><input id="table-dice-sound" type="checkbox" checked /> Son</label></div>
+                <div id="table-dice-stage-content" aria-live="polite"></div>
+              </section>
+              <section class="tabletop-narrative-feed-section" id="table-story-scroll" aria-label="Récit de la partie" tabindex="0">
+                <div id="table-live-turn-stream" class="tabletop-live-turn-stream hidden"></div>
+                <div id="table-narrative-feed" class="tabletop-narrative-feed"></div>
+              </section>
+              <button type="button" id="table-new-message" class="secondary table-new-message" hidden>↓ Revenir au dernier message</button>
+
+              <section class="tabletop-composer" aria-label="Déclaration du joueur">
+                <div id="table-clarification-loop" class="summary-card tabletop-clarification-loop hidden" aria-live="polite"></div>
+                <button type="button" id="table-open-pending-dice" class="secondary" hidden>Un jet vous attend · ouvrir les dés</button>
+                <label class="tabletop-composer-label" for="table-declaration-input">À vous d’écrire la suite.</label>
+                <textarea id="table-declaration-input" rows="2" aria-describedby="table-player-hint table-draft-status" placeholder="Que fait ou dit votre personnage ?" disabled></textarea>
+                <p id="table-player-hint" class="hint">Le MJ interprète votre intention et appelle les règles seulement lorsqu’elles servent la scène.</p>
+                <details id="table-declaration-aids" class="tabletop-declaration-aids">
+                  <summary>Aides facultatives · nature, destinataire, cible</summary>
+                  <label class="checkbox-row"><input id="table-assisted-declaration-enabled" type="checkbox" /> <span>Préciser parole, destinataire ou cible</span></label>
+                  <div id="table-assisted-declaration-fields" class="form-grid compact hidden">
+                    <label><span>Nature</span><select id="table-expression-class"><option value="auto">Déduire du texte</option><option value="table_talk">Parole hors personnage</option><option value="roleplay_utterance">Parole en jeu</option><option value="declared_intent">Action / tentative</option></select></label>
+                    <label><span>À qui&nbsp;?</span><select id="table-addressed-actor"><option value="">MJ / table</option></select></label>
+                    <label><span>Cible mécanique</span><select id="table-mechanical-target"><option value="">Aucune</option></select></label>
+                  </div>
+                  <div id="table-assisted-declaration-hint" class="hint">Le texte libre suffit dans la plupart des cas.</div>
+                </details>
+                <div class="button-row tabletop-composer-actions">
+                  <span id="table-draft-status" class="hint" role="status"></span>
+                  <span class="table-send-shortcut" aria-hidden="true">Ctrl / ⌘ + Entrée</span>
+                  <button type="button" id="table-send-declaration" disabled>Envoyer à la table</button>
+                  <button type="button" id="table-yield" class="secondary">Tour fini · laisser la main</button>
+                  <button type="button" id="table-refresh-live" class="secondary">Actualiser</button>
+                </div>
+                <details class="table-pacing-options"><summary>Rythme des compagnons</summary>
+                <label class="table-pacing-control"><input id="table-auto-ai" type="checkbox" checked /> Laisser les compagnons prendre des initiatives après une pause</label>
+                <label class="table-pacing-control" for="table-reading-seconds">Temps de lecture <select id="table-reading-seconds"><option value="15">Court · 15 s</option><option value="45" selected>Normal · 45 s</option><option value="75">Posé · 75 s</option><option value="120">Long · 2 min</option></select></label>
+                </details>
+                <p id="table-pacing-status" class="hint" role="status">Une intervention IA à la fois ; la saisie d’un joueur suspend le départ suivant.</p>
+              </section>
+            </div>
+
+            <aside class="tabletop-player-dock" id="table-player-dock" aria-label="Espace personnel du joueur">
+              <nav class="table-tools-nav" aria-label="Outils du joueur">
+                <button type="button" data-table-pane="story" aria-controls="table-pane-story" class="table-story-tab"><span aria-hidden="true">☰</span>Récit</button>
+                <button type="button" data-table-pane="sheet" aria-controls="table-pane-sheet"><span aria-hidden="true">♙</span>Fiche</button>
+                <button type="button" data-table-pane="inventory" aria-controls="table-pane-inventory"><span aria-hidden="true">▣</span>Sac</button>
+                <button type="button" data-table-pane="dice" aria-controls="table-pane-dice"><span aria-hidden="true">◇</span>Dés<i id="table-dice-badge" hidden></i></button>
+                <button type="button" data-table-pane="knowledge" aria-controls="table-pane-knowledge" aria-label="Connaissances"><span aria-hidden="true">◎</span>Savoirs</button>
+                <button type="button" data-table-pane="journal" aria-controls="table-pane-journal"><span aria-hidden="true">▤</span>Journal</button>
+              </nav>
+              <section class="table-tool-pane" id="table-pane-knowledge" tabindex="-1" aria-label="Connaissances privées">
+                <div class="eyebrow">Privé · votre personnage</div><h3>Ce que je sais</h3>
+                <p class="hint">Monde, métier, souvenirs et indices acquis. Une question ne consomme pas votre tour. Les actions se déclarent dans le récit.</p>
+                <label><span>Question personnelle au MJ</span><textarea id="knowledge-question" rows="3" maxlength="2000" placeholder="Est-ce que je connais ce symbole ?"></textarea></label>
+                <button type="button" id="knowledge-ask">Interroger mes connaissances</button>
+                <p id="knowledge-status" class="hint" role="status"></p>
+                <details class="knowledge-register"><summary>Consulter le registre des connaissances</summary><div id="knowledge-entries"></div></details>
+                <div id="knowledge-answers"></div>
+              </section>
+              <section class="tabletop-character-card table-tool-pane" id="table-pane-sheet" tabindex="-1" aria-label="Fiche de personnage">
+                <div class="eyebrow">Votre personnage</div>
+                <div id="table-character-sheet" class="tabletop-character-sheet"></div>
+              </section>
+              <section class="tabletop-inventory-card table-tool-pane" id="table-pane-inventory" tabindex="-1" aria-label="Inventaire">
+                <div class="eyebrow">Votre équipement</div>
+                <div id="table-player-inventory" class="tabletop-player-inventory"></div>
+              </section>
+              <section class="tabletop-dice-surface table-tool-pane" id="table-pane-dice" tabindex="-1" aria-label="Dés sur la table">
+                <div class="eyebrow">Le hasard entre en jeu</div>
+                <header class="tabletop-card-heading"><h3>La piste de dés</h3></header>
+                <div id="table-pending-rolls" class="tabletop-pending-rolls"></div>
+                <div id="table-last-roll" class="tabletop-last-roll"></div>
+                <div id="table-free-roll-status" class="tabletop-free-roll-status"></div>
+                <div class="button-row compact-buttons tabletop-dice-buttons" id="table-free-roll-buttons">
+                  <button type="button" class="secondary" data-free-roll-formula="1d4">d4</button>
+                  <button type="button" class="secondary" data-free-roll-formula="1d6">d6</button>
+                  <button type="button" class="secondary" data-free-roll-formula="1d8">d8</button>
+                  <button type="button" class="secondary" data-free-roll-formula="1d10">d10</button>
+                  <button type="button" class="secondary" data-free-roll-formula="1d12">d12</button>
+                  <button type="button" class="secondary" data-free-roll-formula="1d20">d20</button>
+                </div>
+                <details class="tabletop-custom-die">
+                  <summary>Autre formule</summary>
+                  <div class="button-row compact-buttons">
+                    <input id="table-free-roll-formula" type="text" value="1d20" placeholder="2d6+1" aria-label="Formule de dés" spellcheck="false" />
+                    <button type="button" id="table-free-roll-custom" class="secondary">Lancer</button>
+                  </div>
+                </details>
+                <div id="table-free-roll-tray" class="tabletop-free-roll-tray"></div>
+              </section>
+
+              <section class="tabletop-notes-card table-tool-pane" id="table-pane-journal" tabindex="-1" aria-label="Notes et journal">
+                <div class="eyebrow">Votre carnet d’aventure</div>
+                <header class="tabletop-card-heading"><h3>Mes notes</h3><span id="table-notes-status" class="hint">locales</span></header>
+                <label class="table-sr-only" for="table-player-notes">Notes personnelles, enregistrées dans ce navigateur</label>
+                <textarea id="table-player-notes" rows="7" placeholder="Noms, soupçons, promesses, plans…"></textarea>
+                <p class="hint">Privées, conservées dans ce navigateur. Elles ne font pas partie de la sauvegarde de la partie.</p>
+
+          <details id="table-journal-details" class="tabletop-journal-drawer">
+            <summary>Journal de la partie</summary>
+            <div class="tabletop-journal-grid">
+              <section>
+                <h3>Cadre de scène</h3>
+                <div id="table-scene-exposition" class="tabletop-scene-exposition"></div>
+              </section>
+              <section>
+                <h3>Journal récent</h3>
+                <div id="table-transcript" class="recent-list"></div>
+              </section>
+              <section>
+                <h3>Jets partagés</h3>
+                <div id="table-shared-free-rolls" class="recent-list tabletop-shared-free-rolls"></div>
+              </section>
+              <section>
+                <h3>Dernière résolution</h3>
+                <div id="table-resolution-truth" class="tabletop-resolution-truth"></div>
+              </section>
+            </div>
+          </details>
+              </section>
+            </aside>
+          </div>
+
+          <details id="table-recovery-tools" class="tabletop-recovery-tools">
+            <summary>Outils de reprise — uniquement si la table semble bloquée</summary>
+            <p class="hint">À utiliser après une interruption ou si le monde ne répond plus.</p>
+            <div class="button-row compact-buttons">
+              <button type="button" id="table-advance-ai-turn" class="secondary">Relancer le tour IA/PNJ</button>
+              <button type="button" id="table-continue-conversation" class="secondary">Relancer la réponse du monde</button>
+              <button type="button" id="table-skip-turn" class="secondary">Passer mon tour</button>
+              <button type="button" id="table-vote-skip-clarification" class="secondary hidden">Voter pour passer</button>
+              <button type="button" id="table-skip-reaction" class="secondary">Renoncer à ma réaction</button>
+            </div>
+          </details>
+
+          <div id="table-scene-illustration-draft" class="technical-hidden" aria-hidden="true"></div>
+        </section>
+      </main>
+    </div>
+
+    <template id="legacy-table-qa-contract">
+      <h1>Table joueur</h1>
+      <p>Récit de table — la conversation garde le rythme de table.</p>
+    </template>
+    <script src="/play-assets/table.js" defer></script>
+    <script src="/play-assets/character-sheet-ui.js" defer></script>
+    <script src="/play-assets/table-ui.js" defer></script>
+    <script src="/play-assets/table-round.js" defer></script>
+    <script src="/play-assets/table-dice-stage.js" defer></script>
+</body>
+</html>

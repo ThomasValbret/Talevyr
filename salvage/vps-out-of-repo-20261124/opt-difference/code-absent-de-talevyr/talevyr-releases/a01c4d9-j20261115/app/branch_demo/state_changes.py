@@ -1,0 +1,571 @@
+"""Bounded same-call world mutations. The model proposes; the kernel applies.
+
+No generated field can change statistics, grant XP, spend another human's turn,
+or grant a power. Updates are validated on a copy before any are committed.
+"""
+from copy import deepcopy
+import json
+import re
+from branch_demo.table_intents import asserted_text, normalized, intent_kind
+
+
+def actors(state):
+    return {a['id']: a for group in state.get('actors', {}).values()
+            if isinstance(group, list) for a in group if isinstance(a, dict) and a.get('id')}
+
+
+def requested_change(text):
+    value = asserted_text(text)
+    if _movement_requested(text):
+        return 'move'
+    if _possession_intent(text) or _seizure_requested(text):
+        return 'possession'
+    if re.search(r'\b(?:je (?:ramasse|prends|depose|jette)|i (?:take|drop|pick up))\b', value):
+        return 'possession'
+    return ''
+
+
+def _seizure_requested(text):
+    """An asserted attempt to take an NPC-held object by force."""
+    value = asserted_text(text)
+    return bool(re.search(r'\bje (?:recupere|prends|saisis|arrache)\b.{0,180}\b(?:de force|a|au|aux|que|qu)\b', value))
+
+
+def grounded_seizure_request(state, actor_id, text):
+    """Resolve a clear contested acquisition before a requested roll is queued."""
+    if not _seizure_requested(text):
+        return None
+    roster = actors(state)
+    actor = roster.get(str(actor_id or ''))
+    if not actor or actor.get('type') != 'human':
+        return None
+    raw = normalized(re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"', ' ', str(text or '')))
+    candidates = []
+    for target in roster.values():
+        if target.get('type') not in {'npc', 'ai'} or target.get('id') == actor_id:
+            continue
+        if target.get('currentLocation') != actor.get('currentLocation'):
+            continue
+        if not _name_is_unambiguous_in_raw_declaration(target, roster, text):
+            continue
+        items = target.get('inventory') if isinstance(target.get('inventory'), list) else []
+        matched = [item for item in dict.fromkeys(items) if _declared_item_matches(item, items, text)]
+        if len(matched) == 1:
+            candidates.append((target, matched[0]))
+    if len(candidates) != 1:
+        return None
+    target, item = candidates[0]
+    return {'kind':'seize_possession', 'actorId':str(actor_id), 'sourceActorId':str(target['id']), 'item':str(item)}
+
+
+def _movement_requested(text):
+    """Recognize asserted travel while leaving questions, negations and plans alone."""
+    if intent_kind(text) == 'move':
+        return True
+    raw = re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"', ' ', str(text or ''))
+    raw_value = normalized(raw)
+    if re.search(r'\bje vais (?:a|au|aux|vers)\b', raw_value) and not re.search(r'\b(?:demain|plus tard|un jour|je compte|j espere)\b', raw_value):
+        return True
+    value = asserted_text(text)
+    if not value:
+        return False
+    # A present-tense following declaration is a movement even without "leave".
+    # Requiring both a route verb and a route/destination phrase avoids treating
+    # "je suis Aster" (identity) or "je demande le chemin" as travel.
+    following = re.search(
+        r'\bje (?:suis (?:[a-z0-9]+(?: [a-z0-9]+){0,2}|le guide|la guide|mon guide|ma guide|le sentier|la route)|(?:la|le|les) suis)\b', value
+    )
+    route = re.search(r'\b(?:depuis|jusqu(?:\s+a|\s+au|\s+aux)?|vers|par le sentier|par la route|en suivant)\b', value)
+    if following and route:
+        return True
+    # Direct arrival/return verbs are not part of the original generic intent
+    # map; keep these bounded to first-person present assertions.
+    if re.search(r'\bje (?:rejoins|retourne|m?e rends|vais (?:a|au|aux|vers)|pars pour)\b', value):
+        if not re.search(r'\b(?:demain|plus tard|un jour|je compte|j espere|j aimerais)\b', value):
+            return True
+    return False
+
+
+def _possession_intent(text):
+    """Return (direction, mode) only for an explicit handoff/request/offer.
+
+    A handoff still needs an accepted state_changes row from the GM. This
+    classifier only marks the declaration so a provider failure can roll back
+    the turn and so an unrelated answer cannot authorize a possession change.
+    """
+    raw = str(text or '').lower().replace('’', "'")
+    raw = re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"', ' ', raw)
+    raw = normalized(raw)
+    value = asserted_text(raw)
+    # Explicit direct handoff by the acting player.
+    match = re.search(
+        r'\bje (?:me |le |la |lui |leur |te |vous )?(donne|cede|remets|passe|tends|confie|prete|emprunte|rends)\b',
+        value,
+    )
+    if match:
+        verb = match.group(1)
+        return ('outgoing', 'loan' if verb in {'confie', 'prete', 'emprunte'} else 'return' if verb == 'rends' else 'gift')
+    # Direct, named requests for an NPC to return a borrowed object.
+    if re.search(r'\b(?:rends?|remets?) moi\b', value):
+        return ('incoming', 'return')
+    # Offers and requests are eligible only if the GM explicitly accepts them;
+    # inspect clauses so negation cannot authorize a handoff.
+    for clause in re.split(r'[.!?;\n]|\b(?:mais|but|then)\b', raw):
+        if re.search(r'\b(?:ne|n)\b.{0,50}\b(?:pas|jamais|plus|aucun)\b|\b(?:not|never|dont|won t)\b', clause):
+            continue
+        if re.search(r'\bje (?:propose|offre)\b', clause) and re.search(r'\b(?:donner|preter|confier|remettre|passer|tendre)\b', clause):
+            direction = 'incoming' if re.search(r'\bme (?:le |la |les )?(?:donner|preter|confier|remettre)\b', clause) else 'outgoing'
+            mode = 'loan' if re.search(r'\b(?:preter|confier)\b', clause) else 'gift'
+            return direction, mode
+        # A specific request is eligible only if the NPC accepts and owns it.
+        if re.search(r'\bje demande\b', clause) and re.search(r'\b(?:me (?:le |la |les )?(?:donner|preter|confier|remettre|rendre)|emprunter)\b', clause):
+            mode = 'return' if re.search(r'\bme (?:le |la |les )?rendre\b', clause) else 'loan' if re.search(r'\b(?:preter|confier|emprunter)\b', clause) else 'gift'
+            return 'incoming', mode
+        # Statements that an NPC is handing something over remain GM-mediated.
+        if re.search(r'\b(?:aster|pnj|compagnon)\b.{0,100}\b(?:me (?:donne|prete|confie|remet|tend))\b', clause):
+            mode = 'loan' if re.search(r'\bme (?:prete|confie)\b', clause) else 'gift'
+            return 'incoming', mode
+    return None
+
+
+def grounded_possession_request(state, actor_id, text):
+    """Identify an explicit handoff only when the named source owns a matching item."""
+    intent = _possession_intent(text)
+    roster = actors(state)
+    if not intent or actor_id not in roster:
+        return False
+    direction, _ = intent
+    if direction == 'outgoing':
+        source = roster[actor_id]
+        targets = [a for a in roster.values() if a.get('type') in {'ai', 'npc'}
+                   and a['id'] != actor_id
+                   and _name_is_unambiguous_in_raw_declaration(a, roster, text)]
+        if not targets:
+            return False
+    else:
+        sources = [a for a in roster.values() if a.get('type') in {'ai', 'npc'}
+                   and a['id'] != actor_id
+                   and _name_is_unambiguous_in_raw_declaration(a, roster, text)]
+        if len(sources) != 1:
+            return False
+        source = sources[0]
+    inventory = source.get('inventory') if isinstance(source.get('inventory'), list) else []
+    return any(_declared_item_matches(item, inventory, text) for item in set(inventory))
+
+
+_ITEM_STOP_WORDS = {'a', 'au', 'aux', 'de', 'des', 'du', 'et', 'la', 'le', 'les', 'l', 'un', 'une', 'mon', 'ma', 'mes', 'ton', 'ta', 'tes', 'son', 'sa', 'ses', 'the', 'my', 'your', 'to'}
+
+
+def _declared_item_matches(item, inventory, action_text):
+    """Resolve an exact inventory label or a unique, informative player alias."""
+    label = normalized(item).strip()
+    declaration = normalized(action_text)
+    if not label:
+        return False
+    if label in declaration:
+        return True
+    tokens = set(label.split()) - _ITEM_STOP_WORDS
+    mentioned = set(declaration.split())
+    if not tokens.intersection(mentioned):
+        return False
+    candidates = []
+    for candidate in inventory:
+        candidate_tokens = set(normalized(candidate).split()) - _ITEM_STOP_WORDS
+        if normalized(candidate).strip() in declaration or candidate_tokens.intersection(mentioned):
+            candidates.append(candidate)
+    # Repeated identical labels are left to the canonical instance/owner
+    # validator below. In particular, a return can still be unambiguous when
+    # the NPC has another copy but only one canonical loan belongs to this actor.
+    return bool(candidates) and set(candidates) == {item}
+
+
+def _name_is_unambiguous_in_declaration(actor, roster, action_text):
+    name = normalized(actor.get('name', '')).strip()
+    if not name:
+        return False
+    declaration = normalized(asserted_text(action_text))
+    aliases = [name]
+    parts = name.split()
+    if len(parts) > 1:
+        first = parts[0]
+        matches = [row for row in roster.values()
+                   if normalized(row.get('name', '')).strip().split()[:1] == [first]]
+        if len(matches) == 1:
+            aliases.append(first)
+    return any(re.search(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', declaration)
+               for alias in aliases)
+
+
+def _name_is_unambiguous_in_raw_declaration(actor, roster, action_text):
+    raw = re.sub(r'«[^»]*»|“[^”]*”|"[^"]*"', ' ', str(action_text or ''))
+    declaration = normalized(raw).strip()
+    name = normalized(actor.get('name', '')).strip()
+    if not name:
+        return False
+    aliases = [name]
+    parts = name.split()
+    if len(parts) > 1:
+        first = parts[0]
+        matches = [row for row in roster.values()
+                   if normalized(row.get('name', '')).strip().split()[:1] == [first]]
+        if len(matches) == 1:
+            aliases.append(first)
+    return any(re.search(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', declaration) for alias in aliases)
+
+
+def _actor_name_positions(actor, roster, text):
+    value = ' ' + normalized(text).strip() + ' '
+    name = normalized(actor.get('name', '')).strip()
+    if not name:
+        return []
+    aliases = [name]
+    parts = name.split()
+    if len(parts) > 1:
+        first = parts[0]
+        matches = [row for row in roster.values()
+                   if normalized(row.get('name', '')).strip().split()[:1] == [first]]
+        if len(matches) == 1:
+            aliases.append(first)
+    return [match.start() for alias in aliases
+            for match in re.finditer(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', value)]
+
+
+def _handoff_confirmed(evidence, confirmation_actor, roster, public_text, direction):
+    """Require a cited handoff and a directionally valid acceptance in public prose."""
+    value = normalized(evidence)
+    public = normalized(public_text)
+    if direction == 'outgoing':
+        handoff_verbs = r'\b(?:remet(?:s|tent|tez)?|confie(?:s|z|nt)?|prete(?:s|z|nt)?|donne(?:s|z|nt)?|tend(?:s|ez|ent)?|passe(?:s|z|nt)?|glisse(?:s|z|nt)?|hand(?:s|ed)?|lend(?:s)?)\b'
+        acceptance_verbs = r'\b(?:accept(?:e|ent|s|ed)?|agree(?:s|d)?|prend(?:s|ent)?|recoit|recoivent|recueille|receive(?:s|d)?|take(?:s|n)?|keeps?|garde)\b'
+    else:
+        handoff_verbs = r'\b(?:accepte|agree(?:s|d)?|remet(?:s|tent|tez)?|rend(?:s|ent|ez)?|prete(?:s|z|nt)?|confie(?:s|z|nt)?|tend(?:s|ez|ent)?|glisse(?:s|z|nt)?|passe(?:s|z|nt)?|hand(?:s|ed)?|lend(?:s)?|return(?:s|ed)?|donne(?:s|z|nt)?)\b'
+        acceptance_verbs = r'\b(?:accepte(?: de)?|agree(?:s|d)?|remet(?:s|tent|tez)?|rend(?:s|ent|ez)?|prete(?:s|z|nt)?|confie(?:s|z|nt)?|tend(?:s|ez|ent)?|glisse(?:s|z|nt)?|passe(?:s|z|nt)?|hand(?:s|ed)?|lend(?:s)?|return(?:s|ed)?|donne(?:s|z|nt)?)\b'
+    if not re.search(handoff_verbs, value):
+        return False
+    names = _actor_name_positions(confirmation_actor, roster, evidence)
+    handoffs = [m.start() for m in re.finditer(handoff_verbs, value)]
+    public_names = _actor_name_positions(confirmation_actor, roster, public_text)
+    confirmations = [m.start() for m in re.finditer(acceptance_verbs, public)]
+    return bool(names and handoffs and min(abs(n - h) for n in names for h in handoffs) <= 360
+                and public_names and confirmations
+                and min(abs(n - h) for n in public_names for h in confirmations) <= 360)
+
+
+def _loan_return_is_planned(text):
+    value = normalized(text)
+    return bool(re.search(r'\b(?:me (?:le |la |les )?rendra|rendra (?:ensuite|apres)|pour (?:me )?le rendre|will return|return it later)\b', value))
+
+
+def _destination_supported_by_declaration(destination, action_text, public_text):
+    """Allow an unambiguous narrative shortening of a destination the player named."""
+    normalized_destination = normalized(destination)
+    if normalized_destination and normalized_destination in normalized(action_text) \
+            and normalized_destination in normalized(public_text):
+        return True
+    ignored = _ITEM_STOP_WORDS | {'dans', 'sur', 'chez', 'entre', 'sous', 'depuis', 'jusqua'}
+    destination_tokens = [t for t in normalized_destination.split() if t not in ignored]
+    action = normalized(action_text)
+    if not destination_tokens or ' '.join(destination_tokens) not in ' '.join(
+            t for t in action.split() if t not in ignored):
+        return False
+    narrative_tokens = [t for t in normalized(public_text).split() if t not in ignored]
+    # Longest common subsequence retains order, so two scattered generic words
+    # cannot authorize a move to a different place.
+    previous = [0] * (len(narrative_tokens) + 1)
+    for token in destination_tokens:
+        current = [0]
+        for j, narrative_token in enumerate(narrative_tokens, 1):
+            current.append(previous[j - 1] + 1 if token == narrative_token
+                           else max(previous[j], current[j - 1]))
+        previous = current
+    shared = previous[-1]
+    return shared >= 3 and shared / len(destination_tokens) >= 0.6
+
+
+def split_changes(text):
+    match = re.search(r'<state_changes>(.*?)</state_changes>', text, re.S)
+    if not match:
+        return text, None
+    try:
+        rows = json.loads(match.group(1))
+    except (ValueError, TypeError):
+        raise ValueError('state_changes doit être une liste JSON.')
+    if not isinstance(rows, list) or len(rows) > 8 or any(not isinstance(r, dict) for r in rows):
+        raise ValueError('Liste de changements invalide.')
+    return (text[:match.start()] + text[match.end():]).strip(), rows
+
+
+def instruction(state, actor_id, action_text):
+    roster = [{'id': a['id'], 'name': a.get('name'), 'location': a.get('currentLocation', state.get('scene', {}).get('location', '')),
+               'inventory': a.get('inventory', [])} for a in actors(state).values()]
+    return ('\nSTATE MUTATION CONTRACT: if an object is acquired, transferred or dropped, or a character moves to a different place, '
+            'append <state_changes>[...]</state_changes> in this same answer. Otherwise append <state_changes>[]</state_changes>, never a bare array in the public prose. '
+            'Each row: {"op":"acquire|transfer|seize|drop|move","actorId":"id","mode":"gift|loan|return","sourceActorId":"holder id","evidence":"exact short phrase in your public prose",'
+            'Evidence must quote your own public answer, never the player declaration or a fact outside that answer. '
+            '"item":"object label","targetActorId":"recipient id","location":"short destination name"}. '
+            'For a transfer, actorId is the current holder and targetActorId is the new holder. Add mode="gift|loan|return" to every transfer row. Use the exact item label shown in that holder’s inventory. The evidence must quote the public sentence that confirms the handoff, name the NPC, and include a directionally correct confirmation: for a human-to-NPC transfer, quote the NPC accepting/receiving/taking/keeping the item (the human merely offering or handing it over is NOT acceptance); for NPC-to-human, quote the NPC giving/returning/handing it to the human. It may refer to an already identified item as “it” instead of repeating the full inventory label. '
+            'A clear gift or loan can be accepted or refused by the recipient; do not apply an offer, question, showing, or mention unless the recipient accepts in the public answer. Use op transfer only for an accepted handoff. For an explicitly contested taking, use op seize only after a successful roll, name the NPC sourceActorId, preserve the established owner, and quote the confirmed taking. '
+            'Keep ownership with the lender for a loan; a gift changes ownership. A return transfers the item to its established owner. A request to receive an item from an NPC can transfer only if that present NPC holds it and the NPC accepts. Include one transfer row for every actual accepted handoff narrated in this answer. If a loan is returned during the same answer, include BOTH the accepted loan row and a separate return row, with separate evidence quotes. If you cannot provide valid rows for every narrated handoff, narrate no handoff or return. Never create an item or transfer another human player’s possession. '
+            'Only use fields relevant to the operation. Acquire/drop requires a grounded object the acting character can actually take or carries. '
+            'A move may include a co-located AI companion or NPC explicitly named in the declaration, voluntarily accompanying or guiding the acting character to the SAME destination. Include the acting character move too. Never move another human without their own action. '
+            'Narrate only confirmed outcomes. Possessions and moves must match this block; '
+            'injury and recovery must match the authoritative resolution and resource receipt, not this block. '
+            'Use inventory labels exactly. Keep destination names short. Do not turn an attempted action into success against its roll. '
+            f'Acting ID: {actor_id}. Requested change: {requested_change(action_text) or "none required"}. Current state: '
+            + json.dumps(roster, ensure_ascii=False))
+
+
+def validate_power(state, actor, text, action_id=''):
+    value = asserted_text(text)
+    magical = bool(re.search(r'\b(?:sort|sorts|magie|magique|telekinesie|incantation|spell|magic|telekinesis)\b', value))
+    powers = actor.get('rulesSheet', {}).get('powers', [])
+    attempts_magic = magical and bool(re.search(r'\b(?:utilise|lance|invoque|telekinesie|telekinesis|cast|channel)\b', value))
+    if (attempts_magic or action_id == 'cast_power' or intent_kind(text) == 'cast_power') and actor.get('characterBuild'):
+        if not state.get('characterCatalog', {}).get('magic') or not any(p.get('kind') == 'magic' for p in powers):
+            raise ValueError('Votre personnage ne possède pas ce pouvoir magique. Décrivez une tentative utilisant ses compétences ou son matériel.')
+
+
+def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='freeform'):
+    from branch_demo.canonical_consequences import apply_canonical_consequence
+    from branch_demo.temporal_memory import append_canonical_event
+    if rows is None and requested_change(action_text):
+        raise ValueError('Le MJ doit confirmer les changements, ou une liste vide si la tentative échoue.')
+    rows = rows or []
+    if not rows:
+        seizure = grounded_seizure_request(state, actor_id, action_text)
+        if seizure and outcome in {'success', 'critical success', 'strong success'}:
+            raise ValueError('Une réussite au jet exige la validation de la prise contestée déjà établie.')
+        return []
+    if rows and outcome in {'failure', 'mishap'}:
+        raise ValueError('Un échec ne peut pas accorder le déplacement ou l’objet tenté.')
+    trial = deepcopy(state); roster = actors(trial)
+    if actor_id not in roster:
+        raise ValueError('Acteur du changement introuvable.')
+    origin = roster[actor_id].get('currentLocation') or trial.get('scene', {}).get('location', '')
+    for actor in roster.values():
+        if not actor.get('currentLocation'): actor['currentLocation'] = origin
+    acting_moves = [r for r in rows if r.get('op') == 'move' and r.get('actorId') == actor_id]
+    moved_ids = [r.get('actorId') for r in rows if r.get('op') == 'move']
+    if len(moved_ids) != len(set(moved_ids)):
+        raise ValueError('Un personnage ne peut avoir qu’une destination par déplacement.')
+    for row in rows:
+        aid = row.get('actorId'); op = row.get('op'); actor = roster.get(aid)
+        evidence = normalized(row.get('evidence', '')).strip()
+        compact_evidence = ' '.join(evidence.split())
+        compact_public = ' '.join(normalized(public_text).split())
+        if not actor or len(compact_evidence) < 8 or compact_evidence not in compact_public:
+            raise ValueError('Changement sans acteur ou preuve narrative valide.')
+        if aid != actor_id:
+            accompanied_move = (
+                op == 'move' and actor.get('type') in {'ai', 'npc'}
+                and _name_is_unambiguous_in_declaration(actor, roster, action_text)
+                and actor['currentLocation'] == origin and len(acting_moves) == 1
+                and normalized(row.get('location', '')) == normalized(acting_moves[0].get('location', ''))
+            )
+            npc_handoff = (
+                op == 'transfer' and actor.get('type') in {'ai', 'npc'}
+                and str(row.get('targetActorId') or '') == actor_id
+                and _name_is_unambiguous_in_raw_declaration(actor, roster, action_text)
+            )
+            if not (accompanied_move or npc_handoff):
+                raise ValueError('Le changement appartient à un autre personnage.')
+        if op == 'move':
+            if requested_change(action_text) != 'move':
+                raise ValueError('Déplacement non demandé.')
+            destination = str(row.get('location') or '').strip()
+            if not 2 <= len(destination) <= 120 or not _destination_supported_by_declaration(
+                    destination, action_text, public_text):
+                raise ValueError('Destination absente ou imprécise.')
+            actor['currentLocation'] = destination
+            facts = [{'key': f'actor.{aid}.location', 'value': destination, 'visibility':'actors', 'visibleActorIds':[aid]}]
+            if aid == actor_id:
+                trial['scene']['location'] = destination
+                facts.append({'key':'scene.location', 'value':destination, 'visibility':'actors', 'visibleActorIds':[aid]})
+            append_canonical_event(trial, kind='movement', summary=row['evidence'], actor_id=aid, visibility='actors', visible_actor_ids=[aid], facts=facts)
+        elif op in {'acquire', 'transfer', 'seize', 'drop'}:
+            item = str(row.get('item') or '').strip()
+            if not 2 <= len(item) <= 120:
+                raise ValueError('Objet absent ou imprécis.')
+            if op != 'transfer' and normalized(item) not in normalized(public_text):
+                raise ValueError('Objet absent ou imprécis.')
+            source_inventory = actor.get('inventory', [])
+            source_actor = roster.get(str(row.get('sourceActorId') or '')) if op == 'seize' else actor
+            if op == 'seize':
+                seizure = grounded_seizure_request(trial, actor_id, action_text)
+                if (not seizure or not source_actor
+                        or seizure.get('sourceActorId') != source_actor.get('id')
+                        or seizure.get('item') != item
+                        or source_actor.get('type') not in {'npc', 'ai'}
+                        or source_actor.get('currentLocation') != actor.get('currentLocation')
+                        or outcome not in {'success', 'critical success', 'strong success'}):
+                    raise ValueError('La prise contestée ne correspond pas à une demande claire, à sa cible ou à une réussite.')
+                source_inventory = source_actor.get('inventory', [])
+            if op in {'transfer', 'drop'} and item not in source_inventory:
+                raise ValueError('Le personnage ne possède pas cet objet.')
+            if op == 'seize' and item not in source_inventory:
+                raise ValueError('La cible ne détient plus cet objet.')
+            mode = ''
+            if op == 'transfer':
+                intent = _possession_intent(action_text)
+                target = roster.get(row.get('targetActorId'))
+                if not intent:
+                    raise ValueError('Aucun transfert n’a été demandé.')
+                declared_direction, declared_mode = intent
+                row_mode = str(row.get('mode') or '').strip().lower()
+                if row_mode and row_mode not in {'gift', 'loan', 'return'}:
+                    raise ValueError('Le type de transfert est invalide.')
+                target_id = str(row.get('targetActorId') or '')
+                if not target or target_id == aid or target['currentLocation'] != actor['currentLocation']:
+                    raise ValueError('Le destinataire est absent ou hors de portée.')
+                if not _declared_item_matches(item, source_inventory, action_text):
+                    raise ValueError('L’objet demandé est absent ou ambigu dans l’inventaire.')
+                if aid == actor_id:
+                    direction = 'outgoing'
+                    mode = row_mode or declared_mode
+                    if declared_direction != 'outgoing' or mode != declared_mode:
+                        raise ValueError('Le transfert ne correspond pas à la demande du joueur.')
+                    if target.get('type') not in {'ai', 'npc'} or not _name_is_unambiguous_in_raw_declaration(target, roster, action_text):
+                        raise ValueError('Le donneur ou le destinataire ne correspond pas à la demande.')
+                elif target_id == actor_id:
+                    direction = 'incoming'
+                    acting_actor = roster[actor_id]
+                    if (declared_direction == 'incoming' and row_mode in {'', declared_mode}):
+                        mode = row_mode or declared_mode
+                    elif (declared_direction == 'outgoing' and declared_mode == 'loan'
+                          and _loan_return_is_planned(action_text) and row_mode in {'', 'return'}):
+                        mode = 'return'
+                    else:
+                        raise ValueError('Ce retour n’est pas justifié par la demande de prêt.')
+                    if (acting_actor.get('type') != 'human'
+                            or actor.get('type') not in {'ai', 'npc'}
+                            or not _name_is_unambiguous_in_raw_declaration(actor, roster, action_text)):
+                        raise ValueError('La source du transfert n’est pas désignée sans ambiguïté.')
+                else:
+                    raise ValueError('Le donneur et le destinataire ne correspondent pas à la demande.')
+                confirmation_actor = target if direction == 'outgoing' else actor
+                if not _handoff_confirmed(evidence, confirmation_actor, roster, public_text, direction):
+                    raise ValueError('La réponse du MJ ne confirme pas clairement la remise ou son destinataire.')
+                if target.get('type') == 'human' and target_id != actor_id:
+                    raise ValueError('Un autre joueur humain doit autoriser son propre transfert.')
+            elif op == 'seize':
+                target = actor
+                if not _declared_item_matches(item, source_inventory, action_text):
+                    raise ValueError('L’objet tenu par la cible est absent ou ambigu.')
+            else:
+                target = actor
+                if requested_change(action_text) != 'possession':
+                    raise ValueError('La prise ou le dépôt n’a pas été demandé.')
+            records = list(trial.get('canonicalConsequenceLedger', {}).get('records', {}).values())
+            item_records = [r for r in records if r.get('family') == 'possession'
+                            and r.get('value', {}).get('itemLabel') == item and 'items' not in r.get('value', {})]
+            holder_for_lookup = str(source_actor.get('id') or '') if op == 'seize' else aid
+            held_records = [r for r in item_records if r.get('value', {}).get('holderActorId') == holder_for_lookup]
+            if mode == 'return' and op == 'transfer':
+                owner_records = [r for r in held_records if r.get('value', {}).get('ownerActorId') == target['id']]
+                if len(owner_records) != 1:
+                    raise ValueError('Plusieurs prêts identiques ou aucun prêt correspondant; le retour est ambigu.')
+                previous = owner_records[0]
+            else:
+                accounted_instances = len(held_records) if held_records else 1
+                if len(held_records) > 1 or (op in {'transfer', 'drop', 'seize'}
+                                              and source_inventory.count(item) > accounted_instances):
+                    raise ValueError('Plusieurs objets identiques sont détenus ici; leur instance doit être précisée.')
+                previous = held_records[0] if held_records else {}
+            base_cid = 'item-' + re.sub('[^a-z0-9]+', '-', normalized(item)).strip('-')
+            if previous.get('consequenceId'):
+                cid = previous['consequenceId']
+            else:
+                # The same printed label can describe separate physical copies
+                # held by different actors. Keep their canonical identities apart.
+                holder_suffix = re.sub('[^a-z0-9]+', '-', normalized(aid)).strip('-') or 'actor'
+                version = 1 + sum(1 for r in item_records if str(r.get('consequenceId') or '').startswith(f'{base_cid}-from-'))
+                cid = f'{base_cid}-from-{holder_suffix}-{version}'
+            audience = [a['id'] for a in roster.values() if a['currentLocation'] == actor['currentLocation']]
+            owner_id = str((previous.get('value') or {}).get('ownerActorId') or (source_actor.get('id') if op == 'seize' else aid))
+            if op == 'seize':
+                next_owner = owner_id
+                next_holder = actor['id']
+            elif op == 'transfer':
+                if mode == 'return':
+                    if owner_id == aid or target['id'] != owner_id:
+                        raise ValueError('Aucun prêt à ce personnage ne justifie ce retour.')
+                elif mode == 'loan' and owner_id != aid:
+                    raise ValueError('Un objet emprunté ne peut pas être prêté une seconde fois.')
+                elif mode == 'gift' and owner_id != aid:
+                    raise ValueError('Le personnage ne possède pas cet objet en propre.')
+                next_owner = owner_id if mode in {'loan', 'return'} else target['id']
+                next_holder = target['id']
+            else:
+                next_owner = target['id'] if op == 'acquire' else ''
+                next_holder = target['id'] if op == 'acquire' else ''
+            apply_canonical_consequence(trial, family='possession', consequence_id=cid, actor_id=aid, visibility='actors', visible_actor_ids=audience,
+                data={'itemLabel':item, 'holderActorId': next_holder,
+                      'ownerActorId':next_owner, 'previousHolderActorId':holder_for_lookup if op == 'seize' else aid if op != 'acquire' else '',
+                      'status':'held' if op != 'drop' else 'dropped', 'quantity':1}, summary=row['evidence'])
+            from branch_demo.canonical_consequences import sync_actor_inventory_snapshot
+            affected = {actor['id']: actor}
+            if op == 'transfer':
+                affected[target['id']] = target
+            elif op == 'seize':
+                affected[source_actor['id']] = source_actor
+            for changed_actor in affected.values():
+                sync_actor_inventory_snapshot(trial, changed_actor, source='state_change_possession_projection')
+        else:
+            raise ValueError('Type de changement non autorisé.')
+    if any(r.get('op') == 'move' and r.get('actorId') == actor_id for r in rows):
+        from branch_demo.world_continuity import advance_world_time
+        advance_world_time(trial, minutes=5, reason='déplacement entre lieux', source='player_action')
+    # An empty list explicitly confirms a refusal or an impossible action. The
+    # contract must never force the model to invent success to satisfy a schema.
+    # Preserve references held by the ongoing turn resolver.
+    for aid, updated in roster.items():
+        original = actors(state)[aid]; original.clear(); original.update(updated)
+    state['scene'].clear(); state['scene'].update(trial['scene'])
+    for key in ('canonicalTimeline','canonicalFacts','actorBeliefRuntime','canonicalConsequenceLedger','worldContinuityRuntime'):
+        if key in trial: state[key] = trial[key]
+    return rows
+
+
+def project_possession(state, row, previous):
+    """Project individual possessions; aggregate inventory snapshots are receipts."""
+    if 'items' in row:
+        return
+    roster = actors(state); item = row.get('itemLabel')
+    old = previous.get('holderActorId') or row.get('previousHolderActorId')
+    holder = row.get('holderActorId') if row.get('status') == 'held' else ''
+    if holder and holder not in roster:
+        raise ValueError('Détenteur inconnu.')
+    if old == holder:
+        return
+    if old and old in roster:
+        actor = roster[old]
+        inventory = actor.setdefault('inventory', [])
+        if item in inventory:
+            inventory.remove(item)
+        equipment = actor.get('equipment')
+        if isinstance(equipment, dict):
+            for slot in ('equipped', 'bag'):
+                entries = equipment.setdefault(slot, [])
+                if item in entries:
+                    entries.remove(item)
+    if holder:
+        actor = roster[holder]
+        inventory = actor.setdefault('inventory', [])
+        inventory.append(item)
+        equipment = actor.get('equipment')
+        if not isinstance(equipment, dict):
+            equipment = {'equipped': [], 'bag': [], 'capacity': max(6, len(inventory))}
+            actor['equipment'] = equipment
+        if item not in equipment.get('equipped', []):
+            equipment.setdefault('bag', []).append(item)
+
+
+def xp_for_resolution(state, actor, resolution, target_id):
+    """Reward one resolved challenge per scene/action/target, never command count."""
+    if not resolution.roll or resolution.outcome in {'failure','mishap'} or resolution.action_kind in {'freeform','move','recover'}:
+        return 0
+    key = '|'.join(str(x) for x in (state.get('scene',{}).get('id'), state.get('worldMemory',{}).get('currentSceneNo',1), resolution.action_kind, target_id))
+    seen = actor.setdefault('progressionChallenges', [])
+    if key in seen: return 0
+    seen.append(key); del seen[:-200]
+    return 1

@@ -1,0 +1,15 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const {JSDOM}=require('jsdom');
+function fixture(){
+ const dom=new JSDOM(fs.readFileSync(path.join(__dirname,'../branch_demo_static/table.html'),'utf8').replace(/<script[^>]*src=[\s\S]*?<\/script>/g,''),{url:'http://localhost/table',runScripts:'dangerously',pretendToBeVisual:true});
+ const w=dom.window,d=w.document,calls=[];w.setInterval=()=>1;
+ w.state={live:{view:{lobby:{phase:'in_play'},state:{config:{language:'fr'}},view:{knowledge:{entries:[],answers:[]}}}}};
+ w.currentSessionId=()=> 's';w.currentActorId=()=> 'a';w.escapeHtml=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ w.getJson=async(url,opts)=>{calls.push({url,body:JSON.parse(opts.body)});return url.endsWith('/question')?{knowledge:{entries:[],answers:[{id:'answer',question:'mon passé',answer:'Vous êtes médecin.',evidence:[{id:'bio'}]}]}}:{advanced:false};};w.refreshLiveMirror=async()=>{};
+ w.eval(fs.readFileSync(path.join(__dirname,'../branch_demo_static/play-assets/table-round.js'),'utf8'));
+ return {w,d,calls,close:()=>w.close()};
+}
+test('private question remains available during another player clarification',async()=>{const h=fixture();try{h.w.state.live.view.view.clarification={pending:{viewerCanRepeat:false}};h.d.querySelector('#knowledge-question').value='Mon passé ?';await h.w.talevyrRound.ask();assert.equal(h.calls[0].body.actorId,'a');assert.ok(h.calls[0].url.endsWith('/round/question'));assert.match(h.d.querySelector('#knowledge-answers').textContent,/Privé · MJ/);assert.equal(h.d.querySelector('#knowledge-ask').disabled,false);}finally{h.close();}});
+test('lore is escaped and not executed',()=>{const h=fixture();try{h.w.state.live.view.view.knowledge={entries:[{id:'topic',title:'<img src=x onerror=alert(1)>',text:'<script>bad()</script>'}],answers:[]};h.w.talevyrRound.renderKnowledge();assert.equal(h.d.querySelector('#knowledge-entries img'),null);assert.match(h.d.querySelector('#knowledge-entries').textContent,/<script>/);}finally{h.close();}});
+test('typing in a draft pauses automatic AI requests',async()=>{const h=fixture();try{const input=h.d.querySelector('#table-declaration-input');input.disabled=false;input.value='Je prépare une action';input.focus();await h.w.talevyrRound.tick();assert.ok(!h.calls.some(r=>r.url.endsWith('/auto')));assert.ok(h.calls.some(r=>r.url.endsWith('/activity')));}finally{h.close();}});
+test('automatic initiatives are not sent while another command is pending',async()=>{const h=fixture();try{h.w.state.declarationPending=true;await h.w.talevyrRound.tick();assert.equal(h.calls.length,0);}finally{h.close();}});
+test('changing characters removes the private question draft',()=>{const h=fixture();try{h.w.talevyrRound.renderKnowledge();h.d.querySelector('#knowledge-question').value='secret du personnage A';h.w.currentActorId=()=> 'b';h.w.talevyrRound.renderKnowledge();assert.equal(h.d.querySelector('#knowledge-question').value,'');}finally{h.close();}});

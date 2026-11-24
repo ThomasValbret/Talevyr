@@ -1,0 +1,14 @@
+{
+  "sha": "22745c8e188c89fb41a8aa15991f6d66ad63fbfd",
+  "tabs": [
+    "Vue d’ensemble",
+    "Par rôle",
+    "API et modèles",
+    "Journal"
+  ],
+  "estimatedSimulatedCost": 0.001,
+  "attempts": 1,
+  "simulationBanner": true,
+  "reloadContextPreserved": true,
+  "paidProviderCalls": 0
+}

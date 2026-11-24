@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-12",
+  "project": "talevyr",
+  "branch": "codex/openai-role-qualification-2026-11-12",
+  "main_at_check": "4575aca62a2c947ae356f4b50c4ccf352e05e436",
+  "implementation_base": "48e5295f0d90ba53b6a8603357f4ae8a5ad6577f",
+  "deployment": {
+    "talevyr_service_touched": false,
+    "deployed": false
+  },
+  "protocol": {
+    "schema_version": "2",
+    "queue_format": "JSONL one run_batch per line",
+    "queue_path": "/var/lib/talevyr/ai_cost_queue.jsonl",
+    "queue_mode": "0600",
+    "secret_file_mode": "0600",
+    "directory_mode": "0700",
+    "ack_contract": "ok=true, kind=run_batch, matching run_id"
+  },
+  "sent_run": {
+    "run_id": "talevyr-openai-role-qualification-20261112-v1",
+    "status": "incomplete",
+    "attempts": 8,
+    "measured_usage_attempts": 6,
+    "unknown_usage_attempts": 2,
+    "raw_prompts_or_responses_attached": false,
+    "acknowledged": true,
+    "http_status": 200,
+    "kind": "run_batch",
+    "duplicated": false,
+    "queue_empty_after_ack": true,
+    "provider_cost_of_ingest": 0
+  },
+  "unexpected_preexisting_queue_rows_sent": [
+    {
+      "run_id": "run-001",
+      "origin": "synthetic unit-test fixture",
+      "provider_inference": false
+    },
+    {
+      "run_id": "run-retry",
+      "origin": "synthetic unit-test fixture for lost-ack idempotency",
+      "provider_inference": false
+    },
+    {
+      "run_id": "ready-run",
+      "origin": "synthetic unit-test fixture for incomplete-run flush",
+      "provider_inference": false
+    }
+  ],
+  "operator_followup": "The write-only token cannot delete these accepted synthetic records. Remove or annotate the three runs in Chiasme administration; ingest contract has no deletion operation.",
+  "tests": {
+    "targeted": "7 passed",
+    "lot13": {
+      "suites": 43,
+      "python_tests": 472,
+      "javascript_tests": 79,
+      "failures": 0,
+      "node_path": "/tmp/talevyr-qa-jsdom26/node_modules"
+    },
+    "git_diff_check": "passed"
+  },
+  "limits": [
+    "No new OpenAI inference was made for telemetry delivery.",
+    "The retrospective source trace lacked request IDs and raw prompt/response bodies; they were not invented.",
+    "The retrospective trace estimated OpenAI cost; actual billing and remaining balance are unknown.",
+    "Talevyr was not deployed or restarted."
+  ]
+}

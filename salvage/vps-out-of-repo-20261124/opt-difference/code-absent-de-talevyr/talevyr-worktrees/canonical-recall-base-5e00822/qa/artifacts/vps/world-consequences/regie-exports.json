@@ -1,0 +1,90 @@
+{
+  "sha": "bf815394da28c9ac372b5165a6e3f9c76355a678",
+  "instants": [
+    {
+      "branch": "41868cc5-9585-4eee-907d-c59ef336e478",
+      "step": "9ec9ae34e1e7423bbcf8b200995650b3",
+      "label": "repair-partial",
+      "observation": "Appui stabilisé, joint restant; état matériel partiel et accès non rétabli."
+    },
+    {
+      "branch": "41868cc5-9585-4eee-907d-c59ef336e478",
+      "step": "b1d61256b8de46b4b18791163ed2263e",
+      "label": "status-rejected-before-fix",
+      "observation": "Premier statut seul refusé invalid_commitment_shape, sans publier accomplissement."
+    },
+    {
+      "branch": "41868cc5-9585-4eee-907d-c59ef336e478",
+      "step": "fffce75e7a36442d90309dddb46b98bd",
+      "label": "fulfilled-after-fix",
+      "observation": "Nouvelle confirmation explicite : événement de réparation pertinent, engagement accompli dans ses limites."
+    },
+    {
+      "branch": "af1d79d1-f3d4-42ec-9578-ab5a841245c0",
+      "step": "b9d0ea16c7d64016a2d7524ccea39449",
+      "label": "after-restore-recall",
+      "observation": "Après reprise et sonde synthétique hors échanges récents, faits sélectionnés depuis la connaissance versionnée."
+    }
+  ],
+  "files": [
+    {
+      "label": "repair-partial",
+      "format": "json",
+      "privatePath": "/var/lib/talevyr-world-consequences/stage/control/exports/repair-partial.json",
+      "sha256": "adebbd7fc9f9a409916fb45eea3fcc7ad106b884a7f010053b90bbc222ab1705",
+      "bytes": 2687761
+    },
+    {
+      "label": "repair-partial",
+      "format": "html",
+      "privatePath": "/var/lib/talevyr-world-consequences/stage/control/exports/repair-partial.html",
+      "sha256": "d5c781222f7c967711c957173bc57aa3ae1a226ad3865b25d6fb4f4de20e1e1a",
+      "bytes": 2839047
+    },
+    {
+      "label": "status-rejected-before-fix",
+      "format": "json",
+      "privatePath": "/var/lib/talevyr-world-consequences/stage/control/exports/status-rejected-before-fix.json",
+      "sha256": "ab3355f6addd1ce94992b71329c6d8ee41f62f39efab387bbd575d41a585c754",
+      "bytes": 2735253
+    },
+    {
+      "label": "status-rejected-before-fix",
+      "format": "html",
+      "privatePath": "/var/lib/talevyr-world-consequences/stage/control/exports/status-rejected-before-fix.html",
+      "sha256": "8e9429310b753408410b42fe1f65265a05b569d2439b8d41889fd2f95dd46402",
+      "bytes": 2890324
+    },
+    {
+      "label": "fulfilled-after-fix",
+      "format": "json",
+      "privatePath": "/var/lib/talevyr-world-consequences/stage/control/exports/fulfilled-after-fix.json",
+      "sha256": "bb979202b7509889b4bc6d9417795fe8a9e8f38f4287f68393f4c00a1bb55b9e",
+      "bytes": 2760110
+    },
+    {
+      "label": "fulfilled-after-fix",
+      "format": "html",
+      "privatePath": "/var/lib/talevyr-world-consequences/stage/control/exports/fulfilled-after-fix.html",
+      "sha256": "a92405aa41644af7d734dae4f96d6b506dd5fe4c454b14c82cea637396a0881d",
+      "bytes": 2916693
+    },
+    {
+      "label": "after-restore-recall",
+      "format": "json",
+      "privatePath": "/var/lib/talevyr-world-consequences/stage/control/exports/after-restore-recall.json",
+      "sha256": "95b19734cca5522c3432ffaab3f381502082f59b85c6b3ba82862d0d065961b4",
+      "bytes": 3003656
+    },
+    {
+      "label": "after-restore-recall",
+      "format": "html",
+      "privatePath": "/var/lib/talevyr-world-consequences/stage/control/exports/after-restore-recall.html",
+      "sha256": "e8fc4d0317dfc7ce59239dd5a21b9ca0f5769402781ffe8373d3155c59afe80d",
+      "bytes": 3174994
+    }
+  ],
+  "annotationsSeparate": true,
+  "noInference": true,
+  "privateOnly": true
+}

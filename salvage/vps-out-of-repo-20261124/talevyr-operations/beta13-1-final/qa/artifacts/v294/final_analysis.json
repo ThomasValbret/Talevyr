@@ -1,0 +1,208 @@
+{
+  "version": "v294_ludic_quality_analysis_v1",
+  "scope": "synthetic_structural_and_prompt_contract_one_hour_equivalent",
+  "realModelQualityClaim": false,
+  "caseGates": [
+    {
+      "case": "investigation_horror_realistic",
+      "checks": {
+        "one_hour_equivalent": true,
+        "no_stall": true,
+        "balanced_participation": true,
+        "ai_choices_not_repetitive": true,
+        "ludic_frame_on_every_gm_beat": true,
+        "rhythm_variety": true,
+        "question_variety": true,
+        "revelation_pacing_monotonic": true,
+        "opener_variety": true,
+        "invitation_variety": true,
+        "no_generic_question_loop": true,
+        "bounded_consecutive_similarity": true,
+        "atmosphere_on_most_beats": true,
+        "sensory_rotation": true,
+        "genre_integrity": true,
+        "hidden_truth_not_dumped": true,
+        "scenario_material_used": true,
+        "fronts_not_monopolized": true,
+        "branch_persists": true,
+        "two_canonical_states_reused_in_prompt": true,
+        "two_canonical_states_visible_in_narration": true,
+        "rich_generated_scenario": true,
+        "no_premature_scene_closure": true
+      },
+      "failed": [],
+      "ok": true
+    },
+    {
+      "case": "fantasy_adventure",
+      "checks": {
+        "one_hour_equivalent": true,
+        "no_stall": true,
+        "balanced_participation": true,
+        "ai_choices_not_repetitive": true,
+        "ludic_frame_on_every_gm_beat": true,
+        "rhythm_variety": true,
+        "question_variety": true,
+        "revelation_pacing_monotonic": true,
+        "opener_variety": true,
+        "invitation_variety": true,
+        "no_generic_question_loop": true,
+        "bounded_consecutive_similarity": true,
+        "atmosphere_on_most_beats": true,
+        "sensory_rotation": true,
+        "genre_integrity": true,
+        "hidden_truth_not_dumped": true,
+        "scenario_material_used": true,
+        "fronts_not_monopolized": true,
+        "branch_persists": true,
+        "two_canonical_states_reused_in_prompt": true,
+        "two_canonical_states_visible_in_narration": true,
+        "rich_generated_scenario": true,
+        "no_premature_scene_closure": true
+      },
+      "failed": [],
+      "ok": true
+    },
+    {
+      "case": "cyberpunk",
+      "checks": {
+        "one_hour_equivalent": true,
+        "no_stall": true,
+        "balanced_participation": true,
+        "ai_choices_not_repetitive": true,
+        "ludic_frame_on_every_gm_beat": true,
+        "rhythm_variety": true,
+        "question_variety": true,
+        "revelation_pacing_monotonic": true,
+        "opener_variety": true,
+        "invitation_variety": true,
+        "no_generic_question_loop": true,
+        "bounded_consecutive_similarity": true,
+        "atmosphere_on_most_beats": true,
+        "sensory_rotation": true,
+        "genre_integrity": true,
+        "hidden_truth_not_dumped": true,
+        "scenario_material_used": true,
+        "fronts_not_monopolized": true,
+        "branch_persists": true,
+        "two_canonical_states_reused_in_prompt": true,
+        "two_canonical_states_visible_in_narration": true,
+        "rich_generated_scenario": true,
+        "no_premature_scene_closure": true
+      },
+      "failed": [],
+      "ok": true
+    }
+  ],
+  "crossChecks": {
+    "three_expected_modes": true,
+    "all_runner_outputs_green": true,
+    "at_least_58_turns_total": true,
+    "seven_ai_player_seats": true,
+    "one_gm_beat_per_turn": true,
+    "no_hidden_truth_leak_anywhere": true,
+    "no_genre_contamination_anywhere": true
+  },
+  "baselineComparison": {
+    "available": true,
+    "rows": [
+      {
+        "case": "investigation_horror_realistic",
+        "genericQuestions": {
+          "before": 20,
+          "after": 0
+        },
+        "ludicFrameCoverage": {
+          "before": 0,
+          "after": 20
+        },
+        "uniqueOpenerRatio": {
+          "before": 0.1,
+          "after": 0.85
+        },
+        "uniqueQuestionRatio": {
+          "before": 0.05,
+          "after": 0.75
+        },
+        "sensoryChannels": {
+          "before": 2,
+          "after": 4
+        },
+        "canonicalContinuityNarrated": {
+          "before": 0,
+          "after": 2
+        }
+      },
+      {
+        "case": "fantasy_adventure",
+        "genericQuestions": {
+          "before": 20,
+          "after": 0
+        },
+        "ludicFrameCoverage": {
+          "before": 0,
+          "after": 18
+        },
+        "uniqueOpenerRatio": {
+          "before": 0.1,
+          "after": 0.833
+        },
+        "uniqueQuestionRatio": {
+          "before": 0.05,
+          "after": 0.778
+        },
+        "sensoryChannels": {
+          "before": 2,
+          "after": 4
+        },
+        "canonicalContinuityNarrated": {
+          "before": 0,
+          "after": 2
+        }
+      },
+      {
+        "case": "cyberpunk",
+        "genericQuestions": {
+          "before": 20,
+          "after": 0
+        },
+        "ludicFrameCoverage": {
+          "before": 0,
+          "after": 20
+        },
+        "uniqueOpenerRatio": {
+          "before": 0.1,
+          "after": 0.85
+        },
+        "uniqueQuestionRatio": {
+          "before": 0.05,
+          "after": 0.75
+        },
+        "sensoryChannels": {
+          "before": 2,
+          "after": 4
+        },
+        "canonicalContinuityNarrated": {
+          "before": 0,
+          "after": 2
+        }
+      }
+    ],
+    "aggregate": {
+      "genericQuestionsBefore": 60,
+      "genericQuestionsAfter": 0,
+      "meanUniqueOpenerBefore": 0.1,
+      "meanUniqueOpenerAfter": 0.844,
+      "meanUniqueQuestionBefore": 0.05,
+      "meanUniqueQuestionAfter": 0.759
+    }
+  },
+  "totals": {
+    "turns": 58,
+    "gmBeats": 58,
+    "genericQuestions": 0,
+    "branchBeats": 15,
+    "continuityOutputHits": 6
+  },
+  "ok": true
+}

@@ -1,0 +1,403 @@
+{
+  "seatId": "alice",
+  "actorId": "h1",
+  "name": "Ariane",
+  "archetype": "Ingénieur",
+  "biography": "Ariane exerce comme ingénieur dans Station Méridienne.",
+  "editable": true,
+  "ready": false,
+  "maxChars": 4000,
+  "aiAvailable": true,
+  "sheet": {
+    "version": "talevyr_sheet_v1",
+    "columns": [
+      "attributes",
+      "skills",
+      "perks",
+      "powers"
+    ],
+    "family": "d20",
+    "profileId": "heroic_d20",
+    "profileLabel": "Heroic D20",
+    "attributes": [
+      {
+        "id": "strength",
+        "name": "Force",
+        "stat": "might",
+        "min": 8,
+        "max": 18,
+        "step": 1,
+        "base": 12,
+        "originBonus": 0,
+        "value": 12
+      },
+      {
+        "id": "dexterity",
+        "name": "Adresse",
+        "stat": "agility",
+        "min": 8,
+        "max": 18,
+        "step": 1,
+        "base": 11,
+        "originBonus": 0,
+        "value": 11
+      },
+      {
+        "id": "constitution",
+        "name": "Endurance",
+        "stat": "grit",
+        "min": 8,
+        "max": 18,
+        "step": 1,
+        "base": 12,
+        "originBonus": 0,
+        "value": 12
+      },
+      {
+        "id": "intelligence",
+        "name": "Analyse",
+        "stat": "wits",
+        "min": 8,
+        "max": 18,
+        "step": 1,
+        "base": 13,
+        "originBonus": 0,
+        "value": 13
+      },
+      {
+        "id": "wisdom",
+        "name": "Vigilance",
+        "stat": "wits",
+        "min": 8,
+        "max": 18,
+        "step": 1,
+        "base": 13,
+        "originBonus": 0,
+        "value": 13
+      },
+      {
+        "id": "charisma",
+        "name": "Présence",
+        "stat": "presence",
+        "min": 8,
+        "max": 18,
+        "step": 1,
+        "base": 11,
+        "originBonus": 0,
+        "value": 11
+      }
+    ],
+    "skills": [
+      {
+        "id": "combat",
+        "name": "Combat et tir",
+        "stat": "might",
+        "attributeId": "strength",
+        "attributeContribution": 1,
+        "training": 0,
+        "perkBonus": 0,
+        "value": 1,
+        "cap": 10
+      },
+      {
+        "id": "athletics",
+        "name": "Mobilité",
+        "stat": "agility",
+        "attributeId": "dexterity",
+        "attributeContribution": 0,
+        "training": 0,
+        "perkBonus": 0,
+        "value": 0,
+        "cap": 10
+      },
+      {
+        "id": "perception",
+        "name": "Capteurs et vigilance",
+        "stat": "wits",
+        "attributeId": "wisdom",
+        "attributeContribution": 1,
+        "training": 0,
+        "perkBonus": 0,
+        "value": 1,
+        "cap": 10
+      },
+      {
+        "id": "investigation",
+        "name": "Sciences et diagnostic",
+        "stat": "wits",
+        "attributeId": "intelligence",
+        "attributeContribution": 1,
+        "training": 2,
+        "perkBonus": 0,
+        "value": 3,
+        "cap": 10
+      },
+      {
+        "id": "stealth",
+        "name": "Infiltration",
+        "stat": "agility",
+        "attributeId": "dexterity",
+        "attributeContribution": 0,
+        "training": 0,
+        "perkBonus": 0,
+        "value": 0,
+        "cap": 10
+      },
+      {
+        "id": "social",
+        "name": "Diplomatie",
+        "stat": "presence",
+        "attributeId": "charisma",
+        "attributeContribution": 0,
+        "training": 0,
+        "perkBonus": 0,
+        "value": 0,
+        "cap": 10
+      },
+      {
+        "id": "survival",
+        "name": "Survie en milieu hostile",
+        "stat": "grit",
+        "attributeId": "wisdom",
+        "attributeContribution": 1,
+        "training": 0,
+        "perkBonus": 0,
+        "value": 1,
+        "cap": 10
+      },
+      {
+        "id": "resistance",
+        "name": "Résilience",
+        "stat": "grit",
+        "attributeId": "constitution",
+        "attributeContribution": 1,
+        "training": 0,
+        "perkBonus": 0,
+        "value": 1,
+        "cap": 10
+      },
+      {
+        "id": "support",
+        "name": "Coordination",
+        "stat": "presence",
+        "attributeId": "charisma",
+        "attributeContribution": 0,
+        "training": 0,
+        "perkBonus": 0,
+        "value": 0,
+        "cap": 10
+      },
+      {
+        "id": "special",
+        "name": "Systèmes et ingénierie",
+        "stat": "wits",
+        "attributeId": "intelligence",
+        "attributeContribution": 1,
+        "training": 2,
+        "perkBonus": 1,
+        "value": 4,
+        "cap": 10
+      }
+    ],
+    "perks": [
+      {
+        "id": "profession_training",
+        "name": "Certification — Systèmes et ingénierie",
+        "skillId": "special",
+        "bonus": 1,
+        "rank": 1,
+        "description": "Bonus de 1 déjà inclus dans cette compétence."
+      }
+    ],
+    "powers": [
+      {
+        "id": "focused_expertise",
+        "name": "Assistance instrumentale — Systèmes et ingénierie",
+        "skillId": "special",
+        "kind": "technique",
+        "bonus": 1,
+        "cost": 1,
+        "description": "Renforce le prochain jet de cette compétence. Réserve dépensée à l’activation, une seule capacité en attente."
+      }
+    ],
+    "resourceTracks": [
+      {
+        "id": "health",
+        "label": "Health",
+        "kind": "harm_track",
+        "default": 12,
+        "current": 12,
+        "max": 12
+      },
+      {
+        "id": "survival",
+        "label": "Supply / survival",
+        "kind": "pressure_track",
+        "default": 3,
+        "current": 3,
+        "max": 3
+      },
+      {
+        "id": "character_effort",
+        "label": "Charge technique",
+        "kind": "ability_track",
+        "current": 2,
+        "max": 2
+      }
+    ],
+    "activeAbility": null,
+    "creation": {
+      "budget": 24,
+      "minimums": {
+        "strength": 8,
+        "dexterity": 8,
+        "constitution": 10,
+        "intelligence": 12,
+        "wisdom": 8,
+        "charisma": 8
+      },
+      "level": 1
+    },
+    "ruleGame": {
+      "ruleContract": {
+        "family": "d20"
+      }
+    },
+    "context": {
+      "worldId": "station",
+      "scenarioId": "",
+      "setting": "science_fiction"
+    }
+  },
+  "build": {
+    "roleId": "ingenieur",
+    "speciesId": "humain",
+    "level": 1,
+    "allocation": {
+      "strength": 12,
+      "dexterity": 11,
+      "constitution": 12,
+      "intelligence": 13,
+      "wisdom": 13,
+      "charisma": 11
+    },
+    "revision": 1,
+    "imposed": false
+  },
+  "creation": {
+    "template": {
+      "min": 8,
+      "max": 18,
+      "step": 1,
+      "budget": 24,
+      "growth": 2,
+      "primaryMin": 12,
+      "secondaryMin": 10,
+      "attributes": [
+        {
+          "id": "strength",
+          "name": "Force",
+          "stat": "might",
+          "min": 8,
+          "max": 18,
+          "step": 1
+        },
+        {
+          "id": "dexterity",
+          "name": "Adresse",
+          "stat": "agility",
+          "min": 8,
+          "max": 18,
+          "step": 1
+        },
+        {
+          "id": "constitution",
+          "name": "Endurance",
+          "stat": "grit",
+          "min": 8,
+          "max": 18,
+          "step": 1
+        },
+        {
+          "id": "intelligence",
+          "name": "Analyse",
+          "stat": "wits",
+          "min": 8,
+          "max": 18,
+          "step": 1
+        },
+        {
+          "id": "wisdom",
+          "name": "Vigilance",
+          "stat": "wits",
+          "min": 8,
+          "max": 18,
+          "step": 1
+        },
+        {
+          "id": "charisma",
+          "name": "Présence",
+          "stat": "presence",
+          "min": 8,
+          "max": 18,
+          "step": 1
+        }
+      ],
+      "family": "d20",
+      "level": 1
+    },
+    "roles": [
+      {
+        "id": "ingenieur",
+        "label": "Ingénieur",
+        "primary": "wits",
+        "secondary": "grit",
+        "trainedSkills": [
+          "special",
+          "investigation"
+        ],
+        "minimums": {},
+        "species": [],
+        "equipment": [
+          "terminal et matériel de terrain"
+        ],
+        "description": "",
+        "abilities": []
+      },
+      {
+        "id": "pilote",
+        "label": "Pilote",
+        "primary": "agility",
+        "secondary": "grit",
+        "trainedSkills": [
+          "athletics",
+          "special"
+        ],
+        "minimums": {},
+        "species": [],
+        "equipment": [
+          "terminal et matériel de terrain"
+        ],
+        "description": "",
+        "abilities": []
+      }
+    ],
+    "species": [
+      {
+        "id": "humain",
+        "label": "Humain",
+        "bonuses": {}
+      },
+      {
+        "id": "synthetique",
+        "label": "Synthétique",
+        "bonuses": {}
+      }
+    ],
+    "mode": "point_buy",
+    "imposed": false,
+    "worldTitle": "Station Méridienne",
+    "worldBrief": "Mission orbitale.",
+    "scenarioBrief": "Réparer les réserves."
+  }
+}

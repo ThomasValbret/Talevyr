@@ -1,0 +1,8 @@
+{
+  "archiveSmoke": "passed",
+  "assets": 5,
+  "freshSQLite": true,
+  "opening": "social/fr",
+  "characterSheets": true,
+  "method": "Extracted archive, TestClient HTTP routes and fresh session creation; no external model calls"
+}

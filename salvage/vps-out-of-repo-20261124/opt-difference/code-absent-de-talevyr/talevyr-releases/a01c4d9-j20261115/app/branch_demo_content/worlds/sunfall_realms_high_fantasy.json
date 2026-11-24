@@ -1,0 +1,51 @@
+{
+  "id": "sunfall_realms_high_fantasy",
+  "kind": "world",
+  "title": "Sunfall Realms",
+  "description": "A classic high-fantasy patchwork of ruins, guild roads, dragon legends, and dangerous wonders.",
+  "module": {
+    "id": "module_sunfall_world",
+    "name": "Sunfall Realms Pack",
+    "category": "world",
+    "lineage": "branch_overlay",
+    "branchTargets": ["main", "jdr_demo"],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": ["high_fantasy", "adventure", "d20"],
+    "compatibilityNotes": "Broad heroic fantasy baseline for the JDR branch.",
+    "promptStrips": [{
+      "id": "sunfall_world_canon",
+      "name": "Sunfall Canon",
+      "description": "Classic adventuring tone with genuine danger.",
+      "body": "The world is Sunfall: a bright-but-threatened high fantasy realm of trade roads, old vaults, dragon ruins, guild politics, and border keeps. Keep wonder, danger, and tactical clarity together."
+    }],
+    "promptAssignments": [{
+      "id": "sunfall_gm",
+      "stripId": "sunfall_world_canon",
+      "targetKind": "subagent",
+      "groupName": "cast",
+      "agentName": "gm",
+      "mergeMode": "prepend",
+      "order": 0
+    }],
+    "runtimeContext": [{"key": "world_id", "value": "sunfall_realms_high_fantasy"}]
+  },
+  "game": {
+    "summary": "Classic adventuring fantasy: guild caravans, vaults, dragon roads, and border keeps.",
+    "startingLocations": ["Sunfall Gate", "The Sapphire Waystation", "Rookfen Ruins"],
+    "hooks": [
+      "A caravan master hires the table to reopen a sealed bridge-vault before rivals arrive.",
+      "A village festival masks disappearances linked to a buried dragon road."
+    ],
+    "sceneTags": ["high_fantasy", "adventure", "ruins"],
+    "startingInventory": ["torch", "rope", "healing draft"],
+    "npcs": [
+      {"name": "Guildmistress Talan", "role": "caravan factor", "temperament": "practical and impatient"},
+      {"name": "Brother Caed", "role": "temple knight", "temperament": "earnest and wary"}
+    ],
+    "characterOptions": {
+      "archetypes": ["Fighter", "Rogue", "Wizard", "Cleric", "Ranger", "Paladin"],
+      "looks": ["travel-worn", "bright-eyed", "scarred", "arcane-marked", "cloak-wrapped"],
+      "species": ["Human", "Elf", "Dwarf", "Halfling", "Tiefling"]
+    }
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "status": "ok",
+  "scope": "scripted_no_block_human_test_readiness",
+  "realModelQualityClaim": false,
+  "providerNetworkCalls": 0,
+  "turnCount": 12,
+  "allTurnsAdvanced": true,
+  "participants": [
+    "Bram",
+    "Caed Kane",
+    "Sable"
+  ],
+  "roundReached": 5,
+  "providerCalls": {
+    "total": 21,
+    "gm": 13,
+    "actors": 8,
+    "injectedFailures": 1
+  },
+  "publicHistoryCount": 66,
+  "clarificationPending": false,
+  "saveReloadOk": true,
+  "hiddenTruthInPlayerView": false,
+  "gmBackstageKeysInPlayerState": [],
+  "turns": [
+    {
+      "actor": "Caed Kane",
+      "type": "human",
+      "before": 0,
+      "after": 1,
+      "advanced": true,
+      "round": 1,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Sable",
+      "type": "ai",
+      "before": 1,
+      "after": 2,
+      "advanced": true,
+      "round": 1,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Bram",
+      "type": "ai",
+      "before": 2,
+      "after": 3,
+      "advanced": true,
+      "round": 2,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Caed Kane",
+      "type": "human",
+      "before": 3,
+      "after": 4,
+      "advanced": true,
+      "round": 2,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Sable",
+      "type": "ai",
+      "before": 4,
+      "after": 5,
+      "advanced": true,
+      "round": 2,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Bram",
+      "type": "ai",
+      "before": 5,
+      "after": 6,
+      "advanced": true,
+      "round": 3,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Caed Kane",
+      "type": "human",
+      "before": 6,
+      "after": 7,
+      "advanced": true,
+      "round": 3,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Sable",
+      "type": "ai",
+      "before": 7,
+      "after": 8,
+      "advanced": true,
+      "round": 3,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Bram",
+      "type": "ai",
+      "before": 8,
+      "after": 9,
+      "advanced": true,
+      "round": 4,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Caed Kane",
+      "type": "human",
+      "before": 9,
+      "after": 10,
+      "advanced": true,
+      "round": 4,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Sable",
+      "type": "ai",
+      "before": 10,
+      "after": 11,
+      "advanced": true,
+      "round": 4,
+      "sceneStatus": "active"
+    },
+    {
+      "actor": "Bram",
+      "type": "ai",
+      "before": 11,
+      "after": 12,
+      "advanced": true,
+      "round": 5,
+      "sceneStatus": "active"
+    }
+  ]
+}

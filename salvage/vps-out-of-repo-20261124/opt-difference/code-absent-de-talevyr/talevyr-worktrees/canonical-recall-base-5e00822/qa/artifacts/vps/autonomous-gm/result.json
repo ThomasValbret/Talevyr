@@ -1,0 +1,4291 @@
+{
+  "generatedUtc": "2026-11-18T10:17:37.217484+00:00",
+  "collectionStartedUtc": "2026-11-18T10:17:37.203922+00:00",
+  "sourceSha": "45d605ff4d2b5d29ac189970cf4d305be4876add",
+  "sourceImage": "sha256:89dc2036cadbb072e9ef578c7b0b62e14501f22bd4af503f3fde14e9a61eacdb",
+  "contributions": {
+    "count": 23,
+    "statusCounts": {
+      "done": 20,
+      "needs_confirmation": 3
+    },
+    "rows": [
+      {
+        "id": "e2915675-0988-4063-9b0c-8f624d46f1fc",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-604614cffabc5feeb37885e3c3b9d44e",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 1,
+        "receivedUtc": "2026-11-18T09:41:47.503325+00:00",
+        "engagedUtc": "2026-11-18T09:41:48.088986+00:00",
+        "finishedUtc": "2026-11-18T09:42:02.556584+00:00",
+        "updatedUtc": "2026-11-18T09:42:02.556583+00:00",
+        "waitSeconds": 0.585661,
+        "processingSeconds": 14.467598,
+        "receiveToResultSeconds": 15.053259
+      },
+      {
+        "id": "b7cf8cb4-838c-4c5f-ab79-87ae8498ee90",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_2",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-a71b45f1981f553ab2435fcad491be97",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 2,
+        "receivedUtc": "2026-11-18T09:41:48.170436+00:00",
+        "engagedUtc": "2026-11-18T09:42:03.075588+00:00",
+        "finishedUtc": "2026-11-18T09:42:14.654759+00:00",
+        "updatedUtc": "2026-11-18T09:42:14.654759+00:00",
+        "waitSeconds": 14.905152,
+        "processingSeconds": 11.579171,
+        "receiveToResultSeconds": 26.484323
+      },
+      {
+        "id": "97d5ade8-8029-4e5d-ae6c-ff242e2cf0e5",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "needs_confirmation",
+        "native_command": "contribution-b7443a1c97955ba7b6f177d8340259b8",
+        "supersedes": null,
+        "superseded_by": "a8766281-318a-4348-916e-0ad1433e1b06",
+        "receiveOrder": 3,
+        "receivedUtc": "2026-11-18T09:52:47.545352+00:00",
+        "engagedUtc": null,
+        "finishedUtc": null,
+        "updatedUtc": "2026-11-18T09:54:08.673072+00:00",
+        "waitSeconds": null,
+        "processingSeconds": null,
+        "receiveToResultSeconds": null
+      },
+      {
+        "id": "b3c3efe3-ca25-481f-b0c3-8c8ee375f153",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_2",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-af43cbcf20575be1af6d21193c55b023",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 4,
+        "receivedUtc": "2026-11-18T09:52:53.377207+00:00",
+        "engagedUtc": "2026-11-18T09:52:54.117342+00:00",
+        "finishedUtc": "2026-11-18T09:53:02.795346+00:00",
+        "updatedUtc": "2026-11-18T09:53:02.795345+00:00",
+        "waitSeconds": 0.740135,
+        "processingSeconds": 8.678004,
+        "receiveToResultSeconds": 9.418139
+      },
+      {
+        "id": "a8766281-318a-4348-916e-0ad1433e1b06",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "needs_confirmation",
+        "native_command": "contribution-0f7b14b2edbe53b58841d13131c01b26",
+        "supersedes": "97d5ade8-8029-4e5d-ae6c-ff242e2cf0e5",
+        "superseded_by": "38297875-666c-4e29-83f1-24ba4a997c92",
+        "receiveOrder": 5,
+        "receivedUtc": "2026-11-18T09:54:08.673072+00:00",
+        "engagedUtc": null,
+        "finishedUtc": null,
+        "updatedUtc": "2026-11-18T09:56:01.925103+00:00",
+        "waitSeconds": null,
+        "processingSeconds": null,
+        "receiveToResultSeconds": null
+      },
+      {
+        "id": "38297875-666c-4e29-83f1-24ba4a997c92",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-7f9b658f4c3e5c4b99654435d987b630",
+        "supersedes": "a8766281-318a-4348-916e-0ad1433e1b06",
+        "superseded_by": null,
+        "receiveOrder": 6,
+        "receivedUtc": "2026-11-18T09:56:01.925103+00:00",
+        "engagedUtc": "2026-11-18T09:56:02.095036+00:00",
+        "finishedUtc": "2026-11-18T09:56:09.852377+00:00",
+        "updatedUtc": "2026-11-18T09:56:09.852377+00:00",
+        "waitSeconds": 0.169933,
+        "processingSeconds": 7.757341,
+        "receiveToResultSeconds": 7.927274
+      },
+      {
+        "id": "df189edb-48f8-4512-a06c-2676374466a0",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_2",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-100ac0e08aa05a6f91d72fc967f43a6d",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 7,
+        "receivedUtc": "2026-11-18T09:56:06.951408+00:00",
+        "engagedUtc": "2026-11-18T09:56:10.116076+00:00",
+        "finishedUtc": "2026-11-18T09:56:17.632762+00:00",
+        "updatedUtc": "2026-11-18T09:56:17.632762+00:00",
+        "waitSeconds": 3.164668,
+        "processingSeconds": 7.516686,
+        "receiveToResultSeconds": 10.681354
+      },
+      {
+        "id": "98587e7b-a5d8-482f-aa88-a1290fa69158",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-058776667f835a288de24ecdd8372e34",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 8,
+        "receivedUtc": "2026-11-18T09:56:57.449286+00:00",
+        "engagedUtc": "2026-11-18T09:56:58.106518+00:00",
+        "finishedUtc": "2026-11-18T09:57:02.021221+00:00",
+        "updatedUtc": "2026-11-18T09:57:02.021221+00:00",
+        "waitSeconds": 0.657232,
+        "processingSeconds": 3.914703,
+        "receiveToResultSeconds": 4.571935
+      },
+      {
+        "id": "d8a162e5-0d72-4d7c-9af4-9fc8a4572c0f",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_2",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-bfa401a700705369a35b47ca67116cc5",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 9,
+        "receivedUtc": "2026-11-18T09:57:09.166380+00:00",
+        "engagedUtc": "2026-11-18T09:57:10.131923+00:00",
+        "finishedUtc": "2026-11-18T09:57:16.492218+00:00",
+        "updatedUtc": "2026-11-18T09:57:16.492218+00:00",
+        "waitSeconds": 0.965543,
+        "processingSeconds": 6.360295,
+        "receiveToResultSeconds": 7.325838
+      },
+      {
+        "id": "b3b4e115-5bc0-4cd3-9ea5-33f20d6f7363",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-df0450997ea15755b4ffe65b5b0004f1",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 10,
+        "receivedUtc": "2026-11-18T09:58:04.416636+00:00",
+        "engagedUtc": "2026-11-18T09:58:05.165545+00:00",
+        "finishedUtc": "2026-11-18T09:58:15.572191+00:00",
+        "updatedUtc": "2026-11-18T09:58:15.572191+00:00",
+        "waitSeconds": 0.748909,
+        "processingSeconds": 10.406646,
+        "receiveToResultSeconds": 11.155555
+      },
+      {
+        "id": "6a1f7e94-e4c1-45f0-b494-f1826305a889",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_2",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-e112c6d741445ca9a70012b17977509c",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 11,
+        "receivedUtc": "2026-11-18T09:58:12.696152+00:00",
+        "engagedUtc": "2026-11-18T09:58:16.299804+00:00",
+        "finishedUtc": "2026-11-18T09:58:23.659498+00:00",
+        "updatedUtc": "2026-11-18T09:58:23.659498+00:00",
+        "waitSeconds": 3.603652,
+        "processingSeconds": 7.359694,
+        "receiveToResultSeconds": 10.963346
+      },
+      {
+        "id": "ef2d67d1-1a53-4d75-a675-3d1023de99d6",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-e617de175643509cb9dfce4cdaed45b0",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 12,
+        "receivedUtc": "2026-11-18T09:59:38.159845+00:00",
+        "engagedUtc": "2026-11-18T09:59:38.266863+00:00",
+        "finishedUtc": "2026-11-18T09:59:42.587141+00:00",
+        "updatedUtc": "2026-11-18T09:59:42.587140+00:00",
+        "waitSeconds": 0.107018,
+        "processingSeconds": 4.320278,
+        "receiveToResultSeconds": 4.427296
+      },
+      {
+        "id": "0aef1f1a-cf15-4b84-a725-72bb5674e7ed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_2",
+        "type": "scene",
+        "status": "needs_confirmation",
+        "native_command": "contribution-7096414b85cc5f17a266b986200996a6",
+        "supersedes": null,
+        "superseded_by": "e840c0cb-7bad-4a3e-9274-f071089695d3",
+        "receiveOrder": 13,
+        "receivedUtc": "2026-11-18T10:00:18.092743+00:00",
+        "engagedUtc": null,
+        "finishedUtc": null,
+        "updatedUtc": "2026-11-18T10:02:30.203674+00:00",
+        "waitSeconds": null,
+        "processingSeconds": null,
+        "receiveToResultSeconds": null
+      },
+      {
+        "id": "952ab9d0-2701-47f8-9b85-248345696ebc",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-d5f5864507e352eabf1afa6bddf5f7e6",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 14,
+        "receivedUtc": "2026-11-18T10:02:24.471449+00:00",
+        "engagedUtc": "2026-11-18T10:02:25.386982+00:00",
+        "finishedUtc": "2026-11-18T10:02:25.903697+00:00",
+        "updatedUtc": "2026-11-18T10:02:25.903696+00:00",
+        "waitSeconds": 0.915533,
+        "processingSeconds": 0.516715,
+        "receiveToResultSeconds": 1.432248
+      },
+      {
+        "id": "e840c0cb-7bad-4a3e-9274-f071089695d3",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_2",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-fa1507b1f2c85022a81e6d20853861a2",
+        "supersedes": "0aef1f1a-cf15-4b84-a725-72bb5674e7ed",
+        "superseded_by": null,
+        "receiveOrder": 15,
+        "receivedUtc": "2026-11-18T10:02:30.203674+00:00",
+        "engagedUtc": "2026-11-18T10:05:18.501928+00:00",
+        "finishedUtc": "2026-11-18T10:05:24.874056+00:00",
+        "updatedUtc": "2026-11-18T10:05:24.874055+00:00",
+        "waitSeconds": 168.298254,
+        "processingSeconds": 6.372128,
+        "receiveToResultSeconds": 174.670382
+      },
+      {
+        "id": "7278b687-eebc-4472-8d14-e64fab7a0cb6",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-b1b3a07fc1195161865c4fe679c7cdea",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 16,
+        "receivedUtc": "2026-11-18T10:05:08.383508+00:00",
+        "engagedUtc": "2026-11-18T10:05:25.194500+00:00",
+        "finishedUtc": "2026-11-18T10:05:31.884291+00:00",
+        "updatedUtc": "2026-11-18T10:05:31.884291+00:00",
+        "waitSeconds": 16.810992,
+        "processingSeconds": 6.689791,
+        "receiveToResultSeconds": 23.500783
+      },
+      {
+        "id": "8193bd72-b721-4505-9983-8965f913b3a7",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-552ae1f6f3e854f4a3db7576fac5f525",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 17,
+        "receivedUtc": "2026-11-18T10:07:04.799812+00:00",
+        "engagedUtc": "2026-11-18T10:07:05.583731+00:00",
+        "finishedUtc": "2026-11-18T10:07:10.837801+00:00",
+        "updatedUtc": "2026-11-18T10:07:10.837800+00:00",
+        "waitSeconds": 0.783919,
+        "processingSeconds": 5.25407,
+        "receiveToResultSeconds": 6.037989
+      },
+      {
+        "id": "bb07a9d7-6b23-4973-8e7c-c4bb3c7f87c0",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_2",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-e01e78773b4f55329f6ee8e50a553fa8",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 18,
+        "receivedUtc": "2026-11-18T10:07:11.790761+00:00",
+        "engagedUtc": "2026-11-18T10:07:12.743262+00:00",
+        "finishedUtc": "2026-11-18T10:07:16.433554+00:00",
+        "updatedUtc": "2026-11-18T10:07:16.433553+00:00",
+        "waitSeconds": 0.952501,
+        "processingSeconds": 3.690292,
+        "receiveToResultSeconds": 4.642793
+      },
+      {
+        "id": "fcc8940e-2359-4e5d-9ac4-ef82fd29b143",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-c011fa0be2f758cd8ed2182283a989f1",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 19,
+        "receivedUtc": "2026-11-18T10:08:56.557949+00:00",
+        "engagedUtc": "2026-11-18T10:08:56.673972+00:00",
+        "finishedUtc": "2026-11-18T10:09:07.314965+00:00",
+        "updatedUtc": "2026-11-18T10:09:07.314965+00:00",
+        "waitSeconds": 0.116023,
+        "processingSeconds": 10.640993,
+        "receiveToResultSeconds": 10.757016
+      },
+      {
+        "id": "35baaefb-94e1-40f5-b6a2-8962c1b9e56e",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "actor": "player_human_2",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-e298b099fe885611a3ca6f364926d0ce",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 20,
+        "receivedUtc": "2026-11-18T10:09:01.775312+00:00",
+        "engagedUtc": "2026-11-18T10:09:07.679549+00:00",
+        "finishedUtc": "2026-11-18T10:09:12.287161+00:00",
+        "updatedUtc": "2026-11-18T10:09:12.287161+00:00",
+        "waitSeconds": 5.904237,
+        "processingSeconds": 4.607612,
+        "receiveToResultSeconds": 10.511849
+      },
+      {
+        "id": "43408bc7-aff3-4acb-924a-c1f8a90f9bf5",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "78cb77f0-a52a-4309-8441-cab23820e4a3",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-02e0ab5e00a4567dbda98bbc5cd576f9",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 21,
+        "receivedUtc": "2026-11-18T10:10:46.005541+00:00",
+        "engagedUtc": "2026-11-18T10:10:46.756733+00:00",
+        "finishedUtc": "2026-11-18T10:10:50.878577+00:00",
+        "updatedUtc": "2026-11-18T10:10:50.878577+00:00",
+        "waitSeconds": 0.751192,
+        "processingSeconds": 4.121844,
+        "receiveToResultSeconds": 4.873036
+      },
+      {
+        "id": "4f072a43-990f-4ea0-b7f1-71fbf291b0f4",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "78cb77f0-a52a-4309-8441-cab23820e4a3",
+        "actor": "player_human_2",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-9bc03da5b4605c138f7ecadf57de0f93",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 22,
+        "receivedUtc": "2026-11-18T10:10:51.507020+00:00",
+        "engagedUtc": "2026-11-18T10:10:51.761116+00:00",
+        "finishedUtc": "2026-11-18T10:10:56.252366+00:00",
+        "updatedUtc": "2026-11-18T10:10:56.252366+00:00",
+        "waitSeconds": 0.254096,
+        "processingSeconds": 4.49125,
+        "receiveToResultSeconds": 4.745346
+      },
+      {
+        "id": "4d8c4e35-2eb3-4552-a1ef-365f52bee861",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "78cb77f0-a52a-4309-8441-cab23820e4a3",
+        "actor": "player_human_1",
+        "type": "scene",
+        "status": "done",
+        "native_command": "contribution-a55eb717b21b56dd8b87cef325d89874",
+        "supersedes": null,
+        "superseded_by": null,
+        "receiveOrder": 23,
+        "receivedUtc": "2026-11-18T10:12:11.553416+00:00",
+        "engagedUtc": "2026-11-18T10:12:11.815733+00:00",
+        "finishedUtc": "2026-11-18T10:12:21.863528+00:00",
+        "updatedUtc": "2026-11-18T10:12:21.863527+00:00",
+        "waitSeconds": 0.262317,
+        "processingSeconds": 10.047795,
+        "receiveToResultSeconds": 10.310112
+      }
+    ],
+    "parties": [
+      {
+        "id": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "native": "78cb77f0-a52a-4309-8441-cab23820e4a3",
+        "status": "playable"
+      }
+    ],
+    "branches": [
+      {
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16"
+      },
+      {
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "78cb77f0-a52a-4309-8441-cab23820e4a3"
+      }
+    ],
+    "saves": [
+      {
+        "id": "4c174baa-e4f2-50df-9871-160fdc63ffc5",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "bd557c65-61c1-419a-921f-960308c9df4a",
+        "slot": "beta-4c174baa-e4f2-50df-9871-160fdc63ffc5",
+        "created": "2026-11-18T10:00:39.836913+00:00"
+      },
+      {
+        "id": "17d7bf39-0809-54ff-950d-0140c99bbdea",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "89b9e0f6-12b9-4e66-8e7f-18e10c1f4e2f",
+        "slot": "beta-17d7bf39-0809-54ff-950d-0140c99bbdea",
+        "created": "2026-11-18T10:06:45.189285+00:00"
+      },
+      {
+        "id": "cd621bbe-edc6-5001-bc3e-7409883847ab",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "31c16e13-70ad-4cbe-a912-9606baedc343",
+        "slot": "beta-cd621bbe-edc6-5001-bc3e-7409883847ab",
+        "created": "2026-11-18T10:07:53.543609+00:00"
+      },
+      {
+        "id": "652e5028-a8cd-5385-af49-538bcb97faae",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "70e8c50c-b7cc-4d0b-bc67-9903551b2465",
+        "slot": "beta-652e5028-a8cd-5385-af49-538bcb97faae",
+        "created": "2026-11-18T10:09:45.416539+00:00"
+      }
+    ]
+  },
+  "finance": {
+    "authority": "Isolated finance.sqlite attempts LEFT JOIN financial_context; integer nano-USD, display only converted here",
+    "currency": "USD",
+    "count": 24,
+    "statusCounts": {
+      "completed": 24
+    },
+    "knownEstimatedUsd": "0.01285065",
+    "reservationsUsd": "0",
+    "knownPlusReservedUsd": "0.01285065",
+    "unknownUsageCount": 0,
+    "pendingUsageCount": 0,
+    "roles": [
+      {
+        "role": "gm_presenter",
+        "count": 16,
+        "estimatedUsd": "0.009656775",
+        "reservationUsd": "0",
+        "unknownUsageCount": 0
+      },
+      {
+        "role": "npc_and_cast",
+        "count": 1,
+        "estimatedUsd": "0.000520625",
+        "reservationUsd": "0",
+        "unknownUsageCount": 0
+      },
+      {
+        "role": "npc_director",
+        "count": 4,
+        "estimatedUsd": "0.00084525",
+        "reservationUsd": "0",
+        "unknownUsageCount": 0
+      },
+      {
+        "role": "opening_frame",
+        "count": 1,
+        "estimatedUsd": "0.000840875",
+        "reservationUsd": "0",
+        "unknownUsageCount": 0
+      },
+      {
+        "role": "scenario_plan",
+        "count": 2,
+        "estimatedUsd": "0.000987125",
+        "reservationUsd": "0",
+        "unknownUsageCount": 0
+      }
+    ],
+    "attempts": [
+      {
+        "id": "421effe6c87044c48ec508c16d1c079b",
+        "phase": "scenario_plan",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "ed3a10a08fd946f485e2d46fa9790bd6:provider-validation",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:36:08.915184+00:00",
+        "endedUtc": "2026-11-18T09:36:12.707443+00:00",
+        "durationSeconds": 3.792259,
+        "boundUsd": "0.00167425",
+        "estimatedUsd": "0.00001825",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 78,
+          "outputTokens": 34,
+          "cacheReadTokens": 0,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "95ba37b5a20f4c888046f64b85144cc0",
+        "phase": "scenario_plan",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "ed3a10a08fd946f485e2d46fa9790bd6",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:36:13.163922+00:00",
+        "endedUtc": "2026-11-18T09:36:34.489295+00:00",
+        "durationSeconds": 21.325373,
+        "boundUsd": "0.007444",
+        "estimatedUsd": "0.000968875",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 4113,
+          "outputTokens": 1819,
+          "cacheReadTokens": 0,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "b245cba2dd4d430ebe7374632e7f94ea",
+        "phase": "npc_and_cast",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "ed3a10a08fd946f485e2d46fa9790bd6",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:36:34.760977+00:00",
+        "endedUtc": "2026-11-18T09:36:59.073949+00:00",
+        "durationSeconds": 24.312972,
+        "boundUsd": "0.00497225",
+        "estimatedUsd": "0.000520625",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 3247,
+          "outputTokens": 459,
+          "cacheReadTokens": 0,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "0a6541ac3e224af59be495fda2443a0f",
+        "phase": "opening_frame",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "ed3a10a08fd946f485e2d46fa9790bd6",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:36:59.503657+00:00",
+        "endedUtc": "2026-11-18T09:37:28.399198+00:00",
+        "durationSeconds": 28.895541,
+        "boundUsd": "0.00832225",
+        "estimatedUsd": "0.000840875",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 5667,
+          "outputTokens": 530,
+          "cacheReadTokens": 0,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "b253848d0e0b480f84e3f71350e21cf6",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-604614cffabc5feeb37885e3c3b9d44e",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:41:48.409542+00:00",
+        "endedUtc": "2026-11-18T09:42:02.031743+00:00",
+        "durationSeconds": 13.622201,
+        "boundUsd": "0.00641575",
+        "estimatedUsd": "0.00053625",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 4058,
+          "outputTokens": 116,
+          "cacheReadTokens": 0,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "25d9402ca6e541809783c7b60dabc5fa",
+        "phase": "npc_director",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-a71b45f1981f553ab2435fcad491be97",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:42:03.374684+00:00",
+        "endedUtc": "2026-11-18T09:42:14.273662+00:00",
+        "durationSeconds": 10.898978,
+        "boundUsd": "0.0030535",
+        "estimatedUsd": "0.00020475",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 1456,
+          "outputTokens": 91,
+          "cacheReadTokens": 0,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "4fbfc9b4e0a84243b16fddb0d8da2c70",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-af43cbcf20575be1af6d21193c55b023",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:52:54.558398+00:00",
+        "endedUtc": "2026-11-18T09:53:02.296353+00:00",
+        "durationSeconds": 7.737955,
+        "boundUsd": "0.01051675",
+        "estimatedUsd": "0.00081861",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 7648,
+          "outputTokens": 181,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "f10b00960dfb4e168e089280d04f2840",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-7f9b658f4c3e5c4b99654435d987b630",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:56:02.575575+00:00",
+        "endedUtc": "2026-11-18T09:56:09.299577+00:00",
+        "durationSeconds": 6.724002,
+        "boundUsd": "0.01041725",
+        "estimatedUsd": "0.00083061",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 7548,
+          "outputTokens": 279,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "841e6514b04e4a668d2ca41775869263",
+        "phase": "npc_director",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-100ac0e08aa05a6f91d72fc967f43a6d",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:56:11.051690+00:00",
+        "endedUtc": "2026-11-18T09:56:17.238684+00:00",
+        "durationSeconds": 6.186994,
+        "boundUsd": "0.00312575",
+        "estimatedUsd": "0.000203875",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 1483,
+          "outputTokens": 74,
+          "cacheReadTokens": 0,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "db3a6d2ae78a49d4b6978b4284d32bf4",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-058776667f835a288de24ecdd8372e34",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:56:58.425928+00:00",
+        "endedUtc": "2026-11-18T09:57:01.307948+00:00",
+        "durationSeconds": 2.88202,
+        "boundUsd": "0.00695475",
+        "estimatedUsd": "0.00039386",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 4468,
+          "outputTokens": 72,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "7cd7f40ed7b74530953b8505198b8bf5",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-bfa401a700705369a35b47ca67116cc5",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:57:10.675081+00:00",
+        "endedUtc": "2026-11-18T09:57:16.034350+00:00",
+        "durationSeconds": 5.359269,
+        "boundUsd": "0.01066575",
+        "estimatedUsd": "0.000825735",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 7747,
+          "outputTokens": 160,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "354de4c66af4428c8c071a7039c7b45b",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-df0450997ea15755b4ffe65b5b0004f1",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:58:05.564088+00:00",
+        "endedUtc": "2026-11-18T09:58:15.101198+00:00",
+        "durationSeconds": 9.53711,
+        "boundUsd": "0.010566",
+        "estimatedUsd": "0.00087336",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 7694,
+          "outputTokens": 377,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "fbbde3a53ef6434bae9dbdc3f52c7cbe",
+        "phase": "npc_director",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-e112c6d741445ca9a70012b17977509c",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:58:17.326523+00:00",
+        "endedUtc": "2026-11-18T09:58:23.311411+00:00",
+        "durationSeconds": 5.984888,
+        "boundUsd": "0.00324725",
+        "estimatedUsd": "0.000220125",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 1613,
+          "outputTokens": 74,
+          "cacheReadTokens": 0,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "3ddecdfceca64315947b61a20b4beff0",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-e617de175643509cb9dfce4cdaed45b0",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T09:59:38.579410+00:00",
+        "endedUtc": "2026-11-18T09:59:42.061859+00:00",
+        "durationSeconds": 3.482449,
+        "boundUsd": "0.0069515",
+        "estimatedUsd": "0.000392485",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 4499,
+          "outputTokens": 51,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "c45803603a724e5591bdf850d8bbe697",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "f28affa9-549f-40b3-88f1-3d2b3ad07ca4",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T10:03:29.239400+00:00",
+        "endedUtc": "2026-11-18T10:03:34.159163+00:00",
+        "durationSeconds": 4.919763,
+        "boundUsd": "0.0112155",
+        "estimatedUsd": "0.00088386",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 8178,
+          "outputTokens": 177,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "78972934d2a34648be2cb607030b9e69",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-fa1507b1f2c85022a81e6d20853861a2",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T10:05:18.922071+00:00",
+        "endedUtc": "2026-11-18T10:05:24.352794+00:00",
+        "durationSeconds": 5.430723,
+        "boundUsd": "0.0105475",
+        "estimatedUsd": "0.00081286",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 7648,
+          "outputTokens": 158,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "62637c8aacc5437e8e00ff571f31a63a",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-b1b3a07fc1195161865c4fe679c7cdea",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T10:05:25.496909+00:00",
+        "endedUtc": "2026-11-18T10:05:31.493817+00:00",
+        "durationSeconds": 5.996908,
+        "boundUsd": "0.00692725",
+        "estimatedUsd": "0.00043786",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 4450,
+          "outputTokens": 257,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "e99f973ede6a426ba9892b474ac7f025",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-552ae1f6f3e854f4a3db7576fac5f525",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T10:07:05.900431+00:00",
+        "endedUtc": "2026-11-18T10:07:10.134189+00:00",
+        "durationSeconds": 4.233758,
+        "boundUsd": "0.00676375",
+        "estimatedUsd": "0.00038061",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 4312,
+          "outputTokens": 97,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "a53f00979e3948ca91f9eaf5fa4cefb4",
+        "phase": "npc_director",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-e01e78773b4f55329f6ee8e50a553fa8",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T10:07:13.051171+00:00",
+        "endedUtc": "2026-11-18T10:07:16.035897+00:00",
+        "durationSeconds": 2.984726,
+        "boundUsd": "0.00333625",
+        "estimatedUsd": "0.0002165",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 1580,
+          "outputTokens": 76,
+          "cacheReadTokens": 0,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "79edee172e634975bf65a23c08ed5129",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-c011fa0be2f758cd8ed2182283a989f1",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T10:08:57.076134+00:00",
+        "endedUtc": "2026-11-18T10:09:06.849461+00:00",
+        "durationSeconds": 9.773327,
+        "boundUsd": "0.010728",
+        "estimatedUsd": "0.000891235",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 7729,
+          "outputTokens": 431,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "44f45d43cb944a278ec03eb6383b3bfc",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "671d5ea3-1bd4-4ac7-9ad4-7c88af32ca16",
+        "command": "contribution-e298b099fe885611a3ca6f364926d0ce",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T10:09:08.035582+00:00",
+        "endedUtc": "2026-11-18T10:09:11.853795+00:00",
+        "durationSeconds": 3.818213,
+        "boundUsd": "0.006929",
+        "estimatedUsd": "0.000388735",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 4417,
+          "outputTokens": 77,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "ecb8147b27b245c590356c86e0f96ea6",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "78cb77f0-a52a-4309-8441-cab23820e4a3",
+        "command": "contribution-02e0ab5e00a4567dbda98bbc5cd576f9",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T10:10:47.091670+00:00",
+        "endedUtc": "2026-11-18T10:10:50.424454+00:00",
+        "durationSeconds": 3.332784,
+        "boundUsd": "0.0071015",
+        "estimatedUsd": "0.000403235",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 4541,
+          "outputTokens": 73,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "3cc59f11b4ff43779a0e63a9bd83194b",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "78cb77f0-a52a-4309-8441-cab23820e4a3",
+        "command": "contribution-9bc03da5b4605c138f7ecadf57de0f93",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T10:10:52.146501+00:00",
+        "endedUtc": "2026-11-18T10:10:55.838897+00:00",
+        "durationSeconds": 3.692396,
+        "boundUsd": "0.0069905",
+        "estimatedUsd": "0.00039261",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 4472,
+          "outputTokens": 65,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      },
+      {
+        "id": "17a74ecbd00c40a4a9f7a110bff1451e",
+        "phase": "gm_presenter",
+        "status": "completed",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "native": "78cb77f0-a52a-4309-8441-cab23820e4a3",
+        "command": "contribution-a55eb717b21b56dd8b87cef325d89874",
+        "application": "eligible",
+        "requestedModel": "gpt-6-luna",
+        "requestedMode": "flex",
+        "servedModel": "gpt-6-luna",
+        "servedMode": "flex",
+        "startedUtc": "2026-11-18T10:12:12.130219+00:00",
+        "endedUtc": "2026-11-18T10:12:21.459208+00:00",
+        "durationSeconds": 9.328989,
+        "boundUsd": "0.00699675",
+        "estimatedUsd": "0.00039486",
+        "reservationUsd": "0",
+        "simulation": false,
+        "cancelled": false,
+        "tokens": {
+          "inputTokens": 4504,
+          "outputTokens": 58,
+          "cacheReadTokens": 1522,
+          "reasoningSubset": 0
+        }
+      }
+    ],
+    "grants": [
+      {
+        "id": "0787fe38-eb6e-4038-b300-fc3ae0d946c1",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "state": "revoked",
+        "revision": 3,
+        "ceilingUsd": "0.6",
+        "startsUtc": "2026-11-18T09:35:31.274867+00:00",
+        "expiresUtc": null
+      }
+    ],
+    "notice": "Estimation haute du registre local, pas une facture. Une réservation connue remplace sa borne sur la même ligne; aucune duplication. Raisonnement inclus dans la sortie totale."
+  },
+  "browser": {
+    "source": "Existing capture metadata only; no narrative, DOM text, outbound bodies or session files exported",
+    "captures": [
+      {
+        "file": "browser-clarify-1794995648788.json",
+        "utc": "2026-11-18T09:54:08.788000+00:00",
+        "phase": "clarify",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser clarification successor",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-clarify-1794995762105.json",
+        "utc": "2026-11-18T09:56:02.105000+00:00",
+        "phase": "clarify",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser clarification successor",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-clarify-1794996150371.json",
+        "utc": "2026-11-18T10:02:30.371000+00:00",
+        "phase": "clarify",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser clarification successor",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-concurrent-1794994903193.json",
+        "utc": "2026-11-18T09:41:43.193000+00:00",
+        "phase": null,
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "Other browser observation",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "Other browser observation",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual concurrent browser contribution",
+            "width": 1280,
+            "overflow": null,
+            "ackMs": 75,
+            "submittedUtc": "2026-11-18T09:41:47.475000+00:00",
+            "ackUtc": "2026-11-18T09:41:47.550000+00:00",
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual concurrent browser contribution",
+            "width": 390,
+            "overflow": null,
+            "ackMs": 53,
+            "submittedUtc": "2026-11-18T09:41:48.143000+00:00",
+            "ackUtc": "2026-11-18T09:41:48.196000+00:00",
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": true
+      },
+      {
+        "file": "browser-create-1794994506542.json",
+        "utc": "2026-11-18T09:35:06.542000+00:00",
+        "phase": "create",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": null,
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser creation",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-known-1794996825937.json",
+        "utc": "2026-11-18T10:13:45.937000+00:00",
+        "phase": "known",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual known-state DOM",
+            "width": 1280,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual known-state DOM",
+            "width": 390,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual known-state DOM",
+            "width": 1280,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual known-state DOM",
+            "width": 390,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-known-1794997040314.json",
+        "utc": "2026-11-18T10:17:20.314000+00:00",
+        "phase": "known",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "Other browser observation",
+            "width": 1280,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual known-state DOM",
+            "width": 1280,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "Other browser observation",
+            "width": 390,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual known-state DOM",
+            "width": 390,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "Other browser observation",
+            "width": 1280,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual known-state DOM",
+            "width": 1280,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "Other browser observation",
+            "width": 390,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual known-state DOM",
+            "width": 390,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-launch-1794994690805.json",
+        "utc": "2026-11-18T09:38:10.805000+00:00",
+        "phase": "launch",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser launch",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": 200
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-launch-ack-1794994689756.json",
+        "utc": "2026-11-18T09:38:09.756000+00:00",
+        "phase": "launch",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser launch",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": 200
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794994502825.json",
+        "utc": "2026-11-18T09:35:05.667000+00:00",
+        "phase": "create",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": null,
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794994568457.json",
+        "utc": "2026-11-18T09:36:08.875000+00:00",
+        "phase": "prepare",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794994688677.json",
+        "utc": "2026-11-18T09:38:09.121000+00:00",
+        "phase": "launch",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794995565504.json",
+        "utc": "2026-11-18T09:52:47.544000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794995571355.json",
+        "utc": "2026-11-18T09:52:53.375000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794995646413.json",
+        "utc": "2026-11-18T09:54:08.672000+00:00",
+        "phase": "clarify",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794995759554.json",
+        "utc": "2026-11-18T09:56:01.924000+00:00",
+        "phase": "clarify",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794995764920.json",
+        "utc": "2026-11-18T09:56:06.950000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794995815496.json",
+        "utc": "2026-11-18T09:56:57.449000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794995827218.json",
+        "utc": "2026-11-18T09:57:09.165000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794995882382.json",
+        "utc": "2026-11-18T09:58:04.417000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794995890739.json",
+        "utc": "2026-11-18T09:58:12.695000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794995976199.json",
+        "utc": "2026-11-18T09:59:38.159000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996016100.json",
+        "utc": "2026-11-18T10:00:18.092000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996037061.json",
+        "utc": "2026-11-18T10:00:39.004000+00:00",
+        "phase": "save",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996142508.json",
+        "utc": "2026-11-18T10:02:24.471000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996147985.json",
+        "utc": "2026-11-18T10:02:30.203000+00:00",
+        "phase": "clarify",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996206918.json",
+        "utc": "2026-11-18T10:03:28.992000+00:00",
+        "phase": "roll",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996306344.json",
+        "utc": "2026-11-18T10:05:08.383000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996315145.json",
+        "utc": "2026-11-18T10:05:17.079000+00:00",
+        "phase": "yield",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996422811.json",
+        "utc": "2026-11-18T10:07:04.800000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996429802.json",
+        "utc": "2026-11-18T10:07:11.790000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996534563.json",
+        "utc": "2026-11-18T10:08:56.557000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996539743.json",
+        "utc": "2026-11-18T10:09:01.773000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996597278.json",
+        "utc": "2026-11-18T10:09:57.778000+00:00",
+        "phase": "restore",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996644012.json",
+        "utc": "2026-11-18T10:10:46.007000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996649514.json",
+        "utc": "2026-11-18T10:10:51.500000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-network-1794996729606.json",
+        "utc": "2026-11-18T10:12:11.554000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-observe-1794994718575.json",
+        "utc": "2026-11-18T09:38:38.575000+00:00",
+        "phase": "observe",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-observe-1794996082369.json",
+        "utc": "2026-11-18T10:01:22.369000+00:00",
+        "phase": "observe",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-prepare-1794994650096.json",
+        "utc": "2026-11-18T09:37:30.097000+00:00",
+        "phase": "prepare",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser prepare",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": 200
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-prepare-ack-1794994649033.json",
+        "utc": "2026-11-18T09:37:29.033000+00:00",
+        "phase": "prepare",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser prepare",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": 200
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-reconsider-ack-1794995648683.json",
+        "utc": "2026-11-18T09:54:08.683000+00:00",
+        "phase": "clarify",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser clarification successor",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-reconsider-ack-1794995761951.json",
+        "utc": "2026-11-18T09:56:01.951000+00:00",
+        "phase": "clarify",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser clarification successor",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-reconsider-ack-1794996150231.json",
+        "utc": "2026-11-18T10:02:30.231000+00:00",
+        "phase": "clarify",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser clarification successor",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-restore-1794996599663.json",
+        "utc": "2026-11-18T10:09:59.663000+00:00",
+        "phase": "restore",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser restore",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": 200
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-restore-ack-1794996598616.json",
+        "utc": "2026-11-18T10:09:58.616000+00:00",
+        "phase": "restore",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser restore",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": 200
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-roll-1794996215833.json",
+        "utc": "2026-11-18T10:03:35.833000+00:00",
+        "phase": "roll",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "explicit pilot-authorized actual browser dice gesture",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-roll-ack-1794996214720.json",
+        "utc": "2026-11-18T10:03:34.720000+00:00",
+        "phase": "roll",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "explicit pilot-authorized actual browser dice gesture",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-save-1794996040423.json",
+        "utc": "2026-11-18T10:00:40.423000+00:00",
+        "phase": "save",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser save request accepted",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": 200
+          },
+          {
+            "who": "alice",
+            "action": "Other browser observation",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser save",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-save-ack-1794996039847.json",
+        "utc": "2026-11-18T10:00:39.847000+00:00",
+        "phase": "save",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser save request accepted",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": 200
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794995568683.json",
+        "utc": "2026-11-18T09:52:48.683000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794995574527.json",
+        "utc": "2026-11-18T09:52:54.527000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794995768098.json",
+        "utc": "2026-11-18T09:56:08.098000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794995818565.json",
+        "utc": "2026-11-18T09:56:58.565000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794995830314.json",
+        "utc": "2026-11-18T09:57:10.314000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794995885548.json",
+        "utc": "2026-11-18T09:58:05.548000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794995893845.json",
+        "utc": "2026-11-18T09:58:13.845000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794995979305.json",
+        "utc": "2026-11-18T09:59:39.305000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794996019259.json",
+        "utc": "2026-11-18T10:00:19.259000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794996145597.json",
+        "utc": "2026-11-18T10:02:25.597000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794996309514.json",
+        "utc": "2026-11-18T10:05:09.514000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794996425922.json",
+        "utc": "2026-11-18T10:07:05.922000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794996432924.json",
+        "utc": "2026-11-18T10:07:12.924000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794996537686.json",
+        "utc": "2026-11-18T10:08:57.686000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794996542968.json",
+        "utc": "2026-11-18T10:09:02.968000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794996647129.json",
+        "utc": "2026-11-18T10:10:47.129000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794996652665.json",
+        "utc": "2026-11-18T10:10:52.665000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-1794996732680.json",
+        "utc": "2026-11-18T10:12:12.681000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794995567559.json",
+        "utc": "2026-11-18T09:52:47.559000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794995573389.json",
+        "utc": "2026-11-18T09:52:53.389000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794995766969.json",
+        "utc": "2026-11-18T09:56:06.969000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794995817459.json",
+        "utc": "2026-11-18T09:56:57.459000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794995829189.json",
+        "utc": "2026-11-18T09:57:09.189000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794995884435.json",
+        "utc": "2026-11-18T09:58:04.435000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794995892713.json",
+        "utc": "2026-11-18T09:58:12.713000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794995978202.json",
+        "utc": "2026-11-18T09:59:38.202000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794996018103.json",
+        "utc": "2026-11-18T10:00:18.103000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794996144490.json",
+        "utc": "2026-11-18T10:02:24.490000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794996308397.json",
+        "utc": "2026-11-18T10:05:08.397000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794996424811.json",
+        "utc": "2026-11-18T10:07:04.811000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794996431801.json",
+        "utc": "2026-11-18T10:07:11.801000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794996536571.json",
+        "utc": "2026-11-18T10:08:56.571000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794996541797.json",
+        "utc": "2026-11-18T10:09:01.797000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794996646018.json",
+        "utc": "2026-11-18T10:10:46.018000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794996651527.json",
+        "utc": "2026-11-18T10:10:51.527000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-text-ack-1794996731572.json",
+        "utc": "2026-11-18T10:12:11.572000+00:00",
+        "phase": "text",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "alice",
+            "action": "actual browser requested mode",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "alice",
+            "action": "actual browser contribution",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      },
+      {
+        "file": "browser-yield-1794996317765.json",
+        "utc": "2026-11-18T10:05:17.765000+00:00",
+        "phase": "yield",
+        "space": "d845df9c-51ce-4e73-b4d7-4ff7878c4770",
+        "party": "81803788-067b-455a-b2b4-4c8e04fda56c",
+        "errorCount": 0,
+        "events": [
+          {
+            "who": "bob",
+            "action": "actual browser yield or decline reaction",
+            "width": null,
+            "overflow": null,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": 200
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 1280,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          },
+          {
+            "who": "bob",
+            "action": "actual authenticated DOM read",
+            "width": 390,
+            "overflow": false,
+            "ackMs": null,
+            "submittedUtc": null,
+            "ackUtc": null,
+            "status": null
+          }
+        ],
+        "receptionWhileAliceDispatching": null
+      }
+    ],
+    "screenshots": [
+      "browser-clarify-alice-1280-1794995648684.png",
+      "browser-clarify-alice-1280-1794995761952.png",
+      "browser-clarify-alice-390-1794995648738.png",
+      "browser-clarify-alice-390-1794995762041.png",
+      "browser-clarify-bob-1280-1794996150248.png",
+      "browser-clarify-bob-390-1794996150318.png",
+      "browser-concurrent-alice-1794994903193.png",
+      "browser-concurrent-bob-1794994903193.png",
+      "browser-created-1794994506455.png",
+      "browser-creation-before-1794994505566.png",
+      "browser-explicit-roll-before.png",
+      "browser-known-alice-1280-1794996823414.png",
+      "browser-known-alice-1280-1794996823554.png",
+      "browser-known-alice-1280-1794996963303.png",
+      "browser-known-alice-1280-1794997035706.png",
+      "browser-known-alice-1280-1794997036893.png",
+      "browser-known-alice-390-1794996823612.png",
+      "browser-known-alice-390-1794996823751.png",
+      "browser-known-alice-390-1794997036948.png",
+      "browser-known-alice-390-1794997037109.png",
+      "browser-known-bob-1280-1794996825579.png",
+      "browser-known-bob-1280-1794996825721.png",
+      "browser-known-bob-1280-1794997038905.png",
+      "browser-known-bob-1280-1794997040058.png",
+      "browser-known-bob-390-1794996825775.png",
+      "browser-known-bob-390-1794996825886.png",
+      "browser-known-bob-390-1794997040117.png",
+      "browser-known-bob-390-1794997040277.png",
+      "browser-launch-after-1794994690758.png",
+      "browser-launch-before-1794994689031.png",
+      "browser-observe-alice-1280-1794994716425.png",
+      "browser-observe-alice-1280-1794996080390.png",
+      "browser-observe-alice-390-1794994716494.png",
+      "browser-observe-alice-390-1794996080454.png",
+      "browser-observe-bob-1280-1794994718472.png",
+      "browser-observe-bob-1280-1794996082254.png",
+      "browser-observe-bob-390-1794994718525.png",
+      "browser-observe-bob-390-1794996082317.png",
+      "browser-prepare-after-1794994650035.png",
+      "browser-prepare-before-1794994568801.png",
+      "browser-reconsider-before.png",
+      "browser-restore-after-1794996599617.png",
+      "browser-restore-before-1794996597687.png",
+      "browser-roll-alice-1280-1794996215722.png",
+      "browser-roll-alice-390-1794996215786.png",
+      "browser-save-alice-1280-1794996040311.png",
+      "browser-save-alice-390-1794996040370.png",
+      "browser-text-alice-1280-1794995568561.png",
+      "browser-text-alice-1280-1794995818461.png",
+      "browser-text-alice-1280-1794995885437.png",
+      "browser-text-alice-1280-1794995979204.png",
+      "browser-text-alice-1280-1794996145495.png",
+      "browser-text-alice-1280-1794996309399.png",
+      "browser-text-alice-1280-1794996425813.png",
+      "browser-text-alice-1280-1794996537573.png",
+      "browser-text-alice-1280-1794996647020.png",
+      "browser-text-alice-1280-1794996732573.png",
+      "browser-text-alice-390-1794995568623.png",
+      "browser-text-alice-390-1794995818514.png",
+      "browser-text-alice-390-1794995885505.png",
+      "browser-text-alice-390-1794995979258.png",
+      "browser-text-alice-390-1794996145550.png",
+      "browser-text-alice-390-1794996309463.png",
+      "browser-text-alice-390-1794996425871.png",
+      "browser-text-alice-390-1794996537636.png",
+      "browser-text-alice-390-1794996647083.png",
+      "browser-text-alice-390-1794996732632.png",
+      "browser-text-bob-1280-1794995574401.png",
+      "browser-text-bob-1280-1794995767982.png",
+      "browser-text-bob-1280-1794995830205.png",
+      "browser-text-bob-1280-1794995893727.png",
+      "browser-text-bob-1280-1794996019117.png",
+      "browser-text-bob-1280-1794996432816.png",
+      "browser-text-bob-1280-1794996542820.png",
+      "browser-text-bob-1280-1794996652542.png",
+      "browser-text-bob-390-1794995574462.png",
+      "browser-text-bob-390-1794995768049.png",
+      "browser-text-bob-390-1794995830262.png",
+      "browser-text-bob-390-1794995893793.png",
+      "browser-text-bob-390-1794996019209.png",
+      "browser-text-bob-390-1794996432871.png",
+      "browser-text-bob-390-1794996542906.png",
+      "browser-text-bob-390-1794996652614.png",
+      "browser-yield-bob-1280-1794996317641.png",
+      "browser-yield-bob-390-1794996317704.png"
+    ]
+  },
+  "restarts": [
+    {
+      "utc": "2026-11-18T10:01:05.290005+00:00",
+      "oldEnginePid": 937085,
+      "newEnginePid": 948069,
+      "ledgerUnchanged": true,
+      "beforePids": {
+        "talevyr-autonomous-contributions-test.service": "937273",
+        "talevyr-autonomous-portal-test.service": "937272",
+        "talevyr-autonomous-provider-test.service": "936966"
+      },
+      "afterPids": {
+        "talevyr-autonomous-contributions-test.service": "948094",
+        "talevyr-autonomous-portal-test.service": "948092",
+        "talevyr-autonomous-provider-test.service": "948090"
+      }
+    }
+  ],
+  "telemetry": {
+    "source": "Existing per-attempt durable outbox ACK notes only; no flush, requeue or network",
+    "attempts": [
+      {
+        "attempt": "421effe6c87044c48ec508c16d1c079b",
+        "ack": {
+          "run": "beta-attempt-421effe6c87044c48ec508c16d1c079b",
+          "acknowledgedUtc": "2026-11-18T09:42:18.615000+00:00",
+          "file": "talevyr.beta-attempt-421effe6c87044c48ec508c16d1c079b.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "95ba37b5a20f4c888046f64b85144cc0",
+        "ack": {
+          "run": "beta-attempt-95ba37b5a20f4c888046f64b85144cc0",
+          "acknowledgedUtc": "2026-11-18T09:42:18.678000+00:00",
+          "file": "talevyr.beta-attempt-95ba37b5a20f4c888046f64b85144cc0.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "b245cba2dd4d430ebe7374632e7f94ea",
+        "ack": {
+          "run": "beta-attempt-b245cba2dd4d430ebe7374632e7f94ea",
+          "acknowledgedUtc": "2026-11-18T09:42:18.735000+00:00",
+          "file": "talevyr.beta-attempt-b245cba2dd4d430ebe7374632e7f94ea.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "0a6541ac3e224af59be495fda2443a0f",
+        "ack": {
+          "run": "beta-attempt-0a6541ac3e224af59be495fda2443a0f",
+          "acknowledgedUtc": "2026-11-18T09:42:18.801000+00:00",
+          "file": "talevyr.beta-attempt-0a6541ac3e224af59be495fda2443a0f.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "b253848d0e0b480f84e3f71350e21cf6",
+        "ack": {
+          "run": "beta-attempt-b253848d0e0b480f84e3f71350e21cf6",
+          "acknowledgedUtc": "2026-11-18T09:42:18.878000+00:00",
+          "file": "talevyr.beta-attempt-b253848d0e0b480f84e3f71350e21cf6.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "25d9402ca6e541809783c7b60dabc5fa",
+        "ack": {
+          "run": "beta-attempt-25d9402ca6e541809783c7b60dabc5fa",
+          "acknowledgedUtc": "2026-11-18T09:42:18.950000+00:00",
+          "file": "talevyr.beta-attempt-25d9402ca6e541809783c7b60dabc5fa.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "4fbfc9b4e0a84243b16fddb0d8da2c70",
+        "ack": {
+          "run": "beta-attempt-4fbfc9b4e0a84243b16fddb0d8da2c70",
+          "acknowledgedUtc": "2026-11-18T09:57:19.064000+00:00",
+          "file": "talevyr.beta-attempt-4fbfc9b4e0a84243b16fddb0d8da2c70.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "f10b00960dfb4e168e089280d04f2840",
+        "ack": {
+          "run": "beta-attempt-f10b00960dfb4e168e089280d04f2840",
+          "acknowledgedUtc": "2026-11-18T09:57:19.133000+00:00",
+          "file": "talevyr.beta-attempt-f10b00960dfb4e168e089280d04f2840.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "841e6514b04e4a668d2ca41775869263",
+        "ack": {
+          "run": "beta-attempt-841e6514b04e4a668d2ca41775869263",
+          "acknowledgedUtc": "2026-11-18T09:57:19.200000+00:00",
+          "file": "talevyr.beta-attempt-841e6514b04e4a668d2ca41775869263.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "db3a6d2ae78a49d4b6978b4284d32bf4",
+        "ack": {
+          "run": "beta-attempt-db3a6d2ae78a49d4b6978b4284d32bf4",
+          "acknowledgedUtc": "2026-11-18T09:57:19.257000+00:00",
+          "file": "talevyr.beta-attempt-db3a6d2ae78a49d4b6978b4284d32bf4.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "7cd7f40ed7b74530953b8505198b8bf5",
+        "ack": {
+          "run": "beta-attempt-7cd7f40ed7b74530953b8505198b8bf5",
+          "acknowledgedUtc": "2026-11-18T09:57:19.321000+00:00",
+          "file": "talevyr.beta-attempt-7cd7f40ed7b74530953b8505198b8bf5.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "354de4c66af4428c8c071a7039c7b45b",
+        "ack": {
+          "run": "beta-attempt-354de4c66af4428c8c071a7039c7b45b",
+          "acknowledgedUtc": "2026-11-18T10:13:25.001000+00:00",
+          "file": "talevyr.beta-attempt-354de4c66af4428c8c071a7039c7b45b.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "fbbde3a53ef6434bae9dbdc3f52c7cbe",
+        "ack": {
+          "run": "beta-attempt-fbbde3a53ef6434bae9dbdc3f52c7cbe",
+          "acknowledgedUtc": "2026-11-18T10:13:25.068000+00:00",
+          "file": "talevyr.beta-attempt-fbbde3a53ef6434bae9dbdc3f52c7cbe.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "3ddecdfceca64315947b61a20b4beff0",
+        "ack": {
+          "run": "beta-attempt-3ddecdfceca64315947b61a20b4beff0",
+          "acknowledgedUtc": "2026-11-18T10:13:25.133000+00:00",
+          "file": "talevyr.beta-attempt-3ddecdfceca64315947b61a20b4beff0.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "c45803603a724e5591bdf850d8bbe697",
+        "ack": {
+          "run": "beta-attempt-c45803603a724e5591bdf850d8bbe697",
+          "acknowledgedUtc": "2026-11-18T10:13:25.198000+00:00",
+          "file": "talevyr.beta-attempt-c45803603a724e5591bdf850d8bbe697.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "78972934d2a34648be2cb607030b9e69",
+        "ack": {
+          "run": "beta-attempt-78972934d2a34648be2cb607030b9e69",
+          "acknowledgedUtc": "2026-11-18T10:13:25.267000+00:00",
+          "file": "talevyr.beta-attempt-78972934d2a34648be2cb607030b9e69.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "62637c8aacc5437e8e00ff571f31a63a",
+        "ack": {
+          "run": "beta-attempt-62637c8aacc5437e8e00ff571f31a63a",
+          "acknowledgedUtc": "2026-11-18T10:13:25.332000+00:00",
+          "file": "talevyr.beta-attempt-62637c8aacc5437e8e00ff571f31a63a.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "e99f973ede6a426ba9892b474ac7f025",
+        "ack": {
+          "run": "beta-attempt-e99f973ede6a426ba9892b474ac7f025",
+          "acknowledgedUtc": "2026-11-18T10:13:25.396000+00:00",
+          "file": "talevyr.beta-attempt-e99f973ede6a426ba9892b474ac7f025.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "a53f00979e3948ca91f9eaf5fa4cefb4",
+        "ack": {
+          "run": "beta-attempt-a53f00979e3948ca91f9eaf5fa4cefb4",
+          "acknowledgedUtc": "2026-11-18T10:13:25.473000+00:00",
+          "file": "talevyr.beta-attempt-a53f00979e3948ca91f9eaf5fa4cefb4.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "79edee172e634975bf65a23c08ed5129",
+        "ack": {
+          "run": "beta-attempt-79edee172e634975bf65a23c08ed5129",
+          "acknowledgedUtc": "2026-11-18T10:13:25.543000+00:00",
+          "file": "talevyr.beta-attempt-79edee172e634975bf65a23c08ed5129.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "44f45d43cb944a278ec03eb6383b3bfc",
+        "ack": {
+          "run": "beta-attempt-44f45d43cb944a278ec03eb6383b3bfc",
+          "acknowledgedUtc": "2026-11-18T10:13:25.610000+00:00",
+          "file": "talevyr.beta-attempt-44f45d43cb944a278ec03eb6383b3bfc.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "ecb8147b27b245c590356c86e0f96ea6",
+        "ack": {
+          "run": "beta-attempt-ecb8147b27b245c590356c86e0f96ea6",
+          "acknowledgedUtc": "2026-11-18T10:13:25.677000+00:00",
+          "file": "talevyr.beta-attempt-ecb8147b27b245c590356c86e0f96ea6.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "3cc59f11b4ff43779a0e63a9bd83194b",
+        "ack": {
+          "run": "beta-attempt-3cc59f11b4ff43779a0e63a9bd83194b",
+          "acknowledgedUtc": "2026-11-18T10:13:25.742000+00:00",
+          "file": "talevyr.beta-attempt-3cc59f11b4ff43779a0e63a9bd83194b.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      },
+      {
+        "attempt": "17a74ecbd00c40a4a9f7a110bff1451e",
+        "ack": {
+          "run": "beta-attempt-17a74ecbd00c40a4a9f7a110bff1451e",
+          "acknowledgedUtc": "2026-11-18T10:13:25.810000+00:00",
+          "file": "talevyr.beta-attempt-17a74ecbd00c40a4a9f7a110bff1451e.acked.json",
+          "durableFilePresent": true
+        },
+        "pendingFilePresent": false,
+        "status": "durable ACK observed"
+      }
+    ],
+    "ackCount": 24,
+    "notAttestedCount": 0
+  },
+  "scope": "Derived metadata snapshot of isolated autonomous-GM recipe. No fiction or secret export; no inference/HTTP/service operation. Read-only transactions per SQLite DB, not a simultaneous cross-database snapshot; active recipe may advance after collection.",
+  "extraInferenceByReport": 0
+}

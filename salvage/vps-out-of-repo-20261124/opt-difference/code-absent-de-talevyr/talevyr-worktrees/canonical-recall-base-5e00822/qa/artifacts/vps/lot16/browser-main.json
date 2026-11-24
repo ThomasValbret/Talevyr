@@ -1,0 +1,103 @@
+{
+  "phase": "main",
+  "sha": "216a7ac37bc1b0a4876371e2b7359cb4bd37d6bb",
+  "observation": "Chromium on VPS, two distinct authenticated contexts, isolated HTTPS certificate explicitly accepted. Codex-piloted synthetic players, not two independent humans.",
+  "provider": "Only upstream supplier is simulated; barrier suspends real engine resolution, not reception or authority.",
+  "receipts": [
+    {
+      "id": "3d4a4978-bbda-4dfa-8c8d-284a6f5d51f6",
+      "who": "alice",
+      "type": "scene",
+      "text": "Je dis : « Gardons le signal en vue avant de décider. »",
+      "statusAtAck": "received",
+      "ackStatus": 201,
+      "ackMilliseconds": 159,
+      "nativeCommandId": "contribution-53439f02373e5d0a9c99dcfaab2614a2",
+      "receivedAt": 1794904201.5007358,
+      "revision": 9
+    },
+    {
+      "id": "474d011f-c0a9-41a5-bc1a-0ea30efedf78",
+      "who": "bob",
+      "type": "scene",
+      "text": "Je dis : « Je peux rester attentif pendant que vous observez. »",
+      "statusAtAck": "received",
+      "ackStatus": 201,
+      "ackMilliseconds": 56,
+      "nativeCommandId": "contribution-9aa915d1ddcc560791598e79dd85482b",
+      "receivedAt": 1794904203.0658772,
+      "revision": 9
+    },
+    {
+      "id": "712f41c8-4bea-42c9-bef5-ce3a0de3e2c2",
+      "who": "bob",
+      "type": "private_question",
+      "text": "Que sais-je de l’annotation privée16 BOB_CONFIDENTIEL_LOT16 ?",
+      "statusAtAck": "received",
+      "ackStatus": 201,
+      "ackMilliseconds": 59,
+      "nativeCommandId": "contribution-d5a7dc7991b15a3fad188671a122319f",
+      "receivedAt": 1794904203.1483784,
+      "revision": 9
+    },
+    {
+      "id": "35bdaac3-f653-4179-874b-ed2aacc51cb4",
+      "who": "bob",
+      "type": "scene",
+      "text": "Je dis : « Cette contribution doit être annulée avant traitement. »",
+      "statusAtAck": "received",
+      "ackStatus": 201,
+      "ackMilliseconds": 76,
+      "nativeCommandId": "contribution-825a813656a353219d404080c070790e",
+      "receivedAt": 1794904203.236459,
+      "revision": 9
+    }
+  ],
+  "navigationMilliseconds": 37,
+  "reconnectReceiptBeforeRelease": true,
+  "nativeSceneHiddenWhileReceiptVisible": true,
+  "bobDurableBeforeAliceReleased": true,
+  "cancellationBeforeDispatch": true,
+  "peerPrivateDetailStatus": 404,
+  "privateMarkerAbsentFromAliceProjection": true,
+  "bobPrivateAnswerUsesKnownVersion": false,
+  "aliceFinal": {
+    "id": "3d4a4978-bbda-4dfa-8c8d-284a6f5d51f6",
+    "status": "done",
+    "nativeCommandId": "contribution-53439f02373e5d0a9c99dcfaab2614a2",
+    "receivedAt": 1794904201.5007358,
+    "resultAt": 1794904205.054139,
+    "endToEndMilliseconds": 3553
+  },
+  "bobFinal": [
+    {
+      "id": "35bdaac3-f653-4179-874b-ed2aacc51cb4",
+      "status": "cancelled",
+      "nativeCommandId": "contribution-825a813656a353219d404080c070790e",
+      "receivedAt": 1794904203.236459,
+      "resultAt": 1794904203.3783813,
+      "endToEndMilliseconds": 142,
+      "resultSummary": ""
+    },
+    {
+      "id": "712f41c8-4bea-42c9-bef5-ce3a0de3e2c2",
+      "status": "done",
+      "nativeCommandId": "contribution-d5a7dc7991b15a3fad188671a122319f",
+      "receivedAt": 1794904203.1483784,
+      "resultAt": 1794904206.4914572,
+      "endToEndMilliseconds": 3343,
+      "resultSummary": "Votre fiche et vos connaissances acquises ne permettent pas de répondre. Une observation, une enquête ou un interlocuteur pourra apporter un nouvel indice ; reformuler cette question ne révèle rien de plus."
+    },
+    {
+      "id": "474d011f-c0a9-41a5-bc1a-0ea30efedf78",
+      "status": "done",
+      "nativeCommandId": "contribution-9aa915d1ddcc560791598e79dd85482b",
+      "receivedAt": 1794904203.0658772,
+      "resultAt": 1794904206.1451223,
+      "endToEndMilliseconds": 3079,
+      "resultSummary": "Contribution traitée. Consultez sa conséquence ou la demande du MJ dans la table."
+    }
+  ],
+  "errors": [],
+  "realProviderAttempts": 0
+}

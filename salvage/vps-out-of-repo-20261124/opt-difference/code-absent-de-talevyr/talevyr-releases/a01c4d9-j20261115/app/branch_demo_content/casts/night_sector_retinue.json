@@ -1,0 +1,24 @@
+{
+  "id": "night_sector_retinue",
+  "kind": "cast",
+  "title": "Night Sector Retinue",
+  "description": "A grim science-fantasy field retinue with faith, discipline, and bad odds.",
+  "module": {
+    "id": "module_night_sector_cast",
+    "name": "Night Sector Retinue",
+    "category": "party",
+    "lineage": "branch_overlay",
+    "branchTargets": ["main", "jdr_demo"],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": ["grimdark", "scifi"],
+    "compatibilityNotes": "Companion pack for Night Sector play.",
+    "runtimeContext": [{"key": "cast_pack", "value": "night_sector_retinue"}]
+  },
+  "game": {
+    "aiPlayers": [
+      {"id": "ai_sera", "name": "Sera Holt", "role": "sanctioned marksman", "voice": "low", "policy": "attack", "inventory": ["charge cell", "field dressing"]},
+      {"id": "ai_grail", "name": "Grail-9", "role": "machine adept", "voice": "liturgical", "policy": "search", "inventory": ["rite key", "cogitator slate"]}
+    ],
+    "startingInventory": ["purity seal", "combat stim"]
+  }
+}

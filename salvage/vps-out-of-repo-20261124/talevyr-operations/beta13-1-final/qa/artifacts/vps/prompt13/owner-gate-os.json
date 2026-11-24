@@ -1,0 +1,13 @@
+{
+  "applicationSha": "6636788bc567df5bce67db436a20ab1ec6a5e291",
+  "actualWorkerUser": "talevyr-beta UID10001",
+  "ownerFileRootOwnedMode000": 503,
+  "publicOwnerClaimUnreadable": 503,
+  "invalid": 503,
+  "missing": 503,
+  "validAgain": 200,
+  "legacySetupWithValidGate": 404,
+  "loopbackOnly": true,
+  "isolated": true,
+  "providerCalls": 0
+}

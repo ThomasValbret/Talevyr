@@ -1,0 +1,3 @@
+/opt/différence
+/opt/talevyr-operations
+/tmp/*.py|js|md (liste curatée dans tmp-scripts/)

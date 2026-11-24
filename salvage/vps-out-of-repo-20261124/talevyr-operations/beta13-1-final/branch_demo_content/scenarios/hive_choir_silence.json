@@ -1,0 +1,28 @@
+{
+  "id": "hive_choir_silence",
+  "kind": "scenario",
+  "title": "The Choir Falls Silent",
+  "description": "A manufactorum choir ceases in a hive already near revolt.",
+  "module": {
+    "id": "module_hive_choir_scenario",
+    "name": "Hive Choir Scenario",
+    "category": "utility",
+    "lineage": "branch_overlay",
+    "branchTargets": ["main", "jdr_demo"],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": ["grimdark", "hive", "mystery"],
+    "compatibilityNotes": "Grim science-fantasy scenario pack.",
+    "runtimeContext": [{"key": "scenario_id", "value": "hive_choir_silence"}]
+  },
+  "game": {
+    "objective": "Find the choir, restore function, or survive what replaced it.",
+    "danger": "Every corridor is full of rumor, smoke, and conflicting orders.",
+    "opening": "The hive loudspeakers cut from liturgy to static, and then to screams carried from a depth no map should contain.",
+    "npcs": [
+      {"name": "Marta Quin", "role": "line worker", "temperament": "terrified and stubborn", "policy": "pressure"},
+      {"name": "Servo-Deacon Helix", "role": "machine priest", "temperament": "formal and cracking", "policy": "expose"}
+    ],
+    "sceneTags": ["hive", "machine", "riot"],
+    "startingInventory": ["blessing slate"]
+  }
+}

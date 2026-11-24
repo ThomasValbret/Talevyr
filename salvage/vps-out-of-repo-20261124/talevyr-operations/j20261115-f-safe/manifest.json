@@ -1,0 +1,16 @@
+{
+  "git_sha": "924ccbb6c8276a7d57a78c15547682315ca1cde9",
+  "scripts_tested_sha": "28474accae8a061fd1812a8610d120c00ebcadfb",
+  "files": {
+    "requirements-20261115.lock": "5d467bf4d3864212dc719293430240cf16944f23caffe567453a0dade6f571a0",
+    "release_tool.py": "73993c51214befde8298523e35b7c443f05ef4df28490e2a6e2ba61cda2549c3",
+    "release_runtime.py": "a48128e9484edf2be503ad5343f895cf57fdc91b50762c974584c43093640085",
+    "qualify_rollback_audience.py": "2de7ff6ee1af5ff2c9fabdd2abe2eb6f0f80680526c880389724dd1b2c136ae4",
+    "active-paths.json": "b730a4b580d7c4bec0639af5f42f42b3f327d74f6e8861d184548723d0bfb647",
+    "qualify.py": "147e7a58fe6647bbb51851cea93b9973896c1fe71791e50aff32755b1c464fcf",
+    "RUNBOOK.md": "9a00cd197fd3259de7b449eddfd7813f29ad1cc08cb930234dc9248900b40c57",
+    "admin_access.py": "26123af78de4376a9b6e3d7c4a5d27d905e38e8abc61e79113a784a50e4655cd",
+    "switch.py": "7112b5da5847526e153b972da0718f4b7f6088374585d719cc3ab9930873477a",
+    "production-plan.json": "adc2a20182da6f2ad0370a090778fae80fe63397ad191efac1959e8a0e53231e"
+  }
+}

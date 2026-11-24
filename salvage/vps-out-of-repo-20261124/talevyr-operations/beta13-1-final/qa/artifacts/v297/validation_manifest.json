@@ -1,0 +1,90 @@
+{
+  "version": "v297_validation_manifest_v1",
+  "product": "Graphwrite-RPG",
+  "productVersion": "0.2.97",
+  "date": "2026-08-14",
+  "verdict": "READY_FOR_FIRST_FORMATIVE_HUMAN_TEST",
+  "tests": {
+    "v297Dedicated": {
+      "passed": 15,
+      "failed": 0
+    },
+    "modernV277ToV297": {
+      "passed": 231,
+      "failedFiles": 0,
+      "execution": "isolated_process_per_file"
+    },
+    "historicalSupported": {
+      "passed": 102,
+      "deselected": 1,
+      "failed": 0
+    }
+  },
+  "qa": {
+    "scenarioPipelineCases": 5,
+    "providerContracts": 6,
+    "scriptedReadinessTurns": 12,
+    "injectedProviderFailures": 1,
+    "browserChecks": 30,
+    "browserScreenshots": 6,
+    "behavioralProbesGreen": 16,
+    "longFormAnalyzersGreen": 3,
+    "httpSmokeTurns": 5
+  },
+  "visualBeforeAfter": {
+    "setupDesktop": {
+      "before": [
+        1440,
+        6395
+      ],
+      "after": [
+        1440,
+        2144
+      ],
+      "heightReductionPercent": 66.5
+    },
+    "setupMobile": {
+      "before": [
+        390,
+        8292
+      ],
+      "after": [
+        390,
+        4351
+      ],
+      "heightReductionPercent": 47.5
+    },
+    "tableDesktop": {
+      "before": [
+        1440,
+        4834
+      ],
+      "after": [
+        1440,
+        1867
+      ],
+      "heightReductionPercent": 61.4
+    },
+    "tableMobile": {
+      "before": [
+        390,
+        9368
+      ],
+      "after": [
+        390,
+        3427
+      ],
+      "heightReductionPercent": 63.4
+    }
+  },
+  "truth": [
+    "No real provider generation was performed in this environment.",
+    "Chromium Linux was verified; native Windows/macOS/iOS browsers were not.",
+    "This is not a human usability or accessibility certification."
+  ],
+  "deltaFromV296": {
+    "added": 22,
+    "modified": 11,
+    "removed": 0
+  }
+}

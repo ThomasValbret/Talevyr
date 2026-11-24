@@ -1,0 +1,109 @@
+{
+  "date_utc": "2026-11-12",
+  "repository": "ThomasValbret/Talevyr",
+  "base_reference_sha": "ec8ed272d6802c6840bfeadce0920a444700c530",
+  "main_sha_tested": "4575aca62a2c947ae356f4b50c4ccf352e05e436",
+  "branch": "codex/persistent-action-resolution-2026-11-12",
+  "production_code_sha": "ec8ed272d6802c6840bfeadce0920a444700c530",
+  "test_method": "public save/load/action and scene-transition APIs on isolated copied SQLite data; isolated local test server; production talevyr.service untouched",
+  "ollama": {
+    "models_present": ["qwen3:0.6b", "qwen3:8b"],
+    "downloaded_models": [],
+    "direct_qwen3_0_6b_short": {
+      "cold_seconds": 1.416,
+      "cold_load_seconds": 1.297,
+      "cold_prompt_eval_seconds": 0.093,
+      "cold_generation_seconds": 0.023,
+      "cold_output_tokens": 4,
+      "warm_seconds": 0.034,
+      "warm_load_seconds": 0.001,
+      "warm_prompt_eval_seconds": 0.009,
+      "warm_generation_seconds": 0.019,
+      "requested_output_limit_tokens": 32,
+      "quality_note": "Very short Talevyr adapter greeting was ungrammatical; representative synthetic NPC response was understandable but unnatural."
+    },
+    "direct_qwen3_8b_short": {
+      "cold_seconds": 46.03,
+      "cold_load_seconds": 30.98,
+      "cold_prompt_eval_seconds": 3.89,
+      "cold_generation_seconds": 11.15,
+      "output_tokens": 5,
+      "adapter_warm_short_seconds": 7.87,
+      "adapter_representative_npc_seconds": 11.74,
+      "quality_note": "Synthetic representative NPC response introduced unsupported operations and troop movements."
+    }
+  },
+  "real_game_sequence": {
+    "provider": "ollama",
+    "model": "qwen3:8b",
+    "copy": "public save/load copy of prepared Voidfront Mesh recipe",
+    "npc_message": {
+      "role": "npc_director",
+      "elapsed_seconds": 114.0,
+      "runtime_status": "ok",
+      "fallback": false,
+      "result": "Marshal Thorn answered that he could not disclose details and cited security discretion.",
+      "quality_limit": "The reply introduced an unsupported open path and urgency."
+    },
+    "action_message": {
+      "role": "gm_presenter",
+      "elapsed_seconds": 179.5,
+      "route": "public /action",
+      "arbitration": "freeform action; no progress or threat delta",
+      "scene_status": "active",
+      "state_effect": "No physical mutation; no false success narrated.",
+      "provider_attempts": [
+        {"stage": "normal_attempt", "result": "provider_error timeout", "approx_client_deadline_seconds": 135, "ollama_http_duration_seconds": 135},
+        {"stage": "retry", "result": "invalid_output wrong_table_language"}
+      ],
+      "presenter": "minimum-continuity fallback; not a normal GM completion"
+    }
+  },
+  "social_campaign_generation": {
+    "status": "blocked_recoverable",
+    "failed_stage": "scenario_plan",
+    "provider": "ollama",
+    "model": "qwen3:0.6b",
+    "provider_error": "provider_error timeout after 180 seconds; Ollama HTTP 500 at 3 minutes",
+    "app_requested_output_limit_tokens": 4096,
+    "application_call_counter": 1,
+    "scenario_received": false,
+    "scenario_validation_reached": false,
+    "preparation_reuse_after_failure_tested": false,
+    "diagnosis": "Provider/adapter timeout before a usable scenario response, not rejection of a received scenario."
+  },
+  "visual": {
+    "viewport_desktop": {"width": 1440, "continuity_card_visible": true, "composer_visible": true, "horizontal_overflow": false, "javascript_errors": 0},
+    "viewport_mobile": {"width": 390, "continuity_card_readable_after_vertical_scroll": true, "composer_accessible_after_vertical_scroll": true, "horizontal_overflow": false, "javascript_errors": 0},
+    "actual_public_scene_transition": true,
+    "screenshots": [
+      "qa/artifacts/vps/2026-11-12-continuity-desktop.png",
+      "qa/artifacts/vps/2026-11-12-continuity-mobile.png"
+    ],
+    "observed_limit": "Transition card names the new briefing room while the actor-scoped table header keeps the player's prior currentLocation; the actor was not moved by this test transition."
+  },
+  "cost_and_usage": {
+    "provider_calls_paid_successfully": 0,
+    "ollama_api_billing": "local inference, no API charge",
+    "requested_output_limits_are_not_actual_usage": true,
+    "actual_billing_known": false,
+    "remaining_balance_of_initial_10_eur_envelope_known": false,
+    "purchase_or_recharge": false
+  },
+  "automation": {
+    "source_changes": false,
+    "lot13_rerun": false,
+    "reference_python_tests": 461,
+    "reference_javascript_tests": 79,
+    "reference_targeted_regressions": 67
+  },
+  "open_gameplay_checks": [
+    "Successful contested acquisition with real provider and persistence",
+    "Fictional transfer refusal with real provider",
+    "Private fact isolation and explicit single-fact share across two independent seats, including save/reload",
+    "Ambiguous-movement clarification, cancellation, then explicit movement",
+    "Normal non-fallback GM response to a consequential action",
+    "Social campaign scenario completion and resume reusing acquired preparation"
+  ],
+  "first_blocker": "A local provider must complete the current real-turn and scenario-plan budgets with French, validator-accepted responses. qwen3:8b completed a real NPC response slowly but timed out on the GM turn; qwen3:0.6b timed out during scenario_plan and its fast short responses were not sufficiently reliable."
+}

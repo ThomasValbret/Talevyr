@@ -1,0 +1,11 @@
+{
+  "source": "/opt/Talevyr-beta-13-1",
+  "checkpointSessionStable": "8780d1af-d1d4-41a1-a31c-9861fb36e986",
+  "resumedSessionsDistinct": true,
+  "repeatedSameResumeKeySameSession": true,
+  "secondLoadMatchesT0History": true,
+  "previousPlayedBranchPreserved": true,
+  "actorAndSeatPreserved": true,
+  "legacyNotice": "legacy_available_state_only",
+  "paidCalls": 0
+}

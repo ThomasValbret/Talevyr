@@ -1,0 +1,183 @@
+{
+  "version": "v295_open_scene_affordance_analysis_v1",
+  "scope": "synthetic_structural_open_scene_and_optional_thread_regression",
+  "realModelQualityClaim": false,
+  "caseGates": [
+    {
+      "case": "investigation_open_scene",
+      "title": "Investigation/Horreur réaliste",
+      "checks": {
+        "twelve_turn_corridor": true,
+        "no_stall": true,
+        "balanced_participation": true,
+        "one_gm_beat_per_turn": true,
+        "substantial_narration": true,
+        "no_stub_beat": true,
+        "bounded_narration": true,
+        "multi_paragraph": true,
+        "no_forced_question_loop": true,
+        "three_opening_sources_plus": true,
+        "optional_thread_created": true,
+        "promotion_requires_repeated_interest": true,
+        "most_details_remain_unpromoted": true,
+        "optional_thread_is_not_canonical": true,
+        "hidden_directive_not_public": true,
+        "runner_report_green": true
+      },
+      "failed": [],
+      "ok": true,
+      "metrics": {
+        "turns": 12,
+        "meanGmWords": 239.9,
+        "minGmWords": 221,
+        "maxGmWords": 266,
+        "sourceCoverage": [
+          "ambient",
+          "player_consequence",
+          "prepared_scene",
+          "scene",
+          "world"
+        ],
+        "detailCount": 37,
+        "promotedDetails": 1,
+        "unpromotedDetails": 36,
+        "activeOrDormantThreads": 1
+      }
+    },
+    {
+      "case": "fantasy_open_scene",
+      "title": "Aventure fantastique",
+      "checks": {
+        "twelve_turn_corridor": true,
+        "no_stall": true,
+        "balanced_participation": true,
+        "one_gm_beat_per_turn": true,
+        "substantial_narration": true,
+        "no_stub_beat": true,
+        "bounded_narration": true,
+        "multi_paragraph": true,
+        "no_forced_question_loop": true,
+        "three_opening_sources_plus": true,
+        "optional_thread_created": true,
+        "promotion_requires_repeated_interest": true,
+        "most_details_remain_unpromoted": true,
+        "optional_thread_is_not_canonical": true,
+        "hidden_directive_not_public": true,
+        "runner_report_green": true
+      },
+      "failed": [],
+      "ok": true,
+      "metrics": {
+        "turns": 12,
+        "meanGmWords": 227.2,
+        "minGmWords": 210,
+        "maxGmWords": 252,
+        "sourceCoverage": [
+          "ambient",
+          "player_consequence",
+          "prepared_scene",
+          "scene",
+          "world"
+        ],
+        "detailCount": 36,
+        "promotedDetails": 1,
+        "unpromotedDetails": 35,
+        "activeOrDormantThreads": 1
+      }
+    },
+    {
+      "case": "cyberpunk_open_scene",
+      "title": "Cyberpunk",
+      "checks": {
+        "twelve_turn_corridor": true,
+        "no_stall": true,
+        "balanced_participation": true,
+        "one_gm_beat_per_turn": true,
+        "substantial_narration": true,
+        "no_stub_beat": true,
+        "bounded_narration": true,
+        "multi_paragraph": true,
+        "no_forced_question_loop": true,
+        "three_opening_sources_plus": true,
+        "optional_thread_created": true,
+        "promotion_requires_repeated_interest": true,
+        "most_details_remain_unpromoted": true,
+        "optional_thread_is_not_canonical": true,
+        "hidden_directive_not_public": true,
+        "runner_report_green": true
+      },
+      "failed": [],
+      "ok": true,
+      "metrics": {
+        "turns": 12,
+        "meanGmWords": 213.9,
+        "minGmWords": 206,
+        "maxGmWords": 227,
+        "sourceCoverage": [
+          "ambient",
+          "player_consequence",
+          "prepared_scene",
+          "scene",
+          "world"
+        ],
+        "detailCount": 36,
+        "promotedDetails": 1,
+        "unpromotedDetails": 35,
+        "activeOrDormantThreads": 1
+      }
+    }
+  ],
+  "crossChecks": {
+    "three_expected_modes": true,
+    "all_runner_outputs_green": true,
+    "thirty_six_turns": true,
+    "seven_ai_player_seats": true,
+    "one_gm_beat_per_turn": true,
+    "one_optional_thread_per_mode": true,
+    "quest_inflation_avoided": true,
+    "no_real_model_quality_claim": true,
+    "substantially_longer_than_v294_fixture": true
+  },
+  "totals": {
+    "turns": 36,
+    "gmBeats": 36,
+    "details": 109,
+    "promotedDetails": 3,
+    "unpromotedDetails": 106,
+    "optionalThreads": 3,
+    "meanGmWords": 227.0
+  },
+  "v294NarrationBaseline": {
+    "available": true,
+    "rows": [
+      {
+        "case": "investigation_open_scene",
+        "beats": 20,
+        "meanGmWords": 117.1,
+        "minGmWords": 100,
+        "maxGmWords": 132
+      },
+      {
+        "case": "fantasy_open_scene",
+        "beats": 18,
+        "meanGmWords": 115.4,
+        "minGmWords": 100,
+        "maxGmWords": 144
+      },
+      {
+        "case": "cyberpunk_open_scene",
+        "beats": 20,
+        "meanGmWords": 119.7,
+        "minGmWords": 102,
+        "maxGmWords": 139
+      }
+    ],
+    "aggregateMeanGmWords": 117.4
+  },
+  "narrationComparison": {
+    "v294MeanWords": 117.4,
+    "v295MeanWords": 227.0,
+    "ratio": 1.93
+  },
+  "ok": true
+}

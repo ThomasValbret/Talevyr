@@ -1,0 +1,362 @@
+{
+  "past-fulfilled": {
+    "first": {
+      "kind": "social_opposed_resolution",
+      "resolutionKind": "opposed_check",
+      "attemptSubtype": "information_extraction",
+      "attemptKind": "social_attempt",
+      "rulesetId": "graphwrite_edge",
+      "rulesetFamily": "2d6",
+      "comparisonMode": "opposed_total",
+      "margin": 1,
+      "publicReference": "visible_tray_result",
+      "targetSocialPosture": {
+        "attitude": "favorable",
+        "pressureState": "calm",
+        "dominantLever": "duty",
+        "commitmentStrength": "medium",
+        "stakesLevel": "low",
+        "detailLevel": "major",
+        "source": "derived_plus_canonical_relationship",
+        "canonicalRelationship": {
+          "trust": 2,
+          "stance": "warm",
+          "conflict": "",
+          "source": "commitment_fulfilled"
+        }
+      },
+      "postureAdjustment": {
+        "totalModifier": -1,
+        "reasons": [
+          "attitude:favorable:-1"
+        ]
+      },
+      "offenseProfile": {
+        "actorId": "player_human_1",
+        "actorName": "Alice",
+        "stat": "presence",
+        "skill": "communication",
+        "modifier": 0,
+        "formula": "2d6",
+        "visibility": "public"
+      },
+      "defenseProfile": {
+        "actorId": "npc_1",
+        "actorName": "Aster",
+        "stat": "wits",
+        "skill": "subterfuge",
+        "baseModifier": 0,
+        "postureModifier": -1,
+        "modifier": -1,
+        "formula": "2d6-1",
+        "visibility": "secret_gm",
+        "resolution": "backend_secret_roll"
+      },
+      "offenseRoll": {
+        "formula": "2d6",
+        "count": 2,
+        "sides": 6,
+        "modifier": 0,
+        "rolls": [
+          3,
+          3
+        ],
+        "total": 6,
+        "natural": null,
+        "source": "backend_authoritative_roll",
+        "label": "parley",
+        "band": "mixed"
+      },
+      "defenseRoll": {
+        "visibility": "secret_gm",
+        "requestId": "rq_a40ee8ef0e0842e9bf09a11e50dc72da",
+        "entryId": "roll_1_5_9053",
+        "formula": "2d6-1",
+        "band": ""
+      },
+      "narrativeTranslation": {
+        "band": "mixed",
+        "margin": 1,
+        "stakes": "hidden_information",
+        "responseShape": "partial_reveal",
+        "informationYield": "partial",
+        "complianceLevel": "narrow",
+        "resistanceMode": "guarded",
+        "counterPressure": "invoke_orders",
+        "gmHandle": "Give one useful fact, but keep something back, blur timing, or attach a condition.",
+        "worldResponseConstraint": "The target should not collapse fully; the table gets traction but not total control.",
+        "promptCue": "Aster reacts through partial reveal. GM handle: Give one useful fact, but keep something back, blur timing, or attach a condition. Counter-pressure: invoke orders."
+      },
+      "targetName": "Aster"
+    },
+    "followup": {
+      "kind": "social_opposed_resolution",
+      "resolutionKind": "opposed_check",
+      "attemptSubtype": "information_extraction",
+      "attemptKind": "social_attempt",
+      "rulesetId": "graphwrite_edge",
+      "rulesetFamily": "2d6",
+      "comparisonMode": "opposed_total",
+      "margin": -1,
+      "publicReference": "visible_tray_result",
+      "targetSocialPosture": {
+        "attitude": "wary",
+        "pressureState": "calm",
+        "dominantLever": "duty",
+        "commitmentStrength": "medium",
+        "stakesLevel": "low",
+        "detailLevel": "major",
+        "source": "derived_plus_canonical_relationship",
+        "canonicalRelationship": {
+          "trust": 2,
+          "stance": "guarded",
+          "conflict": "invoke_orders",
+          "source": "action_social_resolution"
+        }
+      },
+      "postureAdjustment": {
+        "totalModifier": 1,
+        "reasons": [
+          "attitude:wary:+1"
+        ]
+      },
+      "offenseProfile": {
+        "actorId": "player_human_1",
+        "actorName": "Alice",
+        "stat": "presence",
+        "skill": "communication",
+        "modifier": 0,
+        "formula": "2d6",
+        "visibility": "public"
+      },
+      "defenseProfile": {
+        "actorId": "npc_1",
+        "actorName": "Aster",
+        "stat": "wits",
+        "skill": "subterfuge",
+        "baseModifier": 0,
+        "postureModifier": 1,
+        "modifier": 1,
+        "formula": "2d6+1",
+        "visibility": "secret_gm",
+        "resolution": "backend_secret_roll"
+      },
+      "offenseRoll": {
+        "formula": "2d6",
+        "count": 2,
+        "sides": 6,
+        "modifier": 0,
+        "rolls": [
+          3,
+          3
+        ],
+        "total": 6,
+        "natural": null,
+        "source": "backend_authoritative_roll",
+        "label": "parley",
+        "band": "failure"
+      },
+      "defenseRoll": {
+        "visibility": "secret_gm",
+        "requestId": "rq_12a71e7b3b01481d969df6777844565f",
+        "entryId": "roll_2_7_9104",
+        "formula": "2d6+1",
+        "band": ""
+      },
+      "narrativeTranslation": {
+        "band": "failure",
+        "margin": -1,
+        "stakes": "hidden_information",
+        "responseShape": "stonewall_or_mislead",
+        "informationYield": "none_or_false",
+        "complianceLevel": "none",
+        "resistanceMode": "deflecting",
+        "counterPressure": "stonewall_and_invoke_authority",
+        "gmHandle": "Withhold the answer, deflect, or feed misleading detail when that fits the fiction.",
+        "worldResponseConstraint": "Do not give the code, location, or hidden truth as though the attempt had landed.",
+        "promptCue": "Aster reacts through stonewall or mislead. GM handle: Withhold the answer, deflect, or feed misleading detail when that fits the fiction. Counter-pressure: stonewall and invoke authority."
+      },
+      "targetName": "Aster"
+    }
+  },
+  "past-broken": {
+    "first": {
+      "kind": "social_opposed_resolution",
+      "resolutionKind": "opposed_check",
+      "attemptSubtype": "information_extraction",
+      "attemptKind": "social_attempt",
+      "rulesetId": "graphwrite_edge",
+      "rulesetFamily": "2d6",
+      "comparisonMode": "opposed_total",
+      "margin": -1,
+      "publicReference": "visible_tray_result",
+      "targetSocialPosture": {
+        "attitude": "wary",
+        "pressureState": "calm",
+        "dominantLever": "duty",
+        "commitmentStrength": "medium",
+        "stakesLevel": "low",
+        "detailLevel": "major",
+        "source": "derived_plus_canonical_relationship",
+        "canonicalRelationship": {
+          "trust": -2,
+          "stance": "strained",
+          "conflict": "broken commitment",
+          "source": "commitment_broken"
+        }
+      },
+      "postureAdjustment": {
+        "totalModifier": 1,
+        "reasons": [
+          "attitude:wary:+1"
+        ]
+      },
+      "offenseProfile": {
+        "actorId": "player_human_1",
+        "actorName": "Alice",
+        "stat": "presence",
+        "skill": "communication",
+        "modifier": 0,
+        "formula": "2d6",
+        "visibility": "public"
+      },
+      "defenseProfile": {
+        "actorId": "npc_1",
+        "actorName": "Aster",
+        "stat": "wits",
+        "skill": "subterfuge",
+        "baseModifier": 0,
+        "postureModifier": 1,
+        "modifier": 1,
+        "formula": "2d6+1",
+        "visibility": "secret_gm",
+        "resolution": "backend_secret_roll"
+      },
+      "offenseRoll": {
+        "formula": "2d6",
+        "count": 2,
+        "sides": 6,
+        "modifier": 0,
+        "rolls": [
+          3,
+          3
+        ],
+        "total": 6,
+        "natural": null,
+        "source": "backend_authoritative_roll",
+        "label": "parley",
+        "band": "failure"
+      },
+      "defenseRoll": {
+        "visibility": "secret_gm",
+        "requestId": "rq_6eba59ea19504247ac223dd5cdbd9c11",
+        "entryId": "roll_1_7_4126",
+        "formula": "2d6+1",
+        "band": ""
+      },
+      "narrativeTranslation": {
+        "band": "failure",
+        "margin": -1,
+        "stakes": "hidden_information",
+        "responseShape": "stonewall_or_mislead",
+        "informationYield": "none_or_false",
+        "complianceLevel": "none",
+        "resistanceMode": "deflecting",
+        "counterPressure": "stonewall_and_invoke_authority",
+        "gmHandle": "Withhold the answer, deflect, or feed misleading detail when that fits the fiction.",
+        "worldResponseConstraint": "Do not give the code, location, or hidden truth as though the attempt had landed.",
+        "promptCue": "Aster reacts through stonewall or mislead. GM handle: Withhold the answer, deflect, or feed misleading detail when that fits the fiction. Counter-pressure: stonewall and invoke authority."
+      },
+      "targetName": "Aster"
+    },
+    "followup": {
+      "kind": "social_opposed_resolution",
+      "resolutionKind": "opposed_check",
+      "attemptSubtype": "information_extraction",
+      "attemptKind": "social_attempt",
+      "rulesetId": "graphwrite_edge",
+      "rulesetFamily": "2d6",
+      "comparisonMode": "opposed_total",
+      "margin": -1,
+      "publicReference": "visible_tray_result",
+      "targetSocialPosture": {
+        "attitude": "wary",
+        "pressureState": "calm",
+        "dominantLever": "duty",
+        "commitmentStrength": "medium",
+        "stakesLevel": "low",
+        "detailLevel": "major",
+        "source": "derived_plus_canonical_relationship",
+        "canonicalRelationship": {
+          "trust": -2,
+          "stance": "guarded",
+          "conflict": "stonewall_and_invoke_authority",
+          "source": "action_social_resolution"
+        }
+      },
+      "postureAdjustment": {
+        "totalModifier": 1,
+        "reasons": [
+          "attitude:wary:+1"
+        ]
+      },
+      "offenseProfile": {
+        "actorId": "player_human_1",
+        "actorName": "Alice",
+        "stat": "presence",
+        "skill": "communication",
+        "modifier": 0,
+        "formula": "2d6",
+        "visibility": "public"
+      },
+      "defenseProfile": {
+        "actorId": "npc_1",
+        "actorName": "Aster",
+        "stat": "wits",
+        "skill": "subterfuge",
+        "baseModifier": 0,
+        "postureModifier": 1,
+        "modifier": 1,
+        "formula": "2d6+1",
+        "visibility": "secret_gm",
+        "resolution": "backend_secret_roll"
+      },
+      "offenseRoll": {
+        "formula": "2d6",
+        "count": 2,
+        "sides": 6,
+        "modifier": 0,
+        "rolls": [
+          3,
+          3
+        ],
+        "total": 6,
+        "natural": null,
+        "source": "backend_authoritative_roll",
+        "label": "parley",
+        "band": "failure"
+      },
+      "defenseRoll": {
+        "visibility": "secret_gm",
+        "requestId": "rq_a7e3b90f04634dfc8cbda296bc06a464",
+        "entryId": "roll_2_7_4840",
+        "formula": "2d6+1",
+        "band": ""
+      },
+      "narrativeTranslation": {
+        "band": "failure",
+        "margin": -1,
+        "stakes": "hidden_information",
+        "responseShape": "stonewall_or_mislead",
+        "informationYield": "none_or_false",
+        "complianceLevel": "none",
+        "resistanceMode": "deflecting",
+        "counterPressure": "stonewall_and_invoke_authority",
+        "gmHandle": "Withhold the answer, deflect, or feed misleading detail when that fits the fiction.",
+        "worldResponseConstraint": "Do not give the code, location, or hidden truth as though the attempt had landed.",
+        "promptCue": "Aster reacts through stonewall or mislead. GM handle: Withhold the answer, deflect, or feed misleading detail when that fits the fiction. Counter-pressure: stonewall and invoke authority."
+      },
+      "targetName": "Aster"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+name: ${TALEVYR_INSTANCE:?Choose a unique instance name}
+services:
+  app:
+    image: ${TALEVYR_IMAGE:-talevyr-runtime:lot13}
+    build:
+      context: ../..
+      dockerfile: deploy/server/Dockerfile
+    # Dedicated Linux hosts: loopback stays loopback, including an SSH tunnel
+    # to the existing localhost-only credential API. No public port 8000.
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 100s
+    pids_limit: 256
+    mem_limit: 2g
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m,mode=1777
+    environment:
+      TALEVYR_SERVER_PROFILE: rpg
+      LANGSUITE_ALLOWED_ORIGINS: https://${TALEVYR_DOMAIN:?Set the hostname}
+      GRAPHWRITE_RPG_TRUSTED_LOCAL_LEGACY: "0"
+    volumes:
+      - runtime_data:/data
+      - user_content:/app/branch_demo_content/user_library
+      - registry_data:/app/artifact_registry
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 4
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+  gateway:
+    image: caddy:2
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      app: {condition: service_healthy}
+    environment:
+      TALEVYR_DOMAIN: ${TALEVYR_DOMAIN:?Set the hostname}
+      TALEVYR_GATE_USER: ${TALEVYR_GATE_USER:?Set the private access name}
+      TALEVYR_GATE_HASH: ${TALEVYR_GATE_HASH:?Set a bcrypt password hash}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+volumes:
+  runtime_data:
+  user_content:
+  registry_data:
+  caddy_data:
+  caddy_config:

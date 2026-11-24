@@ -1,0 +1,37 @@
+{
+  "sha": "e97c110f73c3dc888f675ca23db589563c4278de",
+  "status": "published_after_bounded_readiness_wait",
+  "readinessSeconds": 0.853,
+  "initialFailure": "systemd start returned before application identity file refresh; first candidate stopped before import, no writes reopened",
+  "maintenanceVerified503BeforeOpen": true,
+  "preflightPassed": true,
+  "engines": [
+    {
+      "space": "89557f93-20b0-4658-8239-f903805843db",
+      "image": "sha256:4d84fd5f150dbf7482ed0b0ba4b6c42f6810a192f5b129883fae3ab024a654cc",
+      "hostPid": 1345213,
+      "identity": {
+        "sha": "e97c110f73c3dc888f675ca23db589563c4278de",
+        "profile": "rpg",
+        "engineSha256": "2a8c489f5c0f6bbc5455638d54beb81bf747ad7ad810149690c325b34dec09c1"
+      }
+    },
+    {
+      "space": "ce15b9d7-3684-4c28-96c0-d98a5cc498a9",
+      "image": "sha256:4d84fd5f150dbf7482ed0b0ba4b6c42f6810a192f5b129883fae3ab024a654cc",
+      "hostPid": 1345113,
+      "identity": {
+        "sha": "e97c110f73c3dc888f675ca23db589563c4278de",
+        "profile": "rpg",
+        "engineSha256": "2a8c489f5c0f6bbc5455638d54beb81bf747ad7ad810149690c325b34dec09c1"
+      }
+    }
+  ],
+  "oldProductionPid": 235259,
+  "dataRestored": false,
+  "paidCalls": 0,
+  "openedUtc": "2026-11-16T22:49:07.232518+00:00",
+  "unavailableObservedFromUtc": "2026-11-16T22:46:05.587152+00:00",
+  "unavailableUntilUtc": "2026-11-16T22:49:07.232518+00:00",
+  "unavailableWindowSeconds": 181.645
+}

@@ -1,0 +1,59 @@
+{
+  "scope": "Sealed snapshots only, not active databases",
+  "inventoryObservedAt1532": "34 physical files including manifest, four WAL/SHM transient entries absent",
+  "laterObservationAfterReadOnlySqliteOpen": "38 files including manifest; read-only SQLite may instantiate sidecars",
+  "manifestEntries": 37,
+  "sidecarMetadata": [
+    {
+      "kind": "shm",
+      "bytes": 32768
+    },
+    {
+      "kind": "wal",
+      "bytes": 0
+    },
+    {
+      "kind": "shm",
+      "bytes": 32768
+    },
+    {
+      "kind": "wal",
+      "bytes": 0
+    }
+  ],
+  "noMissingMainOrOtherFilesAndHashesMatch": true,
+  "sqliteChecks": [
+    {
+      "path": "control/finance.sqlite",
+      "allRowsEqualRestoredCopy": true,
+      "integrity": "ok"
+    },
+    {
+      "path": "control/control.sqlite",
+      "allRowsEqualRestoredCopy": true,
+      "integrity": "ok"
+    },
+    {
+      "path": "spaces/89557f93-20b0-4658-8239-f903805843db/data/game.sqlite",
+      "allRowsEqualRestoredCopy": true,
+      "integrity": "ok"
+    },
+    {
+      "path": "spaces/89557f93-20b0-4658-8239-f903805843db/data/diagnostics.sqlite",
+      "allRowsEqualRestoredCopy": true,
+      "integrity": "ok"
+    },
+    {
+      "path": "spaces/ce15b9d7-3684-4c28-96c0-d98a5cc498a9/data/game.sqlite",
+      "allRowsEqualRestoredCopy": true,
+      "integrity": "ok"
+    },
+    {
+      "path": "spaces/ce15b9d7-3684-4c28-96c0-d98a5cc498a9/data/diagnostics.sqlite",
+      "allRowsEqualRestoredCopy": true,
+      "integrity": "ok"
+    }
+  ],
+  "judgement": "No missing business data established: six complete main databases and restored copies agree in all rows. Physical sidecar count is observer-dependent; manifest file count is a sealing-time observation, not stable storage accounting.",
+  "productionDataOrConfigurationChanged": false
+}

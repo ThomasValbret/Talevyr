@@ -1,0 +1,21 @@
+{
+  "utc": "2026-11-17T19:36:13.574162+00:00",
+  "type": "pure local classifier, not canonical execution",
+  "python": "python3",
+  "command": "python3 -m pytest -q tests/test_faithful_intentions.py",
+  "sourceRoot": "/opt/talevyr-worktrees/faithful-intentions",
+  "head": "81e69cc52aa36d405b5a8cb1489e9feb8af0fd27",
+  "source_sha256": "8c2e82ae44d48077ae1175151b1e24ea805ebe7d82f10f051d2fab85bde178a4",
+  "test_sha256": "ee6ce36246c00c36082ab83ea84267f5d898929fbb2ee1a4fc151874e9897114",
+  "result": {
+    "passed": 27,
+    "failed": 2
+  },
+  "reproduced": [
+    "Inverted question Puis-je classified as present attempted action under Auto",
+    "Explicit Action plus Puis-je question ready rather than clarification"
+  ],
+  "harness_correction": "First run also had 3 excerpt whitespace assertions; assertions now compare stripped excerpt, preserving words. Original failure output retained.",
+  "environment": "temporary paths configured before import; inference paused",
+  "providerCostUSD": 0
+}

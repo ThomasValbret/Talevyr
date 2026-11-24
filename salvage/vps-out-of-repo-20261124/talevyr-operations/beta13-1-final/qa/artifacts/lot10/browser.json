@@ -1,0 +1,164 @@
+{
+  "browser": "153.0.8010.0",
+  "provider": "simulated external transport, no live inference",
+  "checks": [
+    "Explicit generation disables the old scenario selection",
+    "Key entered and saved through the UI; text models filtered; MJ validation enables launch",
+    "UI launch, generated steampunk scenario, same-call imposed biographies and preparation",
+    "Ordinary speech without rolls; one explicit dice gesture; numerical result; no social or search injury",
+    "Private knowledge recalls a witnessed clue",
+    "Reload preserves seat, story, knowledge and last own dice result",
+    "Typing pauses AI; yielding permits one companion initiative; no continuous autonomous chain; human input stays open"
+  ],
+  "metrics": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "pageWidth": 1440,
+      "viewport": 1440,
+      "feed": {
+        "x": 25,
+        "y": 305,
+        "width": 1022,
+        "height": 448.03125,
+        "bottom": 753.03125
+      },
+      "send": {
+        "x": 650.296875,
+        "y": 900.015625,
+        "width": 166.390625,
+        "height": 42,
+        "bottom": 942.015625
+      },
+      "story": {
+        "x": 24,
+        "y": 162,
+        "width": 1024,
+        "height": 834,
+        "bottom": 996
+      },
+      "nav": {
+        "x": 1067,
+        "y": 163,
+        "width": 348,
+        "height": 55,
+        "top": 163,
+        "right": 1415,
+        "bottom": 218,
+        "left": 1067
+      }
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "pageWidth": 1280,
+      "viewport": 1280,
+      "feed": {
+        "x": 25,
+        "y": 305,
+        "width": 862,
+        "height": 248.03125,
+        "bottom": 553.03125
+      },
+      "send": {
+        "x": 490.296875,
+        "y": 700.015625,
+        "width": 166.390625,
+        "height": 42,
+        "bottom": 742.015625
+      },
+      "story": {
+        "x": 24,
+        "y": 162,
+        "width": 864,
+        "height": 634,
+        "bottom": 796
+      },
+      "nav": {
+        "x": 907,
+        "y": 163,
+        "width": 348,
+        "height": 55,
+        "top": 163,
+        "right": 1255,
+        "bottom": 218,
+        "left": 907
+      }
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "pageWidth": 1024,
+      "viewport": 1024,
+      "feed": {
+        "x": 15,
+        "y": 293,
+        "width": 682,
+        "height": 228.03125,
+        "bottom": 521.03125
+      },
+      "send": {
+        "x": 300.296875,
+        "y": 668.015625,
+        "width": 166.390625,
+        "height": 42,
+        "bottom": 710.015625
+      },
+      "story": {
+        "x": 14,
+        "y": 162,
+        "width": 684,
+        "height": 602,
+        "bottom": 764
+      },
+      "nav": {
+        "x": 711,
+        "y": 163,
+        "width": 298,
+        "height": 55,
+        "top": 163,
+        "right": 1009,
+        "bottom": 218,
+        "left": 711
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "pageWidth": 390,
+      "viewport": 390,
+      "feed": {
+        "x": 13,
+        "y": 386.75,
+        "width": 364,
+        "height": 354.46875,
+        "bottom": 741.21875
+      },
+      "send": {
+        "x": 29,
+        "y": 905.25,
+        "width": 123.6875,
+        "height": 52,
+        "bottom": 957.25
+      },
+      "story": {
+        "x": 12,
+        "y": 196.75,
+        "width": 366,
+        "height": 814.484375,
+        "bottom": 1011.234375
+      },
+      "nav": {
+        "x": 0,
+        "y": 787,
+        "width": 390,
+        "height": 57,
+        "top": 787,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      }
+    }
+  ],
+  "errors": []
+}

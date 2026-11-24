@@ -1,0 +1,16 @@
+✔ opening is blocked on a fresh server readiness refusal (2.822943ms)
+✔ loss of connection cannot start the countdown (1.305157ms)
+✔ repeated clicks produce one transition only (1.236593ms)
+✔ cancelling during countdown keeps the lobby open (0.924422ms)
+✔ creation failure releases the setup and preserves its fields (1.430205ms)
+✔ lobby refresh never replaces a working invitation with a redacted URL (1.356433ms)
+✔ handoff retains the host invitation when the projection URL omits the code (1.039036ms)
+✔ loading a roster also sets the exact human and AI seat counts (0.945214ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.965236

@@ -1,0 +1,313 @@
+{
+  "utc": "2026-11-17T19:47:36.173257+00:00",
+  "head": "53ca1243ce7e563b8cbf3db1e6b453ce85dcca14",
+  "sourceSha256": "54c87cfdbfe6ac131537758fcf025e1fbef6ec579d35cff0e7c2c5052d48e02d",
+  "method": "Pure table_intents module loaded with importlib; no engine import, database, service, transport or provider. No claim that a canonical effect occurred.",
+  "probes": [
+    {
+      "text": "Que dois-je dire pour la convaincre ?",
+      "requestedMode": "auto",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "auto",
+        "origin": "automatic",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [],
+        "intentionText": "Que dois-je dire pour la convaincre ?"
+      },
+      "socialAim": true
+    },
+    {
+      "text": "Que dois-je dire pour la convaincre ?",
+      "requestedMode": "declared_intent",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "declared_intent",
+        "origin": "explicit",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [],
+        "intentionText": "Que dois-je dire pour la convaincre ?"
+      },
+      "socialAim": true
+    },
+    {
+      "text": "Que dois-je dire pour la convaincre ?",
+      "requestedMode": "roleplay_utterance",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "roleplay_utterance",
+        "origin": "explicit",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [],
+        "intentionText": "Que dois-je dire pour la convaincre ?"
+      },
+      "socialAim": true
+    },
+    {
+      "text": "Comment pourrais-je procéder pour le convaincre ?",
+      "requestedMode": "auto",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "auto",
+        "origin": "automatic",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [],
+        "intentionText": "Comment pourrais-je procéder pour le convaincre ?"
+      },
+      "socialAim": true
+    },
+    {
+      "text": "Comment pourrais-je procéder pour le convaincre ?",
+      "requestedMode": "declared_intent",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "declared_intent",
+        "origin": "explicit",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [],
+        "intentionText": "Comment pourrais-je procéder pour le convaincre ?"
+      },
+      "socialAim": true
+    },
+    {
+      "text": "Comment pourrais-je procéder pour le convaincre ?",
+      "requestedMode": "roleplay_utterance",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "roleplay_utterance",
+        "origin": "explicit",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [],
+        "intentionText": "Comment pourrais-je procéder pour le convaincre ?"
+      },
+      "socialAim": true
+    },
+    {
+      "text": "Je dis à Aster que je vais la convaincre.",
+      "requestedMode": "auto",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "auto",
+        "origin": "automatic",
+        "proposedClass": "roleplay_utterance",
+        "retainedClass": "roleplay_utterance",
+        "status": "ready",
+        "question": "",
+        "spokenText": [
+          "Je dis à Aster que je vais la convaincre."
+        ],
+        "intentionText": ""
+      },
+      "socialAim": false
+    },
+    {
+      "text": "Je dis à Aster que je vais la convaincre.",
+      "requestedMode": "declared_intent",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "declared_intent",
+        "origin": "explicit",
+        "proposedClass": "roleplay_utterance",
+        "retainedClass": "roleplay_utterance",
+        "status": "clarify",
+        "question": "Souhaitez-vous expliquer ou évoquer cette action, ou la tenter maintenant ?",
+        "spokenText": [
+          "Je dis à Aster que je vais la convaincre."
+        ],
+        "intentionText": ""
+      },
+      "socialAim": false
+    },
+    {
+      "text": "Je dis à Aster que je vais la convaincre.",
+      "requestedMode": "roleplay_utterance",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "roleplay_utterance",
+        "origin": "explicit",
+        "proposedClass": "roleplay_utterance",
+        "retainedClass": "roleplay_utterance",
+        "status": "ready",
+        "question": "",
+        "spokenText": [
+          "Je dis à Aster que je vais la convaincre."
+        ],
+        "intentionText": ""
+      },
+      "socialAim": false
+    },
+    {
+      "text": "« Je répare la vanne. »",
+      "requestedMode": "auto",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "auto",
+        "origin": "automatic",
+        "proposedClass": "roleplay_utterance",
+        "retainedClass": "roleplay_utterance",
+        "status": "ready",
+        "question": "",
+        "spokenText": [
+          " Je répare la vanne. "
+        ],
+        "intentionText": ""
+      },
+      "socialAim": false
+    },
+    {
+      "text": "« Je répare la vanne. »",
+      "requestedMode": "declared_intent",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "declared_intent",
+        "origin": "explicit",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [
+          " Je répare la vanne. "
+        ],
+        "intentionText": "« Je répare la vanne. »"
+      },
+      "socialAim": false
+    },
+    {
+      "text": "« Je répare la vanne. »",
+      "requestedMode": "roleplay_utterance",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "roleplay_utterance",
+        "origin": "explicit",
+        "proposedClass": "roleplay_utterance",
+        "retainedClass": "roleplay_utterance",
+        "status": "ready",
+        "question": "",
+        "spokenText": [
+          " Je répare la vanne. "
+        ],
+        "intentionText": ""
+      },
+      "socialAim": false
+    },
+    {
+      "text": "Demain, je répare la vanne puis je teste le mécanisme.",
+      "requestedMode": "auto",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "auto",
+        "origin": "automatic",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [],
+        "intentionText": "je teste le mécanisme"
+      },
+      "socialAim": false
+    },
+    {
+      "text": "Demain, je répare la vanne puis je teste le mécanisme.",
+      "requestedMode": "declared_intent",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "declared_intent",
+        "origin": "explicit",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [],
+        "intentionText": "je teste le mécanisme"
+      },
+      "socialAim": false
+    },
+    {
+      "text": "Demain, je répare la vanne puis je teste le mécanisme.",
+      "requestedMode": "roleplay_utterance",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "roleplay_utterance",
+        "origin": "explicit",
+        "proposedClass": "roleplay_utterance",
+        "retainedClass": "roleplay_utterance",
+        "status": "ready",
+        "question": "",
+        "spokenText": [
+          "Demain, je répare la vanne puis je teste le mécanisme."
+        ],
+        "intentionText": ""
+      },
+      "socialAim": false
+    },
+    {
+      "text": "Si tu apportes les pièces, je répare la vanne.",
+      "requestedMode": "auto",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "auto",
+        "origin": "automatic",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [],
+        "intentionText": "Si tu apportes les pièces, je répare la vanne"
+      },
+      "socialAim": false
+    },
+    {
+      "text": "Si tu apportes les pièces, je répare la vanne.",
+      "requestedMode": "declared_intent",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "declared_intent",
+        "origin": "explicit",
+        "proposedClass": "declared_intent",
+        "retainedClass": "declared_intent",
+        "status": "ready",
+        "question": "",
+        "spokenText": [],
+        "intentionText": "Si tu apportes les pièces, je répare la vanne"
+      },
+      "socialAim": false
+    },
+    {
+      "text": "Si tu apportes les pièces, je répare la vanne.",
+      "requestedMode": "roleplay_utterance",
+      "interpretation": {
+        "version": "contribution_intent_v1",
+        "mode": "roleplay_utterance",
+        "origin": "explicit",
+        "proposedClass": "roleplay_utterance",
+        "retainedClass": "roleplay_utterance",
+        "status": "ready",
+        "question": "",
+        "spokenText": [
+          "Si tu apportes les pièces, je répare la vanne."
+        ],
+        "intentionText": ""
+      },
+      "socialAim": false
+    }
+  ],
+  "providerCostUSD": 0
+}

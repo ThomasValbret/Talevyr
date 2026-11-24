@@ -1,0 +1,14 @@
+Affected file: templates/tools.py.jinja
+
+{% if t.type == 'python_function' %}
+_PYTHON_TOOL_SOURCE_{{ loop.index0 }} = {{ t.code | tojson }}
+_PYTHON_TOOL_AST_{{ loop.index0 }} = ast.parse(_PYTHON_TOOL_SOURCE_{{ loop.index0 }})
+_PYTHON_TOOL_NAMES_{{ loop.index0 }} = [node.name for node in _PYTHON_TOOL_AST_{{ loop.index0 }}.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
+if not _PYTHON_TOOL_NAMES_{{ loop.index0 }}:
+    raise ValueError("Le code du tool {{ t.id }} doit définir au moins une fonction.")
+_PYTHON_TOOL_NS_{{ loop.index0 }} = {}
+exec(_PYTHON_TOOL_SOURCE_{{ loop.index0 }}, {"tool": tool}, _PYTHON_TOOL_NS_{{ loop.index0 }})
+{{ t.id }} = _PYTHON_TOOL_NS_{{ loop.index0 }}[_PYTHON_TOOL_NAMES_{{ loop.index0 }}[-1]]
+
+Pathology: parsing validated syntax; exec ran every authored top-level statement during import.
+

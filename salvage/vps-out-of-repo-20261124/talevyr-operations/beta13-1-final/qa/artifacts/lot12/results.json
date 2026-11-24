@@ -1,0 +1,218 @@
+[
+  {
+    "suite": "test_talevyr_lot12",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "34 passed, 1 warning in 7.20s"
+  },
+  {
+    "suite": "test_talevyr_lot11",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "25 passed, 1 warning in 2.94s"
+  },
+  {
+    "suite": "test_v254_provider_recovery_first_scenario_plan",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "2 passed, 1 warning in 0.81s"
+  },
+  {
+    "suite": "test_v255_provider_budgets_npc_opening_branching",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "2 passed, 1 warning in 0.65s"
+  },
+  {
+    "suite": "test_v282_canonical_consequences_and_generation_cost",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "14 passed, 1 warning in 1.09s"
+  },
+  {
+    "suite": "test_talevyr_lot10",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "28 passed, 1 warning in 7.79s"
+  },
+  {
+    "suite": "test_talevyr_lot8",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "19 passed, 1 warning in 43.31s"
+  },
+  {
+    "suite": "test_talevyr_lot7",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "14 passed, 1 warning in 24.45s"
+  },
+  {
+    "suite": "test_talevyr_lot6",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "31 passed, 1 warning in 19.46s"
+  },
+  {
+    "suite": "test_talevyr_character_templates",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "44 passed in 0.19s"
+  },
+  {
+    "suite": "test_talevyr_lot5_integration",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "23 passed, 1 warning in 8.94s"
+  },
+  {
+    "suite": "test_talevyr_lobby_characters",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "13 passed, 1 warning in 6.21s"
+  },
+  {
+    "suite": "test_talevyr_launch_workflow",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "11 passed in 0.05s"
+  },
+  {
+    "suite": "test_talevyr_launch_integration",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "5 passed, 1 warning in 0.88s"
+  },
+  {
+    "suite": "test_talevyr_provider_settings",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "20 passed, 1 warning in 0.36s"
+  },
+  {
+    "suite": "test_talevyr_connections_integration",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "3 passed, 1 warning in 0.72s"
+  },
+  {
+    "suite": "test_v108_character_assets_compatibility_and_sync",
+    "selection": "::test_compatibility_endpoint_returns_advisory_warnings",
+    "exitCode": 0,
+    "summary": "1 passed, 1 warning in 0.46s"
+  },
+  {
+    "suite": "test_v277_authoritative_session_boundary",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "5 passed, 1 warning in 7.00s"
+  },
+  {
+    "suite": "test_v297_human_test_readiness_qa",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "15 passed, 1 warning in 3.44s"
+  },
+  {
+    "suite": "test_v280_longitudinal_character_agency",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "8 passed in 5.84s"
+  },
+  {
+    "suite": "test_v283_character_development_from_canonical_history",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "12 passed in 0.43s"
+  },
+  {
+    "suite": "test_v287_rule_foundations",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "13 passed in 0.68s"
+  },
+  {
+    "suite": "test_v290_genre_rule_systems_and_gm_doctrines",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "10 passed in 0.54s"
+  },
+  {
+    "suite": "test_launcher_display_fallback",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "7 passed in 0.08s"
+  },
+  {
+    "suite": "test_v272_native_tkinter_launcher_restore",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "3 passed in 0.06s"
+  },
+  {
+    "suite": "test_v266_browser_manager_launcher_fallback",
+    "selection": "all",
+    "exitCode": 0,
+    "summary": "4 passed in 0.09s"
+  },
+  {
+    "suite": "test_lot12_table_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 4; ℹ pass 4; ℹ fail 0"
+  },
+  {
+    "suite": "test_lot10_table_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 6; ℹ pass 6; ℹ fail 0"
+  },
+  {
+    "suite": "test_campaign_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 8; ℹ pass 8; ℹ fail 0"
+  },
+  {
+    "suite": "test_table_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 7; ℹ pass 7; ℹ fail 0"
+  },
+  {
+    "suite": "test_provider_settings_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 10; ℹ pass 10; ℹ fail 0"
+  },
+  {
+    "suite": "test_lobby_characters_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 11; ℹ pass 11; ℹ fail 0"
+  },
+  {
+    "suite": "test_lot5_sheet_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 6; ℹ pass 6; ℹ fail 0"
+  },
+  {
+    "suite": "test_lot6_table_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 5; ℹ pass 5; ℹ fail 0"
+  },
+  {
+    "suite": "test_lot7_http_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 1; ℹ pass 1; ℹ fail 0"
+  },
+  {
+    "suite": "test_lot8_table_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 8; ℹ pass 8; ℹ fail 0"
+  },
+  {
+    "suite": "test_lot8_http_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 1; ℹ pass 1; ℹ fail 0"
+  },
+  {
+    "suite": "test_lot9_setup_http_ui",
+    "exitCode": 0,
+    "summary": "ℹ tests 9; ℹ pass 9; ℹ fail 0"
+  }
+]

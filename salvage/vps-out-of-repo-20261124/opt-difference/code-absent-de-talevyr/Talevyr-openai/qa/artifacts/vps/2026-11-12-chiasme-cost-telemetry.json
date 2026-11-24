@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-12",
+  "project": "Talevyr",
+  "task": "Chiasme QA cost batch emitter",
+  "base": "4575aca62a2c947ae356f4b50c4ccf352e05e436",
+  "shaTested": "35697074368502511c0505cffe3230627a7ee557",
+  "shaIntegrated": null,
+  "shaDeployed": null,
+  "production": {
+    "deployed": false,
+    "servicesRestarted": [],
+    "testServer": "loopback candidate was stopped after tests",
+    "otherServicesTouched": false
+  },
+  "implementation": {
+    "eventSchema": "schema_version 1; one durable event per actual Talevyr chat-provider adapter attempt",
+    "metadata": ["project", "runner_id", "run_id", "attempt_id", "occurred_at", "scenario", "role", "step_id", "provider", "model", "mode", "status", "provider_request_id", "usage", "custom_id"],
+    "usage": "OpenAI input, cached input, cache write input, output, reasoning; Ollama prompt_eval_count/eval_count; null when unavailable",
+    "content": "system_prompt, user_prompt and response are separate fields under content; not copied into game history. Common OpenAI key, bearer token and game-code patterns are redacted.",
+    "durability": "private directory mode 0700, files mode 0600, atomic replace, fsync; event written before delivery",
+    "delivery": "one immutable JSON batch per run_id over HTTPS with write-only bearer token and Idempotency-Key Talevyr:<run_id>; pending file retained until matching accepted/already_accepted acknowledgement",
+    "retry": "same persisted body and attempt_ids reused after lost acknowledgement; provider retry is a new adapter invocation and receives a new attempt_id",
+    "runner_gate": "opt-in only with CHIASME_COSTS_RUNNER=1 and CHIASME_COSTS_RUN_ID; telemetry observer errors do not alter gameplay",
+    "NimAgent": "no NimAgent checkout or TokenUsage adapter was present in this environment; implemented on Talevyr Python adapter"
+  },
+  "offlineTests": {
+    "targeted": "28 passed across cost telemetry and provider adapter tests",
+    "lot13": {
+      "suites": 43,
+      "python_tests": 471,
+      "javascript_tests": 79,
+      "failures": 0
+    },
+    "scenarios": [
+      "collector unavailable: durable batch remains pending, then accepted acknowledgement removes it",
+      "collector accepts but acknowledgement is lost: retry sends byte-identical batch with same idempotency key and same single report/attempt",
+      "unfinalized run remains queued during flush; incomplete finalized run transmits with incomplete=true",
+      "provider usage, separated prompt/response content, custom_id, missing usage null and opt-in runner bridge"
+    ],
+    "providerCalls": "all new telemetry tests used mocked adapters/collectors; no paid inference or collector request"
+  },
+  "chiasmeDelivery": {
+    "endpointConfigured": false,
+    "writeTokenConfigured": false,
+    "sent": false,
+    "reason": "CHIASME_COSTS_ENDPOINT and CHIASME_COSTS_WRITE_TOKEN are absent from the environment",
+    "queuedRun": "No real-provider recipe was executed after adding the emitter, so no real attempt was fabricated or backfilled. Configure the two variables in the VPS recipe runner; subsequent events spool to ~/.local/state/talevyr/qa-cost-outbox until acknowledged.",
+    "flushCommand": "python -m qa.cost_telemetry --flush-pending"
+  },
+  "limits": [
+    "No actual Chiasme API contract was available to check beyond the agreed HTTPS POST and acknowledgement shape.",
+    "Secret scrubbing covers common OpenAI/bearer/game-code forms; reports still must be expurgated before attaching.",
+    "No deployment was requested or performed; the candidate was tested in an isolated worktree."
+  ]
+}

@@ -1,0 +1,256 @@
+d8611540-725a-4f18-a957-3c34d46bc65b
+{
+  "version": "async_preparation_v1",
+  "mode": "time_driven_server_tick",
+  "status": "blocked_recoverable",
+  "enabled": true,
+  "worker": "background_thread_plus_lobby_tick",
+  "createdAt": "2026-11-15T17:10:56Z",
+  "startedAt": "2026-11-15T17:10:56Z",
+  "lastTickAt": "2026-11-15T17:10:57.299114+00:00",
+  "completedAt": "",
+  "tasks": {
+    "world_context": {
+      "id": "world_context",
+      "label": "Création du monde",
+      "kind": "generation",
+      "status": "done",
+      "dependsOn": [],
+      "blocksOpening": true,
+      "durationSeconds": 0.2,
+      "progress": 1.0,
+      "queuedAt": "2026-11-15T17:10:56Z",
+      "startedAt": "2026-11-15T17:10:56.189632+00:00",
+      "completedAt": "2026-11-15T17:10:56.569136+00:00",
+      "updatedAt": "2026-11-15T17:10:56.569136+00:00",
+      "workerNote": "Assemblage du décor, des tensions et du cadre de départ.",
+      "connector": {
+        "target": "content.world",
+        "kind": "bootstrap_pack_projection",
+        "nextBinding": "provider_world_generator",
+        "bindingStatus": "effect_applied",
+        "appliedAt": "2026-11-15T17:10:56Z"
+      },
+      "source": "async_preparation_worker",
+      "order": 0
+    },
+    "rules_context": {
+      "id": "rules_context",
+      "label": "Règles chargées",
+      "kind": "generation",
+      "status": "done",
+      "dependsOn": [],
+      "blocksOpening": true,
+      "durationSeconds": 0.15,
+      "progress": 1.0,
+      "queuedAt": "2026-11-15T17:10:56Z",
+      "startedAt": "2026-11-15T17:10:56.189632+00:00",
+      "completedAt": "2026-11-15T17:10:56.569136+00:00",
+      "updatedAt": "2026-11-15T17:10:56.569136+00:00",
+      "workerNote": "Chargement du référentiel de dés, risques, coûts et conséquences.",
+      "connector": {
+        "target": "content.ruleset",
+        "kind": "bootstrap_pack_projection",
+        "nextBinding": "rules_adapter_or_pack_loader",
+        "bindingStatus": "effect_applied",
+        "appliedAt": "2026-11-15T17:10:56Z"
+      },
+      "source": "async_preparation_worker",
+      "order": 1
+    },
+    "scenario_plan": {
+      "id": "scenario_plan",
+      "label": "Plan de scénario compilé",
+      "kind": "generation",
+      "status": "done",
+      "dependsOn": [
+        "world_context",
+        "rules_context"
+      ],
+      "blocksOpening": true,
+      "durationSeconds": 0.3,
+      "progress": 1.0,
+      "queuedAt": "2026-11-15T17:10:56Z",
+      "startedAt": "2026-11-15T17:10:56.569136+00:00",
+      "completedAt": "2026-11-15T17:10:56.929288+00:00",
+      "updatedAt": "2026-11-15T17:10:56.929288+00:00",
+      "workerNote": "Compilation des fronts, beats, moments de contingence et lignes de pression.",
+      "connector": {
+        "target": "preparedScenario.scenarioGenerationPlan",
+        "kind": "bootstrap_compiled_plan",
+        "nextBinding": "provider_scenario_planner",
+        "bindingStatus": "effect_applied",
+        "appliedAt": "2026-11-15T17:10:56Z"
+      },
+      "source": "async_preparation_worker",
+      "order": 2
+    },
+    "npc_and_cast": {
+      "id": "npc_and_cast",
+      "label": "Distribution générée",
+      "kind": "generation",
+      "status": "failed",
+      "dependsOn": [
+        "scenario_plan"
+      ],
+      "blocksOpening": true,
+      "durationSeconds": 0.25,
+      "progress": 1.0,
+      "queuedAt": "2026-11-15T17:10:56Z",
+      "startedAt": "2026-11-15T17:10:56.929288+00:00",
+      "completedAt": "2026-11-15T17:10:57.299114+00:00",
+      "updatedAt": "2026-11-15T17:10:57.299114+00:00",
+      "workerNote": "Habillage des PJ, IA joueurs, PNJ, voix et premières dettes de scène à partir du scénario compilé.",
+      "connector": {
+        "version": "preparation_connector_runtime_v1",
+        "taskId": "npc_and_cast",
+        "target": "actors.cast",
+        "kind": "bootstrap_cast_projection",
+        "currentBinding": "provider_failed_recoverable",
+        "nextBinding": "provider_npc_cast_builder",
+        "fallback": "none_until_provider_recovery",
+        "providerReady": true,
+        "memoryBackend": "poor_embedding_summary_grep_v1",
+        "vectorReady": false,
+        "callBudget": {
+          "version": "provider_call_budget_v1",
+          "taskId": "npc_and_cast",
+          "providerFamily": "local_or_openai_compatible",
+          "timeoutSeconds": 8.0,
+          "maxTokens": 900,
+          "speedProfile": "test",
+          "localModelFriendly": true,
+          "streamingCapable": true,
+          "guidance": "Preparation provider calls are bounded but long enough for local models; failure suspends preparation for recovery instead of silently replacing the provider output.",
+          "generationCostProfile": "balanced",
+          "generationPhase": "preGame"
+        },
+        "streaming": {
+          "version": "provider_streaming_config_v1",
+          "taskId": "npc_and_cast",
+          "mode": "observe",
+          "enabled": false,
+          "eventBackend": "sse_event_log",
+          "fallbackToSyncOnHandshakeFailure": true,
+          "guidance": "Streaming is a transport layer: it exposes provider progress/tokens but does not hide provider failure or bypass recoverable suspension."
+        },
+        "recoveryRequired": true,
+        "bindingStatus": "provider_failed_recoverable"
+      },
+      "source": "async_preparation_worker",
+      "order": 3,
+      "failedAt": "2026-11-15T17:10:57Z",
+      "failureReason": "D panne synthétique distribution",
+      "recoverable": true
+    },
+    "memory_seed": {
+      "id": "memory_seed",
+      "label": "Mémoire initiale indexée",
+      "kind": "generation",
+      "status": "queued",
+      "dependsOn": [
+        "scenario_plan",
+        "npc_and_cast"
+      ],
+      "blocksOpening": false,
+      "durationSeconds": 0.2,
+      "progress": 0.0,
+      "queuedAt": "2026-11-15T17:10:56Z",
+      "startedAt": "",
+      "completedAt": "",
+      "updatedAt": "2026-11-15T17:10:56Z",
+      "workerNote": "Indexation pauvre ou vectorielle des fondations utiles au MJ.",
+      "connector": {
+        "target": "memoryCluster",
+        "kind": "poor_or_vector_memory_index",
+        "nextBinding": "embedding_adapter_or_vector_store",
+        "bindingStatus": "waiting_for_task_completion"
+      },
+      "source": "async_preparation_worker",
+      "order": 4
+    },
+    "opening_frame": {
+      "id": "opening_frame",
+      "label": "Première scène préparée",
+      "kind": "generation",
+      "status": "queued",
+      "dependsOn": [
+        "scenario_plan",
+        "npc_and_cast",
+        "memory_seed"
+      ],
+      "blocksOpening": true,
+      "durationSeconds": 0.2,
+      "progress": 0.0,
+      "queuedAt": "2026-11-15T17:10:56Z",
+      "startedAt": "",
+      "completedAt": "",
+      "updatedAt": "2026-11-15T17:10:56Z",
+      "workerNote": "Préparation du cadrage d’ouverture, des graines de beat et du handoff table.",
+      "connector": {
+        "target": "openingSceneFrame",
+        "kind": "bootstrap_opening_frame",
+        "nextBinding": "provider_opening_scene_writer",
+        "bindingStatus": "waiting_for_task_completion"
+      },
+      "source": "async_preparation_worker",
+      "order": 5
+    }
+  },
+  "events": [
+    {
+      "at": "2026-11-15T17:10:56Z",
+      "kind": "async_preparation_created",
+      "summary": "Préparation asynchrone initialisée."
+    },
+    {
+      "at": "2026-11-15T17:10:56.189632+00:00",
+      "kind": "task_started",
+      "taskId": "world_context",
+      "summary": "Création du monde lancé."
+    },
+    {
+      "at": "2026-11-15T17:10:56.189632+00:00",
+      "kind": "task_started",
+      "taskId": "rules_context",
+      "summary": "Règles chargées lancé."
+    },
+    {
+      "at": "2026-11-15T17:10:56.569136+00:00",
+      "kind": "task_done",
+      "taskId": "world_context",
+      "summary": "Création du monde terminé."
+    },
+    {
+      "at": "2026-11-15T17:10:56.569136+00:00",
+      "kind": "task_done",
+      "taskId": "rules_context",
+      "summary": "Règles chargées terminé."
+    },
+    {
+      "at": "2026-11-15T17:10:56.569136+00:00",
+      "kind": "task_started",
+      "taskId": "scenario_plan",
+      "summary": "Plan de scénario compilé lancé."
+    },
+    {
+      "at": "2026-11-15T17:10:56.929288+00:00",
+      "kind": "task_done",
+      "taskId": "scenario_plan",
+      "summary": "Plan de scénario compilé terminé."
+    },
+    {
+      "at": "2026-11-15T17:10:56.929288+00:00",
+      "kind": "task_started",
+      "taskId": "npc_and_cast",
+      "summary": "Distribution générée lancé."
+    },
+    {
+      "at": "2026-11-15T17:10:57.299114+00:00",
+      "kind": "task_failed_recoverable",
+      "taskId": "npc_and_cast",
+      "summary": "Distribution générée suspendu : provider à remplacer."
+    }
+  ],
+  "guidance": "La préparation avance côté serveur par tick/worker temporel. Les votes et prêts des joueurs valident la table, mais ne sont pas le moteur unique de génération."
+}

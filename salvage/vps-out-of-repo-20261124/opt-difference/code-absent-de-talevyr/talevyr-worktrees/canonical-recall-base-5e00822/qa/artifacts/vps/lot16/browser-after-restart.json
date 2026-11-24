@@ -1,0 +1,39 @@
+{
+  "phase": "after_restart",
+  "sha": "216a7ac37bc1b0a4876371e2b7359cb4bd37d6bb",
+  "observation": "Read-only fresh Chromium contexts using prior synthetic sessions after actual owner-component restart performed by the companion recipe.",
+  "checks": [
+    {
+      "who": "alice",
+      "id": "3d4a4978-bbda-4dfa-8c8d-284a6f5d51f6",
+      "nativeCommandId": "contribution-53439f02373e5d0a9c99dcfaab2614a2",
+      "status": "done",
+      "textPreserved": true
+    },
+    {
+      "who": "bob",
+      "id": "474d011f-c0a9-41a5-bc1a-0ea30efedf78",
+      "nativeCommandId": "contribution-9aa915d1ddcc560791598e79dd85482b",
+      "status": "done",
+      "textPreserved": true
+    },
+    {
+      "who": "bob",
+      "id": "712f41c8-4bea-42c9-bef5-ce3a0de3e2c2",
+      "nativeCommandId": "contribution-d5a7dc7991b15a3fad188671a122319f",
+      "status": "done",
+      "textPreserved": true
+    },
+    {
+      "who": "bob",
+      "id": "35bdaac3-f653-4179-874b-ed2aacc51cb4",
+      "nativeCommandId": "contribution-825a813656a353219d404080c070790e",
+      "status": "cancelled",
+      "textPreserved": true
+    }
+  ],
+  "noPostOrRedispatchByThisPhase": true,
+  "postPaths": [],
+  "errors": [],
+  "realProviderAttempts": 0
+}

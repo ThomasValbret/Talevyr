@@ -1,0 +1,23 @@
+{
+  "utc": "2026-11-17T17:43:09.466750+00:00",
+  "sinceUtc": "2026-11-17T17:41:18Z",
+  "units": [
+    {
+      "unit": "talevyr-beta.service",
+      "entries": 11,
+      "relevantErrorMarkers": 0
+    },
+    {
+      "unit": "talevyr-beta-provider.service",
+      "entries": 12,
+      "relevantErrorMarkers": 0
+    },
+    {
+      "unit": "talevyr-beta-contributions.service",
+      "entries": 1,
+      "relevantErrorMarkers": 0
+    }
+  ],
+  "rawLogsExported": false,
+  "manual8001Pid1269655Unchanged": true
+}

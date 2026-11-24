@@ -1,0 +1,24 @@
+{
+  "id": "velvet_coterie",
+  "kind": "cast",
+  "title": "Velvet Coterie",
+  "description": "Night-bound allies for urban gothic negotiation, predation, and secrecy.",
+  "module": {
+    "id": "module_velvet_coterie_cast",
+    "name": "Velvet Coterie Cast",
+    "category": "party",
+    "lineage": "branch_overlay",
+    "branchTargets": ["main", "jdr_demo"],
+    "recommendedProfile": "tabletop_demo",
+    "themeHints": ["urban_gothic", "night"],
+    "compatibilityNotes": "Urban gothic companion pack.",
+    "runtimeContext": [{"key": "cast_pack", "value": "velvet_coterie"}]
+  },
+  "game": {
+    "aiPlayers": [
+      {"id": "ai_luz", "name": "Luz Serrat", "role": "court envoy", "voice": "cool", "policy": "parley", "inventory": ["city map", "silver lighter"]},
+      {"id": "ai_rook", "name": "Rook Dant", "role": "street predator", "voice": "rough", "policy": "sneak", "inventory": ["lock picks", "bandage"]}
+    ],
+    "startingInventory": ["black invitation", "blood vial"]
+  }
+}

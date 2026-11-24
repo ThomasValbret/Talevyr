@@ -1,0 +1,40 @@
+"""Small core safety checks supplementing the shared authenticated acceptance."""
+import json
+from test_lot16_acceptance import inbox,world,env,process,receipt
+
+
+def test_maintenance_marker_before_dispatch_does_not_claim_a_result(inbox,monkeypatch):
+ q=inbox;q['view']();r=q['submit']('maint-contribution16');assert r.status_code==201
+ rpc=q['api'].backend
+ def marker(space,path,*a,**kw):
+  value=rpc(space,path,*a,**kw)
+  if path=='/__beta/contribution-context':(q['s'].ROOT/'maintenance').write_text('isolated fixture')
+  return value
+ monkeypatch.setattr(q['api'],'backend',marker);process(q)
+ with q['s'].db() as c:assert c.execute('SELECT status FROM contributions').fetchone()[0]=='received'
+ assert q['actions']==[]
+ (q['s'].ROOT/'maintenance').unlink();monkeypatch.setattr(q['api'],'backend',rpc);process(q)
+ assert receipt(q,'maint-contribution16').json()['status']=='done' and len(q['actions'])==1
+
+
+def test_posted_access_secret_is_scrubbed_before_storage_and_native_send(inbox):
+ q=inbox;q['view']();text='Je consulte le registre. Authorization: Bearer SYNTHETIC_RAW_ACCESS_SECRET16'
+ r=q['submit']('scrub-contribution16',text=text);assert r.status_code==201,r.text
+ value=r.json();assert value['contentRedacted'] and 'SYNTHETIC_RAW_ACCESS_SECRET16' not in r.text
+ assert q['submit']('scrub-contribution16',text=text).json()['nativeCommandId']==value['nativeCommandId']
+ with q['s'].db() as c:row=dict(c.execute('SELECT * FROM contributions').fetchone())
+ assert 'SYNTHETIC_RAW_ACCESS_SECRET16' not in json.dumps(row)
+ process(q);assert 'SYNTHETIC_RAW_ACCESS_SECRET16' not in json.dumps(q['actions'])
+
+
+def test_crashed_dispatch_without_native_receipt_becomes_explicitly_uncertain(inbox):
+ q=inbox;q['view']();r=q['submit']('dispatch-crash-no-receipt16');assert r.status_code==201
+ with q['s'].db() as c:
+  row=dict(c.execute('SELECT * FROM contributions').fetchone());cap=c.execute('SELECT cap FROM participants WHERE party=? AND user=?',(q['party'],row['user'])).fetchone()[0]
+  c.execute("UPDATE contributions SET status='dispatching',envelope=? WHERE seq=?",(json.dumps({'capability':cap,'body':{'actorId':row['actor'],'text':row['text']},'headers':{'X-Command-Id':row['native_command'],'X-Expected-Revision':'1'}}),row['seq']))
+  c.execute("INSERT INTO party_operations(party,command,kind,native,user,payload,status) VALUES (?,?,?,?,?,?,'running')",(row['party'],row['native_command'],'contribution:scene',row['native'],row['user'],'{}'))
+ process(q)
+ assert receipt(q,'dispatch-crash-no-receipt16').json()['status']=='uncertain'
+ assert q['actions']==[]
+ process(q);assert q['actions']==[]
+ with q['s'].db() as c:assert c.execute('SELECT status FROM party_operations WHERE command=?',(row['native_command'],)).fetchone()[0]=='uncertain'

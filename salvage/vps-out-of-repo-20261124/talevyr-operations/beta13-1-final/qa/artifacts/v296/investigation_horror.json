@@ -1,0 +1,1505 @@
+{
+  "scope": "synthetic_structural_inter_scene_world_persistence_playtest",
+  "realModelQualityClaim": false,
+  "case": "investigation_horror",
+  "providerCalls": 0,
+  "openingLocation": "Archives du Pont",
+  "finalLocation": "Archives du Pont",
+  "returnedToOpeningLocation": true,
+  "transitions": [
+    {
+      "version": "inter_scene_transition_frame_v1",
+      "sceneId": "scene_0002",
+      "locationId": "pension_de_la_veuve",
+      "locationName": "Pension de la Veuve",
+      "firstVisit": true,
+      "locationChanged": true,
+      "elapsedMinutes": 90,
+      "clock": {
+        "elapsedMinutes": 90,
+        "dayIndex": 1,
+        "minuteOfDay": 570,
+        "hour": 9,
+        "minute": 30,
+        "timeOfDay": "morning",
+        "label": "Day 1 · 09:30"
+      },
+      "reason": "déplacement vers une piste latérale",
+      "publicText": "Le temps avance d’environ 1 heure. Vous arrivez à Pension de la Veuve — Jour 1 · 09:30.\n\nSont présents : Mara Vell.",
+      "gmText": "Le temps avance d’environ 1 heure. Vous arrivez à Pension de la Veuve — Jour 1 · 09:30.\n\nSont présents : Mara Vell.\nCoulisses PNJ : absents ou actifs ailleurs — Iven Dask.\nMouvements hors champ depuis la scène précédente : Le temps du monde avance de 90 minutes..",
+      "persistentChanges": [],
+      "publicPersistentChanges": [],
+      "survivingElements": [],
+      "survivingThreads": [],
+      "presentNpcNames": [
+        "Mara Vell"
+      ],
+      "absentNpcNames": [
+        "Iven Dask"
+      ],
+      "backgroundEventCount": 1,
+      "transitionIndex": 1,
+      "restoredCount": 0,
+      "publicBundle": {
+        "version": "world_continuity_runtime_v1",
+        "clock": {
+          "elapsedMinutes": 90,
+          "dayIndex": 1,
+          "minuteOfDay": 570,
+          "hour": 9,
+          "minute": 30,
+          "timeOfDay": "morning",
+          "label": "Day 1 · 09:30"
+        },
+        "currentScene": {
+          "sceneId": "scene_0002",
+          "sequence": 2,
+          "locationId": "pension_de_la_veuve",
+          "locationName": "Pension de la Veuve",
+          "objective": "Retrouver le témoin disparu.",
+          "danger": "Un pensionnaire surveille les allées."
+        },
+        "currentLocation": {
+          "visitCount": 1,
+          "publicElements": [],
+          "activeInfluences": []
+        },
+        "presentNpcs": [
+          {
+            "actorId": "npc_widow",
+            "actorName": "Mara Vell",
+            "presence": "present"
+          }
+        ],
+        "lastTransition": {
+          "publicText": "Le temps avance d’environ 1 heure. Vous arrivez à Pension de la Veuve — Jour 1 · 09:30.\n\nSont présents : Mara Vell.",
+          "elapsedMinutes": 90,
+          "firstVisit": true,
+          "locationChanged": true,
+          "locationName": "Pension de la Veuve"
+        },
+        "hiddenRuntimeByDesign": true
+      }
+    },
+    {
+      "version": "inter_scene_transition_frame_v1",
+      "sceneId": "scene_0003",
+      "locationId": "entrep_t_de_la_rive",
+      "locationName": "Entrepôt de la Rive",
+      "firstVisit": true,
+      "locationChanged": true,
+      "elapsedMinutes": 270,
+      "clock": {
+        "elapsedMinutes": 360,
+        "dayIndex": 1,
+        "minuteOfDay": 840,
+        "hour": 14,
+        "minute": 0,
+        "timeOfDay": "afternoon",
+        "label": "Day 1 · 14:00"
+      },
+      "reason": "poursuite de la branche choisie",
+      "publicText": "Le temps avance d’environ 4 heures. Vous arrivez à Entrepôt de la Rive — Jour 1 · 14:00.\n\nSont présents : Mara Vell.",
+      "gmText": "Le temps avance d’environ 4 heures. Vous arrivez à Entrepôt de la Rive — Jour 1 · 14:00.\n\nSont présents : Mara Vell.\nCoulisses PNJ : absents ou actifs ailleurs — Iven Dask.\nMouvements hors champ depuis la scène précédente : Le bureau des scellés progresse hors champ : efface les traces administratives.; La garde du pont progresse hors champ : isole les témoins gênants.; Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).; Mara Vell agit hors champ : fait prévenir un parent du témoin (si le temps passe)..",
+      "persistentChanges": [],
+      "publicPersistentChanges": [],
+      "survivingElements": [],
+      "survivingThreads": [],
+      "presentNpcNames": [
+        "Mara Vell"
+      ],
+      "absentNpcNames": [
+        "Iven Dask"
+      ],
+      "backgroundEventCount": 6,
+      "transitionIndex": 2,
+      "restoredCount": 0,
+      "publicBundle": {
+        "version": "world_continuity_runtime_v1",
+        "clock": {
+          "elapsedMinutes": 360,
+          "dayIndex": 1,
+          "minuteOfDay": 840,
+          "hour": 14,
+          "minute": 0,
+          "timeOfDay": "afternoon",
+          "label": "Day 1 · 14:00"
+        },
+        "currentScene": {
+          "sceneId": "scene_0003",
+          "sequence": 3,
+          "locationId": "entrep_t_de_la_rive",
+          "locationName": "Entrepôt de la Rive",
+          "objective": "Identifier la chaîne de transport.",
+          "danger": "La marée recouvre les traces."
+        },
+        "currentLocation": {
+          "visitCount": 1,
+          "publicElements": [],
+          "activeInfluences": []
+        },
+        "presentNpcs": [
+          {
+            "actorId": "npc_widow",
+            "actorName": "Mara Vell",
+            "presence": "present"
+          }
+        ],
+        "lastTransition": {
+          "publicText": "Le temps avance d’environ 4 heures. Vous arrivez à Entrepôt de la Rive — Jour 1 · 14:00.\n\nSont présents : Mara Vell.",
+          "elapsedMinutes": 270,
+          "firstVisit": true,
+          "locationChanged": true,
+          "locationName": "Entrepôt de la Rive"
+        },
+        "hiddenRuntimeByDesign": true
+      }
+    },
+    {
+      "version": "inter_scene_transition_frame_v1",
+      "sceneId": "scene_0004",
+      "locationId": "entrep_t_de_la_rive",
+      "locationName": "Entrepôt de la Rive",
+      "firstVisit": false,
+      "locationChanged": false,
+      "elapsedMinutes": 240,
+      "clock": {
+        "elapsedMinutes": 600,
+        "dayIndex": 1,
+        "minuteOfDay": 1080,
+        "hour": 18,
+        "minute": 0,
+        "timeOfDay": "evening",
+        "label": "Day 1 · 18:00"
+      },
+      "reason": "repos, surveillance et travail prolongé sur place",
+      "publicText": "Le temps avance d’environ 4 heures. La scène reprend à Entrepôt de la Rive — Jour 1 · 18:00.\n\nCertains éléments restent disponibles : Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe; Un bruit secondaire traverse brièvement Entrepôt de la Rive. Sont présents : Mara Vell.",
+      "gmText": "Le temps avance d’environ 4 heures. La scène reprend à Entrepôt de la Rive — Jour 1 · 18:00.\n\nCertains éléments restent disponibles : Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe; Un bruit secondaire traverse brièvement Entrepôt de la Rive. Sont présents : Mara Vell.\nCoulisses PNJ : absents ou actifs ailleurs — Iven Dask.\nConséquences encore cachées : Le bureau des scellés progresse hors champ : efface les traces administratives; La garde du pont progresse hors champ : isole les témoins gênants.\nFils facultatifs survivants : Le loquet forcé de la fenêtre des archives laisse un accès latéral.; Une conséquence persistante propre à Pension de la Veuve reste après le passage; Une conséquence persistante propre à Entrepôt de la Rive reste après le passage.\nMouvements hors champ depuis la scène précédente : Mara Vell agit hors champ : fait prévenir un parent du témoin (si le temps passe).; Le temps du monde avance de 240 minutes.; Le bureau des scellés progresse hors champ : efface les traces administratives.; La garde du pont progresse hors champ : isole les témoins gênants..",
+      "persistentChanges": [
+        {
+          "id": "influence_29fa418cccf227fe09",
+          "kind": "front_offscreen_progress",
+          "summary": "Le bureau des scellés progresse hors champ : efface les traces administratives.",
+          "originLocationId": "",
+          "targetLocationId": "entrep_t_de_la_rive",
+          "actorId": "",
+          "createdAtMinute": 600,
+          "dueAtMinute": 600,
+          "status": "active",
+          "visibility": "gm_only",
+          "persistence": "session",
+          "sourceRef": "front_sealed-office",
+          "payload": {
+            "frontId": "front_sealed-office",
+            "progress": 2
+          }
+        },
+        {
+          "id": "influence_1db9662ffb7b7b99a3",
+          "kind": "front_offscreen_progress",
+          "summary": "La garde du pont progresse hors champ : isole les témoins gênants.",
+          "originLocationId": "",
+          "targetLocationId": "entrep_t_de_la_rive",
+          "actorId": "",
+          "createdAtMinute": 600,
+          "dueAtMinute": 600,
+          "status": "active",
+          "visibility": "gm_only",
+          "persistence": "session",
+          "sourceRef": "front_bridge-watch",
+          "payload": {
+            "frontId": "front_bridge-watch",
+            "progress": 2
+          }
+        }
+      ],
+      "publicPersistentChanges": [],
+      "survivingElements": [
+        {
+          "id": "detail_persistent_scene_0003",
+          "sceneId": "scene_0003",
+          "locationId": "entrep_t_de_la_rive",
+          "summary": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe.",
+          "source": "player_consequence",
+          "kind": "access",
+          "status": "available",
+          "persistence": "persistent",
+          "expiresAtMinute": null,
+          "playerInterest": 2,
+          "threadId": "thread_scene_0003",
+          "public": true,
+          "lastSeenAtMinute": 360
+        },
+        {
+          "id": "detail_transient_scene_0003",
+          "sceneId": "scene_0003",
+          "locationId": "entrep_t_de_la_rive",
+          "summary": "Un bruit secondaire traverse brièvement Entrepôt de la Rive.",
+          "source": "ambient",
+          "kind": "sensory",
+          "status": "dormant",
+          "persistence": "transient",
+          "expiresAtMinute": 1080,
+          "playerInterest": 0,
+          "threadId": "",
+          "public": true,
+          "lastSeenAtMinute": 360
+        }
+      ],
+      "survivingThreads": [
+        {
+          "id": "thread_scene_opening",
+          "detailId": "detail_persistent_scene_opening",
+          "title": "Le loquet forcé de la fenêtre des archives laisse un accès latéral.",
+          "summary": "Le loquet forcé de la fenêtre des archives laisse un accès latéral.",
+          "originLocationId": "entrep_t_de_la_rive",
+          "lastLocationId": "entrep_t_de_la_rive",
+          "status": "active",
+          "optional": true,
+          "canonical": false,
+          "createdAtMinute": 90,
+          "lastTouchedAtMinute": 360,
+          "interestCount": 2,
+          "linkedFront": ""
+        },
+        {
+          "id": "thread_scene_0002",
+          "detailId": "detail_persistent_scene_0002",
+          "title": "Une conséquence persistante propre à Pension de la Veuve reste après le passage",
+          "summary": "Une conséquence persistante propre à Pension de la Veuve reste après le passage du groupe.",
+          "originLocationId": "entrep_t_de_la_rive",
+          "lastLocationId": "entrep_t_de_la_rive",
+          "status": "active",
+          "optional": true,
+          "canonical": false,
+          "createdAtMinute": 90,
+          "lastTouchedAtMinute": 360,
+          "interestCount": 2,
+          "linkedFront": ""
+        },
+        {
+          "id": "thread_scene_0003",
+          "detailId": "detail_persistent_scene_0003",
+          "title": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage",
+          "summary": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe.",
+          "originLocationId": "entrep_t_de_la_rive",
+          "lastLocationId": "entrep_t_de_la_rive",
+          "status": "active",
+          "optional": true,
+          "canonical": false,
+          "createdAtMinute": 360,
+          "lastTouchedAtMinute": 360,
+          "interestCount": 2,
+          "linkedFront": ""
+        }
+      ],
+      "presentNpcNames": [
+        "Mara Vell"
+      ],
+      "absentNpcNames": [
+        "Iven Dask"
+      ],
+      "backgroundEventCount": 8,
+      "transitionIndex": 3,
+      "restoredCount": 2,
+      "publicBundle": {
+        "version": "world_continuity_runtime_v1",
+        "clock": {
+          "elapsedMinutes": 600,
+          "dayIndex": 1,
+          "minuteOfDay": 1080,
+          "hour": 18,
+          "minute": 0,
+          "timeOfDay": "evening",
+          "label": "Day 1 · 18:00"
+        },
+        "currentScene": {
+          "sceneId": "scene_0004",
+          "sequence": 4,
+          "locationId": "entrep_t_de_la_rive",
+          "locationName": "Entrepôt de la Rive",
+          "objective": "Laisser agir les conséquences et préparer la suite.",
+          "danger": "La marée recouvre les traces."
+        },
+        "currentLocation": {
+          "visitCount": 1,
+          "publicElements": [
+            {
+              "id": "detail_persistent_scene_0003",
+              "summary": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe.",
+              "persistence": "persistent"
+            },
+            {
+              "id": "detail_transient_scene_0003",
+              "summary": "Un bruit secondaire traverse brièvement Entrepôt de la Rive.",
+              "persistence": "transient"
+            }
+          ],
+          "activeInfluences": []
+        },
+        "presentNpcs": [
+          {
+            "actorId": "npc_widow",
+            "actorName": "Mara Vell",
+            "presence": "present"
+          }
+        ],
+        "lastTransition": {
+          "publicText": "Le temps avance d’environ 4 heures. La scène reprend à Entrepôt de la Rive — Jour 1 · 18:00.\n\nCertains éléments restent disponibles : Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe; Un bruit secondaire traverse brièvement Entrepôt de la Rive. Sont présents : Mara Vell.",
+          "elapsedMinutes": 240,
+          "firstVisit": false,
+          "locationChanged": false,
+          "locationName": "Entrepôt de la Rive"
+        },
+        "hiddenRuntimeByDesign": true
+      }
+    },
+    {
+      "version": "inter_scene_transition_frame_v1",
+      "sceneId": "scene_0005",
+      "locationId": "archives_du_pont",
+      "locationName": "Archives du Pont",
+      "firstVisit": false,
+      "locationChanged": true,
+      "elapsedMinutes": 900,
+      "clock": {
+        "elapsedMinutes": 1500,
+        "dayIndex": 2,
+        "minuteOfDay": 540,
+        "hour": 9,
+        "minute": 0,
+        "timeOfDay": "morning",
+        "label": "Day 2 · 09:00"
+      },
+      "reason": "retour après la marée et les démarches",
+      "publicText": "Le temps avance de 15 heures. Vous revenez à Archives du Pont — Jour 2 · 09:00.\n\nLe lieu porte encore ces conséquences : Archives du Pont reste dans l’état suivant : fouillé et dérangé; l’accès reste possible; La fenêtre latérale des archives ne ferme plus correctement. Certains éléments restent disponibles : Le loquet forcé de la fenêtre des archives laisse un accès latéral. Sont présents : Iven Dask.",
+      "gmText": "Le temps avance de 15 heures. Vous revenez à Archives du Pont — Jour 2 · 09:00.\n\nLe lieu porte encore ces conséquences : Archives du Pont reste dans l’état suivant : fouillé et dérangé; l’accès reste possible; La fenêtre latérale des archives ne ferme plus correctement. Certains éléments restent disponibles : Le loquet forcé de la fenêtre des archives laisse un accès latéral. Sont présents : Iven Dask.\nCoulisses PNJ : absents ou actifs ailleurs — Mara Vell.\nConséquences encore cachées : Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).\nMouvements hors champ depuis la scène précédente : La garde du pont progresse hors champ : isole les témoins gênants.; La garde du pont progresse hors champ : isole les témoins gênants.; Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).; Mara Vell agit hors champ : fait prévenir un parent du témoin (si le temps passe)..",
+      "persistentChanges": [
+        {
+          "id": "influence_982e25a428c5202a01",
+          "kind": "npc_offscreen_action",
+          "summary": "Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).",
+          "originLocationId": "archives_du_pont",
+          "targetLocationId": "archives_du_pont",
+          "actorId": "npc_clerk",
+          "createdAtMinute": 360,
+          "dueAtMinute": 360,
+          "status": "active",
+          "visibility": "gm_only",
+          "persistence": "session",
+          "sourceRef": "npc:npc_clerk:1",
+          "payload": {
+            "hookKind": "world_action"
+          }
+        },
+        {
+          "id": "canonical_location_archives_du_pont",
+          "kind": "canonical_location_state",
+          "summary": "Archives du Pont reste dans l’état suivant : fouillé et dérangé; l’accès reste possible.",
+          "createdAtMinute": 0,
+          "status": "active",
+          "visibility": "shared",
+          "persistence": "canonical",
+          "payload": {
+            "locationId": "archives_du_pont",
+            "label": "Archives du Pont",
+            "condition": "searched_and_disturbed",
+            "accessible": true,
+            "id": "archives-du-pont",
+            "family": "location_state",
+            "updatedAt": "2026-08-13T21:11:08.852320Z",
+            "transformations": []
+          }
+        },
+        {
+          "id": "influence_6cf9e8883572208951",
+          "kind": "physical_consequence",
+          "summary": "La fenêtre latérale des archives ne ferme plus correctement.",
+          "causeSummary": "action antérieure du groupe",
+          "sourceRef": "wm_player_influence",
+          "originLocationId": "archives_du_pont",
+          "targetLocationId": "archives_du_pont",
+          "createdAtMinute": 0,
+          "dueAtMinute": 0,
+          "status": "active",
+          "visibility": "shared",
+          "persistence": "session",
+          "expiresAtMinute": null,
+          "tags": [
+            "player_consequence",
+            "persistent"
+          ]
+        }
+      ],
+      "publicPersistentChanges": [
+        {
+          "id": "canonical_location_archives_du_pont",
+          "kind": "canonical_location_state",
+          "summary": "Archives du Pont reste dans l’état suivant : fouillé et dérangé; l’accès reste possible.",
+          "createdAtMinute": 0,
+          "status": "active",
+          "visibility": "shared",
+          "persistence": "canonical",
+          "payload": {
+            "locationId": "archives_du_pont",
+            "label": "Archives du Pont",
+            "condition": "searched_and_disturbed",
+            "accessible": true,
+            "id": "archives-du-pont",
+            "family": "location_state",
+            "updatedAt": "2026-08-13T21:11:08.852320Z",
+            "transformations": []
+          }
+        },
+        {
+          "id": "influence_6cf9e8883572208951",
+          "kind": "physical_consequence",
+          "summary": "La fenêtre latérale des archives ne ferme plus correctement.",
+          "causeSummary": "action antérieure du groupe",
+          "sourceRef": "wm_player_influence",
+          "originLocationId": "archives_du_pont",
+          "targetLocationId": "archives_du_pont",
+          "createdAtMinute": 0,
+          "dueAtMinute": 0,
+          "status": "active",
+          "visibility": "shared",
+          "persistence": "session",
+          "expiresAtMinute": null,
+          "tags": [
+            "player_consequence",
+            "persistent"
+          ]
+        }
+      ],
+      "survivingElements": [
+        {
+          "id": "detail_persistent_scene_opening",
+          "sceneId": "scene_0001",
+          "locationId": "archives_du_pont",
+          "summary": "Le loquet forcé de la fenêtre des archives laisse un accès latéral.",
+          "source": "player_consequence",
+          "kind": "access",
+          "status": "available",
+          "persistence": "persistent",
+          "expiresAtMinute": null,
+          "playerInterest": 2,
+          "threadId": "thread_scene_opening",
+          "public": true,
+          "lastSeenAtMinute": 0
+        }
+      ],
+      "survivingThreads": [],
+      "presentNpcNames": [
+        "Iven Dask"
+      ],
+      "absentNpcNames": [
+        "Mara Vell"
+      ],
+      "backgroundEventCount": 10,
+      "transitionIndex": 4,
+      "restoredCount": 1,
+      "publicBundle": {
+        "version": "world_continuity_runtime_v1",
+        "clock": {
+          "elapsedMinutes": 1500,
+          "dayIndex": 2,
+          "minuteOfDay": 540,
+          "hour": 9,
+          "minute": 0,
+          "timeOfDay": "morning",
+          "label": "Day 2 · 09:00"
+        },
+        "currentScene": {
+          "sceneId": "scene_0005",
+          "sequence": 5,
+          "locationId": "archives_du_pont",
+          "locationName": "Archives du Pont",
+          "objective": "Comprendre les suppressions de registres.",
+          "danger": "La fermeture administrative approche."
+        },
+        "currentLocation": {
+          "visitCount": 2,
+          "publicElements": [
+            {
+              "id": "detail_persistent_scene_opening",
+              "summary": "Le loquet forcé de la fenêtre des archives laisse un accès latéral.",
+              "persistence": "persistent"
+            }
+          ],
+          "activeInfluences": [
+            {
+              "kind": "physical_consequence",
+              "summary": "La fenêtre latérale des archives ne ferme plus correctement."
+            }
+          ]
+        },
+        "presentNpcs": [
+          {
+            "actorId": "npc_clerk",
+            "actorName": "Iven Dask",
+            "presence": "present"
+          }
+        ],
+        "lastTransition": {
+          "publicText": "Le temps avance de 15 heures. Vous revenez à Archives du Pont — Jour 2 · 09:00.\n\nLe lieu porte encore ces conséquences : Archives du Pont reste dans l’état suivant : fouillé et dérangé; l’accès reste possible; La fenêtre latérale des archives ne ferme plus correctement. Certains éléments restent disponibles : Le loquet forcé de la fenêtre des archives laisse un accès latéral. Sont présents : Iven Dask.",
+          "elapsedMinutes": 900,
+          "firstVisit": false,
+          "locationChanged": true,
+          "locationName": "Archives du Pont"
+        },
+        "hiddenRuntimeByDesign": true
+      }
+    }
+  ],
+  "restoredCounts": [
+    0,
+    0,
+    2,
+    1
+  ],
+  "summary": {
+    "version": "world_continuity_runtime_v1",
+    "clock": {
+      "elapsedMinutes": 1500,
+      "dayIndex": 2,
+      "minuteOfDay": 540,
+      "hour": 9,
+      "minute": 0,
+      "timeOfDay": "morning",
+      "label": "Day 2 · 09:00"
+    },
+    "currentScene": {
+      "sceneId": "scene_0005",
+      "sequence": 5,
+      "locationId": "archives_du_pont",
+      "locationName": "Archives du Pont",
+      "objective": "Comprendre les suppressions de registres.",
+      "danger": "La fermeture administrative approche.",
+      "status": "active",
+      "startedAtMinute": 1500,
+      "startedAtLabel": "Day 2 · 09:00",
+      "worldMemorySceneNo": 4,
+      "previousSceneId": "scene_0004",
+      "transitionReason": "retour après la marée et les démarches"
+    },
+    "sceneCount": 5,
+    "archivedSceneCount": 4,
+    "locationCount": 3,
+    "npcCount": 2,
+    "frontCount": 2,
+    "elementCount": 10,
+    "threadCount": 4,
+    "activeInfluenceCount": 11,
+    "scheduledInfluenceCount": 0,
+    "stats": {
+      "sceneTransitions": 4,
+      "minutesAdvanced": 1500,
+      "frontAdvances": 8,
+      "npcOffscreenActions": 4,
+      "elementsCarried": 10,
+      "locationRevisits": 1
+    },
+    "lastTransition": {
+      "version": "inter_scene_transition_frame_v1",
+      "sceneId": "scene_0005",
+      "locationId": "archives_du_pont",
+      "locationName": "Archives du Pont",
+      "firstVisit": false,
+      "locationChanged": true,
+      "elapsedMinutes": 900,
+      "clock": {
+        "elapsedMinutes": 1500,
+        "dayIndex": 2,
+        "minuteOfDay": 540,
+        "hour": 9,
+        "minute": 0,
+        "timeOfDay": "morning",
+        "label": "Day 2 · 09:00"
+      },
+      "reason": "retour après la marée et les démarches",
+      "publicText": "Le temps avance de 15 heures. Vous revenez à Archives du Pont — Jour 2 · 09:00.\n\nLe lieu porte encore ces conséquences : Archives du Pont reste dans l’état suivant : fouillé et dérangé; l’accès reste possible; La fenêtre latérale des archives ne ferme plus correctement. Certains éléments restent disponibles : Le loquet forcé de la fenêtre des archives laisse un accès latéral. Sont présents : Iven Dask.",
+      "gmText": "Le temps avance de 15 heures. Vous revenez à Archives du Pont — Jour 2 · 09:00.\n\nLe lieu porte encore ces conséquences : Archives du Pont reste dans l’état suivant : fouillé et dérangé; l’accès reste possible; La fenêtre latérale des archives ne ferme plus correctement. Certains éléments restent disponibles : Le loquet forcé de la fenêtre des archives laisse un accès latéral. Sont présents : Iven Dask.\nCoulisses PNJ : absents ou actifs ailleurs — Mara Vell.\nConséquences encore cachées : Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).\nMouvements hors champ depuis la scène précédente : La garde du pont progresse hors champ : isole les témoins gênants.; La garde du pont progresse hors champ : isole les témoins gênants.; Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).; Mara Vell agit hors champ : fait prévenir un parent du témoin (si le temps passe)..",
+      "persistentChanges": [
+        {
+          "id": "influence_982e25a428c5202a01",
+          "kind": "npc_offscreen_action",
+          "summary": "Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).",
+          "originLocationId": "archives_du_pont",
+          "targetLocationId": "archives_du_pont",
+          "actorId": "npc_clerk",
+          "createdAtMinute": 360,
+          "dueAtMinute": 360,
+          "status": "active",
+          "visibility": "gm_only",
+          "persistence": "session",
+          "sourceRef": "npc:npc_clerk:1",
+          "payload": {
+            "hookKind": "world_action"
+          }
+        },
+        {
+          "id": "canonical_location_archives_du_pont",
+          "kind": "canonical_location_state",
+          "summary": "Archives du Pont reste dans l’état suivant : fouillé et dérangé; l’accès reste possible.",
+          "createdAtMinute": 0,
+          "status": "active",
+          "visibility": "shared",
+          "persistence": "canonical",
+          "payload": {
+            "locationId": "archives_du_pont",
+            "label": "Archives du Pont",
+            "condition": "searched_and_disturbed",
+            "accessible": true,
+            "id": "archives-du-pont",
+            "family": "location_state",
+            "updatedAt": "2026-08-13T21:11:08.852320Z",
+            "transformations": []
+          }
+        },
+        {
+          "id": "influence_6cf9e8883572208951",
+          "kind": "physical_consequence",
+          "summary": "La fenêtre latérale des archives ne ferme plus correctement.",
+          "causeSummary": "action antérieure du groupe",
+          "sourceRef": "wm_player_influence",
+          "originLocationId": "archives_du_pont",
+          "targetLocationId": "archives_du_pont",
+          "createdAtMinute": 0,
+          "dueAtMinute": 0,
+          "status": "active",
+          "visibility": "shared",
+          "persistence": "session",
+          "expiresAtMinute": null,
+          "tags": [
+            "player_consequence",
+            "persistent"
+          ]
+        }
+      ],
+      "publicPersistentChanges": [
+        {
+          "id": "canonical_location_archives_du_pont",
+          "kind": "canonical_location_state",
+          "summary": "Archives du Pont reste dans l’état suivant : fouillé et dérangé; l’accès reste possible.",
+          "createdAtMinute": 0,
+          "status": "active",
+          "visibility": "shared",
+          "persistence": "canonical",
+          "payload": {
+            "locationId": "archives_du_pont",
+            "label": "Archives du Pont",
+            "condition": "searched_and_disturbed",
+            "accessible": true,
+            "id": "archives-du-pont",
+            "family": "location_state",
+            "updatedAt": "2026-08-13T21:11:08.852320Z",
+            "transformations": []
+          }
+        },
+        {
+          "id": "influence_6cf9e8883572208951",
+          "kind": "physical_consequence",
+          "summary": "La fenêtre latérale des archives ne ferme plus correctement.",
+          "causeSummary": "action antérieure du groupe",
+          "sourceRef": "wm_player_influence",
+          "originLocationId": "archives_du_pont",
+          "targetLocationId": "archives_du_pont",
+          "createdAtMinute": 0,
+          "dueAtMinute": 0,
+          "status": "active",
+          "visibility": "shared",
+          "persistence": "session",
+          "expiresAtMinute": null,
+          "tags": [
+            "player_consequence",
+            "persistent"
+          ]
+        }
+      ],
+      "survivingElements": [
+        {
+          "id": "detail_persistent_scene_opening",
+          "sceneId": "scene_0001",
+          "locationId": "archives_du_pont",
+          "summary": "Le loquet forcé de la fenêtre des archives laisse un accès latéral.",
+          "source": "player_consequence",
+          "kind": "access",
+          "status": "available",
+          "persistence": "persistent",
+          "expiresAtMinute": null,
+          "playerInterest": 2,
+          "threadId": "thread_scene_opening",
+          "public": true,
+          "lastSeenAtMinute": 0
+        }
+      ],
+      "survivingThreads": [],
+      "presentNpcNames": [
+        "Iven Dask"
+      ],
+      "absentNpcNames": [
+        "Mara Vell"
+      ],
+      "backgroundEventCount": 10
+    },
+    "locations": {
+      "archives_du_pont": {
+        "locationId": "archives_du_pont",
+        "locationName": "Archives du Pont",
+        "baselineText": "La partie commence à Archives du Pont.",
+        "firstVisitedAtMinute": 0,
+        "lastVisitedAtMinute": 1500,
+        "visitCount": 2,
+        "sceneIds": [
+          "scene_0001",
+          "scene_0005"
+        ],
+        "persistentChangeIds": [
+          "wm_player_influence"
+        ],
+        "elementIds": [
+          "detail_persistent_scene_opening",
+          "detail_transient_scene_opening"
+        ],
+        "threadIds": [
+          "thread_scene_opening"
+        ],
+        "influenceIds": [
+          "influence_6cf9e8883572208951",
+          "influence_982e25a428c5202a01"
+        ],
+        "npcIds": [
+          "npc_clerk",
+          "npc_widow"
+        ],
+        "lastSceneId": "scene_0001"
+      },
+      "pension_de_la_veuve": {
+        "locationId": "pension_de_la_veuve",
+        "locationName": "Pension de la Veuve",
+        "baselineText": "La partie commence à Archives du Pont.",
+        "firstVisitedAtMinute": 90,
+        "lastVisitedAtMinute": 360,
+        "visitCount": 1,
+        "sceneIds": [
+          "scene_0002"
+        ],
+        "persistentChangeIds": [],
+        "elementIds": [
+          "detail_persistent_scene_0002",
+          "detail_transient_scene_0002"
+        ],
+        "threadIds": [
+          "thread_scene_opening",
+          "thread_scene_0002"
+        ],
+        "influenceIds": [
+          "influence_c4b45dc22bfaf0b2bb",
+          "influence_54973e5985ce3c901a",
+          "influence_7e0b0b2b851785c9fb",
+          "influence_365c8f260f8691644e"
+        ],
+        "npcIds": [
+          "npc_widow",
+          "npc_clerk"
+        ],
+        "lastSceneId": "scene_0002"
+      },
+      "entrep_t_de_la_rive": {
+        "locationId": "entrep_t_de_la_rive",
+        "locationName": "Entrepôt de la Rive",
+        "baselineText": "La partie commence à Archives du Pont.",
+        "firstVisitedAtMinute": 360,
+        "lastVisitedAtMinute": 1500,
+        "visitCount": 1,
+        "sceneIds": [
+          "scene_0003",
+          "scene_0004"
+        ],
+        "persistentChangeIds": [],
+        "elementIds": [
+          "detail_persistent_scene_0003",
+          "detail_transient_scene_0003",
+          "detail_362d880e4fc6ee4a25",
+          "detail_938dd067efeda1bcb6",
+          "detail_persistent_scene_0004",
+          "detail_transient_scene_0004"
+        ],
+        "threadIds": [
+          "thread_scene_opening",
+          "thread_scene_0002",
+          "thread_scene_0003",
+          "thread_scene_0004"
+        ],
+        "influenceIds": [
+          "influence_29fa418cccf227fe09",
+          "influence_1db9662ffb7b7b99a3",
+          "influence_442a32dfe5497a0bf9",
+          "influence_7eb9c7263b2751a936",
+          "influence_c38e47af735c0d87e2"
+        ],
+        "npcIds": [
+          "npc_widow"
+        ],
+        "lastSceneId": "scene_0004"
+      }
+    },
+    "npcs": {
+      "npc_clerk": {
+        "actorId": "npc_clerk",
+        "actorName": "Iven Dask",
+        "homeLocationId": "archives_du_pont",
+        "homeLocationName": "Archives du Pont",
+        "currentLocationId": "archives_du_pont",
+        "currentLocationName": "Archives du Pont",
+        "presence": "present",
+        "lifeStatus": "alive",
+        "lastSeenAtMinute": 1500,
+        "lastSeenSceneId": "scene_0005",
+        "agenda": "déplace un registre compromettant",
+        "nextActionAtMinute": 1920,
+        "offscreenActionCount": 2,
+        "lastOffscreenAction": {
+          "kind": "world_action",
+          "summary": "Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).",
+          "atMinute": 1500
+        },
+        "conditions": [],
+        "movementReason": "revient à son ancrage"
+      },
+      "npc_widow": {
+        "actorId": "npc_widow",
+        "actorName": "Mara Vell",
+        "homeLocationId": "pension_de_la_veuve",
+        "homeLocationName": "Pension de la Veuve",
+        "currentLocationId": "entrep_t_de_la_rive",
+        "currentLocationName": "Entrepôt de la Rive",
+        "presence": "offscreen",
+        "lifeStatus": "alive",
+        "lastSeenAtMinute": 600,
+        "lastSeenSceneId": "scene_0004",
+        "agenda": "fait prévenir un parent du témoin",
+        "nextActionAtMinute": 1920,
+        "offscreenActionCount": 2,
+        "lastOffscreenAction": {
+          "kind": "world_action",
+          "summary": "Mara Vell agit hors champ : fait prévenir un parent du témoin (si le temps passe).",
+          "atMinute": 1500
+        },
+        "conditions": [],
+        "movementReason": "reste actif ailleurs"
+      }
+    },
+    "fronts": {
+      "front_sealed-office": {
+        "frontId": "front_sealed-office",
+        "name": "Le bureau des scellés",
+        "drive": "efface les traces administratives",
+        "progress": 4,
+        "status": "active",
+        "cadenceMinutes": 360,
+        "lastAdvancedAtMinute": 1200,
+        "nextAdvanceAtMinute": 1560,
+        "advanceCount": 4,
+        "lastPulse": {
+          "id": "influence_442a32dfe5497a0bf9",
+          "kind": "front_offscreen_progress",
+          "summary": "Le bureau des scellés progresse hors champ : efface les traces administratives.",
+          "originLocationId": "",
+          "targetLocationId": "entrep_t_de_la_rive",
+          "actorId": "",
+          "createdAtMinute": 1500,
+          "dueAtMinute": 1500,
+          "status": "active",
+          "visibility": "gm_only",
+          "persistence": "session",
+          "sourceRef": "front_sealed-office",
+          "payload": {
+            "frontId": "front_sealed-office",
+            "progress": 4
+          }
+        }
+      },
+      "front_bridge-watch": {
+        "frontId": "front_bridge-watch",
+        "name": "La garde du pont",
+        "drive": "isole les témoins gênants",
+        "progress": 4,
+        "status": "active",
+        "cadenceMinutes": 360,
+        "lastAdvancedAtMinute": 1200,
+        "nextAdvanceAtMinute": 1560,
+        "advanceCount": 4,
+        "lastPulse": {
+          "id": "influence_7eb9c7263b2751a936",
+          "kind": "front_offscreen_progress",
+          "summary": "La garde du pont progresse hors champ : isole les témoins gênants.",
+          "originLocationId": "",
+          "targetLocationId": "entrep_t_de_la_rive",
+          "actorId": "",
+          "createdAtMinute": 1500,
+          "dueAtMinute": 1500,
+          "status": "active",
+          "visibility": "gm_only",
+          "persistence": "session",
+          "sourceRef": "front_bridge-watch",
+          "payload": {
+            "frontId": "front_bridge-watch",
+            "progress": 4
+          }
+        }
+      }
+    },
+    "elements": {
+      "detail_persistent_scene_opening": {
+        "id": "detail_persistent_scene_opening",
+        "sceneId": "scene_0001",
+        "locationId": "archives_du_pont",
+        "summary": "Le loquet forcé de la fenêtre des archives laisse un accès latéral.",
+        "source": "player_consequence",
+        "kind": "access",
+        "status": "available",
+        "persistence": "persistent",
+        "expiresAtMinute": null,
+        "playerInterest": 2,
+        "threadId": "thread_scene_opening",
+        "public": true,
+        "lastSeenAtMinute": 0
+      },
+      "detail_transient_scene_opening": {
+        "id": "detail_transient_scene_opening",
+        "sceneId": "scene_0001",
+        "locationId": "archives_du_pont",
+        "summary": "Une odeur de cire chaude flotte près du pupitre vide.",
+        "source": "ambient",
+        "kind": "sensory",
+        "status": "expired",
+        "persistence": "transient",
+        "expiresAtMinute": 720,
+        "playerInterest": 0,
+        "threadId": "",
+        "public": true,
+        "lastSeenAtMinute": 0
+      },
+      "detail_persistent_scene_0002": {
+        "id": "detail_persistent_scene_0002",
+        "sceneId": "scene_0002",
+        "locationId": "pension_de_la_veuve",
+        "summary": "Une conséquence persistante propre à Pension de la Veuve reste après le passage du groupe.",
+        "source": "player_consequence",
+        "kind": "access",
+        "status": "available",
+        "persistence": "persistent",
+        "expiresAtMinute": null,
+        "playerInterest": 2,
+        "threadId": "thread_scene_0002",
+        "public": true,
+        "lastSeenAtMinute": 90
+      },
+      "detail_transient_scene_0002": {
+        "id": "detail_transient_scene_0002",
+        "sceneId": "scene_0002",
+        "locationId": "pension_de_la_veuve",
+        "summary": "Un bruit secondaire traverse brièvement Pension de la Veuve.",
+        "source": "ambient",
+        "kind": "sensory",
+        "status": "expired",
+        "persistence": "transient",
+        "expiresAtMinute": 810,
+        "playerInterest": 0,
+        "threadId": "",
+        "public": true,
+        "lastSeenAtMinute": 90
+      },
+      "detail_persistent_scene_0003": {
+        "id": "detail_persistent_scene_0003",
+        "sceneId": "scene_0003",
+        "locationId": "entrep_t_de_la_rive",
+        "summary": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe.",
+        "source": "player_consequence",
+        "kind": "access",
+        "status": "available",
+        "persistence": "persistent",
+        "expiresAtMinute": null,
+        "playerInterest": 2,
+        "threadId": "thread_scene_0003",
+        "public": true,
+        "lastSeenAtMinute": 360
+      },
+      "detail_transient_scene_0003": {
+        "id": "detail_transient_scene_0003",
+        "sceneId": "scene_0003",
+        "locationId": "entrep_t_de_la_rive",
+        "summary": "Un bruit secondaire traverse brièvement Entrepôt de la Rive.",
+        "source": "ambient",
+        "kind": "sensory",
+        "status": "expired",
+        "persistence": "transient",
+        "expiresAtMinute": 1080,
+        "playerInterest": 0,
+        "threadId": "",
+        "public": true,
+        "lastSeenAtMinute": 360
+      },
+      "detail_362d880e4fc6ee4a25": {
+        "id": "detail_362d880e4fc6ee4a25",
+        "sceneId": "scene_0004",
+        "locationId": "entrep_t_de_la_rive",
+        "summary": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe.",
+        "source": "world_continuity",
+        "kind": "access",
+        "status": "dormant",
+        "persistence": "lingering",
+        "expiresAtMinute": 4920,
+        "playerInterest": 2,
+        "threadId": "thread_scene_0003",
+        "public": true,
+        "lastSeenAtMinute": 600
+      },
+      "detail_938dd067efeda1bcb6": {
+        "id": "detail_938dd067efeda1bcb6",
+        "sceneId": "scene_0004",
+        "locationId": "entrep_t_de_la_rive",
+        "summary": "Un bruit secondaire traverse brièvement Entrepôt de la Rive.",
+        "source": "world_continuity",
+        "kind": "sensory",
+        "status": "expired",
+        "persistence": "transient",
+        "expiresAtMinute": 1320,
+        "playerInterest": 0,
+        "threadId": "",
+        "public": true,
+        "lastSeenAtMinute": 600
+      },
+      "detail_persistent_scene_0004": {
+        "id": "detail_persistent_scene_0004",
+        "sceneId": "scene_0004",
+        "locationId": "entrep_t_de_la_rive",
+        "summary": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe.",
+        "source": "player_consequence",
+        "kind": "access",
+        "status": "available",
+        "persistence": "persistent",
+        "expiresAtMinute": null,
+        "playerInterest": 2,
+        "threadId": "thread_scene_0004",
+        "public": true,
+        "lastSeenAtMinute": 600
+      },
+      "detail_transient_scene_0004": {
+        "id": "detail_transient_scene_0004",
+        "sceneId": "scene_0004",
+        "locationId": "entrep_t_de_la_rive",
+        "summary": "Un bruit secondaire traverse brièvement Entrepôt de la Rive.",
+        "source": "ambient",
+        "kind": "sensory",
+        "status": "expired",
+        "persistence": "transient",
+        "expiresAtMinute": 1320,
+        "playerInterest": 0,
+        "threadId": "",
+        "public": true,
+        "lastSeenAtMinute": 600
+      }
+    },
+    "threads": {
+      "thread_scene_opening": {
+        "id": "thread_scene_opening",
+        "detailId": "detail_persistent_scene_opening",
+        "title": "Le loquet forcé de la fenêtre des archives laisse un accès latéral.",
+        "summary": "Le loquet forcé de la fenêtre des archives laisse un accès latéral.",
+        "originLocationId": "entrep_t_de_la_rive",
+        "lastLocationId": "entrep_t_de_la_rive",
+        "status": "active",
+        "optional": true,
+        "canonical": false,
+        "createdAtMinute": 90,
+        "lastTouchedAtMinute": 600,
+        "interestCount": 2,
+        "linkedFront": ""
+      },
+      "thread_scene_0002": {
+        "id": "thread_scene_0002",
+        "detailId": "detail_persistent_scene_0002",
+        "title": "Une conséquence persistante propre à Pension de la Veuve reste après le passage",
+        "summary": "Une conséquence persistante propre à Pension de la Veuve reste après le passage du groupe.",
+        "originLocationId": "entrep_t_de_la_rive",
+        "lastLocationId": "entrep_t_de_la_rive",
+        "status": "active",
+        "optional": true,
+        "canonical": false,
+        "createdAtMinute": 90,
+        "lastTouchedAtMinute": 600,
+        "interestCount": 2,
+        "linkedFront": ""
+      },
+      "thread_scene_0003": {
+        "id": "thread_scene_0003",
+        "detailId": "detail_362d880e4fc6ee4a25",
+        "title": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage",
+        "summary": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe.",
+        "originLocationId": "entrep_t_de_la_rive",
+        "lastLocationId": "entrep_t_de_la_rive",
+        "status": "active",
+        "optional": true,
+        "canonical": false,
+        "createdAtMinute": 360,
+        "lastTouchedAtMinute": 600,
+        "interestCount": 2,
+        "linkedFront": ""
+      },
+      "thread_scene_0004": {
+        "id": "thread_scene_0004",
+        "detailId": "detail_persistent_scene_0004",
+        "title": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage",
+        "summary": "Une conséquence persistante propre à Entrepôt de la Rive reste après le passage du groupe.",
+        "originLocationId": "entrep_t_de_la_rive",
+        "lastLocationId": "entrep_t_de_la_rive",
+        "status": "active",
+        "optional": true,
+        "canonical": false,
+        "createdAtMinute": 600,
+        "lastTouchedAtMinute": 600,
+        "interestCount": 2,
+        "linkedFront": ""
+      }
+    },
+    "backgroundEvents": [
+      {
+        "kind": "world_time_advanced",
+        "summary": "Le temps du monde avance de 90 minutes.",
+        "fromMinute": 0,
+        "toMinute": 90,
+        "reason": "déplacement vers une piste latérale",
+        "source": "scene_transition",
+        "frontEvents": [],
+        "npcEvents": [],
+        "activatedInfluences": []
+      },
+      {
+        "kind": "world_time_advanced",
+        "summary": "Le temps du monde avance de 270 minutes.",
+        "fromMinute": 90,
+        "toMinute": 360,
+        "reason": "poursuite de la branche choisie",
+        "source": "scene_transition",
+        "frontEvents": [
+          {
+            "kind": "front_offscreen_progress",
+            "summary": "Le bureau des scellés progresse hors champ : efface les traces administratives.",
+            "frontId": "front_sealed-office",
+            "progress": 1,
+            "atMinute": 360,
+            "visibility": "gm_only"
+          },
+          {
+            "kind": "front_offscreen_progress",
+            "summary": "La garde du pont progresse hors champ : isole les témoins gênants.",
+            "frontId": "front_bridge-watch",
+            "progress": 1,
+            "atMinute": 360,
+            "visibility": "gm_only"
+          }
+        ],
+        "npcEvents": [
+          {
+            "kind": "npc_offscreen_action",
+            "summary": "Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).",
+            "actorId": "npc_clerk",
+            "atMinute": 360,
+            "influenceId": "influence_982e25a428c5202a01",
+            "visibility": "gm_only"
+          },
+          {
+            "kind": "npc_offscreen_action",
+            "summary": "Mara Vell agit hors champ : fait prévenir un parent du témoin (si le temps passe).",
+            "actorId": "npc_widow",
+            "atMinute": 360,
+            "influenceId": "influence_7e0b0b2b851785c9fb",
+            "visibility": "gm_only"
+          }
+        ],
+        "activatedInfluences": []
+      },
+      {
+        "kind": "front_offscreen_progress",
+        "summary": "Le bureau des scellés progresse hors champ : efface les traces administratives.",
+        "frontId": "front_sealed-office",
+        "progress": 1,
+        "atMinute": 360,
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "front_offscreen_progress",
+        "summary": "La garde du pont progresse hors champ : isole les témoins gênants.",
+        "frontId": "front_bridge-watch",
+        "progress": 1,
+        "atMinute": 360,
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "npc_offscreen_action",
+        "summary": "Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).",
+        "actorId": "npc_clerk",
+        "atMinute": 360,
+        "influenceId": "influence_982e25a428c5202a01",
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "npc_offscreen_action",
+        "summary": "Mara Vell agit hors champ : fait prévenir un parent du témoin (si le temps passe).",
+        "actorId": "npc_widow",
+        "atMinute": 360,
+        "influenceId": "influence_7e0b0b2b851785c9fb",
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "world_time_advanced",
+        "summary": "Le temps du monde avance de 240 minutes.",
+        "fromMinute": 360,
+        "toMinute": 600,
+        "reason": "repos, surveillance et travail prolongé sur place",
+        "source": "scene_transition",
+        "frontEvents": [
+          {
+            "kind": "front_offscreen_progress",
+            "summary": "Le bureau des scellés progresse hors champ : efface les traces administratives.",
+            "frontId": "front_sealed-office",
+            "progress": 2,
+            "atMinute": 600,
+            "visibility": "gm_only"
+          },
+          {
+            "kind": "front_offscreen_progress",
+            "summary": "La garde du pont progresse hors champ : isole les témoins gênants.",
+            "frontId": "front_bridge-watch",
+            "progress": 2,
+            "atMinute": 600,
+            "visibility": "gm_only"
+          }
+        ],
+        "npcEvents": [],
+        "activatedInfluences": []
+      },
+      {
+        "kind": "front_offscreen_progress",
+        "summary": "Le bureau des scellés progresse hors champ : efface les traces administratives.",
+        "frontId": "front_sealed-office",
+        "progress": 2,
+        "atMinute": 600,
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "front_offscreen_progress",
+        "summary": "La garde du pont progresse hors champ : isole les témoins gênants.",
+        "frontId": "front_bridge-watch",
+        "progress": 2,
+        "atMinute": 600,
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "world_time_advanced",
+        "summary": "Le temps du monde avance de 900 minutes.",
+        "fromMinute": 600,
+        "toMinute": 1500,
+        "reason": "retour après la marée et les démarches",
+        "source": "scene_transition",
+        "frontEvents": [
+          {
+            "kind": "front_offscreen_progress",
+            "summary": "Le bureau des scellés progresse hors champ : efface les traces administratives.",
+            "frontId": "front_sealed-office",
+            "progress": 3,
+            "atMinute": 1500,
+            "visibility": "gm_only"
+          },
+          {
+            "kind": "front_offscreen_progress",
+            "summary": "Le bureau des scellés progresse hors champ : efface les traces administratives.",
+            "frontId": "front_sealed-office",
+            "progress": 4,
+            "atMinute": 1500,
+            "visibility": "gm_only"
+          },
+          {
+            "kind": "front_offscreen_progress",
+            "summary": "La garde du pont progresse hors champ : isole les témoins gênants.",
+            "frontId": "front_bridge-watch",
+            "progress": 3,
+            "atMinute": 1500,
+            "visibility": "gm_only"
+          },
+          {
+            "kind": "front_offscreen_progress",
+            "summary": "La garde du pont progresse hors champ : isole les témoins gênants.",
+            "frontId": "front_bridge-watch",
+            "progress": 4,
+            "atMinute": 1500,
+            "visibility": "gm_only"
+          }
+        ],
+        "npcEvents": [
+          {
+            "kind": "npc_offscreen_action",
+            "summary": "Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).",
+            "actorId": "npc_clerk",
+            "atMinute": 1500,
+            "influenceId": "influence_365c8f260f8691644e",
+            "visibility": "gm_only"
+          },
+          {
+            "kind": "npc_offscreen_action",
+            "summary": "Mara Vell agit hors champ : fait prévenir un parent du témoin (si le temps passe).",
+            "actorId": "npc_widow",
+            "atMinute": 1500,
+            "influenceId": "influence_c38e47af735c0d87e2",
+            "visibility": "gm_only"
+          }
+        ],
+        "activatedInfluences": []
+      },
+      {
+        "kind": "front_offscreen_progress",
+        "summary": "Le bureau des scellés progresse hors champ : efface les traces administratives.",
+        "frontId": "front_sealed-office",
+        "progress": 3,
+        "atMinute": 1500,
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "front_offscreen_progress",
+        "summary": "Le bureau des scellés progresse hors champ : efface les traces administratives.",
+        "frontId": "front_sealed-office",
+        "progress": 4,
+        "atMinute": 1500,
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "front_offscreen_progress",
+        "summary": "La garde du pont progresse hors champ : isole les témoins gênants.",
+        "frontId": "front_bridge-watch",
+        "progress": 3,
+        "atMinute": 1500,
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "front_offscreen_progress",
+        "summary": "La garde du pont progresse hors champ : isole les témoins gênants.",
+        "frontId": "front_bridge-watch",
+        "progress": 4,
+        "atMinute": 1500,
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "npc_offscreen_action",
+        "summary": "Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe).",
+        "actorId": "npc_clerk",
+        "atMinute": 1500,
+        "influenceId": "influence_365c8f260f8691644e",
+        "visibility": "gm_only"
+      },
+      {
+        "kind": "npc_offscreen_action",
+        "summary": "Mara Vell agit hors champ : fait prévenir un parent du témoin (si le temps passe).",
+        "actorId": "npc_widow",
+        "atMinute": 1500,
+        "influenceId": "influence_c38e47af735c0d87e2",
+        "visibility": "gm_only"
+      }
+    ]
+  },
+  "persistentOriginElementCount": 1,
+  "expiredElementCount": 5,
+  "canonicalEventKinds": [
+    "legacy_snapshot_import",
+    "consequence_location_state",
+    "world_time_advanced",
+    "consequence_npc_status",
+    "consequence_npc_status",
+    "scene_transitioned",
+    "consequence_location_state",
+    "front_offscreen_progress",
+    "front_offscreen_progress",
+    "npc_offscreen_action",
+    "npc_offscreen_action",
+    "world_time_advanced",
+    "consequence_npc_status",
+    "consequence_npc_status",
+    "scene_transitioned",
+    "consequence_location_state",
+    "front_offscreen_progress",
+    "front_offscreen_progress",
+    "world_time_advanced",
+    "consequence_npc_status",
+    "scene_transitioned",
+    "consequence_location_state",
+    "front_offscreen_progress",
+    "front_offscreen_progress",
+    "front_offscreen_progress",
+    "front_offscreen_progress",
+    "npc_offscreen_action",
+    "npc_offscreen_action",
+    "world_time_advanced",
+    "consequence_npc_status",
+    "consequence_npc_status",
+    "scene_transitioned",
+    "consequence_location_state"
+  ],
+  "promptFrame": "Inter-scene world continuity (canonical support, not a script):\ntime=Day 2 · 09:00; scene=scene_0005; place=Archives du Pont; visitCount=2\nsurviving place elements=Le loquet forcé de la fenêtre des archives laisse un accès latéral.\nNPCs present=Iven Dask\nNPCs known elsewhere=Mara Vell@Entrepôt de la Rive\nactive influences=Iven Dask agit hors champ : déplace un registre compromettant (si le temps passe). | La fenêtre latérale des archives ne ferme plus correctement.\noff-screen fronts=Le bureau des scellés progress=4 | La garde du pont progress=4\noptional threads surviving=Le loquet forcé de la fenêtre des archives laisse un accès latéral. | Une conséquence persistante propre à Pension de la Veuve reste après le passage | Une conséquence persistante propre à Entrepôt de la Rive reste après le passage | Une conséquence persistante propre à Entrepôt de la Rive reste après le passage\nUse only observable consequences in public narration. Hidden front/NPC movements remain backstage until they produce a perceptible sign. Time, absence, decay, and prior player-caused changes must remain coherent.",
+  "publicBundle": {
+    "version": "world_continuity_runtime_v1",
+    "clock": {
+      "elapsedMinutes": 1500,
+      "dayIndex": 2,
+      "minuteOfDay": 540,
+      "hour": 9,
+      "minute": 0,
+      "timeOfDay": "morning",
+      "label": "Day 2 · 09:00"
+    },
+    "currentScene": {
+      "sceneId": "scene_0005",
+      "sequence": 5,
+      "locationId": "archives_du_pont",
+      "locationName": "Archives du Pont",
+      "objective": "Comprendre les suppressions de registres.",
+      "danger": "La fermeture administrative approche."
+    },
+    "currentLocation": {
+      "visitCount": 2,
+      "publicElements": [
+        {
+          "id": "detail_persistent_scene_opening",
+          "summary": "Le loquet forcé de la fenêtre des archives laisse un accès latéral.",
+          "persistence": "persistent"
+        }
+      ],
+      "activeInfluences": [
+        {
+          "kind": "physical_consequence",
+          "summary": "La fenêtre latérale des archives ne ferme plus correctement."
+        }
+      ]
+    },
+    "presentNpcs": [
+      {
+        "actorId": "npc_clerk",
+        "actorName": "Iven Dask",
+        "presence": "present"
+      }
+    ],
+    "lastTransition": {
+      "publicText": "Le temps avance de 15 heures. Vous revenez à Archives du Pont — Jour 2 · 09:00.\n\nLe lieu porte encore ces conséquences : Archives du Pont reste dans l’état suivant : fouillé et dérangé; l’accès reste possible; La fenêtre latérale des archives ne ferme plus correctement. Certains éléments restent disponibles : Le loquet forcé de la fenêtre des archives laisse un accès latéral. Sont présents : Iven Dask.",
+      "elapsedMinutes": 900,
+      "firstVisit": false,
+      "locationChanged": true,
+      "locationName": "Archives du Pont"
+    },
+    "hiddenRuntimeByDesign": true
+  },
+  "publicLeakChecks": {
+    "frontsAbsent": true,
+    "backgroundEventsAbsent": true,
+    "gmOnlyFrontDriveAbsent": true
+  }
+}

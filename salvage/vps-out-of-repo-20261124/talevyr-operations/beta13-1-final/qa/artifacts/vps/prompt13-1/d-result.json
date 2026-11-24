@@ -1,0 +1,61 @@
+{
+  "modules": {
+    "main": "/opt/Talevyr-beta-13-1/main.py",
+    "branch_demo.engine": "/opt/Talevyr-beta-13-1/branch_demo/engine.py",
+    "branch_demo.router": "/opt/Talevyr-beta-13-1/branch_demo/router.py",
+    "branch_demo.memory_cluster": "/opt/Talevyr-beta-13-1/branch_demo/memory_cluster.py"
+  },
+  "calls": [
+    {
+      "process": 1283930,
+      "mode": "create",
+      "step": "probe"
+    },
+    {
+      "process": 1283930,
+      "mode": "create",
+      "step": "enrich_or_replace_scenario_plan"
+    },
+    {
+      "process": 1283930,
+      "mode": "create",
+      "step": "refine_npc_and_cast"
+    },
+    {
+      "process": 1284164,
+      "mode": "interrupt",
+      "step": "probe"
+    },
+    {
+      "process": 1284164,
+      "mode": "interrupt",
+      "step": "refine_npc_and_cast"
+    },
+    {
+      "process": 1284164,
+      "mode": "interrupt",
+      "step": "write_opening_frame"
+    },
+    {
+      "process": 1284375,
+      "mode": "resume",
+      "step": "write_opening_frame"
+    },
+    {
+      "process": 1284375,
+      "mode": "resume",
+      "step": "probe"
+    },
+    {
+      "process": 1284375,
+      "mode": "resume",
+      "step": "probe"
+    }
+  ],
+  "status": "passed",
+  "firstAction": {
+    "actorId": "player_human_1",
+    "text": "Je me repose un moment pour reprendre mon souffle."
+  },
+  "process": 1284375
+}

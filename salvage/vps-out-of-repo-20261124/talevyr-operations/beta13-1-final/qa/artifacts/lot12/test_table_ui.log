@@ -1,0 +1,15 @@
+✔ host handoff without a player capability asks to join instead of polling protected views (2.000036ms)
+✔ activity starts and finishes without undeclared viewData / syncData (2.091724ms)
+✔ a rapid second submit issues only one command (1.459841ms)
+✔ accepting a declaration clears only the submitted text (0.843241ms)
+✔ successful submission clears the unchanged draft (0.66988ms)
+✔ failed submission keeps the text and releases the send lock (0.910312ms)
+✔ a requested roll cannot be submitted twice while waiting (1.068952ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.950492
