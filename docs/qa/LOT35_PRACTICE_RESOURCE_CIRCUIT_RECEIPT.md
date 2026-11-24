@@ -56,4 +56,4 @@ pytest tests/test_lot35_practice_resource_circuit.py \
 
 ## SHA testé
 
-*(renseigné après commit)*
+`f7e771828fd47bbd88505d1a96177112fe4b10ce` (poussé sur PR #41).
