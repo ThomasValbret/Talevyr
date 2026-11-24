@@ -46,4 +46,4 @@ pytest tests/test_lot34_practice_campaign_play.py \
 
 ## SHA testé
 
-*(renseigné après commit)*
+`dd7711836bf0019a075748d7c95a21dc216c79ec` (poussé sur PR #41).
