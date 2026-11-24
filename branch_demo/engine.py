@@ -13321,6 +13321,13 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
                 contradicts = any(tok in gm_low for tok in (
                     'pratique collective change', 'liste ouverte', 'practice changes',
                 ))
+            elif kind in {'request_commitment', 'promise', 'practice_shift'} and decision in {
+                'initiative', 'initiative_only',
+            }:
+                contradicts = any(tok in gm_low for tok in (
+                    's’engage', "s'engage", 'pratique collective change', 'commits',
+                    'accepte et',
+                ))
             elif kind in {'request_commitment', 'promise'} and decision in {'accept', 'accepted', 'private_commitment'}:
                 contradicts = any(tok in gm_low for tok in (
                     'refuse', 'aucun engagement', 'n’obtient', "n'obtient", 'no commitment',

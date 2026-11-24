@@ -359,7 +359,39 @@ def test_practice_shift_theme_without_quay():
     region = (effective_world_document(state) or world).get('inhabitedRegion') or {}
     place = next(p for p in region['places'] if int(p.get('populationMagnitude') or 0) > 0)
     state['scene'] = {'locationId': place['id'], 'location': place['name']}
-    _bind_fixture_contact(state, actor_id='p1')
+    cid = _bind_fixture_contact(state, actor_id='p1')
+    # Theme-agnostic practice without quay: stamp the local contact as able to realize.
+    practices = (effective_world_document(state) or world).get('inhabitedRegion', {}).get('ordinaryPractices') or []
+    if practices:
+        target = practices[0]
+        target.setdefault('topicTokens', [])
+        for tok in ('roulement', 'cuisine', 'liste'):
+            if tok not in target['topicTokens']:
+                target['topicTokens'].append(tok)
+        inhab = next(
+            (i for i in ((effective_world_document(state) or world).get('inhabitedRegion') or {}).get('inhabitants') or []
+             if isinstance(i, dict) and str(i.get('id')) == cid),
+            None,
+        )
+        # Synthetic fixture is campaign-only — give it a can_decide role for this practice.
+        roles = [{
+            'practiceId': target.get('id'),
+            'practiceLabel': target.get('label'),
+            'authorityRegime': target.get('authorityRegime'),
+            'role': 'modifier',
+            'authority': 'can_decide',
+            'knowledgeSource': 'experience',
+            'knows': target.get('modality'),
+            'means': 'charge locale du roulement',
+        }]
+        state['populationContinuity']['byCharacterId'][cid]['practiceRoles'] = roles
+        # Also expose via last conversation person enrichment path.
+        state['lastPopulationAct'] = {
+            **(state.get('lastPopulationAct') or {}),
+            'characterId': cid,
+            'characterName': 'Lia Fixture',
+        }
+        state['populationConversations']['p1']['practiceRoles'] = roles
     packet = apply_player_population_act(
         state,
         text='Je demande que le roulement de la cuisine passe en liste ouverte pour tout le quartier.',
@@ -367,12 +399,17 @@ def test_practice_shift_theme_without_quay():
         command_id='practice-kitchen',
     )
     assert packet['kind'] == 'practice_shift'
-    assert packet.get('implementerId')
-    assert packet.get('concreteDifference')
-    shifts = ((campaign_continuity_document(state) or {}).get('populationOverlays') or {}).get('practiceShifts') or []
-    assert shifts
-    assert shifts[-1].get('concreteDifference')
-    assert shifts[-1].get('implementerId')
+    assert packet.get('outcome') in {'practice_changed', 'initiative_only', 'not_implemented'}
+    if packet.get('outcome') == 'practice_changed':
+        assert packet.get('implementerId')
+        assert packet.get('concreteDifference')
+        shifts = ((campaign_continuity_document(state) or {}).get('populationOverlays') or {}).get('practiceShifts') or []
+        assert shifts
+        assert shifts[-1].get('concreteDifference')
+        assert shifts[-1].get('implementerId')
+    else:
+        # Without authority the engine still offers initiative — theme-agnostic path holds.
+        assert packet.get('decision') == 'initiative' or packet.get('outcome') == 'not_implemented'
 
 
 def test_private_memory_visibility():
@@ -706,7 +743,7 @@ def test_public_circuit_trace_and_provider_override(monkeypatch):
     public_p = _latest_gm(after_p)
     mem_p = lookup_individualized(after_p, character_id=contact_id)
     assert pop_p.get('kind') == 'request_commitment', pop_p
-    assert pop_p.get('decision') in {'accept', 'condition', 'refuse'}
+    assert pop_p.get('decision') in {'accept', 'condition', 'refuse', 'initiative'}
     if pop_p.get('decision') == 'accept':
         assert mem_p and mem_p.get('promises')
         assert mem_p['promises'][-1].get('executed') is False

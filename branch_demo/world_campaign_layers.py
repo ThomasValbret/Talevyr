@@ -62,6 +62,17 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
             {
                 'id': p.get('id'), 'name': p.get('name'), 'summary': p.get('summary'),
                 'tags': p.get('tags'), 'resources': p.get('resources'),
+                # Author route duration/access/use distinguish versions of the same seed.
+                'routes': [
+                    {
+                        'toPlaceId': r.get('toPlaceId') or r.get('to'),
+                        'distance': r.get('distance'),
+                        'accessCondition': r.get('accessCondition'),
+                        'ordinaryUse': r.get('ordinaryUse'),
+                        'authorProvided': r.get('authorProvided'),
+                    }
+                    for r in (p.get('routes') or []) if isinstance(r, dict)
+                ],
             }
             for p in (world_doc.get('places') or []) if isinstance(p, dict)
         ],
@@ -88,6 +99,8 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
                     'presencePattern': p.get('presencePattern'),
                     'writtenCount': p.get('writtenCount'),
                     'inhabitantIds': p.get('inhabitantIds'),
+                    'mjBriefing': p.get('mjBriefing'),
+                    'ordinaryPracticeIds': p.get('ordinaryPracticeIds'),
                 }
                 for p in ((world_doc.get('inhabitedRegion') or {}).get('places') or [])
                 if isinstance(p, dict)
@@ -97,13 +110,35 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
                     'id': p.get('id'), 'name': p.get('name'), 'placeId': p.get('placeId'),
                     'occupation': p.get('occupation'), 'ties': p.get('ties'),
                     'observed': p.get('observed'), 'personalInterest': p.get('personalInterest'),
+                    'practiceRoles': p.get('practiceRoles'),
                 }
                 for p in ((world_doc.get('inhabitedRegion') or {}).get('inhabitants') or [])
+                if isinstance(p, dict)
+            ],
+            'ordinaryPractices': [
+                {
+                    'id': p.get('id'), 'key': p.get('key'), 'label': p.get('label'),
+                    'placeId': p.get('placeId'), 'authorityRegime': p.get('authorityRegime'),
+                    'modality': p.get('modality'),
+                    'knownBy': p.get('knownBy'), 'canModify': p.get('canModify'),
+                    'whatChanged': p.get('whatChanged'),
+                }
+                for p in ((world_doc.get('inhabitedRegion') or {}).get('ordinaryPractices') or [])
                 if isinstance(p, dict)
             ],
             'milieu': (world_doc.get('inhabitedRegion') or {}).get('milieu'),
         } if isinstance(world_doc.get('inhabitedRegion'), dict) else None,
         'presentState': world_doc.get('presentState'),
+        'playableRegion': {
+            'link': {
+                'id': ((world_doc.get('playableRegion') or {}).get('link') or {}).get('id'),
+                'ordinaryUse': ((world_doc.get('playableRegion') or {}).get('link') or {}).get('ordinaryUse'),
+                'travel': ((world_doc.get('playableRegion') or {}).get('link') or {}).get('travel'),
+                'travelProvenance': ((world_doc.get('playableRegion') or {}).get('link') or {}).get('travelProvenance'),
+                'travelSource': ((world_doc.get('playableRegion') or {}).get('link') or {}).get('travelSource'),
+            },
+            'localPractice': (world_doc.get('playableRegion') or {}).get('localPractice'),
+        } if isinstance(world_doc.get('playableRegion'), dict) else None,
     }
     raw = json.dumps(_canonical(slice_), ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(raw.encode('utf-8')).hexdigest()

@@ -1,0 +1,146 @@
+[
+  {
+    "phase": "seek",
+    "declaration": "Je cherche quelqu’un qui connaît les tours et l’allocation ici.",
+    "public": "MJ IA n’a pas compris. Peux-tu répéter en précisant ce que tu fais, demandes ou désignes ?",
+    "populationAct": {
+      "outcome": null,
+      "characterId": null,
+      "characterName": null,
+      "publicHint": null
+    },
+    "worldPractice": {
+      "id": "practice.world-voidfront-mesh-a6d-livelihood-rota-place-world-voidfront-me.fbf63132c8",
+      "label": "tours et allocation des ressources locales",
+      "authorityRegime": "hierarchical_institution",
+      "modality": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
+      "whatChanged": {
+        "text": "Événement encore cité : une panne de pression encore citée quand on négocie un créneau.",
+        "when": "encore cité localement",
+        "why": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
+      }
+    }
+  },
+  {
+    "phase": "variant_witness_ask",
+    "declaration": "Qui tient les tours ici ?",
+    "rawResponse": "MJ IA n’a pas compris. Peux-tu répéter en précisant ce que tu fais, demandes ou désignes ?",
+    "engine": {
+      "outcome": null,
+      "practiceId": null,
+      "knowledgeSource": null,
+      "redirectTo": null,
+      "publicHint": null
+    },
+    "worldFact": {
+      "characterId": "char.world-voidfront-mesh-a6d7d64656-gen-engineer.e2ccf7ff1f",
+      "characterName": "Roath Pillkoam",
+      "role": "knower",
+      "authority": "knows_only",
+      "knowledgeSource": "experience",
+      "knows": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
+    }
+  },
+  {
+    "phase": "variant_witness_change",
+    "declaration": "Je demande que tours et allocation des ressources locales passe en liste ouverte pour tout le lieu.",
+    "rawResponse": "Roath Pillkoam sait peut-être, mais ne peut pas décider. Iel propose : accompagner le PJ, réunir d’autres habitants, négocier avec un proche. Aucun changement collectif n’est encore en vigueur.",
+    "engine": {
+      "outcome": "initiative_only",
+      "decision": "initiative",
+      "capacity": {
+        "wantsTo": true,
+        "canPromise": false,
+        "canRealize": false,
+        "authority": "initiative_only",
+        "authorityRegime": "hierarchical_institution",
+        "means": "peut accompagner, réunir des voisins ou négocier avec un proche",
+        "needsAgreementFrom": "char.world-voidfront-mesh-a6d7d64656-dr-ilex-mora.9b7cde4174",
+        "needsAgreementName": "Dr. Ilex Mora",
+        "initiatives": [
+          "accompany",
+          "gather_neighbours",
+          "negotiate_relative"
+        ],
+        "practiceId": "practice.world-voidfront-mesh-a6d-livelihood-rota-place-world-voidfront-me.fbf63132c8",
+        "practiceLabel": "tours et allocation des ressources locales",
+        "knows": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
+      },
+      "publicHint": "Roath Pillkoam sait peut-être, mais ne peut pas décider. Iel propose : accompagner le PJ, réunir d’autres habitants, négocier avec un proche. Aucun changement collectif n’est encore en vigueur."
+    },
+    "firstPlayerDifference": "initiative_without_collective_change",
+    "thirdPartyObserves": null
+  },
+  {
+    "phase": "two_seats_confidence",
+    "seat1Sees": 1,
+    "seat2Sees": 0
+  },
+  {
+    "phase": "variant_actor_change",
+    "declaration": "Je demande que tours et allocation des ressources locales passe en liste ouverte pour tout le lieu.",
+    "rawResponse": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé.",
+    "engine": {
+      "outcome": "practice_changed",
+      "decision": "realize",
+      "concreteDifference": "La liste des passages devient consultable sans passe-droit.",
+      "capacity": {
+        "wantsTo": true,
+        "canPromise": true,
+        "canRealize": true,
+        "authority": "can_decide",
+        "authorityRegime": "hierarchical_institution",
+        "means": "",
+        "needsAgreementFrom": "",
+        "needsAgreementName": "",
+        "initiatives": [],
+        "practiceId": "practice.world-voidfront-mesh-a6d-livelihood-rota-place-world-voidfront-me.fbf63132c8",
+        "practiceLabel": "tours et allocation des ressources locales",
+        "knows": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
+      },
+      "publicHint": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé."
+    },
+    "firstPlayerDifference": "collective_practice_changed",
+    "thirdPartyObserves": "La liste des passages devient consultable sans passe-droit.",
+    "worldFactExplainingDivergence": {
+      "witnessAuthority": "initiative_only/knows_only",
+      "actorAuthority": "can_decide",
+      "practiceId": "practice.world-voidfront-mesh-a6d-livelihood-rota-place-world-voidfront-me.fbf63132c8",
+      "regime": "hierarchical_institution"
+    }
+  },
+  {
+    "phase": "recipe_ask",
+    "declaration": "Qui change le linge ?",
+    "rawResponse": "Pleien Dreijoark connaît les modalités de « soins et linge du foyer » par le foyer : Dans le foyer, le linge et les soins suivent le rythme de : réparation de modules et échange de pièces détachées.",
+    "engine": {
+      "kind": "ask_info",
+      "outcome": "answered",
+      "practiceId": "practice.world-voidfront-mesh-a6d-household-care-place-world-voidfront-me.4bc9772619",
+      "publicHint": "Pleien Dreijoark connaît les modalités de « soins et linge du foyer » par le foyer : Dans le foyer, le linge et les soins suivent le rythme de : réparation de modules et échange de pièces détachées."
+    }
+  },
+  {
+    "phase": "recipe_ask",
+    "declaration": "Je lui demande l’heure",
+    "rawResponse": "MJ IA n’a pas compris. Peux-tu répéter en précisant ce que tu fais, demandes ou désignes ?",
+    "engine": {
+      "kind": "ask_info",
+      "outcome": "answered",
+      "practiceId": "practice.world-voidfront-mesh-a6d-household-care-place-world-voidfront-me.4bc9772619",
+      "publicHint": "Pleien Dreijoark connaît les modalités de « soins et linge du foyer » par le foyer : Dans le foyer, le linge et les soins suivent le rythme de : réparation de modules et échange de pièces détachées."
+    }
+  },
+  {
+    "phase": "save_resume_next_scenario",
+    "remembered": true,
+    "practiceShiftsKept": true,
+    "worldContentUnchanged": true,
+    "fingerprintUnchanged": true
+  },
+  {
+    "phase": "reuse_b_autonomous",
+    "bMatches": true,
+    "autoMatches": true
+  }
+]
