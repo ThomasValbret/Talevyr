@@ -2133,6 +2133,10 @@ def api_play_action(
     x_expected_revision: int | None = Header(default=None, alias='X-Expected-Revision'),
 ):
     try:
+        payload = body.model_dump()
+        # Attach the authoritative command id so population decisions bind actor+command.
+        if x_command_id and not payload.get('commandId'):
+            payload['commandId'] = str(x_command_id).strip()
         return _execute_session_command_http(
             session_id,
             command_id=x_command_id,
@@ -2142,7 +2146,7 @@ def api_play_action(
             required_scope='command:action',
             actor_id=body.actorId.strip(),
             effect_kind='intent_pipeline',
-            handler=lambda: submit_action(session_id, body.model_dump()),
+            handler=lambda: submit_action(session_id, payload),
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc

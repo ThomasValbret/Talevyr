@@ -13224,7 +13224,7 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
     pop_pre = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else {}
     # Population acts (seek / ask / commitment / practice) are resolved by footing & continuity, not a prior contested roll.
     _POP_KINDS = {
-        'seek_contact', 'ask_info', 'request_commitment', 'promise',
+        'seek_contact', 'ask_info', 'consult_or_exercise', 'request_commitment', 'promise',
         'refusal_or_abstention', 'practice_shift',
     }
     if pop_pre.get('kind') in _POP_KINDS:
@@ -13339,7 +13339,7 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
                 contradicts = any(tok in gm_low for tok in (
                     's’engage', "s'engage", 'promet', 'accepte', 'commits', 'promise',
                 ))
-            elif kind == 'ask_info':
+            elif kind in {'ask_info', 'consult_or_exercise'}:
                 contradicts = any(tok in gm_low for tok in (
                     'pratique collective change', 'liste ouverte', 'practice changes',
                 ))
@@ -13359,13 +13359,13 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
                 or not str(gm_text or '').strip()
                 or str(gm_text or '').strip() in {'La routine du lieu continue.', 'The local routine continues.'}
                 or kind in {
-                    'seek_contact', 'ask_info', 'request_commitment', 'promise',
+                    'seek_contact', 'ask_info', 'consult_or_exercise', 'request_commitment', 'promise',
                     'refusal_or_abstention', 'practice_shift',
                 }
             ):
                 # Prefer engine-established facts; keep provider colour only when it agrees.
                 if contradicts or kind in {
-                    'ask_info', 'request_commitment', 'promise',
+                    'ask_info', 'consult_or_exercise', 'request_commitment', 'promise',
                     'refusal_or_abstention', 'practice_shift',
                 }:
                     gm_text = hint
@@ -15465,7 +15465,7 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
             }
             # Population footing is resolved by the engine, not by a prior contested roll.
             if early_pop.get('kind') in {
-                'seek_contact', 'ask_info', 'request_commitment', 'promise',
+                'seek_contact', 'ask_info', 'consult_or_exercise', 'request_commitment', 'promise',
                 'refusal_or_abstention', 'practice_shift',
             }:
                 arbitration_decision = deepcopy(arbitration_decision)
@@ -15477,15 +15477,31 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
                     'decision': early_pop.get('decision'),
                     'publicHint': early_pop.get('publicHint'),
                 }
+                suggested_roll = arbitration_decision.get('suggestedRoll') if isinstance(arbitration_decision.get('suggestedRoll'), dict) else {}
+                suggested_roll_id = str(suggested_roll.get('id') or suggested_roll.get('requestId') or '')
                 arbitration_decision.pop('suggestedRoll', None)
                 state['lastArbitrationDecision'] = deepcopy(arbitration_decision)
                 resolved_action_hint_override = 'freeform'
-                # Do not leave a dangling roll request that would block the next speech act.
+                # Drop only rolls for this declaration (command / suggested); keep unrelated pending rolls.
                 try:
                     pending_rows = _pending_roll_requests(state)
+                    cmd = str(payload.get('commandId') or player_intent.get('commandId') or '')
+                    act_key = str(early_pop.get('actKey') or '')
+
+                    def _related_to_this_act(row: dict) -> bool:
+                        if str(row.get('actorId') or '') != str(actor_id or ''):
+                            return False
+                        if cmd and str(row.get('commandId') or '') == cmd:
+                            return True
+                        if act_key and str(row.get('actKey') or row.get('requestId') or '') == act_key:
+                            return True
+                        if suggested_roll_id and str(row.get('id') or row.get('requestId') or '') == suggested_roll_id:
+                            return True
+                        return False
+
                     pending_rows[:] = [
                         row for row in pending_rows
-                        if not isinstance(row, dict) or str(row.get('actorId') or '') != str(actor_id or '')
+                        if not isinstance(row, dict) or not _related_to_this_act(row)
                     ]
                 except Exception:
                     pass
@@ -15507,7 +15523,13 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
         return {'sessionId': session_id, 'projectId': bundle['projectId'], 'projectName': bundle['projectName'], 'state': state}
 
-    if actor_type == 'human' and any(r.get('actorId') == actor_id for r in _pending_roll_requests(state)):
+    # Population footing (seek / consult / ask / practice) may proceed while an unrelated
+    # pending roll for the same actor still waits — only clear rolls tied to this declaration.
+    _pop_resolved = isinstance(early_pop, dict) and early_pop.get('kind') in {
+        'seek_contact', 'ask_info', 'consult_or_exercise', 'request_commitment', 'promise',
+        'refusal_or_abstention', 'practice_shift',
+    }
+    if actor_type == 'human' and not _pop_resolved and any(r.get('actorId') == actor_id for r in _pending_roll_requests(state)):
         raise ValueError('Votre tentative attend un jet. Lancez les dés sur le plateau, ou retirez-la avec « Tour fini ». Vous pouvez toujours parler ou poser une question privée.')
     from branch_demo.social_opposition import pending as pending_oppositions
     if pending_oppositions(state):

@@ -817,6 +817,8 @@ def _build_ordinary_practices(
             tokens = list(dict.fromkeys(tokens + ['echange', 'échange', 'voisin', 'contre']))
         elif cand.get('kind') == 'household':
             tokens = list(dict.fromkeys(tokens + ['foyer', 'entretien', 'famille', 'maison']))
+        # Keep short resource nouns and use-verbs so « arroser » still finds the water practice.
+        tokens = list(dict.fromkeys(tokens + _resource_use_tokens(what + ' ' + how)))
 
         lived_by = [{
             'characterId': p.get('id'), 'characterName': p.get('name'),
@@ -952,6 +954,7 @@ def _build_ordinary_practices(
                     'initiatives': ['accompany', 'gather_neighbours', 'negotiate_relative'],
                 })
 
+        resource_summary = _resource_summary(what or how, french=french)
         practices.append({
             'id': practice_id,
             'key': cand['key'],
@@ -959,6 +962,9 @@ def _build_ordinary_practices(
             'label': label,
             'modality': how[:320],
             'whatMatters': what[:240],
+            'resourceSummary': resource_summary,
+            'accessMode': 'mediated',  # initial: authority mediates; campaign may open a register
+            'registerOpen': False,
             'placeId': pid,
             'placeName': place.get('name'),
             'authorityRegime': regime,
@@ -2078,6 +2084,65 @@ def _normalize_act_text(text: str) -> str:
     return str(text or '').casefold().replace("'", ' ').replace('’', ' ')
 
 
+def _resource_use_tokens(blob: str) -> list[str]:
+    """Use-verbs and short nouns derived from a resource description (theme-agnostic)."""
+    low = _normalize_act_text(blob)
+    out: list[str] = []
+    pairs = (
+        (('eau', 'irrig', 'jardin', 'culture', 'arro'), ('eau', 'arroser', 'arrosage', 'tour', 'tours')),
+        (('air', 'pression', 'respir', 'cycle'), ('air', 'pression', 'respirer', 'relève', 'releve')),
+        (('créneau', 'creneau', 'passage', 'sas', 'fenêtre', 'fenetre'),
+         ('creneau', 'créneau', 'passage', 'fenetre', 'fenêtre', 'horaire')),
+        (('registre', 'crédit', 'credit', 'invitation'), ('registre', 'credits', 'crédits', 'liste')),
+        (('ration', 'main-d', 'oeuvre', 'œuvre'), ('ration', 'tour', 'tours', 'maindoeuvre')),
+    )
+    for needles, extras in pairs:
+        if any(n in low for n in needles):
+            out.extend(extras)
+    # Keep significant short nouns (≥3) that _tokens_from would drop.
+    for tok in low.replace(':', ' ').split():
+        if 3 <= len(tok) <= 4 and tok not in {'les', 'des', 'une', 'aux', 'qui', 'que', 'par', 'pour', 'avec'}:
+            out.append(tok)
+    return list(dict.fromkeys(out))
+
+
+def _resource_summary(blob: str, *, french: bool = True) -> str:
+    """Compact resource phrase kept through decision → campaign → public reply."""
+    text = str(blob or '').strip()
+    for prefix in (
+        'Ressource tenue :', 'Ils échangent :', 'Ils vivent surtout de :',
+        'Resource held:', 'They exchange:', 'They live mainly on:',
+    ):
+        if text.casefold().startswith(prefix.casefold()):
+            text = text[len(prefix):].strip()
+            break
+    # Prefer the clause after the controller verb when present.
+    for marker in ('alloue', 'tient', 'ouvre', 'ferme', 'répartit', 'allocates', 'holds'):
+        idx = text.casefold().find(marker)
+        if idx >= 0:
+            after = text[idx + len(marker):].strip(' :.—-')
+            if after:
+                text = after
+                break
+    cleaned = text.strip().rstrip('.').strip()
+    return cleaned[:160] or ('ressource locale' if french else 'local resource')
+
+
+def _is_consult_or_exercise(text: str) -> bool:
+    """Player tries to use or read a practice outcome (register, turn, watering…) — not a rewrite."""
+    low = _normalize_act_text(text)
+    if _is_practice_change_request(text) or _is_commitment_request(text) or _is_speaker_refusal(text):
+        return False
+    return any(tok in low for tok in (
+        'vais voir quand', 'voir quand je', 'quand je peux', 'quand pourrai',
+        'consulte le registre', 'consulter le registre', 'consulte la liste', 'consulter la liste',
+        'lire la liste', 'lire le registre', 'verifier mon tour', 'vérifier mon tour',
+        'mon tour', 'arroser', 'arrosage', 'utiliser mon', 'exercer mon',
+        'check my slot', 'check the roster', 'consult the register', 'when i can water',
+        'when can i', 'see when i',
+    ))
+
+
 def _is_info_question(text: str) -> bool:
     """A direct or indirect ask for information; it must not rewrite a collective practice.
 
@@ -2092,6 +2157,8 @@ def _is_info_question(text: str) -> bool:
         'rendre public', 'promet', 'engagement', 'accepte de',
     )):
         return False
+    if _is_consult_or_exercise(text):
+        return False
     if '?' in raw:
         return True
     return any(tok in low for tok in (
@@ -2099,6 +2166,7 @@ def _is_info_question(text: str) -> bool:
         'qui change', 'qui tient', 'qui s occupe', "qui s'occupe", 'who changes',
         'who keeps', 'demande qui', 'ask who', 'demande si', 'ask whether',
         'demande ce que', 'ask what',
+        'comment fonctionne', 'how does', 'how do',
     ))
 
 
@@ -2149,8 +2217,8 @@ def _is_speaker_refusal(text: str) -> bool:
 def _detect_population_act_kind(text: str) -> str:
     """Classify a declaration for population continuity.
 
-    Order matters: seek → speaker refusal → info question → commitment request →
-    practice change. Topic words (créneau, pratique, registre) alone never decide.
+    Order matters: seek → speaker refusal → consult/exercise → info question →
+    commitment request → practice change. Topic words alone never decide.
     """
     low = _normalize_act_text(text)
     if any(tok in low for tok in (
@@ -2162,6 +2230,8 @@ def _detect_population_act_kind(text: str) -> str:
         return 'seek_contact'
     if _is_speaker_refusal(text):
         return 'refusal_or_abstention'
+    if _is_consult_or_exercise(text):
+        return 'consult_or_exercise'
     if _is_info_question(text):
         return 'ask_info'
     if _is_commitment_request(text):
@@ -2221,28 +2291,234 @@ def _bind_conversation(
     }
 
 
-def _concrete_practice_difference(shift_text: str, *, language: str = 'fr') -> str:
+def _concrete_practice_difference(
+    shift_text: str,
+    *,
+    practice: dict[str, Any] | None = None,
+    language: str = 'fr',
+) -> str:
+    """Public effect of a reform — keeps the practice's resource, never a generic placeholder."""
     low = _normalize_act_text(shift_text)
     french = str(language).lower().startswith('fr')
-    if 'liste ouverte' in low or 'open the list' in low or 'open the roster' in low:
+    resource = ''
+    if isinstance(practice, dict):
+        resource = str(
+            practice.get('resourceSummary')
+            or _resource_summary(
+                str(practice.get('whatMatters') or practice.get('modality') or ''),
+                french=french,
+            )
+            or ''
+        ).strip()
+    if 'liste ouverte' in low or 'open the list' in low or 'open the roster' in low or 'ouvre la liste' in low:
+        if resource:
+            return (
+                f"Le registre d’allocation de {resource} devient consultable sans passe-droit."
+                if french else
+                f"The allocation register for {resource} becomes readable without special favour."
+            )
         return (
-            'La liste des passages devient consultable sans passe-droit.'
-            if french else 'The passage roster becomes readable without special favour.'
+            'Le registre d’allocation locale devient consultable sans passe-droit.'
+            if french else 'The local allocation register becomes readable without special favour.'
         )
     if 'roulement' in low or 'rota' in low or 'horaire' in low or 'hours' in low:
+        target = resource or ('le lieu' if french else 'the place')
         return (
-            'Le roulement affiché change pour tout le monde au même endroit.'
-            if french else 'The posted rota changes for everyone at the same place.'
+            f"Le roulement affiché pour {target} change pour tout le monde au même endroit."
+            if french else
+            f"The posted rota for {target} changes for everyone at the same place."
         )
     if 'public' in low:
+        target = resource or ('cette pratique' if french else 'this practice')
         return (
-            'Ce qui était négocié en privé se décide désormais à vue de tous.'
-            if french else 'What was privately negotiated is now settled in public view.'
+            f"Ce qui concernait {target} se décide désormais à vue de tous."
+            if french else
+            f"What concerned {target} is now settled in public view."
+        )
+    if resource:
+        return (
+            f"L’usage local de {resource} change de façon visible pour les présents."
+            if french else
+            f"Local use of {resource} changes in a way present people can notice."
         )
     return (
         'Une pratique collective locale change de façon visible pour les présents.'
         if french else 'A local collective practice changes in a way present people can notice.'
     )
+
+
+def _register_is_open(practice: dict[str, Any] | None) -> bool:
+    if not isinstance(practice, dict):
+        return False
+    if practice.get('registerOpen') or practice.get('accessMode') == 'public_register':
+        return True
+    effect = _normalize_act_text(
+        str(practice.get('publicEffect') or practice.get('modality') or '')
+    )
+    return 'consultable' in effect or 'readable without' in effect or 'registre' in effect and 'ouvert' in effect
+
+
+def _register_content_for(practice: dict[str, Any], *, french: bool = True) -> str:
+    """What a published register actually shows — derived from world facts, not invented slots."""
+    resource = str(
+        practice.get('resourceSummary')
+        or _resource_summary(str(practice.get('whatMatters') or practice.get('modality') or ''), french=french)
+        or ''
+    )
+    holder = ''
+    inst = practice.get('institution') if isinstance(practice.get('institution'), dict) else {}
+    if inst.get('name'):
+        holder = str(inst.get('name'))
+    elif practice.get('authorityRegime') == 'family':
+        holder = (practice.get('household') or {}).get('id') and 'le foyer' or 'le foyer'
+        if french:
+            holder = 'le foyer'
+        else:
+            holder = 'the household'
+    else:
+        decider = next(
+            (m for m in list(practice.get('canModify') or []) if isinstance(m, dict) and m.get('authority') == 'can_decide'),
+            None,
+        )
+        holder = str((decider or {}).get('characterName') or ('l’usage local' if french else 'local usage'))
+    place = str(practice.get('placeName') or '')
+    if french:
+        return (
+            f"tenue par {holder}"
+            f"{(' à ' + place) if place else ''} ; "
+            f"objet : {resource or practice.get('label') or 'allocation locale'} ; "
+            f"tours et disponibilités selon les conditions propres à chaque attribution."
+        )
+    return (
+        f"kept by {holder}"
+        f"{(' at ' + place) if place else ''}; "
+        f"object: {resource or practice.get('label') or 'local allocation'}; "
+        f"slots and availability follow each attribution’s own conditions."
+    )
+
+
+def _actor_allocation_slot(
+    state: dict[str, Any] | None,
+    *,
+    practice_id: str,
+    actor_id: str,
+) -> dict[str, Any] | None:
+    """Return an attributed tour/slot for this actor if campaign recorded one — else None."""
+    if not isinstance(state, dict) or not practice_id or not actor_id:
+        return None
+    from branch_demo.world_campaign_layers import campaign_continuity_document
+    continuity = campaign_continuity_document(state) or {}
+    overlays = continuity.get('populationOverlays') if isinstance(continuity.get('populationOverlays'), dict) else {}
+    slots = overlays.get('allocationSlots') if isinstance(overlays.get('allocationSlots'), dict) else {}
+    by_practice = slots.get(practice_id) if isinstance(slots.get(practice_id), dict) else {}
+    row = by_practice.get(actor_id)
+    return row if isinstance(row, dict) and row.get('slot') else None
+
+
+def _consult_or_exercise_practice(
+    state: dict[str, Any],
+    *,
+    person: dict[str, Any] | None,
+    request_text: str,
+    practices: list[dict[str, Any]],
+    actor_id: str,
+    french: bool,
+) -> dict[str, Any]:
+    """Exercise or consult a practice: open register ≠ attributed tour ≠ water availability."""
+    practice = _match_practice(request_text, practices)
+    name = str((person or {}).get('characterName') or (person or {}).get('name') or ('Ici' if french else 'Here'))
+    if not practice:
+        answer = (
+            f"{name} ne rattache pas cette demande à un usage local connu."
+            if french else f"{name} cannot tie that request to a known local usage."
+        )
+        return {
+            'outcome': 'unknown',
+            'answer': answer,
+            'publicHint': answer,
+            'allocationIntact': True,
+            'canNow': 'seek_or_clarify',
+        }
+    resource = str(
+        practice.get('resourceSummary')
+        or _resource_summary(str(practice.get('whatMatters') or practice.get('modality') or ''), french=french)
+        or practice.get('label')
+        or ''
+    )
+    open_reg = _register_is_open(practice)
+    slot = _actor_allocation_slot(state, practice_id=str(practice.get('id') or ''), actor_id=actor_id)
+    authority_name = ''
+    inst = practice.get('institution') if isinstance(practice.get('institution'), dict) else {}
+    if inst.get('name'):
+        authority_name = str(inst.get('name'))
+    else:
+        decider = next(
+            (m for m in list(practice.get('canModify') or []) if isinstance(m, dict) and m.get('authority') == 'can_decide'),
+            None,
+        )
+        authority_name = str((decider or {}).get('characterName') or name)
+
+    if open_reg:
+        content = _register_content_for(practice, french=french)
+        if slot:
+            answer = (
+                f"Le registre de {resource} est consultable ({content}). "
+                f"Votre tour attribué : {slot.get('slot')}. "
+                f"La disponibilité de la ressource reste soumise à ses propres conditions."
+                if french else
+                f"The register for {resource} is readable ({content}). "
+                f"Your attributed slot: {slot.get('slot')}. "
+                f"Resource availability still follows its own conditions."
+            )
+            can_now = 'use_attributed_slot'
+        else:
+            answer = (
+                f"Le registre d’allocation de {resource} est consultable : {content} "
+                f"Aucun tour ne vous y est attribué. Vous pouvez demander une attribution "
+                f"ou négocier, sans que la consultation seule change l’allocation."
+                if french else
+                f"The allocation register for {resource} is readable: {content} "
+                f"No slot is attributed to you. You may request an attribution or negotiate; "
+                f"consulting alone does not change the allocation."
+            )
+            can_now = 'request_attribution_or_negotiate'
+        return {
+            'outcome': 'register_readable',
+            'answer': answer,
+            'publicHint': answer,
+            'practiceId': practice.get('id'),
+            'resourceSummary': resource,
+            'registerOpen': True,
+            'slotAttributed': bool(slot),
+            'slot': slot,
+            'allocationIntact': True,
+            'canNow': can_now,
+            'worldFact': str(practice.get('whatMatters') or practice.get('modality') or '')[:240],
+        }
+
+    # Initial mediated access — character on site still sees the rule; NPC may only know modality.
+    answer = (
+        f"L’allocation de {resource} reste sous le contrôle de {authority_name}. "
+        f"Le registre n’est pas public : pour savoir quand vous pourrez en bénéficier, "
+        f"il faut passer par cette autorité. Aucun tour ne vous est attribué."
+        if french else
+        f"Allocation of {resource} remains under {authority_name}. "
+        f"The register is not public: to learn when you may benefit, go through that authority. "
+        f"No slot is attributed to you."
+    )
+    return {
+        'outcome': 'mediated_access',
+        'answer': answer,
+        'publicHint': answer,
+        'practiceId': practice.get('id'),
+        'resourceSummary': resource,
+        'registerOpen': False,
+        'slotAttributed': False,
+        'allocationIntact': True,
+        'canNow': 'seek_authority_for_slot',
+        'authorityName': authority_name,
+        'worldFact': str(practice.get('whatMatters') or practice.get('modality') or '')[:240],
+    }
 
 
 def ordinary_practices_from_state(state: dict[str, Any] | None, world_doc: dict[str, Any] | None = None) -> list[dict[str, Any]]:
@@ -2303,8 +2579,16 @@ def apply_campaign_practice_state(
             row['changedBy'] = st.get('changedBy')
             row['campaignRevision'] = st.get('revision')
             row['currentState'] = 'changed'
+            row['effectKind'] = st.get('effectKind') or ''
+            if st.get('resourceSummary'):
+                row['resourceSummary'] = st.get('resourceSummary')
+            if st.get('accessMode') == 'public_register' or _register_is_open(row):
+                row['accessMode'] = 'public_register'
+                row['registerOpen'] = True
         else:
             row['currentState'] = 'initial'
+            row['registerOpen'] = bool(row.get('registerOpen'))
+            row['accessMode'] = row.get('accessMode') or 'mediated'
         # Witnesses who never learned of the change still hold the initial modality.
         knowers = []
         for knower in list(row.get('knownBy') or []):
@@ -2337,6 +2621,10 @@ def record_campaign_practice_current_state(
     public_effect: str,
     changed_by: str,
     implementer_id: str = '',
+    effect_kind: str = '',
+    resource_summary: str = '',
+    access_mode: str = '',
+    bump_revision: bool = True,
 ) -> dict[str, Any]:
     """Durable current practice state for the campaign (distinct from witness knowledge)."""
     from branch_demo.world_campaign_layers import ensure_campaign_continuity
@@ -2347,17 +2635,34 @@ def record_campaign_practice_current_state(
         states = {}
         overlays['practiceStates'] = states
     prior = states.get(practice_id) if isinstance(states.get(practice_id), dict) else {}
-    revision = int(prior.get('revision') or 0) + 1
+    revision = int(prior.get('revision') or 0)
+    if bump_revision:
+        revision = revision + 1
+    elif revision < 1:
+        revision = 1
+    effect = str(public_effect or prior.get('publicEffect') or '')[:320]
+    access = access_mode or prior.get('accessMode') or (
+        'public_register' if 'consultable' in effect.casefold() or 'readable without' in effect.casefold()
+        else 'mediated'
+    )
     row = {
         'practiceId': practice_id,
         'previousModality': str(previous_modality or prior.get('modality') or '')[:320],
-        'modality': str(modality or '')[:320],
-        'publicEffect': str(public_effect or '')[:320],
-        'concreteDifference': str(public_effect or '')[:320],
-        'changedBy': str(changed_by or ''),
-        'implementerId': str(implementer_id or changed_by or ''),
+        'modality': str(modality or prior.get('modality') or '')[:320],
+        'publicEffect': effect,
+        'concreteDifference': effect,
+        'effectKind': str(effect_kind or prior.get('effectKind') or '')[:80],
+        'resourceSummary': str(resource_summary or prior.get('resourceSummary') or '')[:240],
+        'accessMode': access,
+        'registerOpen': access == 'public_register',
+        'changedBy': str(changed_by or prior.get('changedBy') or ''),
+        'implementerId': str(implementer_id or changed_by or prior.get('implementerId') or ''),
         'revision': revision,
-        'changedAt': __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat().replace('+00:00', 'Z'),
+        'changedAt': (
+            prior.get('changedAt')
+            if not bump_revision and prior.get('changedAt')
+            else __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat().replace('+00:00', 'Z')
+        ),
     }
     states[practice_id] = row
     # Implementer is aware of the new state; other knowers stay outdated until told.
@@ -2403,11 +2708,19 @@ def _match_practice(question: str, practices: list[dict[str, Any]]) -> dict[str,
         tokens = [str(t).casefold() for t in (practice.get('topicTokens') or [])]
         label = _normalize_act_text(str(practice.get('label') or ''))
         modality = _normalize_act_text(str(practice.get('modality') or ''))
+        what = _normalize_act_text(str(practice.get('whatMatters') or practice.get('resourceSummary') or ''))
         score = sum(1 for tok in tokens if tok and tok in low)
         if any(tok in low for tok in label.split() if len(tok) > 4):
             score += 1
-        if any(tok in modality for tok in low.split() if len(tok) > 5):
+        if any(tok in modality or tok in what for tok in low.split() if len(tok) > 4):
             score += 1
+        # Use-verbs linked to this practice's resource (arroser ↔ eau, etc.).
+        for use_tok in _resource_use_tokens(what + ' ' + modality):
+            if use_tok and use_tok in low:
+                score += 2
+        # Prefer a practice whose register is already open when consulting a list/register.
+        if _register_is_open(practice) and any(tok in low for tok in ('registre', 'liste', 'consult', 'register', 'roster')):
+            score += 3
         if score:
             ranked.append((score, practice))
     if not ranked:
@@ -2864,6 +3177,66 @@ def apply_player_population_act(
         state['lastPopulationAct'] = packet
         return packet
 
+    practices = ordinary_practices_from_state(state, world_doc)
+
+    # On-site consult/exercise reads the current practice rule — interlocutor optional.
+    if kind == 'consult_or_exercise':
+        thread = _conversation_for_actor(state, actor_id)
+        target_id = str(thread.get('characterId') or '')
+        target_name = str(thread.get('characterName') or '')
+        person_row = lookup_individualized(state, character_id=target_id) if target_id else None
+        if not isinstance(person_row, dict):
+            person_row = {
+                'characterId': target_id or actor_id,
+                'characterName': target_name or ('sur place' if french else 'on site'),
+            }
+        consulted = _consult_or_exercise_practice(
+            state,
+            person=person_row,
+            request_text=request_text,
+            practices=practices,
+            actor_id=actor_id,
+            french=french,
+        )
+        if target_id:
+            record_population_interaction(
+                state, character_id=target_id, kind='consult',
+                text=str(consulted.get('answer') or '')[:400],
+                shared_with='private',
+                toward_actor_id=actor_id,
+                act_key=act_key,
+                recipients=[actor_id] if actor_id else [],
+            )
+            if consulted.get('practiceId') and consulted.get('registerOpen'):
+                mark_practice_awareness(
+                    state,
+                    practice_id=str(consulted.get('practiceId') or ''),
+                    character_id=target_id,
+                )
+        packet = {
+            'kind': 'consult_or_exercise',
+            'outcome': consulted.get('outcome'),
+            'characterId': target_id or None,
+            'characterName': target_name or None,
+            'answer': consulted.get('answer'),
+            'practiceId': consulted.get('practiceId'),
+            'resourceSummary': consulted.get('resourceSummary'),
+            'registerOpen': bool(consulted.get('registerOpen')),
+            'slotAttributed': bool(consulted.get('slotAttributed')),
+            'allocationIntact': True,
+            'practiceShifted': False,
+            'canNow': consulted.get('canNow'),
+            'worldFact': consulted.get('worldFact'),
+            'writtenTo': 'campaignContinuity.populationContinuity' if target_id else 'none',
+            'actorId': actor_id,
+            'requestText': request_text,
+            'actKey': act_key,
+            'commandId': str(command_id or ''),
+            'publicHint': str(consulted.get('publicHint') or ''),
+        }
+        state['lastPopulationAct'] = packet
+        return packet
+
     # Follow-ups use this speaker's conversation thread (multiplayer-safe).
     thread = _conversation_for_actor(state, actor_id)
     target_id = str(thread.get('characterId') or '')
@@ -2883,7 +3256,6 @@ def apply_player_population_act(
         'observed': '',
     }
 
-    practices = ordinary_practices_from_state(state, world_doc)
     # Enrich person_row with practiceRoles from world sheet or campaign continuity.
     if not person_row.get('practiceRoles'):
         region = world_doc.get('inhabitedRegion') if isinstance(world_doc.get('inhabitedRegion'), dict) else {}
@@ -3186,8 +3558,76 @@ def apply_player_population_act(
                 }
             state['lastPopulationAct'] = packet
             return packet
-        difference = _concrete_practice_difference(request_text, language=lang)
-        previous_modality = str((practice or {}).get('modality') or '')
+
+        difference = _concrete_practice_difference(request_text, practice=practice, language=lang)
+        practice_id = str((practice or {}).get('id') or '')
+        resource = str(
+            (practice or {}).get('resourceSummary')
+            or _resource_summary(str((practice or {}).get('whatMatters') or (practice or {}).get('modality') or ''), french=french)
+            or ''
+        )
+        # Reform already in force with a new command: keep the existing revision.
+        if practice and _register_is_open(practice) and (
+            'liste ouverte' in _normalize_act_text(request_text)
+            or 'open the list' in _normalize_act_text(request_text)
+            or 'open the roster' in _normalize_act_text(request_text)
+        ):
+            prior_state = None
+            from branch_demo.world_campaign_layers import campaign_continuity_document
+            overlays = (campaign_continuity_document(state) or {}).get('populationOverlays') or {}
+            states = overlays.get('practiceStates') if isinstance(overlays.get('practiceStates'), dict) else {}
+            prior_state = states.get(practice_id) if isinstance(states.get(practice_id), dict) else None
+            current = record_campaign_practice_current_state(
+                state,
+                practice_id=practice_id,
+                previous_modality=str((prior_state or {}).get('previousModality') or (practice or {}).get('initialModality') or ''),
+                modality=str((prior_state or {}).get('modality') or (practice or {}).get('modality') or ''),
+                public_effect=str((prior_state or {}).get('publicEffect') or difference),
+                changed_by=target_id,
+                implementer_id=target_id,
+                effect_kind='register_open',
+                resource_summary=resource,
+                access_mode='public_register',
+                bump_revision=False,
+            )
+            public = (
+                f"Cette réforme est déjà en vigueur (révision {current.get('revision')}). "
+                f"{current.get('publicEffect') or difference}"
+                if french else
+                f"That reform is already in force (revision {current.get('revision')}). "
+                f"{current.get('publicEffect') or difference}"
+            )
+            packet = {
+                'kind': 'practice_shift',
+                'outcome': 'already_in_force',
+                'decision': 'realize',
+                'characterId': target_id,
+                'characterName': target_name,
+                'practiceId': practice_id,
+                'implementerId': target_id,
+                'implementerName': target_name,
+                'concreteDifference': current.get('publicEffect') or difference,
+                'previousModality': current.get('previousModality'),
+                'currentModality': current.get('modality'),
+                'practiceState': current,
+                'revisionPreserved': True,
+                'capacity': capacity,
+                'resourceSummary': resource,
+                'writtenTo': 'campaignContinuity.populationOverlays.practiceStates',
+                'causingAct': request_text,
+                'actorId': actor_id,
+                'requestText': request_text,
+                'actKey': act_key,
+                'commandId': str(command_id or ''),
+                'publicHint': public,
+            }
+            state['lastPopulationAct'] = packet
+            return packet
+
+        previous_modality = str((practice or {}).get('initialModality') or (practice or {}).get('modality') or '')
+        # Prefer baseline modality when recording the first change.
+        if (practice or {}).get('currentState') == 'changed' and (practice or {}).get('initialModality'):
+            previous_modality = str(practice.get('initialModality') or previous_modality)
         new_modality = (
             f"{previous_modality} — désormais : {difference}"
             if previous_modality else difference
@@ -3199,7 +3639,8 @@ def apply_player_population_act(
             implementer_id=target_id,
             concrete_difference=difference,
         )
-        practice_id = str((practice or {}).get('id') or (shift or {}).get('id') or '')
+        if not practice_id:
+            practice_id = str((shift or {}).get('id') or '')
         current = record_campaign_practice_current_state(
             state,
             practice_id=practice_id,
@@ -3208,6 +3649,9 @@ def apply_player_population_act(
             public_effect=difference,
             changed_by=target_id,
             implementer_id=target_id,
+            effect_kind='register_open' if 'consultable' in difference.casefold() else 'practice_change',
+            resource_summary=resource,
+            access_mode='public_register' if 'consultable' in difference.casefold() else 'mediated',
         )
         packet = {
             'kind': 'practice_shift',
@@ -3224,6 +3668,7 @@ def apply_player_population_act(
             'currentModality': new_modality[:320],
             'practiceState': current,
             'capacity': capacity,
+            'resourceSummary': resource,
             'writtenTo': 'campaignContinuity.populationOverlays.practiceShifts|practiceStates',
             'causingAct': request_text,
             'actorId': actor_id,
