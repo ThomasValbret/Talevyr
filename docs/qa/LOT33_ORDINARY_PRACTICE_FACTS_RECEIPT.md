@@ -69,4 +69,4 @@ pytest tests/test_lot33_ordinary_practice_facts.py \
 
 ## SHA testé
 
-Renseigné au push sur la PR #41.
+`f7330c24634ddcd65911feb4c05e5b8a9d6f233e` (poussé sur PR #41).
