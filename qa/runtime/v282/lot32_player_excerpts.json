@@ -45,22 +45,22 @@
       "characterName": "Dr. Ilex Mora"
     },
     "arbitration": {
-      "decision": "accept",
-      "outcome": "accepted",
-      "publicHint": "Dr. Ilex Mora accepte et s’engage en privé envers vous. Iel veut le faire, peut le promettre et a les moyens de le réaliser. La promesse n’est pas encore exécutée."
+      "decision": "condition",
+      "outcome": "conditioned",
+      "publicHint": "Dr. Ilex Mora peut promettre sous condition : sous réserve de ses moyens et de ses priorités. Ce n’est pas encore réalisé."
     },
     "durable": {
       "promises": [
         {
-          "text": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai.",
+          "text": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai. — sous réserve de ses moyens et de ses priorités",
           "sharedWith": "private",
-          "kind": "promise",
+          "kind": "condition",
           "executed": false,
           "writtenBy": "play_act",
           "committedBy": "char.world-voidfront-mesh-824ff9a2fb-dr-ilex-mora.0395e71cc9",
           "towardActorId": "player_human_voidfront_transhuman_1_d4b",
-          "commitment": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai.",
-          "actKey": "c778a60dc3766168",
+          "commitment": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai. (sous réserve de ses moyens et de ses priorités)",
+          "actKey": "a3915e8c7d351b8c",
           "recipients": [
             "player_human_voidfront_transhuman_1_d4b"
           ]
@@ -69,29 +69,29 @@
       "refusals": [],
       "executed": false
     },
-    "public": "Dr. Ilex Mora accepte et s’engage en privé envers vous. Iel veut le faire, peut le promettre et a les moyens de le réaliser. La promesse n’est pas encore exécutée.",
+    "public": "Dr. Ilex Mora peut promettre sous condition : sous réserve de ses moyens et de ses priorités. Ce n’est pas encore réalisé.",
     "firstDiverge": "commitment_decision"
   },
   {
     "phase": "practice_shift",
     "declaration": "Je demande que la pratique des créneaux passe en liste ouverte — que ce changement tienne pour tout le quai.",
-    "publicEffect": "La liste des passages devient consultable sans passe-droit.",
+    "publicEffect": "Le registre d’allocation de la liste des invitations et des créneaux devient consultable sans passe-droit.",
     "privateExchangeRequired": false,
-    "public": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé."
+    "public": "Le registre d’allocation de la liste des invitations et des créneaux devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé."
   },
   {
     "phase": "save_resume",
     "rememberedPromises": [
       {
-        "text": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai.",
+        "text": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai. — sous réserve de ses moyens et de ses priorités",
         "sharedWith": "private",
-        "kind": "promise",
+        "kind": "condition",
         "executed": false,
         "writtenBy": "play_act",
         "committedBy": "char.world-voidfront-mesh-824ff9a2fb-dr-ilex-mora.0395e71cc9",
         "towardActorId": "player_human_voidfront_transhuman_1_d4b",
-        "commitment": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai.",
-        "actKey": "c778a60dc3766168",
+        "commitment": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai. (sous réserve de ses moyens et de ses priorités)",
+        "actKey": "a3915e8c7d351b8c",
         "recipients": [
           "player_human_voidfront_transhuman_1_d4b"
         ]
@@ -118,7 +118,7 @@
         "committedBy": "player_human_voidfront_transhuman_1_d4b",
         "towardActorId": "char.world-voidfront-mesh-824ff9a2fb-dr-ilex-mora.0395e71cc9",
         "commitment": "Je m’abstiens : je n’insiste pas et je n’obtiens aucun engagement.",
-        "actKey": "4b7966a127ff4994",
+        "actKey": "b8c7715e8c253542",
         "recipients": [
           "player_human_voidfront_transhuman_1_d4b"
         ]
@@ -140,7 +140,7 @@
         "committedBy": "player_human_voidfront_transhuman_1_d4b",
         "towardActorId": "char.world-voidfront-mesh-824ff9a2fb-dr-ilex-mora.0395e71cc9",
         "commitment": "Je ne promets rien",
-        "actKey": "e755d643394025e8",
+        "actKey": "9ab8ab4e5c0aeb1e",
         "recipients": [
           "player_human_voidfront_transhuman_1_d4b"
         ]

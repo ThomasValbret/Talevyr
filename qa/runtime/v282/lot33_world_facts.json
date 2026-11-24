@@ -6,6 +6,9 @@
     "label": "allocation — le conseil d’habitat tient la liste des invitations et des créneaux.",
     "modality": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
     "whatMatters": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
+    "resourceSummary": "la liste des invitations et des créneaux",
+    "accessMode": "mediated",
+    "registerOpen": false,
     "placeId": "place.world-voidfront-mesh-a6d7d64656-anneau-braustcou.6d1801da91",
     "placeName": "Anneau Braustcou",
     "authorityRegime": "hierarchical_institution",
@@ -21,7 +24,21 @@
       "tenue",
       "anneau",
       "controle",
-      "contrôle"
+      "contrôle",
+      "eau",
+      "arroser",
+      "arrosage",
+      "tour",
+      "tours",
+      "creneau",
+      "créneau",
+      "passage",
+      "fenetre",
+      "fenêtre",
+      "horaire",
+      "registre",
+      "credits",
+      "crédits"
     ],
     "livedBy": [
       {

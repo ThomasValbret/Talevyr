@@ -35,19 +35,23 @@
   ],
   "actThatEvolvedA": {
     "declaration": "Je demande que allocation — la commune des jardins alloue l’eau et les tours de culture. passe en liste ouverte pour tout le lieu.",
-    "rawResponse": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé.",
+    "rawResponse": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé.",
     "outcome": "practice_changed",
-    "concreteDifference": "La liste des passages devient consultable sans passe-droit.",
+    "concreteDifference": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
     "practiceState": {
       "practiceId": "practice.world-voidfront-mesh-3cd-alloc-8385f4d5-tion-1-place-world-voidfront-me.ab049a5fdf",
       "previousModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
-      "modality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : La liste des passages devient consultable sans passe-droit.",
-      "publicEffect": "La liste des passages devient consultable sans passe-droit.",
-      "concreteDifference": "La liste des passages devient consultable sans passe-droit.",
+      "modality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "publicEffect": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "concreteDifference": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "effectKind": "register_open",
+      "resourceSummary": "l’eau et les tours de culture",
+      "accessMode": "public_register",
+      "registerOpen": true,
       "changedBy": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
       "implementerId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
       "revision": 1,
-      "changedAt": "2026-11-24T02:46:24.822010Z"
+      "changedAt": "2026-11-24T03:10:27.610508Z"
     }
   },
   "secondPlayer": {
@@ -57,10 +61,10 @@
       "decision": "abstain"
     },
     "afterChange": {
-      "rawResponse": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé.",
-      "outcome": "practice_changed",
+      "rawResponse": "Cette réforme est déjà en vigueur (révision 1). Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "outcome": "already_in_force",
       "decision": "realize",
-      "currentModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : La liste des passages devient consultable sans passe-droit. — désormais : La liste des passages devient consultable sans passe-droit."
+      "currentModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit."
     },
     "divergenceReason": "after_abstention_practice_still_initial; after_change_campaign_practiceState_applies",
     "confidence": {
@@ -69,50 +73,35 @@
     }
   },
   "inA2": {
-    "rawResponse": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé.",
+    "rawResponse": "Cette réforme est déjà en vigueur (révision 1). Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
     "populationAct": {
       "kind": "practice_shift",
-      "outcome": "practice_changed",
+      "outcome": "already_in_force",
       "decision": "realize",
       "characterId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
       "characterName": "Dr. Ilex Mora",
-      "shift": {
-        "id": "shift.char-world-voidfront-mes-local-usage-je-demande-que-allocatio.72e392b754",
-        "characterId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
-        "characterName": "Dr. Ilex Mora",
-        "practiceKind": "local_usage",
-        "text": "Je demande que allocation — la commune des jardins alloue l’eau et les tours de culture. passe en liste ouverte pour tout le lieu.",
-        "placeId": "place.world-voidfront-mesh-3cdc967e20-baie-pourkpi.9b8385f4d5",
-        "implementerId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
-        "implementerName": "Dr. Ilex Mora",
-        "concreteDifference": "La liste des passages devient consultable sans passe-droit.",
-        "publicEffect": "La liste des passages devient consultable sans passe-droit.",
-        "affectedByTies": [
-          {
-            "characterId": null,
-            "kind": "institution",
-            "reason": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture."
-          }
-        ],
-        "writtenTo": "campaignContinuity.populationOverlays.practiceShifts"
-      },
       "practiceId": "practice.world-voidfront-mesh-3cd-alloc-8385f4d5-tion-1-place-world-voidfront-me.ab049a5fdf",
       "implementerId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
       "implementerName": "Dr. Ilex Mora",
-      "concreteDifference": "La liste des passages devient consultable sans passe-droit.",
-      "previousModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : La liste des passages devient consultable sans passe-droit. — désormais : La liste des passages devient consultable sans passe-droit.",
-      "currentModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : La liste des passages devient consultable sans passe-droit. — désormais : La liste des passages devient consultable sans passe-droit. — désormais : La liste des passages devient consultable sans passe-droit.",
+      "concreteDifference": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "previousModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
+      "currentModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
       "practiceState": {
         "practiceId": "practice.world-voidfront-mesh-3cd-alloc-8385f4d5-tion-1-place-world-voidfront-me.ab049a5fdf",
-        "previousModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : La liste des passages devient consultable sans passe-droit. — désormais : La liste des passages devient consultable sans passe-droit.",
-        "modality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : La liste des passages devient consultable sans passe-droit. — désormais : La liste des passages devient consultable sans passe-droit. — désormais : La liste des passages devient consultable sans passe-droit.",
-        "publicEffect": "La liste des passages devient consultable sans passe-droit.",
-        "concreteDifference": "La liste des passages devient consultable sans passe-droit.",
+        "previousModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
+        "modality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+        "publicEffect": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+        "concreteDifference": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+        "effectKind": "register_open",
+        "resourceSummary": "l’eau et les tours de culture",
+        "accessMode": "public_register",
+        "registerOpen": true,
         "changedBy": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
         "implementerId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
-        "revision": 3,
-        "changedAt": "2026-11-24T02:46:28.299773Z"
+        "revision": 1,
+        "changedAt": "2026-11-24T03:10:27.610508Z"
       },
+      "revisionPreserved": true,
       "capacity": {
         "wantsTo": true,
         "canPromise": true,
@@ -127,16 +116,17 @@
         "practiceLabel": "allocation — la commune des jardins alloue l’eau et les tours de culture.",
         "knows": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture."
       },
-      "writtenTo": "campaignContinuity.populationOverlays.practiceShifts|practiceStates",
+      "resourceSummary": "l’eau et les tours de culture",
+      "writtenTo": "campaignContinuity.populationOverlays.practiceStates",
       "causingAct": "Je demande que allocation — la commune des jardins alloue l’eau et les tours de culture. passe en liste ouverte pour tout le lieu.",
       "actorId": "player_human_voidfront_transhuman_1_e7f",
       "requestText": "Je demande que allocation — la commune des jardins alloue l’eau et les tours de culture. passe en liste ouverte pour tout le lieu.",
-      "actKey": "49863d8a490af948",
-      "commandId": "",
-      "publicHint": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé."
+      "actKey": "86a078eaf745072e",
+      "commandId": "4eb67fe7516544f9a1757e6a4f537bb6",
+      "publicHint": "Cette réforme est déjà en vigueur (révision 1). Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit."
     },
     "practiceCurrentState": "changed",
-    "practiceModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : La liste des passages devient consultable sans passe-droit. — désormais : La liste des passages devient consultable sans passe-droit. — désormais : La liste des passages devient consultable sans passe-droit.",
+    "practiceModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
     "rememberedContact": true
   },
   "reuse": {
