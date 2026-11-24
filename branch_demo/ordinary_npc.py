@@ -91,13 +91,19 @@ def spawn_ordinary_npc(
         individualize_from_population,
         lookup_individualized,
     )
-    from branch_demo.world_prep_contract import accepted_world_document
-    world_doc = accepted_world_document(state)
+    from branch_demo.world_campaign_layers import effective_world_document
+    world_doc = effective_world_document(state)
     prior = None
+    hint = ' '.join([str(name or ''), str(role or ''), str(function_in_scene or '')])
     if name:
         prior = lookup_individualized(state, character_name=name)
-    if prior is None and loc:
-        prior = lookup_individualized(state, place_id=loc)
+    # A place alone does not designate the last interlocutor — require hint fitness.
+    if prior is None and loc and hint.strip():
+        prior = lookup_individualized(
+            state,
+            place_id=str(scene.get('locationId') or loc),
+            hint=hint,
+        )
     if isinstance(prior, dict) and prior.get('characterId'):
         existing = next(
             (r for r in npcs if str(r.get('id') or '') == str(prior.get('characterId'))
@@ -113,14 +119,23 @@ def spawn_ordinary_npc(
             state,
             place_id=str(scene.get('locationId') or ''),
             place_name=loc,
-            hint=' '.join([str(name or ''), str(role or ''), str(function_in_scene or '')]),
+            hint=hint,
             seed=int(state.get('seed') or 0) + len(npcs),
         )
-        # Persist world mutations (new sheet / continuity) back into prep store.
-        store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
-        if store.get('acceptedWorld') is not None:
-            store['acceptedWorld'] = world_doc
-            state['worldPrep'] = store
+        # Do NOT write play overlays back into reusable/accepted world.
+    if isinstance(individualized, dict) and individualized.get('outcome') in {'absent', 'lead'}:
+        # Desert / no fit: do not invent a roster entry from another quarter.
+        return {
+            'id': '',
+            'name': '',
+            'type': 'npc',
+            'outcome': individualized.get('outcome'),
+            'reason': individualized.get('reason'),
+            'fromPopulation': True,
+            'absent': individualized.get('outcome') == 'absent',
+            'lead': individualized if individualized.get('outcome') == 'lead' else None,
+            'lifeStatus': 'absent',
+        }
     if isinstance(individualized, dict) and individualized.get('characterId'):
         actor_id = str(individualized['characterId'])
         display_name = str(name or individualized.get('characterName') or '').strip() or (

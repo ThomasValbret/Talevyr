@@ -330,6 +330,46 @@ def build_role_context(
                     packet['sources'].append('worldPrep.inhabitedRegion')
                 if packet.get('situationCast'):
                     packet['sources'].append('worldPrep.situationCast')
+                from branch_demo.world_campaign_layers import (
+                    circulation_map,
+                    campaign_continuity_document,
+                    reusable_world_document,
+                )
+                packet['worldCampaignLayers'] = circulation_map(state)
+                packet['reusableWorldVersionId'] = (
+                    (state.get('worldPrep') or {}).get('worldVersionId')
+                    if isinstance(state.get('worldPrep'), dict) else None
+                )
+                continuity = campaign_continuity_document(state)
+                if continuity:
+                    packet['campaignContinuity'] = {
+                        'campaignId': continuity.get('campaignId'),
+                        'mode': continuity.get('mode'),
+                        'revision': continuity.get('revision'),
+                        'sourceWorldVersionId': continuity.get('sourceWorldVersionId'),
+                        'promiseCount': sum(
+                            len((row or {}).get('promises') or [])
+                            for row in ((continuity.get('populationContinuity') or {}).get('byCharacterId') or {}).values()
+                            if isinstance(row, dict)
+                        ),
+                    }
+                    packet['sources'].append('campaignContinuity')
+                if reusable_world_document(state):
+                    packet['sources'].append('worldPrep.reusableWorld')
+                last_pop = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else None
+                if last_pop:
+                    packet['lastPopulationAct'] = {
+                        'kind': last_pop.get('kind'),
+                        'outcome': last_pop.get('outcome'),
+                        'characterName': last_pop.get('characterName'),
+                        'occupation': last_pop.get('occupation'),
+                        'stanceTowardRequest': last_pop.get('stanceTowardRequest'),
+                        'stanceReason': last_pop.get('stanceReason'),
+                        'introductionFacts': list(last_pop.get('introductionFacts') or [])[:3],
+                        'publicHint': last_pop.get('publicHint'),
+                        'executed': last_pop.get('executed'),
+                    }
+                    packet['sources'].append('lastPopulationAct')
         except Exception:
             pass
     if role_name in {'npc_director', 'companion_director'}:
@@ -477,6 +517,24 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             f"secondary={secondary.get('characterName') or '—'} "
             f"ordinary={len(contacts)}"
         )
+    camp = packet.get('campaignContinuity') if isinstance(packet.get('campaignContinuity'), dict) else {}
+    if camp:
+        lines.append(
+            f"Campaign continuity: id={camp.get('campaignId') or '—'} "
+            f"mode={camp.get('mode') or ''} rev={camp.get('revision') or 0} "
+            f"worldVersion={camp.get('sourceWorldVersionId') or packet.get('reusableWorldVersionId') or ''} "
+            f"promises={camp.get('promiseCount') or 0}"
+        )
+    pop = packet.get('lastPopulationAct') if isinstance(packet.get('lastPopulationAct'), dict) else {}
+    if pop:
+        lines.append(
+            f"Population act: kind={pop.get('kind') or ''} outcome={pop.get('outcome') or ''} "
+            f"person={pop.get('characterName') or '—'} occupation={pop.get('occupation') or ''} "
+            f"stance={pop.get('stanceTowardRequest') or ''} "
+            f"hint={str(pop.get('publicHint') or '')[:240]}"
+        )
+        for fact in list(pop.get('introductionFacts') or [])[:2]:
+            lines.append(f"Population fact: {fact}")
     return '\n'.join(lines)
 
 

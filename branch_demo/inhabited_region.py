@@ -105,6 +105,9 @@ _OCCUPATION_FR = {
     'Mission specialist': 'spécialiste de mission',
     'Systems investigator': 'enquêteur systèmes',
     'Pilot': 'pilote',
+    'salvage pilot': 'pilote de récupération',
+    'Salvage pilot': 'pilote de récupération',
+    'Salvage Pilot': 'pilote de récupération',
     'Diplomat': 'diplomate',
     'Security officer': 'officier de sécurité',
     'Engineer': 'ingénieur',
@@ -121,7 +124,18 @@ _OCCUPATION_FR = {
     'Mesh Ghost': 'fantôme de maille',
     'Salvage Diver': 'plongeur de récupération',
     'Habitat Mediator': 'médiateur d’habitat',
+    'passerby': 'passant',
+    'technician': 'technicien',
+    'mechanic': 'mécanicien',
 }
+
+
+def _stable_rung(place_id: str, *, modulus: int, salt: str = 'mag') -> int:
+    """Order-of-magnitude rung from place identity — immune to list reorder / biography edits."""
+    import hashlib
+    mod = max(1, int(modulus or 1))
+    digest = hashlib.sha1(f'{salt}:{place_id}'.encode('utf-8')).hexdigest()
+    return int(digest[:8], 16) % mod
 
 
 def _milieu_kind(genre: str, era: str = '') -> str:
@@ -136,9 +150,28 @@ def localize_occupation(label: str, *, language: str = 'fr') -> str:
     raw = str(label or '').strip()
     if not raw:
         return 'habitant'
-    if str(language or 'fr').lower().startswith('fr'):
-        return _OCCUPATION_FR.get(raw, raw)
-    return raw
+    if not str(language or 'fr').lower().startswith('fr'):
+        return raw
+    if raw in _OCCUPATION_FR:
+        return _OCCUPATION_FR[raw]
+    low = raw.casefold()
+    for key, fr in _OCCUPATION_FR.items():
+        if key.casefold() == low:
+            return fr
+    # Soft phrase map for authored English job titles still intelligible in FR play.
+    soft = {
+        'salvage pilot': 'pilote de récupération',
+        'flight engineer': 'ingénieur de vol',
+        'mission specialist': 'spécialiste de mission',
+        'systems investigator': 'enquêteur systèmes',
+        'security officer': 'officier de sécurité',
+        'habitat mediator': 'médiateur d’habitat',
+        'salvage diver': 'plongeur de récupération',
+        'fork broker': 'courtier de bifurcation',
+        'mesh broker': 'courtier de maille',
+        'dock steward': 'steward de quai',
+    }
+    return soft.get(low, raw)
 
 
 def _pick(rng: random.Random, rows: tuple[str, ...] | list[str]) -> str:
@@ -240,7 +273,11 @@ def build_inhabited_region(
         )
 
     rng = random.Random(int(seed) ^ 0x504F5055)
-    occupied_places = places[: min(4, len(places))]
+    # Stable occupied set by place id — reordering the places list must not reshuffle who lives where.
+    occupied_places = sorted(
+        [p for p in places if isinstance(p, dict) and p.get('id')],
+        key=lambda p: str(p.get('id') or ''),
+    )[: min(4, len(places))]
     occ_pool = list(milieu.get('occupationPool') or ['habitant'])
 
     # Institutions answer resource control / livelihood when possible.
@@ -359,24 +396,34 @@ def build_inhabited_region(
 
     inhabited_places = []
     # Aggregate footing: order of magnitude + presence pattern per place (not a headcount of sheets).
+    # Rung is stable on place id — reordering places or appending biography must not repopulate.
     magnitude_ladder = (3, 8, 20, 45, 90) if kind_is_space(milieu) else (5, 15, 40, 120, 300)
     for idx, place in enumerate(occupied_places):
         pid = str(place.get('id') or '')
         local_n = len(by_place.get(pid, []))
-        # Seasonal / visitor / empty patterns from tags and position.
         tags = ' '.join(str(t) for t in (place.get('tags') or [])).casefold()
-        if any(t in tags for t in ('ruin', 'derelict', 'abandoned', 'quarantine', 'radiation')):
+        summary_l = str(place.get('summary') or '').casefold()
+        name_l = str(place.get('name') or '').casefold()
+        blob = f'{tags} {summary_l} {name_l}'
+        if any(t in blob for t in ('ruin', 'derelict', 'abandoned', 'quarantine', 'radiation', 'désert', 'desert')):
             presence = 'uninhabited_or_restricted'
             magnitude = 0
-        elif any(t in tags for t in ('seasonal', 'market', 'ferry', 'transfer', 'transit')):
+        elif any(t in blob for t in ('seasonal', 'market', 'ferry', 'transfer', 'transit', 'relais', 'gué')):
             presence = 'seasonal_or_transit'
-            magnitude = magnitude_ladder[min(2, idx)]
-        elif local_n == 0 and idx >= 3:
+            magnitude = magnitude_ladder[_stable_rung(pid, modulus=3, salt='seasonal')]
+        elif local_n == 0 and any(t in blob for t in ('passage', 'sas', 'dock', 'quai', 'visite', 'frequented')):
             presence = 'frequented_by_elsewhere'
-            magnitude = magnitude_ladder[min(1, idx)]
+            magnitude = magnitude_ladder[_stable_rung(pid, modulus=2, salt='freq')]
+        elif local_n == 0:
+            # Populated milieu with no local sheet yet — still an inhabited order of magnitude,
+            # not a free borrow from another quarter at play time.
+            presence = 'frequented_by_elsewhere'
+            magnitude = magnitude_ladder[_stable_rung(pid, modulus=2, salt='freq')]
         else:
             presence = 'resident'
-            magnitude = magnitude_ladder[min(len(magnitude_ladder) - 1, max(local_n - 1, idx))]
+            rung = _stable_rung(pid, modulus=len(magnitude_ladder), salt='resident')
+            # Written sheets are a subset; magnitude is an order-of-magnitude estimate, not local_n.
+            magnitude = max(local_n, magnitude_ladder[rung])
         depends_on = []
         if bound_institutions:
             depends_on.append({
@@ -386,7 +433,14 @@ def build_inhabited_region(
                 'reason': bound_institutions[idx % len(bound_institutions)].get('controls'),
             })
         if idx + 1 < len(occupied_places):
-            other = occupied_places[idx + 1]
+            other = occupied_places[(idx + 1) % len(occupied_places)]
+            # Prefer a stable neighbour via place-id order among occupied, not list position alone.
+            ordered = sorted(occupied_places, key=lambda p: str(p.get('id') or ''))
+            try:
+                oidx = next(i for i, p in enumerate(ordered) if str(p.get('id') or '') == pid)
+                other = ordered[(oidx + 1) % len(ordered)]
+            except StopIteration:
+                pass
             depends_on.append({
                 'kind': 'place',
                 'id': other.get('id'),
@@ -405,18 +459,31 @@ def build_inhabited_region(
             'writtenCount': local_n,
         })
     # Also mark remaining world places as frequented / empty without inventing sheets.
-    for place in places[len(occupied_places):len(occupied_places) + 4]:
+    occupied_ids = {str(p.get('id') or '') for p in occupied_places}
+    remaining = [
+        p for p in sorted(places, key=lambda row: str(row.get('id') or ''))
+        if str(p.get('id') or '') not in occupied_ids
+    ][:4]
+    for place in remaining:
         pid = str(place.get('id') or '')
         if any(str(p.get('id')) == pid for p in inhabited_places):
             continue
+        tags = ' '.join(str(t) for t in (place.get('tags') or [])).casefold()
+        summary_l = str(place.get('summary') or '').casefold()
+        if any(t in f'{tags} {summary_l}' for t in ('ruin', 'derelict', 'abandoned', 'quarantine', 'radiation')):
+            presence = 'uninhabited_or_restricted'
+            magnitude = 0
+        else:
+            presence = 'frequented_by_elsewhere'
+            magnitude = magnitude_ladder[_stable_rung(pid, modulus=2, salt='freq')]
         inhabited_places.append({
             'id': pid,
             'name': str(place.get('name') or ''),
             'usage': str(place.get('summary') or milieu['exchange'])[:200],
             'summary': str(place.get('summary') or '')[:400],
             'inhabitantIds': [],
-            'populationMagnitude': magnitude_ladder[0],
-            'presencePattern': 'frequented_by_elsewhere',
+            'populationMagnitude': magnitude,
+            'presencePattern': presence,
             'dependsOn': [{
                 'kind': 'place',
                 'id': milieu.get('anchorPlaceId'),
@@ -698,6 +765,43 @@ def _actor_fiche(person: dict[str, Any], *, role_in_situation: str, lang: str = 
     }
 
 
+def _needed_ordinary_contact_roles(
+    region: dict[str, Any],
+    *,
+    places: list[dict[str, Any]],
+    language: str = 'fr',
+) -> list[tuple[str, tuple[str, ...]]]:
+    """Derive which ordinary contacts the prepared places/uses/intrigues actually need."""
+    milieu = region.get('milieu') if isinstance(region.get('milieu'), dict) else {}
+    blob = ' '.join([
+        str(milieu.get('livelihood') or ''),
+        str(milieu.get('exchange') or ''),
+        str(milieu.get('resourceControl') or ''),
+        ' '.join(str(p.get('usage') or '') for p in places),
+        ' '.join(str(p.get('presencePattern') or '') for p in places),
+        ' '.join(str(p.get('name') or '') for p in places),
+        ' '.join(
+            str(person.get('occupation') or '')
+            for person in (region.get('inhabitants') or [])[:12]
+            if isinstance(person, dict)
+        ),
+    ]).casefold()
+    roles: list[tuple[str, tuple[str, ...]]] = []
+    if any(t in blob for t in ('passage', 'sas', 'gué', 'transit', 'ferry', 'relais', 'quai', 'dock', 'route')):
+        roles.append(('travel', ('passage', 'sas', 'gué', 'transit', 'ferry', 'quai', 'relais')))
+    if any(t in blob for t in ('hôte', 'accueil', 'registre', 'steward', 'audience', 'conseil', 'réfectoire')):
+        roles.append(('reception', ('hôte', 'accueil', 'registre', 'steward', 'conseil', 'clerc')))
+    if any(t in blob for t in ('réparation', 'mécanicien', 'atelier', 'technicien', 'module', 'pièce', 'clerc')):
+        roles.append(('service', ('réparation', 'mécanicien', 'atelier', 'technicien', 'clerc', 'ingénieur')))
+    households = [h for h in (region.get('households') or []) if isinstance(h, dict)]
+    if any(len(h.get('memberIds') or []) >= 2 for h in households) or any(
+        t in blob for t in ('foyer', 'ménage', 'famille', 'household', 'jardin')
+    ):
+        roles.append(('kin_or_household', ('foyer', 'ménage', 'famille', 'household', 'jardin', 'voisin')))
+    # No fixed quota of four — a service may simply be absent when the milieu has none.
+    return roles
+
+
 def bind_situation_cast(
     world_doc: dict[str, Any],
     *,
@@ -741,7 +845,7 @@ def bind_situation_cast(
         }
     # Secondary intrigue: another viewpoint / interest, preferably elsewhere.
     other_place = ''
-    for place in places:
+    for place in sorted(places, key=lambda p: str(p.get('id') or '')):
         pid = str(place.get('id') or '')
         if pid and pid != central:
             other_place = pid
@@ -761,25 +865,37 @@ def bind_situation_cast(
             'resolutionDependsOn': 'player_discovery_and_choice',
             'fixedUpstream': True,
         }
-    # Ordinary contacts: travel, reception, work, service, kin — reuse remaining inhabitants.
-    contact_roles = (
-        ('travel', ('passage', 'sas', 'gué', 'transit', 'ferry')),
-        ('reception', ('hôte', 'accueil', 'registre', 'steward')),
-        ('service', ('réparation', 'mécanicien', 'atelier', 'clerc')),
-        ('kin_or_household', ('foyer', 'ménage', 'famille', 'household')),
-    )
+    contact_roles = _needed_ordinary_contact_roles(region, places=places, language=lang)
     ordinary_contacts: list[dict[str, Any]] = []
+    dual_allowed = {str(main_person['id'])} if main_person else set()
+    if secondary_person:
+        dual_allowed.add(str(secondary_person['id']))
     for role_key, tokens in contact_roles:
         person = _pick_inhabitant(inhabitants, used=used, prefer_place=central, prefer_role_tokens=tokens)
         if not person:
-            person = _pick_inhabitant(inhabitants, used=used)
+            # Same person may fill two justified functions when life explains it.
+            person = _pick_inhabitant(
+                inhabitants, used=set(), prefer_place=central, prefer_role_tokens=tokens,
+            )
+            if person and str(person.get('id') or '') not in dual_allowed and str(person.get('id') or '') in used:
+                # Only reuse someone already cast when their tokens clearly match this second role.
+                blob = ' '.join([
+                    str(person.get('occupation') or ''),
+                    str(person.get('observed') or ''),
+                    str(person.get('personalInterest') or ''),
+                ]).casefold()
+                if not any(tok in blob for tok in tokens if tok):
+                    person = None
+            elif person and str(person.get('id') or '') in used and str(person.get('id') or '') not in dual_allowed:
+                person = None
         if not person:
-            break
+            # Service / role absent — do not invent a filler contact.
+            continue
         used.add(str(person['id']))
+        dual_allowed.add(str(person['id']))
         fiche = _actor_fiche(person, role_in_situation=f'ordinary_{role_key}', lang=lang)
         fiche['ordinaryContactKind'] = role_key
         ordinary_contacts.append(fiche)
-    # Same person may count in several situations when life explains it — allow main as travel contact if alone.
     cast_ids = []
     for row in ([main_actor, secondary_actor] + ordinary_contacts):
         if isinstance(row, dict) and row.get('characterId'):
@@ -794,13 +910,89 @@ def bind_situation_cast(
         'secondaryIntrigue': secondary_actor,
         'ordinaryContacts': ordinary_contacts,
         'castCharacterIds': cast_ids,
+        'neededContactKinds': [role for role, _ in contact_roles],
+        'absentContactKinds': [
+            role for role, _ in (
+                ('travel', ()), ('reception', ()), ('service', ()), ('kin_or_household', ()),
+            )
+            if role not in {c.get('ordinaryContactKind') for c in ordinary_contacts}
+            and role not in {r for r, _ in contact_roles}
+        ],
         'source': 'inhabited_population',
         'note': (
-            'Acteurs déduits de la population et des usages ; pas un catalogue de métiers.'
+            'Acteurs déduits des lieux, usages et intrigues préparés ; un service peut manquer.'
             if lang == 'fr'
-            else 'Actors derived from population and local uses; not a job catalogue.'
+            else 'Actors derived from prepared places, uses and intrigues; a service may be absent.'
         ),
     }
+
+
+def _request_tokens(hint: str) -> list[str]:
+    return [tok for tok in str(hint or '').casefold().replace("'", ' ').split() if len(tok) > 2]
+
+
+def _person_blob(person: dict[str, Any]) -> str:
+    return ' '.join([
+        str(person.get('name') or ''),
+        str(person.get('occupation') or ''),
+        str(person.get('activity') or ''),
+        str(person.get('observed') or ''),
+        str(person.get('personalInterest') or ''),
+        str(person.get('summary') or ''),
+        ' '.join(
+            str(t.get('reason') or '') + ' ' + str(t.get('kind') or '')
+            for t in (person.get('ties') or [])
+            if isinstance(t, dict)
+        ),
+    ]).casefold()
+
+
+def _score_request_fit(person: dict[str, Any], hint: str) -> int:
+    tokens = _request_tokens(hint)
+    if not tokens:
+        return 1
+    blob = _person_blob(person)
+    return sum(2 for tok in tokens if tok in blob)
+
+
+def _presence_link(
+    person: dict[str, Any],
+    *,
+    place_id: str,
+    place_row: dict[str, Any],
+) -> tuple[bool, str]:
+    """A written person is a good choice only if identity/activity/travel/relation explains presence.
+
+    A populated place without local sheets must not silently borrow a neighbour's sheet.
+    Only an explicit tie/usage link to *this* place justifies presence from elsewhere.
+    """
+    if not place_id:
+        return True, 'unspecified_place'
+    if str(person.get('placeId') or '') == place_id:
+        return True, 'anchored_here'
+    presence = str(place_row.get('presencePattern') or '')
+    place_name = str(place_row.get('name') or '').casefold()
+    usage = str(place_row.get('usage') or place_row.get('summary') or '').casefold()
+    if presence not in {'seasonal_or_transit', 'frequented_by_elsewhere'}:
+        return False, ''
+    # Strong links only — place name in a tie reason, or dependsOn edge to their home.
+    for tie in person.get('ties') or []:
+        if not isinstance(tie, dict):
+            continue
+        reason = str(tie.get('reason') or '').casefold()
+        if place_name and place_name in reason:
+            return True, f"tie_place:{tie.get('kind')}"
+        if str(tie.get('placeId') or '') == place_id:
+            return True, f"tie_id:{tie.get('kind')}"
+    for dep in place_row.get('dependsOn') or []:
+        if not isinstance(dep, dict):
+            continue
+        if str(dep.get('id') or '') == str(person.get('placeId') or '') and str(dep.get('kind') or '') == 'place':
+            # Established movement / exchange with their home quarter.
+            blob = _person_blob(person)
+            if usage and any(tok in blob for tok in usage.split() if len(tok) > 4):
+                return True, 'depends_on_home_and_usage'
+    return False, ''
 
 
 def individualize_from_population(
@@ -812,10 +1004,12 @@ def individualize_from_population(
     hint: str = '',
     seed: int = 0,
 ) -> dict[str, Any] | None:
-    """When an unexpected contact matters: individualize someone from the concerned population.
+    """When an unexpected contact matters: choose or individualize from the concerned population.
 
-    Naming does not grow local magnitude. Prefer an already-written inhabitant; else
-    promote a magnitude slot into a written sheet without increasing populationMagnitude.
+    A place alone does not designate the last interlocutor. Prefer a written person whose
+    identity, activity, travel or relation explains presence *and* fits the request. Else,
+    when the milieu allows, individualize a local aggregate slot without growing magnitude.
+    A desert site may stay empty; an impossible ask may yield absence or a credible lead.
     """
     if not isinstance(world_doc, dict):
         return None
@@ -834,45 +1028,90 @@ def individualize_from_population(
                 break
     else:
         place_row = next((p for p in places if str(p.get('id') or '') == pid), {})
-    # 1) Prefer already-written inhabitant at place (or any).
-    candidates = [
-        p for p in (region.get('inhabitants') or [])
-        if isinstance(p, dict) and (not pid or str(p.get('placeId') or '') == pid)
-    ]
-    if not candidates:
-        candidates = [p for p in (region.get('inhabitants') or []) if isinstance(p, dict)]
-    hint_l = str(hint or '').casefold()
-    chosen = None
-    if hint_l:
-        for person in candidates:
-            blob = ' '.join([
-                str(person.get('name') or ''),
-                str(person.get('occupation') or ''),
-                str(person.get('observed') or ''),
-                str(person.get('personalInterest') or ''),
-            ]).casefold()
-            if any(tok in blob for tok in hint_l.split() if len(tok) > 3):
-                chosen = person
-                break
-    if chosen is None and candidates:
-        # Deterministic pick from remaining pool.
-        idx = int(seed or 0) % len(candidates)
-        chosen = candidates[idx]
     magnitude_before = int(place_row.get('populationMagnitude') or 0)
     written_before = int(place_row.get('writtenCount') or len(place_row.get('inhabitantIds') or []))
-    if chosen is None:
-        # 2) Promote from aggregate magnitude without increasing it.
-        if magnitude_before <= 0 and str(place_row.get('presencePattern') or '') == 'uninhabited_or_restricted':
-            return None
+    presence = str(place_row.get('presencePattern') or '')
+    # Desert / restricted stays empty — do not borrow a neighbour.
+    if presence == 'uninhabited_or_restricted' or (magnitude_before <= 0 and pid):
+        return {
+            'outcome': 'absent',
+            'reason': 'uninhabited_or_restricted',
+            'placeId': pid or place_row.get('id'),
+            'placeName': place_row.get('name') or place_name,
+            'fromPopulation': True,
+            'magnitudeUnchanged': True,
+            'populationMagnitude': magnitude_before,
+            'individualizedFromAggregate': False,
+        }
+
+    inhabitants = [p for p in (region.get('inhabitants') or []) if isinstance(p, dict) and p.get('id')]
+    ranked: list[tuple[int, dict[str, Any], str]] = []
+    for person in inhabitants:
+        ok, link = _presence_link(person, place_id=pid, place_row=place_row or {})
+        if not ok:
+            continue
+        fit = _score_request_fit(person, hint)
+        if hint and fit <= 0 and str(person.get('placeId') or '') == pid:
+            # Local person present, but request does not match — weak candidate only if no hint tokens.
+            fit = 0
+        if hint and fit <= 0:
+            continue
+        score = fit * 10
+        if str(person.get('placeId') or '') == pid:
+            score += 5
+        if link.startswith('anchored'):
+            score += 3
+        ranked.append((score, person, link))
+    chosen = None
+    presence_link = ''
+    if ranked:
+        ranked.sort(key=lambda row: (-row[0], str(row[1].get('id') or '')))
+        # Require a real fit when the player asked for something specific.
+        if not hint or ranked[0][0] > 0:
+            chosen = ranked[0][1]
+            presence_link = ranked[0][2]
+
+    if chosen is None and magnitude_before > written_before:
+        # Individualize an inhabitant of *this* population — never borrow another quarter's sheet.
         milieu = region.get('milieu') if isinstance(region.get('milieu'), dict) else {}
         occupations = list((
             _MILIEU.get('space' if milieu.get('kind') == 'space' else 'terrestrial') or {}
         ).get('occupations') or ('habitant',))
-        rng = random.Random(int(seed or 0) ^ (hash(pid) & 0xFFFF))
+        rng = random.Random(int(seed or 0) ^ (_stable_rung(pid or 'place', modulus=0xFFFF, salt='indiv')))
         occupation = occupations[rng.randrange(len(occupations))]
-        naming = WorldNameLedger.from_snapshot(region.get('namingLedger') if isinstance(region.get('namingLedger'), dict) else {})
+        hint_l = str(hint or '').casefold()
+        for occ in occupations:
+            if any(tok in str(occ).casefold() for tok in _request_tokens(hint_l) if len(tok) > 3):
+                occupation = occ
+                break
+        occupation = localize_occupation(occupation, language=lang)
+        ledger_raw = region.get('namingLedger') if isinstance(region.get('namingLedger'), dict) else {}
+        if not ledger_raw:
+            constraints = world_doc.get('constraints') if isinstance(world_doc.get('constraints'), dict) else {}
+            ledger_raw = {
+                'seed': int(seed or constraints.get('seed') or 1),
+                'language': lang,
+                'genre': str(constraints.get('genre') or world_doc.get('genre') or ''),
+                'era': str(constraints.get('era') or ''),
+                'tone': str(constraints.get('tone') or 'heroic'),
+            }
+        naming = WorldNameLedger.from_snapshot(ledger_raw)
         new_id = _stable_id('char', 'indiv', pid or 'place', digest=f'{seed:x}')
-        name = naming.assign(new_id, kind='person', genre=str((world_doc.get('constraints') or {}).get('genre') or ''), language=lang)
+        name = naming.name(
+            new_id,
+            kind='person',
+            role=occupation,
+            function=occupation,
+            related_place=str(place_row.get('name') or place_name or ''),
+        )
+        presence_link = 'individualized_local_aggregate'
+        reason_here = (
+            f"Présent·e à {place_row.get('name') or place_name or 'cet endroit'} pour {occupation} ; "
+            f"individualisé·e depuis la population locale (effectif inchangé)."
+            if lang.startswith('fr')
+            else f"Present at {place_row.get('name') or place_name or 'this place'} for {occupation}; "
+            f"individualized from local population (headcount unchanged)."
+        )
         chosen = {
             'id': new_id,
             'name': name,
@@ -880,24 +1119,33 @@ def individualize_from_population(
             'placeName': place_row.get('name') or place_name,
             'occupation': occupation,
             'householdId': '',
-            'observed': (
-                f"Présent·e ici pour {occupation} ; individualisé·e depuis la population locale."
-                if lang.startswith('fr')
-                else f"Present for {occupation}; individualized from local population."
-            ),
+            'observed': reason_here,
             'personalInterest': (
                 f"Garder sa place dans {occupation} malgré les changements."
                 if lang.startswith('fr')
                 else f"Keep a foothold in {occupation} despite changes."
             ),
-            'ties': [],
+            'ties': [{
+                'kind': 'lieu',
+                'reason': reason_here[:160],
+                'placeId': pid or place_row.get('id'),
+            }],
             'summary': f"{name} — {occupation}",
             'individualizedFromAggregate': True,
+            'activity': occupation,
         }
+        # Play write → campaign overlays only. Reusable world stays sealed.
+        if isinstance(state, dict):
+            from branch_demo.world_campaign_layers import (
+                ensure_campaign_continuity,
+                record_campaign_inhabitant_overlay,
+            )
+            ensure_campaign_continuity(state, seed=int(seed or state.get('seed') or 0))
+            record_campaign_inhabitant_overlay(state, chosen)
+        # Working copy for this call only (caller must not seal this back into reusableWorld).
         inhabitants = list(region.get('inhabitants') or [])
         inhabitants.append(chosen)
         region['inhabitants'] = inhabitants
-        # Update place written count; magnitude unchanged.
         for place in places:
             if str(place.get('id') or '') == pid:
                 ids = list(place.get('inhabitantIds') or [])
@@ -905,52 +1153,87 @@ def individualize_from_population(
                     ids.append(new_id)
                 place['inhabitantIds'] = ids[:8]
                 place['writtenCount'] = len(ids)
-                # Explicit: naming does not grow headcount estimate.
-                place['populationMagnitude'] = magnitude_before if magnitude_before > 0 else max(written_before + 1, 1)
+                place['populationMagnitude'] = magnitude_before
                 break
         region['places'] = places
         region['namingLedger'] = naming.snapshot()
         world_doc['inhabitedRegion'] = region
-        # Fold into world characters in place (merge helper deep-copies; reinstall slice).
-        merged = merge_inhabited_into_world(world_doc, region)
-        world_doc['characters'] = list(merged.get('characters') or [])
-        world_doc['categories'] = merged.get('categories') or world_doc.get('categories')
-        world_doc['inhabitedRegion'] = merged.get('inhabitedRegion') or region
-        if isinstance(merged.get('namingLedger'), dict):
-            world_doc['namingLedger'] = merged['namingLedger']
-        place_row = next(
-            (p for p in (world_doc.get('inhabitedRegion') or {}).get('places') or []
-             if isinstance(p, dict) and str(p.get('id') or '') == pid),
-            place_row,
-        )
-    # Continuity index on campaign state.
+    elif chosen is None:
+        # Nobody fits here: absence, or a credible lead elsewhere (not a teleport).
+        lead = None
+        lead_score = -1
+        for person in inhabitants:
+            fit = _score_request_fit(person, hint)
+            if fit > lead_score:
+                lead_score = fit
+                lead = person
+        if lead is not None and lead_score > 0:
+            return {
+                'outcome': 'lead',
+                'reason': 'no_fit_here',
+                'characterId': lead.get('id'),
+                'characterName': lead.get('name'),
+                'placeId': lead.get('placeId'),
+                'placeName': lead.get('placeName'),
+                'occupation': localize_occupation(str(lead.get('occupation') or ''), language=lang),
+                'observed': lead.get('observed'),
+                'personalInterest': lead.get('personalInterest'),
+                'ties': list(lead.get('ties') or [])[:4],
+                'fromPopulation': True,
+                'magnitudeUnchanged': True,
+                'populationMagnitude': magnitude_before,
+                'individualizedFromAggregate': False,
+                'notPresentHere': True,
+                'requestedPlaceId': pid,
+                'requestedPlaceName': place_row.get('name') or place_name,
+                'presenceLink': 'credible_lead_elsewhere',
+            }
+        return {
+            'outcome': 'absent',
+            'reason': 'no_suitable_person',
+            'placeId': pid or place_row.get('id'),
+            'placeName': place_row.get('name') or place_name,
+            'fromPopulation': True,
+            'magnitudeUnchanged': True,
+            'populationMagnitude': magnitude_before,
+            'individualizedFromAggregate': False,
+        }
+
+    occupation = localize_occupation(str(chosen.get('occupation') or ''), language=lang)
+    chosen['occupation'] = occupation
     if isinstance(state, dict):
         index = state.setdefault('populationContinuity', {})
         if not isinstance(index, dict):
             index = {}
             state['populationContinuity'] = index
         by_id = index.setdefault('byCharacterId', {})
+        prior = by_id.get(str(chosen['id'])) if isinstance(by_id.get(str(chosen['id'])), dict) else {}
         by_id[str(chosen['id'])] = {
             'characterId': chosen.get('id'),
             'characterName': chosen.get('name'),
             'placeId': chosen.get('placeId'),
             'placeName': chosen.get('placeName'),
-            'occupation': chosen.get('occupation'),
-            'privateNotes': list((by_id.get(str(chosen['id'])) or {}).get('privateNotes') or []),
-            'promises': list((by_id.get(str(chosen['id'])) or {}).get('promises') or []),
-            'refusals': list((by_id.get(str(chosen['id'])) or {}).get('refusals') or []),
-            'individualizedAt': 'play',
+            'occupation': occupation,
+            'presenceLink': presence_link,
+            'privateNotes': list(prior.get('privateNotes') or []),
+            'promises': list(prior.get('promises') or []),
+            'refusals': list(prior.get('refusals') or []),
+            'practiceEffects': list(prior.get('practiceEffects') or []),
+            'individualizedAt': prior.get('individualizedAt') or 'play',
         }
         index.setdefault('byPlaceId', {}).setdefault(str(chosen.get('placeId') or ''), [])
         place_list = index['byPlaceId'][str(chosen.get('placeId') or '')]
         if str(chosen['id']) not in place_list:
             place_list.append(str(chosen['id']))
+        from branch_demo.world_campaign_layers import sync_population_continuity_into_campaign
+        sync_population_continuity_into_campaign(state)
     return {
+        'outcome': 'found',
         'characterId': chosen.get('id'),
         'characterName': chosen.get('name'),
         'placeId': chosen.get('placeId'),
         'placeName': chosen.get('placeName'),
-        'occupation': chosen.get('occupation'),
+        'occupation': occupation,
         'observed': chosen.get('observed'),
         'personalInterest': chosen.get('personalInterest'),
         'ties': list(chosen.get('ties') or [])[:4],
@@ -958,6 +1241,8 @@ def individualize_from_population(
         'magnitudeUnchanged': True,
         'populationMagnitude': int((place_row or {}).get('populationMagnitude') or magnitude_before),
         'individualizedFromAggregate': bool(chosen.get('individualizedFromAggregate')),
+        'presenceLink': presence_link,
+        'writtenTo': 'campaignContinuity' if isinstance(state, dict) else 'call_only',
     }
 
 
@@ -967,11 +1252,18 @@ def lookup_individualized(
     character_id: str = '',
     character_name: str = '',
     place_id: str = '',
+    hint: str = '',
 ) -> dict[str, Any] | None:
-    """Find a previously individualized / contacted person by id, name, or place."""
+    """Find a previously individualized / contacted person by id or name.
+
+    A place alone does not designate the last interlocutor met there.
+    """
     if not isinstance(state, dict):
         return None
     index = state.get('populationContinuity') if isinstance(state.get('populationContinuity'), dict) else {}
+    if not index:
+        camp = state.get('campaignContinuity') if isinstance(state.get('campaignContinuity'), dict) else {}
+        index = camp.get('populationContinuity') if isinstance(camp.get('populationContinuity'), dict) else {}
     by_id = index.get('byCharacterId') if isinstance(index.get('byCharacterId'), dict) else {}
     if character_id and character_id in by_id:
         return deepcopy(by_id[character_id])
@@ -980,10 +1272,21 @@ def lookup_individualized(
         for row in by_id.values():
             if isinstance(row, dict) and str(row.get('characterName') or '').casefold() == needle:
                 return deepcopy(row)
-    if place_id:
+    if place_id and hint:
+        # Only when the request still fits someone previously met at that place.
         ids = list((index.get('byPlaceId') or {}).get(place_id) or [])
-        if ids and ids[0] in by_id:
-            return deepcopy(by_id[ids[0]])
+        tokens = _request_tokens(hint)
+        for cid in ids:
+            row = by_id.get(cid)
+            if not isinstance(row, dict):
+                continue
+            blob = ' '.join([
+                str(row.get('characterName') or ''),
+                str(row.get('occupation') or ''),
+                str(row.get('presenceLink') or ''),
+            ]).casefold()
+            if tokens and any(tok in blob for tok in tokens):
+                return deepcopy(row)
     return None
 
 
@@ -995,7 +1298,10 @@ def record_population_interaction(
     text: str,
     shared_with: str = 'private',
 ) -> dict[str, Any]:
-    """Preserve what was played: refusal, promise, privately entrusted information."""
+    """Preserve what was played: refusal, promise, privately entrusted information.
+
+    Writes into campaign continuity — never into the reusable world document.
+    """
     index = state.setdefault('populationContinuity', {})
     if not isinstance(index, dict):
         index = {}
@@ -1009,9 +1315,17 @@ def record_population_interaction(
         'info': 'privateNotes',
     }.get(str(kind or 'info'), 'privateNotes')
     notes = list(row.get(bucket) or [])
-    notes.append({'text': str(text or '')[:400], 'sharedWith': shared_with, 'kind': kind})
+    notes.append({
+        'text': str(text or '')[:400],
+        'sharedWith': shared_with,
+        'kind': kind,
+        'executed': False if kind == 'promise' else None,
+        'writtenBy': 'play_act',
+    })
     row[bucket] = notes[-12:]
     by_id[str(character_id)] = row
+    from branch_demo.world_campaign_layers import sync_population_continuity_into_campaign
+    sync_population_continuity_into_campaign(state)
     return deepcopy(row)
 
 
@@ -1042,11 +1356,17 @@ def apply_practice_shift_from_individual(
             if isinstance(t, dict)
         ],
     }
+    # Campaign write — reusable world is not mutated.
+    from branch_demo.world_campaign_layers import (
+        record_campaign_practice_shift,
+        sync_population_continuity_into_campaign,
+    )
+    record_campaign_practice_shift(state, shift)
+    # Working copy for callers that still hold an effective world doc.
     shifts = list(region.get('practiceShifts') or [])
     shifts.append(shift)
     region['practiceShifts'] = shifts[-24:]
     world_doc['inhabitedRegion'] = region
-    # Mirror into playable localPractice when present — bidirectional consequence.
     playable = world_doc.get('playableRegion') if isinstance(world_doc.get('playableRegion'), dict) else {}
     practice = playable.get('localPractice') if isinstance(playable.get('localPractice'), dict) else {}
     if practice:
@@ -1056,7 +1376,6 @@ def apply_practice_shift_from_individual(
         practice['lastIndividualShiftId'] = shift['id']
         playable['localPractice'] = practice
         world_doc['playableRegion'] = playable
-    # Differentiated effect on tied people in continuity index.
     index = state.setdefault('populationContinuity', {})
     by_id = index.setdefault('byCharacterId', {}) if isinstance(index, dict) else {}
     for tie in shift['affectedByTies']:
@@ -1069,10 +1388,13 @@ def apply_practice_shift_from_individual(
             'shiftId': shift['id'],
             'text': f"Effet via lien ({tie.get('kind')}): {shift_text}"[:320],
             'fromCharacterId': character_id,
+            'knowsPrivateConversation': False,
         })
         row['practiceEffects'] = effects[-8:]
     if isinstance(state.get('populationContinuity'), dict):
         state['populationContinuity']['byCharacterId'] = by_id
+    sync_population_continuity_into_campaign(state)
+    shift['writtenTo'] = 'campaignContinuity.populationOverlays.practiceShifts'
     return shift
 
 
@@ -1133,15 +1455,18 @@ def advance_offscreen_affairs(
             'visibility': 'gm_and_related',
         }
         events.append(event)
-    affairs = list(region.get('offscreenAffairs') or [])
-    affairs.extend(events)
-    region['offscreenAffairs'] = affairs[-32:]
-    world_doc['inhabitedRegion'] = region
     if isinstance(state, dict) and events:
+        from branch_demo.world_campaign_layers import record_campaign_offscreen_affairs
+        record_campaign_offscreen_affairs(state, events)
         log = state.setdefault('populationOffscreenLog', [])
         if isinstance(log, list):
             log.extend(events)
             state['populationOffscreenLog'] = log[-48:]
+    # Working copy only — durable copy lives in campaign overlays.
+    affairs = list(region.get('offscreenAffairs') or [])
+    affairs.extend(events)
+    region['offscreenAffairs'] = affairs[-32:]
+    world_doc['inhabitedRegion'] = region
     return events
 
 
@@ -1192,3 +1517,229 @@ def inhabited_region_for_prompt(world_doc: dict[str, Any] | None, state: dict[st
         'offscreenAffairs': list(region.get('offscreenAffairs') or [])[-3:],
         'source': 'inhabited_region',
     }
+
+
+def _detect_population_act_kind(text: str) -> str:
+    low = str(text or '').casefold().replace("'", ' ').replace('’', ' ')
+    if any(tok in low for tok in (
+        'cherche quelqu', 'chercher quelqu', 'trouve quelqu', 'trouver quelqu',
+        'demande de l aide', 'm adresse a quelqu', 'm adresse à quelqu',
+        'veux parler a quelqu', 'veux parler à quelqu',
+        'look for someone', 'find someone', 'ask someone for',
+    )):
+        return 'seek_contact'
+    # Abstention / refusal before promise — « aucun engagement » must not count as a promise.
+    if any(tok in low for tok in (
+        'abstiens', 'n insiste pas', 'ne insiste pas', 'renonce', 'refuse',
+        'aucun engagement', 'pas d engagement', 'sans engagement',
+        'abstain', 'do not insist', 'never mind', 'no commitment',
+    )):
+        return 'refusal_or_abstention'
+    if any(tok in low for tok in (
+        'promet', 'promets', 'je te demande un engagement', 'accepte de me',
+        's engage', 'promise',
+    )):
+        return 'promise'
+    if any(tok in low for tok in (
+        'pratique', 'creneau', 'créneau', 'liste ouverte', 'rendre public',
+        'change la routine', 'ouvre la liste',
+    )):
+        return 'practice_shift'
+    return ''
+
+
+def apply_player_population_act(
+    state: dict[str, Any],
+    *,
+    text: str,
+    actor_id: str = '',
+) -> dict[str, Any] | None:
+    """Route a player declaration through population continuity (engine-owned identities).
+
+    Provider may narrate from the returned packet; the engine establishes who was
+    found, what was promised/refused, and what practice shifted.
+    """
+    kind = _detect_population_act_kind(text)
+    if not kind:
+        return None
+    from branch_demo.world_campaign_layers import (
+        effective_world_document,
+        ensure_campaign_continuity,
+        attach_world_version_to_save_meta,
+    )
+    ensure_campaign_continuity(state, seed=int(state.get('seed') or 0))
+    attach_world_version_to_save_meta(state)
+    world_doc = effective_world_document(state)
+    if not isinstance(world_doc, dict):
+        return None
+    scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
+    place_id = str(scene.get('locationId') or '')
+    place_name = str(scene.get('location') or '')
+    lang = str((state.get('config') or {}).get('language') or 'fr')
+    french = str(lang).lower().startswith('fr')
+
+    if kind == 'seek_contact':
+        found = individualize_from_population(
+            world_doc, state,
+            place_id=place_id, place_name=place_name,
+            hint=str(text or '')[:240],
+            seed=int(state.get('seed') or 0) + int(state.get('turn') or 0),
+        )
+        if not found:
+            return None
+        outcome = str(found.get('outcome') or 'found')
+        packet: dict[str, Any] = {
+            'kind': 'seek_contact',
+            'outcome': outcome,
+            'writtenTo': 'campaignContinuity',
+            'placeId': place_id or found.get('placeId'),
+            'placeName': place_name or found.get('placeName'),
+            'actorId': actor_id,
+            'requestText': str(text or '')[:400],
+        }
+        if outcome == 'absent':
+            packet['introductionFacts'] = [
+                'Le lieu reste désert ou inaccessible pour cette demande.'
+                if french else 'The place stays empty or unreachable for this request.'
+            ]
+            packet['publicHint'] = packet['introductionFacts'][0]
+        elif outcome == 'lead':
+            packet.update({
+                'characterId': found.get('characterId'),
+                'characterName': found.get('characterName'),
+                'occupation': found.get('occupation'),
+                'notPresentHere': True,
+                'introductionFacts': [
+                    (
+                        f"Personne d’adéquat ici ; une piste crédible pointe vers "
+                        f"{found.get('characterName')} ({found.get('occupation')}) ailleurs."
+                    ) if french else (
+                        f"No suitable person here; a credible lead points to "
+                        f"{found.get('characterName')} ({found.get('occupation')}) elsewhere."
+                    )
+                ],
+            })
+            packet['publicHint'] = packet['introductionFacts'][0]
+        else:
+            occupation = localize_occupation(str(found.get('occupation') or ''), language=lang)
+            interest = str(found.get('personalInterest') or '')
+            observed = str(found.get('observed') or '')
+            # Disposition the player can read on first exchange — not yet a decision.
+            stance = 'hesitate'
+            stance_reason = interest or observed
+            low_req = str(text or '').casefold()
+            if any(tok in (interest + ' ' + observed).casefold() for tok in low_req.split() if len(tok) > 4):
+                stance = 'accept'
+            elif 'secret' in observed.casefold() or 'refuse' in interest.casefold():
+                stance = 'refuse'
+            packet.update({
+                'characterId': found.get('characterId'),
+                'characterName': found.get('characterName'),
+                'occupation': occupation,
+                'presenceLink': found.get('presenceLink'),
+                'observed': observed,
+                'personalInterest': interest,
+                'ties': list(found.get('ties') or [])[:4],
+                'stanceTowardRequest': stance,
+                'stanceReason': stance_reason[:240],
+                'individualizedFromAggregate': bool(found.get('individualizedFromAggregate')),
+                'introductionFacts': [
+                    (
+                        f"Vous trouvez {found.get('characterName')}, {occupation}. "
+                        f"{observed[:160]} "
+                        f"{'Iel pourrait aider' if stance == 'accept' else 'Iel hésite' if stance == 'hesitate' else 'Iel serait enclin·e à refuser'} "
+                        f"parce que : {stance_reason[:140]}."
+                    ) if french else (
+                        f"You find {found.get('characterName')}, {occupation}. {observed[:160]}"
+                    )
+                ],
+            })
+            packet['publicHint'] = packet['introductionFacts'][0]
+            # Put on roster via ordinary spawn path without place-only reuse.
+            from branch_demo.ordinary_npc import spawn_ordinary_npc
+            spawn_ordinary_npc(
+                state,
+                name=str(found.get('characterName') or ''),
+                role=occupation,
+                function_in_scene=str(text or '')[:200],
+                location=place_name,
+                source='player_seek_contact',
+            )
+        state['lastPopulationAct'] = packet
+        return packet
+
+    # Follow-up acts target the last contacted person when present.
+    last = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else {}
+    target_id = str(last.get('characterId') or '')
+    target_name = str(last.get('characterName') or '')
+    if not target_id:
+        prior = lookup_individualized(state, character_name=target_name) if target_name else None
+        if isinstance(prior, dict):
+            target_id = str(prior.get('characterId') or '')
+            target_name = str(prior.get('characterName') or target_name)
+    if not target_id:
+        return None
+
+    if kind == 'promise':
+        row = record_population_interaction(
+            state, character_id=target_id, kind='promise',
+            text=str(text or '')[:400], shared_with='private',
+        )
+        packet = {
+            'kind': 'promise',
+            'outcome': 'private_commitment',
+            'characterId': target_id,
+            'characterName': target_name,
+            'promise': (row.get('promises') or [])[-1] if row.get('promises') else None,
+            'executed': False,
+            'writtenTo': 'campaignContinuity.populationContinuity',
+            'publicHint': (
+                f"{target_name} s’engage en privé. La promesse n’est pas encore exécutée."
+                if french else f"{target_name} commits privately. The promise is not yet executed."
+            ),
+        }
+        state['lastPopulationAct'] = {**last, **packet}
+        return packet
+
+    if kind == 'refusal_or_abstention':
+        row = record_population_interaction(
+            state, character_id=target_id, kind='refusal',
+            text=str(text or '')[:400], shared_with='private',
+        )
+        packet = {
+            'kind': 'refusal_or_abstention',
+            'outcome': 'no_commitment',
+            'characterId': target_id,
+            'characterName': target_name,
+            'refusal': (row.get('refusals') or [])[-1] if row.get('refusals') else None,
+            'writtenTo': 'campaignContinuity.populationContinuity',
+            'publicHint': (
+                f"Aucun engagement avec {target_name}."
+                if french else f"No commitment with {target_name}."
+            ),
+        }
+        state['lastPopulationAct'] = {**last, **packet}
+        return packet
+
+    if kind == 'practice_shift':
+        shift = apply_practice_shift_from_individual(
+            world_doc, state, character_id=target_id, shift_text=str(text or '')[:400],
+        )
+        packet = {
+            'kind': 'practice_shift',
+            'outcome': 'practice_changed',
+            'characterId': target_id,
+            'characterName': target_name,
+            'shift': shift,
+            'writtenTo': 'campaignContinuity.populationOverlays.practiceShifts',
+            'causingAct': str(text or '')[:400],
+            'publicHint': (
+                f"Une pratique collective change suite à l’acte déclaré. "
+                f"Des proches peuvent en subir l’effet sans connaître l’échange privé."
+                if french else
+                f"A collective practice changes from the declared act."
+            ),
+        }
+        state['lastPopulationAct'] = {**last, **packet}
+        return packet
+    return None

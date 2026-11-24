@@ -12050,6 +12050,11 @@ def save_game_session(session_id: str, *, slot_name: str, note: str = '') -> dic
     state = deepcopy(bundle['state'])
     state.setdefault('meta', {})
     state['meta']['currentSaveSlot'] = slot_name
+    try:
+        from branch_demo.world_campaign_layers import attach_world_version_to_save_meta
+        attach_world_version_to_save_meta(state)
+    except Exception:
+        pass
     state['memoryProjectId'] = fork_project_memory(memory_scope(state))
     if note.strip():
         _append_history(state, _history_event('system', 'Archivist', f'Save slot “{slot_name}” created. {note.strip()}'))
@@ -13194,6 +13199,12 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
     if isinstance(resolved_roll,dict):char_rules.attach_roll(resolved_roll,(arbitration_decision or {}).get('suggestedRoll'))
     social_resolution_frame = ((arbitration_decision or {}).get('socialResolutionFrame')) if isinstance(arbitration_decision, dict) else None
     social_resolution_details = None
+    pop_pre = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else {}
+    # Population acts (seek / promise / practice) are resolved by footing & continuity, not a prior contested roll.
+    if pop_pre.get('kind') in {'seek_contact', 'promise', 'refusal_or_abstention', 'practice_shift'}:
+        resolved_action_hint = 'freeform'
+        requested_roll = None
+        social_resolution_frame = None
     if isinstance(social_resolution_frame, dict) and isinstance(resolved_roll, dict):
         resolution, social_resolution_details = _resolve_social_opposed_turn(state, actor=actor, target_actor_id=str(target_actor_id or ((social_resolution_frame.get('defenseProfile') or {}).get('actorId') or '')), resolved_roll=resolved_roll, social_frame=social_resolution_frame, request_id=request_id, human_defense=social_defense)
     else:
@@ -13245,6 +13256,24 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         advance_world_time(state, minutes=rest_minutes, reason='repos déclaré', source='player_action')
         state['lastResourceReceipt']['minutesElapsed'] = rest_minutes
 
+    # Population seek / promise / practice (skip if submit_action already applied this declaration).
+    pop_act = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else None
+    already = bool(
+        pop_act and (
+            str(pop_act.get('requestText') or '') == str(text or '')
+            or str(pop_act.get('causingAct') or '') == str(text or '')
+            or str((player_intent or {}).get('text') or '') == str(pop_act.get('requestText') or '')
+        )
+    )
+    if not already:
+        try:
+            from branch_demo.inhabited_region import apply_player_population_act
+            pop_act = apply_player_population_act(state, text=str(text or ''), actor_id=str(actor_id or ''))
+            if isinstance(pop_act, dict):
+                state['lastPopulationAct'] = pop_act
+        except Exception:
+            pop_act = pop_act if isinstance(pop_act, dict) else None
+
     if social_defense is not None:
         outcome = {'success':'réussite', 'critical success':'réussite critique', 'mixed success':'réussite partielle', 'failure':'échec'}.get(resolution.outcome, resolution.outcome)
         target_name = _resolve_actor_name(state, target_actor_id)
@@ -13260,6 +13289,15 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
             resolution=resolution,
             deterministic_exposition_available=(isinstance(social_resolution_details, dict) or not _is_social_action_kind(str(resolution.action_kind or ''))),
         )
+        # If the provider returned a generic line but the engine resolved a contact, keep the engine fact visible.
+        if isinstance(pop_act, dict) and pop_act.get('publicHint'):
+            hint = str(pop_act.get('publicHint') or '').strip()
+            if hint and hint.casefold() not in str(gm_text or '').casefold():
+                # Prefer engine-established identity facts; do not invent after reading history.
+                if str(gm_text or '').strip() in {'', 'La routine du lieu continue.', 'The local routine continues.'}:
+                    gm_text = hint
+                elif pop_act.get('kind') == 'seek_contact' and pop_act.get('characterName'):
+                    gm_text = f"{hint}\n{gm_text}".strip()
     suggested_resolution = resolution
     resolution = _resolution_after_gm_ruling(resolution, gm_ruling)
     record_gm_beat(state, text=gm_text, action_text=text, resolution=resolution)
@@ -15317,6 +15355,34 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     player_intent['text'] = original_text
     player_intent['inputUnderstanding'] = deepcopy(clarification.get('public') or {}) if bool(clarification.get('applies')) else {'status': 'not_required'}
     state['lastArbitrationDecision'] = deepcopy(arbitration_decision)
+    # Establish population contact / promise / practice before any roll gate — identities are engine-owned.
+    from branch_demo.inhabited_region import apply_player_population_act, _detect_population_act_kind
+    _pop_kind = _detect_population_act_kind(str(original_text or text or ''))
+    early_pop = None
+    if _pop_kind:
+        early_pop = apply_player_population_act(state, text=str(original_text or text or ''), actor_id=actor_id)
+        if isinstance(early_pop, dict):
+            state['lastPopulationAct'] = early_pop
+            player_intent['populationAct'] = {
+                'kind': early_pop.get('kind'),
+                'outcome': early_pop.get('outcome'),
+                'characterId': early_pop.get('characterId'),
+                'characterName': early_pop.get('characterName'),
+            }
+            # Seeking someone is resolved by the world footing, not by a prior contested roll.
+            if early_pop.get('kind') in {'seek_contact', 'promise', 'refusal_or_abstention', 'practice_shift'}:
+                arbitration_decision = deepcopy(arbitration_decision)
+                arbitration_decision['status'] = 'allowed'
+                arbitration_decision['mediation'] = str(early_pop.get('publicHint') or arbitration_decision.get('mediation') or '')
+                arbitration_decision.pop('suggestedRoll', None)
+                state['lastArbitrationDecision'] = deepcopy(arbitration_decision)
+                resolved_action_hint_override = 'freeform'
+            else:
+                resolved_action_hint_override = ''
+        else:
+            resolved_action_hint_override = ''
+    else:
+        resolved_action_hint_override = ''
     if bool(reaction_window.get('open')) and bool(arbitration_decision.get('mechanicalIntent', True)):
         raise ValueError('reaction window is open; resolve or skip the reaction before the next action')
 
@@ -15443,7 +15509,20 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         return {'sessionId': session_id, 'projectId': bundle['projectId'], 'projectName': bundle['projectName'], 'state': state, 'request': request_row}
 
     legality = arbitration_decision.get('actionLegality') if isinstance(arbitration_decision.get('actionLegality'), dict) else None
-    _apply_action_resolution(state, actor_id=actor_id, text=text, display_text=original_text, requested_roll=requested_roll, explicit_action_id=explicit_action_id or str((legality or {}).get('actionId') or ''), resolved_action_hint=str(player_intent.get('resolvedActionId') or explicit_action_id or ''), target_actor_id=target_actor_id, legality=legality, arbitration_decision=arbitration_decision, player_intent=player_intent, ai_response_context=submission_ai_context if actor_type == 'ai' else None)
+    _apply_action_resolution(
+        state,
+        actor_id=actor_id,
+        text=text,
+        display_text=original_text,
+        requested_roll=None if resolved_action_hint_override else requested_roll,
+        explicit_action_id=explicit_action_id or str((legality or {}).get('actionId') or ''),
+        resolved_action_hint=str(resolved_action_hint_override or player_intent.get('resolvedActionId') or explicit_action_id or ''),
+        target_actor_id=target_actor_id,
+        legality=legality,
+        arbitration_decision=arbitration_decision,
+        player_intent=player_intent,
+        ai_response_context=submission_ai_context if actor_type == 'ai' else None,
+    )
     _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
     return {'sessionId': session_id, 'projectId': bundle['projectId'], 'projectName': bundle['projectName'], 'state': state}
 

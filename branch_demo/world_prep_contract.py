@@ -1105,8 +1105,27 @@ def ensure_world_prep_store(state: dict[str, Any]) -> dict[str, Any]:
 
 
 def accepted_world_document(state: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Legacy reader: prefer effective (campaign-aware) world when continuity exists.
+
+    For the sealed baseline alone, use ``reusable_world_document``.
+    """
     if not isinstance(state, dict):
         return None
+    try:
+        from branch_demo.world_campaign_layers import (
+            campaign_continuity_document,
+            effective_world_document,
+            reusable_world_document,
+        )
+        if campaign_continuity_document(state):
+            eff = effective_world_document(state)
+            if isinstance(eff, dict):
+                return eff
+        base = reusable_world_document(state)
+        if isinstance(base, dict):
+            return base
+    except Exception:
+        pass
     store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
     doc = store.get('acceptedWorld')
     return deepcopy(doc) if isinstance(doc, dict) else None
@@ -3701,21 +3720,32 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
     store = ensure_world_prep_store(state)
     plan = store.get('plan') if isinstance(store.get('plan'), dict) else empty_artifact_plan()
     steps = plan.setdefault('steps', {})
-    # Resume: reuse accepted present_state world document when fingerprint still valid.
+    # Resume: reuse sealed reusable world (or accepted present_state) when still valid.
     present = steps.get('present_state') if isinstance(steps.get('present_state'), dict) else {}
     if present.get('accepted') and isinstance(store.get('acceptedWorld'), dict):
-        world_doc = deepcopy(store['acceptedWorld'])
+        from branch_demo.world_campaign_layers import (
+            reusable_world_document,
+            seal_reusable_world,
+            ensure_campaign_continuity,
+            effective_world_document,
+        )
+        if not isinstance(store.get('reusableWorld'), dict):
+            seal_reusable_world(state, store['acceptedWorld'])
+            store = ensure_world_prep_store(state)
+        world_doc = deepcopy(reusable_world_document(state) or store['acceptedWorld'])
         region = world_doc.get('playableRegion') if isinstance(world_doc.get('playableRegion'), dict) else {}
         if not region.get('ready'):
             world_doc = attach_playable_region_to_world(
                 world_doc, seed=seed or int(state.get('seed') or 0),
             )
-            store['acceptedWorld'] = deepcopy(world_doc)
-            state['worldPrep'] = store
+            seal_reusable_world(state, world_doc)
+            store = ensure_world_prep_store(state)
+        ensure_campaign_continuity(state, seed=seed or int(state.get('seed') or 0))
         ready = world_readiness(world_doc, extent=str(plan.get('extent') or 'medium'))
         return {
             'worldReady': ready['ready'],
-            'world': world_doc,
+            'world': effective_world_document(state) or world_doc,
+            'reusableWorld': reusable_world_document(state),
             'readiness': ready,
             'acceptedSteps': [k for k, v in steps.items() if isinstance(v, dict) and v.get('accepted')],
             'resumed': True,
@@ -3770,8 +3800,23 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
     if ready['ready']:
         store['acceptedWorld'] = deepcopy(world_doc)
         store['provisional'].pop('worldDocument', None)
+        # Seal reusable baseline — play must not mutate this document.
+        from branch_demo.world_campaign_layers import seal_reusable_world, ensure_campaign_continuity
+        seal_info = seal_reusable_world(state, world_doc)
+        store = ensure_world_prep_store(state)
+        mode = 'autonomous_scenario'
+        cfg = state.get('config') if isinstance(state.get('config'), dict) else {}
+        if str(cfg.get('campaignMode') or '').casefold() == 'campaign' or str(cfg.get('campaignId') or '').strip():
+            mode = 'campaign'
+        ensure_campaign_continuity(
+            state,
+            mode=mode,
+            campaign_name=str(cfg.get('campaignName') or ''),
+            seed=seed or int(state.get('seed') or 0),
+        )
     else:
         store['acceptedWorld'] = None
+        seal_info = None
     store['plan'] = plan
     store['updatedAt'] = _utc()
     state['worldPrep'] = store
@@ -3782,15 +3827,29 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
         'acceptedSteps': [k for k, v in steps.items() if isinstance(v, dict) and v.get('accepted')],
         'creativeIntegrated': bool(foundry or critique),
         'resumed': False,
+        'reusableWorld': seal_info,
     }
 
 
 def materialize_scenario_artifact_for_session(state: dict[str, Any], *, seed: int = 0) -> dict[str, Any]:
-    """Accept scenario dossier into state['worldPrep'] during scenario_plan."""
+    """Accept scenario dossier into state['worldPrep'] during scenario_plan.
+
+    Reads the world *as it became for this campaign* (effective world). Writes only
+    the scenario artefact — prepare/regenerate never fires scenario events.
+    """
     store = ensure_world_prep_store(state)
     plan = store.get('plan') if isinstance(store.get('plan'), dict) else empty_artifact_plan()
     steps = plan.setdefault('steps', {})
-    world_doc = store.get('acceptedWorld') if isinstance(store.get('acceptedWorld'), dict) else None
+    from branch_demo.world_campaign_layers import (
+        effective_world_document,
+        ensure_campaign_continuity,
+        bind_scenario_to_layers,
+        reusable_world_document,
+    )
+    ensure_campaign_continuity(state, seed=seed or int(state.get('seed') or 0))
+    world_doc = effective_world_document(state)
+    if not isinstance(world_doc, dict):
+        world_doc = store.get('acceptedWorld') if isinstance(store.get('acceptedWorld'), dict) else None
     if not isinstance(world_doc, dict):
         # World must already be accepted via world_context; do not invent a parallel path.
         return {
@@ -3807,6 +3866,8 @@ def materialize_scenario_artifact_for_session(state: dict[str, Any], *, seed: in
             'scenario': scenario_doc,
             'readiness': ready,
             'resumed': True,
+            'sourceWorldVersionId': scenario_doc.get('sourceWorldVersionId'),
+            'reusableFingerprint': (reusable_world_document(state) or {}).get('worldId'),
         }
     actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
     pc_ids = [str(a.get('id')) for a in (actors.get('humans') or []) if isinstance(a, dict) and a.get('id')]
@@ -3865,9 +3926,12 @@ def materialize_scenario_artifact_for_session(state: dict[str, Any], *, seed: in
         'scenarioId': scenario_doc.get('scenarioId'),
         'publishedAt': _utc() if not missing else '',
     }, missing=missing)
+    bind_info = None
     if ready['ready'] and not missing:
         store['acceptedScenario'] = deepcopy(scenario_doc)
         store['provisional'].pop('scenarioDocument', None)
+        bind_info = bind_scenario_to_layers(state, scenario_doc, prepared=True)
+        store = ensure_world_prep_store(state)
     else:
         store['acceptedScenario'] = None
     store['plan'] = plan
@@ -3878,6 +3942,8 @@ def materialize_scenario_artifact_for_session(state: dict[str, Any], *, seed: in
         'worldId': world_doc.get('worldId'),
         'scenarioId': scenario_doc.get('scenarioId'),
         'acceptedAt': store.get('updatedAt'),
+        'sourceWorldVersionId': (bind_info or {}).get('sourceWorldVersionId'),
+        'campaignId': (bind_info or {}).get('campaignId'),
     }
     state['preparedScenario'] = prepared
     return {
@@ -3885,6 +3951,8 @@ def materialize_scenario_artifact_for_session(state: dict[str, Any], *, seed: in
         'scenario': scenario_doc,
         'readiness': ready,
         'resumed': False,
+        'layerBind': bind_info,
+        'eventsFired': False,
     }
 
 
