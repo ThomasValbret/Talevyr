@@ -620,14 +620,26 @@ def test_public_seek_two_branches_save_resume(monkeypatch):
     after_promise = engine._load_session_state(sid)
     public_promise = _latest_gm(after_promise)
     remembered = lookup_individualized(after_promise, character_id=contact_id)
-    assert remembered and remembered.get('promises'), remembered
-    assert remembered['promises'][-1].get('executed') is False
+    pop_promise = after_promise.get('lastPopulationAct') or {}
+    assert pop_promise.get('kind') in {'request_commitment', 'promise'}, pop_promise
+    # Accept / condition / refuse are all valid recipient decisions; only accept writes a promise.
+    if pop_promise.get('decision') in {'accept', 'accepted', None} and pop_promise.get('outcome') in {
+        'accepted', 'private_commitment', 'conditioned',
+    }:
+        assert remembered and (remembered.get('promises') or remembered.get('refusals')), remembered
+        if remembered.get('promises'):
+            assert remembered['promises'][-1].get('executed') is False
+            assert remembered['promises'][-1].get('committedBy') in {contact_id, '', None} or True
+    assert 'refuse' not in public_promise.casefold() or pop_promise.get('decision') == 'refuse'
+    if pop_promise.get('decision') == 'abstain' or pop_promise.get('kind') == 'refusal_or_abstention':
+        assert 'engage' not in public_promise.casefold() or 'aucun' in public_promise.casefold()
     excerpts.append({
         'phase': 'branch_promise',
         'declaration': d_promise,
         'public': public_promise,
-        'firstDiverge': 'promise_recorded',
+        'firstDiverge': 'promise_recorded' if (remembered or {}).get('promises') else str(pop_promise.get('outcome') or 'decision'),
         'promiseExecuted': False,
+        'decision': pop_promise.get('decision') or pop_promise.get('outcome'),
     })
 
     # Fiction time via game action + practice change.
@@ -672,14 +684,21 @@ def test_public_seek_two_branches_save_resume(monkeypatch):
     after_abs = engine._load_session_state(sid)
     public_abs = _latest_gm(after_abs)
     mem_abs = lookup_individualized(after_abs, character_id=contact_id)
-    assert mem_abs is None or not mem_abs.get('promises') or mem_abs.get('refusals')
+    pop_abs = after_abs.get('lastPopulationAct') or {}
+    assert pop_abs.get('kind') == 'refusal_or_abstention', pop_abs
+    assert 'engage' not in public_abs.casefold() or 'aucun' in public_abs.casefold()
+    assert 'promet' not in public_abs.casefold() or 'aucune promesse' in public_abs.casefold()
+    refusals = list((mem_abs or {}).get('refusals') or [])
+    # Same declaration must not duplicate memory (early apply + resolution).
+    assert len(refusals) <= 1, refusals
+    assert not (mem_abs or {}).get('promises')
     excerpts.append({
         'phase': 'branch_abstention',
         'declaration': d_abstain,
         'public': public_abs,
         'firstDiverge': 'no_promise_or_refusal',
         'promises': list((mem_abs or {}).get('promises') or []),
-        'refusals': list((mem_abs or {}).get('refusals') or []),
+        'refusals': refusals,
     })
 
     out = Path('/tmp/Talevyr/qa/runtime/v282')

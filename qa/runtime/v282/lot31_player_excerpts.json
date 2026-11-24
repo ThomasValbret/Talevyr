@@ -15,20 +15,21 @@
   {
     "phase": "branch_promise",
     "declaration": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai.",
-    "public": "La personne s’engage à voix basse. La promesse reste privée et n’est pas encore exécutée.",
+    "public": "Dr. Ilex Mora accepte et s’engage en privé envers vous. La promesse n’est pas encore exécutée.",
     "firstDiverge": "promise_recorded",
-    "promiseExecuted": false
+    "promiseExecuted": false,
+    "decision": "accept"
   },
   {
     "phase": "practice_and_time",
     "declaration": "Je demande que la pratique des créneaux passe en liste ouverte — que ce changement tienne pour tout le quai.",
-    "public": "Le MJ n’a pas pu confirmer la réponse à votre contribution. Votre texte reste enregistré ; consultez son état dans le suivi avant de poursuivre. Cette indisponibilité n’ajoute aucun événement à la scène. Les résultats déjà validés restent conservés.",
+    "public": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé.",
     "shiftWrittenTo": "campaignContinuity.populationOverlays.practiceShifts"
   },
   {
     "phase": "branch_abstention",
     "declaration": "Je m’abstiens : je n’insiste pas et je n’obtiens aucun engagement.",
-    "public": "La personne s’engage à voix basse. La promesse reste privée et n’est pas encore exécutée.",
+    "public": "Vous n’obtenez aucun engagement de Dr. Ilex Mora. Aucune promesse n’est enregistrée.",
     "firstDiverge": "no_promise_or_refusal",
     "promises": [],
     "refusals": [
@@ -37,14 +38,14 @@
         "sharedWith": "private",
         "kind": "refusal",
         "executed": null,
-        "writtenBy": "play_act"
-      },
-      {
-        "text": "Je m’abstiens : je n’insiste pas et je n’obtiens aucun engagement.",
-        "sharedWith": "private",
-        "kind": "refusal",
-        "executed": null,
-        "writtenBy": "play_act"
+        "writtenBy": "play_act",
+        "committedBy": "player_human_voidfront_transhuman_1_d4a",
+        "towardActorId": "char.world-voidfront-mesh-72e0dbcdd3-dr-ilex-mora.10dfa65b24",
+        "commitment": "Je m’abstiens : je n’insiste pas et je n’obtiens aucun engagement.",
+        "actKey": "1db4a0f9627dacfa",
+        "recipients": [
+          "player_human_voidfront_transhuman_1_d4a"
+        ]
       }
     ]
   }

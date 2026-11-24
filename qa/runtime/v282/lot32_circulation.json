@@ -1,0 +1,42 @@
+{
+  "layersVersion": "world_campaign_scenario_layers_v1",
+  "facts": [
+    {
+      "fact": "geography_history_institutions_initial_population",
+      "writtenBy": "create_world",
+      "writtenTo": "worldPrep.reusableWorld",
+      "rereadBy": "prepare_scenario|open_campaign|autonomous_bootstrap",
+      "rereadFrom": "worldPrep.reusableWorld / worldVersionId"
+    },
+    {
+      "fact": "individualized_inhabitant_promise_refusal_practice_shift",
+      "writtenBy": "play_act (campaign continuity)",
+      "writtenTo": "campaignContinuity.populationContinuity|populationOverlays",
+      "rereadBy": "prepare_scenario (next) / effective_world_document",
+      "rereadFrom": "campaignContinuity → effective_world_document"
+    },
+    {
+      "fact": "scenario_stakes_intrigues_role_distribution_clues",
+      "writtenBy": "prepare_scenario",
+      "writtenTo": "worldPrep.acceptedScenario",
+      "rereadBy": "play opening / GM context",
+      "rereadFrom": "worldPrep.acceptedScenario",
+      "note": "prepare/regenerate/abandon never fires these as events"
+    },
+    {
+      "fact": "events_that_actually_happened",
+      "writtenBy": "play_act",
+      "writtenTo": "campaignContinuity (+ history)",
+      "rereadBy": "next_scenario of same campaign",
+      "rereadFrom": "campaignContinuity"
+    }
+  ],
+  "current": {
+    "worldVersionId": "world.voidfront-mesh.824ff9a2fb@4dcb1f125ac9c40a",
+    "reusableFingerprint": "4dcb1f125ac9c40afeaefaf0d9bbd37c0d04bae63d05fd99a37a8c139fe0e731",
+    "campaignId": "camp_lot32-circuit-a_3302",
+    "campaignRevision": 2,
+    "campaignMode": "campaign",
+    "scenarioId": "scenario.world-voidfront-mesh-824ff9a2fb-lot32.c5ec2fc9e0"
+  }
+}

@@ -13200,8 +13200,12 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
     social_resolution_frame = ((arbitration_decision or {}).get('socialResolutionFrame')) if isinstance(arbitration_decision, dict) else None
     social_resolution_details = None
     pop_pre = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else {}
-    # Population acts (seek / promise / practice) are resolved by footing & continuity, not a prior contested roll.
-    if pop_pre.get('kind') in {'seek_contact', 'promise', 'refusal_or_abstention', 'practice_shift'}:
+    # Population acts (seek / ask / commitment / practice) are resolved by footing & continuity, not a prior contested roll.
+    _POP_KINDS = {
+        'seek_contact', 'ask_info', 'request_commitment', 'promise',
+        'refusal_or_abstention', 'practice_shift',
+    }
+    if pop_pre.get('kind') in _POP_KINDS:
         resolved_action_hint = 'freeform'
         requested_roll = None
         social_resolution_frame = None
@@ -13256,19 +13260,32 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         advance_world_time(state, minutes=rest_minutes, reason='repos déclaré', source='player_action')
         state['lastResourceReceipt']['minutesElapsed'] = rest_minutes
 
-    # Population seek / promise / practice (skip if submit_action already applied this declaration).
+    # Population seek / ask / commitment / practice (skip if submit_action already applied this declaration).
     pop_act = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else None
+    from branch_demo.inhabited_region import apply_player_population_act, _detect_population_act_kind, population_act_key
+    _pending_kind = _detect_population_act_kind(str(text or '') or str((player_intent or {}).get('text') or ''))
+    _pending_key = population_act_key(
+        actor_id=str(actor_id or ''),
+        kind=_pending_kind,
+        text=str((player_intent or {}).get('text') or text or ''),
+        command_id=str((player_intent or {}).get('commandId') or ''),
+    ) if _pending_kind else ''
     already = bool(
+        pop_act and _pending_key and str(pop_act.get('actKey') or '') == _pending_key
+    ) or bool(
         pop_act and (
-            str(pop_act.get('requestText') or '') == str(text or '')
-            or str(pop_act.get('causingAct') or '') == str(text or '')
-            or str((player_intent or {}).get('text') or '') == str(pop_act.get('requestText') or '')
-        )
+            str(pop_act.get('requestText') or '') == str((player_intent or {}).get('text') or text or '')
+            or str(pop_act.get('causingAct') or '') == str((player_intent or {}).get('text') or text or '')
+        ) and str(pop_act.get('actorId') or '') in {'', str(actor_id or '')}
     )
     if not already:
         try:
-            from branch_demo.inhabited_region import apply_player_population_act
-            pop_act = apply_player_population_act(state, text=str(text or ''), actor_id=str(actor_id or ''))
+            pop_act = apply_player_population_act(
+                state,
+                text=str((player_intent or {}).get('text') or text or ''),
+                actor_id=str(actor_id or ''),
+                command_id=str((player_intent or {}).get('commandId') or ''),
+            )
             if isinstance(pop_act, dict):
                 state['lastPopulationAct'] = pop_act
         except Exception:
@@ -13289,15 +13306,45 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
             resolution=resolution,
             deterministic_exposition_available=(isinstance(social_resolution_details, dict) or not _is_social_action_kind(str(resolution.action_kind or ''))),
         )
-        # If the provider returned a generic line but the engine resolved a contact, keep the engine fact visible.
+        # Engine decision is authoritative for population outcomes — provider text must not contradict it.
         if isinstance(pop_act, dict) and pop_act.get('publicHint'):
             hint = str(pop_act.get('publicHint') or '').strip()
-            if hint and hint.casefold() not in str(gm_text or '').casefold():
-                # Prefer engine-established identity facts; do not invent after reading history.
-                if str(gm_text or '').strip() in {'', 'La routine du lieu continue.', 'The local routine continues.'}:
+            kind = str(pop_act.get('kind') or '')
+            decision = str(pop_act.get('decision') or pop_act.get('outcome') or '')
+            gm_low = str(gm_text or '').casefold()
+            contradicts = False
+            if kind in {'refusal_or_abstention'} or decision in {'abstain', 'no_commitment', 'refused'}:
+                contradicts = any(tok in gm_low for tok in (
+                    's’engage', "s'engage", 'promet', 'accepte', 'commits', 'promise',
+                ))
+            elif kind == 'ask_info':
+                contradicts = any(tok in gm_low for tok in (
+                    'pratique collective change', 'liste ouverte', 'practice changes',
+                ))
+            elif kind in {'request_commitment', 'promise'} and decision in {'accept', 'accepted', 'private_commitment'}:
+                contradicts = any(tok in gm_low for tok in (
+                    'refuse', 'aucun engagement', 'n’obtient', "n'obtient", 'no commitment',
+                ))
+            if hint and (
+                contradicts
+                or not str(gm_text or '').strip()
+                or str(gm_text or '').strip() in {'La routine du lieu continue.', 'The local routine continues.'}
+                or kind in {
+                    'seek_contact', 'ask_info', 'request_commitment', 'promise',
+                    'refusal_or_abstention', 'practice_shift',
+                }
+            ):
+                # Prefer engine-established facts; keep provider colour only when it agrees.
+                if contradicts or kind in {
+                    'ask_info', 'request_commitment', 'promise',
+                    'refusal_or_abstention', 'practice_shift',
+                }:
                     gm_text = hint
-                elif pop_act.get('kind') == 'seek_contact' and pop_act.get('characterName'):
-                    gm_text = f"{hint}\n{gm_text}".strip()
+                elif kind == 'seek_contact' and pop_act.get('characterName'):
+                    if hint.casefold() not in gm_low:
+                        gm_text = f"{hint}\n{gm_text}".strip() if str(gm_text or '').strip() else hint
+                elif hint.casefold() not in gm_low:
+                    gm_text = hint
     suggested_resolution = resolution
     resolution = _resolution_after_gm_ruling(resolution, gm_ruling)
     record_gm_beat(state, text=gm_text, action_text=text, resolution=resolution)
@@ -15355,25 +15402,41 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     player_intent['text'] = original_text
     player_intent['inputUnderstanding'] = deepcopy(clarification.get('public') or {}) if bool(clarification.get('applies')) else {'status': 'not_required'}
     state['lastArbitrationDecision'] = deepcopy(arbitration_decision)
-    # Establish population contact / promise / practice before any roll gate — identities are engine-owned.
+    # Establish population contact / ask / commitment / practice before any roll gate — identities are engine-owned.
     from branch_demo.inhabited_region import apply_player_population_act, _detect_population_act_kind
     _pop_kind = _detect_population_act_kind(str(original_text or text or ''))
     early_pop = None
     if _pop_kind:
-        early_pop = apply_player_population_act(state, text=str(original_text or text or ''), actor_id=actor_id)
+        early_pop = apply_player_population_act(
+            state,
+            text=str(original_text or text or ''),
+            actor_id=actor_id,
+            command_id=str(payload.get('commandId') or player_intent.get('commandId') or ''),
+        )
         if isinstance(early_pop, dict):
             state['lastPopulationAct'] = early_pop
             player_intent['populationAct'] = {
                 'kind': early_pop.get('kind'),
                 'outcome': early_pop.get('outcome'),
+                'decision': early_pop.get('decision'),
                 'characterId': early_pop.get('characterId'),
                 'characterName': early_pop.get('characterName'),
+                'actKey': early_pop.get('actKey'),
             }
-            # Seeking someone is resolved by the world footing, not by a prior contested roll.
-            if early_pop.get('kind') in {'seek_contact', 'promise', 'refusal_or_abstention', 'practice_shift'}:
+            # Population footing is resolved by the engine, not by a prior contested roll.
+            if early_pop.get('kind') in {
+                'seek_contact', 'ask_info', 'request_commitment', 'promise',
+                'refusal_or_abstention', 'practice_shift',
+            }:
                 arbitration_decision = deepcopy(arbitration_decision)
                 arbitration_decision['status'] = 'allowed'
                 arbitration_decision['mediation'] = str(early_pop.get('publicHint') or arbitration_decision.get('mediation') or '')
+                arbitration_decision['populationDecision'] = {
+                    'kind': early_pop.get('kind'),
+                    'outcome': early_pop.get('outcome'),
+                    'decision': early_pop.get('decision'),
+                    'publicHint': early_pop.get('publicHint'),
+                }
                 arbitration_decision.pop('suggestedRoll', None)
                 state['lastArbitrationDecision'] = deepcopy(arbitration_decision)
                 resolved_action_hint_override = 'freeform'

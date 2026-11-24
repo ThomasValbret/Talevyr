@@ -1215,6 +1215,8 @@ def individualize_from_population(
             'placeName': chosen.get('placeName'),
             'occupation': occupation,
             'presenceLink': presence_link,
+            'observed': chosen.get('observed') or prior.get('observed') or '',
+            'personalInterest': chosen.get('personalInterest') or prior.get('personalInterest') or '',
             'privateNotes': list(prior.get('privateNotes') or []),
             'promises': list(prior.get('promises') or []),
             'refusals': list(prior.get('refusals') or []),
@@ -1297,9 +1299,16 @@ def record_population_interaction(
     kind: str,
     text: str,
     shared_with: str = 'private',
+    committed_by: str = '',
+    toward_actor_id: str = '',
+    commitment: str = '',
+    act_key: str = '',
+    recipients: list[str] | None = None,
 ) -> dict[str, Any]:
     """Preserve what was played: refusal, promise, privately entrusted information.
 
+    A promise fact identifies who committed, toward whom, and to what.
+    Execution of that promise is a later, distinct event (executed stays False here).
     Writes into campaign continuity — never into the reusable world document.
     """
     index = state.setdefault('populationContinuity', {})
@@ -1311,22 +1320,62 @@ def record_population_interaction(
     bucket = {
         'refusal': 'refusals',
         'promise': 'promises',
+        'condition': 'promises',
         'private_info': 'privateNotes',
         'info': 'privateNotes',
+        'answer': 'privateNotes',
     }.get(str(kind or 'info'), 'privateNotes')
     notes = list(row.get(bucket) or [])
-    notes.append({
+    # Idempotent rewrite of the same authoritative command must not duplicate memory.
+    if act_key:
+        for existing in notes:
+            if isinstance(existing, dict) and str(existing.get('actKey') or '') == act_key:
+                by_id[str(character_id)] = row
+                from branch_demo.world_campaign_layers import sync_population_continuity_into_campaign
+                sync_population_continuity_into_campaign(state)
+                return deepcopy(row)
+    entry = {
         'text': str(text or '')[:400],
         'sharedWith': shared_with,
         'kind': kind,
-        'executed': False if kind == 'promise' else None,
+        'executed': False if kind in {'promise', 'condition'} else None,
         'writtenBy': 'play_act',
-    })
+        'committedBy': str(committed_by or (character_id if kind in {'promise', 'condition'} else '')),
+        'towardActorId': str(toward_actor_id or ''),
+        'commitment': str(commitment or text or '')[:400],
+        'actKey': str(act_key or ''),
+        'recipients': [str(r) for r in (recipients or []) if str(r)],
+    }
+    notes.append(entry)
     row[bucket] = notes[-12:]
     by_id[str(character_id)] = row
     from branch_demo.world_campaign_layers import sync_population_continuity_into_campaign
     sync_population_continuity_into_campaign(state)
     return deepcopy(row)
+
+
+def private_memory_visible_to(
+    state: dict[str, Any],
+    *,
+    character_id: str,
+    viewer_actor_id: str,
+) -> list[dict[str, Any]]:
+    """A confidence stays readable only to people who received it (and the holder)."""
+    row = lookup_individualized(state, character_id=character_id) or {}
+    visible: list[dict[str, Any]] = []
+    viewer = str(viewer_actor_id or '')
+    for bucket in ('promises', 'refusals', 'privateNotes'):
+        for note in list(row.get(bucket) or []):
+            if not isinstance(note, dict):
+                continue
+            shared = str(note.get('sharedWith') or 'private')
+            recipients = [str(r) for r in (note.get('recipients') or []) if str(r)]
+            toward = str(note.get('towardActorId') or '')
+            if shared in {'public', 'table'}:
+                visible.append(deepcopy(note))
+            elif viewer and (viewer == toward or viewer in recipients or viewer == str(character_id)):
+                visible.append(deepcopy(note))
+    return visible
 
 
 def apply_practice_shift_from_individual(
@@ -1336,20 +1385,46 @@ def apply_practice_shift_from_individual(
     character_id: str,
     shift_text: str,
     practice_kind: str = 'local_usage',
+    implementer_id: str = '',
+    concrete_difference: str = '',
 ) -> dict[str, Any]:
-    """Individual initiative may alter a collective practice; others feel it differently via ties."""
+    """Individual initiative may alter a collective practice; others feel it differently via ties.
+
+    Requires an implementer who can put the change into effect, and a concrete difference
+    that third parties can notice without knowing the private exchange that caused it.
+    Theme-agnostic: works for any collective practice, not only quay/créneau.
+    """
     region = world_doc.get('inhabitedRegion') if isinstance(world_doc.get('inhabitedRegion'), dict) else {}
+    # Prefer campaign overlay person if the reusable world sheet is absent.
     person = next(
         (p for p in (region.get('inhabitants') or []) if isinstance(p, dict) and str(p.get('id')) == character_id),
         None,
     )
+    if person is None and isinstance(state, dict):
+        prior = lookup_individualized(state, character_id=character_id)
+        if isinstance(prior, dict):
+            person = {
+                'id': prior.get('characterId'),
+                'name': prior.get('characterName'),
+                'placeId': prior.get('placeId'),
+                'ties': [],
+                'occupation': prior.get('occupation'),
+            }
+    implementer = str(implementer_id or character_id or '')
+    difference = str(concrete_difference or '').strip()
+    if not difference:
+        difference = _concrete_practice_difference(str(shift_text or ''), language='fr')
     shift = {
-        'id': _stable_id('shift', character_id, practice_kind),
+        'id': _stable_id('shift', character_id, practice_kind, str(shift_text or '')[:40]),
         'characterId': character_id,
         'characterName': (person or {}).get('name'),
         'practiceKind': practice_kind,
         'text': str(shift_text or '')[:400],
         'placeId': (person or {}).get('placeId'),
+        'implementerId': implementer,
+        'implementerName': (person or {}).get('name'),
+        'concreteDifference': difference[:320],
+        'publicEffect': difference[:320],
         'affectedByTies': [
             {'characterId': t.get('characterId'), 'kind': t.get('kind'), 'reason': t.get('reason')}
             for t in list((person or {}).get('ties') or [])[:4]
@@ -1519,8 +1594,76 @@ def inhabited_region_for_prompt(world_doc: dict[str, Any] | None, state: dict[st
     }
 
 
+def _normalize_act_text(text: str) -> str:
+    return str(text or '').casefold().replace("'", ' ').replace('’', ' ')
+
+
+def _is_info_question(text: str) -> bool:
+    """A direct question seeks information; it must not rewrite a collective practice."""
+    raw = str(text or '').strip()
+    if '?' not in raw:
+        return False
+    low = _normalize_act_text(raw)
+    # Imperative change / commitment requests are not mere questions even with '?'.
+    if any(tok in low for tok in (
+        'passe en', 'change la', 'change le', 'ouvre la liste', 'rendre public',
+        'promet', 'engagement', 'accepte de',
+    )):
+        return False
+    return True
+
+
+def _is_practice_change_request(text: str) -> bool:
+    """Only an explicit ask to alter a collective practice may shift one."""
+    low = _normalize_act_text(text)
+    change_markers = (
+        'passe en', 'passent en', 'change la pratique', 'change le', 'change la routine',
+        'ouvre la liste', 'rendre public', 'rendre publique', 'liste ouverte',
+        'nouvelle pratique', 'modifie la pratique', 'modifie le roulement',
+        'change the practice', 'make it public', 'open the roster', 'open the list',
+        'alter the routine', 'new rota',
+    )
+    return any(tok in low for tok in change_markers)
+
+
+def _is_commitment_request(text: str) -> bool:
+    low = _normalize_act_text(text)
+    # Negated speaker promise is handled separately.
+    if any(tok in low for tok in (
+        'ne promets rien', 'ne promet rien', 'je ne promets', 'je ne promet',
+        'sans engagement', 'aucun engagement', 'pas d engagement', 'no commitment',
+    )):
+        return False
+    return any(tok in low for tok in (
+        'demande un engagement', 'demande une promesse', 'me promettre', 'te promettre',
+        'lui demande', 'promet-moi', 'promets-moi', 'promets moi', 'accepte de me',
+        's engage', 's’engage', 'promise me', 'ask for a promise', 'ask them to promise',
+        'je te demande', 'je lui demande',
+    )) or (
+        ('promet' in low or 'promise' in low) and any(
+            tok in low for tok in ('demande', 'ask', 'veux', 'want', 'exige')
+        )
+    )
+
+
+def _is_speaker_refusal(text: str) -> bool:
+    low = _normalize_act_text(text)
+    return any(tok in low for tok in (
+        'abstiens', 'n insiste pas', 'ne insiste pas', 'renonce', 'je refuse',
+        'aucun engagement', 'pas d engagement', 'sans engagement',
+        'ne promets rien', 'ne promet rien', 'je ne promets', 'je ne promet',
+        'abstain', 'do not insist', 'never mind', 'no commitment', 'i refuse',
+        'i promise nothing', 'i make no promise',
+    ))
+
+
 def _detect_population_act_kind(text: str) -> str:
-    low = str(text or '').casefold().replace("'", ' ').replace('’', ' ')
+    """Classify a declaration for population continuity.
+
+    Order matters: seek → speaker refusal → info question → commitment request →
+    practice change. Topic words (créneau, pratique, registre) alone never decide.
+    """
+    low = _normalize_act_text(text)
     if any(tok in low for tok in (
         'cherche quelqu', 'chercher quelqu', 'trouve quelqu', 'trouver quelqu',
         'demande de l aide', 'm adresse a quelqu', 'm adresse à quelqu',
@@ -1528,24 +1671,157 @@ def _detect_population_act_kind(text: str) -> str:
         'look for someone', 'find someone', 'ask someone for',
     )):
         return 'seek_contact'
-    # Abstention / refusal before promise — « aucun engagement » must not count as a promise.
-    if any(tok in low for tok in (
-        'abstiens', 'n insiste pas', 'ne insiste pas', 'renonce', 'refuse',
-        'aucun engagement', 'pas d engagement', 'sans engagement',
-        'abstain', 'do not insist', 'never mind', 'no commitment',
-    )):
+    if _is_speaker_refusal(text):
         return 'refusal_or_abstention'
-    if any(tok in low for tok in (
-        'promet', 'promets', 'je te demande un engagement', 'accepte de me',
-        's engage', 'promise',
-    )):
-        return 'promise'
-    if any(tok in low for tok in (
-        'pratique', 'creneau', 'créneau', 'liste ouverte', 'rendre public',
-        'change la routine', 'ouvre la liste',
-    )):
+    if _is_info_question(text):
+        return 'ask_info'
+    if _is_commitment_request(text):
+        return 'request_commitment'
+    if _is_practice_change_request(text):
         return 'practice_shift'
     return ''
+
+
+def population_act_key(*, actor_id: str, kind: str, text: str, command_id: str = '') -> str:
+    """Stable key: same authoritative command → one effect; distinct commands stay distinct."""
+    import hashlib
+    material = '|'.join([
+        str(command_id or '').strip(),
+        str(actor_id or '').strip(),
+        str(kind or '').strip(),
+        str(text or '').strip()[:400],
+    ])
+    return hashlib.sha1(material.encode('utf-8')).hexdigest()[:16]
+
+
+def _conversation_for_actor(state: dict[str, Any], actor_id: str) -> dict[str, Any]:
+    threads = state.get('populationConversations')
+    if not isinstance(threads, dict):
+        threads = {}
+        state['populationConversations'] = threads
+    row = threads.get(str(actor_id or ''))
+    if isinstance(row, dict) and row.get('characterId'):
+        return row
+    # Fallback: last population act only if it belongs to this speaker.
+    last = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else {}
+    if str(last.get('actorId') or '') in {'', str(actor_id or '')} and last.get('characterId'):
+        return {
+            'characterId': last.get('characterId'),
+            'characterName': last.get('characterName'),
+            'occupation': last.get('occupation'),
+        }
+    return {}
+
+
+def _bind_conversation(
+    state: dict[str, Any],
+    *,
+    actor_id: str,
+    character_id: str,
+    character_name: str,
+    occupation: str = '',
+) -> None:
+    threads = state.setdefault('populationConversations', {})
+    if not isinstance(threads, dict):
+        threads = {}
+        state['populationConversations'] = threads
+    threads[str(actor_id or '')] = {
+        'characterId': str(character_id or ''),
+        'characterName': str(character_name or ''),
+        'occupation': str(occupation or ''),
+    }
+
+
+def _concrete_practice_difference(shift_text: str, *, language: str = 'fr') -> str:
+    low = _normalize_act_text(shift_text)
+    french = str(language).lower().startswith('fr')
+    if 'liste ouverte' in low or 'open the list' in low or 'open the roster' in low:
+        return (
+            'La liste des passages devient consultable sans passe-droit.'
+            if french else 'The passage roster becomes readable without special favour.'
+        )
+    if 'roulement' in low or 'rota' in low or 'horaire' in low or 'hours' in low:
+        return (
+            'Le roulement affiché change pour tout le monde au même endroit.'
+            if french else 'The posted rota changes for everyone at the same place.'
+        )
+    if 'public' in low:
+        return (
+            'Ce qui était négocié en privé se décide désormais à vue de tous.'
+            if french else 'What was privately negotiated is now settled in public view.'
+        )
+    return (
+        'Une pratique collective locale change de façon visible pour les présents.'
+        if french else 'A local collective practice changes in a way present people can notice.'
+    )
+
+
+def _recipient_commitment_decision(
+    person: dict[str, Any] | None,
+    request_text: str,
+) -> dict[str, Any]:
+    """Recipient decides accept / condition / refuse from interests, means, and knowledge."""
+    interest = str((person or {}).get('personalInterest') or (person or {}).get('stanceReason') or '')
+    observed = str((person or {}).get('observed') or '')
+    occupation = str((person or {}).get('occupation') or '')
+    blob = f'{interest} {observed} {occupation}'.casefold()
+    tokens = [tok for tok in _normalize_act_text(request_text).split() if len(tok) > 4]
+    overlap = sum(1 for tok in tokens if tok in blob)
+    if any(tok in blob for tok in ('refuse', 'secret', 'cacher', 'hide')) and overlap < 2:
+        return {'decision': 'refuse', 'reason': interest or observed or occupation}
+    if overlap >= 2 or any(tok in blob for tok in ('proteger', 'préserver', 'preserver', 'aider', 'help', 'fenetre', 'fenêtre')):
+        return {'decision': 'accept', 'reason': interest or observed or occupation}
+    if occupation and overlap >= 1:
+        return {
+            'decision': 'condition',
+            'reason': interest or observed or occupation,
+            'condition': (
+                f"à condition de préserver {occupation}"
+                if occupation else 'sous condition locale'
+            ),
+        }
+    return {'decision': 'condition', 'reason': interest or observed or 'prudence', 'condition': 'sous réserve de ses moyens'}
+
+
+def _answer_from_knowledge(
+    person: dict[str, Any] | None,
+    question: str,
+    *,
+    french: bool,
+) -> dict[str, Any]:
+    """A question obtains information the person can know — never a practice rewrite."""
+    observed = str((person or {}).get('observed') or '')
+    interest = str((person or {}).get('personalInterest') or '')
+    occupation = str((person or {}).get('occupation') or '')
+    name = str((person or {}).get('characterName') or (person or {}).get('name') or 'Cette personne')
+    known = observed or interest or (
+        f"{name} connaît le travail de {occupation}." if occupation and french
+        else f"{name} knows the work of {occupation}." if occupation else ''
+    )
+    if not known:
+        answer = (
+            f"{name} ne peut rien affirmer de précis sur ce point."
+            if french else f"{name} cannot affirm anything precise on that point."
+        )
+        return {'outcome': 'unknown', 'answer': answer, 'publicHint': answer}
+    answer = (
+        f"{name} répond d’après ce qu’iel sait : {known[:280]}"
+        if french else f"{name} answers from what they know: {known[:280]}"
+    )
+    return {'outcome': 'answered', 'answer': answer, 'publicHint': answer, 'knownFact': known[:320]}
+
+
+def _can_implement_practice(person: dict[str, Any] | None, shift_text: str) -> bool:
+    """Who can put a collective practice change into effect (theme-agnostic)."""
+    if not isinstance(person, dict):
+        return False
+    occupation = str(person.get('occupation') or '').casefold()
+    interest = str(person.get('personalInterest') or '').casefold()
+    # Anyone already individualized at the place with a local footing can attempt it;
+    # lack of means becomes a refused / ineffective shift rather than a silent world edit.
+    if occupation or interest or person.get('characterId') or person.get('id'):
+        return True
+    return False
 
 
 def apply_player_population_act(
@@ -1553,15 +1829,21 @@ def apply_player_population_act(
     *,
     text: str,
     actor_id: str = '',
+    command_id: str = '',
 ) -> dict[str, Any] | None:
     """Route a player declaration through population continuity (engine-owned identities).
 
-    Provider may narrate from the returned packet; the engine establishes who was
-    found, what was promised/refused, and what practice shifted.
+    Flow: declaration → recipient (per-speaker conversation) → arbitration decision →
+    durable write → public text that must match the decision even if a provider errs.
     """
     kind = _detect_population_act_kind(text)
     if not kind:
         return None
+    act_key = population_act_key(actor_id=actor_id, kind=kind, text=text, command_id=command_id)
+    last_any = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else {}
+    if str(last_any.get('actKey') or '') == act_key:
+        return deepcopy(last_any)
+
     from branch_demo.world_campaign_layers import (
         effective_world_document,
         ensure_campaign_continuity,
@@ -1577,6 +1859,7 @@ def apply_player_population_act(
     place_name = str(scene.get('location') or '')
     lang = str((state.get('config') or {}).get('language') or 'fr')
     french = str(lang).lower().startswith('fr')
+    request_text = str(text or '')[:400]
 
     if kind == 'seek_contact':
         found = individualize_from_population(
@@ -1595,7 +1878,9 @@ def apply_player_population_act(
             'placeId': place_id or found.get('placeId'),
             'placeName': place_name or found.get('placeName'),
             'actorId': actor_id,
-            'requestText': str(text or '')[:400],
+            'requestText': request_text,
+            'actKey': act_key,
+            'commandId': str(command_id or ''),
         }
         if outcome == 'absent':
             packet['introductionFacts'] = [
@@ -1620,14 +1905,19 @@ def apply_player_population_act(
                 ],
             })
             packet['publicHint'] = packet['introductionFacts'][0]
+            _bind_conversation(
+                state, actor_id=actor_id,
+                character_id=str(found.get('characterId') or ''),
+                character_name=str(found.get('characterName') or ''),
+                occupation=str(found.get('occupation') or ''),
+            )
         else:
             occupation = localize_occupation(str(found.get('occupation') or ''), language=lang)
             interest = str(found.get('personalInterest') or '')
             observed = str(found.get('observed') or '')
-            # Disposition the player can read on first exchange — not yet a decision.
             stance = 'hesitate'
             stance_reason = interest or observed
-            low_req = str(text or '').casefold()
+            low_req = _normalize_act_text(text)
             if any(tok in (interest + ' ' + observed).casefold() for tok in low_req.split() if len(tok) > 4):
                 stance = 'accept'
             elif 'secret' in observed.casefold() or 'refuse' in interest.casefold():
@@ -1655,7 +1945,6 @@ def apply_player_population_act(
                 ],
             })
             packet['publicHint'] = packet['introductionFacts'][0]
-            # Put on roster via ordinary spawn path without place-only reuse.
             from branch_demo.ordinary_npc import spawn_ordinary_npc
             spawn_ordinary_npc(
                 state,
@@ -1665,13 +1954,19 @@ def apply_player_population_act(
                 location=place_name,
                 source='player_seek_contact',
             )
+            _bind_conversation(
+                state, actor_id=actor_id,
+                character_id=str(found.get('characterId') or ''),
+                character_name=str(found.get('characterName') or ''),
+                occupation=occupation,
+            )
         state['lastPopulationAct'] = packet
         return packet
 
-    # Follow-up acts target the last contacted person when present.
-    last = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else {}
-    target_id = str(last.get('characterId') or '')
-    target_name = str(last.get('characterName') or '')
+    # Follow-ups use this speaker's conversation thread (multiplayer-safe).
+    thread = _conversation_for_actor(state, actor_id)
+    target_id = str(thread.get('characterId') or '')
+    target_name = str(thread.get('characterName') or '')
     if not target_id:
         prior = lookup_individualized(state, character_name=target_name) if target_name else None
         if isinstance(prior, dict):
@@ -1679,51 +1974,210 @@ def apply_player_population_act(
             target_name = str(prior.get('characterName') or target_name)
     if not target_id:
         return None
+    person_row = lookup_individualized(state, character_id=target_id) or {
+        'characterId': target_id,
+        'characterName': target_name,
+        'occupation': thread.get('occupation'),
+        'personalInterest': '',
+        'observed': '',
+    }
 
-    if kind == 'promise':
-        row = record_population_interaction(
-            state, character_id=target_id, kind='promise',
-            text=str(text or '')[:400], shared_with='private',
+    if kind == 'ask_info':
+        answered = _answer_from_knowledge(person_row, request_text, french=french)
+        record_population_interaction(
+            state, character_id=target_id, kind='answer',
+            text=str(answered.get('answer') or '')[:400],
+            shared_with='private',
+            toward_actor_id=actor_id,
+            act_key=act_key,
+            recipients=[actor_id] if actor_id else [],
         )
         packet = {
-            'kind': 'promise',
-            'outcome': 'private_commitment',
+            'kind': 'ask_info',
+            'outcome': answered.get('outcome'),
             'characterId': target_id,
             'characterName': target_name,
-            'promise': (row.get('promises') or [])[-1] if row.get('promises') else None,
-            'executed': False,
+            'answer': answered.get('answer'),
+            'knownFact': answered.get('knownFact'),
+            'practiceShifted': False,
             'writtenTo': 'campaignContinuity.populationContinuity',
-            'publicHint': (
-                f"{target_name} s’engage en privé. La promesse n’est pas encore exécutée."
-                if french else f"{target_name} commits privately. The promise is not yet executed."
-            ),
+            'actorId': actor_id,
+            'requestText': request_text,
+            'actKey': act_key,
+            'commandId': str(command_id or ''),
+            'publicHint': str(answered.get('publicHint') or ''),
         }
-        state['lastPopulationAct'] = {**last, **packet}
+        state['lastPopulationAct'] = packet
+        return packet
+
+    if kind == 'request_commitment':
+        decision = _recipient_commitment_decision(person_row, request_text)
+        verdict = str(decision.get('decision') or 'refuse')
+        reason = str(decision.get('reason') or '')[:240]
+        if verdict == 'accept':
+            row = record_population_interaction(
+                state, character_id=target_id, kind='promise',
+                text=request_text, shared_with='private',
+                committed_by=target_id, toward_actor_id=actor_id,
+                commitment=request_text, act_key=act_key,
+                recipients=[actor_id] if actor_id else [],
+            )
+            public = (
+                f"{target_name} accepte et s’engage en privé envers vous. "
+                f"La promesse n’est pas encore exécutée."
+                if french else
+                f"{target_name} accepts and commits privately toward you. "
+                f"The promise is not yet executed."
+            )
+            packet = {
+                'kind': 'request_commitment',
+                'outcome': 'accepted',
+                'decision': 'accept',
+                'characterId': target_id,
+                'characterName': target_name,
+                'promise': (row.get('promises') or [])[-1] if row.get('promises') else None,
+                'executed': False,
+                'committedBy': target_id,
+                'towardActorId': actor_id,
+                'stanceReason': reason,
+                'writtenTo': 'campaignContinuity.populationContinuity',
+                'actorId': actor_id,
+                'requestText': request_text,
+                'actKey': act_key,
+                'commandId': str(command_id or ''),
+                'publicHint': public,
+            }
+        elif verdict == 'condition':
+            condition = str(decision.get('condition') or '')
+            row = record_population_interaction(
+                state, character_id=target_id, kind='condition',
+                text=f"{request_text} — {condition}"[:400],
+                shared_with='private',
+                committed_by=target_id, toward_actor_id=actor_id,
+                commitment=f"{request_text} ({condition})"[:400],
+                act_key=act_key,
+                recipients=[actor_id] if actor_id else [],
+            )
+            public = (
+                f"{target_name} pose une condition : {condition}. "
+                f"Aucun engagement inconditionnel n’est encore tenu pour exécuté."
+                if french else
+                f"{target_name} sets a condition: {condition}. "
+                f"No unconditional commitment is treated as executed yet."
+            )
+            packet = {
+                'kind': 'request_commitment',
+                'outcome': 'conditioned',
+                'decision': 'condition',
+                'characterId': target_id,
+                'characterName': target_name,
+                'promise': (row.get('promises') or [])[-1] if row.get('promises') else None,
+                'executed': False,
+                'condition': condition,
+                'committedBy': target_id,
+                'towardActorId': actor_id,
+                'stanceReason': reason,
+                'writtenTo': 'campaignContinuity.populationContinuity',
+                'actorId': actor_id,
+                'requestText': request_text,
+                'actKey': act_key,
+                'commandId': str(command_id or ''),
+                'publicHint': public,
+            }
+        else:
+            row = record_population_interaction(
+                state, character_id=target_id, kind='refusal',
+                text=request_text, shared_with='private',
+                toward_actor_id=actor_id, act_key=act_key,
+                recipients=[actor_id] if actor_id else [],
+            )
+            public = (
+                f"{target_name} refuse l’engagement demandé."
+                if french else f"{target_name} refuses the requested commitment."
+            )
+            packet = {
+                'kind': 'request_commitment',
+                'outcome': 'refused',
+                'decision': 'refuse',
+                'characterId': target_id,
+                'characterName': target_name,
+                'refusal': (row.get('refusals') or [])[-1] if row.get('refusals') else None,
+                'executed': False,
+                'stanceReason': reason,
+                'writtenTo': 'campaignContinuity.populationContinuity',
+                'actorId': actor_id,
+                'requestText': request_text,
+                'actKey': act_key,
+                'commandId': str(command_id or ''),
+                'publicHint': public,
+            }
+        # Keep legacy alias for earlier callers/tests that looked for kind=='promise'.
+        if packet.get('decision') == 'accept':
+            packet['legacyKind'] = 'promise'
+        state['lastPopulationAct'] = packet
         return packet
 
     if kind == 'refusal_or_abstention':
+        # Speaker refuses / abstains — the NPC is not thereby engaged.
         row = record_population_interaction(
             state, character_id=target_id, kind='refusal',
-            text=str(text or '')[:400], shared_with='private',
+            text=request_text, shared_with='private',
+            committed_by=actor_id, toward_actor_id=target_id,
+            act_key=act_key,
+            recipients=[actor_id] if actor_id else [],
+        )
+        public = (
+            f"Vous n’obtenez aucun engagement de {target_name}. Aucune promesse n’est enregistrée."
+            if french else
+            f"You obtain no commitment from {target_name}. No promise is recorded."
         )
         packet = {
             'kind': 'refusal_or_abstention',
             'outcome': 'no_commitment',
+            'decision': 'abstain',
             'characterId': target_id,
             'characterName': target_name,
             'refusal': (row.get('refusals') or [])[-1] if row.get('refusals') else None,
+            'promiseRecorded': False,
             'writtenTo': 'campaignContinuity.populationContinuity',
-            'publicHint': (
-                f"Aucun engagement avec {target_name}."
-                if french else f"No commitment with {target_name}."
-            ),
+            'actorId': actor_id,
+            'requestText': request_text,
+            'actKey': act_key,
+            'commandId': str(command_id or ''),
+            'publicHint': public,
         }
-        state['lastPopulationAct'] = {**last, **packet}
+        state['lastPopulationAct'] = packet
         return packet
 
     if kind == 'practice_shift':
+        if not _can_implement_practice(person_row, request_text):
+            public = (
+                f"{target_name} n’a pas les moyens de changer cette pratique collective."
+                if french else
+                f"{target_name} lacks the means to change that collective practice."
+            )
+            packet = {
+                'kind': 'practice_shift',
+                'outcome': 'not_implemented',
+                'characterId': target_id,
+                'characterName': target_name,
+                'writtenTo': 'none',
+                'actorId': actor_id,
+                'requestText': request_text,
+                'causingAct': request_text,
+                'actKey': act_key,
+                'commandId': str(command_id or ''),
+                'publicHint': public,
+            }
+            state['lastPopulationAct'] = packet
+            return packet
+        difference = _concrete_practice_difference(request_text, language=lang)
         shift = apply_practice_shift_from_individual(
-            world_doc, state, character_id=target_id, shift_text=str(text or '')[:400],
+            world_doc, state,
+            character_id=target_id,
+            shift_text=request_text,
+            implementer_id=target_id,
+            concrete_difference=difference,
         )
         packet = {
             'kind': 'practice_shift',
@@ -1731,15 +2185,27 @@ def apply_player_population_act(
             'characterId': target_id,
             'characterName': target_name,
             'shift': shift,
+            'implementerId': target_id,
+            'implementerName': target_name,
+            'concreteDifference': difference,
             'writtenTo': 'campaignContinuity.populationOverlays.practiceShifts',
-            'causingAct': str(text or '')[:400],
+            'causingAct': request_text,
+            'actorId': actor_id,
+            'requestText': request_text,
+            'actKey': act_key,
+            'commandId': str(command_id or ''),
             'publicHint': (
-                f"Une pratique collective change suite à l’acte déclaré. "
+                f"{difference} "
                 f"Des proches peuvent en subir l’effet sans connaître l’échange privé."
                 if french else
-                f"A collective practice changes from the declared act."
+                f"{difference} Others may feel the effect without knowing the private exchange."
             ),
         }
-        state['lastPopulationAct'] = {**last, **packet}
+        state['lastPopulationAct'] = packet
         return packet
     return None
+
+
+# Back-compat alias used by older call sites / tests.
+def _legacy_promise_kind(kind: str) -> str:
+    return 'promise' if kind == 'request_commitment' else kind
