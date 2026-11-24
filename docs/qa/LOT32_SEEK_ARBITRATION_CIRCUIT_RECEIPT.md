@@ -56,4 +56,4 @@ pytest tests/test_lot32_seek_arbitration_circuit.py tests/test_lot31_seek_contac
 
 ## SHA testé
 
-Renseigné au push sur la PR #41.
+`0461eaf` (poussé sur PR #41).
