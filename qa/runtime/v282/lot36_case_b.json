@@ -1,0 +1,102 @@
+{
+  "seed": 3610,
+  "stablePhysical": "orbital_habitat",
+  "before": {
+    "physicalEnvironment": "orbital_habitat",
+    "kind": "space",
+    "livelihood": "Ils vivent surtout de : ['tenue de registres de transit'].",
+    "exchange": "Ils échangent : ['hiérarchie du conseil d’habitat'].",
+    "resourceControl": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
+    "pastEvent": "Événement encore cité : une audience de conseil qui a scellé qui parle encore pour le quai.",
+    "requiresResourceController": true,
+    "socialOrganisation": "resource_gate",
+    "occupationPool": [
+      "technicien de sas",
+      "clerc du conseil",
+      "steward des rations",
+      "mécanicien de modules",
+      "hôte du réfectoire",
+      "tenue de registre"
+    ],
+    "provenance": {
+      "physicalEnvironment": "orbital_tokens:9",
+      "socialOrganisation": "milieuFacts",
+      "settlementReason": "procedural_bank",
+      "livelihood": "place.place.world-les-habitats-de-prairkpi-2f11264189-quai-g.01594a6548.activities",
+      "exchange": "place.place.world-les-habitats-de-prairkpi-2f11264189-quai-g.01594a6548.relations",
+      "resourceControl": "procedural_bank",
+      "pastEvent": "milieuFacts.pastEvent"
+    },
+    "algorithmVersion": "inhabited_region_v2",
+    "milieuVersion": "milieu_sketch_v2",
+    "practiceKinds": [
+      "allocate",
+      "exchange",
+      "household",
+      "allocate"
+    ],
+    "practiceLabels": [
+      "allocation — le conseil d’habitat tient la liste des invitations et des créneaux.",
+      "échanges — ['hiérarchie du conseil d’habitat'].",
+      "entretien du foyer — ['tenue de registres de transit'].",
+      "allocation — ['hiérarchie du conseil d’habitat']."
+    ],
+    "sampleOccupations": [
+      "hôte du réfectoire",
+      "clerc du conseil",
+      "diplomate",
+      "officier de sécurité"
+    ],
+    "anchorPlaceId": "place.world-les-habitats-de-prairkpi-2f11264189-quai-g.01594a6548",
+    "anchorPlaceName": "Anneau Commun"
+  },
+  "after": {
+    "physicalEnvironment": "orbital_habitat",
+    "kind": "space",
+    "livelihood": "Ils vivent surtout de : pratique artistique partagée entre modules.",
+    "exchange": "Ils échangent : invitations et dettes de reconnaissance.",
+    "resourceControl": "",
+    "pastEvent": "Événement encore cité : une œuvre commune qui a lié les équipages après la panne.",
+    "requiresResourceController": false,
+    "socialOrganisation": "intimate_or_customary",
+    "occupationPool": [
+      "technicien de sas",
+      "clerc du conseil",
+      "steward des rations",
+      "mécanicien de modules",
+      "hôte du réfectoire",
+      "tenue de registre"
+    ],
+    "provenance": {
+      "physicalEnvironment": "orbital_tokens:9",
+      "socialOrganisation": "milieuFacts",
+      "settlementReason": "procedural_bank",
+      "livelihood": "milieuFacts.livelihood",
+      "exchange": "milieuFacts.exchange",
+      "resourceControl": "omitted_no_controller",
+      "pastEvent": "milieuFacts.pastEvent"
+    },
+    "algorithmVersion": "inhabited_region_v2",
+    "milieuVersion": "milieu_sketch_v2",
+    "practiceKinds": [
+      "exchange",
+      "household",
+      "usage",
+      "exchange"
+    ],
+    "practiceLabels": [
+      "échanges — invitations et dettes de reconnaissance.",
+      "entretien du foyer — pratique artistique partagée entre modules.",
+      "usage local — invitations et dettes de reconnaissance.",
+      "échanges — invitations et dettes de reconnaissance."
+    ],
+    "sampleOccupations": [
+      "hôte du réfectoire",
+      "clerc du conseil",
+      "diplomate",
+      "officier de sécurité"
+    ],
+    "anchorPlaceId": "place.world-les-habitats-de-prairkpi-2f11264189-quai-g.01594a6548",
+    "anchorPlaceName": "Anneau Commun"
+  }
+}

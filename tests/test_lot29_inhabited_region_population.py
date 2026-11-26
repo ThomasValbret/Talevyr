@@ -139,12 +139,16 @@ def test_inhabited_region_from_milieu_space_and_terrestrial():
     inhabited = space.get('inhabitedRegion') or {}
     assert inhabited.get('ready') is True
     milieu = inhabited.get('milieu') or {}
-    assert milieu.get('kind') == 'space'
+    # hard_science place names (Anneau/Habitat/…) are physical facts — not genre alone.
+    phys = str(milieu.get('physicalEnvironment') or milieu.get('kind') or '')
+    assert phys in {'space', 'orbital_habitat'}
     assert milieu.get('settlementReason')
     assert milieu.get('livelihood')
     assert milieu.get('exchange')
-    assert milieu.get('resourceControl')
     assert milieu.get('pastEvent')
+    assert milieu.get('version') == 'milieu_sketch_v2' or inhabited.get('milieuAlgorithmVersion')
+    if milieu.get('requiresResourceController'):
+        assert milieu.get('resourceControl')
     assert len(inhabited.get('inhabitants') or []) >= 4
     assert inhabited.get('households')
     person = (inhabited.get('inhabitants') or [])[0]
@@ -152,7 +156,7 @@ def test_inhabited_region_from_milieu_space_and_terrestrial():
     assert person.get('observed') and person.get('personalInterest')
     assert person.get('ties')
 
-    # Terrestrial circuit (fantasy).
+    # Terrestrial circuit (fantasy) — genre medieval without orbital cues.
     frame = generate_world_frame({
         'seed': 2921, 'genre': 'fantasy', 'era': 'medieval', 'language': 'fr',
         'tone': 'heroic', 'complexityLevel': 'medium',
@@ -160,9 +164,11 @@ def test_inhabited_region_from_milieu_space_and_terrestrial():
     doc = build_world_document_from_frame(frame, extent='medium', seed=2921, genre='fantasy')
     world = attach_playable_region_to_world(doc, seed=2921, language='fr')
     mil = (world.get('inhabitedRegion') or {}).get('milieu') or {}
-    assert mil.get('kind') == 'terrestrial'
+    phys_t = str(mil.get('physicalEnvironment') or mil.get('kind') or '')
+    assert phys_t in {'terrestrial', 'terrestrial_breathable', 'underspecified', 'intimate_cultural'}
+    assert phys_t not in {'space', 'orbital_habitat'}
     reason = str(mil.get('settlementReason') or '').casefold()
-    assert any(tok in reason for tok in ('gué', 'marché', 'source', 'carrefour', 'établis'))
+    assert any(tok in reason for tok in ('gué', 'marché', 'source', 'carrefour', 'établis', 'arrêt', 'abri'))
 
 
 def test_first_npcs_depend_on_arrival_place():

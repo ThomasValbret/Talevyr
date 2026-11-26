@@ -1,0 +1,101 @@
+{
+  "seed": 3610,
+  "a": {
+    "physicalEnvironment": "orbital_habitat",
+    "kind": "space",
+    "livelihood": "Ils vivent surtout de : ['relèves de pression'].",
+    "exchange": "Ils échangent : fenêtres de sas contre pièces et faveurs de créneau.",
+    "resourceControl": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
+    "pastEvent": "Événement encore cité : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open..",
+    "requiresResourceController": true,
+    "socialOrganisation": "resource_gate",
+    "occupationPool": [
+      "technicien de sas",
+      "clerc du conseil",
+      "steward des rations",
+      "mécanicien de modules",
+      "hôte du réfectoire",
+      "tenue de registre"
+    ],
+    "provenance": {
+      "physicalEnvironment": "orbital_tokens:9",
+      "socialOrganisation": "inferred_from_facts",
+      "settlementReason": "procedural_bank",
+      "livelihood": "place.place.world-les-habitats-de-prairkpi-2f11264189-quai-g.01594a6548.activities",
+      "exchange": "procedural_bank",
+      "resourceControl": "procedural_bank",
+      "pastEvent": "history.entry"
+    },
+    "algorithmVersion": "inhabited_region_v2",
+    "milieuVersion": "milieu_sketch_v2",
+    "practiceKinds": [
+      "allocate",
+      "exchange",
+      "household",
+      "allocate"
+    ],
+    "practiceLabels": [
+      "allocation — la commune des jardins alloue l’eau et les tours de culture.",
+      "échanges — fenêtres de sas contre pièces et faveurs de créneau.",
+      "entretien du foyer — ['relèves de pression'].",
+      "allocation — fenêtres de sas contre pièces et faveurs de créneau."
+    ],
+    "sampleOccupations": [
+      "hôte du réfectoire",
+      "clerc du conseil",
+      "diplomate",
+      "officier de sécurité"
+    ],
+    "anchorPlaceId": "place.world-les-habitats-de-prairkpi-2f11264189-quai-g.01594a6548",
+    "anchorPlaceName": "Anneau Alpha"
+  },
+  "b": {
+    "physicalEnvironment": "orbital_habitat",
+    "kind": "space",
+    "livelihood": "Ils vivent surtout de : ['relèves de pression'].",
+    "exchange": "Ils échangent : fenêtres de sas contre pièces et faveurs de créneau.",
+    "resourceControl": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
+    "pastEvent": "Événement encore cité : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open..",
+    "requiresResourceController": true,
+    "socialOrganisation": "resource_gate",
+    "occupationPool": [
+      "technicien de sas",
+      "clerc du conseil",
+      "steward des rations",
+      "mécanicien de modules",
+      "hôte du réfectoire",
+      "tenue de registre"
+    ],
+    "provenance": {
+      "physicalEnvironment": "orbital_tokens:9",
+      "socialOrganisation": "inferred_from_facts",
+      "settlementReason": "procedural_bank",
+      "livelihood": "place.place.world-les-habitats-de-prairkpi-2f11264189-quai-g.01594a6548.activities",
+      "exchange": "procedural_bank",
+      "resourceControl": "procedural_bank",
+      "pastEvent": "history.entry"
+    },
+    "algorithmVersion": "inhabited_region_v2",
+    "milieuVersion": "milieu_sketch_v2",
+    "practiceKinds": [
+      "allocate",
+      "exchange",
+      "household",
+      "allocate"
+    ],
+    "practiceLabels": [
+      "allocation — la commune des jardins alloue l’eau et les tours de culture.",
+      "échanges — fenêtres de sas contre pièces et faveurs de créneau.",
+      "entretien du foyer — ['relèves de pression'].",
+      "allocation — fenêtres de sas contre pièces et faveurs de créneau."
+    ],
+    "sampleOccupations": [
+      "hôte du réfectoire",
+      "clerc du conseil",
+      "diplomate",
+      "officier de sécurité"
+    ],
+    "anchorPlaceId": "place.world-les-habitats-de-prairkpi-2f11264189-quai-g.01594a6548",
+    "anchorPlaceName": "Anneau Oméga"
+  }
+}

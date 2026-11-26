@@ -12,6 +12,14 @@ from copy import deepcopy
 from typing import Any
 
 from branch_demo.world_naming import WorldNameLedger
+from branch_demo.milieu_sketch import (
+    MILIEU_SKETCH_VERSION,
+    build_milieu_sketch,
+    fold_foundry_milieu_facts,
+    kind_is_space,
+)
+
+INHABITED_REGION_VERSION = 'inhabited_region_v2'
 
 
 def _stable_id(prefix: str, *parts: str, digest: str = '') -> str:
@@ -25,70 +33,15 @@ def _stable_id(prefix: str, *parts: str, digest: str = '') -> str:
     return f'{prefix}.{slug}.{digest_hex}'
 
 
-_SPACE_GENRES = {
-    'hard_science', 'science_fiction', 'transhuman_scifi', 'grim_scifi', 'cyberpunk',
-}
-
+# Legacy bank kept for individualize_from_population fallbacks that still index by kind.
 _MILIEU = {
     'space': {
-        'settlementReasons': (
-            'un nœud de transfert où la latence et le ravitaillement forcent une halte durable',
-            'un abri radiatif devenu habitat après une panne de cycleur',
-            'une coopérative de maintenance ouverte sur un quai encore rentable',
-        ),
-        'livelihoods': (
-            'relèves de cycle d’air et de pression',
-            'réparation de modules et échange de pièces détachées',
-            'jardin hydroponique et rationnement d’eau',
-            'tenue de registres de transit et d’audiences',
-        ),
-        'exchanges': (
-            'fenêtres de sas contre pièces et faveurs de créneau',
-            'rations et tours de jardin contre main-d’œuvre',
-            'crédits de registre et accès au conseil d’habitat',
-        ),
-        'resourceControls': (
-            'le conseil d’habitat tient la liste des invitations et des créneaux',
-            'la direction des docks ouvre ou ferme le cycle d’air',
-            'la commune des jardins alloue l’eau et les tours de culture',
-        ),
-        'pastEvents': (
-            'une panne de pression encore citée quand on négocie un créneau',
-            'un déficit de rations qui a forcé des échanges de corvées entre modules',
-            'une audience de conseil qui a scellé qui parle encore pour le quai',
-        ),
         'occupations': (
             'technicien de sas', 'clerc du conseil', 'steward des rations',
             'mécanicien de modules', 'hôte du réfectoire', 'tenue de registre',
         ),
     },
     'terrestrial': {
-        'settlementReasons': (
-            'un gué et un marché où les convois doivent s’arrêter',
-            'une source et des terres labourables à l’abri du vent',
-            'un carrefour de routes où la taxe et l’échange se croisent',
-        ),
-        'livelihoods': (
-            'passage du gué et garde des approches',
-            'marché, portage et tenue de comptes',
-            'cultures, allotissements et échanges de corvées',
-            'atelier, réparation et pièces pour les convois',
-        ),
-        'exchanges': (
-            'droit de passage contre service ou monnaie',
-            'récoltes et tours de jardin contre main-d’œuvre',
-            'pièces, outils et dettes inscrites au registre',
-        ),
-        'resourceControls': (
-            'la guilde du gué tient qui passe et quand',
-            'le bureau des comptes ouvre la fenêtre de paiement',
-            'la commune alloue l’eau et les lots',
-        ),
-        'pastEvents': (
-            'une crue qui a déplacé le gué et les dettes',
-            'une disette qui a imposé les échanges de corvées',
-            'un jugement de marché encore cité pour les litiges',
-        ),
         'occupations': (
             'gardien du gué', 'clerc du marché', 'jardinier alloti',
             'porteur', 'hôte de l’auberge', 'tenue de registre',
@@ -138,12 +91,16 @@ def _stable_rung(place_id: str, *, modulus: int, salt: str = 'mag') -> int:
     return int(digest[:8], 16) % mod
 
 
-def _milieu_kind(genre: str, era: str = '') -> str:
-    g = str(genre or '').casefold()
-    e = str(era or '').casefold()
-    if g in _SPACE_GENRES or e in {'near_future', 'far_future'}:
-        return 'space'
-    return 'terrestrial'
+def _milieu_kind(genre: str, era: str = '', world_doc: dict[str, Any] | None = None) -> str:
+    """Deprecated genre/era shortcut — prefer build_milieu_sketch physical classification.
+
+    Kept for call sites that only have genre/era; does **not** treat SF/future as orbital.
+    """
+    if isinstance(world_doc, dict):
+        sketch = build_milieu_sketch(world_doc, seed=0, language='fr')
+        return str(sketch.get('kind') or 'underspecified')
+    _ = (genre, era)
+    return 'underspecified'
 
 
 def localize_occupation(label: str, *, language: str = 'fr') -> str:
@@ -174,68 +131,6 @@ def localize_occupation(label: str, *, language: str = 'fr') -> str:
     return soft.get(low, raw)
 
 
-def _pick(rng: random.Random, rows: tuple[str, ...] | list[str]) -> str:
-    return str(rng.choice(list(rows)))
-
-
-def build_milieu_sketch(
-    world_doc: dict[str, Any],
-    *,
-    seed: int,
-    language: str = 'fr',
-) -> dict[str, Any]:
-    """Explain why people settled, what they live on, what they exchange, who controls, what past matters."""
-    constraints = world_doc.get('constraints') if isinstance(world_doc.get('constraints'), dict) else {}
-    genre = str(constraints.get('genre') or world_doc.get('genre') or 'fantasy')
-    era = str(constraints.get('era') or '')
-    kind = _milieu_kind(genre, era)
-    bank = _MILIEU[kind]
-    rng = random.Random(int(seed) ^ 0x4D494C49)
-    places = [p for p in (world_doc.get('places') or []) if isinstance(p, dict) and p.get('id')]
-    place_a = places[0] if places else {}
-    place_name = str(place_a.get('name') or 'le site local')
-    # Prefer authored pressures when present.
-    pressure_bits = []
-    for p in places[:3]:
-        pressure_bits.extend(str(t) for t in (p.get('tags') or []) if str(t).strip())
-        if p.get('summary'):
-            pressure_bits.append(str(p.get('summary')))
-    history = (world_doc.get('categories') or {}).get('history') if isinstance(world_doc.get('categories'), dict) else {}
-    for row in list((history or {}).get('entries') or [])[:3]:
-        if isinstance(row, dict):
-            pressure_bits.append(str(row.get('text') or row.get('summary') or row.get('pressure') or ''))
-        else:
-            pressure_bits.append(str(row or ''))
-    blob = ' '.join(pressure_bits).casefold()
-
-    settlement = _pick(rng, bank['settlementReasons'])
-    livelihood = _pick(rng, bank['livelihoods'])
-    exchange = _pick(rng, bank['exchanges'])
-    control = _pick(rng, bank['resourceControls'])
-    past = _pick(rng, bank['pastEvents'])
-    # Soft-bind to local place name for player-facing clarity.
-    if language.startswith('fr'):
-        settlement = f'Les gens se sont établis à {place_name} parce que {settlement}.'
-        livelihood = f'Ils vivent surtout de : {livelihood}.'
-        exchange = f'Ils échangent : {exchange}.'
-        control = f'Ressource tenue : {control}.'
-        past = f'Événement encore cité : {past}.'
-    return {
-        'kind': kind,
-        'language': language,
-        'settlementReason': settlement,
-        'livelihood': livelihood,
-        'exchange': exchange,
-        'resourceControl': control,
-        'pastEvent': past,
-        'pressureHints': [b for b in pressure_bits if str(b).strip()][:6],
-        'occupationPool': list(bank['occupations']),
-        'anchorPlaceId': str(place_a.get('id') or ''),
-        'anchorPlaceName': place_name,
-        'signalBlob': blob[:400],
-    }
-
-
 def _household_id(world_id: str, place_id: str, index: int, *, shared: bool) -> str:
     if shared:
         return _stable_id('household', world_id, place_id or 'local', digest=f'h{index:x}')
@@ -261,7 +156,14 @@ def build_inhabited_region(
 
     places = [p for p in (doc.get('places') or []) if isinstance(p, dict) and p.get('id')]
     if len(places) < 1:
-        return {'version': 'inhabited_region_v1', 'ready': False, 'missing': ['need_place'], 'milieu': milieu}
+        return {
+            'version': INHABITED_REGION_VERSION,
+            'algorithmVersion': INHABITED_REGION_VERSION,
+            'milieuAlgorithmVersion': MILIEU_SKETCH_VERSION,
+            'ready': False,
+            'missing': ['need_place'],
+            'milieu': milieu,
+        }
 
     institutions = [i for i in (doc.get('institutions') or []) if isinstance(i, dict) and i.get('id')]
     characters = [c for c in (doc.get('characters') or []) if isinstance(c, dict) and c.get('id')]
@@ -280,16 +182,22 @@ def build_inhabited_region(
     )[: min(4, len(places))]
     occ_pool = list(milieu.get('occupationPool') or ['habitant'])
 
-    # Institutions answer resource control / livelihood when possible.
+    # Institutions answer resource control / livelihood when the milieu requires a controller.
+    requires_controller = bool(milieu.get('requiresResourceController'))
     bound_institutions: list[dict[str, Any]] = []
     for idx, inst in enumerate(institutions[:4] or []):
+        controls = ''
+        if requires_controller and milieu.get('resourceControl'):
+            controls = milieu['resourceControl'] if idx == 0 else milieu['exchange']
+        elif not requires_controller:
+            controls = str(milieu.get('exchange') or milieu.get('livelihood') or '')[:160]
         bound_institutions.append({
             'id': str(inst.get('id') or ''),
             'name': str(inst.get('name') or ''),
             'role': localize_occupation(str(inst.get('role') or 'institution'), language=lang),
             'summary': str(inst.get('summary') or '')[:400],
             'placeId': str(inst.get('placeId') or occupied_places[idx % len(occupied_places)].get('id') or ''),
-            'controls': milieu['resourceControl'] if idx == 0 else milieu['exchange'],
+            'controls': controls,
         })
 
     households: list[dict[str, Any]] = []
@@ -365,15 +273,18 @@ def build_inhabited_region(
                 'memberIds': [],
             }
             households.append(used_households[hid])
-        interest = (
-            f"Veut préserver {milieu['exchange'].split(':', 1)[-1].strip()[:80]}"
-            if lang == 'fr'
-            else f"Wants to keep {milieu['exchange'][:80]}"
-        )
+        interest_core = str(milieu.get('exchange') or milieu.get('livelihood') or '').split(':', 1)[-1].strip()[:80]
+        if not requires_controller and lang == 'fr':
+            interest = f"Veut préserver {interest_core or 'les liens locaux'}"
+        elif lang == 'fr':
+            interest = f"Veut préserver {interest_core}"
+        else:
+            interest = f"Wants to keep {interest_core or 'local ties'}"
+        past_core = str(milieu.get('pastEvent') or '').split(':', 1)[-1].strip()[:120]
         observed = (
-            f"A personnellement vu : {milieu['pastEvent'].split(':', 1)[-1].strip()[:120]}"
+            f"A personnellement vu : {past_core}"
             if lang == 'fr'
-            else f"Personally observed: {milieu['pastEvent'][:120]}"
+            else f"Personally observed: {past_core}"
         )
         # Tie to another local when possible.
         ties: list[dict[str, str]] = []
@@ -390,14 +301,28 @@ def build_inhabited_region(
                         else f"Same place ({place.get('name')}) and linked work"
                     ),
                 })
-        if bound_institutions:
+        if bound_institutions and requires_controller:
             inst = bound_institutions[idx % len(bound_institutions)]
             ties.append({
                 'institutionId': str(inst.get('id') or ''),
                 'institutionName': str(inst.get('name') or ''),
                 'kind': 'institution',
-                'reason': str(inst.get('controls') or milieu['resourceControl'])[:160],
+                'reason': str(inst.get('controls') or milieu.get('resourceControl') or '')[:160],
             })
+        elif idx > 0 and inhabitants and not requires_controller:
+            # Intimate / customary milieux organise around people, not a resource desk.
+            other = inhabitants[idx - 1]
+            if not any(t.get('characterId') == other.get('id') for t in ties):
+                ties.append({
+                    'characterId': str(other.get('id') or ''),
+                    'characterName': str(other.get('name') or ''),
+                    'kind': 'proche' if lang == 'fr' else 'kin',
+                    'reason': (
+                        str(milieu.get('socialOrganisation') or 'lien local')[:160]
+                        if lang == 'fr'
+                        else str(milieu.get('socialOrganisation') or 'local bond')[:160]
+                    ),
+                })
         person = {
             'id': str(row.get('id') or ''),
             'name': str(row.get('name') or ''),
@@ -454,15 +379,15 @@ def build_inhabited_region(
             # Written sheets are a subset; magnitude is an order-of-magnitude estimate, not local_n.
             magnitude = max(local_n, magnitude_ladder[rung])
         depends_on = []
-        if bound_institutions:
+        if requires_controller and bound_institutions:
             depends_on.append({
                 'kind': 'institution',
                 'id': bound_institutions[idx % len(bound_institutions)].get('id'),
                 'name': bound_institutions[idx % len(bound_institutions)].get('name'),
                 'reason': bound_institutions[idx % len(bound_institutions)].get('controls'),
             })
-        elif idx == 0:
-            # No institution on the world: the resource still matters, but nobody holds it alone.
+        elif requires_controller and idx == 0 and milieu.get('resourceControl'):
+            # Resource matters, but nobody holds it alone when no institution is listed.
             depends_on.append({
                 'kind': 'resource',
                 'id': f'resource:{world_id}:control',
@@ -584,7 +509,9 @@ def build_inhabited_region(
         person['practiceRoles'] = roles_by_person.get(str(person.get('id') or ''), [])[:6]
 
     return {
-        'version': 'inhabited_region_v1',
+        'version': INHABITED_REGION_VERSION,
+        'algorithmVersion': INHABITED_REGION_VERSION,
+        'milieuAlgorithmVersion': MILIEU_SKETCH_VERSION,
         'ready': True,
         'worldId': world_id,
         'language': lang,
@@ -1019,12 +946,6 @@ def _build_ordinary_practices(
         })
     return practices, briefings
 
-
-
-def kind_is_space(milieu: dict[str, Any] | str) -> bool:
-    if isinstance(milieu, dict):
-        return str(milieu.get('kind') or '') == 'space'
-    return str(milieu or '') == 'space'
 
 
 def merge_inhabited_into_world(world_doc: dict[str, Any], inhabited: dict[str, Any]) -> dict[str, Any]:
@@ -2053,9 +1974,30 @@ def inhabited_region_for_prompt(world_doc: dict[str, Any] | None, state: dict[st
         'aggregate': deepcopy(region.get('aggregate') or {}),
         'milieu': {
             'kind': (region.get('milieu') or {}).get('kind'),
+            'physicalEnvironment': (region.get('milieu') or {}).get('physicalEnvironment'),
+            'settlementReason': (region.get('milieu') or {}).get('settlementReason'),
             'livelihood': (region.get('milieu') or {}).get('livelihood'),
             'exchange': (region.get('milieu') or {}).get('exchange'),
+            'resourceControl': (region.get('milieu') or {}).get('resourceControl'),
+            'pastEvent': (region.get('milieu') or {}).get('pastEvent'),
+            'socialOrganisation': (region.get('milieu') or {}).get('socialOrganisation'),
+            'requiresResourceController': (region.get('milieu') or {}).get('requiresResourceController'),
+            'provenance': (region.get('milieu') or {}).get('provenance'),
+            'version': (region.get('milieu') or {}).get('version') or region.get('milieuAlgorithmVersion'),
         },
+        'algorithmVersion': region.get('algorithmVersion') or region.get('version'),
+        'ordinaryPractices': [
+            {
+                'id': p.get('id'),
+                'label': p.get('label'),
+                'dependencyKind': p.get('dependencyKind'),
+                'modality': p.get('modality'),
+                'whatMatters': p.get('whatMatters'),
+                'authorityRegime': p.get('authorityRegime'),
+            }
+            for p in (region.get('ordinaryPractices') or [])[:4]
+            if isinstance(p, dict)
+        ],
         'places': [
             {
                 'id': p.get('id'),
@@ -2129,7 +2071,11 @@ def _resource_summary(blob: str, *, french: bool = True) -> str:
 
 
 def _is_consult_or_exercise(text: str) -> bool:
-    """Player tries to use or read a practice outcome (register, turn, watering…) — not a rewrite."""
+    """Player tries to use or read a practice outcome (register, turn, watering…) — not a rewrite.
+
+    Topic words alone (``arroser``) never decide: a refusal or a request addressed to
+    someone else must not collapse into consultation.
+    """
     low = _normalize_act_text(text)
     if _is_practice_change_request(text) or _is_commitment_request(text) or _is_speaker_refusal(text):
         return False
@@ -2137,7 +2083,8 @@ def _is_consult_or_exercise(text: str) -> bool:
         'vais voir quand', 'voir quand je', 'quand je peux', 'quand pourrai',
         'consulte le registre', 'consulter le registre', 'consulte la liste', 'consulter la liste',
         'lire la liste', 'lire le registre', 'verifier mon tour', 'vérifier mon tour',
-        'mon tour', 'arroser', 'arrosage', 'utiliser mon', 'exercer mon',
+        'mon tour', 'utiliser mon', 'exercer mon',
+        'je vais arroser', 'je veux arroser', 'je peux arroser',
         'check my slot', 'check the roster', 'consult the register', 'when i can water',
         'when can i', 'see when i',
     ))
@@ -2205,13 +2152,22 @@ def _is_commitment_request(text: str) -> bool:
 
 def _is_speaker_refusal(text: str) -> bool:
     low = _normalize_act_text(text)
-    return any(tok in low for tok in (
+    if any(tok in low for tok in (
         'abstiens', 'n insiste pas', 'ne insiste pas', 'renonce', 'je refuse',
         'aucun engagement', 'pas d engagement', 'sans engagement',
         'ne promets rien', 'ne promet rien', 'je ne promets', 'je ne promet',
         'abstain', 'do not insist', 'never mind', 'no commitment', 'i refuse',
         'i promise nothing', 'i make no promise',
-    ))
+    )):
+        return True
+    # Negated will toward an action (« Je ne veux pas arroser ») — not a consult.
+    if any(tok in low for tok in (
+        'ne veux pas', 'ne veut pas', 'ne veux plus', 'ne veut plus',
+        'je refuse de', 'pas question de', 'do not want to', "don't want to",
+        'i do not want', 'i refuse to',
+    )):
+        return True
+    return False
 
 
 def _detect_population_act_kind(text: str) -> str:

@@ -490,11 +490,27 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
     inhabited = packet.get('inhabitedRegion') if isinstance(packet.get('inhabitedRegion'), dict) else {}
     if inhabited.get('ready'):
         agg = inhabited.get('aggregate') or {}
+        mil = inhabited.get('milieu') if isinstance(inhabited.get('milieu'), dict) else {}
         lines.append(
             f"Inhabited footing: written={agg.get('totalWritten') or 0} "
             f"magnitude≈{agg.get('totalMagnitudeEstimate') or 0} "
             f"patterns={','.join(str(x) for x in (agg.get('presencePatterns') or [])[:4])}"
         )
+        if mil:
+            lines.append(
+                f"Milieu: physical={mil.get('physicalEnvironment') or mil.get('kind') or ''} "
+                f"social={mil.get('socialOrganisation') or ''} "
+                f"livelihood={str(mil.get('livelihood') or '')[:120]} "
+                f"exchange={str(mil.get('exchange') or '')[:100]} "
+                f"control={str(mil.get('resourceControl') or '—')[:100]}"
+            )
+        for practice in list(inhabited.get('ordinaryPractices') or [])[:3]:
+            if isinstance(practice, dict) and practice.get('label'):
+                lines.append(
+                    f"Ordinary practice: {practice.get('label')} "
+                    f"({practice.get('dependencyKind') or ''}/{practice.get('authorityRegime') or ''}) "
+                    f"{str(practice.get('whatMatters') or practice.get('modality') or '')[:120]}"
+                )
     presence = packet.get('whoWouldBeHere') if isinstance(packet.get('whoWouldBeHere'), dict) else {}
     if presence.get('ready'):
         names = [

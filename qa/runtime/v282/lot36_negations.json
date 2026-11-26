@@ -1,0 +1,19 @@
+{
+  "phrases": [
+    {
+      "text": "Je vais voir quand je peux arroser.",
+      "kind": "consult_or_exercise",
+      "expected": "consult_or_exercise"
+    },
+    {
+      "text": "Je lui demande quand je peux arroser.",
+      "kind": "request_commitment",
+      "expected": "request_commitment"
+    },
+    {
+      "text": "Je ne veux pas arroser.",
+      "kind": "refusal_or_abstention",
+      "expected": "refusal_or_abstention"
+    }
+  ]
+}

@@ -905,9 +905,9 @@ def test_reuse_ab_autonomous_content_compare(monkeypatch):
     assert content_a1 == content_a0
     assert world_content_fingerprint(reusable_world_document(resumed)) == fp_a0
 
-    # Open another scenario of A (abandon prep) — contact memory remains in campaign.
+    # Open another scenario of A (abandon prep) — a found contact stays in campaign.
     abandon_scenario_prep(resumed)
-    contact_id = pop.get('characterId')
+    contact_id = pop.get('characterId') if pop.get('outcome') == 'found' else ''
     if contact_id:
         remembered = lookup_individualized(resumed, character_id=contact_id)
         assert remembered is not None

@@ -715,13 +715,33 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
         'publicAtlas': document_bundle['publicAtlas'],
         'hiddenAtlas': document_bundle['hiddenAtlas'],
     }
-    # Starter locals from the milieu — not a fixed related gatekeeper/broker couple.
-    from branch_demo.inhabited_region import _MILIEU, _milieu_kind, localize_occupation
-    milieu_bank = _MILIEU[_milieu_kind(genre, era)]
-    occ_a = milieu_bank['occupations'][seed % len(milieu_bank['occupations'])]
-    occ_b = milieu_bank['occupations'][(seed + 3) % len(milieu_bank['occupations'])]
+    # Starter locals from place-name / landmark facts — genre/era alone never force orbital.
+    from branch_demo.inhabited_region import localize_occupation
+    from branch_demo.milieu_sketch import bank_for_physical_environment, build_milieu_sketch
+    _milieu_stub = {
+        'title': title,
+        'description': description,
+        'constraints': {'genre': genre, 'era': era, 'tags': list(tags)},
+        'places': [
+            {
+                'id': str(r.get('id') or f'region:{idx}'),
+                'name': str(r.get('name') or ''),
+                'tags': list(r.get('tags') or []),
+                'summary': str(r.get('summary') or r.get('pressure') or ''),
+                'landmark': str((chosen_landmarks[idx] if idx < len(chosen_landmarks) else '') or ''),
+            }
+            for idx, r in enumerate(regions[:6])
+        ],
+    }
+    _milieu_sketch = build_milieu_sketch(_milieu_stub, seed=seed, language=language)
+    milieu_bank = bank_for_physical_environment(
+        str(_milieu_sketch.get('physicalEnvironment') or _milieu_sketch.get('kind') or '')
+    )
+    occ_pool = [o for o in (milieu_bank.get('occupations') or ('habitant',)) if str(o).strip()] or ['habitant']
+    occ_a = occ_pool[seed % len(occ_pool)]
+    occ_b = occ_pool[(seed + 3) % len(occ_pool)]
     if occ_b == occ_a:
-        occ_b = milieu_bank['occupations'][(seed + 5) % len(milieu_bank['occupations'])]
+        occ_b = occ_pool[(seed + 5) % len(occ_pool)]
     local_a_name = naming.name(
         'npc:local:a', kind='person', role=occ_a, function=occ_a,
         related_place=regions[0]['name'],
@@ -731,12 +751,18 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
         related_place=regions[1]['name'] if len(regions) > 1 else regions[0]['name'],
     )
     world_foundry['namingLedger'] = naming.snapshot()
+    def _bank_pick(key: str, offset: int = 0) -> str:
+        rows = [str(x) for x in (milieu_bank.get(key) or ()) if str(x).strip()]
+        return rows[(seed + offset) % len(rows)] if rows else ''
     world_foundry['milieuHints'] = {
-        'settlementReason': milieu_bank['settlementReasons'][seed % len(milieu_bank['settlementReasons'])],
-        'livelihood': milieu_bank['livelihoods'][seed % len(milieu_bank['livelihoods'])],
-        'exchange': milieu_bank['exchanges'][seed % len(milieu_bank['exchanges'])],
-        'resourceControl': milieu_bank['resourceControls'][seed % len(milieu_bank['resourceControls'])],
-        'pastEvent': milieu_bank['pastEvents'][seed % len(milieu_bank['pastEvents'])],
+        'physicalEnvironment': _milieu_sketch.get('physicalEnvironment'),
+        'settlementReason': _bank_pick('settlementReasons'),
+        'livelihood': _bank_pick('livelihoods'),
+        'exchange': _bank_pick('exchanges'),
+        'resourceControl': _bank_pick('resourceControls') if _milieu_sketch.get('requiresResourceController') else '',
+        'pastEvent': _bank_pick('pastEvents', 1),
+        'requiresResourceController': bool(_milieu_sketch.get('requiresResourceController')),
+        'version': _milieu_sketch.get('version'),
     }
     game = {
         'summary': summary,
@@ -750,7 +776,7 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
                 'temperament': tone, 'species': species[0],
                 'agenda': faction_rows[0]['agenda'],
                 'placeHint': regions[0]['name'],
-                'observed': milieu_bank['pastEvents'][seed % len(milieu_bank['pastEvents'])],
+                'observed': _bank_pick('pastEvents'),
             },
             {
                 'id': 'npc:local:b', 'name': local_b_name,
@@ -758,7 +784,7 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
                 'temperament': secrecy, 'species': species[0],
                 'agenda': faction_rows[1]['agenda'] if len(faction_rows) > 1 else faction_rows[0]['agenda'],
                 'placeHint': regions[1]['name'] if len(regions) > 1 else regions[0]['name'],
-                'observed': milieu_bank['pastEvents'][(seed + 1) % len(milieu_bank['pastEvents'])],
+                'observed': _bank_pick('pastEvents', 1),
             },
         ],
         'characterOptions': {'archetypes': archetypes, 'species': species},

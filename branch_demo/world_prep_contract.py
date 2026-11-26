@@ -660,6 +660,19 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         'sourcePackId': str(record.get('id') or ''),
         'createdAt': _utc(),
     }
+    hints = foundry.get('milieuHints') if isinstance(foundry.get('milieuHints'), dict) else {}
+    if hints:
+        # Carry only classification gates from the studio. Prose dimensions
+        # (livelihood / control / past) stay for build_milieu_sketch so the
+        # deterministic rng banks remain the single fill path.
+        doc['milieuFacts'] = {
+            key: hints[key]
+            for key in ('physicalEnvironment', 'requiresResourceController', 'socialOrganisation')
+            if key in hints and hints[key] != '' and hints[key] is not None
+        }
+        if doc['milieuFacts']:
+            doc['milieuFacts']['source'] = 'world_studio_milieu_hints'
+        doc['milieuHints'] = dict(hints)
     if unresolved_place_refs:
         doc['unresolvedPlaceRefs'] = unresolved_place_refs[:24]
     return doc
@@ -3454,11 +3467,35 @@ def attach_playable_region_to_world(
         or ((doc.get('constraints') or {}).get('language') if isinstance(doc.get('constraints'), dict) else '')
         or 'fr'
     )
-    from branch_demo.inhabited_region import build_inhabited_region, merge_inhabited_into_world
+    from branch_demo.inhabited_region import (
+        INHABITED_REGION_VERSION,
+        build_inhabited_region,
+        merge_inhabited_into_world,
+    )
+    from branch_demo.milieu_sketch import MILIEU_SKETCH_VERSION, fold_foundry_milieu_facts
     from branch_demo.world_naming import WorldNameLedger
     naming_raw = doc.get('namingLedger') if isinstance(doc.get('namingLedger'), dict) else {}
     naming = WorldNameLedger.from_snapshot(naming_raw) if naming_raw else None
-    inhabited = build_inhabited_region(doc, seed=seed, language=lang, naming=naming)
+    # Fold validated foundry cues into the same place/milieuFacts representation first.
+    doc = fold_foundry_milieu_facts(doc, foundry)
+    existing = doc.get('inhabitedRegion') if isinstance(doc.get('inhabitedRegion'), dict) else {}
+    existing_algo = str(existing.get('algorithmVersion') or existing.get('version') or '')
+    # Ready artefacts are preserved across algorithm bumps (no silent retroactive regen).
+    # Rebuild only when absent/unready, or when the same current algorithm receives new foundry facts.
+    if existing.get('ready') and existing_algo and existing_algo != INHABITED_REGION_VERSION:
+        inhabited = existing
+    elif existing.get('ready') and not existing_algo:
+        inhabited = existing
+    elif (
+        existing.get('ready')
+        and existing_algo == INHABITED_REGION_VERSION
+        and str((existing.get('milieu') or {}).get('version') or existing.get('milieuAlgorithmVersion') or '')
+        == MILIEU_SKETCH_VERSION
+        and not foundry
+    ):
+        inhabited = existing
+    else:
+        inhabited = build_inhabited_region(doc, seed=seed, language=lang, naming=naming)
     doc = merge_inhabited_into_world(doc, inhabited)
     region = build_playable_region(doc, seed=seed, foundry=foundry)
     if region.get('ready') and inhabited.get('ready'):
@@ -3756,6 +3793,8 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
     critique = prepared.get('providerCreativeCritique') if isinstance(prepared.get('providerCreativeCritique'), dict) else None
     # Creative productions must land in accepted entities (not only preparedScenario.*).
     world_doc = enrich_world_from_provider_foundry(world_doc, foundry, critique, seed=seed or int(state.get('seed') or 0))
+    from branch_demo.milieu_sketch import fold_foundry_milieu_facts
+    world_doc = fold_foundry_milieu_facts(world_doc, foundry)
     world_doc = enrich_world_from_session_actors(world_doc, state, seed=seed or int(state.get('seed') or 0))
     world_doc = attach_playable_region_to_world(world_doc, seed=seed or int(state.get('seed') or 0), foundry=foundry)
     store['provisional']['worldDocument'] = deepcopy(world_doc)

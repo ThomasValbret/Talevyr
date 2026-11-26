@@ -80,11 +80,11 @@
   {
     "phase": "variant_actor_change",
     "declaration": "Je demande que allocation — le conseil d’habitat tient la liste des invitations et des créneaux. passe en liste ouverte pour tout le lieu.",
-    "rawResponse": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé.",
+    "rawResponse": "Le registre d’allocation de la liste des invitations et des créneaux devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé.",
     "engine": {
       "outcome": "practice_changed",
       "decision": "realize",
-      "concreteDifference": "La liste des passages devient consultable sans passe-droit.",
+      "concreteDifference": "Le registre d’allocation de la liste des invitations et des créneaux devient consultable sans passe-droit.",
       "capacity": {
         "wantsTo": true,
         "canPromise": true,
@@ -99,10 +99,10 @@
         "practiceLabel": "allocation — le conseil d’habitat tient la liste des invitations et des créneaux.",
         "knows": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
       },
-      "publicHint": "La liste des passages devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé."
+      "publicHint": "Le registre d’allocation de la liste des invitations et des créneaux devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé."
     },
     "firstPlayerDifference": "collective_practice_changed",
-    "thirdPartyObserves": "La liste des passages devient consultable sans passe-droit.",
+    "thirdPartyObserves": "Le registre d’allocation de la liste des invitations et des créneaux devient consultable sans passe-droit.",
     "worldFactExplainingDivergence": {
       "witnessAuthority": "initiative_only/knows_only",
       "actorAuthority": "can_decide",
