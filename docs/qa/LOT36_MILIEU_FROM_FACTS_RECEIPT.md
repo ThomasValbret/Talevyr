@@ -61,7 +61,7 @@ Rapatriés et classés dans `docs/qa/LOT35_WIP_RECIPE_RECONCILIATION.md`.
 ## Commandes et résultats
 
 ```text
-SHA exécuté : (ce commit — renseigner après push)
+SHA exécuté : 7264604cd00ad92586445252dedec07ef3f9ec18
 
 pytest tests/test_lot36_milieu_from_facts.py -q
 # 10 passed
