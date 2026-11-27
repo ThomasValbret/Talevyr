@@ -10,13 +10,13 @@
       "kind": "seek_contact",
       "outcome": "found",
       "decision": null,
-      "publicHint": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : un déficit de rations qui a forcé des échanges de corvées entre modules. Iel pourrait aider parce que : Veut préserver rations et tours de jardin contre main-d’œuvre.."
+      "publicHint": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open.. Iel pourrait aider parce que : Veut préserver rations et tours de jardin contre main-d’œuvre.."
     },
     "durable": {
       "writtenTo": "campaignContinuity",
       "outcome": "found"
     },
-    "public": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : un déficit de rations qui a forcé des échanges de corvées entre modules. Iel pourrait aider parce que : Veut préserver rations et tours de jardin contre main-d’œuvre.."
+    "public": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open.. Iel pourrait aider parce que : Veut préserver rations et tours de jardin contre main-d’œuvre.."
   },
   {
     "phase": "ask_info",
@@ -60,7 +60,7 @@
           "committedBy": "char.world-voidfront-mesh-824ff9a2fb-dr-ilex-mora.0395e71cc9",
           "towardActorId": "player_human_voidfront_transhuman_1_d4b",
           "commitment": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai. (sous réserve de ses moyens et de ses priorités)",
-          "actKey": "a3915e8c7d351b8c",
+          "actKey": "6aa69e2011ecf083",
           "recipients": [
             "player_human_voidfront_transhuman_1_d4b"
           ]
@@ -91,7 +91,7 @@
         "committedBy": "char.world-voidfront-mesh-824ff9a2fb-dr-ilex-mora.0395e71cc9",
         "towardActorId": "player_human_voidfront_transhuman_1_d4b",
         "commitment": "Je lui demande un engagement privé : me promettre d’ouvrir le registre demain à l’aube, sans le crier sur le quai. (sous réserve de ses moyens et de ses priorités)",
-        "actKey": "a3915e8c7d351b8c",
+        "actKey": "6aa69e2011ecf083",
         "recipients": [
           "player_human_voidfront_transhuman_1_d4b"
         ]
@@ -118,7 +118,7 @@
         "committedBy": "player_human_voidfront_transhuman_1_d4b",
         "towardActorId": "char.world-voidfront-mesh-824ff9a2fb-dr-ilex-mora.0395e71cc9",
         "commitment": "Je m’abstiens : je n’insiste pas et je n’obtiens aucun engagement.",
-        "actKey": "b8c7715e8c253542",
+        "actKey": "b553f18cb2f1ca31",
         "recipients": [
           "player_human_voidfront_transhuman_1_d4b"
         ]
@@ -140,7 +140,7 @@
         "committedBy": "player_human_voidfront_transhuman_1_d4b",
         "towardActorId": "char.world-voidfront-mesh-824ff9a2fb-dr-ilex-mora.0395e71cc9",
         "commitment": "Je ne promets rien",
-        "actKey": "9ab8ab4e5c0aeb1e",
+        "actKey": "c332d4af5cbf94cc",
         "recipients": [
           "player_human_voidfront_transhuman_1_d4b"
         ]

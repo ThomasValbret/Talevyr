@@ -763,6 +763,11 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
         'pastEvent': _bank_pick('pastEvents', 1),
         'requiresResourceController': bool(_milieu_sketch.get('requiresResourceController')),
         'version': _milieu_sketch.get('version'),
+        # Provisional studio defaults — accepted foundry / author facts must win.
+        'fieldProvenance': {
+            'physicalEnvironment': {'tier': 'provisional_studio', 'source': 'world_studio_milieu_hints'},
+            'requiresResourceController': {'tier': 'provisional_studio', 'source': 'world_studio_milieu_hints'},
+        },
     }
     game = {
         'summary': summary,

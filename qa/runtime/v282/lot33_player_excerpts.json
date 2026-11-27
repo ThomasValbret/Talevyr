@@ -15,7 +15,7 @@
       "authorityRegime": "hierarchical_institution",
       "modality": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
       "whatChanged": {
-        "text": "Événement encore cité : une panne de pression encore citée quand on négocie un créneau.",
+        "text": "Événement encore cité : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open..",
         "when": "encore cité localement",
         "why": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux."
       }
@@ -124,12 +124,12 @@
   {
     "phase": "recipe_ask",
     "declaration": "Je lui demande l’heure",
-    "rawResponse": "Spaex Vaishouss répond d’après ce qu’iel sait : A personnellement vu : une panne de pression encore citée quand on négocie un créneau.",
+    "rawResponse": "Spaex Vaishouss répond d’après ce qu’iel sait : A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open..",
     "engine": {
       "kind": "ask_info",
       "outcome": "answered",
       "practiceId": null,
-      "publicHint": "Spaex Vaishouss répond d’après ce qu’iel sait : A personnellement vu : une panne de pression encore citée quand on négocie un créneau."
+      "publicHint": "Spaex Vaishouss répond d’après ce qu’iel sait : A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open.."
     }
   },
   {

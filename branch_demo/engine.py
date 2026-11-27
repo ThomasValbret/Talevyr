@@ -5359,7 +5359,8 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             state['preparationArtifacts'] = store
             return True
         provider_cast = prepared.get('providerNpcCast') if isinstance(prepared.get('providerNpcCast'), dict) else {}
-        # Fold cast enrichments into accepted world + refresh scenario cast facts (same DAG).
+        # Fold cast into the durable layer readers use (reusable baseline or campaign overlays).
+        from branch_demo.world_campaign_layers import persist_npc_cast_enrichment
         from branch_demo.world_prep_contract import (
             accepted_world_document,
             enrich_world_from_session_actors,
@@ -5368,16 +5369,19 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
         )
         world_doc = accepted_world_document(state)
         store_wp = ensure_world_prep_store(state)
+        cast_persist: dict[str, Any] = {}
         if isinstance(world_doc, dict):
             synced = enrich_world_from_session_actors(world_doc, state, seed=int(state.get('seed') or 0) + 281)
-            store_wp['acceptedWorld'] = synced
+            cast_persist = persist_npc_cast_enrichment(state, synced, source='npc_and_cast')
+            effective = cast_persist.get('world') if isinstance(cast_persist.get('world'), dict) else synced
+            store_wp = ensure_world_prep_store(state)
             scenario_doc = store_wp.get('acceptedScenario') if isinstance(store_wp.get('acceptedScenario'), dict) else None
             if isinstance(scenario_doc, dict):
                 store_wp['acceptedScenario'] = sync_accepted_scenario_after_cast(
-                    scenario_doc, synced, provider_cast if provider_cast else None
+                    scenario_doc, effective, provider_cast if provider_cast else None
                 )
-            store_wp['updatedAt'] = now
-            state['worldPrep'] = store_wp
+                store_wp['updatedAt'] = now
+                state['worldPrep'] = store_wp
         artifact['summary'] = 'Cast checkpointed through provider branch.' if provider_cast else 'Cast checkpointed through local/disabled NPC bootstrap branch.'
         artifact['facts'] = {
             'humans': len(actors.get('humans') or []),
@@ -5386,7 +5390,9 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             'providerStatus': str(branch.get('status') or 'local_bootstrap'),
             'providerNpcUpdates': len(provider_cast.get('npcUpdates') or []) if provider_cast else 0,
             'providerCastNotes': len(provider_cast.get('castNotes') or []) if provider_cast else 0,
-            'acceptedWorldCharacterCount': len(((state.get('worldPrep') or {}).get('acceptedWorld') or {}).get('characters') or []),
+            'castPersistScope': cast_persist.get('scope'),
+            'castOverlayCount': cast_persist.get('overlayCount'),
+            'acceptedWorldCharacterCount': len((accepted_world_document(state) or {}).get('characters') or []),
             'acceptedScenarioCastCount': len((((state.get('worldPrep') or {}).get('acceptedScenario') or {}).get('castCharacterIds') or [])),
         }
         connector['currentBinding'] = str(branch.get('status') or connector.get('currentBinding') or '')

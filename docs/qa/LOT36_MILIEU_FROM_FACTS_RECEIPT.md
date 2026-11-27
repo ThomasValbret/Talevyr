@@ -1,70 +1,73 @@
-# Lot36 — Reçu : milieu gouverné par les faits de lieu
+# Lot36 — Reçu : milieu gouverné par les faits de lieu (passe cumulative)
 
 **Branche :** `feature/world-prep-priority-chain` (PR #41)  
-**Tête de reprise :** `46f4bca7a26eee4c27b27f27f719dc41d4f44287`  
-**Aucun appel payant. Aucun déploiement.**  
+**Candidat d’intégration :** _(SHA après commit de cette passe)_  
+**Tête de reprise :** `0418d1c` (code testé précédent `7264604`)  
+**Aucun appel payant. Aucun déploiement. Pas de fusion.**  
 **Fournisseur :** simulation explicite (`sim` / `sim-lot36` / `local_smoke`).
 
-## Première cause (démontrée avant correction)
+## Première cause (avant cette passe)
 
-À graine `3610`, mêmes ids :
+1. **Milieu** — un id physique explicite (`terrestrial_breathable` / `orbital_habitat`) pouvait perdre face aux indices lexicaux du nom (« Habitat… », « Anneau… ») ; l’intimité basculait la physique ; un `requiresResourceController=false` provisoire studio bloquait un fait accepté fonderie.
+2. **Casting lot23** — `npc_and_cast` enrichissait seulement `worldPrep.acceptedWorld` ; `accepted_world_document` lisait `reusable+campaign` → PNJ / enrichissements absents de la vue effective ; l’ouverture validait une autre copie.
+3. **Parcours public** — le test marquait les tâches `done`, neutralisait le tick et substituait la scène ; formulations de reçu trop fortes sur un « parcours public » réel.
 
-- `_milieu_kind` classait SF / `near_future` / `far_future` / `cyberpunk` comme `space` ;
-- `build_milieu_sketch` tirait les cinq choix (implantation, subsistance, échanges, contrôle, passé) dans deux banques fixes ;
-- les faits de lieu collectés ne gouvernaient pas ces choix.
+## Corrections
 
-Extrait **avant** (quartier respirable musical **et** habitat orbital) :
-
-```text
-kind=space
-livelihood=relèves de cycle d’air et de pression
-resourceControl=la commune des jardins alloue l’eau…
-occupationPool=[technicien de sas, clerc du conseil, …]
-```
-
-## Changements et consommateurs
-
-| Élément | Rôle |
+| Zone | Changement |
 |---|---|
-| `branch_demo/milieu_sketch.py` (`milieu_sketch_v2`) | Classification physique ≠ genre ; sketch depuis faits acceptés + banques de complément |
-| `inhabited_region.py` (`inhabited_region_v2`) | Métiers, foyers, dependsOn, pratiques selon milieu accepté ; pas de guichet forcé si `requiresResourceController=false` |
-| `world_studio.py` / `world_prep_contract.py` | Indices studio → `milieuFacts` (gates seulement) ; fonderie → `fold_foundry_milieu_facts` |
-| `role_context.py` | Lignes `Milieu:` + pratiques ordinaires pour MJ/PNJ |
-| Préservation version | Artefact `ready` d’une autre `algorithmVersion` non régénéré silencieusement |
+| `milieu_sketch.py` | Faits physiques explicites > lexical ; intimité → social ; tiers `author` / `accepted_foundry` / `provisional_studio` ; `fold_foundry` écrase le provisoire studio |
+| `world_studio.py` / `world_prep_contract.py` | Provenance studio provisoire ; champs auteur transmis via `build_world_document_from_frame` + `fieldProvenance` |
+| `world_campaign_layers.py` | Empreinte inclut `milieuFacts` / environnement de lieu ; overlays cast campagne ; `persist_npc_cast_enrichment` |
+| `engine.py` | `npc_and_cast` → couche lue (overlays campagne / baseline) ; sync scénario sur la vue effective |
+| `world_prep_opening_blockers` | Valide `accepted_world_document` (même vue que le jeu) |
+| `inhabited_region.py` | « Je lui demande quand… » = `ask_info` ; engagement explicite = `request_commitment` |
+| Tests lot36 | Contre-exemples 3610 ; casting ; négations ; parcours production sans `forceComplete` ni scène forgée |
 
-## Extraits après (A)
+## Contre-exemples milieu (graine 3610)
 
-Même graine / même `placeId` :
+| Entrée | Résultat |
+|---|---|
+| « Habitat de l’Anneau des Spires » + `terrestrial_breathable` | `physicalEnvironment=terrestrial_breathable` (explicit) |
+| « Atelier » + `terrestrial_breathable` | terrestre inchangé |
+| Café familial / intime / musical + `orbital_habitat` | physique `orbital_habitat` ; social `intimate_or_customary` |
+| Studio `requiresResourceController=false` provisoire → fonderie `true` | fonderie gagne (`accepted_foundry`) |
 
-| | Terrestre respirable | Orbital |
-|---|---|---|
-| physicalEnvironment | `terrestrial_breathable` | `orbital_habitat` |
-| livelihood | spectacles de rue / répétitions… | relèves de cycle d’air… |
-| occupations | musicien de rue, hôte de salle… | technicien de sas, clerc… |
-| resourceControl | (vide — pas de guichet inventé) | présent si contrôleur requis |
+## Casting (lot23)
 
-Preuves : `qa/runtime/v282/lot36_case_{a,b,c,d}.json`, `lot36_negations.json`, `lot36_public_path.json`.
+- Nouveau PNJ et enrichissement d’un existant → overlays campagne (pas le monde scellé).
+- `accepted_world_document` / ouverture / scénario voient le même ensemble de personnages.
+- Monde réutilisable inchangé → isolation B préservée.
+- `test_llm_productions_enrich_accepted_world_and_scenario` : **passed**.
 
-## Négations (décision, pas seulement affichage)
+## Parcours public (portée exacte)
+
+- Ticks production uniquement (`forceComplete` absent).
+- Première rupture observée puis corrigée : plan scénario aux lieux du monde accepté ; ouverture avec `locationRef` + `initialPositions` du cadre.
+- Deux joueurs ordinaires agissent (seek P1, observation P2).
+- Effet milieu observé : `orbital_habitat`, livelihood cycle d’air/pression, `requiresResourceController=true` ; contexte MJ expose `Milieu:` / `orbital_habitat`.
+- Reprise joueur après save/load (`consult_or_exercise`) ; `campaign/next-scenario` A2 réel.
+- B même `worldId`/empreinte ; overlays A absents de B.
+- **Limite formulée** : ce test qualifie le parcours avec fournisseur simulé à la frontière d’appel ; pas une recette créative payante.
+
+## Négations (décision canonique)
 
 | Phrase | kind |
 |---|---|
 | Je vais voir quand je peux arroser. | `consult_or_exercise` |
-| Je lui demande quand je peux arroser. | `request_commitment` |
+| Je lui demande quand je peux arroser. | `ask_info` |
 | Je ne veux pas arroser. | `refusal_or_abstention` |
-
-## Six JSON WIP
-
-Rapatriés et classés dans `docs/qa/LOT35_WIP_RECIPE_RECONCILIATION.md`.  
-`salvage/` conservé comme archive.
+| Je lui demande un engagement privé : me promettre… | `request_commitment` |
 
 ## Commandes et résultats
 
 ```text
-SHA exécuté : 7264604cd00ad92586445252dedec07ef3f9ec18
+SHA candidat (reprise) : 0418d1c59edb92d0ce2c19605a8d1768d0770c5f
+Code testé précédent   : 7264604cd00ad92586445252dedec07ef3f9ec18
 
-pytest tests/test_lot36_milieu_from_facts.py -q
-# 10 passed
+pytest tests/test_lot36_milieu_from_facts.py \
+       tests/test_lot23_creative_world_scenario.py::test_llm_productions_enrich_accepted_world_and_scenario -q
+# 15 passed
 
 pytest tests/test_lot22_world_prep_priority.py \
        tests/test_lot22_world_prep_normal_path.py \
@@ -84,26 +87,14 @@ pytest tests/test_lot22_world_prep_priority.py \
        tests/test_lot34_practice_campaign_play.py \
        tests/test_lot35_practice_resource_circuit.py \
        tests/test_lot36_milieu_from_facts.py -q
+# 133 passed, 0 failed, 0 skipped
 ```
 
-### Résultats (session de livraison)
+Preuves JSON : `qa/runtime/v282/lot36_case_{a,b,c,d}.json`, `lot36_negations.json`, `lot36_public_path.json`.
 
-- Lot36 : **10 passed**
-- Lots 22–36 hors lot23 : **passed** après correction milieu (re-vérifié sous-ensemble critique 29/30/34/35/36)
-- **Échec préexistant** (présent sur `46f4bca` avant lot36) :  
-  `test_lot23_creative_world_scenario.py::test_llm_productions_enrich_accepted_world_and_scenario`  
-  (`castCharacterIds` contient `npc_new_*` absent de `world.characters`)
-
-### Limites
+## Limites restantes
 
 - Qualification déterministe + fournisseur simulé uniquement.
-- Parcours public lot36 : sans `forceComplete` ; manager seulement pour `lobby/advance` et save ; deux joueurs ordinaires pour l’action.
-- Lot35 conserve ses facilités documentées (skip seek, forceComplete dans `_open_table`, reprise manager A2) — ne qualifie pas une ouverture complète « deux joueurs ordinaires » pure.
+- Lot35 conserve ses facilités documentées (`forceComplete` dans `_open_table`, etc.) — hors portée de cette passe.
 - Pas de recette créative payante ; paramètres pour une future exécution : plafond, max tentatives, modèle à autoriser séparément.
-
-## Recette créative réelle (préparation, non exécutée)
-
-- Provider / modèle : à autoriser
-- Max tentatives foundry+critique : 2
-- Plafond dépense : à fixer avant run
-- Artefacts / invalidations : réutiliser `world_prep_contract` existant
+- Désaccords entre faits physiques explicites de même tier restent signalés (`explicit_conflict`) mais le premier kind est encore retenu pour le sketch.

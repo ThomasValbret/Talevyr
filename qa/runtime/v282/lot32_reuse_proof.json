@@ -1,6 +1,6 @@
 {
   "campaignA": {
-    "version": "world.voidfront-mesh.ec3a714566@ee9ca7d42a3a0ba4",
+    "version": "world.voidfront-mesh.ec3a714566@35aff2d40c944bbd",
     "contentBefore": {
       "title": "Voidfront Mesh",
       "seed": null,
@@ -123,20 +123,26 @@
         }
       ],
       "milieu": {
+        "version": "milieu_sketch_v2",
         "kind": "space",
+        "physicalEnvironment": "orbital_habitat",
+        "narrativeGenre": "science_fiction",
+        "era": "far_future",
         "language": "fr",
         "settlementReason": "Les gens se sont établis à Baie Mesfreis parce que un nœud de transfert où la latence et le ravitaillement forcent une halte durable.",
         "livelihood": "Ils vivent surtout de : réparation de modules et échange de pièces détachées.",
         "exchange": "Ils échangent : crédits de registre et accès au conseil d’habitat.",
         "resourceControl": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
-        "pastEvent": "Événement encore cité : un déficit de rations qui a forcé des échanges de corvées entre modules.",
+        "pastEvent": "Événement encore cité : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open..",
+        "requiresResourceController": true,
+        "socialOrganisation": "resource_gate",
         "pressureHints": [
-          "scarcity",
-          "political hinge",
-          "political hinge",
-          "scarcity",
-          "military buffer",
-          "military buffer"
+          "political hinge baie mesfreis quai de mesfreis scarcity political hinge",
+          "military buffer spire mesfreis anneau mesfreis scarcity military buffer",
+          "military buffer baie fliel quai brustsoath surveillance military buffer",
+          "frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point",
+          "starting location from the world frame. ganymede dock nine starting",
+          "starting location from the world frame. the mirrorglass habitat starting"
         ],
         "occupationPool": [
           "technicien de sas",
@@ -148,7 +154,47 @@
         ],
         "anchorPlaceId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
         "anchorPlaceName": "Baie Mesfreis",
-        "signalBlob": "scarcity political hinge political hinge scarcity military buffer military buffer surveillance military buffer military buffer a founding compromise still shapes the present order. era=far future; genre=science fiction; secrecy=open. a crisis changed what the population accepts as normal. era=far future; genre=science fiction; secrecy=open. something important was deliberately buried from public m"
+        "signalBlob": "voidfront mesh science_fiction scifi political hinge baie mesfreis quai de mesfreis scarcity political hinge military buffer spire mesfreis anneau mesfreis scarcity military buffer military buffer baie fliel quai brustsoath surveillance military buffer frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point starting location from the world frame. ganymede dock nine sta",
+        "provenance": {
+          "physicalEnvironment": "milieuFacts.physicalEnvironment",
+          "socialOrganisation": "inferred_from_facts",
+          "settlementReason": "procedural_bank",
+          "livelihood": "procedural_bank",
+          "exchange": "procedural_bank",
+          "resourceControl": "procedural_bank",
+          "pastEvent": "history.entry"
+        },
+        "physicalClassification": {
+          "confidence": "explicit",
+          "signals": [
+            "milieuFacts.physicalEnvironment"
+          ],
+          "scores": {
+            "orbital": 4,
+            "breathable": 0,
+            "intimate": 0
+          },
+          "tier": "provisional_studio",
+          "disagreement": null
+        },
+        "acceptedFactRefs": {
+          "placeIds": [
+            "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+            "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+            "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+            "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+            "place.world-voidfront-mesh-ec3a714566-start-ganymede-d.6447734c4e",
+            "place.world-voidfront-mesh-ec3a714566-start-the-mirror.1797ed680e"
+          ],
+          "institutionIds": [
+            "faction:1",
+            "faction:2",
+            "faction:3",
+            "faction:4"
+          ],
+          "activityCount": 0,
+          "historyCount": 4
+        }
       }
     },
     "contentAfterPlay": {
@@ -273,20 +319,26 @@
         }
       ],
       "milieu": {
+        "version": "milieu_sketch_v2",
         "kind": "space",
+        "physicalEnvironment": "orbital_habitat",
+        "narrativeGenre": "science_fiction",
+        "era": "far_future",
         "language": "fr",
         "settlementReason": "Les gens se sont établis à Baie Mesfreis parce que un nœud de transfert où la latence et le ravitaillement forcent une halte durable.",
         "livelihood": "Ils vivent surtout de : réparation de modules et échange de pièces détachées.",
         "exchange": "Ils échangent : crédits de registre et accès au conseil d’habitat.",
         "resourceControl": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
-        "pastEvent": "Événement encore cité : un déficit de rations qui a forcé des échanges de corvées entre modules.",
+        "pastEvent": "Événement encore cité : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open..",
+        "requiresResourceController": true,
+        "socialOrganisation": "resource_gate",
         "pressureHints": [
-          "scarcity",
-          "political hinge",
-          "political hinge",
-          "scarcity",
-          "military buffer",
-          "military buffer"
+          "political hinge baie mesfreis quai de mesfreis scarcity political hinge",
+          "military buffer spire mesfreis anneau mesfreis scarcity military buffer",
+          "military buffer baie fliel quai brustsoath surveillance military buffer",
+          "frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point",
+          "starting location from the world frame. ganymede dock nine starting",
+          "starting location from the world frame. the mirrorglass habitat starting"
         ],
         "occupationPool": [
           "technicien de sas",
@@ -298,12 +350,52 @@
         ],
         "anchorPlaceId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
         "anchorPlaceName": "Baie Mesfreis",
-        "signalBlob": "scarcity political hinge political hinge scarcity military buffer military buffer surveillance military buffer military buffer a founding compromise still shapes the present order. era=far future; genre=science fiction; secrecy=open. a crisis changed what the population accepts as normal. era=far future; genre=science fiction; secrecy=open. something important was deliberately buried from public m"
+        "signalBlob": "voidfront mesh science_fiction scifi political hinge baie mesfreis quai de mesfreis scarcity political hinge military buffer spire mesfreis anneau mesfreis scarcity military buffer military buffer baie fliel quai brustsoath surveillance military buffer frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point starting location from the world frame. ganymede dock nine sta",
+        "provenance": {
+          "physicalEnvironment": "milieuFacts.physicalEnvironment",
+          "socialOrganisation": "inferred_from_facts",
+          "settlementReason": "procedural_bank",
+          "livelihood": "procedural_bank",
+          "exchange": "procedural_bank",
+          "resourceControl": "procedural_bank",
+          "pastEvent": "history.entry"
+        },
+        "physicalClassification": {
+          "confidence": "explicit",
+          "signals": [
+            "milieuFacts.physicalEnvironment"
+          ],
+          "scores": {
+            "orbital": 4,
+            "breathable": 0,
+            "intimate": 0
+          },
+          "tier": "provisional_studio",
+          "disagreement": null
+        },
+        "acceptedFactRefs": {
+          "placeIds": [
+            "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+            "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+            "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+            "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+            "place.world-voidfront-mesh-ec3a714566-start-ganymede-d.6447734c4e",
+            "place.world-voidfront-mesh-ec3a714566-start-the-mirror.1797ed680e"
+          ],
+          "institutionIds": [
+            "faction:1",
+            "faction:2",
+            "faction:3",
+            "faction:4"
+          ],
+          "activityCount": 0,
+          "historyCount": 4
+        }
       }
     }
   },
   "campaignB": {
-    "version": "world.voidfront-mesh.ec3a714566@ee9ca7d42a3a0ba4",
+    "version": "world.voidfront-mesh.ec3a714566@35aff2d40c944bbd",
     "content": {
       "title": "Voidfront Mesh",
       "seed": null,
@@ -426,20 +518,26 @@
         }
       ],
       "milieu": {
+        "version": "milieu_sketch_v2",
         "kind": "space",
+        "physicalEnvironment": "orbital_habitat",
+        "narrativeGenre": "science_fiction",
+        "era": "far_future",
         "language": "fr",
         "settlementReason": "Les gens se sont établis à Baie Mesfreis parce que un nœud de transfert où la latence et le ravitaillement forcent une halte durable.",
         "livelihood": "Ils vivent surtout de : réparation de modules et échange de pièces détachées.",
         "exchange": "Ils échangent : crédits de registre et accès au conseil d’habitat.",
         "resourceControl": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
-        "pastEvent": "Événement encore cité : un déficit de rations qui a forcé des échanges de corvées entre modules.",
+        "pastEvent": "Événement encore cité : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open..",
+        "requiresResourceController": true,
+        "socialOrganisation": "resource_gate",
         "pressureHints": [
-          "scarcity",
-          "political hinge",
-          "political hinge",
-          "scarcity",
-          "military buffer",
-          "military buffer"
+          "political hinge baie mesfreis quai de mesfreis scarcity political hinge",
+          "military buffer spire mesfreis anneau mesfreis scarcity military buffer",
+          "military buffer baie fliel quai brustsoath surveillance military buffer",
+          "frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point",
+          "starting location from the world frame. ganymede dock nine starting",
+          "starting location from the world frame. the mirrorglass habitat starting"
         ],
         "occupationPool": [
           "technicien de sas",
@@ -451,17 +549,57 @@
         ],
         "anchorPlaceId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
         "anchorPlaceName": "Baie Mesfreis",
-        "signalBlob": "scarcity political hinge political hinge scarcity military buffer military buffer surveillance military buffer military buffer a founding compromise still shapes the present order. era=far future; genre=science fiction; secrecy=open. a crisis changed what the population accepts as normal. era=far future; genre=science fiction; secrecy=open. something important was deliberately buried from public m"
+        "signalBlob": "voidfront mesh science_fiction scifi political hinge baie mesfreis quai de mesfreis scarcity political hinge military buffer spire mesfreis anneau mesfreis scarcity military buffer military buffer baie fliel quai brustsoath surveillance military buffer frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point starting location from the world frame. ganymede dock nine sta",
+        "provenance": {
+          "physicalEnvironment": "milieuFacts.physicalEnvironment",
+          "socialOrganisation": "inferred_from_facts",
+          "settlementReason": "procedural_bank",
+          "livelihood": "procedural_bank",
+          "exchange": "procedural_bank",
+          "resourceControl": "procedural_bank",
+          "pastEvent": "history.entry"
+        },
+        "physicalClassification": {
+          "confidence": "explicit",
+          "signals": [
+            "milieuFacts.physicalEnvironment"
+          ],
+          "scores": {
+            "orbital": 4,
+            "breathable": 0,
+            "intimate": 0
+          },
+          "tier": "provisional_studio",
+          "disagreement": null
+        },
+        "acceptedFactRefs": {
+          "placeIds": [
+            "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+            "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+            "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+            "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+            "place.world-voidfront-mesh-ec3a714566-start-ganymede-d.6447734c4e",
+            "place.world-voidfront-mesh-ec3a714566-start-the-mirror.1797ed680e"
+          ],
+          "institutionIds": [
+            "faction:1",
+            "faction:2",
+            "faction:3",
+            "faction:4"
+          ],
+          "activityCount": 0,
+          "historyCount": 4
+        }
       }
     },
     "matchesA": true
   },
   "autonomous": {
-    "version": "world.voidfront-mesh.ec3a714566@ee9ca7d42a3a0ba4",
+    "version": "world.voidfront-mesh.ec3a714566@35aff2d40c944bbd",
     "matchesA": true
   },
   "otherRoute": {
-    "version": "world.voidfront-mesh.133c7e0425@79d258d1ebfbc8af",
+    "version": "world.voidfront-mesh.133c7e0425@2629a48d7646625b",
     "distinguishable": true
   },
   "fingerprintIndependentCompare": true

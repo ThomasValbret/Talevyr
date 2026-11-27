@@ -19,8 +19,8 @@
       "tenue de registre"
     ],
     "provenance": {
-      "physicalEnvironment": "orbital_tokens:9",
-      "socialOrganisation": "milieuFacts",
+      "physicalEnvironment": "milieuFacts.physicalEnvironment",
+      "socialOrganisation": "milieuFacts:author",
       "settlementReason": "procedural_bank",
       "livelihood": "place.place.world-les-habitats-de-prairkpi-2f11264189-quai-g.01594a6548.activities",
       "exchange": "place.place.world-les-habitats-de-prairkpi-2f11264189-quai-g.01594a6548.relations",
@@ -68,8 +68,8 @@
       "tenue de registre"
     ],
     "provenance": {
-      "physicalEnvironment": "orbital_tokens:9",
-      "socialOrganisation": "milieuFacts",
+      "physicalEnvironment": "milieuFacts.physicalEnvironment",
+      "socialOrganisation": "milieuFacts:author",
       "settlementReason": "procedural_bank",
       "livelihood": "milieuFacts.livelihood",
       "exchange": "milieuFacts.exchange",

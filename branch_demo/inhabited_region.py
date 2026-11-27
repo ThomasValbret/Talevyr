@@ -2079,6 +2079,12 @@ def _is_consult_or_exercise(text: str) -> bool:
     low = _normalize_act_text(text)
     if _is_practice_change_request(text) or _is_commitment_request(text) or _is_speaker_refusal(text):
         return False
+    # Asking another person for information is ask_info, not self-consultation.
+    if any(tok in low for tok in (
+        'lui demande', 'leur demande', 'te demande', 'vous demande',
+        'ask him', 'ask her', 'ask them', 'ask you',
+    )):
+        return False
     return any(tok in low for tok in (
         'vais voir quand', 'voir quand je', 'quand je peux', 'quand pourrai',
         'consulte le registre', 'consulter le registre', 'consulte la liste', 'consulter la liste',
@@ -2112,7 +2118,8 @@ def _is_info_question(text: str) -> bool:
         'demande l heure', 'demande l’heure', 'ask the time', 'what time',
         'qui change', 'qui tient', 'qui s occupe', "qui s'occupe", 'who changes',
         'who keeps', 'demande qui', 'ask who', 'demande si', 'ask whether',
-        'demande ce que', 'ask what',
+        'demande ce que', 'ask what', 'demande quand', 'ask when',
+        'lui demande quand', 'lui demande si', 'lui demande qui',
         'comment fonctionne', 'how does', 'how do',
     ))
 
@@ -2131,6 +2138,11 @@ def _is_practice_change_request(text: str) -> bool:
 
 
 def _is_commitment_request(text: str) -> bool:
+    """True only for an ask that creates/obtains a promise — not mere information asks.
+
+    « Je lui demande quand je peux arroser » is information, not a commitment.
+    « Je lui demande un engagement… / me promettre… » is a commitment witness.
+    """
     low = _normalize_act_text(text)
     # Negated speaker promise is handled separately.
     if any(tok in low for tok in (
@@ -2138,15 +2150,17 @@ def _is_commitment_request(text: str) -> bool:
         'sans engagement', 'aucun engagement', 'pas d engagement', 'no commitment',
     )):
         return False
+    # Explicit commitment / promise vocabulary required — bare « je lui demande » is not enough.
     return any(tok in low for tok in (
         'demande un engagement', 'demande une promesse', 'me promettre', 'te promettre',
-        'lui demande', 'promet-moi', 'promets-moi', 'promets moi', 'accepte de me',
-        's engage', 's’engage', 'promise me', 'ask for a promise', 'ask them to promise',
-        'je te demande', 'je lui demande',
+        'promet-moi', 'promets-moi', 'promets moi', 'accepte de me',
+        's engage a', "s'engage a", 's’engage à', "s'engage à", 's engage à',
+        'promise me', 'ask for a promise', 'ask them to promise',
+        'demande de s engager', "demande de s'engager", 'demande de t engager',
+        'engagement prive', 'engagement privé',
     )) or (
-        ('promet' in low or 'promise' in low) and any(
-            tok in low for tok in ('demande', 'ask', 'veux', 'want', 'exige')
-        )
+        ('promet' in low or 'promise' in low or 'engagement' in low)
+        and any(tok in low for tok in ('demande', 'ask', 'veux', 'want', 'exige'))
     )
 
 

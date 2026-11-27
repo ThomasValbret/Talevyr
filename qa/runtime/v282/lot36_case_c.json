@@ -18,8 +18,8 @@
       "élève local"
     ],
     "provenance": {
-      "physicalEnvironment": "intimate_tokens:7",
-      "socialOrganisation": "milieuFacts",
+      "physicalEnvironment": "milieuFacts.physicalEnvironment",
+      "socialOrganisation": "milieuFacts:author",
       "settlementReason": "procedural_bank",
       "livelihood": "milieuFacts.livelihood",
       "exchange": "milieuFacts.exchange",

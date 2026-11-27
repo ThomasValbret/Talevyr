@@ -11,13 +11,13 @@
     {
       "phase": "seek_no_name",
       "declaration": "Je cherche quelqu’un qui connaît les tours et l’allocation ici.",
-      "rawResponse": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : une audience de conseil qui a scellé qui parle encore pour le quai. Iel hésite parce que : Veut préserver crédits de registre et accès au conseil d’habitat..",
+      "rawResponse": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open.. Iel hésite parce que : Veut préserver crédits de registre et accès au conseil d’habitat..",
       "clarificationPending": false,
       "populationAct": {
         "kind": "seek_contact",
         "outcome": "found",
         "characterName": "Dr. Ilex Mora",
-        "publicHint": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : une audience de conseil qui a scellé qui parle encore pour le quai. Iel hésite parce que : Veut préserver crédits de registre et accès au conseil d’habitat.."
+        "publicHint": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open.. Iel hésite parce que : Veut préserver crédits de registre et accès au conseil d’habitat.."
       },
       "failureStepIfAny": null
     },
@@ -51,7 +51,7 @@
       "changedBy": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
       "implementerId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
       "revision": 1,
-      "changedAt": "2026-11-24T03:10:27.610508Z"
+      "changedAt": "2026-11-27T23:44:42.665930Z"
     }
   },
   "secondPlayer": {
@@ -99,7 +99,7 @@
         "changedBy": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
         "implementerId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
         "revision": 1,
-        "changedAt": "2026-11-24T03:10:27.610508Z"
+        "changedAt": "2026-11-27T23:44:42.665930Z"
       },
       "revisionPreserved": true,
       "capacity": {
@@ -121,8 +121,8 @@
       "causingAct": "Je demande que allocation — la commune des jardins alloue l’eau et les tours de culture. passe en liste ouverte pour tout le lieu.",
       "actorId": "player_human_voidfront_transhuman_1_e7f",
       "requestText": "Je demande que allocation — la commune des jardins alloue l’eau et les tours de culture. passe en liste ouverte pour tout le lieu.",
-      "actKey": "86a078eaf745072e",
-      "commandId": "4eb67fe7516544f9a1757e6a4f537bb6",
+      "actKey": "700d74d4bca3611c",
+      "commandId": "f97e83fb6f1f416983ac52e8b05d5a5b",
       "publicHint": "Cette réforme est déjà en vigueur (révision 1). Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit."
     },
     "practiceCurrentState": "changed",
@@ -132,6 +132,6 @@
   "reuse": {
     "bMatches": true,
     "autoMatches": true,
-    "fingerprint": "55f221e1dfb2cc406283efff9499553df2a7903fb0a4cfcbbd8edddc8a0e9c86"
+    "fingerprint": "387a73afd7d3f547c0d0a6ca08390274cbe0f8f46af5cd8752bb3bcb3488e499"
   }
 }

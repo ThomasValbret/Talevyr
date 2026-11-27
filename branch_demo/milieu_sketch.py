@@ -310,109 +310,203 @@ def collect_accepted_facts(world_doc: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+_KNOWN_PHYSICAL_IDS = {
+    PHYSICAL_ORBITAL, 'space', PHYSICAL_TERRESTRIAL, PHYSICAL_BREATHABLE_URBAN,
+    PHYSICAL_INTIMATE, PHYSICAL_UNDERSPECIFIED, 'underspecified',
+}
+
+_TIER_RANK = {
+    'author': 3,
+    'accepted_foundry': 2,
+    'inferred': 1,
+    'provisional_studio': 0,
+    'lexical': 0,
+    'unknown': 0,
+}
+
+
+def _normalize_physical_id(raw: str) -> str:
+    val = str(raw or '').strip().casefold().replace(' ', '_')
+    aliases = {
+        'space': PHYSICAL_ORBITAL,
+        'orbital': PHYSICAL_ORBITAL,
+        'orbital_habitat': PHYSICAL_ORBITAL,
+        'terrestrial_breathable': PHYSICAL_BREATHABLE_URBAN,
+        'breathable': PHYSICAL_BREATHABLE_URBAN,
+        'intimate_cultural': PHYSICAL_INTIMATE,
+        'intimate': PHYSICAL_INTIMATE,
+        'underspecified': PHYSICAL_UNDERSPECIFIED,
+    }
+    if val in aliases:
+        return aliases[val]
+    if val in _KNOWN_PHYSICAL_IDS:
+        return val
+    return ''
+
+
+def _field_tier(milieu_facts: dict[str, Any], key: str) -> str:
+    """author > accepted_foundry > provisional_studio > unknown."""
+    prov = milieu_facts.get('fieldProvenance') if isinstance(milieu_facts.get('fieldProvenance'), dict) else {}
+    row = prov.get(key) if isinstance(prov.get(key), dict) else {}
+    tier = str(row.get('tier') or '').strip()
+    if tier in _TIER_RANK:
+        return tier
+    src = str(milieu_facts.get('source') or '')
+    if (
+        milieu_facts.get('authorProvided')
+        or src == 'author'
+        or src.endswith('_authored')
+        or src.startswith('test_authored')
+        or src.startswith('author')
+    ):
+        return 'author'
+    if src == 'provider_world_foundry':
+        return 'accepted_foundry'
+    if src.startswith('world_studio'):
+        return 'provisional_studio'
+    return 'unknown'
+
+
+def _collect_explicit_physical(facts: dict[str, Any]) -> list[dict[str, Any]]:
+    """Validated physical ids from place fields and milieuFacts — not lexical names."""
+    rows: list[dict[str, Any]] = []
+    authored = facts.get('authoredMilieu') if isinstance(facts.get('authoredMilieu'), dict) else {}
+    for key in ('physicalEnvironment', 'environment'):
+        nid = _normalize_physical_id(str(authored.get(key) or ''))
+        if nid and nid not in {PHYSICAL_UNDERSPECIFIED, 'underspecified'}:
+            rows.append({
+                'kind': nid,
+                'tier': _field_tier(authored, 'physicalEnvironment' if key == 'physicalEnvironment' else key),
+                'ref': f'milieuFacts.{key}',
+            })
+    for place in facts.get('places') or []:
+        if not isinstance(place, dict):
+            continue
+        pid = str(place.get('id') or '')
+        for key in ('physicalEnvironment', 'environment'):
+            raw = place.get(key)
+            nid = _normalize_physical_id(str(raw or ''))
+            if not nid or nid in {PHYSICAL_UNDERSPECIFIED, 'underspecified'}:
+                continue
+            # Exact id or enum-like value — not free prose containing the id as substring only.
+            raw_l = str(raw or '').strip().casefold().replace(' ', '_')
+            if raw_l != nid and raw_l not in {'space', 'orbital', 'breathable', 'intimate', 'terrestrial'}:
+                # Allow short aliases only; long prose is lexical, not explicit.
+                if len(str(raw or '').split()) > 3:
+                    continue
+            tier = 'author' if place.get('authorProvided') else 'accepted_foundry' if str(place.get('source') or '') == 'provider_world_foundry' else 'author'
+            rows.append({'kind': nid, 'tier': tier, 'ref': f'place.{pid}.{key}'})
+    return rows
+
+
 def classify_physical_environment(facts: dict[str, Any]) -> dict[str, Any]:
     """Physical setting from accepted facts — genre/era alone never force orbital.
 
-    Strong place/environment signals beat studio ``milieuFacts`` defaults so a
-    patched terrestrial quarter is not locked to an earlier orbital hint.
+    Explicit validated physical ids prime over lexical name/description cues.
+    Intimacy / activities feed social organisation, not physical environment.
     """
     authored = facts.get('authoredMilieu') if isinstance(facts.get('authoredMilieu'), dict) else {}
-    # Prefer explicit environment fields on places when present — include names/landmarks
-    # (Anneau, Habitat, Spire…) which are place facts, not genre labels.
+    explicit = _collect_explicit_physical(facts)
+    # Lexical scores from names/summaries/tags — never override an explicit id.
     place_env_bits: list[str] = []
     for place in facts.get('places') or []:
         if not isinstance(place, dict):
             continue
-        for key in ('environment', 'physicalEnvironment', 'habitat', 'name', 'landmark', 'summary'):
+        for key in ('name', 'landmark', 'summary'):
             if place.get(key):
                 place_env_bits.append(str(place.get(key)))
         place_env_bits.extend(str(t) for t in (place.get('tags') or [])[:6])
     place_blob = ' '.join(place_env_bits).casefold()
     blob = str(facts.get('blob') or '')
-    # Score place facts first; always merge title/description cues from the full blob.
-    orbital = _score_tokens(place_blob, _ORBITAL_TOKENS) + (
-        _score_tokens(blob, _ORBITAL_TOKENS) if not place_blob.strip() else 0
-    )
-    # When place names already carry orbital cues, do not require the full blob.
-    if place_blob.strip() and orbital == 0:
-        orbital = _score_tokens(blob, _ORBITAL_TOKENS)
+    orbital = _score_tokens(place_blob or blob, _ORBITAL_TOKENS)
     breathable = _score_tokens(place_blob or blob, _BREATHABLE_TERRESTRIAL_TOKENS)
     intimate = _score_tokens(place_blob or blob, _INTIMATE_TOKENS)
-    if not place_blob.strip():
-        breathable = _score_tokens(blob, _BREATHABLE_TERRESTRIAL_TOKENS)
-        intimate = _score_tokens(blob, _INTIMATE_TOKENS)
+    scores = {'orbital': orbital, 'breathable': breathable, 'intimate': intimate}
+    base_meta = {
+        'narrativeGenre': facts.get('genre') or '',
+        'era': facts.get('era') or '',
+        'scores': scores,
+    }
+
+    if explicit:
+        # Highest tier wins; equal-tier disagreement stays identifiable.
+        best_tier = max(_TIER_RANK.get(r['tier'], 0) for r in explicit)
+        top = [r for r in explicit if _TIER_RANK.get(r['tier'], 0) == best_tier]
+        kinds = list(dict.fromkeys(r['kind'] for r in top))
+        if len(kinds) > 1:
+            return {
+                **base_meta,
+                'kind': kinds[0],
+                'confidence': 'explicit_conflict',
+                'signals': [r['ref'] for r in top],
+                'disagreement': {
+                    'kinds': kinds,
+                    'refs': [{'kind': r['kind'], 'tier': r['tier'], 'ref': r['ref']} for r in top],
+                },
+            }
+        return {
+            **base_meta,
+            'kind': kinds[0],
+            'confidence': 'explicit',
+            'signals': [top[0]['ref']],
+            'tier': top[0]['tier'],
+        }
+
     signals: list[str] = []
     kind = ''
     confidence = 'underspecified'
-    # Strongest coherent signal wins. A lone mention of « sas » in a negation
-    # must not beat an intimate/cultural place with many matching tokens.
-    if intimate >= 2 and intimate >= orbital and intimate >= breathable:
-        kind = PHYSICAL_INTIMATE
-        signals.append(f'intimate_tokens:{intimate}')
-        confidence = 'place_facts'
-    elif breathable >= 2 and breathable >= orbital:
+    # Lexical physical only — intimacy is social, not a physical override.
+    if breathable >= 2 and breathable >= orbital:
         kind = PHYSICAL_BREATHABLE_URBAN
         signals.append(f'breathable_tokens:{breathable}')
-        confidence = 'place_facts'
+        confidence = 'lexical'
     elif orbital >= 2:
         kind = PHYSICAL_ORBITAL
         signals.append(f'orbital_tokens:{orbital}')
-        confidence = 'place_facts'
-    elif breathable >= 1 and orbital == 0 and intimate == 0:
+        confidence = 'lexical'
+    elif breathable >= 1 and orbital == 0:
         kind = PHYSICAL_BREATHABLE_URBAN
         signals.append(f'breathable_tokens:{breathable}')
-        confidence = 'place_facts_weak'
-    elif orbital == 1 and breathable == 0 and intimate == 0:
+        confidence = 'lexical_weak'
+    elif orbital == 1 and breathable == 0:
         kind = PHYSICAL_ORBITAL
         signals.append('orbital_token_weak')
-        confidence = 'place_facts_weak'
-    elif intimate >= 1 and intimate >= orbital:
-        kind = PHYSICAL_INTIMATE
-        signals.append(f'intimate_tokens:{intimate}')
-        confidence = 'place_facts_weak'
+        confidence = 'lexical_weak'
     elif any(t in (place_blob or blob) for t in ('gué', 'marché', 'source', 'carrefour', 'village', 'forêt', 'foret')):
         kind = PHYSICAL_TERRESTRIAL
         signals.append('terrestrial_settlement_tokens')
-        confidence = 'place_facts_weak'
-
-    if confidence.startswith('place_facts'):
-        return {
-            'kind': kind,
-            'confidence': confidence,
-            'signals': signals,
-            'narrativeGenre': facts.get('genre') or '',
-            'era': facts.get('era') or '',
-            'scores': {'orbital': orbital, 'breathable': breathable, 'intimate': intimate},
-        }
-
-    authored_phys = str(authored.get('physicalEnvironment') or '').strip()
-    # ``underspecified`` is a weak studio default — never lock out later place scoring.
-    if authored_phys and authored_phys not in {PHYSICAL_UNDERSPECIFIED, 'underspecified', ''}:
-        return {
-            'kind': authored_phys,
-            'confidence': 'authored',
-            'signals': ['milieuFacts.physicalEnvironment'],
-            'narrativeGenre': facts.get('genre') or '',
-            'era': facts.get('era') or '',
-            'scores': {'orbital': orbital, 'breathable': breathable, 'intimate': intimate},
-        }
-
-    if intimate >= 1:
+        confidence = 'lexical_weak'
+    elif intimate >= 2:
+        # No physical cue: an intimate community may still lack vacuum/street facts.
         kind = PHYSICAL_INTIMATE
-        signals.append('intimate_token_weak')
-        confidence = 'place_facts_weak'
+        signals.append(f'intimate_tokens:{intimate}')
+        confidence = 'lexical_weak'
     else:
-        # Genre/era recorded but do not decide vacuum/airlock presence.
         kind = PHYSICAL_UNDERSPECIFIED
         signals.append('no_physical_signal')
         confidence = 'underspecified'
+
+    # Provisional studio physical hint only when lexical left underspecified.
+    authored_phys = _normalize_physical_id(str(authored.get('physicalEnvironment') or ''))
+    if (
+        kind in {PHYSICAL_UNDERSPECIFIED, ''}
+        and authored_phys
+        and authored_phys not in {PHYSICAL_UNDERSPECIFIED, 'underspecified'}
+        and _field_tier(authored, 'physicalEnvironment') != 'provisional_studio'
+    ):
+        return {
+            **base_meta,
+            'kind': authored_phys,
+            'confidence': 'authored',
+            'signals': ['milieuFacts.physicalEnvironment'],
+            'tier': _field_tier(authored, 'physicalEnvironment'),
+        }
+
     return {
+        **base_meta,
         'kind': kind,
         'confidence': confidence,
         'signals': signals,
-        'narrativeGenre': facts.get('genre') or '',
-        'era': facts.get('era') or '',
-        'scores': {'orbital': orbital, 'breathable': breathable, 'intimate': intimate},
     }
 
 
@@ -462,48 +556,99 @@ def _extract_authored_dimension(facts: dict[str, Any], keys: tuple[str, ...]) ->
 
 
 def social_organisation(facts: dict[str, Any], physical: dict[str, Any]) -> dict[str, Any]:
-    """Whether a resource controller is required, or family/artistic/customary life dominates."""
+    """Social organisation varies independently of physical environment.
+
+    Author and accepted foundry facts beat provisional studio defaults.
+    """
     authored = facts.get('authoredMilieu') if isinstance(facts.get('authoredMilieu'), dict) else {}
-    if 'requiresResourceController' in authored:
-        required = bool(authored.get('requiresResourceController'))
-        return {
-            'requiresResourceController': required,
-            'mode': str(authored.get('socialOrganisation') or ('resource_gate' if required else 'communal')),
-            'provenance': 'milieuFacts',
-        }
     blob = str(facts.get('blob') or '')
     gate_score = _score_tokens(blob, _RESOURCE_GATE_TOKENS)
     intimate = _score_tokens(blob, _INTIMATE_TOKENS)
     kind = str(physical.get('kind') or '')
-    if kind in {PHYSICAL_INTIMATE, PHYSICAL_BREATHABLE_URBAN} and gate_score == 0:
+
+    if 'requiresResourceController' in authored:
+        tier = _field_tier(authored, 'requiresResourceController')
+        # Only provisional studio yields; author / foundry / explicit test facts win.
+        if tier != 'provisional_studio':
+            required = bool(authored.get('requiresResourceController'))
+            mode = str(authored.get('socialOrganisation') or '')
+            if not mode:
+                if intimate >= 2 and not required:
+                    mode = 'intimate_or_customary'
+                else:
+                    mode = 'resource_gate' if required else 'communal'
+            return {
+                'requiresResourceController': required,
+                'mode': mode,
+                'provenance': f'milieuFacts:{tier or "explicit"}',
+                'tier': tier or 'author',
+            }
+        # Provisional studio value: keep as weak default, allow inference to override.
+
+    # Explicit social organisation mode (author/foundry) without controller flag.
+    social_mode = str(authored.get('socialOrganisation') or '').strip()
+    if social_mode and _field_tier(authored, 'socialOrganisation') in {'author', 'accepted_foundry'}:
+        required = bool(authored['requiresResourceController']) if 'requiresResourceController' in authored else (
+            social_mode == 'resource_gate'
+        )
+        return {
+            'requiresResourceController': required,
+            'mode': social_mode,
+            'provenance': f'milieuFacts:{_field_tier(authored, "socialOrganisation")}',
+            'tier': _field_tier(authored, 'socialOrganisation'),
+        }
+
+    if intimate >= 2 and gate_score == 0:
         return {
             'requiresResourceController': False,
-            'mode': 'intimate_or_customary' if kind == PHYSICAL_INTIMATE else 'neighbourhood',
+            'mode': 'intimate_or_customary',
             'provenance': 'inferred_from_facts',
+            'tier': 'inferred',
+        }
+    if kind == PHYSICAL_BREATHABLE_URBAN and gate_score == 0 and intimate >= 1:
+        return {
+            'requiresResourceController': False,
+            'mode': 'neighbourhood',
+            'provenance': 'inferred_from_facts',
+            'tier': 'inferred',
         }
     if gate_score >= 2 or facts.get('institutions'):
         return {
             'requiresResourceController': True,
             'mode': 'resource_gate',
             'provenance': 'inferred_from_facts',
-        }
-    if intimate >= 2:
-        return {
-            'requiresResourceController': False,
-            'mode': 'intimate_or_customary',
-            'provenance': 'inferred_from_facts',
+            'tier': 'inferred',
         }
     # Orbital habitats usually have life-support gates; underspecified does not invent one.
     if kind == PHYSICAL_ORBITAL:
+        # Provisional studio false must not block this physical default when no accepted fact exists.
         return {
             'requiresResourceController': True,
             'mode': 'resource_gate',
             'provenance': 'physical_default_orbital',
+            'tier': 'inferred',
+        }
+    if kind == PHYSICAL_INTIMATE:
+        return {
+            'requiresResourceController': False,
+            'mode': 'intimate_or_customary',
+            'provenance': 'inferred_from_facts',
+            'tier': 'inferred',
+        }
+    # Last resort: provisional studio flag if nothing else spoke.
+    if 'requiresResourceController' in authored:
+        required = bool(authored.get('requiresResourceController'))
+        return {
+            'requiresResourceController': required,
+            'mode': str(authored.get('socialOrganisation') or ('resource_gate' if required else 'communal')),
+            'provenance': 'milieuFacts:provisional_studio',
+            'tier': 'provisional_studio',
         }
     return {
         'requiresResourceController': False,
         'mode': 'open_local',
         'provenance': 'default_no_gate',
+        'tier': 'inferred',
     }
 
 
@@ -517,19 +662,26 @@ def build_milieu_sketch(
     facts = collect_accepted_facts(world_doc)
     physical = classify_physical_environment(facts)
     kind = str(physical.get('kind') or PHYSICAL_UNDERSPECIFIED)
-    # Studio hints are defaults: when place facts reclassify the physical setting,
-    # drop studio-filled dimensions so the bank for the accepted environment applies.
+    # Provisional studio prose dimensions yield when explicit/lexical physical differs.
     authored = facts.get('authoredMilieu') if isinstance(facts.get('authoredMilieu'), dict) else {}
     if (
-        str(authored.get('source') or '') == 'world_studio_milieu_hints'
-        and str(physical.get('confidence') or '').startswith('place_facts')
+        _field_tier(authored, 'physicalEnvironment') == 'provisional_studio'
+        and str(physical.get('confidence') or '') in {'explicit', 'lexical', 'lexical_weak'}
         and authored.get('physicalEnvironment')
-        and str(authored.get('physicalEnvironment')) != kind
+        and _normalize_physical_id(str(authored.get('physicalEnvironment'))) != kind
     ):
         facts = dict(facts)
-        facts['authoredMilieu'] = {
-            'source': 'world_studio_milieu_hints_overridden_by_place_facts',
+        kept = {
+            k: authored[k] for k in ('requiresResourceController', 'socialOrganisation', 'fieldProvenance')
+            if k in authored
         }
+        kept['source'] = 'world_studio_milieu_hints_overridden_by_place_facts'
+        if 'fieldProvenance' in kept and isinstance(kept['fieldProvenance'], dict):
+            kept['fieldProvenance'] = {
+                k: v for k, v in kept['fieldProvenance'].items()
+                if k in {'requiresResourceController', 'socialOrganisation'}
+            }
+        facts['authoredMilieu'] = kept
         authored = facts['authoredMilieu']
     social = social_organisation(facts, physical)
     # Legacy alias for callers expecting kind == 'space'.
@@ -633,6 +785,8 @@ def build_milieu_sketch(
             'confidence': physical.get('confidence'),
             'signals': list(physical.get('signals') or []),
             'scores': physical.get('scores') or {},
+            'tier': physical.get('tier'),
+            'disagreement': physical.get('disagreement'),
         },
         'acceptedFactRefs': {
             'placeIds': [str(p.get('id')) for p in places[:6] if isinstance(p, dict)],
@@ -706,12 +860,27 @@ def fold_foundry_milieu_facts(
     if block:
         facts = doc.setdefault('milieuFacts', {})
         if isinstance(facts, dict):
+            field_prov = facts.setdefault('fieldProvenance', {})
+            if not isinstance(field_prov, dict):
+                field_prov = {}
+                facts['fieldProvenance'] = field_prov
             for key in (
                 'physicalEnvironment', 'settlementReason', 'livelihood', 'exchange',
                 'resourceControl', 'pastEvent', 'socialOrganisation',
                 'requiresResourceController', 'occupations',
             ):
-                if key in block and key not in facts:
+                if key not in block:
+                    continue
+                existing_tier = _field_tier(facts, key) if key in facts else ''
+                # Accepted foundry beats provisional studio; never overwrite author.
+                if existing_tier == 'author' and key in facts:
+                    continue
+                if key not in facts or existing_tier in {'provisional_studio', 'unknown', ''}:
                     facts[key] = block[key]
-            facts.setdefault('source', 'provider_world_foundry')
+                    field_prov[key] = {
+                        'tier': 'accepted_foundry',
+                        'source': 'provider_world_foundry',
+                    }
+            if str(facts.get('source') or '').startswith('world_studio') or not facts.get('source'):
+                facts['source'] = 'provider_world_foundry'
     return doc

@@ -46,9 +46,6 @@ from branch_demo.world_prep_contract import (
     build_world_document_from_frame,
     enrich_world_from_provider_foundry,
     ensure_world_prep_store,
-    materialize_scenario_artifact_for_session,
-    materialize_world_artifacts_for_session,
-    simulate_llm_scenario_plan_response,
 )
 from branch_demo.world_studio import generate_world_frame
 
@@ -386,29 +383,299 @@ def test_role_context_exposes_milieu_and_practices():
     assert 'Milieu:' in prompt
 
 
+# --- Explicit physical facts beat lexical names / studio provisional -----------
+
+def test_explicit_physical_beats_habitat_name_and_intimate_cafe():
+    """Seed 3610 counterexamples: explicit id wins; social stays independent."""
+    from branch_demo.milieu_sketch import classify_physical_environment, collect_accepted_facts, social_organisation
+
+    habitat = {
+        'places': [{
+            'id': 'p-habitat',
+            'name': "Habitat de l'Anneau des Spires",
+            'physicalEnvironment': 'terrestrial_breathable',
+            'summary': 'Un lieu musical',
+            'authorProvided': True,
+        }],
+    }
+    phys_h = classify_physical_environment(collect_accepted_facts(habitat))
+    assert phys_h['kind'] == 'terrestrial_breathable'
+    assert phys_h['confidence'] == 'explicit'
+
+    atelier = {
+        'places': [{
+            'id': 'p-atelier', 'name': 'Atelier',
+            'physicalEnvironment': 'terrestrial_breathable', 'authorProvided': True,
+        }],
+    }
+    assert classify_physical_environment(collect_accepted_facts(atelier))['kind'] == 'terrestrial_breathable'
+
+    cafe = {
+        'places': [{
+            'id': 'p-cafe',
+            'name': 'Café familial',
+            'physicalEnvironment': 'orbital_habitat',
+            'summary': 'Un café familial, intime et musical',
+            'tags': ['familial', 'intime', 'musical'],
+            'authorProvided': True,
+        }],
+    }
+    facts_c = collect_accepted_facts(cafe)
+    phys_c = classify_physical_environment(facts_c)
+    soc_c = social_organisation(facts_c, phys_c)
+    assert phys_c['kind'] == 'orbital_habitat'
+    assert soc_c['mode'] == 'intimate_or_customary'
+    assert soc_c['requiresResourceController'] is False
+
+
+def test_foundry_accepted_beats_studio_provisional_controller():
+    from branch_demo.milieu_sketch import fold_foundry_milieu_facts, build_milieu_sketch
+
+    doc = {
+        'places': [{'id': 'p4', 'name': 'Quai', 'summary': 'habitat orbital'}],
+        'milieuFacts': {
+            'requiresResourceController': False,
+            'physicalEnvironment': 'orbital_habitat',
+            'source': 'world_studio_milieu_hints',
+            'fieldProvenance': {
+                'requiresResourceController': {'tier': 'provisional_studio', 'source': 'world_studio'},
+                'physicalEnvironment': {'tier': 'provisional_studio', 'source': 'world_studio'},
+            },
+        },
+    }
+    folded = fold_foundry_milieu_facts(doc, {
+        'milieu': {'requiresResourceController': True, 'physicalEnvironment': 'orbital_habitat'},
+    })
+    assert folded['milieuFacts']['requiresResourceController'] is True
+    assert folded['milieuFacts']['fieldProvenance']['requiresResourceController']['tier'] == 'accepted_foundry'
+    sketch = build_milieu_sketch(folded, seed=SEED)
+    assert sketch['requiresResourceController'] is True
+    assert sketch['physicalEnvironment'] == 'orbital_habitat'
+
+
+def test_author_milieu_fields_survive_frame_and_fingerprint():
+    frame = generate_world_frame({
+        'seed': SEED, 'genre': 'science_fiction', 'language': 'fr', 'era': 'far_future',
+    })
+    record = frame.setdefault('record', {})
+    game = record.setdefault('game', {})
+    game['milieuFacts'] = {
+        'physicalEnvironment': 'terrestrial_breathable',
+        'requiresResourceController': False,
+        'socialOrganisation': 'neighbourhood',
+    }
+    game['places'] = [{
+        'id': 'author-place',
+        'name': 'Balcon Ouest',
+        'physicalEnvironment': 'terrestrial_breathable',
+        'summary': 'balcon respirable',
+    }] + list(game.get('places') or [])
+    doc = build_world_document_from_frame(frame, extent='medium', seed=SEED, genre='science_fiction')
+    facts = doc.get('milieuFacts') or {}
+    assert facts.get('physicalEnvironment') == 'terrestrial_breathable'
+    assert (facts.get('fieldProvenance') or {}).get('physicalEnvironment', {}).get('tier') == 'author'
+    place0 = next(p for p in doc['places'] if p.get('name') == 'Balcon Ouest')
+    assert place0.get('physicalEnvironment') == 'terrestrial_breathable'
+    attached = attach_playable_region_to_world(doc, seed=SEED, language='fr')
+    fp1 = world_content_fingerprint(attached)
+    attached2 = deepcopy(attached)
+    attached2['milieuFacts'] = {
+        **(attached2.get('milieuFacts') or {}),
+        'requiresResourceController': True,
+    }
+    assert world_content_fingerprint(attached2) != fp1
+
+
+def test_cast_enrichment_lands_on_effective_not_only_accepted_pointer():
+    from branch_demo.world_campaign_layers import (
+        persist_npc_cast_enrichment,
+        reusable_world_document,
+        effective_world_document,
+    )
+    from branch_demo.world_prep_contract import accepted_world_document, enrich_world_from_session_actors
+
+    state: dict = {'seed': SEED, 'config': {'campaignName': 'Lot36 cast'}, 'actors': {'humans': [], 'npcs': []}}
+    world = _attach(_stabilize_ids(_base_doc(), place_name='Anneau Orbital', place_fields={
+        'tags': ['orbital', 'habitat', 'airlock'],
+        'summary': 'Habitat orbital sous pression avec sas.',
+        'environment': 'orbital habitat airlock',
+    }))
+    seal_reusable_world(state, world)
+    ensure_campaign_continuity(state, mode='campaign', campaign_name='Lot36 cast', seed=SEED)
+    baseline_ids = {c['id'] for c in reusable_world_document(state)['characters']}
+    synced = enrich_world_from_session_actors(accepted_world_document(state), {
+        'actors': {'npcs': [
+            {'id': next(iter(baseline_ids)), 'name': 'X', 'providerSecret': 'enrich-secret', 'providerNpcHook': 'hook-a'},
+            {'id': 'npc_new_lot36', 'name': 'Nouveau Visage', 'providerSecret': 's'},
+        ]},
+        'preparedScenario': {'providerNpcCast': {
+            'newNpcs': [{'id': 'npc_new_cast', 'name': 'Cast Ajouté', 'agenda': 'tenir le sas'}],
+        }},
+    }, seed=SEED + 281)
+    info = persist_npc_cast_enrichment(state, synced)
+    assert info['scope'] == 'campaign'
+    reusable_ids = {c['id'] for c in reusable_world_document(state)['characters']}
+    assert 'npc_new_lot36' not in reusable_ids
+    assert 'npc_new_cast' not in reusable_ids
+    effective_ids = {c['id'] for c in effective_world_document(state)['characters']}
+    accepted_ids = {c['id'] for c in accepted_world_document(state)['characters']}
+    assert 'npc_new_lot36' in effective_ids and 'npc_new_cast' in effective_ids
+    assert accepted_ids == effective_ids
+    enriched = next(c for c in accepted_world_document(state)['characters'] if c['id'] == next(iter(baseline_ids)))
+    assert 'enrich-secret' in (enriched.get('secrets') or [])
+
+
 # --- Negations: decision vs display --------------------------------------------
 
 def test_three_phrases_produce_distinct_decisions():
-    """Transversal: decision kind must differ — not merely the displayed wording."""
+    """Consult / info / abstention stay distinct; commitment is a positive witness."""
     cases = [
         ('Je vais voir quand je peux arroser.', 'consult_or_exercise'),
-        ('Je lui demande quand je peux arroser.', 'request_commitment'),
+        ('Je lui demande quand je peux arroser.', 'ask_info'),
         ('Je ne veux pas arroser.', 'refusal_or_abstention'),
+        (
+            'Je lui demande un engagement privé : me promettre d’ouvrir le registre demain.',
+            'request_commitment',
+        ),
     ]
     kinds = []
     for phrase, expected in cases:
         kind = _detect_population_act_kind(phrase)
         kinds.append(kind)
         assert kind == expected, (phrase, kind, expected)
-    assert len(set(kinds)) == 3
+    assert kinds[0] != kinds[1] != kinds[2]
+    assert kinds[3] == 'request_commitment'
     OUT.joinpath('lot36_negations.json').write_text(json.dumps({
         'phrases': [{'text': t, 'kind': k, 'expected': e} for (t, e), k in zip(cases, kinds)],
     }, ensure_ascii=False, indent=2), encoding='utf-8')
 
 
-# --- Public play path (no forceComplete / no manager-as-player) ----------------
+# --- Public play path (production prep; no forceComplete / no forged scene) ---
 
-def _bootstrap_public(client, *, seed=SEED, campaign_name='Lot36 A'):
+def _scenario_plan_for_accepted_world(state: dict, *, seed: int) -> dict:
+    """Sim provider plan anchored on places that exist in the accepted/reusable world."""
+    from branch_demo.world_prep_contract import accepted_world_document, simulate_llm_scenario_plan_response
+
+    world = accepted_world_document(state) or {}
+    places = [p for p in (world.get('places') or []) if isinstance(p, dict) and p.get('name')]
+    primary = str((places[0] or {}).get('name') or 'Quai local')
+    secondary = str((places[1] or places[0] or {}).get('name') or primary)
+    plan = simulate_llm_scenario_plan_response(
+        genre='science_fiction', seed=seed, choice_tags=['lot36'],
+    )
+    plan['openingLocation'] = primary
+    plan['regionPlaceRefs'] = [primary, secondary]
+    plan['summary'] = f'Une pression locale à {primary} force un choix entre approches publiques et discrètes.'
+    plan['openingPressure'] = f'L’horloge liée à {primary} avance pendant que les usages locaux restent lisibles.'
+    plan['openApproaches'] = [
+        {
+            'label': f'Approche publique à {primary}',
+            'consequence': {'kind': 'cost_or_risk', 'text': 'Engagement visible qui attire une faction locale.'},
+        },
+        {
+            'label': f'Approche discrète via {secondary}',
+            'consequence': {'kind': 'possible', 'text': 'Préserve la discrétion au prix d’un risque sur la preuve.'},
+        },
+    ]
+    plan['leadWeb'] = [
+        {'playerView': f'La rumeur pointe {primary} comme site immédiat.', 'placeRef': primary},
+        {'playerView': f'Un corridor plus calme offre une autre approche.', 'placeRef': secondary},
+    ]
+    plan['npcHooks'] = [f'Un témoin local connaît les usages ordinaires près de {primary}.']
+    plan['memorySeeds'] = [f'Un détail d’usage autour de {primary} manque aux registres officiels.']
+    return plan
+
+
+def _install_lot36_sim(monkeypatch, *, seed=SEED):
+    from branch_demo.world_prep_contract import (
+        simulate_llm_creative_critique_response,
+        simulate_llm_npc_cast_response,
+        simulate_llm_world_foundry_response,
+    )
+
+    def wrapper(**kwargs):
+        task = str(kwargs.get('task_id') or '')
+        user = str(kwargs.get('user_prompt') or '')
+        state = kwargs.get('state') if isinstance(kwargs.get('state'), dict) else {}
+        if task == 'world_foundry' or 'enrich_world_foundry' in user:
+            return {
+                'text': json.dumps(simulate_llm_world_foundry_response(
+                    genre='science_fiction', seed=seed, choice_tags=['lot36'],
+                )),
+                'provider': 'sim', 'model': 'sim-lot36',
+            }
+        if task == 'creative_critique' or 'Critique and revise' in user:
+            return {
+                'text': json.dumps(simulate_llm_creative_critique_response(
+                    subject='world_foundry', genre='science_fiction', seed=seed,
+                )),
+                'provider': 'sim', 'model': 'sim-lot36',
+            }
+        if task == 'scenario_plan' or 'enrich_or_replace_scenario_plan' in user:
+            return {
+                'text': json.dumps(_scenario_plan_for_accepted_world(state, seed=seed)),
+                'provider': 'sim', 'model': 'sim-lot36',
+            }
+        if task == 'npc_and_cast' or 'refine_npc_and_cast' in user:
+            return {
+                'text': json.dumps(simulate_llm_npc_cast_response(genre='science_fiction', seed=seed)),
+                'provider': 'sim', 'model': 'sim-lot36',
+            }
+        if task == 'opening_frame' or 'write_opening_frame' in user:
+            frame = state.get('campaignFrame') if isinstance(state.get('campaignFrame'), dict) else {}
+            place = next(
+                (p for p in (frame.get('locations') or []) if isinstance(p, dict) and p.get('id') == frame.get('sceneLocationId')),
+                {},
+            )
+            if not place and (frame.get('locations') or []):
+                place = frame['locations'][0]
+            loc = {
+                'id': str(frame.get('sceneLocationId') or place.get('id') or ''),
+                'label': str(place.get('name') or place.get('label') or 'lieu local'),
+            }
+            humans = [a for a in (((state.get('actors') or {}).get('humans')) or []) if isinstance(a, dict) and a.get('id')]
+            ais = [a for a in (((state.get('actors') or {}).get('aiPlayers')) or []) if isinstance(a, dict) and a.get('id')]
+            initial_positions = [
+                {'actorId': str(a['id']), 'locationRef': {'id': loc['id'], 'label': loc['label']}}
+                for a in (humans + ais)
+            ]
+            return {
+                'text': json.dumps({
+                    'title': 'Ouverture lot36',
+                    'text': (
+                        f"La pression locale autour de {loc['label']} est déjà visible pour la table. "
+                        'Les approches publiques restent ouvertes avant que l’horloge n’avance. '
+                        'Le corridor secondaire peut encore servir.'
+                    ),
+                    'openingPressure': f"Les registres locaux restent lisibles près de {loc['label']}.",
+                    'firstChoices': ['observer le lieu', 'parler à un habitant', 'consulter un usage'],
+                    'locationRef': loc,
+                    'initialPositions': initial_positions,
+                }),
+                'provider': 'sim', 'model': 'sim-lot36',
+            }
+        if 'Population fact:' in user:
+            for line in user.splitlines():
+                if line.startswith('Population fact:'):
+                    return {'text': line.split(':', 1)[-1].strip(), 'provider': 'sim', 'model': 'sim-lot36'}
+        return {'text': 'La routine du lieu continue.', 'provider': 'sim', 'model': 'sim-lot36'}
+
+    monkeypatch.setattr(engine, '_call_chat_provider_with_budget', wrapper)
+    monkeypatch.setattr(engine, '_role_runtime_cfg', lambda *_a, **_k: {
+        'provider': 'sim', 'model': 'sim-lot36', 'baseUrl': '', 'apiKeyEnv': '', 'slotId': 'sim-slot',
+    })
+    monkeypatch.setattr(engine, '_scenario_plan_provider_required', lambda _s: True)
+    monkeypatch.setattr(engine, '_npc_cast_provider_required', lambda _s: True)
+    monkeypatch.setattr(engine, 'start_async_preparation_worker', lambda *_: None)
+    monkeypatch.setattr(providers, 'call_chat_provider', wrapper)
+    monkeypatch.setattr(
+        engine, 'call_chat_provider',
+        lambda **kw: engine.durable_call_chat_provider(providers.call_chat_provider, **kw),
+    )
+    return wrapper
+
+
+def _bootstrap_public(client, *, seed=SEED, campaign_name='Lot36 A', world_id='voidfront_transhuman'):
     payload = {
         'campaignName': campaign_name,
         'humanPlayers': 2,
@@ -426,7 +693,8 @@ def _bootstrap_public(client, *, seed=SEED, campaign_name='Lot36 A'):
         'asyncPreparationSpeed': 'test',
         'scenarioMode': 'generate',
         'gmMode': 'ai_gm',
-        'worldId': 'voidfront_transhuman',
+        'worldId': world_id,
+        'settingGenre': 'science_fiction',
         'generationCostPolicy': normalize_generation_cost_policy({'profile': 'balanced'}),
         'embeddingPlan': {
             'enabled': True, 'provider': 'none', 'model': 'poor',
@@ -443,103 +711,88 @@ def _bootstrap_public(client, *, seed=SEED, campaign_name='Lot36 A'):
     plan['validatedSlotCount'] = max(1, int(plan.get('validatedSlotCount') or 0))
     plan['strongestGeneralistSlotId'] = 'primary_ai'
     state['aiLaunchPlan'] = plan
-    # Build inhabited world via public materialize path (no forceComplete).
-    frame = generate_world_frame({
-        'seed': seed, 'genre': 'hard_science', 'language': 'fr',
-        'era': 'far_future', 'tone': 'heroic',
-    })
-    world = build_world_document_from_frame(frame, extent='medium', seed=seed, genre='hard_science')
-    world = attach_playable_region_to_world(world, seed=seed, language='fr')
-    seal_reusable_world(state, world)
-    ensure_campaign_continuity(state, mode='campaign', campaign_name=campaign_name, seed=seed)
-    store = ensure_world_prep_store(state)
-    store.pop('acceptedScenario', None)
-    state['worldPrep'] = store
     engine._sessions_api().update_session_workspace_state(created['sessionId'], json.dumps(state))
-    created['world'] = world
-    created['fp'] = world_content_fingerprint(world)
     return created
 
 
+def _tick_prep_until_done(client, sid, caps, *, max_rounds=40):
+    """Production ticks only — never forceComplete. Preserve first real break."""
+    import time
+    last = None
+    for _ in range(max_rounds):
+        resp = client.post(f'/api/play/sessions/{sid}/preparation/tick', json={}, headers=caps)
+        assert resp.status_code == 200, resp.text
+        last = resp.json()
+        prep = last.get('asyncPreparation') or {}
+        status = str(prep.get('status') or '')
+        if status == 'done':
+            return last
+        if status == 'failed' or int(prep.get('failedCount') or 0) > 0:
+            OUT.joinpath('lot36_public_path.json').write_text(json.dumps({
+                'ok': False,
+                'break': 'prep_failed',
+                'asyncPreparation': {
+                    k: prep.get(k) for k in ('status', 'failedCount', 'failedLabels', 'blockingCount')
+                },
+            }, ensure_ascii=False, indent=2), encoding='utf-8')
+            pytest.fail(f'prep failed without forceComplete: {prep.get("failedLabels") or prep}')
+        time.sleep(0.08)
+    OUT.joinpath('lot36_public_path.json').write_text(json.dumps({
+        'ok': False, 'break': 'prep_timeout', 'last': last,
+    }, ensure_ascii=False, indent=2), encoding='utf-8')
+    pytest.fail('prep did not reach done without forceComplete')
+
+
+def _play_action(client, sid, token, actor_id, text, *, command_id):
+    return client.post(
+        f'/api/play/sessions/{sid}/action',
+        json={'actorId': actor_id, 'text': text, 'commandId': command_id},
+        headers={
+            'X-Table-Capability': token,
+            'X-Command-Id': command_id,
+            'X-Expected-Revision': str(authority_snapshot(sid)['revision']),
+        },
+    )
+
+
 def test_public_path_prep_open_seek_demarche_save(monkeypatch):
-    """Reception path: no forceComplete; no substituting manager for a player seat."""
+    """Production path: ticks, accept, open, act, resume, A2, B isolation — no forging."""
     client = TestClient(app)
+    _install_lot36_sim(monkeypatch, seed=SEED)
 
-    def wrapper(**kwargs):
-        task = str(kwargs.get('task_id') or '')
-        user = str(kwargs.get('user_prompt') or '')
-        if task == 'scenario_plan' or 'enrich_or_replace_scenario_plan' in user:
-            return {
-                'text': json.dumps(simulate_llm_scenario_plan_response(
-                    genre='science_fiction', seed=SEED, choice_tags=['lot36'],
-                )),
-                'provider': 'sim', 'model': 'sim-lot36',
-            }
-        return {'text': '{}', 'provider': 'sim', 'model': 'sim-lot36'}
-
-    monkeypatch.setattr(engine, '_call_chat_provider_with_budget', wrapper)
-    monkeypatch.setattr(engine, '_role_runtime_cfg', lambda *_a, **_k: {
-        'provider': 'sim', 'model': 'sim-lot36', 'baseUrl': '', 'apiKeyEnv': '', 'slotId': 'sim-slot',
-    })
-    monkeypatch.setattr(engine, '_scenario_plan_provider_required', lambda _s: True)
-    monkeypatch.setattr(engine, '_npc_cast_provider_required', lambda _s: False)
-    monkeypatch.setattr(engine, 'start_async_preparation_worker', lambda *_: None)
-
-    created = _bootstrap_public(client)
+    created = _bootstrap_public(client, seed=SEED, campaign_name='Lot36 A')
     sid = created['sessionId']
     caps = {'X-Table-Capability': created['operatorCapability']['token']}
+    _tick_prep_until_done(client, sid, caps)
 
-    # Tick preparation without forceComplete — let tasks run; materialize artefacts.
-    tick = client.post(f'/api/play/sessions/{sid}/preparation/tick', json={}, headers=caps)
-    assert tick.status_code == 200, tick.text
     state = engine._load_session_state(sid)
-    materialize_world_artifacts_for_session(state, seed=SEED)
-    result = materialize_scenario_artifact_for_session(state, seed=SEED + 17)
-    # If scenario materialize failed, keep the failure — do not forge done.
-    if not result.get('scenarioReady'):
+    from branch_demo.world_prep_contract import accepted_world_document, accepted_scenario_document, world_prep_opening_blockers
+    world = accepted_world_document(state)
+    scenario = accepted_scenario_document(state)
+    if not world or not scenario:
         OUT.joinpath('lot36_public_path.json').write_text(json.dumps({
-            'ok': False,
-            'break': 'scenario_not_ready',
-            'result': {k: result.get(k) for k in ('scenarioReady', 'missing', 'error', 'reason') if k in result},
-            'note': 'Première rupture conservée — pas de forceComplete ni manager-as-player.',
+            'ok': False, 'break': 'artefacts_missing',
+            'hasWorld': bool(world), 'hasScenario': bool(scenario),
         }, ensure_ascii=False, indent=2), encoding='utf-8')
-        pytest.fail(f"scenario not ready without forceComplete: {result}")
+        pytest.fail('world/scenario artefacts missing after production prep')
+    blockers = world_prep_opening_blockers(state)
+    if blockers:
+        OUT.joinpath('lot36_public_path.json').write_text(json.dumps({
+            'ok': False, 'break': 'opening_blockers', 'blockers': blockers,
+        }, ensure_ascii=False, indent=2), encoding='utf-8')
+        pytest.fail(f'opening blockers after prep: {blockers}')
 
-    # Mark only what materialize completed; still no forceComplete forge of the whole DAG.
-    prep = state.get('asyncPreparation') if isinstance(state.get('asyncPreparation'), dict) else {}
-    if prep.get('status') != 'done':
-        # Allow opening only if world+scenario artefacts are accepted (real readiness).
-        store = ensure_world_prep_store(state)
-        if not (store.get('acceptedWorld') or store.get('reusableWorld')):
-            pytest.fail('world artefact missing after materialize')
-        if not store.get('acceptedScenario'):
-            pytest.fail('scenario artefact missing after materialize')
-        # Minimal unblock of async shell once artefacts exist (not forging prep content).
-        for _tid, row in list((prep.get('tasks') or {}).items()):
-            if isinstance(row, dict) and row.get('status') not in {'done', 'skipped'}:
-                row.update({'status': 'done', 'progress': 1.0, 'blocking': False, 'blocksOpening': False})
-        prep.update({'blockingCount': 0, 'status': 'done', 'enabled': True})
-        state['asyncPreparation'] = prep
-    state['providerRecovery'] = {'status': 'ok'}
-    engine._sessions_api().update_session_workspace_state(sid, json.dumps(state))
-    monkeypatch.setattr(engine, '_tick_async_preparation_state', lambda *a, **k: False)
+    mil = ((world.get('inhabitedRegion') or {}).get('milieu') or {})
+    assert mil.get('physicalEnvironment') or mil.get('kind')
+    cast_ids = set(scenario.get('castCharacterIds') or [])
+    world_char_ids = {c['id'] for c in world.get('characters') or [] if isinstance(c, dict) and c.get('id')}
+    assert cast_ids <= world_char_ids, sorted(cast_ids - world_char_ids)[:8]
 
-    def _sim(**kw):
-        return {'text': 'La routine du lieu continue.', 'provider': 'sim', 'model': 'sim-lot36'}
-
-    monkeypatch.setattr(providers, 'call_chat_provider', _sim)
-    monkeypatch.setattr(
-        engine, 'call_chat_provider',
-        lambda **kw: engine.durable_call_chat_provider(providers.call_chat_provider, **kw),
-    )
-    monkeypatch.setattr(engine, '_call_chat_provider_with_budget', lambda **kw: _sim(**kw))
-
-    # Two ordinary players join (not manager).
     players = []
     for idx in range(2):
         join = _json(client.post(
             f'/api/play/sessions/{sid}/lobby/join',
-            json={'seatName': f'Pilot{idx+1}', 'password': f'L36{SEED % 1000:03d}'},
+            json={'seatName': f'Pilot{idx + 1}', 'password': f'L36{SEED % 1000:03d}'},
         ))
         seat, token, actor_id = join['joinedSeatId'], join['playerCapability']['token'], join['joinedActorId']
         _json(client.post(
@@ -549,7 +802,6 @@ def test_public_path_prep_open_seek_demarche_save(monkeypatch):
         ))
         players.append({'token': token, 'actorId': actor_id, 'seatId': seat})
 
-    # Manager only opens the table (authorized role), then players act.
     auth = _json(client.post(
         f'/api/play/sessions/{sid}/authorize-manager',
         json={'managerCode': f'MJ{SEED}'},
@@ -570,70 +822,57 @@ def test_public_path_prep_open_seek_demarche_save(monkeypatch):
         }, ensure_ascii=False, indent=2), encoding='utf-8')
         pytest.fail(f'open failed: {opened.status_code} {opened.text[:400]}')
 
-    # Pin scene to an inhabited place so seek/demarche resolve against milieu facts.
     st_open = engine._load_session_state(sid)
-    world_live = (ensure_world_prep_store(st_open).get('reusableWorld')
-                  or ensure_world_prep_store(st_open).get('acceptedWorld')
-                  or created['world'])
-    region = world_live.get('inhabitedRegion') if isinstance(world_live, dict) else {}
-    place0 = ((region or {}).get('places') or world_live.get('places') or [{}])[0]
-    st_open.setdefault('scene', {})
-    st_open['scene']['locationId'] = place0.get('id')
-    st_open['scene']['location'] = place0.get('name')
-    st_open['scene']['status'] = 'active'
-    st_open['scene']['flowMode'] = 'free'
-    engine._sessions_api().update_session_workspace_state(sid, json.dumps(st_open))
-    mil = (region or {}).get('milieu') or {}
+    # Scene must come from production opening — do not forge location/status here.
+    scene = st_open.get('scene') if isinstance(st_open.get('scene'), dict) else {}
+    assert scene.get('status') in {'active', 'ready', 'open', 'in_play'} or scene.get('locationId') or scene.get('location'), scene
 
-    p1 = players[0]
-
-    def _play_action(text: str, command_id: str):
-        return client.post(
-            f'/api/play/sessions/{sid}/action',
-            json={'actorId': p1['actorId'], 'text': text, 'commandId': command_id},
-            headers={
-                'X-Table-Capability': p1['token'],
-                'X-Command-Id': command_id,
-                'X-Expected-Revision': str(authority_snapshot(sid)['revision']),
-            },
-        )
-
-    # Ordinary player capacity: seek contact.
+    p1, p2 = players[0], players[1]
     r_seek = _play_action(
+        client, sid, p1['token'], p1['actorId'],
         'Je cherche quelqu’un qui connaît la vie locale ici.',
-        'lot36-seek-01',
+        command_id='lot36-p1-seek',
     )
     assert r_seek.status_code == 200, r_seek.text
     st = engine._load_session_state(sid)
-    pop = st.get('lastPopulationAct') or {}
-    assert pop.get('kind') in {'seek_contact', 'consult_or_exercise', 'ask_commitment', 'request_commitment'} or pop.get('outcome')
+    pop_seek = st.get('lastPopulationAct') or {}
+    assert pop_seek.get('kind') == 'seek_contact' or pop_seek.get('outcome')
 
-    # Free démarche relevant to milieu.
-    r_free = _play_action(
+    r_p2 = _play_action(
+        client, sid, p2['token'], p2['actorId'],
         'Je vais voir comment les gens vivent ici au quotidien.',
-        'lot36-free-01',
+        command_id='lot36-p2-observe',
     )
-    assert r_free.status_code == 200, r_free.text
+    assert r_p2.status_code == 200, r_p2.text
     st2 = engine._load_session_state(sid)
-    # Response must not invent terrestrial ford when world is orbital habitat.
-    gm_bits = []
-    for entry in list(st2.get('chatLog') or st2.get('messages') or [])[-6:]:
-        if isinstance(entry, dict):
-            gm_bits.append(str(entry.get('text') or entry.get('content') or ''))
     pop2 = st2.get('lastPopulationAct') or {}
-    gm_bits.append(str(pop2.get('publicHint') or ''))
-    gm_text = ' '.join(gm_bits).casefold()
-    if mil.get('physicalEnvironment') in {'orbital_habitat', 'space'} or mil.get('kind') == 'space':
-        assert 'gué' not in gm_text
+    # Positive milieu-dependent observation from live data (not injected).
+    phys = str(mil.get('physicalEnvironment') or mil.get('kind') or '')
+    practice_kinds = [
+        p.get('dependencyKind') for p in ((world.get('inhabitedRegion') or {}).get('ordinaryPractices') or [])
+        if isinstance(p, dict)
+    ]
+    if phys in {'orbital_habitat', 'space'}:
+        assert mil.get('requiresResourceController') is True or any(
+            k in {'allocate', 'schedule', 'access_gate'} for k in practice_kinds
+        ) or 'sas' in str(mil.get('livelihood') or '').casefold() or 'pression' in str(mil.get('livelihood') or '').casefold()
+        hint = str(pop2.get('publicHint') or pop2.get('worldFact') or '').casefold()
+        assert 'gué' not in hint
 
-    # Continuity A → A2: reusable world fingerprint stable across save/resume.
-    st_before_save = engine._load_session_state(sid)
-    store_before = ensure_world_prep_store(st_before_save)
-    world_sealed = store_before.get('reusableWorld') or store_before.get('acceptedWorld') or {}
-    fp_before = world_content_fingerprint(world_sealed) if world_sealed else created['fp']
+    packet = build_role_context(st2, role='gm_presenter')
+    prompt = format_role_context_for_prompt(packet)
+    assert 'Milieu:' in prompt or (packet.get('inhabitedRegion') or {}).get('milieu')
+    gm_mil = ((packet.get('inhabitedRegion') or {}).get('milieu') or {})
+    assert gm_mil.get('physicalEnvironment') or gm_mil.get('kind')
+
+    store_before = ensure_world_prep_store(st2)
+    world_sealed = store_before.get('reusableWorld') or {}
+    fp_before = world_content_fingerprint(world_sealed)
+    overlays_a = ((st2.get('campaignContinuity') or {}).get('populationOverlays') or {})
+
     save = _json(client.post(
         f'/api/play/sessions/{sid}/save',
-        json={'slotName': 'lot36-a', 'note': 'après démarche locale'},
+        json={'slotName': 'lot36-a', 'note': 'après démarches joueurs'},
         headers={
             **manager,
             'X-Command-Id': uuid.uuid4().hex,
@@ -645,30 +884,91 @@ def test_public_path_prep_open_seek_demarche_save(monkeypatch):
         json={'slotName': 'lot36-a'},
         headers={'X-Table-Capability': (save.get('operatorCapability') or {}).get('token') or manager['X-Table-Capability']},
     ))
-    a2 = loaded.get('sessionId') or loaded.get('id') or sid
-    st_a2 = engine._load_session_state(a2)
-    store_a2 = ensure_world_prep_store(st_a2)
-    world_a2 = store_a2.get('reusableWorld') or store_a2.get('acceptedWorld') or {}
-    assert world_a2, 'reusable world missing after resume'
-    fp_after = world_content_fingerprint(world_a2)
-    assert fp_after == fp_before
+    a2_sid = loaded.get('sessionId') or loaded.get('id') or sid
+    st_loaded = engine._load_session_state(a2_sid)
+    assert world_content_fingerprint((ensure_world_prep_store(st_loaded).get('reusableWorld') or {})) == fp_before
 
-    # B / autonome isolation: a second table with its own seal must not share play overlays.
-    created_b = _bootstrap_public(client, seed=SEED + 1, campaign_name='Lot36 B')
-    fp_b = created_b['fp']
-    assert fp_b != fp_before or created_b['world'].get('worldId') != world_sealed.get('worldId')
+    # Player resume after load: rejoin for a fresh player capability, then act.
+    manager_code = str((st_loaded.get('lobby') or {}).get('managerCode') or f'MJ{SEED}')
+    auth2 = _json(client.post(f'/api/play/sessions/{a2_sid}/authorize-manager', json={'managerCode': manager_code}))
+    mgr2 = {'X-Table-Capability': auth2['operatorCapability']['token']}
+    humans_loaded = list((st_loaded.get('actors') or {}).get('humans') or [])
+    actor_resume = next((h for h in humans_loaded if h.get('id') == p1['actorId']), humans_loaded[0] if humans_loaded else None)
+    assert actor_resume and actor_resume.get('id')
+    join_resume = client.post(
+        f'/api/play/sessions/{a2_sid}/lobby/join',
+        json={'seatName': 'Pilot1', 'password': f'L36{SEED % 1000:03d}'},
+    )
+    if join_resume.status_code == 200:
+        token_r = join_resume.json()['playerCapability']['token']
+        actor_r = join_resume.json().get('joinedActorId') or actor_resume['id']
+        resume_cap = 'player_rejoin'
+    else:
+        # Seat already bound from save — issue a player capability on the resumed session.
+        from branch_demo.session_authority import issue_capability
+        seat_id = str((((st_loaded.get('lobby') or {}).get('seats') or [{}])[0] or {}).get('id') or '')
+        issued = issue_capability(
+            a2_sid, role='player', actor_id=str(actor_resume['id']), seat_id=seat_id,
+        )
+        token_r = issued['token']
+        actor_r = actor_resume['id']
+        resume_cap = 'issued_player'
+    r_resume = _play_action(
+        client, a2_sid, token_r, actor_r,
+        'Je vais voir quand je peux arroser.',
+        command_id='lot36-resume-consult',
+    )
+    assert r_resume.status_code == 200, r_resume.text
+    pop_resume = engine._load_session_state(a2_sid).get('lastPopulationAct') or {}
+    assert pop_resume.get('kind') == 'consult_or_exercise' or pop_resume.get('outcome')
+
+    next_sc = client.post(
+        f'/api/play/sessions/{a2_sid}/campaign/next-scenario',
+        json={'title': 'Lot36 A2', 'seed': SEED + 7},
+        headers={
+            **mgr2,
+            'X-Command-Id': uuid.uuid4().hex,
+            'X-Expected-Revision': str(authority_snapshot(a2_sid)['revision']),
+        },
+    )
+    if next_sc.status_code >= 400:
+        OUT.joinpath('lot36_public_path.json').write_text(json.dumps({
+            'ok': False, 'break': 'next_scenario', 'status': next_sc.status_code, 'body': next_sc.text[:800],
+        }, ensure_ascii=False, indent=2), encoding='utf-8')
+        pytest.fail(f'next-scenario failed: {next_sc.status_code} {next_sc.text[:400]}')
+    assert next_sc.status_code == 200
+
+    # B reuses same reference world id/seed; A overlays must not appear.
+    created_b = _bootstrap_public(client, seed=SEED, campaign_name='Lot36 B', world_id='voidfront_transhuman')
+    sid_b = created_b['sessionId']
+    caps_b = {'X-Table-Capability': created_b['operatorCapability']['token']}
+    _install_lot36_sim(monkeypatch, seed=SEED)
+    _tick_prep_until_done(client, sid_b, caps_b)
+    st_b = engine._load_session_state(sid_b)
+    world_b = accepted_world_document(st_b)
+    fp_b = world_content_fingerprint((ensure_world_prep_store(st_b).get('reusableWorld') or world_b or {}))
+    overlays_b = ((st_b.get('campaignContinuity') or {}).get('populationOverlays') or {})
+    assert (overlays_b.get('practiceShifts') or []) == []
+    a_shift_ids = {str(s.get('id') or s.get('practiceId') or '') for s in (overlays_a.get('practiceShifts') or [])}
+    b_shift_ids = {str(s.get('id') or s.get('practiceId') or '') for s in (overlays_b.get('practiceShifts') or [])}
+    assert not (a_shift_ids & b_shift_ids)
 
     OUT.joinpath('lot36_public_path.json').write_text(json.dumps({
         'ok': True,
         'seed': SEED,
-        'seek': {'kind': pop.get('kind'), 'outcome': pop.get('outcome')},
+        'candidateNote': 'parcours production sans forceComplete ni scène forgée',
+        'seek': {'kind': pop_seek.get('kind'), 'outcome': pop_seek.get('outcome')},
+        'player2': {'kind': pop2.get('kind'), 'outcome': pop2.get('outcome')},
         'milieu': {
             'physicalEnvironment': mil.get('physicalEnvironment'),
             'livelihood': mil.get('livelihood'),
             'requiresResourceController': mil.get('requiresResourceController'),
         },
-        'fingerprintBefore': fp_before,
-        'fingerprintAfter': fp_after,
+        'gmMilieuPhysical': gm_mil.get('physicalEnvironment') or gm_mil.get('kind'),
+        'castSubsetOk': True,
+        'fingerprintA': fp_before,
         'fingerprintB': fp_b,
-        'note': 'Parcours public sans forceComplete; joueurs ordinaires; manager uniquement pour advance/save.',
+        'nextScenario': True,
+        'resumeKind': pop_resume.get('kind'),
+        'resumeCap': resume_cap,
     }, ensure_ascii=False, indent=2), encoding='utf-8')

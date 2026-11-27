@@ -62,6 +62,8 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
             {
                 'id': p.get('id'), 'name': p.get('name'), 'summary': p.get('summary'),
                 'tags': p.get('tags'), 'resources': p.get('resources'),
+                'physicalEnvironment': p.get('physicalEnvironment'),
+                'environment': p.get('environment'),
                 # Author route duration/access/use distinguish versions of the same seed.
                 'routes': [
                     {
@@ -129,6 +131,17 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
             'milieu': (world_doc.get('inhabitedRegion') or {}).get('milieu'),
         } if isinstance(world_doc.get('inhabitedRegion'), dict) else None,
         'presentState': world_doc.get('presentState'),
+        # Author / accepted milieu gates participate in the sealed fingerprint.
+        'milieuFacts': {
+            key: (world_doc.get('milieuFacts') or {}).get(key)
+            for key in (
+                'physicalEnvironment', 'requiresResourceController', 'socialOrganisation',
+                'settlementReason', 'livelihood', 'exchange', 'resourceControl', 'pastEvent',
+                'source', 'authorProvided', 'fieldProvenance',
+            )
+            if isinstance(world_doc.get('milieuFacts'), dict)
+            and key in (world_doc.get('milieuFacts') or {})
+        } if isinstance(world_doc.get('milieuFacts'), dict) else None,
         'playableRegion': {
             'link': {
                 'id': ((world_doc.get('playableRegion') or {}).get('link') or {}).get('id'),
@@ -296,6 +309,57 @@ def campaign_continuity_document(state: dict[str, Any] | None) -> dict[str, Any]
     return deepcopy(row) if isinstance(row, dict) else None
 
 
+def _apply_character_cast_overlays(
+    doc: dict[str, Any],
+    cast_rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Upsert campaign/scenario cast rows onto world.characters (read model)."""
+    if not cast_rows:
+        return doc
+    chars = {
+        str(c.get('id')): deepcopy(c)
+        for c in (doc.get('characters') or [])
+        if isinstance(c, dict) and c.get('id')
+    }
+    for row in cast_rows:
+        cid = str(row.get('id') or '')
+        if not cid:
+            continue
+        prev = chars.get(cid)
+        if prev is None:
+            merged = deepcopy(row)
+            merged['fromCampaignOverlay'] = True
+            chars[cid] = merged
+            continue
+        merged = deepcopy(prev)
+        for key in ('name', 'role', 'summary', 'placeId', 'occupation'):
+            if row.get(key) and not merged.get(key):
+                merged[key] = row.get(key)
+            elif row.get(key) and key in {'summary', 'role', 'occupation'}:
+                if key == 'summary' and row.get(key) and row.get(key) != merged.get(key):
+                    merged[key] = row.get(key)
+                elif key != 'summary':
+                    merged[key] = row.get(key) or merged.get(key)
+        for list_key in ('secrets', 'knownInfo', 'objectives'):
+            combined = list(merged.get(list_key) or []) + list(row.get(list_key) or [])
+            merged[list_key] = list(dict.fromkeys(str(x) for x in combined if str(x).strip()))[:10]
+        merged['fromCampaignOverlay'] = True
+        chars[cid] = merged
+    doc['characters'] = list(chars.values())
+    cats = doc.get('categories') if isinstance(doc.get('categories'), dict) else {}
+    if isinstance(cats, dict):
+        cats = dict(cats)
+        cats['characters'] = {
+            'summary': f'{len(chars)} characterized figures; campaign cast overlays applied.',
+            'entries': [
+                {'id': c['id'], 'label': c.get('name'), 'placeId': c.get('placeId')}
+                for c in chars.values()
+            ],
+        }
+        doc['categories'] = cats
+    return doc
+
+
 def _merge_campaign_overlays_into_world(
     world_doc: dict[str, Any],
     continuity: dict[str, Any],
@@ -303,8 +367,20 @@ def _merge_campaign_overlays_into_world(
     """Build the world *as it became for this campaign* — read model, not a write."""
     doc = deepcopy(world_doc)
     overlays = continuity.get('populationOverlays') if isinstance(continuity.get('populationOverlays'), dict) else {}
+    # Cast overlays apply even when inhabited region is not ready — readers must see NPCs.
+    cast_rows = [c for c in (overlays.get('characters') or []) if isinstance(c, dict) and c.get('id')]
+    if cast_rows:
+        doc = _apply_character_cast_overlays(doc, cast_rows)
     region = doc.get('inhabitedRegion') if isinstance(doc.get('inhabitedRegion'), dict) else {}
     if not region.get('ready'):
+        if cast_rows or overlays:
+            doc['campaignOverlayMeta'] = {
+                'sourceWorldVersionId': continuity.get('sourceWorldVersionId'),
+                'campaignId': continuity.get('campaignId'),
+                'campaignRevision': continuity.get('revision'),
+                'mode': continuity.get('mode'),
+                'readModel': 'reusable_world+campaign_overlays',
+            }
         return doc
     added = [p for p in (overlays.get('inhabitantsAdded') or []) if isinstance(p, dict) and p.get('id')]
     if added:
@@ -394,6 +470,123 @@ def record_campaign_inhabitant_overlay(
     continuity['lastTouchedAt'] = _utc()
     state['campaignContinuity'] = continuity
     return row
+
+
+def record_campaign_character_overlays(
+    state: dict[str, Any],
+    characters: list[dict[str, Any]],
+    *,
+    source: str = 'npc_and_cast',
+) -> list[dict[str, Any]]:
+    """Persist cast create/enrich onto campaign overlays (not the sealed reusable world).
+
+    Scope: campaign/scenario content. World-construction cast that lands before seal
+    is already part of the reusable baseline via materialize.
+    """
+    rows = [c for c in characters if isinstance(c, dict) and c.get('id')]
+    if not rows:
+        return []
+    continuity = ensure_campaign_continuity(state)
+    overlays = continuity.setdefault('populationOverlays', {})
+    existing = {
+        str(c.get('id')): deepcopy(c)
+        for c in (overlays.get('characters') or [])
+        if isinstance(c, dict) and c.get('id')
+    }
+    stamped: list[dict[str, Any]] = []
+    for row in rows:
+        cid = str(row.get('id') or '')
+        payload = deepcopy(row)
+        payload['recordedBy'] = source
+        payload['recordedAt'] = _utc()
+        prev = existing.get(cid)
+        if prev is None:
+            existing[cid] = payload
+        else:
+            merged = deepcopy(prev)
+            for key in ('name', 'role', 'summary', 'placeId', 'occupation', 'source'):
+                if payload.get(key):
+                    merged[key] = payload.get(key)
+            for list_key in ('secrets', 'knownInfo', 'objectives'):
+                combined = list(merged.get(list_key) or []) + list(payload.get(list_key) or [])
+                merged[list_key] = list(dict.fromkeys(str(x) for x in combined if str(x).strip()))[:10]
+            merged['recordedBy'] = source
+            merged['recordedAt'] = _utc()
+            existing[cid] = merged
+        stamped.append(existing[cid])
+    overlays['characters'] = list(existing.values())[-96:]
+    continuity['populationOverlays'] = overlays
+    continuity['revision'] = int(continuity.get('revision') or 1) + 1
+    continuity['lastTouchedAt'] = _utc()
+    state['campaignContinuity'] = continuity
+    return stamped
+
+
+def persist_npc_cast_enrichment(
+    state: dict[str, Any],
+    synced_world: dict[str, Any],
+    *,
+    source: str = 'npc_and_cast',
+) -> dict[str, Any]:
+    """Write cast deltas to the durable layer play actually reads.
+
+    - Sealed reusable exists → campaign character overlays (isolation across campaigns).
+    - No reusable yet → return synced world for the caller to seal as baseline.
+    Syncs ``acceptedWorld`` to the effective read model so legacy pointers match opening.
+    """
+    from branch_demo.world_prep_contract import ensure_world_prep_store
+
+    store = ensure_world_prep_store(state)
+    reusable = store.get('reusableWorld') if isinstance(store.get('reusableWorld'), dict) else None
+    synced_chars = [c for c in (synced_world.get('characters') or []) if isinstance(c, dict) and c.get('id')]
+    if reusable is None:
+        store['acceptedWorld'] = deepcopy(synced_world)
+        store['updatedAt'] = _utc()
+        state['worldPrep'] = store
+        return {'scope': 'world_construction', 'characterCount': len(synced_chars), 'world': synced_world}
+
+    baseline_ids = {
+        str(c.get('id'))
+        for c in (reusable.get('characters') or [])
+        if isinstance(c, dict) and c.get('id')
+    }
+    baseline_by_id = {
+        str(c.get('id')): c
+        for c in (reusable.get('characters') or [])
+        if isinstance(c, dict) and c.get('id')
+    }
+    deltas: list[dict[str, Any]] = []
+    for row in synced_chars:
+        cid = str(row.get('id') or '')
+        if cid not in baseline_ids:
+            deltas.append(deepcopy(row))
+            continue
+        prev = baseline_by_id.get(cid) or {}
+        changed = False
+        for list_key in ('secrets', 'knownInfo', 'objectives'):
+            prev_set = {str(x) for x in (prev.get(list_key) or []) if str(x).strip()}
+            new_items = [str(x) for x in (row.get(list_key) or []) if str(x).strip() and str(x) not in prev_set]
+            if new_items:
+                changed = True
+        if row.get('summary') and row.get('summary') != prev.get('summary'):
+            changed = True
+        if row.get('role') and row.get('role') != prev.get('role'):
+            changed = True
+        if changed:
+            deltas.append(deepcopy(row))
+    ensure_campaign_continuity(state)
+    record_campaign_character_overlays(state, deltas, source=source)
+    effective = effective_world_document(state) or synced_world
+    store = ensure_world_prep_store(state)
+    store['acceptedWorld'] = deepcopy(effective)
+    store['updatedAt'] = _utc()
+    state['worldPrep'] = store
+    return {
+        'scope': 'campaign',
+        'overlayCount': len(deltas),
+        'characterCount': len((effective.get('characters') or [])),
+        'world': effective,
+    }
 
 
 def record_campaign_practice_shift(

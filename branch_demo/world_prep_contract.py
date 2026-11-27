@@ -443,6 +443,13 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'tags': list(row.get('tags') or [])[:6],
             'authorProvided': True,
         }
+        # Author physical / social milieu fields must survive into the durable world doc.
+        for key in (
+            'physicalEnvironment', 'environment', 'habitat', 'activities', 'relations',
+            'dependsOn', 'ordinaryUse', 'resources',
+        ):
+            if key in row and row.get(key) not in (None, '', []):
+                place_row[key] = deepcopy(row.get(key)) if isinstance(row.get(key), (dict, list)) else row.get(key)
         # Preserve authored routes field-by-field (duration / access / ordinaryUse + provenance flags).
         authored_routes: list[dict[str, Any]] = []
         for route in list(row.get('routes') or []):
@@ -457,7 +464,7 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             authored_routes.append(stamped)
         if authored_routes:
             place_row['routes'] = authored_routes[:8]
-        if row.get('resources'):
+        if row.get('resources') and 'resources' not in place_row:
             place_row['resources'] = list(row.get('resources') or [])[:8]
         places.append(place_row)
         seen_place_names.add(name.casefold())
@@ -660,19 +667,48 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         'sourcePackId': str(record.get('id') or ''),
         'createdAt': _utc(),
     }
+    # Author-supplied milieuFacts (pack / frame game) take author tier.
+    author_milieu = game.get('milieuFacts') if isinstance(game.get('milieuFacts'), dict) else {}
     hints = foundry.get('milieuHints') if isinstance(foundry.get('milieuHints'), dict) else {}
+    milieu_facts: dict[str, Any] = {}
+    field_prov: dict[str, Any] = {}
+    if author_milieu:
+        for key in (
+            'physicalEnvironment', 'requiresResourceController', 'socialOrganisation',
+            'settlementReason', 'livelihood', 'exchange', 'resourceControl', 'pastEvent',
+            'occupations',
+        ):
+            if key in author_milieu and author_milieu[key] not in (None, ''):
+                milieu_facts[key] = deepcopy(author_milieu[key])
+                field_prov[key] = {'tier': 'author', 'source': 'author'}
+        if author_milieu.get('fieldProvenance') and isinstance(author_milieu.get('fieldProvenance'), dict):
+            for key, row in author_milieu['fieldProvenance'].items():
+                if isinstance(row, dict) and key in milieu_facts:
+                    field_prov[key] = deepcopy(row)
+        if milieu_facts:
+            milieu_facts['source'] = 'author'
+            milieu_facts['authorProvided'] = True
     if hints:
-        # Carry only classification gates from the studio. Prose dimensions
-        # (livelihood / control / past) stay for build_milieu_sketch so the
-        # deterministic rng banks remain the single fill path.
-        doc['milieuFacts'] = {
-            key: hints[key]
-            for key in ('physicalEnvironment', 'requiresResourceController', 'socialOrganisation')
-            if key in hints and hints[key] != '' and hints[key] is not None
-        }
-        if doc['milieuFacts']:
-            doc['milieuFacts']['source'] = 'world_studio_milieu_hints'
+        # Studio gates are provisional — accepted foundry / author may override.
+        hint_prov = hints.get('fieldProvenance') if isinstance(hints.get('fieldProvenance'), dict) else {}
+        for key in ('physicalEnvironment', 'requiresResourceController', 'socialOrganisation'):
+            if key not in hints or hints[key] in ('', None):
+                continue
+            if key in milieu_facts and field_prov.get(key, {}).get('tier') == 'author':
+                continue
+            milieu_facts[key] = hints[key]
+            row = hint_prov.get(key) if isinstance(hint_prov.get(key), dict) else {}
+            field_prov[key] = {
+                'tier': str(row.get('tier') or 'provisional_studio'),
+                'source': str(row.get('source') or 'world_studio_milieu_hints'),
+            }
+        if milieu_facts and not milieu_facts.get('source'):
+            milieu_facts['source'] = 'world_studio_milieu_hints'
         doc['milieuHints'] = dict(hints)
+    if milieu_facts:
+        if field_prov:
+            milieu_facts['fieldProvenance'] = field_prov
+        doc['milieuFacts'] = milieu_facts
     if unresolved_place_refs:
         doc['unresolvedPlaceRefs'] = unresolved_place_refs[:24]
     return doc
@@ -1153,10 +1189,10 @@ def accepted_scenario_document(state: dict[str, Any] | None) -> dict[str, Any] |
 
 
 def world_prep_opening_blockers(state: dict[str, Any]) -> list[str]:
-    """Opening depends on accepted world + scenario artefacts."""
+    """Opening depends on the same world view play uses (effective / accepted reader)."""
     blockers: list[str] = []
     store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
-    world = store.get('acceptedWorld') if isinstance(store.get('acceptedWorld'), dict) else None
+    world = accepted_world_document(state)
     scenario = store.get('acceptedScenario') if isinstance(store.get('acceptedScenario'), dict) else None
     if not world:
         blockers.append('Monde préparé non accepté')

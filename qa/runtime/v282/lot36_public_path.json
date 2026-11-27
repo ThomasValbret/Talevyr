@@ -1,7 +1,12 @@
 {
   "ok": true,
   "seed": 3610,
+  "candidateNote": "parcours production sans forceComplete ni scène forgée",
   "seek": {
+    "kind": "seek_contact",
+    "outcome": "found"
+  },
+  "player2": {
     "kind": "seek_contact",
     "outcome": "found"
   },
@@ -10,8 +15,11 @@
     "livelihood": "Ils vivent surtout de : relèves de cycle d’air et de pression.",
     "requiresResourceController": true
   },
-  "fingerprintBefore": "922a159b3b84da71068f467b331f196dfb2f22c95e7fe6d07d0a52baf622b1ef",
-  "fingerprintAfter": "922a159b3b84da71068f467b331f196dfb2f22c95e7fe6d07d0a52baf622b1ef",
-  "fingerprintB": "363a9a55a59b775b8c61d66efcc6dad3d291ffb9ec8450aa8296e4a4b4716e4d",
-  "note": "Parcours public sans forceComplete; joueurs ordinaires; manager uniquement pour advance/save."
+  "gmMilieuPhysical": "orbital_habitat",
+  "castSubsetOk": true,
+  "fingerprintA": "387a73afd7d3f547c0d0a6ca08390274cbe0f8f46af5cd8752bb3bcb3488e499",
+  "fingerprintB": "387a73afd7d3f547c0d0a6ca08390274cbe0f8f46af5cd8752bb3bcb3488e499",
+  "nextScenario": true,
+  "resumeKind": "consult_or_exercise",
+  "resumeCap": "issued_player"
 }

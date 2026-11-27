@@ -2,14 +2,14 @@
   "before_resume": {
     "phase": "free_contact",
     "declaration": "Je parle à Kite-17 et je lui demande une faveur libre liée à son travail.",
-    "public": "Vous trouvez Kite-17 (salvage pilot) hors du chemin préparé. A personnellement vu : une audience de conseil qui a scellé qui parle encore pour le quai. Iel écoute votre demande libre."
+    "public": "Vous trouvez Kite-17 (pilote de récupération) hors du chemin préparé. A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open.. Iel écoute votre demande libre."
   },
   "after_resume": {
     "phase": "after_resume_other_view",
-    "declaration": "Je parle à Plaua Guthrill-Kim.",
-    "public": "La routine du lieu continue. Plaua Guthrill-Kim croise votre route : pour iel, La pratique des créneaux devient publique au quai. change surtout Même lieu (Baie Ristwaun) et activité liée à salvage pilot — pas comme pour Kite-17.",
+    "declaration": "Je parle à Waua Staunqueiss-Kim.",
+    "public": "Le MJ n’a pas pu confirmer la réponse à votre contribution. Votre texte reste enregistré ; consultez son état dans le suivi avant de poursuivre. Cette indisponibilité n’ajoute aucun événement à la scène. Les résultats déjà validés restent conservés. Waua Staunqueiss-Kim croise votre route : pour iel, La pratique des créneaux devient publique au quai. change surtout Même lieu (Baie Ristwaun) et activité liée à pilote de récupération — pas comme pour Kite-17.",
     "samePerson": "Kite-17",
-    "otherPerson": "Plaua Guthrill-Kim",
+    "otherPerson": "Waua Staunqueiss-Kim",
     "promiseKept": true
   },
   "sim_provider_share": "100% sim (call_chat_provider monkeypatched; no paid API)"

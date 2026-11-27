@@ -2,14 +2,14 @@
   {
     "phase": "seek",
     "declaration": "Je cherche quelqu’un qui connaît les registres du quai et pourrait m’aider à comprendre qui tient encore les créneaux — je ne connais personne ici.",
-    "public": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : une panne de pression encore citée quand on négocie un créneau. Iel pourrait aider parce que : Veut préserver fenêtres de sas contre pièces et faveurs de créneau..",
+    "public": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open.. Iel pourrait aider parce que : Veut préserver fenêtres de sas contre pièces et faveurs de créneau..",
     "populationAct": {
       "outcome": "found",
       "characterName": "Dr. Ilex Mora",
       "occupation": "courtier de bifurcation",
       "stanceTowardRequest": "accept",
       "stanceReason": "Veut préserver fenêtres de sas contre pièces et faveurs de créneau.",
-      "publicHint": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : une panne de pression encore citée quand on négocie un créneau. Iel pourrait aider parce que : Veut préserver fenêtres de sas contre pièces et faveurs de créneau.."
+      "publicHint": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open.. Iel pourrait aider parce que : Veut préserver fenêtres de sas contre pièces et faveurs de créneau.."
     }
   },
   {
@@ -42,7 +42,7 @@
         "committedBy": "player_human_voidfront_transhuman_1_d4a",
         "towardActorId": "char.world-voidfront-mesh-72e0dbcdd3-dr-ilex-mora.10dfa65b24",
         "commitment": "Je m’abstiens : je n’insiste pas et je n’obtiens aucun engagement.",
-        "actKey": "4b2a42300c3bf43e",
+        "actKey": "bc0b052f25ab41a3",
         "recipients": [
           "player_human_voidfront_transhuman_1_d4a"
         ]
