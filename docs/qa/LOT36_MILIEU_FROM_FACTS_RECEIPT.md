@@ -1,7 +1,8 @@
 # Lot36 — Reçu : milieu gouverné par les faits de lieu (passe cumulative)
 
 **Branche :** `feature/world-prep-priority-chain` (PR #41)  
-**Candidat d’intégration :** _(SHA après commit de cette passe)_  
+**Candidat d’intégration :** `25a6f15f7028bc102966a1a0857544008de3617c`  
+**SHA exécuté (suite 22–36) :** `25a6f15f7028bc102966a1a0857544008de3617c`  
 **Tête de reprise :** `0418d1c` (code testé précédent `7264604`)  
 **Aucun appel payant. Aucun déploiement. Pas de fusion.**  
 **Fournisseur :** simulation explicite (`sim` / `sim-lot36` / `local_smoke`).
@@ -62,7 +63,8 @@
 ## Commandes et résultats
 
 ```text
-SHA candidat (reprise) : 0418d1c59edb92d0ce2c19605a8d1768d0770c5f
+SHA exécuté / candidat : 25a6f15f7028bc102966a1a0857544008de3617c
+SHA reprise            : 0418d1c59edb92d0ce2c19605a8d1768d0770c5f
 Code testé précédent   : 7264604cd00ad92586445252dedec07ef3f9ec18
 
 pytest tests/test_lot36_milieu_from_facts.py \
