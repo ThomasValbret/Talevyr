@@ -10,8 +10,8 @@
 | Rôle | SHA |
 |---|---|
 | Candidat lot37 initial | `17736ed` |
-| Candidat réception corrective | *après commit* |
-| SHA exécuté (tests ci-dessous) | *après commit* |
+| Candidat réception corrective | `67f295a03419665bfd524e3b5495b53dc3cd1481` |
+| SHA exécuté (tests ci-dessous) | `67f295a03419665bfd524e3b5495b53dc3cd1481` |
 
 ## Invariants établis
 
