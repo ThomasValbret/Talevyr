@@ -17,7 +17,8 @@
 
 | Réf. | SHA |
 |---|---|
-| Code 38bis / tête PR #43 | `33c6d145e61c80202e79e4fda6ede7a00ad2988e` |
+| Code 38bis | `33c6d145e61c80202e79e4fda6ede7a00ad2988e` |
+| Tête PR #43 (reçus) | `7185629df5ffe9892cad024434dd1c3dfda82cd5` |
 
 
 ## Invariants vérifiés
