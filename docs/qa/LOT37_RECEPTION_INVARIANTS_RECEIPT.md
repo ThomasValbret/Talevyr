@@ -11,7 +11,7 @@
 |---|---|
 | Candidat lot37 initial | `17736ed` |
 | Code réception (invariants) | `67f295a03419665bfd524e3b5495b53dc3cd1481` |
-| Candidat / tête PR #42 | `412b1581b272465843c4c3beddbf4885c085db04` |
+| Candidat / tête PR #42 | `fc5c5884130177c3bb5c3d470db6098a8fad69e3` |
 | SHA exécuté (25 passed) | `67f295a03419665bfd524e3b5495b53dc3cd1481` |
 
 ## Invariants établis
