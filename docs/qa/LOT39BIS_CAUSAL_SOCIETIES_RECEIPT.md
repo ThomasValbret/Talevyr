@@ -56,4 +56,5 @@ pytest tests/test_lot39_causal_societies.py \
 | Réf. | SHA |
 |---|---|
 | Code 39bis | `c10ad658a27ab05b4a671d0a853c7ec1aa8a91eb` |
+| Tête PR #44 | `41b2de949083131bca4f0e1d06cba59d7160518e` |
 
