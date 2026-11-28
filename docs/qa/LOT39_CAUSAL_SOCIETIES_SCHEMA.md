@@ -44,11 +44,28 @@ Aucune génération automatique de roi, guerre, faction hostile ou crise.
 
 `campaignContinuity.populationOverlays.causalSocieties` :
 
-- `historicalJournal` — durable, jamais tronqué
+- `historicalJournal` — durable, jamais tronqué (survit remplacement de pratique / départ)
 - `eventCache` — consultation bornée
-- `practiceShifts` — effets institutionnels
-- `knowledgeByActor` — croyances différenciées
+- `practiceShifts` — effets institutionnels (`replaced`, `validTo`)
+- `knowledgeByActor` — **liste** de souvenirs par acteur (jamais écrasée)
+- `rumourTransmissions` — canaux explicites (provenance, date, déformation, `uncertainty`)
+- `departures` — départs de région sans perte de mémoire/journal
 - `initiatives` — actions joueur hors scénario
+
+### Causes (39bis)
+
+`cause.verificationStatus` ∈ `verified` | `unverified` | `disputed`.  
+Un `ref` / `kind` renseigné **sans** évidence résolue reste `unverified`.  
+`cause.verifiable` n’est qu’un alias déprécié de `status == verified`.
+
+### Témoins
+
+`witnessIds` = présents validés ou sources fiables (`present_ids` / `reliable_source_ids`).  
+Les claims rejetés vont dans `rejectedWitnessClaims`.
+
+### Droits lecteur
+
+`project_society_knowledge_for_reader` / `society_knowledge_prompt_frame` : GM voit causes et statuts ; self voit ses souvenirs ; autre lecteur → vide.
 
 ## Empreinte
 

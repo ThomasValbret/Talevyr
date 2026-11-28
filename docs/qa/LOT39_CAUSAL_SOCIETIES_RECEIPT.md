@@ -69,6 +69,12 @@ pytest tests/test_lot39_causal_societies.py \
 
 Les organisations sociales découlent de l’environnement partagé et de l’histoire locale ; leurs différences modifient pratiques, responsabilités, connaissances et initiatives joueur de façon vérifiable.
 
+## Amendement 39bis
+
+Réception corrective : `docs/qa/LOT39BIS_CAUSAL_SOCIETIES_RECEIPT.md`  
+Recette créative (sans appel) : `docs/qa/LOT39_CREATIVE_QUALIFICATION_RECIPE.md`  
+Plan d’intégration : `docs/qa/INTEGRATION_41_44_PLAN.md`
+
 ## Commit
 
 | Réf. | SHA |

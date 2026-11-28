@@ -1,9 +1,18 @@
-"""Lot39 — causal societies and local history from milieu conditions.
+"""Lot39 / 39bis — causal societies and local history from milieu conditions.
 
 Chain (interrogable):
   milieu & resources → livelihoods → collective dependencies →
   practices & institutions → historical events → present situation →
   character knowledge & player actions
+
+39bis reception invariants:
+- Cause status is ``verified`` / ``unverified`` / ``disputed`` — a filled field
+  alone never makes a cause verified.
+- Direct-witness knowledge only for people present or with a reliable source.
+- Rumours travel on explicit channels (provenance, date, deformation, uncertainty).
+- Per-character memories accumulate; they are never overwritten by a newer event.
+- GM/NPC projections filter by reader rights.
+- Historical journal survives practice replacement and character departure.
 
 Does not invent a king, war, hostile faction, or crisis to make a region
 interesting. Informal institutions, collective organization, and non-state
@@ -30,6 +39,15 @@ LAYER_BELIEF = 'interpretations_beliefs'
 
 REGIME_COLLECTIVE = 'collective_stewardship'
 REGIME_CONTRACTUAL = 'contractual_exchange'
+
+CAUSE_VERIFIED = 'verified'
+CAUSE_UNVERIFIED = 'unverified'
+CAUSE_DISPUTED = 'disputed'
+
+CURRENCY_DIRECT = 'direct_witness'
+CURRENCY_RELIABLE = 'reliable_source'
+CURRENCY_RUMOUR = 'rumour'
+CURRENCY_NONE = 'none'
 
 # Simulated provider only — no paid network calls.
 SIMULATED_PROVIDER = 'simulated_local_v1'
@@ -570,22 +588,325 @@ def _campaign_societies_overlay(state: dict[str, Any]) -> dict[str, Any]:
     overlays = continuity.setdefault('populationOverlays', {})
     overlay = overlays.get('causalSocieties')
     if not isinstance(overlay, dict):
-        overlay = {
-            'historicalJournal': [],
-            'eventCache': [],
-            'practiceShifts': [],
-            'knowledgeByActor': {},
-            'initiatives': [],
-        }
+        overlay = {}
         overlays['causalSocieties'] = overlay
     overlay.setdefault('historicalJournal', [])
     overlay.setdefault('eventCache', [])
     overlay.setdefault('practiceShifts', [])
+    # actor_id -> list[memory] (never a single overwritten dict)
     overlay.setdefault('knowledgeByActor', {})
+    overlay.setdefault('rumourTransmissions', [])
     overlay.setdefault('initiatives', [])
+    overlay.setdefault('departures', [])
+    # Migrate legacy single-memory maps to lists.
+    kb = overlay.get('knowledgeByActor') or {}
+    migrated = {}
+    for aid, row in kb.items():
+        if isinstance(row, list):
+            migrated[str(aid)] = row
+        elif isinstance(row, dict) and row:
+            migrated[str(aid)] = [row]
+        else:
+            migrated[str(aid)] = []
+    overlay['knowledgeByActor'] = migrated
     continuity['populationOverlays'] = overlays
     state['campaignContinuity'] = continuity
     return overlay
+
+
+def resolve_cause_status(
+    cause: dict[str, Any] | None,
+    state: dict[str, Any] | None = None,
+    world_doc: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Classify cause as verified / unverified / disputed.
+
+    A populated ``ref`` or ``kind`` field alone is never enough for ``verified``.
+    """
+    cause = cause if isinstance(cause, dict) else {}
+    kind = str(cause.get('kind') or '').strip()
+    ref = str(cause.get('ref') or cause.get('id') or '').strip()
+    if not kind:
+        return {
+            'status': CAUSE_UNVERIFIED,
+            'reason': 'cause_kind_missing',
+            'kind': '',
+            'ref': ref,
+            'evidence': [],
+        }
+
+    explicit = str(cause.get('verificationStatus') or cause.get('status') or '').strip().casefold()
+    if explicit in {CAUSE_DISPUTED, 'contesté', 'contested'}:
+        return {
+            'status': CAUSE_DISPUTED,
+            'reason': 'explicitly_disputed',
+            'kind': kind,
+            'ref': ref,
+            'evidence': list(cause.get('evidence') or []),
+        }
+    if cause.get('disputed') is True or cause.get('conflictingClaims'):
+        return {
+            'status': CAUSE_DISPUTED,
+            'reason': 'conflicting_claims',
+            'kind': kind,
+            'ref': ref,
+            'evidence': list(cause.get('evidence') or []),
+            'claims': deepcopy(cause.get('conflictingClaims') or []),
+        }
+
+    evidence: list[dict[str, Any]] = []
+    for row in list(cause.get('evidence') or []):
+        if isinstance(row, dict) and (row.get('id') or row.get('kind') or row.get('ref')):
+            evidence.append(deepcopy(row))
+
+    state = state if isinstance(state, dict) else {}
+    world_doc = world_doc if isinstance(world_doc, dict) else {}
+    overlay = ((state.get('campaignContinuity') or {}).get('populationOverlays') or {})
+    geo_ov = overlay.get('causalGeography') if isinstance(overlay.get('causalGeography'), dict) else {}
+    soc_ov = overlay.get('causalSocieties') if isinstance(overlay.get('causalSocieties'), dict) else {}
+
+    # Resolve evidence against recorded campaign facts / accepted world structure.
+    resolved: list[dict[str, Any]] = []
+    for ev in evidence:
+        ekind = str(ev.get('kind') or '')
+        eid = str(ev.get('id') or ev.get('ref') or '')
+        ok = False
+        detail = ''
+        if ekind == 'campaign_act' and eid:
+            journal = list((geo_ov.get('historicalJournal') or [])) + list((soc_ov.get('historicalJournal') or []))
+            ok = any(isinstance(j, dict) and str(j.get('commandId') or j.get('id') or '') == eid for j in journal)
+            detail = 'matched_campaign_journal' if ok else 'act_not_in_journal'
+        elif ekind == 'constraint_override' and eid:
+            overrides = list(geo_ov.get('constraintOverrides') or [])
+            ok = any(isinstance(o, dict) and (str(o.get('id') or '') == eid or str(o.get('key') or '') == eid) for o in overrides)
+            detail = 'matched_constraint_override' if ok else 'override_missing'
+        elif ekind == 'accepted_world_fact' and eid:
+            # Fact must exist on sealed world / places with matching id or key.
+            blob = str(world_doc.get('worldId') or '')
+            places = [p for p in (world_doc.get('places') or []) if isinstance(p, dict)]
+            ok = any(str(p.get('id') or '') == eid or str(p.get(eid) or '') != '' for p in places) or eid in blob
+            # Also accept explicit structured keys like place.waterLevel when place carries it.
+            if not ok and '.' in eid:
+                place_id, field = eid.split('.', 1)
+                place = next((p for p in places if str(p.get('id') or '') == place_id), None)
+                if isinstance(place, dict) and place.get(field) not in (None, ''):
+                    ok = True
+            if not ok:
+                # Nested hydrology / pressure accepted facts.
+                for p in places:
+                    if eid.endswith('hydrology') and isinstance(p.get('hydrology'), dict) and p['hydrology'].get('present') is True:
+                        ok = True
+                        break
+                    if eid.endswith('waterLevel') and p.get('waterLevel') not in (None, ''):
+                        ok = True
+                        break
+            detail = 'matched_accepted_fact' if ok else 'fact_not_found'
+        elif ekind == 'eye_witness_statement' and eid:
+            # Statement alone is not verification of the physical cause — only of testimony.
+            ok = False
+            detail = 'testimony_is_not_cause_verification'
+        else:
+            detail = 'unsupported_evidence_kind'
+        resolved.append({**ev, 'resolved': ok, 'resolveDetail': detail})
+
+    if explicit in {CAUSE_VERIFIED, 'vérifié', 'verified'}:
+        # Explicit claim still requires at least one resolved evidence item.
+        if any(r.get('resolved') for r in resolved):
+            return {
+                'status': CAUSE_VERIFIED,
+                'reason': 'explicit_with_resolved_evidence',
+                'kind': kind,
+                'ref': ref,
+                'evidence': resolved,
+            }
+        return {
+            'status': CAUSE_UNVERIFIED,
+            'reason': 'explicit_verified_without_resolved_evidence',
+            'kind': kind,
+            'ref': ref,
+            'evidence': resolved,
+        }
+
+    if any(r.get('resolved') for r in resolved):
+        return {
+            'status': CAUSE_VERIFIED,
+            'reason': 'evidence_resolved',
+            'kind': kind,
+            'ref': ref,
+            'evidence': resolved,
+        }
+
+    # Filled ref/kind without evidence → unverified (never auto-verified).
+    return {
+        'status': CAUSE_UNVERIFIED,
+        'reason': 'no_resolved_evidence' if (ref or kind) else 'empty',
+        'kind': kind,
+        'ref': ref,
+        'evidence': resolved,
+    }
+
+
+def _actor_location_id(state: dict[str, Any], actor_id: str) -> str:
+    actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
+    for bucket in ('npcs', 'humans', 'aiPlayers'):
+        for row in (actors.get(bucket) or []):
+            if isinstance(row, dict) and str(row.get('id') or '') == str(actor_id or ''):
+                return str(row.get('currentLocationId') or row.get('currentLocation') or '')
+    return ''
+
+
+def _member_place(doc: dict[str, Any], character_id: str) -> str:
+    for com in doc.get('communities') or []:
+        if not isinstance(com, dict):
+            continue
+        for m in com.get('members') or []:
+            if isinstance(m, dict) and str(m.get('id') or '') == str(character_id or ''):
+                return str(m.get('placeId') or com.get('placeId') or '')
+    return ''
+
+
+def _is_present_for_event(
+    state: dict[str, Any],
+    doc: dict[str, Any],
+    *,
+    character_id: str,
+    event_place_ids: list[str],
+    present_ids: list[str] | None,
+) -> bool:
+    if present_ids is not None:
+        return str(character_id) in {str(x) for x in present_ids}
+    loc = _actor_location_id(state, character_id)
+    if loc and loc in {str(x) for x in event_place_ids if x}:
+        return True
+    # Fall back to home place only when actor has no live location (not yet placed).
+    if not loc:
+        home = _member_place(doc, character_id)
+        return bool(home and home in {str(x) for x in event_place_ids if x})
+    return False
+
+
+def _append_memory(
+    overlay: dict[str, Any],
+    *,
+    character_id: str,
+    memory: dict[str, Any],
+) -> None:
+    kb = overlay.setdefault('knowledgeByActor', {})
+    rows = list(kb.get(str(character_id)) or [])
+    # Idempotent on (eventId, currency, channelId) — never overwrite other memories.
+    key = (
+        str(memory.get('eventId') or ''),
+        str(memory.get('currency') or ''),
+        str(memory.get('channelId') or memory.get('transmissionId') or ''),
+    )
+    for prior in rows:
+        if not isinstance(prior, dict):
+            continue
+        pkey = (
+            str(prior.get('eventId') or ''),
+            str(prior.get('currency') or ''),
+            str(prior.get('channelId') or prior.get('transmissionId') or ''),
+        )
+        if pkey == key:
+            return
+    rows.append(deepcopy(memory))
+    kb[str(character_id)] = rows
+
+
+def _apply_memories_to_state(state: dict[str, Any], character_id: str, memory: dict[str, Any]) -> None:
+    actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
+    for bucket in ('npcs', 'humans', 'aiPlayers'):
+        rows = actors.get(bucket) if isinstance(actors.get(bucket), list) else []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            if str(row.get('id') or '') != str(character_id or ''):
+                continue
+            info = list(row.get('knownInfo') or [])
+            summary = str(memory.get('summary') or '')
+            if summary and summary not in info:
+                info.append(summary)
+            row['knownInfo'] = info  # accumulate, no hard cap here (reader may truncate display)
+            memories = list(row.get('societyMemories') or [])
+            mid = str(memory.get('id') or '')
+            if mid and not any(str(m.get('id') or '') == mid for m in memories if isinstance(m, dict)):
+                memories.append(deepcopy(memory))
+            elif not mid:
+                memories.append(deepcopy(memory))
+            row['societyMemories'] = memories
+            # Legacy single pointer → latest only for old readers; list is authoritative.
+            row['societyEventKnowledge'] = deepcopy(memory)
+
+
+def transmit_rumour(
+    state: dict[str, Any],
+    *,
+    event_id: str,
+    from_actor_id: str,
+    to_actor_id: str,
+    channel: str,
+    summary: str,
+    transmitted_at: str | None = None,
+    deformation: str = '',
+    uncertainty: float = 0.5,
+    seed: int = 0,
+    knows_cause: bool = False,
+    knows_effects: bool = True,
+    command_id: str = '',
+) -> dict[str, Any]:
+    """Move a rumour along an explicit channel; never invents direct-witness knowledge."""
+    overlay = _campaign_societies_overlay(state)
+    stamp = transmitted_at or _utc()
+    tid = stable_id('crum', event_id, from_actor_id, to_actor_id, channel, digest=f'{seed:x}')
+    cmd = str(command_id or '').strip()
+    if cmd:
+        for prior in list(overlay.get('rumourTransmissions') or []):
+            if isinstance(prior, dict) and str(prior.get('commandId') or '') == cmd:
+                return {'ok': True, 'idempotentReplay': True, 'transmission': deepcopy(prior)}
+
+    unc = max(0.0, min(1.0, float(uncertainty)))
+    transmission = {
+        'id': tid,
+        'layer': LAYER_BELIEF,
+        'eventId': event_id,
+        'fromActorId': from_actor_id,
+        'toActorId': to_actor_id,
+        'channel': str(channel or 'unspecified'),
+        'transmittedAt': stamp,
+        'deformation': str(deformation or '')[:400],
+        'uncertainty': unc,
+        'summary': str(summary or '')[:400],
+        'knowsCauseClaim': bool(knows_cause),
+        'knowsEffectsClaim': bool(knows_effects),
+        'commandId': cmd,
+        'producerVersion': CAUSAL_SOCIETIES_VERSION,
+        'provenance': 'rumour_transmission',
+        'validationStatus': 'accepted',
+    }
+    rows = list(overlay.get('rumourTransmissions') or [])
+    rows.append(transmission)
+    overlay['rumourTransmissions'] = rows  # durable
+
+    memory = {
+        'id': stable_id('cmem', tid, to_actor_id, digest=f'{seed:x}'),
+        'eventId': event_id,
+        'layer': LAYER_BELIEF,
+        'currency': CURRENCY_RUMOUR,
+        'channel': transmission['channel'],
+        'channelId': tid,
+        'transmissionId': tid,
+        'summary': transmission['summary'],
+        'deformation': transmission['deformation'],
+        'uncertainty': unc,
+        'knowsCause': bool(knows_cause) and unc < 0.35,
+        'knowsEffects': bool(knows_effects),
+        'sourceActorId': from_actor_id,
+        'recordedAt': stamp,
+        'provenance': 'rumour_transmission',
+    }
+    _append_memory(overlay, character_id=to_actor_id, memory=memory)
+    _apply_memories_to_state(state, to_actor_id, memory)
+    return {'ok': True, 'transmission': transmission, 'memory': memory}
 
 
 def trigger_local_society_event(
@@ -596,13 +917,13 @@ def trigger_local_society_event(
     seed: int = 0,
     command_id: str = '',
     witness_ids: list[str] | None = None,
+    present_ids: list[str] | None = None,
+    reliable_source_ids: list[str] | None = None,
     occurred_at: str | None = None,
+    event_place_ids: list[str] | None = None,
+    auto_rumour: bool = True,
 ) -> dict[str, Any]:
-    """Record a local event with verifiable cause; uneven witness knowledge.
-
-    Cause must cite a concrete rule/action (constraint change, player act, etc.).
-    Effects hit: one activity, one practice/institution, two differently placed inhabitants.
-    """
+    """Record a local event; witness knowledge requires presence or reliable source."""
     doc = causal_societies_document(world_doc) or {}
     if not doc.get('ready'):
         return {'ok': False, 'reason': 'societies_not_ready'}
@@ -623,61 +944,101 @@ def trigger_local_society_event(
     if len(communities) < 2:
         return {'ok': False, 'reason': 'need_two_communities'}
 
-    # Default: event hits first community's passage practice; second community hears unevenly.
     primary = communities[0]
     secondary = communities[1]
     env = doc.get('sharedEnvironment') or {}
-    cause_kind = str((cause or {}).get('kind') or 'unspecified')
-    cause_ref = str((cause or {}).get('ref') or (cause or {}).get('id') or '')
-    if not cause_kind or cause_kind == 'unspecified':
+    cause_resolution = resolve_cause_status(cause, state, world_doc)
+    if not cause_resolution.get('kind'):
         return {'ok': False, 'reason': 'cause_required'}
 
     stamp = occurred_at or _utc()
     event_id = stable_id(
-        'cevt', str(world_doc.get('worldId') or 'w'), cause_kind, cmd or stamp,
+        'cevt', str(world_doc.get('worldId') or 'w'), cause_resolution['kind'], cmd or stamp,
         digest=f'{seed:x}',
     )
 
-    # Select witnesses: primary steward always; peripheral of primary maybe; secondary keeper hears rumour only.
+    places = list(event_place_ids or env.get('placeIds') or [])
     primary_members = list(primary.get('members') or [])
     secondary_members = list(secondary.get('members') or [])
-    steward = next((m for m in primary_members if m.get('position') != 'peripheral_member'), primary_members[0] if primary_members else {})
+    steward = next(
+        (m for m in primary_members if m.get('position') != 'peripheral_member'),
+        primary_members[0] if primary_members else {},
+    )
     peripheral = next((m for m in primary_members if m.get('position') == 'peripheral_member'), None)
-    other_keeper = next((m for m in secondary_members if m.get('position') != 'peripheral_member'), secondary_members[0] if secondary_members else {})
+    other_keeper = next(
+        (m for m in secondary_members if m.get('position') != 'peripheral_member'),
+        secondary_members[0] if secondary_members else {},
+    )
 
-    explicit_witnesses = [str(x) for x in (witness_ids or []) if str(x)]
-    if not explicit_witnesses and steward:
-        explicit_witnesses = [str(steward.get('id') or '')]
+    claimed_witnesses = [str(x) for x in (witness_ids or []) if str(x)]
+    reliable = {str(x) for x in (reliable_source_ids or []) if str(x)}
+    present_set = None if present_ids is None else {str(x) for x in present_ids}
 
-    # Knowledge differentiation (belief layer ≠ event layer).
-    knowledge_updates: dict[str, dict[str, Any]] = {}
-    if steward and steward.get('id'):
-        knowledge_updates[str(steward['id'])] = {
+    # Validate direct witnesses: must be present (or listed present) OR reliable source.
+    validated_witnesses: list[str] = []
+    rejected_witnesses: list[dict[str, Any]] = []
+    candidates = claimed_witnesses or (
+        [str(steward.get('id') or '')] if steward and present_ids is None else []
+    )
+    # If caller passed explicit present_ids empty and no witness_ids → nobody saw it.
+    if witness_ids is not None and not claimed_witnesses:
+        candidates = []
+    if present_ids is not None and witness_ids is None:
+        candidates = [str(x) for x in present_ids if str(x)]
+
+    for wid in candidates:
+        if not wid:
+            continue
+        is_present = _is_present_for_event(
+            state, doc, character_id=wid, event_place_ids=places, present_ids=present_ids,
+        )
+        is_reliable = wid in reliable
+        if is_present or is_reliable:
+            validated_witnesses.append(wid)
+        else:
+            rejected_witnesses.append({
+                'characterId': wid,
+                'reason': 'not_present_and_no_reliable_source',
+            })
+
+    memories: dict[str, list[dict[str, Any]]] = {}
+
+    def _add(cid: str, mem: dict[str, Any]) -> None:
+        _append_memory(overlay, character_id=cid, memory=mem)
+        _apply_memories_to_state(state, cid, mem)
+        memories.setdefault(cid, []).append(mem)
+
+    for wid in validated_witnesses:
+        is_present = _is_present_for_event(
+            state, doc, character_id=wid, event_place_ids=places, present_ids=present_ids,
+        )
+        currency = CURRENCY_DIRECT if is_present else CURRENCY_RELIABLE
+        # Direct/reliable witnesses know effects; cause knowledge follows verification honesty:
+        # they may *believe* a cause even when unverified, but GM status stays separate.
+        believes_cause = cause_resolution['status'] != CAUSE_DISPUTED or wid in reliable
+        mem = {
+            'id': stable_id('cmem', event_id, wid, currency, digest=f'{seed:x}'),
             'eventId': event_id,
             'layer': LAYER_BELIEF,
-            'currency': 'direct_witness',
-            'summary': f"Témoin direct : {cause_kind} ({cause_ref})",
-            'knowsCause': True,
+            'currency': currency,
+            'summary': (
+                f"{'Témoin direct' if currency == CURRENCY_DIRECT else 'Source fiable'} : "
+                f"{cause_resolution['kind']} ({cause_resolution.get('ref') or 'sans réf.'}) "
+                f"[{cause_resolution['status']}]"
+            ),
+            'knowsCause': bool(believes_cause),
             'knowsEffects': True,
+            'causeStatusKnown': cause_resolution['status'] if currency == CURRENCY_RELIABLE else (
+                cause_resolution['status'] if cause_resolution['status'] == CAUSE_VERIFIED else CAUSE_UNVERIFIED
+            ),
+            'uncertainty': 0.0 if currency == CURRENCY_DIRECT and cause_resolution['status'] == CAUSE_VERIFIED else (
+                0.15 if currency == CURRENCY_DIRECT else 0.25
+            ),
+            'recordedAt': stamp,
+            'provenance': currency,
+            'present': is_present,
         }
-    if peripheral and peripheral.get('id'):
-        knowledge_updates[str(peripheral['id'])] = {
-            'eventId': event_id,
-            'layer': LAYER_BELIEF,
-            'currency': 'partial_rumour',
-            'summary': f"A entendu parler d’un incident au passage ({cause_kind}), sans en voir la cause.",
-            'knowsCause': False,
-            'knowsEffects': True,
-        }
-    if other_keeper and other_keeper.get('id') and str(other_keeper['id']) not in knowledge_updates:
-        knowledge_updates[str(other_keeper['id'])] = {
-            'eventId': event_id,
-            'layer': LAYER_BELIEF,
-            'currency': 'cross_community_rumour',
-            'summary': 'Les voisins du passage ont changé leurs tours ; les termes contractuels restent les nôtres.',
-            'knowsCause': False,
-            'knowsEffects': False,
-        }
+        _add(wid, mem)
 
     practice_shift = {
         'id': stable_id('cshift', event_id, primary['practice']['id'], digest=f'{seed:x}'),
@@ -688,16 +1049,23 @@ def trigger_local_society_event(
         'before': {'allocationRule': primary['practice'].get('allocationRule'), 'status': 'active'},
         'after': {
             'allocationRule': primary['practice'].get('allocationRule'),
-            'status': 'suspended_pending_accord' if primary['organizationRegime'] == REGIME_COLLECTIVE else 'renegotiation_required',
+            'status': (
+                'suspended_pending_accord'
+                if primary['organizationRegime'] == REGIME_COLLECTIVE
+                else 'renegotiation_required'
+            ),
         },
         'causedByEventId': event_id,
         'dependsOn': [event_id, primary['practice']['id']],
+        'replaced': False,
+        'validFrom': stamp,
+        'validTo': None,
     }
 
     activity_effect = {
         'activityId': env.get('activityId') or '',
         'effect': 'disrupted',
-        'reason': f'local_event:{cause_kind}',
+        'reason': f"local_event:{cause_resolution['kind']}",
         'dependsOn': [event_id, env.get('id') or ''],
     }
 
@@ -708,23 +1076,29 @@ def trigger_local_society_event(
         'commandId': cmd,
         'occurredAt': stamp,
         'cause': {
-            'kind': cause_kind,
-            'ref': cause_ref,
+            'kind': cause_resolution['kind'],
+            'ref': cause_resolution.get('ref') or '',
             'detail': deepcopy(cause),
-            'verifiable': True,
+            'verificationStatus': cause_resolution['status'],
+            'verificationReason': cause_resolution.get('reason'),
+            'evidence': cause_resolution.get('evidence') or [],
+            # Deprecated alias — always mirrors status == verified; do not set independently.
+            'verifiable': cause_resolution['status'] == CAUSE_VERIFIED,
         },
         'effects': {
             'activity': activity_effect,
             'practiceShift': practice_shift,
             'communitiesTouched': [primary['id'], secondary['id']],
         },
-        'witnessIds': explicit_witnesses,
-        'knowledgeByActor': knowledge_updates,
+        'placeIds': places,
+        'witnessIds': validated_witnesses,
+        'rejectedWitnessClaims': rejected_witnesses,
+        'presentIds': list(present_ids) if present_ids is not None else None,
         'localSeed': _local_seed(event_id, base=seed),
         'producerVersion': CAUSAL_SOCIETIES_VERSION,
         'provenance': 'campaign_play',
         'validationStatus': 'accepted',
-        'dependsOn': [env.get('id') or '', primary['practice']['id'], cause_ref],
+        'dependsOn': [env.get('id') or '', primary['practice']['id'], cause_resolution.get('ref') or ''],
         'validFrom': stamp,
         'validTo': None,
         'provider': SIMULATED_PROVIDER,
@@ -738,39 +1112,180 @@ def trigger_local_society_event(
     overlay['eventCache'] = cache[-40:]
     shifts = list(overlay.get('practiceShifts') or [])
     shifts.append(practice_shift)
-    overlay['practiceShifts'] = shifts  # durable with journal policy
-    knowledge = dict(overlay.get('knowledgeByActor') or {})
-    for aid, row in knowledge_updates.items():
-        knowledge[aid] = row
-    overlay['knowledgeByActor'] = knowledge
+    overlay['practiceShifts'] = shifts
 
-    # Mirror knownInfo onto state actors / world characters when present.
-    _apply_knowledge_to_state(state, knowledge_updates)
+    transmissions = []
+    if auto_rumour and validated_witnesses:
+        source = validated_witnesses[0]
+        # Peripheral hears via oral channel from witness — not automatic omniscience.
+        if peripheral and peripheral.get('id') and str(peripheral['id']) not in validated_witnesses:
+            rum = transmit_rumour(
+                state,
+                event_id=event_id,
+                from_actor_id=source,
+                to_actor_id=str(peripheral['id']),
+                channel=str(primary.get('knowledgeChannel') or 'oral_neighbour'),
+                summary=(
+                    f"A entendu parler d’un incident au passage ({cause_resolution['kind']}), "
+                    f"sans en établir la cause."
+                ),
+                transmitted_at=stamp,
+                deformation='cause_omitted',
+                uncertainty=0.55,
+                seed=seed,
+                knows_cause=False,
+                knows_effects=True,
+                command_id=f'{cmd}:rumour:{peripheral["id"]}' if cmd else '',
+            )
+            transmissions.append(rum.get('transmission'))
+        if other_keeper and other_keeper.get('id') and str(other_keeper['id']) not in validated_witnesses:
+            rum = transmit_rumour(
+                state,
+                event_id=event_id,
+                from_actor_id=str(peripheral['id']) if peripheral and peripheral.get('id') else source,
+                to_actor_id=str(other_keeper['id']),
+                channel='cross_community_oral',
+                summary=(
+                    'Les voisins du passage ont changé leurs tours ; '
+                    'les termes contractuels restent les nôtres.'
+                ),
+                transmitted_at=stamp,
+                deformation='effects_generalised_cause_unknown',
+                uncertainty=0.7,
+                seed=seed + 1,
+                knows_cause=False,
+                knows_effects=False,
+                command_id=f'{cmd}:rumour:{other_keeper["id"]}' if cmd else '',
+            )
+            transmissions.append(rum.get('transmission'))
 
     return {
         'ok': True,
         'event': event,
+        'causeResolution': cause_resolution,
+        'memories': memories,
+        'rumourTransmissions': transmissions,
         'writtenTo': 'campaignContinuity.populationOverlays.causalSocieties.historicalJournal',
         'idempotentReplay': False,
     }
 
 
-def _apply_knowledge_to_state(state: dict[str, Any], knowledge: dict[str, dict[str, Any]]) -> None:
+def replace_community_practice(
+    state: dict[str, Any],
+    world_doc: dict[str, Any],
+    *,
+    community_id: str,
+    new_allocation_rule: str,
+    seed: int = 0,
+    command_id: str = '',
+) -> dict[str, Any]:
+    """Replace a practice; historical events and prior shifts remain in the journal."""
+    doc = causal_societies_document(world_doc) or {}
+    overlay = _campaign_societies_overlay(state)
+    com = next((c for c in (doc.get('communities') or []) if isinstance(c, dict) and c.get('id') == community_id), None)
+    if not com:
+        return {'ok': False, 'reason': 'community_not_found'}
+    journal_before = len(overlay.get('historicalJournal') or [])
+    stamp = _utc()
+    old_practice = deepcopy(com.get('practice') or {})
+    new_practice_id = stable_id('cprac', community_id, new_allocation_rule, digest=f'{seed:x}-repl')
+    shift = {
+        'id': stable_id('cshift', community_id, new_practice_id, digest=f'{seed:x}'),
+        'layer': LAYER_INSTITUTION,
+        'practiceId': new_practice_id,
+        'replacedPracticeId': old_practice.get('id'),
+        'institutionId': (com.get('institution') or {}).get('id'),
+        'communityId': community_id,
+        'before': {'allocationRule': old_practice.get('allocationRule'), 'status': 'active'},
+        'after': {'allocationRule': new_allocation_rule, 'status': 'active'},
+        'replaced': True,
+        'commandId': str(command_id or ''),
+        'validFrom': stamp,
+        'validTo': None,
+        'dependsOn': [old_practice.get('id') or ''],
+    }
+    # Close prior open shifts for this practice without deleting them.
+    for prior in list(overlay.get('practiceShifts') or []):
+        if isinstance(prior, dict) and prior.get('practiceId') == old_practice.get('id') and not prior.get('validTo'):
+            prior['validTo'] = stamp
+            prior['replaced'] = True
+    shifts = list(overlay.get('practiceShifts') or [])
+    shifts.append(shift)
+    overlay['practiceShifts'] = shifts
+    assert len(overlay.get('historicalJournal') or []) == journal_before
+    return {
+        'ok': True,
+        'practiceShift': shift,
+        'historicalJournalCount': journal_before,
+        'writtenTo': 'campaignContinuity.populationOverlays.causalSocieties.practiceShifts',
+    }
+
+
+def mark_character_departure(
+    state: dict[str, Any],
+    *,
+    character_id: str,
+    left_at: str | None = None,
+    command_id: str = '',
+) -> dict[str, Any]:
+    """Character leaves the region; their memories and the historical journal remain."""
+    overlay = _campaign_societies_overlay(state)
+    stamp = left_at or _utc()
+    cmd = str(command_id or '').strip()
+    if cmd:
+        for prior in list(overlay.get('departures') or []):
+            if isinstance(prior, dict) and str(prior.get('commandId') or '') == cmd:
+                return {'ok': True, 'idempotentReplay': True, 'departure': deepcopy(prior)}
+    memories = list((overlay.get('knowledgeByActor') or {}).get(str(character_id)) or [])
+    journal_count = len(overlay.get('historicalJournal') or [])
+    departure = {
+        'characterId': character_id,
+        'leftAt': stamp,
+        'commandId': cmd,
+        'memoriesRetained': len(memories),
+        'historicalJournalCount': journal_count,
+    }
+    deps = list(overlay.get('departures') or [])
+    deps.append(departure)
+    overlay['departures'] = deps
+    # Mark actor row but keep societyMemories.
     actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
     for bucket in ('npcs', 'humans', 'aiPlayers'):
-        rows = actors.get(bucket) if isinstance(actors.get(bucket), list) else []
-        for row in rows:
-            if not isinstance(row, dict):
-                continue
-            kid = str(row.get('id') or '')
-            if kid not in knowledge:
-                continue
-            info = list(row.get('knownInfo') or [])
-            summary = str(knowledge[kid].get('summary') or '')
-            if summary and summary not in info:
-                info.append(summary)
-            row['knownInfo'] = info
-            row['societyEventKnowledge'] = deepcopy(knowledge[kid])
+        for row in (actors.get(bucket) or []):
+            if isinstance(row, dict) and str(row.get('id') or '') == str(character_id or ''):
+                row['regionStatus'] = 'departed'
+                row['departedAt'] = stamp
+                row.setdefault('societyMemories', list(row.get('societyMemories') or []))
+    return {
+        'ok': True,
+        'departure': departure,
+        'memories': memories,
+        'historicalJournalCount': journal_count,
+    }
+
+
+def inhabitant_memories(
+    state: dict[str, Any],
+    *,
+    character_id: str,
+    event_id: str = '',
+) -> list[dict[str, Any]]:
+    overlay = _campaign_societies_overlay(state)
+    rows = list((overlay.get('knowledgeByActor') or {}).get(str(character_id)) or [])
+    if event_id:
+        rows = [r for r in rows if isinstance(r, dict) and str(r.get('eventId') or '') == str(event_id)]
+    if rows:
+        return [deepcopy(r) for r in rows if isinstance(r, dict)]
+    # Fallback actor list
+    actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
+    for bucket in ('npcs', 'humans', 'aiPlayers'):
+        for row in (actors.get(bucket) or []):
+            if isinstance(row, dict) and str(row.get('id') or '') == str(character_id or ''):
+                mem = list(row.get('societyMemories') or [])
+                if event_id:
+                    mem = [m for m in mem if isinstance(m, dict) and str(m.get('eventId') or '') == str(event_id)]
+                return [deepcopy(m) for m in mem if isinstance(m, dict)]
+    return []
 
 
 def inhabitant_event_knowledge(
@@ -779,51 +1294,157 @@ def inhabitant_event_knowledge(
     character_id: str,
     event_id: str = '',
 ) -> dict[str, Any]:
-    overlay = _campaign_societies_overlay(state)
-    knowledge = (overlay.get('knowledgeByActor') or {}).get(str(character_id or ''))
-    if not isinstance(knowledge, dict):
-        # Fallback: actor row
-        actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
-        for bucket in ('npcs', 'humans', 'aiPlayers'):
-            for row in (actors.get(bucket) or []):
-                if isinstance(row, dict) and str(row.get('id') or '') == str(character_id or ''):
-                    sk = row.get('societyEventKnowledge')
-                    if isinstance(sk, dict):
-                        knowledge = sk
-                    break
-    if not isinstance(knowledge, dict):
+    """Aggregate view over memories for one event (or latest if unspecified)."""
+    memories = inhabitant_memories(state, character_id=character_id, event_id=event_id)
+    if not memories:
         return {
             'ok': True,
             'characterId': character_id,
             'knowsEvent': False,
             'knowsCause': False,
             'knowsEffects': False,
-            'currency': 'none',
+            'currency': CURRENCY_NONE,
             'summary': '',
             'layer': LAYER_BELIEF,
+            'memories': [],
         }
-    if event_id and str(knowledge.get('eventId') or '') not in ('', event_id):
-        return {
-            'ok': True,
-            'characterId': character_id,
-            'knowsEvent': False,
-            'knowsCause': False,
-            'knowsEffects': False,
-            'currency': 'none',
-            'summary': '',
-            'layer': LAYER_BELIEF,
-        }
+    # Prefer highest-quality currency.
+    rank = {CURRENCY_DIRECT: 3, CURRENCY_RELIABLE: 2, CURRENCY_RUMOUR: 1, CURRENCY_NONE: 0}
+    best = max(memories, key=lambda m: (rank.get(str(m.get('currency') or ''), 0), str(m.get('recordedAt') or '')))
     return {
         'ok': True,
         'characterId': character_id,
         'knowsEvent': True,
-        'knowsCause': bool(knowledge.get('knowsCause')),
-        'knowsEffects': bool(knowledge.get('knowsEffects')),
-        'currency': knowledge.get('currency'),
-        'summary': knowledge.get('summary'),
-        'eventId': knowledge.get('eventId'),
+        'knowsCause': any(bool(m.get('knowsCause')) for m in memories),
+        'knowsEffects': any(bool(m.get('knowsEffects')) for m in memories),
+        'currency': best.get('currency'),
+        'summary': best.get('summary'),
+        'eventId': best.get('eventId'),
         'layer': LAYER_BELIEF,
+        'uncertainty': best.get('uncertainty'),
+        'memories': memories,
+        'memoryCount': len(memories),
     }
+
+
+def project_society_knowledge_for_reader(
+    state: dict[str, Any],
+    world_doc: dict[str, Any],
+    *,
+    character_id: str = '',
+    viewer_actor_id: str = '',
+    viewer_role: str = '',
+    include_gm_secrets: bool = False,
+    event_id: str = '',
+) -> dict[str, Any]:
+    """Filter society memories by reader rights (GM vs self vs other player)."""
+    gm_roles = {'gm', 'gm_presenter', 'operator', 'creative_critique', 'campaign_architect', 'world_foundry'}
+    is_gm = bool(include_gm_secrets) or str(viewer_role or '').strip().casefold() in gm_roles
+    is_self = bool(viewer_actor_id) and str(viewer_actor_id) == str(character_id or '')
+
+    overlay = _campaign_societies_overlay(state)
+    journal = list(overlay.get('historicalJournal') or [])
+    if event_id:
+        journal = [e for e in journal if isinstance(e, dict) and e.get('id') == event_id]
+
+    if is_gm:
+        return {
+            'ok': True,
+            'authorization': 'gm_role',
+            'reader': 'gm',
+            'events': deepcopy(journal),
+            'knowledgeByActor': deepcopy(overlay.get('knowledgeByActor') or {}),
+            'rumourTransmissions': deepcopy(overlay.get('rumourTransmissions') or []),
+            'practiceShifts': deepcopy(overlay.get('practiceShifts') or []),
+            'characterMemories': inhabitant_memories(state, character_id=character_id, event_id=event_id) if character_id else None,
+        }
+
+    if character_id and is_self:
+        mem = inhabitant_memories(state, character_id=character_id, event_id=event_id)
+        # Player/self: belief layer only — no cause verificationStatus from journal.
+        public_events = []
+        for e in journal:
+            if not isinstance(e, dict):
+                continue
+            if any(str(m.get('eventId') or '') == str(e.get('id') or '') for m in mem):
+                public_events.append({
+                    'id': e.get('id'),
+                    'occurredAt': e.get('occurredAt'),
+                    'kind': e.get('kind'),
+                    'knownVia': 'own_memory',
+                })
+        return {
+            'ok': True,
+            'authorization': 'self',
+            'reader': 'character',
+            'characterId': character_id,
+            'memories': mem,
+            'events': public_events,
+            'rumourTransmissions': [
+                deepcopy(t) for t in (overlay.get('rumourTransmissions') or [])
+                if isinstance(t, dict) and str(t.get('toActorId') or '') == str(character_id)
+            ],
+        }
+
+    # Other players / unauthorized: no private memories.
+    return {
+        'ok': True,
+        'authorization': 'denied',
+        'reader': 'other',
+        'characterId': character_id,
+        'memories': [],
+        'events': [],
+        'note': 'society memories are not disclosed without self or gm authorization',
+    }
+
+
+def society_knowledge_prompt_frame(
+    state: dict[str, Any],
+    world_doc: dict[str, Any],
+    *,
+    character_id: str = '',
+    viewer_role: str = 'gm',
+    max_memories: int = 6,
+) -> str:
+    """Text frame so GM/NPC prompts actually consume individual society knowledge."""
+    proj = project_society_knowledge_for_reader(
+        state, world_doc,
+        character_id=character_id,
+        viewer_actor_id=character_id if viewer_role == 'self' else '',
+        viewer_role=viewer_role,
+        include_gm_secrets=(viewer_role in {'gm', 'gm_presenter', 'operator'}),
+    )
+    lines = ['[causal_societies knowledge]']
+    if proj.get('authorization') == 'denied':
+        lines.append('No authorized society memories for this reader.')
+        return '\n'.join(lines)
+    if proj.get('reader') == 'gm':
+        for e in (proj.get('events') or [])[:max_memories]:
+            if not isinstance(e, dict):
+                continue
+            cause = e.get('cause') or {}
+            lines.append(
+                f"EVENT {e.get('id')}: {e.get('kind')} @ {e.get('occurredAt')} "
+                f"cause={cause.get('kind')} status={cause.get('verificationStatus')} "
+                f"witnesses={e.get('witnessIds')}"
+            )
+        kb = proj.get('knowledgeByActor') or {}
+        for aid, mems in list(kb.items())[:8]:
+            for m in (mems or [])[:2]:
+                if isinstance(m, dict):
+                    lines.append(
+                        f"MEM {aid}: currency={m.get('currency')} unc={m.get('uncertainty')} "
+                        f"cause={m.get('knowsCause')} :: {m.get('summary')}"
+                    )
+    else:
+        for m in (proj.get('memories') or [])[:max_memories]:
+            if isinstance(m, dict):
+                lines.append(
+                    f"I recall ({m.get('currency')}, unc={m.get('uncertainty')}): {m.get('summary')}"
+                )
+        if not proj.get('memories'):
+            lines.append('I have no retained memory of a local society event.')
+    return '\n'.join(lines)
 
 
 def ask_inhabitant_about_event(
@@ -834,9 +1455,14 @@ def ask_inhabitant_about_event(
     text: str = '',
     actor_id: str = '',
     command_id: str = '',
+    event_id: str = '',
 ) -> dict[str, Any]:
-    """Player interrogates an inhabitant; answer reflects their belief layer only."""
-    knowledge = inhabitant_event_knowledge(state, character_id=character_id)
+    """Player interrogates an inhabitant; answer reflects their belief memories only."""
+    knowledge = inhabitant_event_knowledge(state, character_id=character_id, event_id=event_id)
+    # NPC prompt consumption check — frame must mention memory when present.
+    npc_frame = society_knowledge_prompt_frame(
+        state, world_doc, character_id=character_id, viewer_role='self', max_memories=4,
+    )
     doc = causal_societies_document(world_doc) or {}
     member = None
     for com in doc.get('communities') or []:
@@ -850,8 +1476,8 @@ def ask_inhabitant_about_event(
     if not knowledge.get('knowsEvent'):
         answer = f"{name} ne sait rien d’un incident récent au passage."
         outcome = 'no_knowledge'
-    elif knowledge.get('knowsCause'):
-        answer = f"{name} (témoin) : {knowledge.get('summary')}"
+    elif knowledge.get('currency') in {CURRENCY_DIRECT, CURRENCY_RELIABLE} and knowledge.get('knowsCause'):
+        answer = f"{name} ({knowledge.get('currency')}) : {knowledge.get('summary')}"
         outcome = 'full_witness'
     elif knowledge.get('knowsEffects'):
         answer = f"{name} (échos partiels) : {knowledge.get('summary')}"
@@ -867,6 +1493,11 @@ def ask_inhabitant_about_event(
         'characterName': name,
         'answer': answer,
         'knowledge': knowledge,
+        'npcPromptFrame': npc_frame,
+        'npcFrameUsesMemory': bool(knowledge.get('knowsEvent')) and (
+            str(knowledge.get('summary') or '')[:40] in npc_frame
+            or 'I recall' in npc_frame
+        ),
         'actorId': actor_id,
         'requestText': text,
         'commandId': str(command_id or ''),
@@ -892,7 +1523,6 @@ def record_unplanned_initiative(
     if community_id:
         com = next((c for c in communities if c.get('id') == community_id), None)
     if com is None and communities:
-        # Pick community whose affordance verb tokens appear in text, else first.
         low = _norm(text)
         for c in communities:
             verbs = [str(a.get('verb') or '') for a in (c.get('actionAffordances') or [])]
@@ -915,12 +1545,11 @@ def record_unplanned_initiative(
 
     matched = None
     low = _norm(text)
-    for aff in com.get('actionAffordances') or []:
+    for aff in (com or {}).get('actionAffordances') or []:
         if not isinstance(aff, dict):
             continue
         label = _norm(aff.get('label'))
         verb = _norm(aff.get('verb')).replace('_', ' ')
-        # Accept infinitive labels or first-person conjugations ("propose" ≈ "proposer").
         label_stem = label.replace('proposer ', 'propose ').replace('convoquer ', 'convoque ').replace('exiger ', 'exige ')
         if (
             (label and label in low)
@@ -938,8 +1567,8 @@ def record_unplanned_initiative(
         'kind': 'player_initiative',
         'text': str(text or '')[:400],
         'actorId': actor_id,
-        'communityId': com.get('id'),
-        'organizationRegime': com.get('organizationRegime'),
+        'communityId': (com or {}).get('id'),
+        'organizationRegime': (com or {}).get('organizationRegime'),
         'matchedAffordanceId': (matched or {}).get('id'),
         'matchedVerb': (matched or {}).get('verb'),
         'scenarioPrescribed': False,
@@ -948,17 +1577,17 @@ def record_unplanned_initiative(
         'producerVersion': CAUSAL_SOCIETIES_VERSION,
         'provenance': 'campaign_play',
         'validationStatus': 'accepted',
-        'dependsOn': [com.get('id') or '', (matched or {}).get('id') or ''],
+        'dependsOn': [(com or {}).get('id') or '', (matched or {}).get('id') or ''],
         'provider': SIMULATED_PROVIDER,
     }
     initiatives = list(overlay.get('initiatives') or [])
     initiatives.append(initiative)
-    overlay['initiatives'] = initiatives  # durable
+    overlay['initiatives'] = initiatives
     return {
         'ok': True,
         'initiative': initiative,
-        'communityId': com.get('id'),
-        'organizationRegime': com.get('organizationRegime'),
+        'communityId': (com or {}).get('id'),
+        'organizationRegime': (com or {}).get('organizationRegime'),
         'writtenTo': 'campaignContinuity.populationOverlays.causalSocieties.initiatives',
     }
 
@@ -966,13 +1595,15 @@ def record_unplanned_initiative(
 def present_situation_trace(
     state: dict[str, Any],
     world_doc: dict[str, Any],
+    *,
+    viewer_role: str = 'gm',
 ) -> dict[str, Any]:
     """GM can explain the present by walking milieu → event → practice shift → beliefs."""
-    doc = causal_societies_document(world_doc) or {}
-    overlay = ((state.get('campaignContinuity') or {}).get('populationOverlays') or {}).get('causalSocieties') or {}
-    journal = list(overlay.get('historicalJournal') or [])
-    shifts = list(overlay.get('practiceShifts') or [])
     chain = explain_society_chain(world_doc)
+    proj = project_society_knowledge_for_reader(
+        state, world_doc, viewer_role=viewer_role, include_gm_secrets=(viewer_role == 'gm'),
+    )
+    overlay = ((state.get('campaignContinuity') or {}).get('populationOverlays') or {}).get('causalSocieties') or {}
     return {
         'ok': True,
         'baselineChain': chain,
@@ -987,11 +1618,14 @@ def present_situation_trace(
                 },
                 'witnessIds': e.get('witnessIds'),
             }
-            for e in journal if isinstance(e, dict)
+            for e in (proj.get('events') or []) if isinstance(e, dict)
         ],
-        'practiceShifts': shifts,
+        'practiceShifts': list(overlay.get('practiceShifts') or []),
         'knowledgeByActor': deepcopy(overlay.get('knowledgeByActor') or {}),
+        'rumourTransmissions': list(overlay.get('rumourTransmissions') or []),
         'initiatives': list(overlay.get('initiatives') or []),
+        'gmPromptFrame': society_knowledge_prompt_frame(state, world_doc, viewer_role='gm'),
+        'authorization': proj.get('authorization'),
     }
 
 
