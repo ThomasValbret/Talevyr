@@ -21,7 +21,7 @@
 | Rôle | SHA |
 |---|---|
 | Base (décision PR #41) | `121e309f25e5e9697ba2944a22e4631dfe130f07` |
-| SHA exécuté / candidat lot37 | *à renseigner après commit* |
+| SHA exécuté / candidat lot37 | `02f50a4ae0bbcdb687c5e8f7c6c08f8cd0dd118f` |
 
 ## Ce qui est réutilisé
 
