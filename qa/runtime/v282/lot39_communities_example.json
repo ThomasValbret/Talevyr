@@ -1,0 +1,371 @@
+{
+  "provider": "simulated_local_v1",
+  "sharedEnvironment": {
+    "id": "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620",
+    "layer": "material_existence",
+    "placeIds": [
+      "place.bench-hydro-a.e1ca0c38aa",
+      "place.bench-hydro-b.cac9f4f4e5"
+    ],
+    "resourceId": "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1",
+    "resourceKind": "surface_water",
+    "mechanism": "hydrological_crossing",
+    "activityId": "cact.world-causal-bench-hydrological_pair-0a322efb23-.c9fc25ecf1",
+    "accessId": "caccess.world-causal-bench-hydrological_pair-0a322efb23-.bd3f22eb95",
+    "geoReady": true,
+    "producerVersion": "causal_societies_v1",
+    "provenance": "derived_from_causal_geography",
+    "validationStatus": "accepted"
+  },
+  "communities": [
+    {
+      "id": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+      "organizationRegime": "collective_stewardship",
+      "livelihoodMode": "commons_rotating_stewardship",
+      "institution": {
+        "id": "cinst.ccom-world-causal-bench-hydrological_pair-0a322e.18a0417ffd",
+        "layer": "rules_usages_institutions",
+        "form": "informal_assembly",
+        "formality": "informal",
+        "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+        "placeId": "place.bench-hydro-a.e1ca0c38aa",
+        "label": "gestion collective",
+        "stateful": true,
+        "localSeed": 75213656,
+        "producerVersion": "causal_societies_v1",
+        "provenance": "procedural",
+        "validationStatus": "accepted",
+        "dependsOn": [
+          "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620",
+          "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1"
+        ],
+        "validFrom": "world_baseline",
+        "validTo": null
+      },
+      "practice": {
+        "id": "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349",
+        "layer": "rules_usages_institutions",
+        "kind": "resource_allocation",
+        "allocationRule": "assembly_rota",
+        "label": "tour de garde du passage (assemblée)",
+        "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+        "institutionId": "cinst.ccom-world-causal-bench-hydrological_pair-0a322e.18a0417ffd",
+        "placeId": "place.bench-hydro-a.e1ca0c38aa",
+        "affectsActivityId": "cact.world-causal-bench-hydrological_pair-0a322efb23-.c9fc25ecf1",
+        "localSeed": 18767479,
+        "producerVersion": "causal_societies_v1",
+        "provenance": "procedural",
+        "validationStatus": "accepted",
+        "dependsOn": [
+          "cinst.ccom-world-causal-bench-hydrological_pair-0a322e.18a0417ffd",
+          "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1"
+        ],
+        "validFrom": "world_baseline",
+        "validTo": null
+      },
+      "responsibility": {
+        "id": "cresp.ccom-world-causal-bench-hydrological_pair-0a322e.a30a2a5a64",
+        "layer": "rules_usages_institutions",
+        "kind": "rotating_steward",
+        "label": "steward de tour — ouvre/ferme selon l’accord commun",
+        "holderId": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.5d467c2820",
+        "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+        "practiceId": "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349",
+        "localSeed": 2832573005,
+        "producerVersion": "causal_societies_v1",
+        "provenance": "procedural",
+        "validationStatus": "accepted",
+        "dependsOn": [
+          "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349"
+        ],
+        "validFrom": "world_baseline",
+        "validTo": null
+      },
+      "actionAffordances": [
+        {
+          "id": "caff.ccom-world-causal-bench-hydrological_pair-0a322e.6f6254fc95",
+          "label": "proposer un tour de garde",
+          "verb": "deliberate_in_assembly",
+          "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+          "requiresPosition": "rotating_steward",
+          "dependsOn": [
+            "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349",
+            "cresp.ccom-world-causal-bench-hydrological_pair-0a322e.a30a2a5a64"
+          ]
+        },
+        {
+          "id": "caff.ccom-world-causal-bench-hydrological_pair-0a322e.e4a9034b8b",
+          "label": "convoquer l’assemblée du passage",
+          "verb": "request_commons_clearance",
+          "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+          "requiresPosition": "rotating_steward",
+          "dependsOn": [
+            "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349",
+            "cresp.ccom-world-causal-bench-hydrological_pair-0a322e.a30a2a5a64"
+          ]
+        },
+        {
+          "id": "caff.ccom-world-causal-bench-hydrological_pair-0a322e.3a31dbe1ab",
+          "label": "consulter le dernier accord oral",
+          "verb": "consult_local_knowledge",
+          "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+          "requiresPosition": null,
+          "dependsOn": [
+            "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349",
+            "cresp.ccom-world-causal-bench-hydrological_pair-0a322e.a30a2a5a64"
+          ]
+        }
+      ],
+      "members": [
+        {
+          "id": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.5d467c2820",
+          "name": "Léna",
+          "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+          "placeId": "place.bench-hydro-a.e1ca0c38aa",
+          "position": "rotating_steward",
+          "knowsChannels": [
+            "assembly_minutes_oral",
+            "direct_witness"
+          ],
+          "baselineKnowledge": [
+            "org:collective_stewardship",
+            "practice:cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349"
+          ]
+        },
+        {
+          "id": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.f9abce0197",
+          "name": "Mira",
+          "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+          "placeId": "place.bench-hydro-a.e1ca0c38aa",
+          "position": "peripheral_member",
+          "knowsChannels": [
+            "rumour"
+          ],
+          "baselineKnowledge": [
+            "org:collective_stewardship"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+      "organizationRegime": "contractual_exchange",
+      "livelihoodMode": "negotiated_passage_contracts",
+      "institution": {
+        "id": "cinst.ccom-world-causal-bench-hydrological_pair-0a322e.ee44bb9ce5",
+        "layer": "rules_usages_institutions",
+        "form": "pairwise_contracts",
+        "formality": "informal_contractual",
+        "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+        "placeId": "place.bench-hydro-b.cac9f4f4e5",
+        "label": "gestion contractuelle",
+        "stateful": true,
+        "localSeed": 1623859091,
+        "producerVersion": "causal_societies_v1",
+        "provenance": "procedural",
+        "validationStatus": "accepted",
+        "dependsOn": [
+          "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620",
+          "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1"
+        ],
+        "validFrom": "world_baseline",
+        "validTo": null
+      },
+      "practice": {
+        "id": "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.ef81bcc659",
+        "layer": "rules_usages_institutions",
+        "kind": "resource_allocation",
+        "allocationRule": "contract_terms",
+        "label": "contrats de passage négociés",
+        "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+        "institutionId": "cinst.ccom-world-causal-bench-hydrological_pair-0a322e.ee44bb9ce5",
+        "placeId": "place.bench-hydro-b.cac9f4f4e5",
+        "affectsActivityId": "cact.world-causal-bench-hydrological_pair-0a322efb23-.c9fc25ecf1",
+        "localSeed": 1364768535,
+        "producerVersion": "causal_societies_v1",
+        "provenance": "procedural",
+        "validationStatus": "accepted",
+        "dependsOn": [
+          "cinst.ccom-world-causal-bench-hydrological_pair-0a322e.ee44bb9ce5",
+          "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1"
+        ],
+        "validFrom": "world_baseline",
+        "validTo": null
+      },
+      "responsibility": {
+        "id": "cresp.ccom-world-causal-bench-hydrological_pair-0a322e.ff12135e7e",
+        "layer": "rules_usages_institutions",
+        "kind": "contract_keeper",
+        "label": "teneur de contrat — vérifie les termes avant le franchissement",
+        "holderId": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.3471db0c95",
+        "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+        "practiceId": "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.ef81bcc659",
+        "localSeed": 1180689093,
+        "producerVersion": "causal_societies_v1",
+        "provenance": "procedural",
+        "validationStatus": "accepted",
+        "dependsOn": [
+          "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.ef81bcc659"
+        ],
+        "validFrom": "world_baseline",
+        "validTo": null
+      },
+      "actionAffordances": [
+        {
+          "id": "caff.ccom-world-causal-bench-hydrological_pair-0a322e.7c54ad4b06",
+          "label": "proposer un nouveau contrat de passage",
+          "verb": "renegotiate_terms",
+          "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+          "requiresPosition": "contract_keeper",
+          "dependsOn": [
+            "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.ef81bcc659",
+            "cresp.ccom-world-causal-bench-hydrological_pair-0a322e.ff12135e7e"
+          ]
+        },
+        {
+          "id": "caff.ccom-world-causal-bench-hydrological_pair-0a322e.c55c9c8220",
+          "label": "exiger l’attestation des termes",
+          "verb": "pay_or_attest_contract",
+          "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+          "requiresPosition": "contract_keeper",
+          "dependsOn": [
+            "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.ef81bcc659",
+            "cresp.ccom-world-causal-bench-hydrological_pair-0a322e.ff12135e7e"
+          ]
+        },
+        {
+          "id": "caff.ccom-world-causal-bench-hydrological_pair-0a322e.9995130cc4",
+          "label": "consulter un témoin contractuel",
+          "verb": "consult_local_knowledge",
+          "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+          "requiresPosition": null,
+          "dependsOn": [
+            "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.ef81bcc659",
+            "cresp.ccom-world-causal-bench-hydrological_pair-0a322e.ff12135e7e"
+          ]
+        }
+      ],
+      "members": [
+        {
+          "id": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.3471db0c95",
+          "name": "Oren",
+          "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+          "placeId": "place.bench-hydro-b.cac9f4f4e5",
+          "position": "contract_keeper",
+          "knowsChannels": [
+            "contract_witnesses",
+            "direct_witness"
+          ],
+          "baselineKnowledge": [
+            "org:contractual_exchange",
+            "practice:cprac.ccom-world-causal-bench-hydrological_pair-0a322e.ef81bcc659"
+          ]
+        },
+        {
+          "id": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.e8913b1ab6",
+          "name": "Sef",
+          "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+          "placeId": "place.bench-hydro-b.cac9f4f4e5",
+          "position": "peripheral_member",
+          "knowsChannels": [
+            "rumour"
+          ],
+          "baselineKnowledge": [
+            "org:contractual_exchange"
+          ]
+        }
+      ]
+    }
+  ],
+  "relationSample": [
+    {
+      "id": "crel.world-causal-bench-hydrological_pair-0a322efb23-.70603da306",
+      "kind": "occupies_shared_environment",
+      "layer": "material_existence",
+      "from": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+      "to": "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620",
+      "localSeed": 2049457824,
+      "producerVersion": "causal_societies_v1",
+      "provenance": "procedural",
+      "validationStatus": "accepted",
+      "validFrom": "world_baseline",
+      "validTo": null,
+      "dependsOn": [
+        "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1"
+      ],
+      "payload": {}
+    },
+    {
+      "id": "crel.world-causal-bench-hydrological_pair-0a322efb23-.58a9beaa46",
+      "kind": "occupies_shared_environment",
+      "layer": "material_existence",
+      "from": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+      "to": "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620",
+      "localSeed": 923332475,
+      "producerVersion": "causal_societies_v1",
+      "provenance": "procedural",
+      "validationStatus": "accepted",
+      "validFrom": "world_baseline",
+      "validTo": null,
+      "dependsOn": [
+        "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1"
+      ],
+      "payload": {}
+    },
+    {
+      "id": "crel.world-causal-bench-hydrological_pair-0a322efb23-.413efbf1d7",
+      "kind": "depends_on_resource",
+      "layer": "material_existence",
+      "from": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+      "to": "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1",
+      "localSeed": 3824278111,
+      "producerVersion": "causal_societies_v1",
+      "provenance": "procedural",
+      "validationStatus": "accepted",
+      "validFrom": "world_baseline",
+      "validTo": null,
+      "dependsOn": [
+        "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620"
+      ],
+      "payload": {}
+    },
+    {
+      "id": "crel.world-causal-bench-hydrological_pair-0a322efb23-.621cf3356e",
+      "kind": "depends_on_resource",
+      "layer": "material_existence",
+      "from": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8",
+      "to": "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1",
+      "localSeed": 208573781,
+      "producerVersion": "causal_societies_v1",
+      "provenance": "procedural",
+      "validationStatus": "accepted",
+      "validFrom": "world_baseline",
+      "validTo": null,
+      "dependsOn": [
+        "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620"
+      ],
+      "payload": {}
+    }
+  ],
+  "mechanicalSignature": {
+    "version": "causal_societies_v1",
+    "ready": true,
+    "regimes": [
+      "collective_stewardship",
+      "contractual_exchange"
+    ],
+    "allocationRules": [
+      "assembly_rota",
+      "contract_terms"
+    ],
+    "institutionForms": [
+      "informal_assembly",
+      "pairwise_contracts"
+    ],
+    "structurallyDistinct": true,
+    "relationLayers": [
+      "material_existence",
+      "rules_usages_institutions"
+    ]
+  }
+}

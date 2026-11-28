@@ -3119,6 +3119,85 @@ def apply_player_population_act(
     except Exception:
         pass
 
+    # Lot39: society event interrogation / unplanned initiative (simulated provider path).
+    try:
+        from branch_demo.causal_societies import (
+            ask_inhabitant_about_event,
+            causal_societies_document,
+            record_unplanned_initiative,
+        )
+        from branch_demo.world_campaign_layers import effective_world_document
+        world_for_soc = effective_world_document(state)
+        soc = causal_societies_document(world_for_soc)
+        if isinstance(soc, dict) and soc.get('ready'):
+            low = str(text or '').casefold()
+            # Ask a named member about the local event / passage incident.
+            member_by_name = {}
+            for com in soc.get('communities') or []:
+                if not isinstance(com, dict):
+                    continue
+                for m in com.get('members') or []:
+                    if isinstance(m, dict) and m.get('name'):
+                        member_by_name[str(m['name']).casefold()] = str(m.get('id') or '')
+            asked_id = ''
+            for name, mid in member_by_name.items():
+                if name and name in low and any(
+                    tok in low for tok in ('demande', 'ask', 'interroge', 'questionne', 'parle', 'quoi', 'que s')
+                ):
+                    asked_id = mid
+                    break
+            if asked_id and any(
+                tok in low for tok in (
+                    'incident', 'événement', 'evenement', 'passage', 'gué', 'gué',
+                    'assemblée', 'assemblee', 'contrat', 'tour', 'event',
+                )
+            ):
+                packet = ask_inhabitant_about_event(
+                    state, world_for_soc or {},
+                    character_id=asked_id, text=text,
+                    actor_id=actor_id, command_id=command_id,
+                )
+                if packet.get('ok'):
+                    state['lastPopulationAct'] = packet
+                    return packet
+            initiative_tokens = (
+                'proposer un tour', 'propose un tour',
+                'convoquer l’assemblée', "convoquer l'assemblée",
+                'convoquer l’assemblee', "convoquer l'assemblee",
+                'convoque l’assemblée', "convoque l'assemblée",
+                'proposer un nouveau contrat', 'propose un nouveau contrat',
+                'exiger l’attestation', "exiger l'attestation",
+                'exige l’attestation', "exige l'attestation",
+                'propose a stewardship', 'call the passage assembly',
+                'propose a new passage contract',
+            )
+            # Also match affordance labels already on the sealed societies document.
+            for com in soc.get('communities') or []:
+                if not isinstance(com, dict):
+                    continue
+                for aff in com.get('actionAffordances') or []:
+                    if not isinstance(aff, dict):
+                        continue
+                    label = str(aff.get('label') or '').casefold()
+                    if label and label in low:
+                        initiative_tokens = initiative_tokens + (label,)
+            if any(tok in low for tok in initiative_tokens):
+                packet = record_unplanned_initiative(
+                    state, world_for_soc or {},
+                    text=text, actor_id=actor_id, command_id=command_id,
+                    seed=int(state.get('seed') or 0),
+                )
+                if packet.get('ok'):
+                    out = {
+                        'ok': True,
+                        'kind': 'society_initiative',
+                        **packet,
+                    }
+                    state['lastPopulationAct'] = out
+                    return out
+    except Exception:
+        pass
+
     kind = _detect_population_act_kind(text)
     if not kind:
         return None
