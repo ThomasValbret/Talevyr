@@ -53,4 +53,7 @@ pytest tests/test_lot39_causal_societies.py \
 
 ## Commit
 
-*(renseigné après push)*
+| Réf. | SHA |
+|---|---|
+| Code 39bis | `c10ad658a27ab05b4a671d0a853c7ec1aa8a91eb` |
+
