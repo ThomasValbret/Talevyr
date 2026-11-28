@@ -12,7 +12,8 @@
 |---|---|
 | Tête distante avant cette passe | `786df61` |
 | Code lot36 qualifié | `25a6f15` |
-| Candidat d’intégration (après correctif seal-resume) | *voir commit de cette note / tête poussée* |
+| Candidat d’intégration (seal-resume + preuves) | `48f63e5fa7aa19dc87dafbaac2c1dc69e91dd792` |
+| SHA exécuté (suite critique 41 passed + seal-resume) | `48f63e5fa7aa19dc87dafbaac2c1dc69e91dd792` |
 
 ## Périmètre examiné
 
