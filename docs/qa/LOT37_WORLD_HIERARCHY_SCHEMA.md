@@ -16,7 +16,7 @@ world_scope                    detail: global_structure
 | `parentSpatialId` / `spatialMembership` | Appartenance spatiale |
 | `politicalMembership` | Institutions / pouvoirs (≠ spatial) |
 | `culturalMembership` | Tags / affiliations culturelles |
-| `links[]` | Possibilités de déplacement (≠ possession) |
+| `links[]` | Déplacement : `status` = `existing` \| `proposed` \| `validated` ; `practicable` seulement pour existing/validated ; synthétique = `proposed` (≠ trajet praticable) |
 | `physicalConstraints` | Environnement / accès physiques |
 | `granularity` | world_scope · major_region · settlement · district · site · volume |
 | `detailLevel` | `global_structure` · `regional_structure` · `playable_detail` |
