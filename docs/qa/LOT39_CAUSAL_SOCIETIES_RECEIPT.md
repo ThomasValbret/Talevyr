@@ -74,4 +74,5 @@ Les organisations sociales découlent de l’environnement partagé et de l’hi
 | Réf. | SHA |
 |---|---|
 | Code lot39 | `fe47ad2141ae89604cc31a517455734b477b519c` |
+| Tête PR lot39 |  |
 
