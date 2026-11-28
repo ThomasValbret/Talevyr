@@ -68,3 +68,10 @@ pytest tests/test_lot39_causal_societies.py \
 ## Critère de réussite
 
 Les organisations sociales découlent de l’environnement partagé et de l’histoire locale ; leurs différences modifient pratiques, responsabilités, connaissances et initiatives joueur de façon vérifiable.
+
+## Commit
+
+| Réf. | SHA |
+|---|---|
+| Code lot39 | `fe47ad2141ae89604cc31a517455734b477b519c` |
+
