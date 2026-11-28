@@ -10,8 +10,9 @@
 | Rôle | SHA |
 |---|---|
 | Candidat lot37 initial | `17736ed` |
-| Candidat réception corrective | `67f295a03419665bfd524e3b5495b53dc3cd1481` |
-| SHA exécuté (tests ci-dessous) | `67f295a03419665bfd524e3b5495b53dc3cd1481` |
+| Code réception (invariants) | `67f295a03419665bfd524e3b5495b53dc3cd1481` |
+| Candidat / tête PR #42 | `412b1581b272465843c4c3beddbf4885c085db04` |
+| SHA exécuté (25 passed) | `67f295a03419665bfd524e3b5495b53dc3cd1481` |
 
 ## Invariants établis
 
