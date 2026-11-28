@@ -1,11 +1,15 @@
-"""Lot38 — first playable causal geography slice.
+"""Lot38 / 38bis — playable causal geography slice.
 
 Chain (interrogable):
-  physical milieu → constraints/resources → infrastructure → access →
-  activity → player action → persistent campaign consequence
+  physical milieu → constraints/resources → infrastructure need/proposal/existence →
+  access → activity → player action → persistent campaign consequence
 
-Mechanisms are selected from accepted physical facts, never from genre labels.
-Synthetic convenience infrastructure is not invented merely to make a place reachable.
+38bis invariants:
+- Structured accepted physical facts outrank names/summaries/lexical cues.
+- Distinguish infrastructure need / proposed / existing / practicable.
+- Negation, question, hypothesis, citation do not trigger crossing.
+- ``crossed`` moves the actor (or is refused); commandId is idempotent.
+- Durable historical journal is never truncated; consultation cache may be.
 """
 from __future__ import annotations
 
@@ -13,14 +17,25 @@ import hashlib
 import re
 from copy import deepcopy
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any
 
 from branch_demo.world_prep_contract import stable_id
 
 
 CAUSAL_GEOGRAPHY_VERSION = 'causal_geography_v1'
 
-# --- physical-fact selectors (no genre branching) ---------------------------------
+INFRA_NEED = 'need'
+INFRA_PROPOSED = 'proposed'
+INFRA_EXISTING = 'existing'
+INFRA_ABSENT = 'absent'
+
+# Structured physical environment tokens (not free-text summaries).
+_PRESSURE_ENVS = {
+    'orbital_habitat', 'pressurized_habitat', 'vacuum_exposed_dock',
+    'vacuum', 'microgravity_habitat',
+}
+_HYDRO_KEYS = ('waterLevel', 'riverAccess', 'hydrology')
+
 
 def _norm(value: Any) -> str:
     return str(value or '').casefold().strip()
@@ -35,44 +50,65 @@ def _local_seed(*parts: str, base: int = 0) -> int:
     return int(hashlib.sha256(material.encode('utf-8')).hexdigest()[:8], 16)
 
 
-def _place_physical_blob(place: dict[str, Any], world_doc: dict[str, Any]) -> str:
+def _structured_physical(place: dict[str, Any], world_doc: dict[str, Any]) -> dict[str, Any]:
+    """Collect only structured accepted physical fields — never name/summary lexical text."""
     milieu = world_doc.get('milieuFacts') if isinstance(world_doc.get('milieuFacts'), dict) else {}
-    bits = [
-        place.get('physicalEnvironment'), place.get('environment'),
-        milieu.get('physicalEnvironment'), milieu.get('environment'),
-        place.get('summary'),
-    ]
+    env = str(
+        place.get('physicalEnvironment')
+        or place.get('environment')
+        or milieu.get('physicalEnvironment')
+        or milieu.get('environment')
+        or ''
+    ).strip()
     hier = world_doc.get('worldHierarchy') if isinstance(world_doc.get('worldHierarchy'), dict) else {}
+    node_phys: dict[str, Any] = {}
     for node in hier.get('nodes') or []:
         if not isinstance(node, dict):
             continue
         if str(node.get('entityId') or '') == str(place.get('id') or ''):
-            phys = node.get('physicalConstraints') if isinstance(node.get('physicalConstraints'), dict) else {}
-            bits.append(phys.get('environment'))
-            bits.append(phys.get('accessMode'))
-            if phys.get('pressureDifferential'):
-                bits.append('pressureDifferential')
+            node_phys = node.get('physicalConstraints') if isinstance(node.get('physicalConstraints'), dict) else {}
+            if not env:
+                env = str(node_phys.get('environment') or '').strip()
             break
-    return ' '.join(_norm(b) for b in bits if b)
-
-
-def _is_pressurized_barrier(blob: str) -> bool:
-    return any(tok in blob for tok in (
-        'orbital', 'vacuum', 'pressurized', 'habitat', 'airlock', 'microgravity', 'pressure',
-    ))
-
-
-def _is_hydrological_barrier(blob: str, place: dict[str, Any]) -> bool:
-    if any(tok in blob for tok in ('river', 'flood', 'water_level', 'gué', 'gue', 'ferry', 'fluvial', 'rivage')):
-        return True
-    tags = ' '.join(_norm(t) for t in (place.get('tags') or []))
-    if any(tok in tags for tok in ('river', 'flood', 'water', 'gué', 'quai')):
-        return True
-    # Explicit constraint bag on the place.
-    for key in ('waterLevel', 'riverAccess', 'hydrology'):
+    hydro: dict[str, Any] = {}
+    for key in _HYDRO_KEYS:
         if place.get(key) not in (None, '', []):
-            return True
-    return False
+            hydro[key] = deepcopy(place.get(key))
+    if isinstance(place.get('hydrology'), dict):
+        hydro.update({k: v for k, v in place['hydrology'].items() if k not in hydro})
+    pressure = {}
+    if place.get('pressureStatus') not in (None, ''):
+        pressure['pressureStatus'] = place.get('pressureStatus')
+    if place.get('pressureDifferential') not in (None, ''):
+        pressure['pressureDifferential'] = place.get('pressureDifferential')
+    if node_phys.get('pressureDifferential'):
+        pressure['pressureDifferential'] = node_phys.get('pressureDifferential')
+    crossing = place.get('crossingInfrastructure') if isinstance(place.get('crossingInfrastructure'), dict) else {}
+    return {
+        'environment': env,
+        'environmentNorm': _norm(env),
+        'hydro': hydro,
+        'pressure': pressure,
+        'crossingInfrastructure': crossing,
+        'source': 'structured_place_or_milieu',
+    }
+
+
+def _is_pressurized_env(env_norm: str) -> bool:
+    if env_norm in {_norm(x) for x in _PRESSURE_ENVS}:
+        return True
+    # Structured compound tokens only (not free prose).
+    return any(tok in env_norm for tok in (
+        'orbital_habitat', 'pressurized_habitat', 'vacuum_exposed', 'vacuum_', 'microgravity',
+    )) or env_norm in {'vacuum', 'orbital', 'pressurized'}
+
+
+def _is_vacuum_side(env_norm: str) -> bool:
+    return 'vacuum' in env_norm or 'exposed_dock' in env_norm
+
+
+def _is_pressurized_side(env_norm: str) -> bool:
+    return 'pressurized' in env_norm or env_norm in {'orbital_habitat', 'orbital'}
 
 
 def select_mechanism_ids(
@@ -80,12 +116,41 @@ def select_mechanism_ids(
     place_b: dict[str, Any],
     world_doc: dict[str, Any],
 ) -> list[str]:
-    """Choose specialized mechanisms from physical facts of the pair — not from genre."""
-    blob = _place_physical_blob(place_a, world_doc) + ' ' + _place_physical_blob(place_b, world_doc)
+    """Choose mechanisms from structured physical facts only — not genre, names, or summaries."""
+    a = _structured_physical(place_a, world_doc)
+    b = _structured_physical(place_b, world_doc)
     chosen: list[str] = []
-    if _is_pressurized_barrier(blob):
-        chosen.append('pressure_barrier')
-    if _is_hydrological_barrier(blob, place_a) or _is_hydrological_barrier(blob, place_b):
+    # Pressure barrier: structured envs / pressure fields — ignore lexical summaries.
+    if (
+        (_is_pressurized_env(a['environmentNorm']) and _is_pressurized_env(b['environmentNorm']))
+        or a['pressure'] or b['pressure']
+    ):
+        # Require an actual differential situation, not merely the word "habitat" in a name.
+        if (
+            (_is_vacuum_side(a['environmentNorm']) and _is_pressurized_side(b['environmentNorm']))
+            or (_is_vacuum_side(b['environmentNorm']) and _is_pressurized_side(a['environmentNorm']))
+            or a['pressure'].get('pressureDifferential')
+            or b['pressure'].get('pressureDifferential')
+            or a['pressure'].get('pressureStatus')
+            or b['pressure'].get('pressureStatus')
+            or (
+                _is_pressurized_env(a['environmentNorm'])
+                and _is_pressurized_env(b['environmentNorm'])
+                and a['environmentNorm'] != b['environmentNorm']
+            )
+        ):
+            chosen.append('pressure_barrier')
+    # Hydrology: structured keys only (waterLevel / hydrology.present), not "river" in a name.
+    hydro_present = False
+    for side in (a, b):
+        if side['hydro'].get('waterLevel') not in (None, ''):
+            hydro_present = True
+        hyd = side['hydro'].get('hydrology') if isinstance(side['hydro'].get('hydrology'), dict) else side['hydro']
+        if isinstance(hyd, dict) and hyd.get('present') is True:
+            hydro_present = True
+        if side['hydro'].get('riverAccess') not in (None, '', False):
+            hydro_present = True
+    if hydro_present:
         chosen.append('hydrological_crossing')
     return chosen
 
@@ -118,55 +183,76 @@ def _edge(
     }
 
 
-def _barrier_exists(place_a: dict[str, Any], place_b: dict[str, Any], world_doc: dict[str, Any], mechanism: str) -> bool:
-    """Infrastructure is only warranted when a real physical barrier/need exists."""
-    if mechanism == 'pressure_barrier':
-        a = _place_physical_blob(place_a, world_doc)
-        b = _place_physical_blob(place_b, world_doc)
-        # Distinct pressure environments, or an explicit differential flag.
-        a_vac = any(t in a for t in ('vacuum', 'dock', 'exposed'))
-        b_vac = any(t in b for t in ('vacuum', 'dock', 'exposed'))
-        a_press = any(t in a for t in ('pressurized', 'habitat', 'orbital'))
-        b_press = any(t in b for t in ('pressurized', 'habitat', 'orbital'))
-        if (a_vac and b_press) or (b_vac and a_press):
-            return True
-        if 'pressuredifferential' in a.replace('_', '') or 'pressuredifferential' in b.replace('_', ''):
-            return True
-        # Same orbital cluster still needs airlock between volumes when either side is habitat/orbital.
-        return _is_pressurized_barrier(a) and _is_pressurized_barrier(b)
-    if mechanism == 'hydrological_crossing':
-        return True  # caller already detected hydrological facts
-    return False
-
-
-def _read_constraint_value(constraint: dict[str, Any], overrides: dict[str, Any] | None = None) -> Any:
-    cid = str(constraint.get('id') or '')
-    if isinstance(overrides, dict) and cid in overrides:
-        row = overrides[cid]
-        if isinstance(row, dict) and 'value' in row:
-            return row.get('value')
-        return row
-    return constraint.get('value')
+def _resolve_infrastructure_existence(
+    place_a: dict[str, Any],
+    place_b: dict[str, Any],
+    *,
+    mechanism: str,
+) -> dict[str, Any]:
+    """Distinguish need vs proposed vs existing. A river does not prove a ford exists."""
+    for place in (place_a, place_b):
+        row = place.get('crossingInfrastructure') if isinstance(place.get('crossingInfrastructure'), dict) else {}
+        if not row:
+            continue
+        existence = _norm(row.get('existence') or row.get('status') or '')
+        if existence in {INFRA_EXISTING, 'accepted', 'built', 'present'}:
+            return {
+                'existence': INFRA_EXISTING,
+                'kind': str(row.get('kind') or (
+                    'airlock_or_dock' if mechanism == 'pressure_barrier' else 'ford_or_ferry'
+                )),
+                'provenance': str(row.get('source') or row.get('provenance') or 'accepted_place'),
+                'warrantedByBarrier': True,
+            }
+        if existence in {INFRA_PROPOSED, 'planned', 'suggested'}:
+            return {
+                'existence': INFRA_PROPOSED,
+                'kind': str(row.get('kind') or (
+                    'airlock_or_dock' if mechanism == 'pressure_barrier' else 'ford_or_ferry'
+                )),
+                'provenance': str(row.get('source') or 'accepted_place'),
+                'warrantedByBarrier': True,
+            }
+        if existence in {INFRA_ABSENT, 'none', 'destroyed'}:
+            return {
+                'existence': INFRA_ABSENT,
+                'kind': str(row.get('kind') or ''),
+                'provenance': str(row.get('source') or 'accepted_place'),
+                'warrantedByBarrier': True,
+            }
+    # No accepted infrastructure fact: barrier creates a need and a procedural proposal only.
+    return {
+        'existence': INFRA_PROPOSED,
+        'kind': 'airlock_or_dock' if mechanism == 'pressure_barrier' else 'ford_or_ferry',
+        'provenance': 'procedural_proposal',
+        'warrantedByBarrier': True,
+        'note': 'Barrier creates a need; proposal is not an existing practicable crossing.',
+    }
 
 
 def _access_practicable(
     mechanism: str,
     constraint_value: Any,
     *,
-    has_infrastructure: bool,
+    infrastructure_existence: str,
 ) -> tuple[bool, str]:
-    if not has_infrastructure:
-        return False, 'missing_required_infrastructure'
+    existence = _norm(infrastructure_existence)
+    if existence in {INFRA_ABSENT, 'none', 'destroyed'}:
+        return False, 'infrastructure_absent'
+    if existence in {INFRA_PROPOSED, INFRA_NEED, 'planned', 'suggested', ''}:
+        return False, 'infrastructure_proposed_not_existing'
+    if existence not in {INFRA_EXISTING, 'accepted', 'built', 'present'}:
+        return False, f'infrastructure_existence_unknown:{existence}'
+
     if mechanism == 'pressure_barrier':
         value = _norm(constraint_value)
         if value in {'equalized', 'safe', 'matched', 'ok'}:
             return True, 'pressure_equalized_airlock_usable'
         if value in {'differential', 'unsafe', 'breach', 'critical'}:
             return False, 'pressure_differential_blocks_crossing'
-        # Default for orbital pair without override: differential until equalized.
         if value in {'', 'unknown', 'unset'}:
             return False, 'pressure_state_unknown_treat_as_blocked'
-        return value not in {'differential', 'unsafe'}, f'pressure_state:{value}'
+        return False, f'pressure_state:{value}'
     if mechanism == 'hydrological_crossing':
         value = _norm(constraint_value)
         if value in {'low', 'passable', 'fordable', 'calm'}:
@@ -174,7 +260,6 @@ def _access_practicable(
         if value in {'high', 'flood', 'impassable', 'spate'}:
             return False, 'water_level_blocks_crossing'
         if value in {'', 'unknown', 'unset', 'normal'}:
-            # Normal/mid level: ferry needed; ford not safe — still practicable via ferry infra.
             return True, 'water_level_allows_ferry'
         return False, f'water_level_unhandled:{value}'
     return False, 'unknown_mechanism'
@@ -188,11 +273,7 @@ def build_causal_geography_for_pair(
     seed: int = 0,
     force: bool = False,
 ) -> dict[str, Any]:
-    """Attach a causal geography slice for one place pair onto the world document.
-
-    Does not invent infrastructure solely to make a place reachable: a physical
-    barrier/need must be evidenced by accepted facts first.
-    """
+    """Attach a causal geography slice for one place pair onto the world document."""
     doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
     existing = doc.get('causalGeography') if isinstance(doc.get('causalGeography'), dict) else {}
     pair_key = f'{place_a_id}|{place_b_id}'
@@ -218,29 +299,20 @@ def build_causal_geography_for_pair(
 
     world_id = str(doc.get('worldId') or 'world')
     mechanisms = select_mechanism_ids(place_a, place_b, doc)
-    # Prefer a single clear mechanism for the vertical slice; keep order stable.
     if not mechanisms:
         doc['causalGeography'] = {
             'version': CAUSAL_GEOGRAPHY_VERSION,
             'ready': False,
             'reason': 'no_physical_barrier_mechanism',
             'pairKey': pair_key,
-            'note': 'No infrastructure invented without a physical need.',
+            'note': 'Structured physical facts required; names/summaries are ignored.',
         }
         return doc
 
     mechanism = mechanisms[0]
-    if not _barrier_exists(place_a, place_b, doc, mechanism):
-        doc['causalGeography'] = {
-            'version': CAUSAL_GEOGRAPHY_VERSION,
-            'ready': False,
-            'reason': 'no_barrier_despite_selector',
-            'pairKey': pair_key,
-            'mechanismCandidate': mechanism,
-        }
-        return doc
+    infra_resolution = _resolve_infrastructure_existence(place_a, place_b, mechanism=mechanism)
+    infra_existence = str(infra_resolution.get('existence') or INFRA_PROPOSED)
 
-    # Accepted place resources / constraints take priority when present.
     accepted_constraint = None
     for bag in (place_a, place_b):
         if mechanism == 'hydrological_crossing' and bag.get('waterLevel') not in (None, ''):
@@ -261,14 +333,14 @@ def build_causal_geography_for_pair(
     if mechanism == 'pressure_barrier':
         constraint_key = 'pressureStatus'
         default_value = (accepted_constraint or {}).get('value') or 'differential'
-        infra_kind = 'airlock_or_dock'
+        infra_kind = str(infra_resolution.get('kind') or 'airlock_or_dock')
         resource_kind = 'pressurized_atmosphere'
         activity_kind = 'cycle_airlock_crossing'
         activity_label = 'franchir le sas pressurisé'
     else:
         constraint_key = 'waterLevel'
         default_value = (accepted_constraint or {}).get('value') or 'normal'
-        infra_kind = 'ford_or_ferry'
+        infra_kind = str(infra_resolution.get('kind') or 'ford_or_ferry')
         resource_kind = 'surface_water'
         activity_kind = 'ford_or_ferry_crossing'
         activity_label = 'franchir le passage fluvial'
@@ -276,6 +348,7 @@ def build_causal_geography_for_pair(
     provenance = str((accepted_constraint or {}).get('provenance') or 'procedural')
     constraint_id = stable_id('cconst', world_id, place_a_id, constraint_key, digest=f'{seed:x}')
     resource_id = stable_id('cres', world_id, place_a_id, resource_kind, digest=f'{seed + 1:x}')
+    need_id = stable_id('cneed', world_id, place_a_id, place_b_id, digest=f'{seed + 5:x}')
     infra_id = stable_id('cinfra', world_id, place_a_id, place_b_id, infra_kind, digest=f'{seed + 2:x}')
     access_id = stable_id('caccess', world_id, place_a_id, place_b_id, digest=f'{seed + 3:x}')
     activity_id = stable_id('cact', world_id, place_a_id, activity_kind, digest=f'{seed + 4:x}')
@@ -307,11 +380,29 @@ def build_causal_geography_for_pair(
         'validationStatus': 'accepted',
         'dependsOn': [constraint_id],
     }
+    infrastructure_need = {
+        'id': need_id,
+        'kind': 'crossing_need',
+        'mechanism': mechanism,
+        'fromPlaceId': place_a_id,
+        'toPlaceId': place_b_id,
+        'explanation': (
+            'Barrière physique structurée : un franchissement nécessiterait une infrastructure adaptée. '
+            'Le besoin n’établit pas l’existence d’un gué, bac ou sas.'
+        ),
+        'localSeed': _local_seed(need_id, base=seed),
+        'producerVersion': CAUSAL_GEOGRAPHY_VERSION,
+        'provenance': 'procedural',
+        'validationStatus': 'accepted',
+        'dependsOn': [constraint_id, resource_id],
+    }
     infrastructure = {
         'id': infra_id,
         'kind': infra_kind,
         'fromPlaceId': place_a_id,
         'toPlaceId': place_b_id,
+        'existence': infra_existence,
+        'existenceLadder': [INFRA_NEED, INFRA_PROPOSED, INFRA_EXISTING],
         'summary': (
             'Sas / dock reliant deux milieux à pressions distinctes.'
             if mechanism == 'pressure_barrier'
@@ -320,13 +411,14 @@ def build_causal_geography_for_pair(
         'warrantedByBarrier': True,
         'localSeed': _local_seed(infra_id, base=seed),
         'producerVersion': CAUSAL_GEOGRAPHY_VERSION,
-        'provenance': 'procedural',
+        'provenance': str(infra_resolution.get('provenance') or 'procedural_proposal'),
         'validationStatus': 'accepted',
-        'dependsOn': [constraint_id, resource_id],
+        'dependsOn': [need_id, constraint_id, resource_id],
+        'note': infra_resolution.get('note') or '',
     }
 
     practicable, reason = _access_practicable(
-        mechanism, default_value, has_infrastructure=True,
+        mechanism, default_value, infrastructure_existence=infra_existence,
     )
     access = {
         'id': access_id,
@@ -338,6 +430,7 @@ def build_causal_geography_for_pair(
         'linkStatus': 'validated' if practicable else 'existing',
         'mechanism': mechanism,
         'infrastructureId': infra_id,
+        'infrastructureExistence': infra_existence,
         'constraintId': constraint_id,
         'localSeed': _local_seed(access_id, base=seed),
         'producerVersion': CAUSAL_GEOGRAPHY_VERSION,
@@ -346,7 +439,7 @@ def build_causal_geography_for_pair(
         'dependsOn': [infra_id, constraint_id],
         'explanation': (
             f"Accès {'ouvert' if practicable else 'bloqué'} parce que {reason} "
-            f"(contrainte {constraint_key}={default_value})."
+            f"(contrainte {constraint_key}={default_value}; infra={infra_existence})."
         ),
     }
     activity = {
@@ -376,7 +469,7 @@ def build_causal_geography_for_pair(
         _edge(
             world_id=world_id, kind='milieu_to_constraint',
             from_ref=f'milieu:{place_a_id}', to_ref=constraint_id,
-            explanation=f'Le milieu physique impose la contrainte {constraint_key}.',
+            explanation=f'Le milieu physique structuré impose la contrainte {constraint_key}.',
             seed=seed, mechanism=mechanism, provenance=provenance,
         ),
         _edge(
@@ -386,13 +479,20 @@ def build_causal_geography_for_pair(
             seed=seed + 1, depends_on=[constraint_id], mechanism=mechanism,
         ),
         _edge(
-            world_id=world_id, kind='resource_to_infrastructure',
-            from_ref=resource_id, to_ref=infra_id,
+            world_id=world_id, kind='resource_to_infrastructure_need',
+            from_ref=resource_id, to_ref=need_id,
+            explanation='La barrière crée un besoin de franchissement, sans prouver qu’une infrastructure existe.',
+            seed=seed + 5, depends_on=[resource_id, constraint_id], mechanism=mechanism,
+        ),
+        _edge(
+            world_id=world_id, kind='need_to_infrastructure',
+            from_ref=need_id, to_ref=infra_id,
             explanation=(
-                'Une barrière physique justifie une infrastructure de franchissement '
-                '(pas une commodité inventée pour rendre le lieu accessible).'
+                f"Infrastructure {infra_existence}: "
+                f"{'fait accepté' if infra_existence == INFRA_EXISTING else 'proposition procédurale non praticable seule'}."
             ),
-            seed=seed + 2, depends_on=[resource_id, constraint_id], mechanism=mechanism,
+            seed=seed + 2, depends_on=[need_id], mechanism=mechanism,
+            provenance=str(infra_resolution.get('provenance') or 'procedural_proposal'),
         ),
         _edge(
             world_id=world_id, kind='infrastructure_to_access',
@@ -408,9 +508,8 @@ def build_causal_geography_for_pair(
         ),
     ]
 
-    # Stamp a validated/existing hierarchy link only when access is defined — never a silent synthetic practicable.
     from branch_demo.world_hierarchy import (
-        prepare_global_structure, LINK_EXISTING, LINK_VALIDATED, hierarchy_document,
+        prepare_global_structure, LINK_EXISTING, LINK_VALIDATED, LINK_PROPOSED,
     )
     doc = prepare_global_structure(doc, seed=seed)
     hier = doc.get('worldHierarchy') if isinstance(doc.get('worldHierarchy'), dict) else {}
@@ -419,17 +518,22 @@ def build_causal_geography_for_pair(
     src = by_entity.get(place_a_id)
     dst = by_entity.get(place_b_id)
     if src and dst:
-        links = list(src.get('links') or [])
-        # Remove prior proposed synthetic toward dest if we now have a causal access fact.
         links = [
-            l for l in links
+            l for l in list(src.get('links') or [])
             if not (
                 isinstance(l, dict)
                 and str(l.get('toNodeId') or '') == str(dst.get('id') or '')
-                and l.get('synthetic')
+                and (l.get('synthetic') or l.get('causalAccessId'))
             )
         ]
-        status = LINK_VALIDATED if practicable else LINK_EXISTING
+        if infra_existence == INFRA_EXISTING:
+            status = LINK_VALIDATED if practicable else LINK_EXISTING
+            practicable_flag = practicable
+            synthetic = False
+        else:
+            status = LINK_PROPOSED
+            practicable_flag = False
+            synthetic = infra_existence == INFRA_PROPOSED
         links.append({
             'toNodeId': dst.get('id'),
             'toEntityId': place_b_id,
@@ -438,8 +542,9 @@ def build_causal_geography_for_pair(
             'physicalConstraint': {'constraintId': constraint_id, 'value': default_value},
             'kind': 'causal_travel_link',
             'status': status,
-            'practicable': practicable,
-            'synthetic': False,
+            'practicable': practicable_flag,
+            'synthetic': synthetic,
+            'infrastructureExistence': infra_existence,
             'causalAccessId': access_id,
             'infrastructureId': infra_id,
         })
@@ -456,6 +561,7 @@ def build_causal_geography_for_pair(
         'mechanismsAvailable': mechanisms,
         'constraints': [constraint],
         'resources': [resource],
+        'infrastructureNeeds': [infrastructure_need],
         'infrastructures': [infrastructure],
         'accessRules': [access],
         'activities': [activity],
@@ -477,14 +583,12 @@ def explain_causal_chain(
     *,
     target_id: str = '',
 ) -> dict[str, Any]:
-    """Return an ordered, human-readable causal chain for interrogation."""
     geo = causal_geography_document(world_doc) or {}
     if not geo.get('ready'):
         return {'ok': False, 'reason': geo.get('reason') or 'not_ready', 'steps': []}
     edges = [e for e in (geo.get('edges') or []) if isinstance(e, dict)]
     if target_id:
-        # Walk dependencies ending at target.
-        by_to = {}
+        by_to: dict[str, list] = {}
         for e in edges:
             by_to.setdefault(str(e.get('to') or ''), []).append(e)
         ordered: list[dict[str, Any]] = []
@@ -502,8 +606,10 @@ def explain_causal_chain(
         steps = ordered
     else:
         order = [
-            'milieu_to_constraint', 'constraint_to_resource', 'resource_to_infrastructure',
-            'infrastructure_to_access', 'access_to_activity',
+            'milieu_to_constraint', 'constraint_to_resource', 'resource_to_infrastructure_need',
+            'need_to_infrastructure', 'infrastructure_to_access', 'access_to_activity',
+            # legacy kind from pre-38bis traces
+            'resource_to_infrastructure',
         ]
         rank = {k: i for i, k in enumerate(order)}
         steps = sorted(edges, key=lambda e: rank.get(str(e.get('kind') or ''), 99))
@@ -524,6 +630,7 @@ def explain_causal_chain(
         ],
         'access': deepcopy((geo.get('accessRules') or [None])[0]),
         'activity': deepcopy((geo.get('activities') or [None])[0]),
+        'infrastructure': deepcopy((geo.get('infrastructures') or [None])[0]),
     }
 
 
@@ -538,28 +645,64 @@ def _campaign_causal_overlay(state: dict[str, Any]) -> dict[str, Any]:
         overlays['causalGeography'] = causal
     causal.setdefault('constraintOverrides', {})
     causal.setdefault('accessState', {})
-    causal.setdefault('consequences', [])
-    causal.setdefault('historicalConsequences', [])
+    # Consultation cache (may be trimmed) vs durable append-only journal (never truncated).
+    causal.setdefault('consequencesCache', [])
+    causal.setdefault('historicalJournal', [])
+    # Backward-compatible aliases.
+    if 'historicalConsequences' in causal and not causal.get('historicalJournal'):
+        causal['historicalJournal'] = list(causal.get('historicalConsequences') or [])
+    if 'consequences' in causal and not causal.get('consequencesCache'):
+        causal['consequencesCache'] = list(causal.get('consequences') or [])
     state['campaignContinuity'] = cont
     return causal
+
+
+def _infra_existence_from_geo(geo: dict[str, Any]) -> str:
+    infra = (geo.get('infrastructures') or [{}])[0] if isinstance(geo.get('infrastructures'), list) else {}
+    return str((infra or {}).get('existence') or INFRA_PROPOSED)
 
 
 def effective_causal_geography(
     world_doc: dict[str, Any] | None,
     state: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
-    """Baseline causal geography with campaign constraint overrides applied (read model)."""
     geo = causal_geography_document(world_doc)
     if not geo or not geo.get('ready'):
         return geo
     out = deepcopy(geo)
+    infra_existence = _infra_existence_from_geo(out)
     if not isinstance(state, dict):
+        # Recompute practicable from existence + constraint even without campaign.
+        for access in out.get('accessRules') or []:
+            if not isinstance(access, dict):
+                continue
+            constraint = next(
+                (c for c in (out.get('constraints') or []) if str(c.get('id') or '') == str(access.get('constraintId') or '')),
+                {},
+            )
+            practicable, reason = _access_practicable(
+                str(out.get('mechanism') or ''), constraint.get('value'),
+                infrastructure_existence=infra_existence,
+            )
+            access['practicable'] = practicable
+            access['reason'] = reason
+            access['infrastructureExistence'] = infra_existence
+        for activity in out.get('activities') or []:
+            if not isinstance(activity, dict):
+                continue
+            access = next(
+                (a for a in (out.get('accessRules') or []) if str(a.get('id') or '') == str(activity.get('requiresAccessId') or '')),
+                {},
+            )
+            activity['enabled'] = bool(access.get('practicable'))
+            activity['disabledReason'] = None if activity['enabled'] else access.get('reason')
         return out
+
     from branch_demo.world_campaign_layers import campaign_continuity_document
     cont = campaign_continuity_document(state) or {}
     overlay = ((cont.get('populationOverlays') or {}).get('causalGeography') or {})
     if not isinstance(overlay, dict):
-        return out
+        overlay = {}
     overrides = overlay.get('constraintOverrides') if isinstance(overlay.get('constraintOverrides'), dict) else {}
     access_state = overlay.get('accessState') if isinstance(overlay.get('accessState'), dict) else {}
     for constraint in out.get('constraints') or []:
@@ -567,7 +710,8 @@ def effective_causal_geography(
             continue
         cid = str(constraint.get('id') or '')
         if cid in overrides:
-            constraint['value'] = _read_constraint_value(constraint, overrides)
+            row = overrides[cid]
+            constraint['value'] = row.get('value') if isinstance(row, dict) else row
             constraint['overrideSource'] = 'campaign'
     for access in out.get('accessRules') or []:
         if not isinstance(access, dict):
@@ -577,26 +721,26 @@ def effective_causal_geography(
             (c for c in (out.get('constraints') or []) if str(c.get('id') or '') == str(access.get('constraintId') or '')),
             {},
         )
-        value = _read_constraint_value(constraint, overrides)
+        value = constraint.get('value')
         practicable, reason = _access_practicable(
-            str(out.get('mechanism') or ''), value, has_infrastructure=True,
+            str(out.get('mechanism') or ''), value,
+            infrastructure_existence=infra_existence,
         )
         if aid in access_state and isinstance(access_state[aid], dict):
-            # Explicit campaign access stamp wins when present and not stale.
             stamp = access_state[aid]
             if stamp.get('validationStatus') != 'stale':
                 access['practicable'] = bool(stamp.get('practicable'))
                 access['reason'] = stamp.get('reason') or reason
                 access['validationStatus'] = stamp.get('validationStatus') or access.get('validationStatus')
+                access['infrastructureExistence'] = infra_existence
                 continue
         access['practicable'] = practicable
         access['reason'] = reason
+        access['infrastructureExistence'] = infra_existence
         access['explanation'] = (
             f"Accès {'ouvert' if practicable else 'bloqué'} parce que {reason} "
-            f"(contrainte {constraint.get('key')}={value})."
+            f"(contrainte {constraint.get('key')}={value}; infra={infra_existence})."
         )
-        if constraint.get('validationStatus') == 'stale' or access.get('validationStatus') == 'stale':
-            access['validationStatus'] = 'stale'
     for activity in out.get('activities') or []:
         if not isinstance(activity, dict):
             continue
@@ -615,11 +759,13 @@ def effective_causal_geography(
             f"Activité « {activity.get('label')} » "
             f"{'disponible' if enabled else 'indisponible'} : {access.get('reason')}."
         )
-        if access.get('validationStatus') == 'stale':
-            activity['validationStatus'] = 'stale'
     out['campaignOverlayApplied'] = True
-    out['consequences'] = list(overlay.get('consequences') or [])
-    out['historicalConsequences'] = list(overlay.get('historicalConsequences') or [])
+    journal = list(overlay.get('historicalJournal') or overlay.get('historicalConsequences') or [])
+    cache = list(overlay.get('consequencesCache') or overlay.get('consequences') or [])
+    out['historicalJournal'] = journal
+    out['historicalConsequences'] = journal  # alias
+    out['consequencesCache'] = cache
+    out['consequences'] = cache
     return out
 
 
@@ -631,24 +777,19 @@ def apply_causal_constraint_change(
     state: dict[str, Any] | None = None,
     seed: int = 0,
 ) -> dict[str, Any]:
-    """Change one constraint (ids/seeds stable). Campaign path uses overlays only.
-
-    Invalidates derived access/activity views; never deletes historical consequences.
-    """
     doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
     geo = causal_geography_document(doc) or {}
     if not geo.get('ready'):
         return {'ok': False, 'reason': 'causal_geography_not_ready'}
-
     constraint = next(
         (c for c in (geo.get('constraints') or []) if isinstance(c, dict) and str(c.get('key') or '') == str(constraint_key)),
         None,
     )
     if not constraint:
         return {'ok': False, 'reason': 'constraint_not_found', 'key': constraint_key}
-
     old_value = constraint.get('value')
     constraint_id = str(constraint.get('id') or '')
+    infra_existence = _infra_existence_from_geo(geo)
 
     if isinstance(state, dict):
         overlay = _campaign_causal_overlay(state)
@@ -658,14 +799,14 @@ def apply_causal_constraint_change(
             'changedAt': _utc(),
             'seed': int(seed),
         }
-        # Mark derived access stale then recompute into accessState.
         for access in geo.get('accessRules') or []:
             if not isinstance(access, dict):
                 continue
             if str(access.get('constraintId') or '') != constraint_id:
                 continue
             practicable, reason = _access_practicable(
-                str(geo.get('mechanism') or ''), new_value, has_infrastructure=True,
+                str(geo.get('mechanism') or ''), new_value,
+                infrastructure_existence=infra_existence,
             )
             overlay['accessState'][str(access.get('id') or '')] = {
                 'practicable': practicable,
@@ -674,11 +815,9 @@ def apply_causal_constraint_change(
                 'revisedFrom': 'constraint_change',
                 'previousValue': old_value,
                 'value': new_value,
+                'infrastructureExistence': infra_existence,
                 'updatedAt': _utc(),
             }
-        # Historical consequences retained untouched.
-        state_hist = list(overlay.get('historicalConsequences') or [])
-        overlay['historicalConsequences'] = state_hist
         return {
             'ok': True,
             'constraintId': constraint_id,
@@ -689,26 +828,24 @@ def apply_causal_constraint_change(
             'effective': effective_causal_geography(doc, state),
         }
 
-    # Baseline authoring path: mutate world causal geography in place (prep-time).
     for c in geo.get('constraints') or []:
         if isinstance(c, dict) and str(c.get('id') or '') == constraint_id:
             c['value'] = new_value
             c['previousValue'] = old_value
     for access in geo.get('accessRules') or []:
-        if not isinstance(access, dict):
-            continue
-        if str(access.get('constraintId') or '') != constraint_id:
+        if not isinstance(access, dict) or str(access.get('constraintId') or '') != constraint_id:
             continue
         practicable, reason = _access_practicable(
-            str(geo.get('mechanism') or ''), new_value, has_infrastructure=True,
+            str(geo.get('mechanism') or ''), new_value,
+            infrastructure_existence=infra_existence,
         )
         access['practicable'] = practicable
         access['reason'] = reason
+        access['infrastructureExistence'] = infra_existence
         access['explanation'] = (
             f"Accès {'ouvert' if practicable else 'bloqué'} parce que {reason} "
-            f"(contrainte {constraint_key}={new_value})."
+            f"(contrainte {constraint_key}={new_value}; infra={infra_existence})."
         )
-        access['validationStatus'] = 'accepted'
     for activity in geo.get('activities') or []:
         if not isinstance(activity, dict):
             continue
@@ -718,19 +855,6 @@ def apply_causal_constraint_change(
         )
         activity['enabled'] = bool(access.get('practicable'))
         activity['disabledReason'] = None if activity['enabled'] else access.get('reason')
-        activity['playerAffordances'] = (
-            ['cross_now', 'observe_barrier'] if activity['enabled']
-            else ['wait_or_prepare', 'observe_barrier', 'seek_alternate']
-        )
-    # Keep edge records but annotate invalidation of derived kinds without wiping history.
-    for edge in geo.get('edges') or []:
-        if not isinstance(edge, dict):
-            continue
-        if str(edge.get('kind') or '') in {
-            'infrastructure_to_access', 'access_to_activity',
-        }:
-            edge['lastInvalidatedBy'] = constraint_id
-            edge['validationStatus'] = 'accepted'  # recomputed above; still explainable
     doc['causalGeography'] = geo
     return {
         'ok': True,
@@ -743,13 +867,77 @@ def apply_causal_constraint_change(
     }
 
 
+def classify_crossing_utterance(text: str) -> dict[str, Any]:
+    """Classify player text: only affirmative declared intent may trigger a crossing."""
+    raw = str(text or '').strip()
+    low = _norm(raw)
+    if not raw:
+        return {'kind': 'empty', 'isAffirmativeCrossing': False}
+
+    # Citation / reported speech.
+    if raw.startswith(('«', '"', '“', "'")) or ' a dit' in low or 'dit que' in low or 'selon ' in low[:12]:
+        return {'kind': 'citation', 'isAffirmativeCrossing': False}
+    # Hypothesis / conditional.
+    if any(tok in low for tok in (
+        'si je ', 'si j’', "si j'", 'je pourrais', 'je pourrai', 'au cas où',
+        'hypothèse', 'suppose que', 'imaginer que', 'if i ',
+    )):
+        return {'kind': 'hypothesis', 'isAffirmativeCrossing': False}
+    # Question.
+    if raw.endswith('?') or any(tok in low for tok in (
+        'puis-je', 'est-ce que', 'est ce que', 'est-il possible', 'can i ', 'could i ',
+        'dois-je', 'faut-il',
+    )):
+        return {'kind': 'question', 'isAffirmativeCrossing': False}
+    # Negation / refusal of crossing.
+    if any(tok in low for tok in (
+        'je ne traverse', 'je ne franchis', 'je ne passe pas', 'ne pas traverser',
+        'ne pas franchir', 'pas traverser', 'pas franchir', 'refuse de traverser',
+        'i do not cross', "don't cross", 'do not cross',
+    )):
+        return {'kind': 'negation', 'isAffirmativeCrossing': False}
+
+    crossing_tokens = (
+        'je traverse', 'je franchis', 'je passe par', 'je passe le', 'je passe la',
+        'traverser ', 'franchir ', 'cycle le sas', 'utiliser le sas', 'prendre le bac',
+        'passer le gué', 'passer le sas', 'i cross', 'i traverse',
+    )
+    if any(tok in low for tok in crossing_tokens):
+        return {'kind': 'affirmative_crossing', 'isAffirmativeCrossing': True}
+    # Lone topic words without first-person intent are not enough.
+    if any(tok in low for tok in ('gué', 'sas', 'airlock', 'bac', 'traverse', 'franchir')):
+        return {'kind': 'topic_mention', 'isAffirmativeCrossing': False}
+    return {'kind': 'other', 'isAffirmativeCrossing': False}
+
+
 def _is_crossing_intent(text: str) -> bool:
-    low = _norm(text)
-    return any(tok in low for tok in (
-        'traverse', 'traverser', 'franchir', 'passer par', 'je passe', 'cross ',
-        'cycle le sas', 'utiliser le sas', 'prendre le bac', 'passer le gué',
-        'gué', 'airlock', 'sas',
-    ))
+    return bool(classify_crossing_utterance(text).get('isAffirmativeCrossing'))
+
+
+def _move_actor_to_place(state: dict[str, Any], *, actor_id: str, place_id: str, place_name: str = '') -> dict[str, Any]:
+    """Apply the same location fields the travel/presence path uses."""
+    moved = False
+    actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
+    for bucket in ('humans', 'aiPlayers', 'npcs'):
+        rows = actors.get(bucket) if isinstance(actors.get(bucket), list) else []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            if str(row.get('id') or '') != str(actor_id or ''):
+                continue
+            row['currentLocation'] = place_id or place_name
+            if place_id:
+                row['currentLocationId'] = place_id
+            moved = True
+    scene = state.setdefault('scene', {})
+    if isinstance(scene, dict) and moved:
+        # Scene locus follows the acting PC when they were the scene focus or alone.
+        scene['locationId'] = place_id or scene.get('locationId')
+        if place_name:
+            scene['location'] = place_name
+        elif place_id:
+            scene['location'] = place_id
+    return {'moved': moved, 'toPlaceId': place_id, 'toPlaceName': place_name}
 
 
 def attempt_causal_crossing(
@@ -761,9 +949,34 @@ def attempt_causal_crossing(
     command_id: str = '',
     seed: int = 0,
 ) -> dict[str, Any]:
-    """Player attempts the causal crossing activity; consequence persists on campaign only."""
-    if not _is_crossing_intent(text):
-        return {'ok': False, 'outcome': 'not_crossing_intent'}
+    """Player attempts crossing; idempotent on commandId; crossed implies location change."""
+    utterance = classify_crossing_utterance(text)
+    if not utterance.get('isAffirmativeCrossing'):
+        return {
+            'ok': False,
+            'outcome': 'not_crossing_intent',
+            'utteranceKind': utterance.get('kind'),
+        }
+
+    overlay = _campaign_causal_overlay(state)
+    cmd = str(command_id or '').strip()
+    if cmd:
+        for prior in list(overlay.get('historicalJournal') or []):
+            if isinstance(prior, dict) and str(prior.get('commandId') or '') == cmd:
+                packet = {
+                    'ok': True,
+                    'kind': 'causal_crossing',
+                    'outcome': prior.get('outcome'),
+                    'consequence': deepcopy(prior),
+                    'idempotentReplay': True,
+                    'writtenTo': 'campaignContinuity.populationOverlays.causalGeography.historicalJournal',
+                    'publicHint': prior.get('publicHint'),
+                    'actorId': actor_id,
+                    'commandId': cmd,
+                }
+                state['lastCausalGeographyAct'] = packet
+                return packet
+
     effective = effective_causal_geography(world_doc, state)
     if not effective or not effective.get('ready'):
         return {'ok': False, 'outcome': 'no_causal_geography'}
@@ -772,37 +985,68 @@ def attempt_causal_crossing(
     if not isinstance(access, dict) or not isinstance(activity, dict):
         return {'ok': False, 'outcome': 'incomplete_slice'}
 
-    overlay = _campaign_causal_overlay(state)
     practicable = bool(access.get('practicable'))
+    to_place = str(access.get('toPlaceId') or '')
+    from_place = str(access.get('fromPlaceId') or '')
+    place_name = ''
+    for p in (world_doc.get('places') or []):
+        if isinstance(p, dict) and str(p.get('id') or '') == to_place:
+            place_name = str(p.get('name') or '')
+            break
+
     consequence = {
         'id': stable_id(
             'ccons', str((world_doc or {}).get('worldId') or 'world'),
-            str(access.get('id') or ''), str(command_id or actor_id or 'act'),
+            str(access.get('id') or ''), cmd or str(actor_id or 'act'),
             digest=f'{seed:x}',
         ),
         'kind': 'crossing_attempt',
         'actorId': actor_id,
-        'commandId': str(command_id or ''),
+        'commandId': cmd,
         'requestText': str(text or '')[:400],
         'accessId': access.get('id'),
         'activityId': activity.get('id'),
         'mechanism': effective.get('mechanism'),
         'practicableAtAttempt': practicable,
+        'infrastructureExistence': access.get('infrastructureExistence') or _infra_existence_from_geo(effective),
         'reason': access.get('reason'),
         'explanation': access.get('explanation') or activity.get('explanation'),
-        'fromPlaceId': access.get('fromPlaceId'),
-        'toPlaceId': access.get('toPlaceId'),
+        'fromPlaceId': from_place,
+        'toPlaceId': to_place,
         'at': _utc(),
         'producerVersion': CAUSAL_GEOGRAPHY_VERSION,
         'dependsOn': [access.get('id'), activity.get('id'), access.get('constraintId')],
     }
+
+    movement = {'moved': False}
     if practicable:
-        consequence['outcome'] = 'crossed'
-        consequence['publicHint'] = (
-            f"Vous franchissez via l’infrastructure requise ({activity.get('label')}). "
-            f"Raison : {access.get('reason')}."
+        movement = _move_actor_to_place(
+            state, actor_id=actor_id, place_id=to_place, place_name=place_name,
         )
-        consequence['worldChanged'] = True
+        if not movement.get('moved') and not actor_id:
+            # No actor to move: treat as blocked consistency failure rather than false success.
+            consequence['outcome'] = 'blocked'
+            consequence['reason'] = 'no_actor_to_move'
+            consequence['publicHint'] = (
+                'Le passage est praticable, mais aucun personnage n’a été déplacé '
+                '(acteur manquant).'
+            )
+            consequence['worldChanged'] = False
+        elif not movement.get('moved'):
+            consequence['outcome'] = 'blocked'
+            consequence['reason'] = 'actor_not_found_for_move'
+            consequence['publicHint'] = (
+                f"Le passage est praticable, mais l’acteur {actor_id} n’a pas pu être déplacé."
+            )
+            consequence['worldChanged'] = False
+        else:
+            consequence['outcome'] = 'crossed'
+            consequence['movement'] = movement
+            consequence['publicHint'] = (
+                f"Vous franchissez via l’infrastructure existante ({activity.get('label')}) "
+                f"et rejoignez {place_name or to_place}. Raison : {access.get('reason')}."
+            )
+            consequence['worldChanged'] = True
     else:
         consequence['outcome'] = 'blocked'
         consequence['publicHint'] = (
@@ -811,26 +1055,31 @@ def attempt_causal_crossing(
         )
         consequence['worldChanged'] = False
 
-    # Live consequences + append-only historical log (never erased on later invalidation).
-    consequences = list(overlay.get('consequences') or [])
-    consequences.append(consequence)
-    overlay['consequences'] = consequences[-40:]
-    hist = list(overlay.get('historicalConsequences') or [])
-    hist.append(deepcopy(consequence))
-    overlay['historicalConsequences'] = hist[-80:]
+    # Durable journal: append-only, never truncated.
+    journal = list(overlay.get('historicalJournal') or [])
+    journal.append(deepcopy(consequence))
+    overlay['historicalJournal'] = journal
+    overlay['historicalConsequences'] = journal  # alias for readers
+    # Consultation cache may be trimmed.
+    cache = list(overlay.get('consequencesCache') or [])
+    cache.append(deepcopy(consequence))
+    overlay['consequencesCache'] = cache[-40:]
+    overlay['consequences'] = overlay['consequencesCache']
 
     packet = {
         'ok': True,
         'kind': 'causal_crossing',
         'outcome': consequence['outcome'],
         'consequence': consequence,
+        'movement': movement,
         'access': deepcopy(access),
         'activity': deepcopy(activity),
         'chain': explain_causal_chain(world_doc, target_id=str(activity.get('id') or '')),
-        'writtenTo': 'campaignContinuity.populationOverlays.causalGeography',
+        'writtenTo': 'campaignContinuity.populationOverlays.causalGeography.historicalJournal',
         'publicHint': consequence['publicHint'],
         'actorId': actor_id,
-        'commandId': str(command_id or ''),
+        'commandId': cmd,
+        'idempotentReplay': False,
     }
     state['lastCausalGeographyAct'] = packet
     return packet
@@ -841,16 +1090,17 @@ def mask_proper_names(text: str) -> str:
 
 
 def mechanical_signature(world_doc: dict[str, Any], state: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Structural comparison with names masked."""
     geo = effective_causal_geography(world_doc, state) or causal_geography_document(world_doc) or {}
     access = (geo.get('accessRules') or [{}])[0] if isinstance(geo.get('accessRules'), list) else {}
     activity = (geo.get('activities') or [{}])[0] if isinstance(geo.get('activities'), list) else {}
     constraint = (geo.get('constraints') or [{}])[0] if isinstance(geo.get('constraints'), list) else {}
+    infra = (geo.get('infrastructures') or [{}])[0] if isinstance(geo.get('infrastructures'), list) else {}
     return {
         'mechanism': geo.get('mechanism'),
         'constraintKey': constraint.get('key'),
         'constraintValue': constraint.get('value'),
-        'infrastructureKind': ((geo.get('infrastructures') or [{}])[0] or {}).get('kind'),
+        'infrastructureKind': infra.get('kind'),
+        'infrastructureExistence': infra.get('existence'),
         'accessPracticable': access.get('practicable'),
         'accessReason': mask_proper_names(str(access.get('reason') or '')),
         'activityKind': activity.get('kind'),
@@ -864,11 +1114,9 @@ def build_causal_bench_pair(
     *,
     physical_profile: str,
     seed: int,
+    infrastructure_existence: str = INFRA_EXISTING,
 ) -> dict[str, Any]:
-    """Build two places with explicit physical facts and a ready causal slice.
-
-    physical_profile selects facts, not genre: 'pressurized_pair' | 'hydrological_pair'.
-    """
+    """Bench with structured physical facts. Infrastructure existence is explicit."""
     from branch_demo.world_hierarchy import prepare_global_structure
 
     if physical_profile == 'pressurized_pair':
@@ -877,18 +1125,21 @@ def build_causal_bench_pair(
                 'id': stable_id('place', 'bench', 'press-a', digest=f'{seed:x}'),
                 'name': 'Volume Alpha',
                 'kind': 'volume',
-                'summary': 'Habitat pressurisé.',
+                'summary': 'Habitat pressurisé. Autrefois on racontait un sas mythique.',
                 'physicalEnvironment': 'pressurized_habitat',
                 'pressureStatus': 'differential',
-                'tags': ['habitat', 'pressurized'],
+                'crossingInfrastructure': {
+                    'kind': 'airlock_or_dock',
+                    'existence': infrastructure_existence,
+                    'source': 'bench_explicit',
+                },
             },
             {
                 'id': stable_id('place', 'bench', 'press-b', digest=f'{seed + 1:x}'),
                 'name': 'Dock Exposé',
                 'kind': 'volume',
-                'summary': 'Dock exposé au vide.',
+                'summary': 'Dock exposé au vide. Pas de marché fluvial ici.',
                 'physicalEnvironment': 'vacuum_exposed_dock',
-                'tags': ['vacuum', 'dock'],
             },
         ]
         milieu = {'physicalEnvironment': 'orbital_habitat', 'source': 'bench_explicit'}
@@ -896,20 +1147,24 @@ def build_causal_bench_pair(
         places = [
             {
                 'id': stable_id('place', 'bench', 'hydro-a', digest=f'{seed:x}'),
-                'name': 'Rive du Gué',
+                'name': 'Rive du Gué',  # name must NOT drive mechanism alone
                 'kind': 'settlement',
-                'summary': 'Établissement de rive ; passage fluvial.',
+                'summary': 'Autrefois une rivière passait ici ; plus maintenant dans le récit.',
                 'physicalEnvironment': 'terrestrial_breathable',
                 'waterLevel': 'high',
-                'tags': ['river', 'gué'],
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {
+                    'kind': 'ford_or_ferry',
+                    'existence': infrastructure_existence,
+                    'source': 'bench_explicit',
+                },
             },
             {
                 'id': stable_id('place', 'bench', 'hydro-b', digest=f'{seed + 1:x}'),
                 'name': 'Rive Marchande',
                 'kind': 'settlement',
-                'summary': 'Autre rive du même cours d’eau.',
+                'summary': 'On parle encore du vieux bac détruit.',
                 'physicalEnvironment': 'terrestrial_breathable',
-                'tags': ['river', 'market'],
             },
         ]
         milieu = {'physicalEnvironment': 'terrestrial_breathable', 'source': 'bench_explicit'}

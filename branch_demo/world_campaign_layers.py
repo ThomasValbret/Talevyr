@@ -80,10 +80,15 @@ def _causal_geography_fingerprint_slice(world_doc: dict[str, Any] | None) -> dic
         'infrastructures': [
             {
                 'id': i.get('id'), 'kind': i.get('kind'),
+                'existence': i.get('existence'),
                 'fromPlaceId': i.get('fromPlaceId'), 'toPlaceId': i.get('toPlaceId'),
                 'warrantedByBarrier': i.get('warrantedByBarrier'),
             }
             for i in (geo.get('infrastructures') or []) if isinstance(i, dict)
+        ],
+        'infrastructureNeeds': [
+            {'id': n.get('id'), 'kind': n.get('kind'), 'mechanism': n.get('mechanism')}
+            for n in (geo.get('infrastructureNeeds') or []) if isinstance(n, dict)
         ],
         'accessRules': [
             {
