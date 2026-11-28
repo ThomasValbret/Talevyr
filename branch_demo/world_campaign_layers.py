@@ -203,6 +203,26 @@ def seal_reusable_world(state: dict[str, Any], world_doc: dict[str, Any]) -> dic
     # acceptedWorld remains the session working pointer for legacy readers;
     # it must stay equal to the reusable baseline (play overlays live in campaign).
     store['acceptedWorld'] = deepcopy(sealed)
+    # Mark present_state accepted so later materialize/ticks resume the seal
+    # instead of silently rebuilding from pack content.
+    plan = store.get('plan') if isinstance(store.get('plan'), dict) else None
+    if isinstance(plan, dict):
+        steps = plan.setdefault('steps', {})
+        present = steps.get('present_state') if isinstance(steps.get('present_state'), dict) else {}
+        if not present.get('accepted'):
+            steps['present_state'] = {
+                **present,
+                'status': 'accepted',
+                'accepted': True,
+                'updatedAt': _utc(),
+                'artifact': {
+                    'worldId': sealed.get('worldId'),
+                    'worldDocument': sealed,
+                    'sealed': True,
+                },
+            }
+            plan['steps'] = steps
+            store['plan'] = plan
     store['updatedAt'] = _utc()
     state['worldPrep'] = store
     return {

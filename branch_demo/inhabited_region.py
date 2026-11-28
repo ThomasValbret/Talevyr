@@ -2261,6 +2261,78 @@ def _bind_conversation(
     }
 
 
+def _resolve_named_addressee(
+    text: str,
+    world_doc: dict[str, Any],
+    state: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    """When the player names who they address, prefer that person over the prior thread.
+
+    Patterns: « je m'adresse à X », « je parle à X », « je demande à X ».
+    """
+    raw = str(text or '').strip()
+    if not raw:
+        return None
+    import re
+    match = re.search(
+        r"(?:m['’ ]?adresse\s+à|parle\s+à|demande\s+à|speak(?:s|ing)?\s+to|ask(?:s|ing)?\s+)\s+"
+        r"([A-ZÀÂÄÉÈÊËÏÎÔÙÛÜÇ][\w’'\-]+(?:\s+[A-ZÀÂÄÉÈÊËÏÎÔÙÛÜÇ][\w’'\-]+){0,3})",
+        raw,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    needle = str(match.group(1) or '').strip().casefold()
+    if not needle or len(needle) < 3:
+        return None
+    candidates: list[dict[str, Any]] = []
+    region = world_doc.get('inhabitedRegion') if isinstance(world_doc.get('inhabitedRegion'), dict) else {}
+    for inhab in list(region.get('inhabitants') or []):
+        if isinstance(inhab, dict) and inhab.get('id'):
+            candidates.append({
+                'characterId': str(inhab.get('id') or ''),
+                'characterName': str(inhab.get('name') or ''),
+                'occupation': str(inhab.get('occupation') or ''),
+            })
+    for char in list(world_doc.get('characters') or []):
+        if isinstance(char, dict) and char.get('id'):
+            candidates.append({
+                'characterId': str(char.get('id') or ''),
+                'characterName': str(char.get('name') or ''),
+                'occupation': str(char.get('occupation') or char.get('role') or ''),
+            })
+    if isinstance(state, dict):
+        for row in list(((state.get('campaignContinuity') or {}).get('populationContinuity') or {}).get('individualized') or []):
+            if isinstance(row, dict) and row.get('characterId'):
+                candidates.append({
+                    'characterId': str(row.get('characterId') or ''),
+                    'characterName': str(row.get('characterName') or ''),
+                    'occupation': str(row.get('occupation') or ''),
+                })
+        # Practice canModify / knownBy names are also addressable.
+        for practice in ordinary_practices_from_state(state, world_doc):
+            for bucket in ('canModify', 'knownBy', 'livedBy'):
+                for entry in list(practice.get(bucket) or []):
+                    if isinstance(entry, dict) and entry.get('characterId'):
+                        candidates.append({
+                            'characterId': str(entry.get('characterId') or ''),
+                            'characterName': str(entry.get('characterName') or ''),
+                            'occupation': str(entry.get('role') or ''),
+                        })
+    best: dict[str, Any] | None = None
+    best_len = 0
+    for cand in candidates:
+        name = str(cand.get('characterName') or '').strip()
+        if not name:
+            continue
+        low_name = name.casefold()
+        if low_name == needle or low_name.startswith(needle) or needle.startswith(low_name):
+            if len(low_name) > best_len:
+                best = cand
+                best_len = len(low_name)
+    return best
+
+
 def _concrete_practice_difference(
     shift_text: str,
     *,
@@ -2699,6 +2771,22 @@ def _match_practice(question: str, practices: list[dict[str, Any]]) -> dict[str,
     return ranked[0][1]
 
 
+def _upgrade_knows_only_role(role: dict[str, Any]) -> dict[str, Any]:
+    """A knower who cannot decide still keeps initiative latitude for change requests."""
+    if not isinstance(role, dict) or str(role.get('authority') or '') != 'knows_only':
+        return role
+    return {
+        **role,
+        'authority': 'initiative_only',
+        'initiatives': list(role.get('initiatives') or []) or [
+            'accompany', 'gather_neighbours', 'negotiate_relative',
+        ],
+        'means': role.get('means') or (
+            'peut orienter, accompagner ou réunir sans décider seul·e'
+        ),
+    }
+
+
 def _person_practice_role(person: dict[str, Any] | None, practice: dict[str, Any] | None) -> dict[str, Any]:
     if not isinstance(person, dict) or not isinstance(practice, dict):
         return {}
@@ -2711,7 +2799,7 @@ def _person_practice_role(person: dict[str, Any] | None, practice: dict[str, Any
     _rank = {'can_decide': 3, 'needs_accord': 2, 'initiative_only': 1, 'knows_only': 0}
     if stamped:
         stamped.sort(key=lambda row: -_rank.get(str(row.get('authority') or ''), 0))
-        return stamped[0]
+        return _upgrade_knows_only_role(stamped[0])
     cid = str(person.get('characterId') or person.get('id') or '')
     found: list[dict[str, Any]] = []
     for bucket, default_auth in (
@@ -2737,20 +2825,7 @@ def _person_practice_role(person: dict[str, Any] | None, practice: dict[str, Any
     if not found:
         return {}
     found.sort(key=lambda row: -_rank.get(str(row.get('authority') or ''), 0))
-    best = found[0]
-    # A knower who cannot decide still keeps initiative latitude for change requests.
-    if best.get('authority') == 'knows_only':
-        best = {
-            **best,
-            'authority': 'initiative_only',
-            'initiatives': best.get('initiatives') or [
-                'accompany', 'gather_neighbours', 'negotiate_relative',
-            ],
-            'means': best.get('means') or (
-                'peut orienter, accompagner ou réunir sans décider seul·e'
-            ),
-        }
-    return best
+    return _upgrade_knows_only_role(found[0])
 
 
 def _change_capacity(
@@ -3208,9 +3283,26 @@ def apply_player_population_act(
         return packet
 
     # Follow-ups use this speaker's conversation thread (multiplayer-safe).
+    # An explicit named addressee in the declaration rebinds the thread.
     thread = _conversation_for_actor(state, actor_id)
-    target_id = str(thread.get('characterId') or '')
-    target_name = str(thread.get('characterName') or '')
+    named = _resolve_named_addressee(request_text, world_doc, state)
+    if named and named.get('characterId'):
+        target_id = str(named.get('characterId') or '')
+        target_name = str(named.get('characterName') or '')
+        _bind_conversation(
+            state, actor_id=actor_id,
+            character_id=target_id,
+            character_name=target_name,
+            occupation=str(named.get('occupation') or ''),
+        )
+        thread = {
+            'characterId': target_id,
+            'characterName': target_name,
+            'occupation': named.get('occupation'),
+        }
+    else:
+        target_id = str(thread.get('characterId') or '')
+        target_name = str(thread.get('characterName') or '')
     if not target_id:
         prior = lookup_individualized(state, character_name=target_name) if target_name else None
         if isinstance(prior, dict):

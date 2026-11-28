@@ -3793,9 +3793,13 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
     store = ensure_world_prep_store(state)
     plan = store.get('plan') if isinstance(store.get('plan'), dict) else empty_artifact_plan()
     steps = plan.setdefault('steps', {})
-    # Resume: reuse sealed reusable world (or accepted present_state) when still valid.
+    # Resume: never rebuild over a sealed reusable world (historical algorithm stamps stay).
     present = steps.get('present_state') if isinstance(steps.get('present_state'), dict) else {}
-    if present.get('accepted') and isinstance(store.get('acceptedWorld'), dict):
+    sealed = (
+        isinstance(store.get('reusableWorld'), dict)
+        and bool(store.get('worldVersionId') or store.get('worldContentFingerprint'))
+    )
+    if sealed or (present.get('accepted') and isinstance(store.get('acceptedWorld'), dict)):
         from branch_demo.world_campaign_layers import (
             reusable_world_document,
             seal_reusable_world,
@@ -3807,12 +3811,35 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
             store = ensure_world_prep_store(state)
         world_doc = deepcopy(reusable_world_document(state) or store['acceptedWorld'])
         region = world_doc.get('playableRegion') if isinstance(world_doc.get('playableRegion'), dict) else {}
-        if not region.get('ready'):
+        inhabited = world_doc.get('inhabitedRegion') if isinstance(world_doc.get('inhabitedRegion'), dict) else {}
+        # Only fill missing playable attachment; never regenerate a ready inhabited region.
+        if not region.get('ready') and not inhabited.get('ready'):
             world_doc = attach_playable_region_to_world(
                 world_doc, seed=seed or int(state.get('seed') or 0),
             )
             seal_reusable_world(state, world_doc)
             store = ensure_world_prep_store(state)
+        elif not region.get('ready') and inhabited.get('ready'):
+            # Preserve stamped inhabited/milieu versions while completing the playable link.
+            world_doc = attach_playable_region_to_world(
+                world_doc, seed=seed or int(state.get('seed') or 0),
+            )
+            seal_reusable_world(state, world_doc)
+            store = ensure_world_prep_store(state)
+        # Keep plan steps coherent with the sealed baseline without rewriting content.
+        if not present.get('accepted'):
+            _accept_step(plan, 'present_state', {
+                'worldId': world_doc.get('worldId'),
+                'technologies': (world_doc.get('categories') or {}).get('technologies'),
+                'fauna_flora': (world_doc.get('categories') or {}).get('fauna_flora'),
+                'presentState': world_doc.get('presentState') or {},
+                'worldDocument': world_doc,
+                'resumedFromSeal': True,
+            })
+            store['plan'] = plan
+            store['acceptedWorld'] = deepcopy(world_doc)
+            store['updatedAt'] = _utc()
+            state['worldPrep'] = store
         ensure_campaign_continuity(state, seed=seed or int(state.get('seed') or 0))
         ready = world_readiness(world_doc, extent=str(plan.get('extent') or 'medium'))
         return {
