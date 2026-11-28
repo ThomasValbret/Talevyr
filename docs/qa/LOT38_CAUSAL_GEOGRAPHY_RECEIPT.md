@@ -74,3 +74,9 @@ pytest tests/test_lot35_practice_resource_circuit.py -q
 ## Critère de réussite
 
 Une contrainte physique produit une différence d’action intelligible ; la conséquence est enregistrée en overlay campagne et reste cohérente après reprise ; la base réutilisable est inchangée.
+
+## Amendement 38bis
+
+Réception corrective : `docs/qa/LOT38BIS_CAUSAL_GEOGRAPHY_RECEIPT.md`  
+SHA 38bis : `33c6d145e61c80202e79e4fda6ede7a00ad2988e`
+

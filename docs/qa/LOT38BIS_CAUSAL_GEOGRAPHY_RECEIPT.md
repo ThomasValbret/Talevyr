@@ -13,7 +13,12 @@
 | Code lot38 testé (pré-38bis) | `5b8eb42f6d4e1660efa473730582e7c76e004ede` |
 | Tête PR #43 avant 38bis | `f4c7cbdfa628289605230f4178005dabbf9bb375` |
 
-Les SHA post-commit 38bis sont consignés en fin de reçu (section « Commit »).
+## Commit
+
+| Réf. | SHA |
+|---|---|
+| Code 38bis / tête PR #43 | `33c6d145e61c80202e79e4fda6ede7a00ad2988e` |
+
 
 ## Invariants vérifiés
 
