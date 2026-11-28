@@ -3605,7 +3605,15 @@ def attach_playable_region_to_world(
                 secrets.append(f"Region duty: {reason}")
             char['secrets'] = list(dict.fromkeys(str(x) for x in secrets if str(x).strip()))[:8]
             char['regionLinkId'] = link.get('id')
-    return normalize_and_validate_place_routes(doc)
+    doc = normalize_and_validate_place_routes(doc)
+    # Lot37: attach hierarchical spatial structure without a second world engine.
+    try:
+        from branch_demo.world_hierarchy import prepare_global_structure, hierarchy_document
+        if not hierarchy_document(doc):
+            doc = prepare_global_structure(doc, seed=seed or 0)
+    except Exception:
+        pass
+    return doc
 
 
 def playable_region_for_prompt(world_doc: dict[str, Any] | None) -> dict[str, Any]:

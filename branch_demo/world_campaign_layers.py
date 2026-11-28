@@ -50,6 +50,14 @@ def _canonical(value: Any) -> Any:
     return value
 
 
+def _hierarchy_fingerprint_slice(world_doc: dict[str, Any] | None) -> dict[str, Any] | None:
+    try:
+        from branch_demo.world_hierarchy import hierarchy_fingerprint_slice
+    except Exception:
+        return None
+    return hierarchy_fingerprint_slice(world_doc)
+
+
 def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
     """Stable identity of reusable starting facts (ignores timestamps)."""
     if not isinstance(world_doc, dict):
@@ -152,6 +160,8 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
             },
             'localPractice': (world_doc.get('playableRegion') or {}).get('localPractice'),
         } if isinstance(world_doc.get('playableRegion'), dict) else None,
+        # Lot37: hierarchical spatial structure participates in the sealed fingerprint.
+        'worldHierarchy': _hierarchy_fingerprint_slice(world_doc),
     }
     raw = json.dumps(_canonical(slice_), ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(raw.encode('utf-8')).hexdigest()
