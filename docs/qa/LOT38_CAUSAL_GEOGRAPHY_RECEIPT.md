@@ -12,7 +12,7 @@
 | Code invariants lot37 testé | `67f295a03419665bfd524e3b5495b53dc3cd1481` |
 | Base de branche lot38 | `1f328a8` |
 | Code lot38 / SHA exécuté | `5b8eb42f6d4e1660efa473730582e7c76e004ede` |
-| Candidat / tête PR lot38 | `5b8eb42f6d4e1660efa473730582e7c76e004ede` |
+| Candidat / tête PR lot38 | `db31c06cba4924e419141d94024d27bd8181fc27` |
 
 Écart documenté/réel résolu : la tête PR #42 est bien `1f328a8` ; le code des invariants reste `67f295a`.
 
