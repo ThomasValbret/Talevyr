@@ -32,4 +32,7 @@ pytest tests/test_wf1_worldforge_foundation.py \
 
 ## Commit
 
-*(renseigné après push)*
+| Réf. | SHA |
+|---|---|
+| Code WF1 | `d82bd866079a87616d2b3e0db0f9b60c09404660` |
+
