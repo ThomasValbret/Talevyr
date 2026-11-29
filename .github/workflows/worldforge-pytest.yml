@@ -37,4 +37,5 @@ jobs:
             tests/test_wf1_worldforge_foundation.py \
             tests/test_wf2_playable_geography.py \
             tests/test_wf3_deep_history_societies.py \
+            tests/test_wf4_inhabitants_memory.py \
             -q --tb=line

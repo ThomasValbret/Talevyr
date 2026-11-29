@@ -1590,6 +1590,14 @@ def ask_inhabitant_about_event(
     else:
         answer = f"{name} : {knowledge.get('summary')}"
         outcome = 'distant_rumour'
+    timeline_event = None
+    if knowledge.get('knowsEvent'):
+        timeline_event = unify_society_ask_into_temporal_memory(
+            state,
+            character_id=character_id,
+            knowledge=knowledge if isinstance(knowledge, dict) else {},
+            command_id=str(command_id or ''),
+        )
     return {
         'ok': True,
         'kind': 'society_ask_event',
@@ -1603,6 +1611,7 @@ def ask_inhabitant_about_event(
             str(knowledge.get('summary') or '')[:40] in npc_frame
             or 'I recall' in npc_frame
         ),
+        'temporalMemoryEventId': (timeline_event or {}).get('id') if isinstance(timeline_event, dict) else None,
         'actorId': actor_id,
         'requestText': text,
         'commandId': str(command_id or ''),
@@ -2195,4 +2204,341 @@ def society_history_signature(world_doc: dict[str, Any]) -> dict[str, Any]:
             for e in events
         ),
         'campaignIsolated': all(bool(e.get('campaignIsolated')) for e in events) if events else False,
+    }
+
+
+def attach_society_member_profiles(
+    world_doc: dict[str, Any],
+    *,
+    seed: int = 0,
+    language: str = 'fr',
+) -> dict[str, Any]:
+    """Minimal biography + practice-tied routines on society members (WF4)."""
+    out = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    doc = causal_societies_document(out)
+    if not isinstance(doc, dict) or not doc.get('ready'):
+        return out
+    french = str(language).lower().startswith('fr')
+    for com in doc.get('communities') or []:
+        if not isinstance(com, dict):
+            continue
+        practice = com.get('practice') or {}
+        practice_id = str(practice.get('id') or '')
+        regime = str(com.get('organizationRegime') or '')
+        for m in com.get('members') or []:
+            if not isinstance(m, dict) or m.get('routines'):
+                continue
+            position = str(m.get('position') or '')
+            if french:
+                bio = (
+                    f"{m.get('name')} tient la charge « {position} » dans {com.get('label')} ; "
+                    f"sa journée suit la pratique {practice.get('label') or practice_id}."
+                )
+            else:
+                bio = (
+                    f"{m.get('name')} holds « {position} » in {com.get('label')}; "
+                    f"the day follows practice {practice.get('label') or practice_id}."
+                )
+            slots = (
+                [
+                    {'slot': 'dawn', 'verb': 'inspect_passage', 'practiceId': practice_id},
+                    {'slot': 'day', 'verb': str((com.get('actionAffordances') or [{}])[0].get('verb') or 'deliberate'), 'practiceId': practice_id},
+                    {'slot': 'dusk', 'verb': 'handoff_duty', 'practiceId': practice_id},
+                ]
+                if position != 'peripheral_member'
+                else [
+                    {'slot': 'day', 'verb': 'observe_and_relay', 'practiceId': practice_id},
+                    {'slot': 'dusk', 'verb': 'listen_rumour', 'practiceId': practice_id},
+                ]
+            )
+            m['biography'] = {
+                'summary': bio[:400],
+                'organizationRegime': regime,
+                'placeId': m.get('placeId'),
+                'localSeed': _local_seed(str(m.get('id') or ''), 'bio', base=seed),
+            }
+            m['routines'] = slots
+            m['personalObjective'] = (
+                f"Maintenir {practice.get('allocationRule') or 'la pratique'} selon {regime}."
+                if french
+                else f"Keep {practice.get('allocationRule') or 'the practice'} under {regime}."
+            )
+    # Mirror onto world characters when ids match.
+    by_id = {
+        str(m.get('id')): m
+        for c in (doc.get('communities') or []) if isinstance(c, dict)
+        for m in (c.get('members') or []) if isinstance(m, dict) and m.get('id')
+    }
+    for ch in out.get('characters') or []:
+        if not isinstance(ch, dict):
+            continue
+        src = by_id.get(str(ch.get('id') or ''))
+        if not src:
+            continue
+        ch.setdefault('biography', src.get('biography'))
+        ch.setdefault('routines', src.get('routines'))
+        ch.setdefault('personalObjective', src.get('personalObjective'))
+    doc['memberProfilesAttached'] = True
+    out['causalSocieties'] = doc
+    return out
+
+
+def find_society_member_for_place(
+    world_doc: dict[str, Any],
+    *,
+    place_id: str = '',
+    hint: str = '',
+) -> dict[str, Any] | None:
+    """Bridge aggregates → society members before inventing a new individualized sheet."""
+    doc = causal_societies_document(world_doc) or {}
+    if not doc.get('ready'):
+        return None
+    pid = str(place_id or '')
+    low = _norm(hint)
+    ranked: list[tuple[int, dict[str, Any], dict[str, Any]]] = []
+    for com in doc.get('communities') or []:
+        if not isinstance(com, dict):
+            continue
+        for m in com.get('members') or []:
+            if not isinstance(m, dict) or not m.get('id'):
+                continue
+            score = 0
+            if pid and str(m.get('placeId') or '') == pid:
+                score += 5
+            elif pid:
+                continue
+            if low:
+                blob = ' '.join([
+                    str(m.get('name') or ''),
+                    str(m.get('position') or ''),
+                    str(com.get('label') or ''),
+                    str((com.get('practice') or {}).get('label') or ''),
+                    str(m.get('personalObjective') or ''),
+                ]).casefold()
+                if any(tok and tok in blob for tok in low.split() if len(tok) > 3):
+                    score += 3
+                if str(m.get('position') or '') != 'peripheral_member':
+                    score += 1
+            ranked.append((score, m, com))
+    if not ranked:
+        return None
+    ranked.sort(key=lambda row: (-row[0], str(row[1].get('id') or '')))
+    best_score, member, com = ranked[0]
+    if best_score <= 0 and hint:
+        return None
+    return {
+        'outcome': 'society_member',
+        'characterId': member.get('id'),
+        'characterName': member.get('name'),
+        'placeId': member.get('placeId'),
+        'position': member.get('position'),
+        'communityId': com.get('id'),
+        'organizationRegime': com.get('organizationRegime'),
+        'biography': deepcopy(member.get('biography') or {}),
+        'routines': deepcopy(member.get('routines') or []),
+        'personalObjective': member.get('personalObjective'),
+        'fromSociety': True,
+        'individualizedFromAggregate': False,
+        'magnitudeUnchanged': True,
+    }
+
+
+def advance_causal_offscreen(
+    state: dict[str, Any],
+    world_doc: dict[str, Any],
+    *,
+    minutes: int = 0,
+    reason: str = '',
+    seed: int = 0,
+) -> list[dict[str, Any]]:
+    """Offscreen clock mutates access/practice/rumour — not GM summaries alone."""
+    if minutes < 60 or not isinstance(state, dict):
+        return []
+    doc = causal_societies_document(world_doc) or {}
+    if not doc.get('ready'):
+        return []
+    communities = [c for c in (doc.get('communities') or []) if isinstance(c, dict)]
+    if not communities:
+        return []
+
+    overlay = _campaign_societies_overlay(state)
+    overlay.setdefault('offscreenCausal', [])
+    overlay.setdefault('accessModifiers', [])
+    # Idempotence per hour bucket.
+    bucket = max(1, int(minutes) // 60)
+    cmd = f"offscreen-causal:{bucket}:{reason or 'fiction_time'}"
+    for prior in list(overlay.get('offscreenCausal') or []):
+        if isinstance(prior, dict) and str(prior.get('commandId') or '') == cmd:
+            return [deepcopy(prior)]
+
+    tick = _local_seed(str(world_doc.get('worldId') or 'w'), cmd, base=seed or int(state.get('seed') or 0))
+    com = communities[tick % len(communities)]
+    practice = com.get('practice') or {}
+    members = [m for m in (com.get('members') or []) if isinstance(m, dict)]
+    steward = next((m for m in members if m.get('position') != 'peripheral_member'), members[0] if members else {})
+    peripheral = next((m for m in members if m.get('position') == 'peripheral_member'), None)
+    stamp = _utc()
+    effect_spec = com.get('initiativeEffect') or {}
+    after_status = {
+        REGIME_COLLECTIVE: 'assembly_awaiting_rota',
+        REGIME_CONTRACTUAL: 'terms_softening',
+        REGIME_KINSHIP: 'duty_share_drift',
+    }.get(str(com.get('organizationRegime') or ''), 'offscreen_drift')
+    access_mod = effect_spec.get('accessModifier') or f"offscreen:{com.get('organizationRegime')}"
+
+    shift = {
+        'id': stable_id('cshift', 'offscreen', practice.get('id') or 'p', digest=f'{tick:x}'),
+        'layer': LAYER_INSTITUTION,
+        'kind': 'offscreen_causal',
+        'practiceId': practice.get('id'),
+        'institutionId': (com.get('institution') or {}).get('id'),
+        'communityId': com.get('id'),
+        'before': {'allocationRule': practice.get('allocationRule'), 'status': 'active'},
+        'after': {
+            'allocationRule': practice.get('allocationRule'),
+            'status': after_status,
+            'accessModifier': access_mod,
+        },
+        'minutes': minutes,
+        'reason': reason or 'fiction_time',
+        'commandId': cmd,
+        'validFrom': stamp,
+        'validTo': None,
+        'replaced': False,
+        'dependsOn': [practice.get('id') or '', com.get('id') or ''],
+        'producerVersion': CAUSAL_SOCIETIES_VERSION,
+        'provenance': 'offscreen_clock',
+        'validationStatus': 'accepted',
+        'provider': SIMULATED_PROVIDER,
+    }
+    shifts = list(overlay.get('practiceShifts') or [])
+    shifts.append(shift)
+    overlay['practiceShifts'] = shifts
+    access_rows = list(overlay.get('accessModifiers') or [])
+    access_rows.append({
+        'id': stable_id('cacc', 'offscreen', access_mod, digest=f'{tick:x}'),
+        'communityId': com.get('id'),
+        'modifier': access_mod,
+        'practiceShiftId': shift['id'],
+        'minutes': minutes,
+        'validFrom': stamp,
+        'validTo': None,
+        'provenance': 'offscreen_clock',
+    })
+    overlay['accessModifiers'] = access_rows
+
+    rumour_packet = None
+    if peripheral and steward and steward.get('id') and peripheral.get('id'):
+        rumour_packet = transmit_rumour(
+            state,
+            event_id=shift['id'],
+            from_actor_id=str(steward['id']),
+            to_actor_id=str(peripheral['id']),
+            channel=str(com.get('knowledgeChannel') or 'oral_neighbour'),
+            summary=(
+                f"Pendant l’absence des voyageurs, la pratique "
+                f"« {practice.get('label') or practice.get('allocationRule')} » a dérivé ({after_status})."
+            ),
+            transmitted_at=stamp,
+            deformation='offscreen_generalised',
+            uncertainty=0.4,
+            seed=tick,
+            knows_cause=False,
+            knows_effects=True,
+            command_id=f'{cmd}:rumour',
+        )
+
+    event = {
+        'id': stable_id('coff', com.get('id') or 'c', digest=f'{tick:x}'),
+        'kind': 'offscreen_causal_mutation',
+        'commandId': cmd,
+        'communityId': com.get('id'),
+        'organizationRegime': com.get('organizationRegime'),
+        'practiceShiftId': shift['id'],
+        'accessModifier': access_mod,
+        'afterStatus': after_status,
+        'minutes': minutes,
+        'reason': reason or 'fiction_time',
+        'rumourTransmissionId': (rumour_packet or {}).get('transmission', {}).get('id') if rumour_packet else None,
+        'visibility': 'gm_and_related',
+        'occurredAt': stamp,
+        'provider': SIMULATED_PROVIDER,
+    }
+    rows = list(overlay.get('offscreenCausal') or [])
+    rows.append(event)
+    overlay['offscreenCausal'] = rows
+
+    try:
+        from branch_demo.temporal_memory import append_canonical_event
+        append_canonical_event(
+            state,
+            kind='offscreen_causal_mutation',
+            summary=str(event.get('afterStatus') or 'offscreen drift')[:400],
+            actor_id=str(steward.get('id') or ''),
+            visibility='gm_only',
+            source='wf4_offscreen_clock',
+            canonicality='world_clock',
+            details={
+                'communityId': com.get('id'),
+                'practiceShiftId': shift['id'],
+                'accessModifier': access_mod,
+                'minutes': minutes,
+            },
+        )
+    except Exception:
+        pass
+
+    return [event]
+
+
+def unify_society_ask_into_temporal_memory(
+    state: dict[str, Any],
+    *,
+    character_id: str,
+    knowledge: dict[str, Any],
+    command_id: str = '',
+) -> dict[str, Any] | None:
+    """Partial stack unify: society ask memories also land on temporal timeline."""
+    if not isinstance(state, dict) or not knowledge:
+        return None
+    try:
+        from branch_demo.temporal_memory import append_canonical_event
+        return append_canonical_event(
+            state,
+            kind='society_knowledge_ask',
+            summary=str(knowledge.get('summary') or '')[:400],
+            actor_id=str(character_id or ''),
+            visibility='gm_and_related',
+            source='wf4_society_ask',
+            canonicality='belief',
+            details={
+                'currency': knowledge.get('currency'),
+                'knowsCause': knowledge.get('knowsCause'),
+                'knowsEffects': knowledge.get('knowsEffects'),
+                'commandId': command_id,
+                'memoryId': knowledge.get('id'),
+            },
+        )
+    except Exception:
+        return None
+
+
+def build_wf4_bench(*, profile: str = 'A', seed: int = 94001, language: str = 'fr') -> dict[str, Any]:
+    """WF4 bench: WF3 world + member profiles attached."""
+    world = build_wf3_bench(profile=profile, seed=seed, language=language)
+    return attach_society_member_profiles(world, seed=seed, language=language)
+
+
+def offscreen_causal_signature(state: dict[str, Any]) -> dict[str, Any]:
+    overlay = ((state.get('campaignContinuity') or {}).get('populationOverlays') or {}).get('causalSocieties') or {}
+    causal = [e for e in (overlay.get('offscreenCausal') or []) if isinstance(e, dict)]
+    shifts = [
+        s for s in (overlay.get('practiceShifts') or [])
+        if isinstance(s, dict) and s.get('kind') == 'offscreen_causal'
+    ]
+    return {
+        'offscreenCausalCount': len(causal),
+        'offscreenShiftCount': len(shifts),
+        'accessModifiers': len(overlay.get('accessModifiers') or []),
+        'statuses': [e.get('afterStatus') for e in causal],
     }

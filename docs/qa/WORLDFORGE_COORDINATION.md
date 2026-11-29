@@ -1,7 +1,7 @@
 # WorldForge — note de coordination
 
-**Branche courante :** `feature/wf3-deep-history-societies`  
-**Base :** empilée WF2 → WF1 → `main` @ `acbd35d`  
+**Branche courante :** `feature/wf4-inhabitants-memory`  
+**Base :** empilée WF3 → WF2 → WF1 → `main` @ `acbd35d`  
 **Aucun merge auto / déploiement / appel payant.**
 
 ## Jalons
@@ -10,8 +10,8 @@
 |---|---|---|
 | WF1 infra + CI + producers + anti-fantasy | PR #45 | `feature/wf1-worldforge-foundation` |
 | WF2 géographie réseau | PR #46 | `feature/wf2-playable-geography` |
-| WF3 histoire + sociétés + initiative→effet | en cours | `feature/wf3-deep-history-societies` |
-| WF4 PNJ + offscreen causal | pending | — |
+| WF3 histoire + sociétés + initiative→effet | PR #47 | `feature/wf3-deep-history-societies` |
+| WF4 PNJ + offscreen causal | en cours | `feature/wf4-inhabitants-memory` |
 | WF5 dossier MJ | pending | — |
 | WF6 amorces + bancs qual | pending | — |
 
