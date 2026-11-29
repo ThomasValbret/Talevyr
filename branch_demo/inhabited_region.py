@@ -3095,6 +3095,30 @@ def apply_player_population_act(
     Flow: declaration → recipient (per-speaker conversation) → arbitration decision →
     durable write → public text that must match the decision even if a provider errs.
     """
+    # Lot38: causal geography crossing (material access) before social population acts.
+    try:
+        from branch_demo.causal_geography import (
+            attempt_causal_crossing,
+            causal_geography_document,
+            _is_crossing_intent,
+        )
+        from branch_demo.world_campaign_layers import effective_world_document
+        world_for_causal = effective_world_document(state)
+        if (
+            _is_crossing_intent(text)
+            and isinstance(causal_geography_document(world_for_causal), dict)
+            and (causal_geography_document(world_for_causal) or {}).get('ready')
+        ):
+            packet = attempt_causal_crossing(
+                state, world_for_causal or {},
+                text=text, actor_id=actor_id, command_id=command_id,
+                seed=int(state.get('seed') or 0),
+            )
+            if packet.get('ok'):
+                return packet
+    except Exception:
+        pass
+
     kind = _detect_population_act_kind(text)
     if not kind:
         return None

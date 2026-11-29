@@ -1,7 +1,7 @@
 # Lot38 — Cadrage : géographie fonctionnelle (architecture minimale)
 
-**Statut :** cadrage uniquement — **pas d’implémentation** tant que la réception lot37 (PR #42) n’est pas acceptée.  
-**Dépend de :** invariants hiérarchie (`world_hierarchy_v1`, liens typés, expansions campagne).  
+**Statut :** tranche verticale implémentée — voir `LOT38_CAUSAL_GEOGRAPHY_RECEIPT.md` et PR lot38.  
+**Dépend de :** invariants hiérarchie (`world_hierarchy_v1`, liens typés, expansions campagne) — PR #42.  
 **Aucun appel payant / merge / déploiement.**
 
 ## Objectif

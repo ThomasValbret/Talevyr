@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "lexicalTrapMechanisms": [],
+  "riverWithoutFord": {
+    "existence": "proposed",
+    "needs": [
+      {
+        "id": "cneed.w2-a-b.a07188003d",
+        "kind": "crossing_need",
+        "mechanism": "hydrological_crossing",
+        "fromPlaceId": "a",
+        "toPlaceId": "b",
+        "explanation": "Barrière physique structurée : un franchissement nécessiterait une infrastructure adaptée. Le besoin n’établit pas l’existence d’un gué, bac ou sas.",
+        "localSeed": 3133233797,
+        "producerVersion": "causal_geography_v1",
+        "provenance": "procedural",
+        "validationStatus": "accepted",
+        "dependsOn": [
+          "cconst.w2-a-waterlevel.528880b008",
+          "cres.w2-a-surface_water.73910c8a77"
+        ]
+      }
+    ],
+    "practicable": false,
+    "reason": "infrastructure_proposed_not_existing"
+  },
+  "utterances": {
+    "Je ne traverse pas.": {
+      "kind": "negation",
+      "isAffirmativeCrossing": false
+    },
+    "Puis-je franchir ?": {
+      "kind": "question",
+      "isAffirmativeCrossing": false
+    },
+    "Si je franchissais…": {
+      "kind": "hypothesis",
+      "isAffirmativeCrossing": false
+    },
+    "« Il traverse », dit-on.": {
+      "kind": "citation",
+      "isAffirmativeCrossing": false
+    },
+    "Je franchis le sas.": {
+      "kind": "affirmative_crossing",
+      "isAffirmativeCrossing": true
+    }
+  }
+}

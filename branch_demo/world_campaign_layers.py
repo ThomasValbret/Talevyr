@@ -58,6 +58,59 @@ def _hierarchy_fingerprint_slice(world_doc: dict[str, Any] | None) -> dict[str, 
     return hierarchy_fingerprint_slice(world_doc)
 
 
+def _causal_geography_fingerprint_slice(world_doc: dict[str, Any] | None) -> dict[str, Any] | None:
+    try:
+        from branch_demo.causal_geography import causal_geography_document
+    except Exception:
+        return None
+    geo = causal_geography_document(world_doc)
+    if not geo or not geo.get('ready'):
+        return None
+    return {
+        'version': geo.get('version'),
+        'pairKey': geo.get('pairKey'),
+        'mechanism': geo.get('mechanism'),
+        'constraints': [
+            {
+                'id': c.get('id'), 'key': c.get('key'), 'value': c.get('value'),
+                'provenance': c.get('provenance'), 'validationStatus': c.get('validationStatus'),
+            }
+            for c in (geo.get('constraints') or []) if isinstance(c, dict)
+        ],
+        'infrastructures': [
+            {
+                'id': i.get('id'), 'kind': i.get('kind'),
+                'existence': i.get('existence'),
+                'fromPlaceId': i.get('fromPlaceId'), 'toPlaceId': i.get('toPlaceId'),
+                'warrantedByBarrier': i.get('warrantedByBarrier'),
+            }
+            for i in (geo.get('infrastructures') or []) if isinstance(i, dict)
+        ],
+        'infrastructureNeeds': [
+            {'id': n.get('id'), 'kind': n.get('kind'), 'mechanism': n.get('mechanism')}
+            for n in (geo.get('infrastructureNeeds') or []) if isinstance(n, dict)
+        ],
+        'accessRules': [
+            {
+                'id': a.get('id'), 'practicable': a.get('practicable'), 'reason': a.get('reason'),
+                'fromPlaceId': a.get('fromPlaceId'), 'toPlaceId': a.get('toPlaceId'),
+            }
+            for a in (geo.get('accessRules') or []) if isinstance(a, dict)
+        ],
+        'activities': [
+            {
+                'id': a.get('id'), 'kind': a.get('kind'), 'enabled': a.get('enabled'),
+                'requiresAccessId': a.get('requiresAccessId'),
+            }
+            for a in (geo.get('activities') or []) if isinstance(a, dict)
+        ],
+        'edges': [
+            {'id': e.get('id'), 'kind': e.get('kind'), 'from': e.get('from'), 'to': e.get('to')}
+            for e in (geo.get('edges') or []) if isinstance(e, dict)
+        ],
+    }
+
+
 def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
     """Stable identity of reusable starting facts (ignores timestamps)."""
     if not isinstance(world_doc, dict):
@@ -162,6 +215,8 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
         } if isinstance(world_doc.get('playableRegion'), dict) else None,
         # Lot37: hierarchical spatial structure participates in the sealed fingerprint.
         'worldHierarchy': _hierarchy_fingerprint_slice(world_doc),
+        # Lot38: causal geography baseline (not campaign consequences).
+        'causalGeography': _causal_geography_fingerprint_slice(world_doc),
     }
     raw = json.dumps(_canonical(slice_), ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(raw.encode('utf-8')).hexdigest()
