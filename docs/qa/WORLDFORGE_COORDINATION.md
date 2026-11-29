@@ -1,7 +1,7 @@
 # WorldForge — note de coordination
 
-**Branche courante :** `feature/wf1-worldforge-foundation`  
-**Base :** `main` @ `acbd35d` (PR #41–#44 déjà fusionnées)  
+**Branche courante :** `feature/wf3-deep-history-societies`  
+**Base :** empilée WF2 → WF1 → `main` @ `acbd35d`  
 **Aucun merge auto / déploiement / appel payant.**
 
 ## Jalons
@@ -9,8 +9,8 @@
 | Vague | Statut | Branche / PR |
 |---|---|---|
 | WF1 infra + CI + producers + anti-fantasy | PR #45 | `feature/wf1-worldforge-foundation` |
-| WF2 géographie réseau | en cours | `feature/wf2-playable-geography` |
-| WF3 histoire + sociétés + initiative→effet | pending | — |
+| WF2 géographie réseau | PR #46 | `feature/wf2-playable-geography` |
+| WF3 histoire + sociétés + initiative→effet | en cours | `feature/wf3-deep-history-societies` |
 | WF4 PNJ + offscreen causal | pending | — |
 | WF5 dossier MJ | pending | — |
 | WF6 amorces + bancs qual | pending | — |
@@ -31,7 +31,7 @@
 | Registre producteurs | structure fonctionnelle |
 | Params + provenance | structure fonctionnelle |
 | CI | structure (workflow ajouté) |
-| Histoire profonde | esquisse (WF3) |
+| Histoire profonde | **ensemencée + initiative→effet (WF3)** |
 | Dossier MJ riche | esquisse (WF5) |
 
 ## Prochaine commande utile
