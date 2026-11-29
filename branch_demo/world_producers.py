@@ -231,6 +231,7 @@ def apply_world_producers(
     if 'causal_societies' in selected_after:
         try:
             from branch_demo.causal_societies import (
+                attach_society_member_profiles,
                 build_causal_societies,
                 causal_societies_document,
                 seed_baseline_society_history,
@@ -245,13 +246,22 @@ def apply_world_producers(
                 compose_extra=compose_extra,
             )
             doc = seed_baseline_society_history(doc, seed=seed or 0, event_count=3)
+            doc = attach_society_member_profiles(
+                doc, seed=seed or 0, language=language or 'fr',
+            )
             soc = causal_societies_document(doc) or {}
+            members_with_routines = sum(
+                1
+                for c in (soc.get('communities') or []) if isinstance(c, dict)
+                for m in (c.get('members') or []) if isinstance(m, dict) and m.get('routines')
+            )
             applied.append({
                 'id': 'causal_societies',
                 'ok': bool(soc.get('ready')),
                 'communityCount': len(soc.get('communities') or []),
                 'baselineEvents': len(soc.get('historicalEvents') or []),
                 'composedRegimes': list(soc.get('composedRegimes') or []),
+                'membersWithRoutines': members_with_routines,
             })
         except Exception as exc:
             applied.append({'id': 'causal_societies', 'ok': False, 'error': str(exc)[:200]})
