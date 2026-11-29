@@ -61,8 +61,30 @@ ERA_DEFAULTS = {
     'science_fiction': 'far_future',
 }
 
+# Player activity at the table (distinct from settingGenre / physical world laws).
+# Romance is preserved through scenario prep; deep relationship generation comes later.
+KNOWN_ACTIVITY_TYPES = ('adventure', 'investigation', 'horror', 'romance')
 
-def normalize_launch_intent(config: dict[str, Any] | None) -> dict[str, Any]:
+DEFAULT_TECH_BY_SETTING = {
+    'realistic': 'modern',
+    'fantasy': 'iron',
+    'cyberpunk': 'posthuman',
+    'steampunk': 'powder',
+    'hard_science': 'hard_science',
+    'science_fiction': 'posthuman',
+}
+
+DEFAULT_MAGIC_BY_SETTING = {
+    'realistic': 'none',
+    'fantasy': 'medium',
+    'cyberpunk': 'none',
+    'steampunk': 'low',
+    'hard_science': 'none',
+    'science_fiction': 'none',
+}
+
+
+def normalize_launch_intent(config: dict[str, Any] | None, *, pack: Any = None) -> dict[str, Any]:
     cfg = config if isinstance(config, dict) else {}
     raw_types = cfg.get('gameTypes')
     if isinstance(raw_types, str):
@@ -70,14 +92,47 @@ def normalize_launch_intent(config: dict[str, Any] | None) -> dict[str, Any]:
     types = []
     for item in (raw_types if isinstance(raw_types, list) else []):
         token = str(item or '').strip().lower().replace('-', '_')
-        if token in {'adventure', 'investigation', 'horror'} and token not in types:
+        if token in KNOWN_ACTIVITY_TYPES and token not in types:
             types.append(token)
     if not types:
         types = ['adventure']
-    setting = str(cfg.get('settingGenre') or 'fantasy').strip().lower().replace('-', '_')
+    # Public bootstrap may inject schema defaults (e.g. settingGenre='fantasy').
+    # Only fields listed in _explicitFields (router model_fields_set) count as table choices.
+    explicit_fields = {
+        str(x) for x in (cfg.get('_explicitFields') or [])
+    } if isinstance(cfg.get('_explicitFields'), (list, tuple, set)) else set()
+    # Direct engine callers without _explicitFields: a non-empty settingGenre is treated as explicit.
+    if not explicit_fields and str(cfg.get('settingGenre') or '').strip():
+        explicit_fields.add('settingGenre')
+    if not explicit_fields and str(cfg.get('era') or '').strip():
+        explicit_fields.add('era')
+    raw_setting = str(cfg.get('settingGenre') or '').strip().lower().replace('-', '_')
+    raw_era = str(cfg.get('era') or '').strip().lower().replace('-', '_')
+    if 'settingGenre' in explicit_fields and raw_setting:
+        setting = raw_setting
+        setting_source = 'explicit'
+    else:
+        inferred = None
+        if pack is not None:
+            from branch_demo.compatibility import setting_genre_from_pack
+            inferred = setting_genre_from_pack(pack)
+        if inferred:
+            setting = inferred
+            setting_source = 'pack_compat'
+        else:
+            setting = raw_setting if raw_setting in SETTING_TO_WORLD_GENRE else 'fantasy'
+            setting_source = 'default'
     if setting not in SETTING_TO_WORLD_GENRE:
         raise ValueError('Genre non disponible : choisissez un genre proposé ou un cadre personnalisé explicite.')
-    era = str(cfg.get('era') or '').strip().lower().replace('-', '_') or ERA_DEFAULTS[setting]
+    if 'era' in explicit_fields and raw_era:
+        era = raw_era
+        era_source = 'explicit'
+    elif setting_source == 'pack_compat':
+        era = ERA_DEFAULTS[setting]
+        era_source = 'pack_compat'
+    else:
+        era = ERA_DEFAULTS[setting]
+        era_source = 'default'
     scenario_mode = str(cfg.get('scenarioMode') or 'library').strip().lower()
     if scenario_mode not in {'generate', 'library'}:
         scenario_mode = 'generate'
@@ -93,6 +148,8 @@ def normalize_launch_intent(config: dict[str, Any] | None) -> dict[str, Any]:
         'generationProfile': profile,
         'humanPlayers': int(cfg.get('humanPlayers') or 0),
         'aiPlayers': int(cfg.get('aiPlayers') or 0),
+        'settingGenreSource': setting_source,
+        'eraSource': era_source,
     }
 
 
@@ -115,16 +172,17 @@ def _world_generation_payload(intent: dict[str, Any], *, seed: int, language: st
     game_types = list(intent.get('gameTypes') or [])
     profile = str(intent.get('generationProfile') or 'balanced')
     complexity = {'economy': 'medium', 'balanced': 'major', 'rich': 'extended'}[profile]
+    # Horror pressure can color tone/secrecy; romance alone does not rewrite physical laws.
     horror = 'psychological' if 'horror' in game_types else 'none'
     tone = 'paranoid' if 'horror' in game_types else ('mystic' if setting == 'fantasy' else 'heroic')
-    magic = 'medium' if setting == 'fantasy' else ('low' if setting == 'steampunk' else 'none')
-    tech = {
-        'realistic': 'modern', 'fantasy': 'iron', 'cyberpunk': 'posthuman',
-        'steampunk': 'powder', 'hard_science': 'hard_science', 'science_fiction': 'posthuman',
-    }[setting]
+    magic = DEFAULT_MAGIC_BY_SETTING.get(setting, 'none')
+    tech = DEFAULT_TECH_BY_SETTING.get(setting, 'iron')
+    secrecy = 'hidden_orders' if {'investigation', 'horror'} & set(game_types) else 'open'
+    # Title is composed inside generate_world_frame unless the table/pack supplies one.
+    authored_title = str(intent.get('worldTitle') or intent.get('title') or '').strip()
     return {
         'id': f'generated_world_{seed}',
-        'title': ({'realistic':'Les chemins du quotidien','fantasy':'Les terres des serments','cyberpunk':'La cité des réseaux','steampunk':'Les cités de vapeur','hard_science':'Les routes du vide','science_fiction':'Les mondes du relais'}[setting] if str(language).startswith('fr') else ''),
+        'title': authored_title,
         'seed': seed,
         'genre': SETTING_TO_WORLD_GENRE[setting],
         'era': str(intent.get('era') or ERA_DEFAULTS[setting]),
@@ -132,7 +190,7 @@ def _world_generation_payload(intent: dict[str, Any], *, seed: int, language: st
         'magicLevel': magic,
         'techLevel': tech,
         'horrorMode': horror,
-        'secrecy': 'hidden_orders' if {'investigation', 'horror'} & set(game_types) else 'open',
+        'secrecy': secrecy,
         'detailDepth': 'table_ready' if profile == 'economy' else 'deep',
         'surpriseMode': 'hidden_to_players',
         'coherenceBias': 'strict' if setting in {'realistic', 'hard_science'} else 'balanced',

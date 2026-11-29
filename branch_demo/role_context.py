@@ -162,31 +162,45 @@ def _select_actor_memories(state: dict[str, Any], *, actor: dict[str, Any] | Non
         summary = consequence_summary(state, actor_id=actor_id) if callable(consequence_summary) else {}
         rows: list[dict[str, Any]] = []
         if isinstance(summary, dict):
-            for key in ('committed', 'active', 'rows', 'facts'):
-                block = summary.get(key)
-                if isinstance(block, list):
-                    rows.extend([r for r in block if isinstance(r, dict)][:4])
+            # consequence_summary returns {records, counts, ...} — not committed/active/rows/facts.
+            block = summary.get('records')
+            if isinstance(block, list):
+                rows.extend([r for r in block if isinstance(r, dict)][:4])
         out = []
         for row in rows[:4]:
-            text = str(row.get('summary') or row.get('text') or row.get('label') or '').strip()
+            value = row.get('value') if isinstance(row.get('value'), dict) else {}
+            text = str(
+                row.get('label') or value.get('label') or value.get('text')
+                or row.get('summary') or value.get('summary') or ''
+            ).strip()
             if text:
-                out.append({'text': text[:240], 'id': str(row.get('id') or '')})
+                out.append({
+                    'text': text[:240],
+                    'id': str(row.get('consequenceId') or value.get('id') or row.get('id') or ''),
+                })
         return out
 
     def _load_cluster():
         from branch_demo.memory_cluster import search_memory, memory_scope
         if not callable(search_memory):
             raise ImportError('search_memory')
-        hits = search_memory(
+        result = search_memory(
             project_id=memory_scope(state),
             query=str(query or actor.get('name') or '')[:240],
-            actor_id=actor_id,
-            limit=3,
-        ) or []
+            viewer_actor_id=str(actor_id or ''),
+            actor_context=bool(actor_id),
+            top_k=3,
+        ) or {}
+        hits = result.get('items') if isinstance(result, dict) else []
+        if not isinstance(hits, list):
+            hits = []
         out = []
         for hit in hits[:3]:
             if isinstance(hit, dict):
-                text = str(hit.get('text') or hit.get('summary') or '').strip()
+                text = str(
+                    hit.get('snippet') or hit.get('fallbackSummary') or hit.get('body')
+                    or hit.get('text') or hit.get('summary') or ''
+                ).strip()
                 if text:
                     out.append({'text': text[:240], 'id': str(hit.get('id') or '')})
         return out
@@ -261,6 +275,115 @@ def build_role_context(
             'hiddenPrepPresent': bool(state.get('gmPrepRuntime')),
         }
         packet['sources'].append('gmPrepRuntime')
+        # Feed MJ context from accepted world/scenario documents (full population retained in store).
+        try:
+            from branch_demo.world_prep_contract import (
+                gm_accepted_prep_context,
+                select_call_context,
+                accepted_world_document,
+                accepted_scenario_document,
+                playable_region_for_prompt,
+                effective_link_access,
+                place_routes_with_effective_access,
+            )
+            from branch_demo.inhabited_region import inhabited_region_for_prompt, who_would_be_here
+            accepted = gm_accepted_prep_context(state)
+            packet['acceptedWorldPrep'] = accepted
+            packet['sources'].append('worldPrep.accepted')
+            world_doc = accepted_world_document(state)
+            scenario_doc = accepted_scenario_document(state)
+            if world_doc:
+                packet['acceptedWorldCallContext'] = select_call_context(
+                    world_doc=world_doc, scenario_doc=scenario_doc, max_entities=8,
+                )
+                packet['playableRegion'] = playable_region_for_prompt(world_doc)
+                packet['linkAccess'] = effective_link_access(state, world_doc)
+                scene_slice = packet.get('scene') if isinstance(packet.get('scene'), dict) else {}
+                scene_loc = str(scene_slice.get('location') or '')
+                place_id = str(scene_slice.get('locationId') or '')
+                for p in (world_doc.get('places') or []):
+                    if isinstance(p, dict) and (
+                        str(p.get('name') or '') == scene_loc or str(p.get('id') or '') == place_id
+                    ):
+                        place_id = str(p.get('id') or '')
+                        break
+                packet['placeRoutes'] = place_routes_with_effective_access(
+                    world_doc, state, place_id=place_id,
+                )[:8]
+                packet['inhabitedRegion'] = inhabited_region_for_prompt(world_doc, state)
+                packet['whoWouldBeHere'] = who_would_be_here(
+                    world_doc, place_id=place_id, place_name=scene_loc, moment_key='now', limit=3,
+                )
+                if isinstance(scenario_doc, dict) and isinstance(scenario_doc.get('situationCast'), dict):
+                    packet['situationCast'] = {
+                        'main': scenario_doc['situationCast'].get('mainIntrigue'),
+                        'secondary': scenario_doc['situationCast'].get('secondaryIntrigue'),
+                        'ordinaryContacts': list(scenario_doc['situationCast'].get('ordinaryContacts') or [])[:4],
+                        'castCharacterIds': list(scenario_doc['situationCast'].get('castCharacterIds') or [])[:8],
+                    }
+                packet['sources'].append('worldPrep.call_context')
+                if packet.get('playableRegion'):
+                    packet['sources'].append('worldPrep.playableRegion')
+                if packet.get('linkAccess', {}).get('ready'):
+                    packet['sources'].append('worldPrep.linkAccess')
+                if packet.get('inhabitedRegion', {}).get('ready'):
+                    packet['sources'].append('worldPrep.inhabitedRegion')
+                if packet.get('situationCast'):
+                    packet['sources'].append('worldPrep.situationCast')
+                from branch_demo.world_campaign_layers import (
+                    circulation_map,
+                    campaign_continuity_document,
+                    reusable_world_document,
+                )
+                packet['worldCampaignLayers'] = circulation_map(state)
+                packet['reusableWorldVersionId'] = (
+                    (state.get('worldPrep') or {}).get('worldVersionId')
+                    if isinstance(state.get('worldPrep'), dict) else None
+                )
+                continuity = campaign_continuity_document(state)
+                if continuity:
+                    packet['campaignContinuity'] = {
+                        'campaignId': continuity.get('campaignId'),
+                        'mode': continuity.get('mode'),
+                        'revision': continuity.get('revision'),
+                        'sourceWorldVersionId': continuity.get('sourceWorldVersionId'),
+                        'promiseCount': sum(
+                            len((row or {}).get('promises') or [])
+                            for row in ((continuity.get('populationContinuity') or {}).get('byCharacterId') or {}).values()
+                            if isinstance(row, dict)
+                        ),
+                    }
+                    packet['sources'].append('campaignContinuity')
+                if reusable_world_document(state):
+                    packet['sources'].append('worldPrep.reusableWorld')
+                last_pop = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else None
+                if last_pop:
+                    packet['lastPopulationAct'] = {
+                        'kind': last_pop.get('kind'),
+                        'outcome': last_pop.get('outcome'),
+                        'characterName': last_pop.get('characterName'),
+                        'occupation': last_pop.get('occupation'),
+                        'stanceTowardRequest': last_pop.get('stanceTowardRequest'),
+                        'stanceReason': last_pop.get('stanceReason'),
+                        'introductionFacts': list(last_pop.get('introductionFacts') or [])[:3],
+                        'publicHint': last_pop.get('publicHint'),
+                        'executed': last_pop.get('executed'),
+                    }
+                    packet['sources'].append('lastPopulationAct')
+        except Exception:
+            pass
+    if role_name in {'npc_director', 'companion_director'}:
+        try:
+            from branch_demo.world_prep_contract import accepted_world_document, witness_region_knowledge_for_character
+            world_doc = accepted_world_document(state)
+            actor_id = str((actor or {}).get('id') or '')
+            packet['regionKnowledge'] = witness_region_knowledge_for_character(world_doc, actor_id)
+            if packet['regionKnowledge'].get('hasWitnessFact'):
+                packet['sources'].append('worldPrep.witnessFact')
+            else:
+                packet['sources'].append('worldPrep.witnessFact.absent_for_actor')
+        except Exception:
+            packet['regionKnowledge'] = {'hasWitnessFact': False, 'fact': None, 'link': None}
     if role_name in {'npc_director', 'companion_director', 'perception_dispatcher', 'gm_presenter'}:
         memory = _select_actor_memories(state, actor=actor, query=query, role=role_name)
         packet['memory'] = memory
@@ -328,6 +451,106 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
     if packet.get('scenarioPlan'):
         plan = packet['scenarioPlan']
         lines.append(f"Campaign frame: {plan.get('title') or ''} — {str(plan.get('summary') or '')[:240]}")
+    accepted = packet.get('acceptedWorldPrep') if isinstance(packet.get('acceptedWorldPrep'), dict) else {}
+    if accepted.get('world') or accepted.get('scenario'):
+        world = accepted.get('world') or {}
+        scenario = accepted.get('scenario') or {}
+        lines.append(
+            f"Accepted prep: world={world.get('worldId') or ''} places={world.get('placeCount') or 0} "
+            f"characters={world.get('characterCount') or 0} scenario={scenario.get('scenarioId') or ''}"
+        )
+    region = packet.get('playableRegion') if isinstance(packet.get('playableRegion'), dict) else {}
+    if region.get('link'):
+        link = region.get('link') or {}
+        travel = link.get('travel') if isinstance(link.get('travel'), dict) else {}
+        lines.append(
+            f"Playable region link: {link.get('label') or link.get('id') or ''} "
+            f"duration={travel.get('duration') or ''} access={travel.get('accessCondition') or ''} "
+            f"use={link.get('ordinaryUse') or ''}"
+        )
+    access = packet.get('linkAccess') if isinstance(packet.get('linkAccess'), dict) else {}
+    if access.get('ready'):
+        eff = access.get('effectiveTravel') if isinstance(access.get('effectiveTravel'), dict) else {}
+        lines.append(
+            f"Effective link access: accessible={access.get('accessible')} "
+            f"condition={access.get('condition') or ''} "
+            f"rule={eff.get('accessCondition') or ((access.get('ordinaryTravel') or {}) if isinstance(access.get('ordinaryTravel'), dict) else {}).get('accessCondition') or ''} "
+            f"source={access.get('source') or ''}"
+        )
+    knowledge = packet.get('regionKnowledge') if isinstance(packet.get('regionKnowledge'), dict) else {}
+    if knowledge.get('hasWitnessFact') and isinstance(knowledge.get('fact'), dict):
+        lines.append(
+            f"Witness region fact (this actor only): {str((knowledge.get('fact') or {}).get('text') or '')[:240]} "
+            f"reason={str((knowledge.get('fact') or {}).get('reason') or '')}"
+        )
+        if knowledge.get('knowsLaterAccessChange') is False:
+            lines.append('Witness later access change: [unknown — routine duty only]')
+    elif 'worldPrep.witnessFact.absent_for_actor' in list(packet.get('sources') or []):
+        lines.append('Witness region fact: [none for this actor]')
+    inhabited = packet.get('inhabitedRegion') if isinstance(packet.get('inhabitedRegion'), dict) else {}
+    if inhabited.get('ready'):
+        agg = inhabited.get('aggregate') or {}
+        mil = inhabited.get('milieu') if isinstance(inhabited.get('milieu'), dict) else {}
+        lines.append(
+            f"Inhabited footing: written={agg.get('totalWritten') or 0} "
+            f"magnitude≈{agg.get('totalMagnitudeEstimate') or 0} "
+            f"patterns={','.join(str(x) for x in (agg.get('presencePatterns') or [])[:4])}"
+        )
+        if mil:
+            lines.append(
+                f"Milieu: physical={mil.get('physicalEnvironment') or mil.get('kind') or ''} "
+                f"social={mil.get('socialOrganisation') or ''} "
+                f"livelihood={str(mil.get('livelihood') or '')[:120]} "
+                f"exchange={str(mil.get('exchange') or '')[:100]} "
+                f"control={str(mil.get('resourceControl') or '—')[:100]}"
+            )
+        for practice in list(inhabited.get('ordinaryPractices') or [])[:3]:
+            if isinstance(practice, dict) and practice.get('label'):
+                lines.append(
+                    f"Ordinary practice: {practice.get('label')} "
+                    f"({practice.get('dependencyKind') or ''}/{practice.get('authorityRegime') or ''}) "
+                    f"{str(practice.get('whatMatters') or practice.get('modality') or '')[:120]}"
+                )
+    presence = packet.get('whoWouldBeHere') if isinstance(packet.get('whoWouldBeHere'), dict) else {}
+    if presence.get('ready'):
+        names = [
+            str(p.get('characterName') or '')
+            for p in (presence.get('present') or [])[:3]
+            if isinstance(p, dict)
+        ]
+        lines.append(
+            f"Who would be here ({presence.get('presencePattern') or ''}, "
+            f"mag={presence.get('populationMagnitude') or 0}): "
+            f"{', '.join(n for n in names if n) or '[none written]'} — {presence.get('whyHere') or ''}"
+        )
+    situ = packet.get('situationCast') if isinstance(packet.get('situationCast'), dict) else {}
+    if situ:
+        main = situ.get('main') if isinstance(situ.get('main'), dict) else {}
+        secondary = situ.get('secondary') if isinstance(situ.get('secondary'), dict) else {}
+        contacts = situ.get('ordinaryContacts') if isinstance(situ.get('ordinaryContacts'), list) else []
+        lines.append(
+            f"Situation cast: main={main.get('characterName') or '—'} "
+            f"secondary={secondary.get('characterName') or '—'} "
+            f"ordinary={len(contacts)}"
+        )
+    camp = packet.get('campaignContinuity') if isinstance(packet.get('campaignContinuity'), dict) else {}
+    if camp:
+        lines.append(
+            f"Campaign continuity: id={camp.get('campaignId') or '—'} "
+            f"mode={camp.get('mode') or ''} rev={camp.get('revision') or 0} "
+            f"worldVersion={camp.get('sourceWorldVersionId') or packet.get('reusableWorldVersionId') or ''} "
+            f"promises={camp.get('promiseCount') or 0}"
+        )
+    pop = packet.get('lastPopulationAct') if isinstance(packet.get('lastPopulationAct'), dict) else {}
+    if pop:
+        lines.append(
+            f"Population act: kind={pop.get('kind') or ''} outcome={pop.get('outcome') or ''} "
+            f"person={pop.get('characterName') or '—'} occupation={pop.get('occupation') or ''} "
+            f"stance={pop.get('stanceTowardRequest') or ''} "
+            f"hint={str(pop.get('publicHint') or '')[:240]}"
+        )
+        for fact in list(pop.get('introductionFacts') or [])[:2]:
+            lines.append(f"Population fact: {fact}")
     return '\n'.join(lines)
 
 

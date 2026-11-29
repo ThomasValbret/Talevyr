@@ -1,0 +1,359 @@
+{
+  "note": "Simulated free QA example after Lot23 coherence pass. Labels are procedural genre/seed tokens; secrets redacted.",
+  "genre": "fantasy",
+  "seed": 2310,
+  "readiness": {
+    "ready": true,
+    "missing": []
+  },
+  "world": {
+    "worldId": "world.les-terres-des-serments.3e8caf2623",
+    "title": "Les terres des serments",
+    "placeCount": 9,
+    "characterCount": 13,
+    "institutionCount": 6,
+    "foundryPlaces": [
+      {
+        "id": "place.world-les-terres-des-serments-3e8caf2623-foundry.e9bd97538b",
+        "name": "fantasy-region-316-0",
+        "kind": "route_node",
+        "summary": "environmental clock on the primary site (choices: generate, medium)",
+        "resources": [
+          "fantasy-resource-a",
+          "fantasy-resource-b"
+        ],
+        "routes": [
+          {
+            "to": "fantasy-region-316-1",
+            "distance": "half day"
+          }
+        ],
+        "source": "provider_world_foundry"
+      },
+      {
+        "id": "place.world-les-terres-des-serments-3e8caf2623-foundry.cf3eca65d9",
+        "name": "fantasy-region-316-1",
+        "kind": "route_node",
+        "summary": "secondary corridor under contested access (choices: generate, medium)",
+        "resources": [
+          "fantasy-resource-c"
+        ],
+        "routes": [
+          {
+            "to": "fantasy-region-316-0",
+            "distance": "short crawl"
+          }
+        ],
+        "source": "provider_world_foundry"
+      }
+    ],
+    "historyEntries": [
+      {
+        "kind": "founding",
+        "age": "distant past",
+        "text": "A founding compromise still shapes the present order. Era=medieval; genre=fantasy; secrecy=open.",
+        "impact": "transport"
+      },
+      {
+        "kind": "crisis",
+        "age": "old era",
+        "text": "A crisis changed what the population accepts as normal. Era=medieval; genre=fantasy; secrecy=open.",
+        "impact": "transport"
+      },
+      {
+        "kind": "suppression",
+        "age": "recent memory",
+        "text": "Something important was deliberately buried from public memory. Era=medieval; genre=fantasy; secrecy=open.",
+        "impact": "memory"
+      },
+      {
+        "kind": "schism",
+        "age": "current generation",
+        "text": "An ideological split created rival truths that still compete. Era=medieval; genre=fantasy; secrecy=open.",
+        "impact": "faith"
+      },
+      {
+        "id": "hist.world-les-terres-des-serments-3e8caf2623-a-prior.9517266970",
+        "label": "A prior settlement failure reshaped fantasy-region-316-0",
+        "source": "provider_world_foundry"
+      }
+    ],
+    "presentState": {
+      "pressures": [
+        {
+          "id": "pressure.world-les-terres-des-serments-3e8caf2623-a-couri.064ae972b7",
+          "text": "A courier refuses a sealed pouch near fantasy-region-316-0",
+          "source": "provider_world_foundry"
+        },
+        {
+          "id": "pressure.world-les-terres-des-serments-3e8caf2623-critiqu.fa6efd8ee4",
+          "text": "Inspect the contested record at fantasy-region-316-0 before the clock advances",
+          "source": "provider_creative_critique"
+        },
+        {
+          "id": "pressure.world-les-terres-des-serments-3e8caf2623-critiqu.215d06efe8",
+          "text": "Offer safe passage along the secondary corridor without revealing the omitted path",
+          "source": "provider_creative_critique"
+        }
+      ],
+      "contradictionsToWatch": [
+        "Official records omit a path between fantasy-region-316-0 and fantasy-region-316-1"
+      ],
+      "independentEvolutions": [
+        {
+          "id": "evol.world-les-terres-des-serments-3e8caf2623-clock.1a6fef1e0d",
+          "text": "Local clocks advance even if the party stays idle.",
+          "source": "provider_world_foundry"
+        }
+      ]
+    },
+    "creativeProvenance": {
+      "worldFoundry": {
+        "provider": "",
+        "model": "",
+        "version": "",
+        "integratedAt": "2026-11-22T19:35:53Z"
+      },
+      "creativeCritique": {
+        "subject": "world_foundry",
+        "revisedSummary": "Revised world_foundry: keep fantasy-region-316-0 and its corridor as playable geography under fantasy constraints.",
+        "revisedHooks": [
+          "Inspect the contested record at fantasy-region-316-0 before the clock advances",
+          "Offer safe passage along the secondary corridor without revealing the omitted path"
+        ],
+        "integratedAt": "2026-11-22T19:35:53Z"
+      }
+    }
+  },
+  "scenario": {
+    "scenarioId": "scenario.world-les-terres-des-serments-3e8caf2623-fantasy.56c73554e8",
+    "title": "fantasy-situation-316-0",
+    "worldId": "world.les-terres-des-serments.3e8caf2623",
+    "centralPlaceId": "place.world-les-terres-des-serments-3e8caf2623-foundry.e9bd97538b",
+    "geographyResolution": {
+      "resolvedIds": [
+        "place.world-les-terres-des-serments-3e8caf2623-foundry.e9bd97538b",
+        "place.world-les-terres-des-serments-3e8caf2623-foundry.cf3eca65d9"
+      ],
+      "ambiguous": [],
+      "unresolved": [],
+      "centralPlaceIds": [
+        "place.world-les-terres-des-serments-3e8caf2623-foundry.e9bd97538b"
+      ],
+      "centralRefs": [
+        "fantasy-region-316-0"
+      ]
+    },
+    "causalSituation": {
+      "summary": "A local pressure at fantasy-region-316-0 forces a choice between public and covert approaches informed by generate, medium.",
+      "tone": "fantasy-table tension",
+      "openingPressure": "The clock at fantasy-region-316-0 advances while evidence can still be secured or lost.",
+      "centralPlaceId": "place.world-les-terres-des-serments-3e8caf2623-foundry.e9bd97538b",
+      "source": "provider_scenario_plan"
+    },
+    "regionPlaceIds": [
+      "place.world-les-terres-des-serments-3e8caf2623-foundry.e9bd97538b",
+      "place.world-les-terres-des-serments-3e8caf2623-foundry.cf3eca65d9"
+    ],
+    "castCharacterIds": [
+      "char.world-les-terres-des-serments-3e8caf2623-gatekee.b7a1f01e7d",
+      "char.world-les-terres-des-serments-3e8caf2623-morrow-.6f8cac1c06",
+      "char.world-les-terres-des-serments-3e8caf2623-wizard-.98dd8d9951",
+      "char.world-les-terres-des-serments-3e8caf2623-cleric-.7db888f46a",
+      "char.world-les-terres-des-serments-3e8caf2623-fantasy.dbedd70e96"
+    ],
+    "personalStakes": [
+      {
+        "actorRef": "player_human_1",
+        "playerCharacterId": "player_human_1",
+        "text": "Protéger une obligation personnelle avant la fermeture du lieu."
+      },
+      {
+        "actorRef": "player_human_1",
+        "playerCharacterId": "player_human_1",
+        "text": "Choisir quelle attache personnelle sacrifier pour avancer."
+      },
+      {
+        "actorRef": "player_human_1",
+        "playerCharacterId": "player_human_1",
+        "text": "A local pressure at fantasy-region-316-0 forces a choice between public and covert approaches informed by generate, medium.",
+        "scope": "collective"
+      }
+    ],
+    "openApproaches": [
+      {
+        "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.ceed8a58e6",
+        "label": "The clock at fantasy-region-316-0 advances while evidence can still be secured or lost.",
+        "consequence": "Engagement visible qui déplace l’attention locale.",
+        "consequenceKind": "cost_or_risk",
+        "note": "",
+        "exhaustive": false
+      },
+      {
+        "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.cffaffba11",
+        "label": "Approche publique à fantasy-region-316-0",
+        "consequence": "Engagement visible qui attire une faction locale.",
+        "consequenceKind": "cost_or_risk",
+        "note": "",
+        "exhaustive": false
+      },
+      {
+        "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.8881189d2c",
+        "label": "Approche discrète via fantasy-region-316-1",
+        "consequence": "Préserve la discrétion au prix d’un risque sur la preuve.",
+        "consequenceKind": "possible",
+        "note": "",
+        "exhaustive": false
+      },
+      {
+        "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.cbf9bc4cef",
+        "label": "fantasy-beat-316-0",
+        "consequence": "A prepared possibility shifts who holds the contested access.",
+        "consequenceKind": "possible",
+        "note": "",
+        "exhaustive": false
+      }
+    ],
+    "approachPolicy": {
+      "kind": "prepared_possibilities",
+      "exhaustive": false,
+      "note": "Les approches préparées sont des possibilités, jamais la liste exhaustive des actions autorisées."
+    },
+    "playablePlaces": [
+      {
+        "placeId": "place.world-les-terres-des-serments-3e8caf2623-foundry.e9bd97538b",
+        "name": "fantasy-region-316-0",
+        "disposition": "environmental clock on the primary site (choices: generate, medium)",
+        "persistentElements": [
+          "fantasy-resource-a",
+          "fantasy-resource-b"
+        ],
+        "opportunities": [
+          {
+            "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.ceed8a58e6",
+            "approachId": "approach.scenario-world-les-terres-des-serments-3e8caf262.ceed8a58e6",
+            "label": "The clock at fantasy-region-316-0 advances while evidence can still be secured or lost.",
+            "consequence": "Engagement visible qui déplace l’attention locale.",
+            "consequenceKind": "cost_or_risk"
+          },
+          {
+            "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.cffaffba11",
+            "approachId": "approach.scenario-world-les-terres-des-serments-3e8caf262.cffaffba11",
+            "label": "Approche publique à fantasy-region-316-0",
+            "consequence": "Engagement visible qui attire une faction locale.",
+            "consequenceKind": "cost_or_risk"
+          },
+          {
+            "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.8881189d2c",
+            "approachId": "approach.scenario-world-les-terres-des-serments-3e8caf262.8881189d2c",
+            "label": "Approche discrète via fantasy-region-316-1",
+            "consequence": "Préserve la discrétion au prix d’un risque sur la preuve.",
+            "consequenceKind": "possible"
+          },
+          {
+            "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.cbf9bc4cef",
+            "approachId": "approach.scenario-world-les-terres-des-serments-3e8caf262.cbf9bc4cef",
+            "label": "fantasy-beat-316-0",
+            "consequence": "A prepared possibility shifts who holds the contested access.",
+            "consequenceKind": "possible"
+          }
+        ],
+        "obstacles": [
+          "Repère concret à vérifier sur place"
+        ]
+      },
+      {
+        "placeId": "place.world-les-terres-des-serments-3e8caf2623-foundry.cf3eca65d9",
+        "name": "fantasy-region-316-1",
+        "disposition": "secondary corridor under contested access (choices: generate, medium)",
+        "persistentElements": [
+          "fantasy-resource-c"
+        ],
+        "opportunities": [
+          {
+            "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.ceed8a58e6",
+            "approachId": "approach.scenario-world-les-terres-des-serments-3e8caf262.ceed8a58e6",
+            "label": "The clock at fantasy-region-316-0 advances while evidence can still be secured or lost.",
+            "consequence": "Engagement visible qui déplace l’attention locale.",
+            "consequenceKind": "cost_or_risk"
+          },
+          {
+            "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.cffaffba11",
+            "approachId": "approach.scenario-world-les-terres-des-serments-3e8caf262.cffaffba11",
+            "label": "Approche publique à fantasy-region-316-0",
+            "consequence": "Engagement visible qui attire une faction locale.",
+            "consequenceKind": "cost_or_risk"
+          },
+          {
+            "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.8881189d2c",
+            "approachId": "approach.scenario-world-les-terres-des-serments-3e8caf262.8881189d2c",
+            "label": "Approche discrète via fantasy-region-316-1",
+            "consequence": "Préserve la discrétion au prix d’un risque sur la preuve.",
+            "consequenceKind": "possible"
+          },
+          {
+            "id": "approach.scenario-world-les-terres-des-serments-3e8caf262.cbf9bc4cef",
+            "approachId": "approach.scenario-world-les-terres-des-serments-3e8caf262.cbf9bc4cef",
+            "label": "fantasy-beat-316-0",
+            "consequence": "A prepared possibility shifts who holds the contested access.",
+            "consequenceKind": "possible"
+          }
+        ],
+        "obstacles": [
+          "Repère concret à vérifier sur place"
+        ]
+      }
+    ],
+    "possibleDevelopments": [
+      {
+        "id": "dev.scenario-world-les-terres-des-serments-3e8caf262.dab3c59a6d",
+        "label": "fantasy-front-316-0",
+        "ifPlayersAct": "Evidence is secured or contested in public, slowing the fade.",
+        "ifPlayersIgnore": "evidence fades if ignored for a day",
+        "invariantReason": "",
+        "independentOfPlayers": false,
+        "factionInitiative": "fantasy-faction-316-0 keeps moving the contested access"
+      },
+      {
+        "id": "evol.world-les-terres-des-serments-3e8caf2623-clock.1a6fef1e0d",
+        "label": "Local clocks advance even if the party stays idle.",
+        "ifPlayersAct": "Local clocks advance even if the party stays idle.",
+        "ifPlayersIgnore": "Local clocks advance even if the party stays idle.",
+        "invariantReason": "Initiative indépendante de faction/PNJ déjà présente dans le présent du monde.",
+        "independentOfPlayers": true,
+        "factionInitiative": "Local clocks advance even if the party stays idle."
+      }
+    ],
+    "ifIgnored": {
+      "summary": "Si les PJ abandonnent, les pressions du présent et les fronts locaux évoluent sans réécrire les identités.",
+      "developments": [
+        "evidence fades if ignored for a day",
+        "Local clocks advance even if the party stays idle."
+      ]
+    },
+    "castSync": {
+      "updatedAt": "2026-11-22T19:35:53Z",
+      "matches": [
+        {
+          "name": "Figure 0",
+          "id": "",
+          "match": "unmatched",
+          "characterId": ""
+        },
+        {
+          "name": "fantasy-figure-316-9",
+          "id": "",
+          "match": "unique_name",
+          "characterId": "char.world-les-terres-des-serments-3e8caf2623-fantasy.dbedd70e96"
+        }
+      ],
+      "castCount": 5
+    },
+    "creativeProvenance": {
+      "providerScenarioPlan": true,
+      "provider": "",
+      "model": "",
+      "integratedAt": "2026-11-22T19:35:53Z"
+    }
+  }
+}

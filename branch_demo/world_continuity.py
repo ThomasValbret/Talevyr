@@ -762,6 +762,22 @@ def advance_world_time(state: dict[str, Any], *, minutes: int, reason: str = '',
     activated = _activate_due_influences(runtime, current_minute=current)
     front_events = _advance_fronts(state, runtime, previous_minute=previous, current_minute=current) if minutes > 0 else []
     npc_events = _advance_npcs(state, runtime, current_minute=current) if minutes > 0 else []
+    population_events: list[dict[str, Any]] = []
+    if minutes > 0:
+        try:
+            from branch_demo.inhabited_region import advance_offscreen_affairs
+            from branch_demo.world_prep_contract import accepted_world_document
+            world_doc = accepted_world_document(state)
+            if isinstance(world_doc, dict) and (world_doc.get('inhabitedRegion') or {}).get('ready'):
+                population_events = advance_offscreen_affairs(
+                    world_doc, state, minutes=minutes, reason=reason or source,
+                )
+                store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
+                if store.get('acceptedWorld') is not None:
+                    store['acceptedWorld'] = world_doc
+                    state['worldPrep'] = store
+        except Exception:
+            population_events = []
     time_summary = (
         f"Le temps du monde avance de {minutes} minutes."
         if _is_french(state) else f"World time advances by {minutes} minutes."
@@ -775,6 +791,7 @@ def advance_world_time(state: dict[str, Any], *, minutes: int, reason: str = '',
         'source': source,
         'frontEvents': front_events,
         'npcEvents': npc_events,
+        'populationEvents': population_events,
         'activatedInfluences': activated,
     }
     runtime['backgroundEvents'] = (runtime.get('backgroundEvents') or []) + [event, *front_events, *npc_events]

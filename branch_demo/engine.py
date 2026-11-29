@@ -935,14 +935,45 @@ def _normalize_generated_actor_rows(rows: list[dict[str, Any]] | None, *, actor_
     return normalized
 
 
-def generate_character_studio_bundle(*, world: PackRecord, ruleset: PackRecord, count: int, role_type: str = 'player', archetype: str = '', seed: int | None = None, names: list[str] | None = None) -> dict[str, Any]:
-    roster = generate_characters(world_pack=world, ruleset_pack=ruleset, count=count, role_type=role_type, archetype=archetype, seed=seed, names=names)
+def generate_character_studio_bundle(
+    *,
+    world: PackRecord,
+    ruleset: PackRecord,
+    count: int,
+    role_type: str = 'player',
+    archetype: str = '',
+    seed: int | None = None,
+    names: list[str] | None = None,
+    language: str | None = None,
+    naming_ledger: dict[str, Any] | None = None,
+    reserved_names: list[str] | None = None,
+    creation_nonce: str | None = None,
+) -> dict[str, Any]:
+    roster = generate_characters(
+        world_pack=world,
+        ruleset_pack=ruleset,
+        count=count,
+        role_type=role_type,
+        archetype=archetype,
+        seed=seed,
+        names=names,
+        language=language,
+        naming_ledger=naming_ledger,
+        reserved_names=reserved_names,
+        creation_nonce=creation_nonce,
+    )
+    ledger = None
+    if roster and isinstance(roster[0], dict) and isinstance(roster[0].get('namingLedger'), dict):
+        ledger = roster[0]['namingLedger']
     return {
         'world': _pack_snapshot(world),
         'ruleset': _pack_snapshot(ruleset),
         'roleType': role_type,
         'count': count,
+        'language': language or ((world.game or {}).get('frame') or {}).get('language') or 'fr',
         'characters': roster,
+        'namingLedger': ledger,
+        'reservedNames': list(reserved_names or []),
     }
 
 
@@ -4182,7 +4213,11 @@ def _normalize_provider_scenario_plan(payload: dict[str, Any]) -> dict[str, Any]
         name = str(item.get('name') or item.get('label') or '').strip()
         pressure = str(item.get('pressure') or item.get('threat') or item.get('agenda') or '').strip()
         if name or pressure:
-            fronts.append({'name': name or 'front', 'pressure': pressure or 'pressure pending'})
+            front = {'name': name or 'front', 'pressure': pressure or 'pressure pending'}
+            for key in ('ifPlayersAct', 'ifPlayersIgnore', 'invariantReason', 'factionInitiative', 'independentOfPlayers'):
+                if item.get(key) is not None and str(item.get(key) or '').strip() != '':
+                    front[key] = item.get(key)
+            fronts.append(front)
 
     beats = []
     for item in beats_raw[:8]:
@@ -4191,20 +4226,38 @@ def _normalize_provider_scenario_plan(payload: dict[str, Any]) -> dict[str, Any]
         label = str(item.get('label') or item.get('name') or '').strip()
         purpose = str(item.get('purpose') or item.get('effect') or item.get('text') or '').strip()
         if label or purpose:
-            beats.append({'label': label or 'beat', 'purpose': purpose or 'push the table toward a visible choice'})
+            beat = {'label': label or 'beat', 'purpose': purpose or 'push the table toward a visible choice'}
+            if item.get('consequence') is not None:
+                beat['consequence'] = deepcopy(item.get('consequence'))
+            if item.get('consequenceKind'):
+                beat['consequenceKind'] = str(item.get('consequenceKind'))
+            beats.append(beat)
 
     hooks = [str(item).strip() for item in hooks_raw[:8] if str(item).strip()]
     memory = [str(item).strip() for item in memory_raw[:8] if str(item).strip()]
+    region_refs = []
+    for item in list(row.get('regionPlaceRefs') or row.get('placeRefs') or row.get('focusPlaces') or [])[:8]:
+        if isinstance(item, dict):
+            token = str(item.get('id') or item.get('placeId') or item.get('name') or item.get('ref') or '').strip()
+        else:
+            token = str(item or '').strip()
+        if token:
+            region_refs.append(token)
+    approaches = [deepcopy(item) for item in list(row.get('openApproaches') or row.get('approaches') or [])[:8] if isinstance(item, dict) or str(item).strip()]
     plan = {
         'version': 'provider_scenario_plan_v1',
         'title': str(row.get('title') or '').strip(),
         'summary': str(row.get('summary') or row.get('premise') or '').strip(),
         'tone': str(row.get('tone') or '').strip(),
         'openingPressure': str(row.get('openingPressure') or row.get('opening') or '').strip(),
+        'openingLocation': str(row.get('openingLocation') or row.get('centralPlace') or row.get('primaryPlace') or '').strip(),
+        'regionPlaceRefs': region_refs,
+        'openApproaches': approaches,
         'fronts': fronts,
         'beats': beats,
         'npcHooks': hooks,
         'memorySeeds': memory,
+        'leadWeb': [deepcopy(item) for item in list(row.get('leadWeb') or [])[:6] if isinstance(item, dict)],
         'raw': row,
     }
     evidence_count = sum(1 for value in [plan['summary'], plan['openingPressure'], fronts, beats, hooks, memory] if bool(value))
@@ -4215,6 +4268,7 @@ def _normalize_provider_scenario_plan(payload: dict[str, Any]) -> dict[str, Any]
 
 def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     from branch_demo.play_contracts import character_brief_roster
+    from branch_demo.world_prep_contract import accepted_world_document, playable_region_for_prompt
     char_service.refresh_party_contract(state)
     content = state.get('content') if isinstance(state.get('content'), dict) else {}
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
@@ -4224,6 +4278,21 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     scenario = content.get('scenario') if isinstance(content.get('scenario'), dict) else {}
     cast = content.get('cast') if isinstance(content.get('cast'), dict) else {}
     local_plan = prepared.get('scenarioGenerationPlan') if isinstance(prepared.get('scenarioGenerationPlan'), dict) else {}
+    accepted_world = accepted_world_document(state) or {}
+    accepted_constraints = accepted_world.get('constraints') if isinstance(accepted_world.get('constraints'), dict) else {}
+    accepted_places = [
+        {
+            'id': str(p.get('id') or ''),
+            'name': str(p.get('name') or ''),
+            'kind': str(p.get('kind') or ''),
+            'summary': str(p.get('summary') or '')[:240],
+        }
+        for p in (accepted_world.get('places') or [])
+        if isinstance(p, dict) and str(p.get('id') or '').strip()
+    ][:16]
+    accepted_tech = ((accepted_world.get('categories') or {}).get('technologies') or {}) if isinstance(accepted_world.get('categories'), dict) else {}
+    accepted_geo = ((accepted_world.get('categories') or {}).get('geography') or {}) if isinstance(accepted_world.get('categories'), dict) else {}
+    launch_intent = deepcopy(config.get('launchIntent') or {})
     system = (
         'Tu es un architecte de scénario pour une table de jeu de rôle papier assistée par IA. '
         'Tu dois produire uniquement un objet JSON strict, court, sans markdown. '
@@ -4250,10 +4319,28 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'consequenceReferences': [{'family':'location_state','consequenceId':'stable-material-id','locationId':'an exact accepted campaignFrame location id','label':'readable mechanism name'}],
             'characterBriefs': [{'id': 'existing character id from charactersToPrepare', 'biography': '80-1600 characters: a concrete past event, a specific reason to be here and a relationship grounded in this world; respect the supplied profession and equipment', 'motivation': 'one distinct practical personal goal, no secret of another character'}],
         },
-        'world': {'id': world.get('id'), 'title': world.get('title'), 'summary': world.get('summary')},
+        'world': {
+            'id': world.get('id'),
+            'title': world.get('title'),
+            'summary': world.get('summary'),
+            'acceptedWorldId': accepted_world.get('worldId') or '',
+            'constraints': deepcopy(accepted_constraints),
+            'places': accepted_places,
+            'technologies': {
+                'summary': str(accepted_tech.get('summary') or '')[:400],
+                'entries': list(accepted_tech.get('entries') or [])[:8],
+            },
+            'geography': {
+                'summary': str(accepted_geo.get('summary') or '')[:600],
+                'entries': list(accepted_geo.get('entries') or [])[:12],
+            },
+            'playableRegion': playable_region_for_prompt(accepted_world),
+        },
         'ruleset': {'id': ruleset.get('id'), 'title': ruleset.get('title'), 'summary': ruleset.get('summary')},
         'ruleDoctrine': deepcopy((state.get('ruleSystem') or {}).get('gmDoctrine') or {}) if isinstance(state.get('ruleSystem'), dict) else {},
-        'launchIntent': deepcopy(config.get('launchIntent') or {}),
+        'launchIntent': launch_intent,
+        # Explicit activity for the scenario planner (romance etc.); does not redefine world physics.
+        'activityTypes': list(launch_intent.get('gameTypes') or []),
         'scenario': {'id': scenario.get('id'), 'title': scenario.get('title'), 'summary': scenario.get('summary')},
         'cast': {'id': cast.get('id'), 'title': cast.get('title'), 'summary': cast.get('summary')},
         'partyContract':deepcopy(prepared.get('partyIntegration') or {}),
@@ -4268,10 +4355,13 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'keep it playable for a tabletop group',
             'make recovery possible: no hidden dependency on unavailable tools',
             'avoid long prose',
+            'obey accepted world constraints (era, techLevel, magicLevel) and reference accepted place ids when locating scenes',
+            'respect activityTypes without rewriting the physical world laws',
             'begin with concrete daily activities, relationships and reasons to be here when the chosen opening is calm',
             'give NPCs different practical motives, concrete answers and actions; avoid endless ominous warnings or withholding every clue',
             'include at least two usable ways forward and consequences that change established facts rather than repeating pressure',
             'use only available character abilities and provide alternate routes when a specialist is absent',
+            'when world.playableRegion is present, use its link travel conditions and witnessFact as local facts the planner and GM can consult; do not invent a contradictory crossing',
             'Only when the objective really depends on a material condition: define its optional completionRequirements and consequenceReferences together. Use stable lowercase hyphenated IDs; reference accepted location IDs. A future reference is not an already established material fact. For open/social/exploration objectives omit both fields. Do not prescribe a single action or force participation.',
         ],
     }
@@ -4397,13 +4487,24 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
         'requiredJsonShape': {
             'pillars': ['core world pillar'],
             'invariants': ['must-remain-true fact'],
-            'factions': [{'name': 'faction', 'aim': 'aim', 'pressure': 'pressure'}],
-            'geography': ['place or route with dramatic use'],
+            'factions': [{'name': 'faction', 'agenda': 'agenda', 'pressure': 'pressure'}],
+            'geography': [{
+                'name': 'place name',
+                'pressure': 'local pressure',
+                'routes': [{'to': 'existing place name or unexplored label', 'distance': 'travel cost', 'unexplored': False}],
+            }],
             'historyBeats': ['historical beat that still matters'],
             'improvisationHooks': ['safe improvisation lever for the GM'],
             'contradictionsToWatch': ['tension the model should not flatten'],
         },
-        'hardConstraints': ['JSON only', 'respect existing title/id', 'prefer original ideas over template lists', 'do not invent player characters'],
+        'hardConstraints': [
+            'JSON only',
+            'respect existing title/id',
+            'prefer original ideas over template lists',
+            'do not invent player characters',
+            'use agenda (not aim) for faction purpose; legacy aim is still accepted when reading',
+            'route.to must name an existing place or set unexplored=true for a voluntary unknown destination',
+        ],
     }
     return system, json.dumps(user, ensure_ascii=False)
 
@@ -4415,12 +4516,13 @@ def _apply_provider_world_foundry_branch(state: dict[str, Any]) -> dict[str, Any
     if not str(cfg.get('provider') or '').strip() or not str(cfg.get('model') or '').strip():
         cfg = state.get('provider') if isinstance(state.get('provider'), dict) else {}
     if not str(cfg.get('provider') or '').strip() or not str(cfg.get('model') or '').strip():
-        return {'status': 'skipped', 'reason': 'no_provider_for_world_foundry'}
+        # Required foundry without a provider stays incomplete (opening must not treat this as done).
+        return {'status': 'incomplete', 'reason': 'no_provider_for_world_foundry'}
     system_prompt, user_prompt = _world_foundry_prompt_bundle(state)
     budget = _provider_call_budget(state, task_id='world_foundry', cfg=cfg)
     reservation = reserve_generation_call(state, phase='preGame', role='world_foundry', task_id='world_foundry', requested_tokens=int(budget.get('maxTokens') or 0))
     if not reservation.get('allowed'):
-        return {'status': 'budget_exhausted', 'reason': str(reservation.get('reason') or 'pregame_budget'), 'generationCost': deepcopy(reservation)}
+        return {'status': 'incomplete', 'reason': str(reservation.get('reason') or 'pregame_budget'), 'generationCost': deepcopy(reservation)}
     try:
         result = _call_chat_provider_with_budget(
             provider=str(cfg.get('provider') or ''),
@@ -4487,7 +4589,7 @@ def _apply_provider_creative_critique_branch(state: dict[str, Any], *, subject: 
     if not str(cfg.get('provider') or '').strip() or not str(cfg.get('model') or '').strip():
         cfg = state.get('provider') if isinstance(state.get('provider'), dict) else {}
     if not str(cfg.get('provider') or '').strip():
-        return {'status': 'skipped', 'reason': 'no_provider_for_creative_critique'}
+        return {'status': 'incomplete', 'reason': 'no_provider_for_creative_critique'}
     from branch_demo.role_context import role_system_prompt, build_role_context, format_role_context_for_prompt
     draft = proposal.get('providerWorldFoundry') or proposal.get('providerScenarioPlan') or proposal
     system_prompt = role_system_prompt(state, 'creative_critique')
@@ -4501,9 +4603,10 @@ def _apply_provider_creative_critique_branch(state: dict[str, Any], *, subject: 
         "Do not invent a new world; revise the given proposal."
     )
     budget = _provider_call_budget(state, task_id='creative_critique', cfg=cfg)
-    reservation = reserve_generation_call(state, phase='preGame', role='gm_presenter', task_id='creative_critique', requested_tokens=int(budget.get('maxTokens') or 0))
+    reservation = reserve_generation_call(state, phase='preGame', role='creative_critique', task_id='creative_critique', requested_tokens=int(budget.get('maxTokens') or 0))
     if not reservation.get('allowed'):
-        return {'status': 'skipped', 'reason': str(reservation.get('reason') or 'budget'), 'budget': deepcopy(budget)}
+        # Required critique without budget stays incomplete (not a silent skip).
+        return {'status': 'incomplete', 'reason': str(reservation.get('reason') or 'budget'), 'budget': deepcopy(budget), 'generationCost': deepcopy(reservation)}
     try:
         result = _call_chat_provider_with_budget(
             provider=str(cfg.get('provider') or ''),
@@ -4513,8 +4616,9 @@ def _apply_provider_creative_critique_branch(state: dict[str, Any], *, subject: 
             temperature=0.3,
             base_url=str(cfg.get('baseUrl') or ''),
             api_key_env=str(cfg.get('apiKeyEnv') or ''),
-            timeout_seconds=float(budget.get('timeoutSeconds') or 45),
-            max_tokens=int(budget.get('maxTokens') or 900),
+            budget=budget,
+            state=state,
+            task_id='creative_critique',
         )
         raw = str((result or {}).get('text') or '').strip()
         payload = json.loads(raw[raw.find('{'):raw.rfind('}')+1]) if '{' in raw and '}' in raw else {}
@@ -5028,18 +5132,120 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
     if task_id == 'world_context':
         world = content.get('world') if isinstance(content.get('world'), dict) else {}
         foundry = _apply_provider_world_foundry_branch(state)
+        foundry_status = str(foundry.get('status') or '')
+        # Required foundry without provider/budget/success stays incomplete; true not_required proceeds.
+        if foundry_status in {'failed_recoverable', 'incomplete', 'budget_exhausted', 'skipped'} and _world_foundry_provider_required(state):
+            artifact['effectApplied'] = False
+            artifact['summary'] = 'World foundry required step incomplete; session remains blocked until provider/budget recovery.'
+            artifact['facts'] = {
+                'status': foundry_status if foundry_status != 'skipped' else 'incomplete',
+                'reason': str(foundry.get('reason') or ''),
+                'worldId': str(world.get('id') or ''),
+                'worldFoundry': deepcopy(foundry),
+            }
+            connector['currentBinding'] = 'provider_failed_recoverable'
+            connector['fallback'] = 'none_until_provider_recovery'
+            connector['recoveryRequired'] = True
+            connector['bindingStatus'] = 'provider_failed_recoverable'
+            artifact['connector'] = connector
+            if isinstance(task, dict):
+                task['status'] = 'failed'
+                task['progress'] = 1.0
+                task['failedAt'] = now
+                task['failureReason'] = str(foundry.get('reason') or foundry_status)[:500]
+                task['recoverable'] = True
+                task['connector'] = deepcopy(connector)
+            tasks[str(task_id)] = artifact
+            store['tasks'] = tasks
+            store['updatedAt'] = now
+            events = store.get('events') if isinstance(store.get('events'), list) else []
+            events.append({'at': now, 'kind': 'preparation_effect_failed_recoverable', 'taskId': str(task_id), 'summary': artifact['summary']})
+            store['events'] = events[-80:]
+            state['preparationArtifacts'] = store
+            return True
         critique = _apply_provider_creative_critique_branch(state, subject='world_foundry', proposal=foundry)
+        critique_status = str(critique.get('status') or '')
+        if critique_status in {'failed_recoverable', 'incomplete', 'skipped'} and _creative_critique_provider_required(state):
+            artifact['effectApplied'] = False
+            artifact['summary'] = 'Creative critique required step incomplete; session remains blocked until provider/budget recovery.'
+            artifact['facts'] = {
+                'status': critique_status if critique_status != 'skipped' else 'incomplete',
+                'reason': str(critique.get('reason') or ''),
+                'worldId': str(world.get('id') or ''),
+                'worldFoundry': deepcopy(foundry),
+                'creativeCritique': deepcopy(critique),
+            }
+            connector['currentBinding'] = 'provider_failed_recoverable'
+            connector['fallback'] = 'none_until_provider_recovery'
+            connector['recoveryRequired'] = True
+            connector['bindingStatus'] = 'provider_failed_recoverable'
+            artifact['connector'] = connector
+            if isinstance(task, dict):
+                task['status'] = 'failed'
+                task['progress'] = 1.0
+                task['failedAt'] = now
+                task['failureReason'] = str(critique.get('reason') or critique_status)[:500]
+                task['recoverable'] = True
+                task['connector'] = deepcopy(connector)
+            tasks[str(task_id)] = artifact
+            store['tasks'] = tasks
+            store['updatedAt'] = now
+            events = store.get('events') if isinstance(store.get('events'), list) else []
+            events.append({'at': now, 'kind': 'preparation_effect_failed_recoverable', 'taskId': str(task_id), 'summary': artifact['summary']})
+            store['events'] = events[-80:]
+            state['preparationArtifacts'] = store
+            return True
+        # Reuse existing prep DAG: accept distinct world artefacts (no parallel orchestrator).
+        from branch_demo.world_prep_contract import materialize_world_artifacts_for_session
+        world_prep = materialize_world_artifacts_for_session(state, seed=int(state.get('seed') or 0))
+        if not world_prep.get('worldReady'):
+            artifact['effectApplied'] = False
+            artifact['summary'] = 'World preparation artefacts incomplete; opening remains blocked.'
+            artifact['facts'] = {
+                'status': 'incomplete',
+                'reason': 'world_prep_not_ready',
+                'worldId': str(world.get('id') or ''),
+                'worldFoundry': deepcopy(foundry),
+                'creativeCritique': deepcopy(critique),
+                'worldPrep': deepcopy(world_prep.get('readiness') or {}),
+            }
+            connector['currentBinding'] = 'world_prep_incomplete'
+            connector['fallback'] = 'none_until_world_artefacts_accepted'
+            connector['recoveryRequired'] = True
+            connector['bindingStatus'] = 'world_prep_incomplete'
+            artifact['connector'] = connector
+            if isinstance(task, dict):
+                task['status'] = 'failed'
+                task['progress'] = 1.0
+                task['failedAt'] = now
+                task['failureReason'] = 'world_prep_not_ready'
+                task['recoverable'] = True
+                task['connector'] = deepcopy(connector)
+            tasks[str(task_id)] = artifact
+            store['tasks'] = tasks
+            store['updatedAt'] = now
+            events = store.get('events') if isinstance(store.get('events'), list) else []
+            events.append({'at': now, 'kind': 'preparation_effect_incomplete', 'taskId': str(task_id), 'summary': artifact['summary']})
+            store['events'] = events[-80:]
+            state['preparationArtifacts'] = store
+            return True
         artifact['summary'] = 'World pack projected into launch runtime.' + (
             ' World foundry provider enrichment applied.' if foundry.get('status') == 'provider_enriched' else ''
         ) + (
             ' Creative critique revised the foundry proposal.' if critique.get('status') == 'provider_revised' else ''
-        )
+        ) + ' World prep artefacts accepted.'
         artifact['facts'] = {
             'worldId': str(world.get('id') or ''),
             'title': str(world.get('title') or ''),
             'summaryChars': len(str(world.get('summary') or '')),
             'worldFoundry': deepcopy(foundry),
             'creativeCritique': deepcopy(critique),
+            'worldPrep': {
+                'worldId': str((world_prep.get('world') or {}).get('worldId') or ''),
+                'acceptedSteps': list(world_prep.get('acceptedSteps') or []),
+                'characterCount': len(((world_prep.get('world') or {}).get('characters') or [])),
+                'placeCount': len(((world_prep.get('world') or {}).get('places') or [])),
+            },
         }
     elif task_id == 'rules_context':
         rules = content.get('ruleset') if isinstance(content.get('ruleset'), dict) else {}
@@ -5073,7 +5279,41 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             return True
         plan = prepared.get('scenarioGenerationPlan') if isinstance(prepared.get('scenarioGenerationPlan'), dict) else {}
         provider_overlay = prepared.get('providerScenarioPlan') if isinstance(prepared.get('providerScenarioPlan'), dict) else {}
-        artifact['summary'] = 'Scenario plan checkpointed through provider branch.' if provider_overlay else 'Scenario plan checkpointed through local/human bootstrap branch.'
+        from branch_demo.world_prep_contract import materialize_scenario_artifact_for_session
+        scenario_prep = materialize_scenario_artifact_for_session(state, seed=int(state.get('seed') or 0) + 17)
+        if not scenario_prep.get('scenarioReady'):
+            artifact['effectApplied'] = False
+            artifact['summary'] = 'Scenario dossier incomplete; opening remains blocked until artefacts are accepted.'
+            artifact['facts'] = {
+                'status': 'incomplete',
+                'reason': 'scenario_prep_not_ready',
+                'providerStatus': str(branch.get('status') or 'local_bootstrap'),
+                'scenarioPrep': deepcopy(scenario_prep.get('readiness') or {}),
+            }
+            connector['currentBinding'] = 'scenario_prep_incomplete'
+            connector['fallback'] = 'none_until_scenario_dossier_accepted'
+            connector['recoveryRequired'] = True
+            connector['bindingStatus'] = 'scenario_prep_incomplete'
+            artifact['connector'] = connector
+            if isinstance(task, dict):
+                task['status'] = 'failed'
+                task['progress'] = 1.0
+                task['failedAt'] = now
+                task['failureReason'] = 'scenario_prep_not_ready'
+                task['recoverable'] = True
+                task['connector'] = deepcopy(connector)
+            tasks[str(task_id)] = artifact
+            store['tasks'] = tasks
+            store['updatedAt'] = now
+            events = store.get('events') if isinstance(store.get('events'), list) else []
+            events.append({'at': now, 'kind': 'preparation_effect_incomplete', 'taskId': str(task_id), 'summary': artifact['summary']})
+            store['events'] = events[-80:]
+            state['preparationArtifacts'] = store
+            return True
+        artifact['summary'] = (
+            'Scenario plan checkpointed through provider branch.' if provider_overlay
+            else 'Scenario plan checkpointed through local/human bootstrap branch.'
+        ) + ' Scenario dossier accepted.'
         artifact['facts'] = {
             'hasPlan': bool(plan),
             'providerStatus': str(branch.get('status') or 'local_bootstrap'),
@@ -5082,6 +5322,11 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             'beatCount': len(provider_overlay.get('beats') or []) if provider_overlay else 0,
             'momentFamilyCount': len(plan.get('momentFamilies') or {}) if isinstance(plan.get('momentFamilies'), dict) else 0,
             'preferredPatternId': str((prepared.get('compiledScenePosture') or {}).get('preferredPatternId') or '') if isinstance(prepared.get('compiledScenePosture'), dict) else '',
+            'scenarioPrep': {
+                'scenarioId': str((scenario_prep.get('scenario') or {}).get('scenarioId') or ''),
+                'worldId': str((scenario_prep.get('scenario') or {}).get('worldId') or ''),
+                'castCount': len((scenario_prep.get('scenario') or {}).get('castCharacterIds') or []),
+            },
         }
         connector['currentBinding'] = str(branch.get('status') or connector.get('currentBinding') or '')
         connector['fallback'] = 'local_bootstrap_only_when_provider_not_required'
@@ -5114,6 +5359,29 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             state['preparationArtifacts'] = store
             return True
         provider_cast = prepared.get('providerNpcCast') if isinstance(prepared.get('providerNpcCast'), dict) else {}
+        # Fold cast into the durable layer readers use (reusable baseline or campaign overlays).
+        from branch_demo.world_campaign_layers import persist_npc_cast_enrichment
+        from branch_demo.world_prep_contract import (
+            accepted_world_document,
+            enrich_world_from_session_actors,
+            ensure_world_prep_store,
+            sync_accepted_scenario_after_cast,
+        )
+        world_doc = accepted_world_document(state)
+        store_wp = ensure_world_prep_store(state)
+        cast_persist: dict[str, Any] = {}
+        if isinstance(world_doc, dict):
+            synced = enrich_world_from_session_actors(world_doc, state, seed=int(state.get('seed') or 0) + 281)
+            cast_persist = persist_npc_cast_enrichment(state, synced, source='npc_and_cast')
+            effective = cast_persist.get('world') if isinstance(cast_persist.get('world'), dict) else synced
+            store_wp = ensure_world_prep_store(state)
+            scenario_doc = store_wp.get('acceptedScenario') if isinstance(store_wp.get('acceptedScenario'), dict) else None
+            if isinstance(scenario_doc, dict):
+                store_wp['acceptedScenario'] = sync_accepted_scenario_after_cast(
+                    scenario_doc, effective, provider_cast if provider_cast else None
+                )
+                store_wp['updatedAt'] = now
+                state['worldPrep'] = store_wp
         artifact['summary'] = 'Cast checkpointed through provider branch.' if provider_cast else 'Cast checkpointed through local/disabled NPC bootstrap branch.'
         artifact['facts'] = {
             'humans': len(actors.get('humans') or []),
@@ -5122,6 +5390,10 @@ def _apply_async_preparation_task_effect(state: dict[str, Any], task_id: str, ta
             'providerStatus': str(branch.get('status') or 'local_bootstrap'),
             'providerNpcUpdates': len(provider_cast.get('npcUpdates') or []) if provider_cast else 0,
             'providerCastNotes': len(provider_cast.get('castNotes') or []) if provider_cast else 0,
+            'castPersistScope': cast_persist.get('scope'),
+            'castOverlayCount': cast_persist.get('overlayCount'),
+            'acceptedWorldCharacterCount': len((accepted_world_document(state) or {}).get('characters') or []),
+            'acceptedScenarioCastCount': len((((state.get('worldPrep') or {}).get('acceptedScenario') or {}).get('castCharacterIds') or [])),
         }
         connector['currentBinding'] = str(branch.get('status') or connector.get('currentBinding') or '')
         connector['fallback'] = 'local_bootstrap_only_when_provider_not_required'
@@ -9814,7 +10086,15 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     custom_scenario = config.get('customScenario') if isinstance(config.get('customScenario'), dict) else None
     custom_prompt_bundle = config.get('customPromptBundle') if isinstance(config.get('customPromptBundle'), dict) else {}
 
-    launch_intent = normalize_launch_intent(config)
+    # Resolve an explicit world pack before intent normalization so pack compatibility
+    # metadata can fill unset setting/era defaults. An explicit table settingGenre wins
+    # (intentional hybrids remain possible).
+    world = None
+    if config.get('worldId') or custom_world is not None:
+        world = resolve_or_inline_selection(
+            'worlds', chosen_id=config.get('worldId'), custom_payload=custom_world, rng=rng,
+        )
+    launch_intent = normalize_launch_intent(config, pack=world)
     # The explicit creation mode wins over old browser drafts. World/rules/cast
     # remain usable constraints, but a saved scenario must not silently replace
     # the new scenario the host asked us to generate.
@@ -9823,10 +10103,11 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
         config['scenarioId'] = ''
         config['customScenario'] = None
         custom_scenario = None
-    if auto_generate and not config.get('worldId') and custom_world is None:
-        world = generate_world_from_minimal_intent(launch_intent, seed=seed, language=_normalize_language(config.get('language')))
-    else:
-        world = (resolve_or_inline_selection('worlds', chosen_id=config.get('worldId'), custom_payload=custom_world, rng=rng) if config.get('worldId') or custom_world is not None else campaign_frame.default_pack('worlds', launch_intent['settingGenre'], randomize=randomize, rng=rng))
+    if world is None:
+        if auto_generate and not config.get('worldId') and custom_world is None:
+            world = generate_world_from_minimal_intent(launch_intent, seed=seed, language=_normalize_language(config.get('language')))
+        else:
+            world = campaign_frame.default_pack('worlds', launch_intent['settingGenre'], randomize=randomize, rng=rng)
     effective_ruleset_id = str(config.get('rulesetId') or '')
     if not effective_ruleset_id and custom_ruleset is None:
         effective_ruleset_id = recommended_ruleset_id(launch_intent)
@@ -9886,15 +10167,35 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
 
     npc_enabled = bool(config.get('npcEnabled', True))
     npc_density = str(config.get('npcDensity') or 'normal')
+    # Lot21: no arbitrary population ceiling. npcDensity prefers deep-sim count;
+    # ordinary roster entries remain available beyond that preference.
+    from branch_demo.ordinary_npc import initial_deep_sim_preference
     if requested_npcs is not None:
-        active_npcs = _normalize_generated_actor_rows(requested_npcs, actor_kind='npc', ruleset_pack=ruleset, shared_inventory=shared_inventory)[:8]
+        active_npcs = _normalize_generated_actor_rows(
+            requested_npcs, actor_kind='npc', ruleset_pack=ruleset, shared_inventory=shared_inventory,
+        )
+        active_npcs = enrich_npc_rows_with_histories(
+            world_pack=world, scenario_pack=scenario, rows=active_npcs, seed=seed + 281,
+        )
     else:
         active_npcs = _build_npcs(world, scenario, npc_enabled, npc_density, ruleset, shared_inventory, seed=seed)
-        desired_npc_count = {'off': 0, 'low': 1, 'normal': 2, 'high': 4}.get(npc_density, 2) if npc_enabled else 0
-        if len(active_npcs) < desired_npc_count:
-            generated_npcs = generate_characters(world_pack=world, ruleset_pack=ruleset, count=desired_npc_count - len(active_npcs), role_type='npc', seed=seed + 181)
-            active_npcs.extend(_normalize_generated_actor_rows(generated_npcs, actor_kind='npc', ruleset_pack=ruleset, shared_inventory=shared_inventory))
-        active_npcs = enrich_npc_rows_with_histories(world_pack=world, scenario_pack=scenario, rows=active_npcs[:8], seed=seed + 281)
+        desired_deep = initial_deep_sim_preference(npc_density) if npc_enabled else 0
+        deep_now = sum(
+            1 for row in active_npcs
+            if str((row.get('ordinaryNpc') or {}).get('simulationTier') or '') != 'figure'
+            and str(row.get('actorImportance') or '') != 'ordinary'
+        )
+        if deep_now < desired_deep:
+            generated_npcs = generate_characters(
+                world_pack=world, ruleset_pack=ruleset,
+                count=desired_deep - deep_now, role_type='npc', seed=seed + 181,
+            )
+            extra = _normalize_generated_actor_rows(
+                generated_npcs, actor_kind='npc', ruleset_pack=ruleset, shared_inventory=shared_inventory,
+            )
+            active_npcs.extend(enrich_npc_rows_with_histories(
+                world_pack=world, scenario_pack=scenario, rows=extra, seed=seed + 281,
+            ))
 
     gm_mode = str(config.get('gmMode') or 'ai_gm')
     staged_launch = bool(config.get('stagedLaunch', False) or config.get('launchPreparationMode'))
@@ -11750,11 +12051,38 @@ def get_game_view(session_id: str, *, actor_id: str = '', seat_id: str = '') -> 
     return response
 
 
+
+def open_next_campaign_scenario_for_session(
+    session_id: str,
+    *,
+    seed: int = 0,
+    title: str = '',
+) -> dict[str, Any]:
+    """Public table path: open the next campaign scenario from current continuity."""
+    bundle = get_game_session(session_id)
+    state = deepcopy(bundle['state'])
+    from branch_demo.world_campaign_layers import open_next_campaign_scenario
+    result = open_next_campaign_scenario(state, seed=seed, title=title)
+    _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    return {
+        'sessionId': session_id,
+        'projectId': bundle['projectId'],
+        'projectName': bundle['projectName'],
+        'state': state,
+        **result,
+    }
+
+
 def save_game_session(session_id: str, *, slot_name: str, note: str = '') -> dict[str, Any]:
     bundle = get_game_session(session_id)
     state = deepcopy(bundle['state'])
     state.setdefault('meta', {})
     state['meta']['currentSaveSlot'] = slot_name
+    try:
+        from branch_demo.world_campaign_layers import attach_world_version_to_save_meta
+        attach_world_version_to_save_meta(state)
+    except Exception:
+        pass
     state['memoryProjectId'] = fork_project_memory(memory_scope(state))
     if note.strip():
         _append_history(state, _history_event('system', 'Archivist', f'Save slot “{slot_name}” created. {note.strip()}'))
@@ -12309,6 +12637,11 @@ def advance_lobby_phase(session_id: str, *, manager_code: str, phase: str) -> di
         if bool(async_summary.get('enabled')) and int(async_summary.get('blockingCount') or 0) > 0:
             running = ', '.join(async_summary.get('runningLabels') or async_summary.get('nextQueuedLabels') or [])
             raise ValueError(f'Préparation asynchrone encore en cours avant la première scène: {running or "tâches bloquantes"}.')
+        if bool(async_summary.get('enabled')):
+            from branch_demo.world_prep_contract import world_prep_opening_blockers
+            world_blockers = world_prep_opening_blockers(state)
+            if world_blockers:
+                raise ValueError('Ouverture en attente : ' + ' ; '.join(world_blockers) + '.')
     if phase in {'world_vote', 'rules_vote', 'character_build'} and phase != str((state.get('lobby') or {}).get('phase')):
         state.setdefault('lobby', {})['ready'] = {}
     _set_lobby_phase(state, phase)
@@ -12894,6 +13227,16 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
     if isinstance(resolved_roll,dict):char_rules.attach_roll(resolved_roll,(arbitration_decision or {}).get('suggestedRoll'))
     social_resolution_frame = ((arbitration_decision or {}).get('socialResolutionFrame')) if isinstance(arbitration_decision, dict) else None
     social_resolution_details = None
+    pop_pre = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else {}
+    # Population acts (seek / ask / commitment / practice) are resolved by footing & continuity, not a prior contested roll.
+    _POP_KINDS = {
+        'seek_contact', 'ask_info', 'consult_or_exercise', 'request_commitment', 'promise',
+        'refusal_or_abstention', 'practice_shift',
+    }
+    if pop_pre.get('kind') in _POP_KINDS:
+        resolved_action_hint = 'freeform'
+        requested_roll = None
+        social_resolution_frame = None
     if isinstance(social_resolution_frame, dict) and isinstance(resolved_roll, dict):
         resolution, social_resolution_details = _resolve_social_opposed_turn(state, actor=actor, target_actor_id=str(target_actor_id or ((social_resolution_frame.get('defenseProfile') or {}).get('actorId') or '')), resolved_roll=resolved_roll, social_frame=social_resolution_frame, request_id=request_id, human_defense=social_defense)
     else:
@@ -12945,6 +13288,37 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
         advance_world_time(state, minutes=rest_minutes, reason='repos déclaré', source='player_action')
         state['lastResourceReceipt']['minutesElapsed'] = rest_minutes
 
+    # Population seek / ask / commitment / practice (skip if submit_action already applied this declaration).
+    pop_act = state.get('lastPopulationAct') if isinstance(state.get('lastPopulationAct'), dict) else None
+    from branch_demo.inhabited_region import apply_player_population_act, _detect_population_act_kind, population_act_key
+    _pending_kind = _detect_population_act_kind(str(text or '') or str((player_intent or {}).get('text') or ''))
+    _pending_key = population_act_key(
+        actor_id=str(actor_id or ''),
+        kind=_pending_kind,
+        text=str((player_intent or {}).get('text') or text or ''),
+        command_id=str((player_intent or {}).get('commandId') or ''),
+    ) if _pending_kind else ''
+    already = bool(
+        pop_act and _pending_key and str(pop_act.get('actKey') or '') == _pending_key
+    ) or bool(
+        pop_act and (
+            str(pop_act.get('requestText') or '') == str((player_intent or {}).get('text') or text or '')
+            or str(pop_act.get('causingAct') or '') == str((player_intent or {}).get('text') or text or '')
+        ) and str(pop_act.get('actorId') or '') in {'', str(actor_id or '')}
+    )
+    if not already:
+        try:
+            pop_act = apply_player_population_act(
+                state,
+                text=str((player_intent or {}).get('text') or text or ''),
+                actor_id=str(actor_id or ''),
+                command_id=str((player_intent or {}).get('commandId') or ''),
+            )
+            if isinstance(pop_act, dict):
+                state['lastPopulationAct'] = pop_act
+        except Exception:
+            pop_act = pop_act if isinstance(pop_act, dict) else None
+
     if social_defense is not None:
         outcome = {'success':'réussite', 'critical success':'réussite critique', 'mixed success':'réussite partielle', 'failure':'échec'}.get(resolution.outcome, resolution.outcome)
         target_name = _resolve_actor_name(state, target_actor_id)
@@ -12960,6 +13334,52 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
             resolution=resolution,
             deterministic_exposition_available=(isinstance(social_resolution_details, dict) or not _is_social_action_kind(str(resolution.action_kind or ''))),
         )
+        # Engine decision is authoritative for population outcomes — provider text must not contradict it.
+        if isinstance(pop_act, dict) and pop_act.get('publicHint'):
+            hint = str(pop_act.get('publicHint') or '').strip()
+            kind = str(pop_act.get('kind') or '')
+            decision = str(pop_act.get('decision') or pop_act.get('outcome') or '')
+            gm_low = str(gm_text or '').casefold()
+            contradicts = False
+            if kind in {'refusal_or_abstention'} or decision in {'abstain', 'no_commitment', 'refused'}:
+                contradicts = any(tok in gm_low for tok in (
+                    's’engage', "s'engage", 'promet', 'accepte', 'commits', 'promise',
+                ))
+            elif kind in {'ask_info', 'consult_or_exercise'}:
+                contradicts = any(tok in gm_low for tok in (
+                    'pratique collective change', 'liste ouverte', 'practice changes',
+                ))
+            elif kind in {'request_commitment', 'promise', 'practice_shift'} and decision in {
+                'initiative', 'initiative_only',
+            }:
+                contradicts = any(tok in gm_low for tok in (
+                    's’engage', "s'engage", 'pratique collective change', 'commits',
+                    'accepte et',
+                ))
+            elif kind in {'request_commitment', 'promise'} and decision in {'accept', 'accepted', 'private_commitment'}:
+                contradicts = any(tok in gm_low for tok in (
+                    'refuse', 'aucun engagement', 'n’obtient', "n'obtient", 'no commitment',
+                ))
+            if hint and (
+                contradicts
+                or not str(gm_text or '').strip()
+                or str(gm_text or '').strip() in {'La routine du lieu continue.', 'The local routine continues.'}
+                or kind in {
+                    'seek_contact', 'ask_info', 'consult_or_exercise', 'request_commitment', 'promise',
+                    'refusal_or_abstention', 'practice_shift',
+                }
+            ):
+                # Prefer engine-established facts; keep provider colour only when it agrees.
+                if contradicts or kind in {
+                    'ask_info', 'consult_or_exercise', 'request_commitment', 'promise',
+                    'refusal_or_abstention', 'practice_shift',
+                }:
+                    gm_text = hint
+                elif kind == 'seek_contact' and pop_act.get('characterName'):
+                    if hint.casefold() not in gm_low:
+                        gm_text = f"{hint}\n{gm_text}".strip() if str(gm_text or '').strip() else hint
+                elif hint.casefold() not in gm_low:
+                    gm_text = hint
     suggested_resolution = resolution
     resolution = _resolution_after_gm_ruling(resolution, gm_ruling)
     record_gm_beat(state, text=gm_text, action_text=text, resolution=resolution)
@@ -14984,6 +15404,13 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
             structured_clarity_bypass = True
             existing_clarification['pending'] = None
             existing_clarification['status'] = 'accepted'
+    # Population acts (seek / ask / commitment / practice) are engine-footed: a short
+    # natural phrasing with « ici » must not freeze the table on a semantic-check
+    # that collapses to « répéter » when the provider is paused/unavailable.
+    from branch_demo.inhabited_region import _detect_population_act_kind
+    _population_kind_for_clarity = _detect_population_act_kind(str(original_text or ''))
+    if _population_kind_for_clarity:
+        structured_clarity_bypass = True
     if structured_clarity_bypass or (explicit_expression_class in {'table_talk','roleplay_utterance'} and pending_clarification and pending_clarification.get('sourceActorId') != actor_id):
         clarification = {
             'applies': False,
@@ -14991,7 +15418,11 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
             'contextualizedText': original_text,
             'originalText': original_text,
             'public': public_clarification_runtime(_ensure_clarification_runtime(state), viewer_actor_id=actor_id),
-            'reason': 'explicit_structured_action_is_mechanically_clear',
+            'reason': (
+                f'population_act_{_population_kind_for_clarity}_is_mechanically_clear'
+                if _population_kind_for_clarity
+                else 'explicit_structured_action_is_mechanically_clear'
+            ),
         }
     else:
         clarification = _process_recipient_clarification(
@@ -15017,6 +15448,75 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     player_intent['text'] = original_text
     player_intent['inputUnderstanding'] = deepcopy(clarification.get('public') or {}) if bool(clarification.get('applies')) else {'status': 'not_required'}
     state['lastArbitrationDecision'] = deepcopy(arbitration_decision)
+    # Establish population contact / ask / commitment / practice before any roll gate — identities are engine-owned.
+    from branch_demo.inhabited_region import apply_player_population_act, _detect_population_act_kind
+    _pop_kind = _detect_population_act_kind(str(original_text or text or ''))
+    early_pop = None
+    if _pop_kind:
+        early_pop = apply_player_population_act(
+            state,
+            text=str(original_text or text or ''),
+            actor_id=actor_id,
+            command_id=str(payload.get('commandId') or player_intent.get('commandId') or ''),
+        )
+        if isinstance(early_pop, dict):
+            state['lastPopulationAct'] = early_pop
+            player_intent['populationAct'] = {
+                'kind': early_pop.get('kind'),
+                'outcome': early_pop.get('outcome'),
+                'decision': early_pop.get('decision'),
+                'characterId': early_pop.get('characterId'),
+                'characterName': early_pop.get('characterName'),
+                'actKey': early_pop.get('actKey'),
+            }
+            # Population footing is resolved by the engine, not by a prior contested roll.
+            if early_pop.get('kind') in {
+                'seek_contact', 'ask_info', 'consult_or_exercise', 'request_commitment', 'promise',
+                'refusal_or_abstention', 'practice_shift',
+            }:
+                arbitration_decision = deepcopy(arbitration_decision)
+                arbitration_decision['status'] = 'allowed'
+                arbitration_decision['mediation'] = str(early_pop.get('publicHint') or arbitration_decision.get('mediation') or '')
+                arbitration_decision['populationDecision'] = {
+                    'kind': early_pop.get('kind'),
+                    'outcome': early_pop.get('outcome'),
+                    'decision': early_pop.get('decision'),
+                    'publicHint': early_pop.get('publicHint'),
+                }
+                suggested_roll = arbitration_decision.get('suggestedRoll') if isinstance(arbitration_decision.get('suggestedRoll'), dict) else {}
+                suggested_roll_id = str(suggested_roll.get('id') or suggested_roll.get('requestId') or '')
+                arbitration_decision.pop('suggestedRoll', None)
+                state['lastArbitrationDecision'] = deepcopy(arbitration_decision)
+                resolved_action_hint_override = 'freeform'
+                # Drop only rolls for this declaration (command / suggested); keep unrelated pending rolls.
+                try:
+                    pending_rows = _pending_roll_requests(state)
+                    cmd = str(payload.get('commandId') or player_intent.get('commandId') or '')
+                    act_key = str(early_pop.get('actKey') or '')
+
+                    def _related_to_this_act(row: dict) -> bool:
+                        if str(row.get('actorId') or '') != str(actor_id or ''):
+                            return False
+                        if cmd and str(row.get('commandId') or '') == cmd:
+                            return True
+                        if act_key and str(row.get('actKey') or row.get('requestId') or '') == act_key:
+                            return True
+                        if suggested_roll_id and str(row.get('id') or row.get('requestId') or '') == suggested_roll_id:
+                            return True
+                        return False
+
+                    pending_rows[:] = [
+                        row for row in pending_rows
+                        if not isinstance(row, dict) or not _related_to_this_act(row)
+                    ]
+                except Exception:
+                    pass
+            else:
+                resolved_action_hint_override = ''
+        else:
+            resolved_action_hint_override = ''
+    else:
+        resolved_action_hint_override = ''
     if bool(reaction_window.get('open')) and bool(arbitration_decision.get('mechanicalIntent', True)):
         raise ValueError('reaction window is open; resolve or skip the reaction before the next action')
 
@@ -15029,7 +15529,13 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
         return {'sessionId': session_id, 'projectId': bundle['projectId'], 'projectName': bundle['projectName'], 'state': state}
 
-    if actor_type == 'human' and any(r.get('actorId') == actor_id for r in _pending_roll_requests(state)):
+    # Population footing (seek / consult / ask / practice) may proceed while an unrelated
+    # pending roll for the same actor still waits — only clear rolls tied to this declaration.
+    _pop_resolved = isinstance(early_pop, dict) and early_pop.get('kind') in {
+        'seek_contact', 'ask_info', 'consult_or_exercise', 'request_commitment', 'promise',
+        'refusal_or_abstention', 'practice_shift',
+    }
+    if actor_type == 'human' and not _pop_resolved and any(r.get('actorId') == actor_id for r in _pending_roll_requests(state)):
         raise ValueError('Votre tentative attend un jet. Lancez les dés sur le plateau, ou retirez-la avec « Tour fini ». Vous pouvez toujours parler ou poser une question privée.')
     from branch_demo.social_opposition import pending as pending_oppositions
     if pending_oppositions(state):
@@ -15143,7 +15649,20 @@ def submit_action(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         return {'sessionId': session_id, 'projectId': bundle['projectId'], 'projectName': bundle['projectName'], 'state': state, 'request': request_row}
 
     legality = arbitration_decision.get('actionLegality') if isinstance(arbitration_decision.get('actionLegality'), dict) else None
-    _apply_action_resolution(state, actor_id=actor_id, text=text, display_text=original_text, requested_roll=requested_roll, explicit_action_id=explicit_action_id or str((legality or {}).get('actionId') or ''), resolved_action_hint=str(player_intent.get('resolvedActionId') or explicit_action_id or ''), target_actor_id=target_actor_id, legality=legality, arbitration_decision=arbitration_decision, player_intent=player_intent, ai_response_context=submission_ai_context if actor_type == 'ai' else None)
+    _apply_action_resolution(
+        state,
+        actor_id=actor_id,
+        text=text,
+        display_text=original_text,
+        requested_roll=None if resolved_action_hint_override else requested_roll,
+        explicit_action_id=explicit_action_id or str((legality or {}).get('actionId') or ''),
+        resolved_action_hint=str(resolved_action_hint_override or player_intent.get('resolvedActionId') or explicit_action_id or ''),
+        target_actor_id=target_actor_id,
+        legality=legality,
+        arbitration_decision=arbitration_decision,
+        player_intent=player_intent,
+        ai_response_context=submission_ai_context if actor_type == 'ai' else None,
+    )
     _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
     return {'sessionId': session_id, 'projectId': bundle['projectId'], 'projectName': bundle['projectName'], 'state': state}
 
@@ -25222,7 +25741,13 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
         )
         return fallback_text, 'engine_resolved_effect_fallback', default_ruling
     fallback_text = _minimum_continuity_text_from_state(state, anchor=continuity_anchor, failure_reason=fallback_reason)
-    if fallback_reason == 'Destination absente ou imprécise.':
+    if 'Passage indisponible' in str(fallback_reason or ''):
+        fallback_text = (
+            f"{fallback_reason} Votre personnage reste à sa position actuelle ; le passage fermé n’est pas traversé."
+            if _is_french(state) else
+            f"{fallback_reason} Your character stays at the current position; the closed passage is not crossed."
+        )
+    elif fallback_reason == 'Destination absente ou imprécise.':
         fallback_text = ('Le lieu que vous désignez ne permet pas de confirmer votre destination. Précisez le lieu ou le repère visé avant de poursuivre. Votre personnage reste à sa position actuelle ; votre demande est conservée.' if _is_french(state) else
                          'The place you refer to does not identify a confirmed destination. Specify the place or landmark before proceeding. Your character stays at the current position and your request is saved.')
     _record_runtime_fault_event(

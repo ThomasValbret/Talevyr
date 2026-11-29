@@ -40,6 +40,13 @@ def launch_workflow(state: dict[str, Any]) -> dict[str, Any]:
     ]
     blockers = [TASK_LABELS.get(k, 'Préparation complémentaire') for k in required
                 if str((tasks.get(k) or {}).get('status') or '') not in DONE]
+    # Accepted world/scenario artefacts gate opening on the staged prep path.
+    if bool((state.get('asyncPreparation') or {}).get('enabled')):
+        try:
+            from branch_demo.world_prep_contract import world_prep_opening_blockers
+            blockers.extend(world_prep_opening_blockers(state))
+        except Exception:
+            pass
     if wait_players and joined < expected:
         blockers.append(f'{expected - joined} joueur(s) à accueillir')
     if wait_players and ready_count < expected:

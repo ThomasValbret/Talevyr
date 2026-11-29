@@ -1,0 +1,11 @@
+[
+  {
+    "declaration": "Je demande à Sera Quill si mon nom est sur la liste d’invitation du conseil.",
+    "public": "Au quai, Sera Quill lève les yeux du registre. Sera Quill consulte le registre d’invitation : votre nom figure pour la fenêtre de 37 minutes vers The Mirrorglass Habitat."
+  },
+  {
+    "declaration": "Je pars vers The Mirrorglass Habitat.",
+    "public": "Le conseil a ouvert la fenêtre de 37 minutes. Vous arrivez à The Mirrorglass Habitat.",
+    "location": "The Mirrorglass Habitat"
+  }
+]

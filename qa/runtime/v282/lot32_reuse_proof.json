@@ -1,0 +1,606 @@
+{
+  "campaignA": {
+    "version": "world.voidfront-mesh.ec3a714566@35aff2d40c944bbd",
+    "contentBefore": {
+      "title": "Voidfront Mesh",
+      "seed": null,
+      "places": [
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "name": "Baie Fliel",
+          "populationMagnitude": 45,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "name": "Baie Mesfreis",
+          "populationMagnitude": 3,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "name": "Relais de Tonstoull",
+          "populationMagnitude": 8,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "name": "Spire Mesfreis",
+          "populationMagnitude": 20,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-start-burn-scar-.a95ef2acd9",
+          "name": "Burn Scar Relay",
+          "populationMagnitude": 8,
+          "writtenCount": 0
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-start-ganymede-d.6447734c4e",
+          "name": "Ganymede Dock Nine",
+          "populationMagnitude": 8,
+          "writtenCount": 0
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-start-the-mirror.1797ed680e",
+          "name": "The Mirrorglass Habitat",
+          "populationMagnitude": 3,
+          "writtenCount": 0
+        }
+      ],
+      "inhabitants": [
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-dr-ilex-mora.4efd5265fb",
+          "name": "Dr. Ilex Mora",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "occupation": "courtier de bifurcation"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-diplomat.6adb6361c9",
+          "name": "Triea Jorkmith-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "occupation": "diplomate"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-diplomat.6e4802f58d",
+          "name": "Noayn Mesfreis-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "occupation": "diplomate"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-engineer.7586801d6b",
+          "name": "Mien Zerkvrau",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "occupation": "ingénieur"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-engineer.9b4bda8b59",
+          "name": "Hui Glaulljous-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "occupation": "ingénieur"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-pilot.3f9b97a375",
+          "name": "Baiex Fliel",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "occupation": "pilote"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-pilot.98aa71d32d",
+          "name": "Bua Crith",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "occupation": "pilote"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-scientist.caa0a43267",
+          "name": "Stien Jithqui-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "occupation": "scientifique"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-scientist.fb5e734e01",
+          "name": "Toayn Quaist-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "occupation": "scientifique"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-security-off.b354962d6e",
+          "name": "Saior Dreth",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "occupation": "officier de sécurité"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-security-off.d8fa959d68",
+          "name": "Jeior Kralsoath-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "occupation": "officier de sécurité"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-kite-17.08b2ce77d4",
+          "name": "Kite-17",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "occupation": "pilote de récupération"
+        }
+      ],
+      "milieu": {
+        "version": "milieu_sketch_v2",
+        "kind": "space",
+        "physicalEnvironment": "orbital_habitat",
+        "narrativeGenre": "science_fiction",
+        "era": "far_future",
+        "language": "fr",
+        "settlementReason": "Les gens se sont établis à Baie Mesfreis parce que un nœud de transfert où la latence et le ravitaillement forcent une halte durable.",
+        "livelihood": "Ils vivent surtout de : réparation de modules et échange de pièces détachées.",
+        "exchange": "Ils échangent : crédits de registre et accès au conseil d’habitat.",
+        "resourceControl": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
+        "pastEvent": "Événement encore cité : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open..",
+        "requiresResourceController": true,
+        "socialOrganisation": "resource_gate",
+        "pressureHints": [
+          "political hinge baie mesfreis quai de mesfreis scarcity political hinge",
+          "military buffer spire mesfreis anneau mesfreis scarcity military buffer",
+          "military buffer baie fliel quai brustsoath surveillance military buffer",
+          "frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point",
+          "starting location from the world frame. ganymede dock nine starting",
+          "starting location from the world frame. the mirrorglass habitat starting"
+        ],
+        "occupationPool": [
+          "technicien de sas",
+          "clerc du conseil",
+          "steward des rations",
+          "mécanicien de modules",
+          "hôte du réfectoire",
+          "tenue de registre"
+        ],
+        "anchorPlaceId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+        "anchorPlaceName": "Baie Mesfreis",
+        "signalBlob": "voidfront mesh science_fiction scifi political hinge baie mesfreis quai de mesfreis scarcity political hinge military buffer spire mesfreis anneau mesfreis scarcity military buffer military buffer baie fliel quai brustsoath surveillance military buffer frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point starting location from the world frame. ganymede dock nine sta",
+        "provenance": {
+          "physicalEnvironment": "milieuFacts.physicalEnvironment",
+          "socialOrganisation": "inferred_from_facts",
+          "settlementReason": "procedural_bank",
+          "livelihood": "procedural_bank",
+          "exchange": "procedural_bank",
+          "resourceControl": "procedural_bank",
+          "pastEvent": "history.entry"
+        },
+        "physicalClassification": {
+          "confidence": "explicit",
+          "signals": [
+            "milieuFacts.physicalEnvironment"
+          ],
+          "scores": {
+            "orbital": 4,
+            "breathable": 0,
+            "intimate": 0
+          },
+          "tier": "provisional_studio",
+          "disagreement": null
+        },
+        "acceptedFactRefs": {
+          "placeIds": [
+            "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+            "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+            "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+            "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+            "place.world-voidfront-mesh-ec3a714566-start-ganymede-d.6447734c4e",
+            "place.world-voidfront-mesh-ec3a714566-start-the-mirror.1797ed680e"
+          ],
+          "institutionIds": [
+            "faction:1",
+            "faction:2",
+            "faction:3",
+            "faction:4"
+          ],
+          "activityCount": 0,
+          "historyCount": 4
+        }
+      }
+    },
+    "contentAfterPlay": {
+      "title": "Voidfront Mesh",
+      "seed": null,
+      "places": [
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "name": "Baie Fliel",
+          "populationMagnitude": 45,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "name": "Baie Mesfreis",
+          "populationMagnitude": 3,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "name": "Relais de Tonstoull",
+          "populationMagnitude": 8,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "name": "Spire Mesfreis",
+          "populationMagnitude": 20,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-start-burn-scar-.a95ef2acd9",
+          "name": "Burn Scar Relay",
+          "populationMagnitude": 8,
+          "writtenCount": 0
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-start-ganymede-d.6447734c4e",
+          "name": "Ganymede Dock Nine",
+          "populationMagnitude": 8,
+          "writtenCount": 0
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-start-the-mirror.1797ed680e",
+          "name": "The Mirrorglass Habitat",
+          "populationMagnitude": 3,
+          "writtenCount": 0
+        }
+      ],
+      "inhabitants": [
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-dr-ilex-mora.4efd5265fb",
+          "name": "Dr. Ilex Mora",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "occupation": "courtier de bifurcation"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-diplomat.6adb6361c9",
+          "name": "Triea Jorkmith-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "occupation": "diplomate"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-diplomat.6e4802f58d",
+          "name": "Noayn Mesfreis-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "occupation": "diplomate"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-engineer.7586801d6b",
+          "name": "Mien Zerkvrau",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "occupation": "ingénieur"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-engineer.9b4bda8b59",
+          "name": "Hui Glaulljous-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "occupation": "ingénieur"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-pilot.3f9b97a375",
+          "name": "Baiex Fliel",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "occupation": "pilote"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-pilot.98aa71d32d",
+          "name": "Bua Crith",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "occupation": "pilote"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-scientist.caa0a43267",
+          "name": "Stien Jithqui-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "occupation": "scientifique"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-scientist.fb5e734e01",
+          "name": "Toayn Quaist-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "occupation": "scientifique"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-security-off.b354962d6e",
+          "name": "Saior Dreth",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "occupation": "officier de sécurité"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-security-off.d8fa959d68",
+          "name": "Jeior Kralsoath-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "occupation": "officier de sécurité"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-kite-17.08b2ce77d4",
+          "name": "Kite-17",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "occupation": "pilote de récupération"
+        }
+      ],
+      "milieu": {
+        "version": "milieu_sketch_v2",
+        "kind": "space",
+        "physicalEnvironment": "orbital_habitat",
+        "narrativeGenre": "science_fiction",
+        "era": "far_future",
+        "language": "fr",
+        "settlementReason": "Les gens se sont établis à Baie Mesfreis parce que un nœud de transfert où la latence et le ravitaillement forcent une halte durable.",
+        "livelihood": "Ils vivent surtout de : réparation de modules et échange de pièces détachées.",
+        "exchange": "Ils échangent : crédits de registre et accès au conseil d’habitat.",
+        "resourceControl": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
+        "pastEvent": "Événement encore cité : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open..",
+        "requiresResourceController": true,
+        "socialOrganisation": "resource_gate",
+        "pressureHints": [
+          "political hinge baie mesfreis quai de mesfreis scarcity political hinge",
+          "military buffer spire mesfreis anneau mesfreis scarcity military buffer",
+          "military buffer baie fliel quai brustsoath surveillance military buffer",
+          "frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point",
+          "starting location from the world frame. ganymede dock nine starting",
+          "starting location from the world frame. the mirrorglass habitat starting"
+        ],
+        "occupationPool": [
+          "technicien de sas",
+          "clerc du conseil",
+          "steward des rations",
+          "mécanicien de modules",
+          "hôte du réfectoire",
+          "tenue de registre"
+        ],
+        "anchorPlaceId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+        "anchorPlaceName": "Baie Mesfreis",
+        "signalBlob": "voidfront mesh science_fiction scifi political hinge baie mesfreis quai de mesfreis scarcity political hinge military buffer spire mesfreis anneau mesfreis scarcity military buffer military buffer baie fliel quai brustsoath surveillance military buffer frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point starting location from the world frame. ganymede dock nine sta",
+        "provenance": {
+          "physicalEnvironment": "milieuFacts.physicalEnvironment",
+          "socialOrganisation": "inferred_from_facts",
+          "settlementReason": "procedural_bank",
+          "livelihood": "procedural_bank",
+          "exchange": "procedural_bank",
+          "resourceControl": "procedural_bank",
+          "pastEvent": "history.entry"
+        },
+        "physicalClassification": {
+          "confidence": "explicit",
+          "signals": [
+            "milieuFacts.physicalEnvironment"
+          ],
+          "scores": {
+            "orbital": 4,
+            "breathable": 0,
+            "intimate": 0
+          },
+          "tier": "provisional_studio",
+          "disagreement": null
+        },
+        "acceptedFactRefs": {
+          "placeIds": [
+            "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+            "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+            "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+            "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+            "place.world-voidfront-mesh-ec3a714566-start-ganymede-d.6447734c4e",
+            "place.world-voidfront-mesh-ec3a714566-start-the-mirror.1797ed680e"
+          ],
+          "institutionIds": [
+            "faction:1",
+            "faction:2",
+            "faction:3",
+            "faction:4"
+          ],
+          "activityCount": 0,
+          "historyCount": 4
+        }
+      }
+    }
+  },
+  "campaignB": {
+    "version": "world.voidfront-mesh.ec3a714566@35aff2d40c944bbd",
+    "content": {
+      "title": "Voidfront Mesh",
+      "seed": null,
+      "places": [
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "name": "Baie Fliel",
+          "populationMagnitude": 45,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "name": "Baie Mesfreis",
+          "populationMagnitude": 3,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "name": "Relais de Tonstoull",
+          "populationMagnitude": 8,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "name": "Spire Mesfreis",
+          "populationMagnitude": 20,
+          "writtenCount": 3
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-start-burn-scar-.a95ef2acd9",
+          "name": "Burn Scar Relay",
+          "populationMagnitude": 8,
+          "writtenCount": 0
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-start-ganymede-d.6447734c4e",
+          "name": "Ganymede Dock Nine",
+          "populationMagnitude": 8,
+          "writtenCount": 0
+        },
+        {
+          "id": "place.world-voidfront-mesh-ec3a714566-start-the-mirror.1797ed680e",
+          "name": "The Mirrorglass Habitat",
+          "populationMagnitude": 3,
+          "writtenCount": 0
+        }
+      ],
+      "inhabitants": [
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-dr-ilex-mora.4efd5265fb",
+          "name": "Dr. Ilex Mora",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "occupation": "courtier de bifurcation"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-diplomat.6adb6361c9",
+          "name": "Triea Jorkmith-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "occupation": "diplomate"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-diplomat.6e4802f58d",
+          "name": "Noayn Mesfreis-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "occupation": "diplomate"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-engineer.7586801d6b",
+          "name": "Mien Zerkvrau",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "occupation": "ingénieur"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-engineer.9b4bda8b59",
+          "name": "Hui Glaulljous-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+          "occupation": "ingénieur"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-pilot.3f9b97a375",
+          "name": "Baiex Fliel",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+          "occupation": "pilote"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-pilot.98aa71d32d",
+          "name": "Bua Crith",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "occupation": "pilote"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-scientist.caa0a43267",
+          "name": "Stien Jithqui-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "occupation": "scientifique"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-scientist.fb5e734e01",
+          "name": "Toayn Quaist-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "occupation": "scientifique"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-security-off.b354962d6e",
+          "name": "Saior Dreth",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "occupation": "officier de sécurité"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-gen-security-off.d8fa959d68",
+          "name": "Jeior Kralsoath-Kim",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+          "occupation": "officier de sécurité"
+        },
+        {
+          "id": "char.world-voidfront-mesh-ec3a714566-kite-17.08b2ce77d4",
+          "name": "Kite-17",
+          "placeId": "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+          "occupation": "pilote de récupération"
+        }
+      ],
+      "milieu": {
+        "version": "milieu_sketch_v2",
+        "kind": "space",
+        "physicalEnvironment": "orbital_habitat",
+        "narrativeGenre": "science_fiction",
+        "era": "far_future",
+        "language": "fr",
+        "settlementReason": "Les gens se sont établis à Baie Mesfreis parce que un nœud de transfert où la latence et le ravitaillement forcent une halte durable.",
+        "livelihood": "Ils vivent surtout de : réparation de modules et échange de pièces détachées.",
+        "exchange": "Ils échangent : crédits de registre et accès au conseil d’habitat.",
+        "resourceControl": "Ressource tenue : le conseil d’habitat tient la liste des invitations et des créneaux.",
+        "pastEvent": "Événement encore cité : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open..",
+        "requiresResourceController": true,
+        "socialOrganisation": "resource_gate",
+        "pressureHints": [
+          "political hinge baie mesfreis quai de mesfreis scarcity political hinge",
+          "military buffer spire mesfreis anneau mesfreis scarcity military buffer",
+          "military buffer baie fliel quai brustsoath surveillance military buffer",
+          "frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point",
+          "starting location from the world frame. ganymede dock nine starting",
+          "starting location from the world frame. the mirrorglass habitat starting"
+        ],
+        "occupationPool": [
+          "technicien de sas",
+          "clerc du conseil",
+          "steward des rations",
+          "mécanicien de modules",
+          "hôte du réfectoire",
+          "tenue de registre"
+        ],
+        "anchorPlaceId": "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+        "anchorPlaceName": "Baie Mesfreis",
+        "signalBlob": "voidfront mesh science_fiction scifi political hinge baie mesfreis quai de mesfreis scarcity political hinge military buffer spire mesfreis anneau mesfreis scarcity military buffer military buffer baie fliel quai brustsoath surveillance military buffer frontier choke-point relais de tonstoull nœud noustfound heresy frontier choke-point starting location from the world frame. ganymede dock nine sta",
+        "provenance": {
+          "physicalEnvironment": "milieuFacts.physicalEnvironment",
+          "socialOrganisation": "inferred_from_facts",
+          "settlementReason": "procedural_bank",
+          "livelihood": "procedural_bank",
+          "exchange": "procedural_bank",
+          "resourceControl": "procedural_bank",
+          "pastEvent": "history.entry"
+        },
+        "physicalClassification": {
+          "confidence": "explicit",
+          "signals": [
+            "milieuFacts.physicalEnvironment"
+          ],
+          "scores": {
+            "orbital": 4,
+            "breathable": 0,
+            "intimate": 0
+          },
+          "tier": "provisional_studio",
+          "disagreement": null
+        },
+        "acceptedFactRefs": {
+          "placeIds": [
+            "place.world-voidfront-mesh-ec3a714566-baie-mesfreis.b843037c6c",
+            "place.world-voidfront-mesh-ec3a714566-spire-mesfreis.6a74d18b61",
+            "place.world-voidfront-mesh-ec3a714566-baie-fliel.b1e6f92dbd",
+            "place.world-voidfront-mesh-ec3a714566-relais-de-tonsto.e359f362d3",
+            "place.world-voidfront-mesh-ec3a714566-start-ganymede-d.6447734c4e",
+            "place.world-voidfront-mesh-ec3a714566-start-the-mirror.1797ed680e"
+          ],
+          "institutionIds": [
+            "faction:1",
+            "faction:2",
+            "faction:3",
+            "faction:4"
+          ],
+          "activityCount": 0,
+          "historyCount": 4
+        }
+      }
+    },
+    "matchesA": true
+  },
+  "autonomous": {
+    "version": "world.voidfront-mesh.ec3a714566@35aff2d40c944bbd",
+    "matchesA": true
+  },
+  "otherRoute": {
+    "version": "world.voidfront-mesh.133c7e0425@2629a48d7646625b",
+    "distinguishable": true
+  },
+  "fingerprintIndependentCompare": true
+}

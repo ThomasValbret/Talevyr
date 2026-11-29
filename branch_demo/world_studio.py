@@ -5,6 +5,7 @@ import re
 from typing import Any
 
 from branch_demo.content import build_inline_pack
+from branch_demo.world_naming import ledger_from_payload
 
 SAFE_RE = re.compile(r'[^a-z0-9_\-]+')
 
@@ -503,7 +504,11 @@ def _world_documents(*, title: str, premise: str, player_facing_brief: str, pill
 
 def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
     payload = payload if isinstance(payload, dict) else {}
-    seed = int(payload.get('seed') or 1)
+    raw_seed = payload.get('seed')
+    if raw_seed is None or str(raw_seed).strip() == '':
+        seed = random.randint(1, 2_147_483_647)
+    else:
+        seed = int(raw_seed)
     rng = random.Random(seed)
     complexity_level = str(payload.get('complexityLevel') or 'medium')
     complexity = _complexity_profile(complexity_level)
@@ -517,23 +522,34 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
     detail_depth = str(payload.get('detailDepth') or 'table_ready')
     surprise_mode = str(payload.get('surpriseMode') or 'declared')
     coherence_bias = str(payload.get('coherenceBias') or 'balanced')
-    title = str(payload.get('title') or '').strip() or f"{tone.title()} {genre.replace('_', ' ').title()}"
+    language = str(payload.get('language') or 'fr')
     data = _genre_data(genre)
+
+    naming = ledger_from_payload({
+        'seed': seed, 'language': language, 'genre': genre, 'era': era,
+        'tone': tone, 'societyHint': secrecy,
+    })
+    requested_title = str(payload.get('title') or '').strip()
+    if requested_title:
+        title = naming.register_canon('world:title', requested_title, kind='title', reason='table_or_pack_title')
+    else:
+        title = naming.name('world:title', kind='title', function=f'{tone}:{genre}')
 
     locations = list(data['locations'])
     hooks = list(data['hooks'])
     archetypes = list(data['archetypes'])
     species = list(data['species'])
     institutions = list(data['institutions'])
-    factions = list(data['faction_bases'])
-    region_bases = list(data['region_bases'])
-    landmarks = list(data['landmarks'])
+    faction_cues = list(data['faction_bases'])
+    region_cues = list(data['region_bases'])
+    landmark_cues = list(data['landmarks'])
     tags = list(dict.fromkeys(data['tags'] + [tone, magic_level, horror_mode if horror_mode != 'none' else secrecy]))
 
-    chosen_regions = _pick_unique(rng, region_bases, int(complexity['regions']))
-    chosen_factions = _pick_unique(rng, factions, int(complexity['factions']))
-    chosen_landmarks = _pick_unique(rng, landmarks, max(3, int(complexity['regions'])))
+    chosen_region_cues = _pick_unique(rng, region_cues, int(complexity['regions']))
+    chosen_faction_cues = _pick_unique(rng, faction_cues, int(complexity['factions']))
+    chosen_landmark_cues = _pick_unique(rng, landmark_cues, max(3, int(complexity['regions'])))
     chosen_hooks = _pick_unique(rng, hooks, int(complexity['seeds']))
+    shared_event = f'event:founding:{seed % 97}'
 
     premise = (
         f"{title} is a {tone} {genre.replace('_', ' ')} frame in a {era.replace('_', ' ')} context. "
@@ -555,22 +571,37 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
         'Do not let the scenario invalidate the world pillars just to create surprise.',
         data['forbidden_templates'].get(magic_level, data['forbidden_templates']['medium']),
     ]
+    chosen_landmarks = []
+    for idx, cue in enumerate(chosen_landmark_cues, start=1):
+        chosen_landmarks.append(naming.name(
+            f'landmark:{idx}:{cue}', kind='landmark', function=str(cue),
+            event_id=shared_event if idx <= 2 else '',
+        ))
     regions = []
-    for idx, region_name in enumerate(chosen_regions, start=1):
+    for idx, cue in enumerate(chosen_region_cues, start=1):
+        region_name = naming.name(
+            f'region:{idx}:{cue}', kind='region', function=str(cue),
+            event_id=shared_event if idx <= 2 else '',
+        )
         regions.append({
+            'id': f'region:{idx}',
             'name': region_name,
             'function': rng.choice(['frontier choke-point', 'political hinge', 'trade artery', 'occult sink', 'military buffer']),
             'pressure': rng.choice(['scarcity', 'debt', 'heresy', 'weather', 'disease', 'surveillance']),
             'landmark': chosen_landmarks[(idx - 1) % len(chosen_landmarks)],
+            'functionCue': str(cue),
         })
     faction_rows = []
-    for idx, faction_name in enumerate(chosen_factions, start=1):
+    for idx, cue in enumerate(chosen_faction_cues, start=1):
+        faction_name = naming.name(f'faction:{idx}:{cue}', kind='faction', function=str(cue))
         faction_rows.append({
+            'id': f'faction:{idx}',
             'name': faction_name,
             'agenda': rng.choice(['consolidate leverage', 'recover a secret', 'weaponize fear', 'control transport', 'monetize the crisis']),
             'method': rng.choice(['soft blackmail', 'ritual secrecy', 'bureaucratic capture', 'mercenary force', 'information asymmetry']),
             'weakness': rng.choice(['internal schism', 'public scandal risk', 'resource dependency', 'ritual bottleneck', 'overstretched logistics']),
             'signature': institutions[(idx - 1) % len(institutions)],
+            'functionCue': str(cue),
         })
     pressure_tracks = [
         {'name': 'Institutional pressure', 'stakes': f"How far local institutions bend {title} before they break."},
@@ -684,18 +715,87 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
         'publicAtlas': document_bundle['publicAtlas'],
         'hiddenAtlas': document_bundle['hiddenAtlas'],
     }
+    # Starter locals from place-name / landmark facts — genre/era alone never force orbital.
+    from branch_demo.inhabited_region import localize_occupation
+    from branch_demo.milieu_sketch import bank_for_physical_environment, build_milieu_sketch
+    _milieu_stub = {
+        'title': title,
+        'description': description,
+        'constraints': {'genre': genre, 'era': era, 'tags': list(tags)},
+        'places': [
+            {
+                'id': str(r.get('id') or f'region:{idx}'),
+                'name': str(r.get('name') or ''),
+                'tags': list(r.get('tags') or []),
+                'summary': str(r.get('summary') or r.get('pressure') or ''),
+                'landmark': str((chosen_landmarks[idx] if idx < len(chosen_landmarks) else '') or ''),
+            }
+            for idx, r in enumerate(regions[:6])
+        ],
+    }
+    _milieu_sketch = build_milieu_sketch(_milieu_stub, seed=seed, language=language)
+    milieu_bank = bank_for_physical_environment(
+        str(_milieu_sketch.get('physicalEnvironment') or _milieu_sketch.get('kind') or '')
+    )
+    occ_pool = [o for o in (milieu_bank.get('occupations') or ('habitant',)) if str(o).strip()] or ['habitant']
+    occ_a = occ_pool[seed % len(occ_pool)]
+    occ_b = occ_pool[(seed + 3) % len(occ_pool)]
+    if occ_b == occ_a:
+        occ_b = occ_pool[(seed + 5) % len(occ_pool)]
+    local_a_name = naming.name(
+        'npc:local:a', kind='person', role=occ_a, function=occ_a,
+        related_place=regions[0]['name'],
+    )
+    local_b_name = naming.name(
+        'npc:local:b', kind='person', role=occ_b, function=occ_b,
+        related_place=regions[1]['name'] if len(regions) > 1 else regions[0]['name'],
+    )
+    world_foundry['namingLedger'] = naming.snapshot()
+    def _bank_pick(key: str, offset: int = 0) -> str:
+        rows = [str(x) for x in (milieu_bank.get(key) or ()) if str(x).strip()]
+        return rows[(seed + offset) % len(rows)] if rows else ''
+    world_foundry['milieuHints'] = {
+        'physicalEnvironment': _milieu_sketch.get('physicalEnvironment'),
+        'settlementReason': _bank_pick('settlementReasons'),
+        'livelihood': _bank_pick('livelihoods'),
+        'exchange': _bank_pick('exchanges'),
+        'resourceControl': _bank_pick('resourceControls') if _milieu_sketch.get('requiresResourceController') else '',
+        'pastEvent': _bank_pick('pastEvents', 1),
+        'requiresResourceController': bool(_milieu_sketch.get('requiresResourceController')),
+        'version': _milieu_sketch.get('version'),
+        # Provisional studio defaults — accepted foundry / author facts must win.
+        'fieldProvenance': {
+            'physicalEnvironment': {'tier': 'provisional_studio', 'source': 'world_studio_milieu_hints'},
+            'requiresResourceController': {'tier': 'provisional_studio', 'source': 'world_studio_milieu_hints'},
+        },
+    }
     game = {
         'summary': summary,
         'startingLocations': [regions[0]['name'], regions[1]['name'], chosen_landmarks[0]],
         'hooks': [seed['hook'] for seed in adventure_seeds],
         'sceneTags': list(dict.fromkeys(tags)),
         'npcs': [
-            {'name': 'Gatekeeper Vale', 'role': 'gatekeeper', 'temperament': tone, 'species': species[0], 'agenda': faction_rows[0]['agenda']},
-            {'name': 'Morrow Pike', 'role': 'broker', 'temperament': secrecy, 'species': species[0], 'agenda': faction_rows[1]['agenda']},
+            {
+                'id': 'npc:local:a', 'name': local_a_name,
+                'role': localize_occupation(occ_a, language=language),
+                'temperament': tone, 'species': species[0],
+                'agenda': faction_rows[0]['agenda'],
+                'placeHint': regions[0]['name'],
+                'observed': _bank_pick('pastEvents'),
+            },
+            {
+                'id': 'npc:local:b', 'name': local_b_name,
+                'role': localize_occupation(occ_b, language=language),
+                'temperament': secrecy, 'species': species[0],
+                'agenda': faction_rows[1]['agenda'] if len(faction_rows) > 1 else faction_rows[0]['agenda'],
+                'placeHint': regions[1]['name'] if len(regions) > 1 else regions[0]['name'],
+                'observed': _bank_pick('pastEvents', 1),
+            },
         ],
         'characterOptions': {'archetypes': archetypes, 'species': species},
         'frame': frame,
         'worldFoundry': world_foundry,
+        'namingLedger': naming.snapshot(),
     }
     record = build_inline_pack('world', {
         'id': str(payload.get('id') or f'user_world_{_sid(title)}'),

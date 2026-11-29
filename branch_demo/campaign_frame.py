@@ -64,7 +64,17 @@ def validate_opening(state, proposal):
 
 def fingerprint(state, task):
     content=state.get('content') or {}; frame=state.get('campaignFrame') or {}
-    if task=='world_context': value=content.get('world')
+    intent=((state.get('config') or {}).get('launchIntent') or {}) if isinstance(state.get('config'), dict) else {}
+    if task=='world_context':
+        # Physical world choices only — activityTypes (romance vs investigation) must not
+        # invalidate an already accepted station / world document.
+        value={
+            'world': content.get('world'),
+            'worldChoices': {
+                'settingGenre': intent.get('settingGenre') or (frame.get('choices') or {}).get('settingGenre'),
+                'era': intent.get('era') or (frame.get('choices') or {}).get('era'),
+            },
+        }
     elif task=='rules_context': value=content.get('ruleset')
     elif task=='scenario_plan':
         value={'world':content.get('world'),'rules':content.get('ruleset'),'scenario':content.get('scenario'),'choices':frame.get('choices')}
@@ -72,6 +82,8 @@ def fingerprint(state, task):
         # changed explicit brief invalidates only this plan and its dependants.
         brief=str((state.get('config') or {}).get('prepNotes') or '').strip()[:1500]
         if brief:value['tableBrief']=brief
+        # Activity changes must refresh scenario prep while keeping the world stable.
+        value['activityTypes']=list(intent.get('gameTypes') or (frame.get('choices') or {}).get('gameTypes') or [])
     else:
         value={'plan':fingerprint(state,'scenario_plan'),'cast':content.get('cast'),'characters':context(state)['characters']}
         if task=='opening_frame':value.update(location=frame.get('sceneLocationId'),style=state.get('config',{}).get('openingStyle'))
@@ -107,6 +119,10 @@ def invalidate_changed(state):
         _replace_opening_scene_history_event(state, opening)
         prepared['openingSceneFrame']=deepcopy(opening)
         if prepared.get('onboardingFrame'):prepared['onboardingFrame']=deepcopy(opening)
+    # Keep worldPrep in the same invalidation path (no parallel orchestrator).
+    if changed & {'world_context', 'scenario_plan'}:
+        from branch_demo.world_prep_contract import invalidate_world_prep_steps
+        invalidate_world_prep_steps(state, task_ids=sorted(changed & {'world_context', 'scenario_plan'}))
     prep.update(status='running',completedAt='')
     prep.setdefault('events',[]).append({'kind':'accepted_inputs_changed','tasks':sorted(changed),'summary':'Reprise des seules étapes dépendantes des choix modifiés.'})
     return sorted(changed)

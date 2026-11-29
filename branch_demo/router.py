@@ -81,6 +81,7 @@ from branch_demo.engine import (
     roll_dice_on_table,
     request_table_roll,
     save_game_session,
+    open_next_campaign_scenario_for_session,
     arbitrate_intent,
     share_table_free_roll,
     get_world_memory_bundle,
@@ -408,6 +409,11 @@ class PlaySaveRequest(BaseModel):
     note: str = ''
 
 
+class PlayNextScenarioRequest(BaseModel):
+    title: str = Field(default='', max_length=120)
+    seed: int = Field(default=0, ge=0, le=2_147_483_647)
+
+
 class PlayLoadSlotRequest(BaseModel):
     slotName: str = ''
     sessionId: str = ''
@@ -595,6 +601,10 @@ class CharacterGenerateRequest(BaseModel):
     archetype: str = ''
     seed: int | None = None
     names: list[str] | None = None
+    language: str | None = None
+    namingLedger: dict[str, Any] | None = None
+    reservedNames: list[str] | None = None
+    creationNonce: str | None = None
 
 
 class PlayAdminPasswordRequest(BaseModel):
@@ -1066,6 +1076,10 @@ def api_character_generate(body: CharacterGenerateRequest):
             archetype=body.archetype,
             seed=body.seed,
             names=body.names,
+            language=body.language,
+            naming_ledger=body.namingLedger,
+            reserved_names=body.reservedNames,
+            creation_nonce=body.creationNonce,
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f'Unknown content id: {exc.args[0]}') from exc
@@ -2119,6 +2133,10 @@ def api_play_action(
     x_expected_revision: int | None = Header(default=None, alias='X-Expected-Revision'),
 ):
     try:
+        payload = body.model_dump()
+        # Attach the authoritative command id so population decisions bind actor+command.
+        if x_command_id and not payload.get('commandId'):
+            payload['commandId'] = str(x_command_id).strip()
         return _execute_session_command_http(
             session_id,
             command_id=x_command_id,
@@ -2128,7 +2146,7 @@ def api_play_action(
             required_scope='command:action',
             actor_id=body.actorId.strip(),
             effect_kind='intent_pipeline',
-            handler=lambda: submit_action(session_id, body.model_dump()),
+            handler=lambda: submit_action(session_id, payload),
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
@@ -2284,6 +2302,35 @@ def api_play_save(
         _raise_authority_http(exc)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail='Play session not found') from exc
+
+
+@router.post('/sessions/{session_id}/campaign/next-scenario')
+def api_play_campaign_next_scenario(
+    session_id: str,
+    body: PlayNextScenarioRequest,
+    x_table_capability: str = Header(default='', alias='X-Table-Capability'),
+    x_command_id: str = Header(default='', alias='X-Command-Id'),
+    x_expected_revision: int | None = Header(default=None, alias='X-Expected-Revision'),
+):
+    """Open the next campaign scenario from current continuity (table path A → A2)."""
+    try:
+        return _execute_session_command_http(
+            session_id,
+            command_id=x_command_id,
+            expected_revision=x_expected_revision,
+            capability_token=x_table_capability,
+            command_type='OpenNextCampaignScenario',
+            required_scope='command:save',
+            handler=lambda: open_next_campaign_scenario_for_session(
+                session_id, seed=int(body.seed or 0), title=body.title.strip(),
+            ),
+        )
+    except AuthorityError as exc:
+        _raise_authority_http(exc)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail='Play session not found') from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 class TableRoundRequest(BaseModel):

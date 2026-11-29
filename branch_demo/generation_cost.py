@@ -146,7 +146,12 @@ def normalize_generation_cost_policy(payload: dict[str, Any] | None) -> dict[str
         canonicalization['autoCommitGroundedShared'] = False
 
     if isinstance(raw_pre.get('providerTasks'), list):
-        allowed = {'scenario_plan', 'npc_and_cast', 'opening_frame'}
+        # Lot21 rich prep may include world_foundry + creative_critique; keep them
+        # when a policy is re-normalized with an echoed providerTasks list.
+        allowed = {
+            'world_foundry', 'creative_critique',
+            'scenario_plan', 'npc_and_cast', 'opening_frame',
+        }
         pre['providerTasks'] = [str(value) for value in raw_pre['providerTasks'] if str(value) in allowed]
     pre['maxCalls'] = _positive_int(raw_pre.get('maxCalls'), int(pre['maxCalls']), 0, 20)
     pre['maxRequestedTokens'] = _positive_int(raw_pre.get('maxRequestedTokens'), int(pre['maxRequestedTokens']), 0, 50000)

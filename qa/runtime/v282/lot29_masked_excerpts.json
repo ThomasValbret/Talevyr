@@ -1,0 +1,35 @@
+{
+  "nameOverlap": [],
+  "roleOverlap": [
+    "enquêteur systèmes",
+    "ingénieur de vol",
+    "médecin",
+    "scientifique",
+    "spécialiste de mission"
+  ],
+  "relationOverlapCount": 1,
+  "excerpt1": {
+    "where": "NAME de NAME",
+    "why_know": "NAME tenue : la direction des docks ouvre ou ferme le cycle d’air.",
+    "observed": "A personnellement vu : A founding compromise still shapes the present order. NAME=far future; genre=hard science; secrecy=open..",
+    "can_do": "NAME préserver fenêtres de sas contre pièces et faveurs de créneau.",
+    "livelihood": "NAME vivent surtout de : relèves de cycle d’air et de pression.",
+    "control": "NAME tenue : la direction des docks ouvre ou ferme le cycle d’air."
+  },
+  "excerpt2": {
+    "where": "NAME de NAME",
+    "why_know": "NAME tenue : la direction des docks ouvre ou ferme le cycle d’air.",
+    "observed": "A personnellement vu : A founding compromise still shapes the present order. NAME=far future; genre=hard science; secrecy=open..",
+    "can_do": "NAME préserver fenêtres de sas contre pièces et faveurs de créneau.",
+    "livelihood": "NAME vivent surtout de : tenue de registres de transit et d’audiences.",
+    "control": "NAME tenue : la direction des docks ouvre ou ferme le cycle d’air."
+  },
+  "playerFacing1": {
+    "declaration": "Je parle à NAME à NAME de NAME.",
+    "consequence": "A personnellement vu : A founding compromise still shapes the present order. NAME=far future; genre=hard science; secrecy=open.."
+  },
+  "playerFacing2": {
+    "declaration": "Je parle à NAME à NAME de NAME.",
+    "consequence": "A personnellement vu : A founding compromise still shapes the present order. NAME=far future; genre=hard science; secrecy=open.."
+  }
+}

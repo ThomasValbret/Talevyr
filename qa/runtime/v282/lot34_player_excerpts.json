@@ -1,0 +1,137 @@
+{
+  "initialWorldFact": {
+    "practiceId": "practice.world-voidfront-mesh-3cd-alloc-8385f4d5-tion-1-place-world-voidfront-me.ab049a5fdf",
+    "dependencyKind": "allocate",
+    "whatMatters": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
+    "modality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
+    "regime": "hierarchical_institution",
+    "label": "allocation — la commune des jardins alloue l’eau et les tours de culture."
+  },
+  "phases": [
+    {
+      "phase": "seek_no_name",
+      "declaration": "Je cherche quelqu’un qui connaît les tours et l’allocation ici.",
+      "rawResponse": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open.. Iel hésite parce que : Veut préserver crédits de registre et accès au conseil d’habitat..",
+      "clarificationPending": false,
+      "populationAct": {
+        "kind": "seek_contact",
+        "outcome": "found",
+        "characterName": "Dr. Ilex Mora",
+        "publicHint": "Vous trouvez Dr. Ilex Mora, courtier de bifurcation. A personnellement vu : A founding compromise still shapes the present order. Era=far future; genre=science fiction; secrecy=open.. Iel hésite parce que : Veut préserver crédits de registre et accès au conseil d’habitat.."
+      },
+      "failureStepIfAny": null
+    },
+    {
+      "phase": "discover_practice",
+      "declaration": "Comment fonctionne ici allocation — la commune des jardins alloue l’eau et les tours de culture. ?",
+      "rawResponse": "Dr. Ilex Mora connaît les modalités de « allocation — la commune des jardins alloue l’eau et les tours de culture. » via l’institution : Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
+      "engine": {
+        "outcome": "answered",
+        "redirectTo": null,
+        "practiceId": "practice.world-voidfront-mesh-3cd-alloc-8385f4d5-tion-1-place-world-voidfront-me.ab049a5fdf",
+        "publicHint": "Dr. Ilex Mora connaît les modalités de « allocation — la commune des jardins alloue l’eau et les tours de culture. » via l’institution : Ressource tenue : la commune des jardins alloue l’eau et les tours de culture."
+      }
+    }
+  ],
+  "actThatEvolvedA": {
+    "declaration": "Je demande que allocation — la commune des jardins alloue l’eau et les tours de culture. passe en liste ouverte pour tout le lieu.",
+    "rawResponse": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit. Des proches peuvent en subir l’effet sans connaître l’échange privé.",
+    "outcome": "practice_changed",
+    "concreteDifference": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+    "practiceState": {
+      "practiceId": "practice.world-voidfront-mesh-3cd-alloc-8385f4d5-tion-1-place-world-voidfront-me.ab049a5fdf",
+      "previousModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
+      "modality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "publicEffect": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "concreteDifference": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "effectKind": "register_open",
+      "resourceSummary": "l’eau et les tours de culture",
+      "accessMode": "public_register",
+      "registerOpen": true,
+      "changedBy": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
+      "implementerId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
+      "revision": 1,
+      "changedAt": "2026-11-27T23:44:42.665930Z"
+    }
+  },
+  "secondPlayer": {
+    "afterAbstention": {
+      "rawResponse": "La routine du lieu continue.",
+      "outcome": "no_commitment",
+      "decision": "abstain"
+    },
+    "afterChange": {
+      "rawResponse": "Cette réforme est déjà en vigueur (révision 1). Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "outcome": "already_in_force",
+      "decision": "realize",
+      "currentModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit."
+    },
+    "divergenceReason": "after_abstention_practice_still_initial; after_change_campaign_practiceState_applies",
+    "confidence": {
+      "seat1": 1,
+      "seat2": 0
+    }
+  },
+  "inA2": {
+    "rawResponse": "Cette réforme est déjà en vigueur (révision 1). Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+    "populationAct": {
+      "kind": "practice_shift",
+      "outcome": "already_in_force",
+      "decision": "realize",
+      "characterId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
+      "characterName": "Dr. Ilex Mora",
+      "practiceId": "practice.world-voidfront-mesh-3cd-alloc-8385f4d5-tion-1-place-world-voidfront-me.ab049a5fdf",
+      "implementerId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
+      "implementerName": "Dr. Ilex Mora",
+      "concreteDifference": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "previousModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
+      "currentModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+      "practiceState": {
+        "practiceId": "practice.world-voidfront-mesh-3cd-alloc-8385f4d5-tion-1-place-world-voidfront-me.ab049a5fdf",
+        "previousModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture.",
+        "modality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+        "publicEffect": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+        "concreteDifference": "Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+        "effectKind": "register_open",
+        "resourceSummary": "l’eau et les tours de culture",
+        "accessMode": "public_register",
+        "registerOpen": true,
+        "changedBy": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
+        "implementerId": "char.world-voidfront-mesh-3cdc967e20-dr-ilex-mora.2111bafd33",
+        "revision": 1,
+        "changedAt": "2026-11-27T23:44:42.665930Z"
+      },
+      "revisionPreserved": true,
+      "capacity": {
+        "wantsTo": true,
+        "canPromise": true,
+        "canRealize": true,
+        "authority": "can_decide",
+        "authorityRegime": "hierarchical_institution",
+        "means": "",
+        "needsAgreementFrom": "",
+        "needsAgreementName": "",
+        "initiatives": [],
+        "practiceId": "practice.world-voidfront-mesh-3cd-alloc-8385f4d5-tion-1-place-world-voidfront-me.ab049a5fdf",
+        "practiceLabel": "allocation — la commune des jardins alloue l’eau et les tours de culture.",
+        "knows": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture."
+      },
+      "resourceSummary": "l’eau et les tours de culture",
+      "writtenTo": "campaignContinuity.populationOverlays.practiceStates",
+      "causingAct": "Je demande que allocation — la commune des jardins alloue l’eau et les tours de culture. passe en liste ouverte pour tout le lieu.",
+      "actorId": "player_human_voidfront_transhuman_1_e7f",
+      "requestText": "Je demande que allocation — la commune des jardins alloue l’eau et les tours de culture. passe en liste ouverte pour tout le lieu.",
+      "actKey": "700d74d4bca3611c",
+      "commandId": "f97e83fb6f1f416983ac52e8b05d5a5b",
+      "publicHint": "Cette réforme est déjà en vigueur (révision 1). Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit."
+    },
+    "practiceCurrentState": "changed",
+    "practiceModality": "Ressource tenue : la commune des jardins alloue l’eau et les tours de culture. — désormais : Le registre d’allocation de l’eau et les tours de culture devient consultable sans passe-droit.",
+    "rememberedContact": true
+  },
+  "reuse": {
+    "bMatches": true,
+    "autoMatches": true,
+    "fingerprint": "387a73afd7d3f547c0d0a6ca08390274cbe0f8f46af5cd8752bb3bcb3488e499"
+  }
+}

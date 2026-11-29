@@ -1,0 +1,53 @@
+{
+  "seed": 3610,
+  "milieu": {
+    "physicalEnvironment": "intimate_cultural",
+    "kind": "intimate_cultural",
+    "livelihood": "Ils vivent surtout de : pratique artistique partagée et répétitions.",
+    "exchange": "Ils échangent : savoirs transmis dans la parentèle.",
+    "resourceControl": "",
+    "pastEvent": "Événement encore cité : A founding compromise still shapes the present order. Era=medieval; genre=fantasy; secrecy=open..",
+    "requiresResourceController": false,
+    "socialOrganisation": "intimate_or_customary",
+    "occupationPool": [
+      "parent gardien",
+      "artiste du cercle",
+      "médiateur familial",
+      "cuisinier du foyer",
+      "gardien de coutume",
+      "élève local"
+    ],
+    "provenance": {
+      "physicalEnvironment": "milieuFacts.physicalEnvironment",
+      "socialOrganisation": "milieuFacts:author",
+      "settlementReason": "procedural_bank",
+      "livelihood": "milieuFacts.livelihood",
+      "exchange": "milieuFacts.exchange",
+      "resourceControl": "omitted_no_controller",
+      "pastEvent": "history.entry"
+    },
+    "algorithmVersion": "inhabited_region_v2",
+    "milieuVersion": "milieu_sketch_v2",
+    "practiceKinds": [
+      "exchange",
+      "household",
+      "usage",
+      "exchange"
+    ],
+    "practiceLabels": [
+      "échanges — savoirs transmis dans la parentèle.",
+      "entretien du foyer — pratique artistique partagée et répétitions.",
+      "usage local — savoirs transmis dans la parentèle.",
+      "échanges — savoirs transmis dans la parentèle."
+    ],
+    "sampleOccupations": [
+      "gardien de lieu",
+      "hôte local",
+      "mage",
+      "clerc"
+    ],
+    "anchorPlaceId": "place.world-les-routes-de-prairkpi-3087451b19-bourg-de.2a69634e47",
+    "anchorPlaceName": "Maison des Liens"
+  },
+  "masked": "NAME vivent surtout de : pratique artistique partagée et répétitions."
+}
