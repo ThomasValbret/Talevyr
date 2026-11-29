@@ -266,6 +266,20 @@ def apply_world_producers(
         except Exception as exc:
             applied.append({'id': 'causal_societies', 'ok': False, 'error': str(exc)[:200]})
 
+    # WF6: ignorable play hooks derived from accepted facts (does not mutate facts).
+    try:
+        from branch_demo.world_hooks import attach_play_hooks
+        doc = attach_play_hooks(doc, seed=seed or 0, language=language or 'fr')
+        hooks = doc.get('playHooks') if isinstance(doc.get('playHooks'), dict) else {}
+        applied.append({
+            'id': 'play_hooks',
+            'ok': bool(hooks.get('ready')),
+            'hookCount': int(hooks.get('hookCount') or 0),
+            'factsUnchanged': bool(hooks.get('factsUnchanged')),
+        })
+    except Exception as exc:
+        applied.append({'id': 'play_hooks', 'ok': False, 'error': str(exc)[:200]})
+
     doc['worldProducers'] = {
         'version': PRODUCERS_VERSION,
         'selected': selected_after if 'causal_societies' in selected_after else selected,

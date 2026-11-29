@@ -1,7 +1,7 @@
 # WorldForge — note de coordination
 
-**Branche courante :** `feature/wf5-gm-dossier`  
-**Base :** empilée WF4 → … → `main` @ `acbd35d`  
+**Branche courante :** `feature/wf6-hooks-qualification-prep`  
+**Base :** empilée WF5 → … → `main` @ `acbd35d`  
 **Aucun merge auto / déploiement / appel payant.**
 
 ## Jalons
@@ -12,8 +12,8 @@
 | WF2 géographie réseau | PR #46 | `feature/wf2-playable-geography` |
 | WF3 histoire + sociétés + initiative→effet | PR #47 | `feature/wf3-deep-history-societies` |
 | WF4 PNJ + offscreen causal | PR #48 | `feature/wf4-inhabitants-memory` |
-| WF5 dossier MJ | en cours | `feature/wf5-gm-dossier` |
-| WF6 amorces + bancs qual | pending | — |
+| WF5 dossier MJ | PR #49 | `feature/wf5-gm-dossier` |
+| WF6 amorces + bancs qual | en cours | `feature/wf6-hooks-qualification-prep` |
 
 ## Décisions WF1
 
@@ -22,21 +22,24 @@
 3. `causal_geography` / `causal_societies` désormais sur le parcours prep réel (plus seulement les tests).
 4. CI : `.github/workflows/worldforge-pytest.yml`.
 
-## Matrice capacités (extrait)
+## Matrice capacités (finale WF1–WF6, simulé)
 
-| Domaine | Niveau après WF1 |
+| Domaine | Niveau |
 |---|---|
-| Géographie causale | tested-sim + **câblée prep** |
-| Sociétés | tested-sim + **câblée prep** |
-| Registre producteurs | structure fonctionnelle |
-| Params + provenance | structure fonctionnelle |
-| CI | structure (workflow ajouté) |
-| Histoire profonde | **ensemencée + initiative→effet (WF3)** |
-| Dossier MJ riche | **vues + 5 questions persistantes (WF5)** |
+| Géographie causale | tested-sim + câblée prep + réseau multi-lieux (WF2) |
+| Sociétés | tested-sim + 3 régimes composables + initiative→effet (WF3) |
+| Histoire | ensemencée monde + journal campagne isolé (WF3) |
+| PNJ / mémoire | routines + pont agrégat + temporal unify (WF4) |
+| Offscreen | mutation accès/pratique/rumeur (WF4) |
+| Dossier MJ | vues monde/région/scène + 5 questions (WF5) |
+| Amorces | faits → hooks ignorables + facettes genre (WF6) |
+| Bancs qual | A–E déterministes + export masqué (WF6) |
+| CI | `.github/workflows/worldforge-pytest.yml` (lots 35–39 + WF1–6) |
+| Qualif créative payante | **non lancée** — cases d’autorisation vides |
 
 ## Prochaine commande utile
 
 ```bash
-git checkout feature/wf1-worldforge-foundation
-pytest tests/test_wf1_worldforge_foundation.py tests/test_lot38_causal_geography.py tests/test_lot39_causal_societies.py -q
+pytest tests/test_wf6_hooks_qualification.py tests/test_wf5_gm_dossier.py \
+       tests/test_wf4_inhabitants_memory.py tests/test_wf3_deep_history_societies.py -q
 ```
