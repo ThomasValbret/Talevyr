@@ -27,4 +27,7 @@ Un aîné de maisonnée qui convoque le conseil **modifie** statut de pratique +
 
 ## Commit
 
-*(renseigné après push)*
+| Réf. | SHA |
+|---|---|
+| Code WF3 | `8e2131fab2a4dda3d8bf561dafb36fa990f047f6` |
+
