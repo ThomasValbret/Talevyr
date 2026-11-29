@@ -1,0 +1,115 @@
+{
+  "A": {
+    "ready": true,
+    "regimes": [
+      "collective_stewardship",
+      "contractual_exchange",
+      "kinship_household"
+    ],
+    "eventCount": 3,
+    "eventKinds": [
+      "resource_strain_notice",
+      "practice_adjustment",
+      "shared_access_accord"
+    ],
+    "materialTraces": [
+      "worn_crossing_mark",
+      "relocated_duty_token",
+      "oral_accord_token"
+    ],
+    "divergentInterpretations": true,
+    "campaignIsolated": true,
+    "mech": {
+      "version": "causal_societies_v1",
+      "ready": true,
+      "regimes": [
+        "collective_stewardship",
+        "contractual_exchange",
+        "kinship_household"
+      ],
+      "allocationRules": [
+        "assembly_rota",
+        "contract_terms",
+        "kin_duty_share"
+      ],
+      "institutionForms": [
+        "informal_assembly",
+        "pairwise_contracts",
+        "elder_household_circle"
+      ],
+      "decisionAxes": [
+        "assembly_deliberation",
+        "pairwise_renegotiation",
+        "elder_household_counsel"
+      ],
+      "baselineEventCount": 3,
+      "structurallyDistinct": true,
+      "relationLayers": [
+        "material_existence",
+        "rules_usages_institutions"
+      ]
+    }
+  },
+  "B": {
+    "ready": true,
+    "regimes": [
+      "kinship_household",
+      "collective_stewardship"
+    ],
+    "eventCount": 3,
+    "eventKinds": [
+      "resource_strain_notice",
+      "practice_adjustment",
+      "shared_access_accord"
+    ],
+    "materialTraces": [
+      "worn_crossing_mark",
+      "relocated_duty_token",
+      "oral_accord_token"
+    ],
+    "divergentInterpretations": true,
+    "campaignIsolated": true
+  },
+  "C": {
+    "ready": true,
+    "regimes": [
+      "kinship_household",
+      "contractual_exchange",
+      "collective_stewardship"
+    ],
+    "eventCount": 3,
+    "eventKinds": [
+      "resource_strain_notice",
+      "practice_adjustment",
+      "shared_access_accord"
+    ],
+    "materialTraces": [
+      "worn_crossing_mark",
+      "relocated_duty_token",
+      "oral_accord_token"
+    ],
+    "divergentInterpretations": true,
+    "campaignIsolated": true
+  },
+  "E": {
+    "ready": true,
+    "regimes": [
+      "contractual_exchange",
+      "collective_stewardship",
+      "kinship_household"
+    ],
+    "eventCount": 3,
+    "eventKinds": [
+      "resource_strain_notice",
+      "practice_adjustment",
+      "shared_access_accord"
+    ],
+    "materialTraces": [
+      "worn_crossing_mark",
+      "relocated_duty_token",
+      "oral_accord_token"
+    ],
+    "divergentInterpretations": true,
+    "campaignIsolated": true
+  }
+}

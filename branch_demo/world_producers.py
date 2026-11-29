@@ -95,8 +95,10 @@ def producer_catalog() -> list[dict[str, Any]]:
             'preconditions': ['shared_functional_environment_or_geo_ready'],
             'inputs': ['world.causalGeography?', 'world.places', 'seed'],
             'outputs': ['world.causalSocieties'],
-            'phenomena': ['collective_stewardship', 'contractual_exchange'],
-            'limits': ['two_demo_regimes_until_wf3'],
+            'phenomena': [
+                'collective_stewardship', 'contractual_exchange', 'kinship_household',
+            ],
+            'limits': ['compose_extra_requires_geography_network'],
             'estimatedCost': {'kind': 'cpu', 'units': 'low'},
             'validation': 'causalSocieties.ready',
         },
@@ -121,6 +123,30 @@ def select_producer_ids(world_doc: dict[str, Any]) -> list[str]:
     if geo.get('ready') or (region.get('ready') and len(places) >= 2):
         selected.append('causal_societies')
     return selected
+
+
+def _places_with_barrier_facts(world_doc: dict[str, Any]) -> list[dict[str, Any]]:
+    """Places that carry structured physical/crossing facts (exclude hierarchy fillers)."""
+    rows: list[dict[str, Any]] = []
+    for place in world_doc.get('places') or []:
+        if not isinstance(place, dict) or not place.get('id'):
+            continue
+        infra = place.get('crossingInfrastructure')
+        has_infra = isinstance(infra, dict) and bool(infra.get('kind') or infra.get('existence'))
+        has_hydro = (
+            place.get('waterLevel') not in (None, '')
+            or (isinstance(place.get('hydrology'), dict) and place['hydrology'].get('present') is True)
+            or place.get('riverAccess') not in (None, '', False)
+        )
+        env = _norm(place.get('physicalEnvironment') or place.get('environment') or '')
+        has_pressure = (
+            place.get('pressureStatus') not in (None, '')
+            or place.get('pressureDifferential') not in (None, '')
+            or any(tok in env for tok in ('vacuum', 'pressurized', 'orbital', 'habitat'))
+        )
+        if has_infra or has_hydro or has_pressure:
+            rows.append(place)
+    return rows
 
 
 def _place_pair(world_doc: dict[str, Any]) -> tuple[str, str] | None:
@@ -166,7 +192,7 @@ def apply_world_producers(
         })
 
     if 'causal_geography' in selected:
-        places_n = len([p for p in (doc.get('places') or []) if isinstance(p, dict) and p.get('id')])
+        barrier_places_n = len(_places_with_barrier_facts(doc))
         try:
             from branch_demo.causal_geography import (
                 build_causal_geography_for_pair,
@@ -174,7 +200,7 @@ def apply_world_producers(
                 causal_geography_document,
                 seed_baseline_geography_event,
             )
-            if places_n >= 3:
+            if barrier_places_n >= 3:
                 doc = build_causal_geography_network(doc, seed=seed or 0, force=force)
                 doc = seed_baseline_geography_event(doc, seed=seed or 0)
             else:
@@ -204,13 +230,28 @@ def apply_world_producers(
     selected_after = select_producer_ids(doc)
     if 'causal_societies' in selected_after:
         try:
-            from branch_demo.causal_societies import build_causal_societies, causal_societies_document
-            doc = build_causal_societies(doc, seed=seed or 0, force=force, language=language or 'fr')
+            from branch_demo.causal_societies import (
+                build_causal_societies,
+                causal_societies_document,
+                seed_baseline_society_history,
+            )
+            net = doc.get('causalGeographyNetwork')
+            compose_extra = isinstance(net, dict) and bool(net.get('ready'))
+            doc = build_causal_societies(
+                doc,
+                seed=seed or 0,
+                force=force,
+                language=language or 'fr',
+                compose_extra=compose_extra,
+            )
+            doc = seed_baseline_society_history(doc, seed=seed or 0, event_count=3)
             soc = causal_societies_document(doc) or {}
             applied.append({
                 'id': 'causal_societies',
                 'ok': bool(soc.get('ready')),
                 'communityCount': len(soc.get('communities') or []),
+                'baselineEvents': len(soc.get('historicalEvents') or []),
+                'composedRegimes': list(soc.get('composedRegimes') or []),
             })
         except Exception as exc:
             applied.append({'id': 'causal_societies', 'ok': False, 'error': str(exc)[:200]})

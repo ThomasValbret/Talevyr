@@ -3170,6 +3170,9 @@ def apply_player_population_act(
                 'exige l’attestation', "exige l'attestation",
                 'propose a stewardship', 'call the passage assembly',
                 'propose a new passage contract',
+                'convoquer le conseil de maisonnée', 'convoque le conseil de maisonnée',
+                'parrainer un passage', 'parraine un passage',
+                'convene the household counsel', 'sponsor a kin passage',
             )
             # Also match affordance labels already on the sealed societies document.
             for com in soc.get('communities') or []:

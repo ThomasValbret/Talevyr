@@ -36,4 +36,5 @@ jobs:
             tests/test_integration_41_seal_resume.py \
             tests/test_wf1_worldforge_foundation.py \
             tests/test_wf2_playable_geography.py \
+            tests/test_wf3_deep_history_societies.py \
             -q --tb=line
