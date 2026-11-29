@@ -26,4 +26,7 @@ Le prompt GM affiche HERE/NOW, WHO KNOWS, CHANGED, WHY, WITHOUT PCS à partir du
 
 ## Commit
 
-*(renseigné après push)*
+| Réf. | SHA |
+|---|---|
+| Code WF5 | `335fa438a60c8d9dabf71d6fe0f6375a15e169f7` |
+
