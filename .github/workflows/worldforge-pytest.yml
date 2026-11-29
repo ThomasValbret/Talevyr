@@ -35,4 +35,5 @@ jobs:
             tests/test_lot39_causal_societies.py \
             tests/test_integration_41_seal_resume.py \
             tests/test_wf1_worldforge_foundation.py \
+            tests/test_wf2_playable_geography.py \
             -q --tb=line

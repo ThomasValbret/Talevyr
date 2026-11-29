@@ -8,8 +8,8 @@
 
 | Vague | Statut | Branche / PR |
 |---|---|---|
-| WF1 infra + CI + producers + anti-fantasy | en cours | `feature/wf1-worldforge-foundation` |
-| WF2 géographie réseau | pending | — |
+| WF1 infra + CI + producers + anti-fantasy | PR #45 | `feature/wf1-worldforge-foundation` |
+| WF2 géographie réseau | en cours | `feature/wf2-playable-geography` |
 | WF3 histoire + sociétés + initiative→effet | pending | — |
 | WF4 PNJ + offscreen causal | pending | — |
 | WF5 dossier MJ | pending | — |

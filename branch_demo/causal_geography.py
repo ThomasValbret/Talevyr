@@ -255,7 +255,7 @@ def _access_practicable(
         return False, f'pressure_state:{value}'
     if mechanism == 'hydrological_crossing':
         value = _norm(constraint_value)
-        if value in {'low', 'passable', 'fordable', 'calm'}:
+        if value in {'low', 'passable', 'fordable', 'calm', 'medium', 'moderate'}:
             return True, 'water_level_allows_crossing'
         if value in {'high', 'flood', 'impassable', 'spate'}:
             return False, 'water_level_blocks_crossing'
@@ -1186,3 +1186,349 @@ def build_causal_bench_pair(
         world, places[0]['id'], places[1]['id'], seed=seed, force=True,
     )
     return world
+
+
+# --- WorldForge WF2: multi-place network + settlement foundations ---
+
+CAUSAL_NETWORK_VERSION = 'causal_geography_network_v1'
+
+
+def _travel_duration_hours(mechanism: str, practicable: bool, constraint_value: str) -> float:
+    base = 0.5 if mechanism == 'pressure_barrier' else 1.0
+    if not practicable:
+        return base * 4.0
+    low = _norm(constraint_value)
+    if low in {'high', 'flood', 'differential', 'hostile'}:
+        return base * 1.5
+    if low in {'low', 'safe', 'equalized', 'open'}:
+        return base * 0.75
+    return base
+
+
+def attach_settlement_foundations(
+    world_doc: dict[str, Any],
+    *,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Causal whyHere for settlements — resources / crossing / defense, not tavern templates."""
+    doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    world_id = str(doc.get('worldId') or 'world')
+    geo = causal_geography_document(doc) or {}
+    network = doc.get('causalGeographyNetwork') if isinstance(doc.get('causalGeographyNetwork'), dict) else {}
+    routes = list(network.get('routes') or [])
+    foundations: list[dict[str, Any]] = []
+    for place in doc.get('places') or []:
+        if not isinstance(place, dict) or not place.get('id'):
+            continue
+        pid = str(place['id'])
+        factors: list[dict[str, Any]] = []
+        depends: list[str] = []
+        # Resource / hydrology / pressure as material reasons.
+        if place.get('waterLevel') not in (None, '') or (
+            isinstance(place.get('hydrology'), dict) and place['hydrology'].get('present')
+        ):
+            factors.append({
+                'kind': 'resource',
+                'ref': 'surface_water',
+                'explanation': 'Présence d’eau structurée : point d’eau et passage potentiels.',
+            })
+        if place.get('pressureStatus') not in (None, '') or _norm(
+            place.get('physicalEnvironment') or ''
+        ) in {_norm(x) for x in _PRESSURE_ENVS}:
+            factors.append({
+                'kind': 'life_support',
+                'ref': 'pressure_envelope',
+                'explanation': 'Envelope pressurisée : l’habitation dépend du maintien des conditions.',
+            })
+        # Crossing role if on a causal route.
+        on_route = any(
+            isinstance(r, dict) and pid in {str(r.get('fromPlaceId') or ''), str(r.get('toPlaceId') or '')}
+            for r in routes
+        )
+        if on_route or (geo.get('ready') and pid in str(geo.get('pairKey') or '')):
+            factors.append({
+                'kind': 'crossing',
+                'ref': str(geo.get('pairKey') or 'network_route'),
+                'explanation': 'Le lieu contrôle ou dessert un franchissement matériel.',
+            })
+            if geo.get('infrastructures'):
+                depends.append(str((geo['infrastructures'][0] or {}).get('id') or ''))
+        if not factors:
+            factors.append({
+                'kind': 'habitation',
+                'ref': 'local_occupation',
+                'explanation': 'Occupation locale sans facteur de passage dominant encore attesté.',
+            })
+        fid = stable_id('cfound', world_id, pid, digest=f'{seed:x}')
+        row = {
+            'id': fid,
+            'placeId': pid,
+            'layer': 'material_existence',
+            'whyHere': factors,
+            'localSeed': _local_seed(fid, base=seed),
+            'producerVersion': CAUSAL_NETWORK_VERSION,
+            'provenance': 'procedural',
+            'validationStatus': 'accepted',
+            'dependsOn': [d for d in depends if d],
+            'validFrom': 'world_baseline',
+            'validTo': None,
+        }
+        foundations.append(row)
+        place['settlementFoundation'] = deepcopy(row)
+    doc['settlementFoundations'] = foundations
+    return doc
+
+
+def build_causal_geography_network(
+    world_doc: dict[str, Any],
+    *,
+    seed: int = 0,
+    force: bool = False,
+    max_pairs: int = 4,
+) -> dict[str, Any]:
+    """Build causal slices for consecutive place pairs; keep primary pair in causalGeography."""
+    doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    existing = doc.get('causalGeographyNetwork') if isinstance(doc.get('causalGeographyNetwork'), dict) else {}
+    if existing.get('ready') and existing.get('version') == CAUSAL_NETWORK_VERSION and not force:
+        return doc
+
+    places = [p for p in (doc.get('places') or []) if isinstance(p, dict) and p.get('id')]
+    if len(places) < 2:
+        doc['causalGeographyNetwork'] = {
+            'version': CAUSAL_NETWORK_VERSION,
+            'ready': False,
+            'reason': 'need_two_places',
+        }
+        return doc
+
+    # Prefer playable link as first pair, then chain remaining places.
+    region = doc.get('playableRegion') if isinstance(doc.get('playableRegion'), dict) else {}
+    link = region.get('link') if isinstance(region.get('link'), dict) else {}
+    ordered_ids: list[str] = []
+    a = str(link.get('fromPlaceId') or '')
+    b = str(link.get('toPlaceId') or '')
+    if a and b:
+        ordered_ids.extend([a, b])
+    for p in places:
+        pid = str(p['id'])
+        if pid not in ordered_ids:
+            ordered_ids.append(pid)
+
+    pair_summaries: list[dict[str, Any]] = []
+    routes: list[dict[str, Any]] = []
+    primary_geo: dict[str, Any] | None = None
+
+    for i in range(min(max_pairs, len(ordered_ids) - 1)):
+        pa, pb = ordered_ids[i], ordered_ids[i + 1]
+        probe = deepcopy(doc)
+        probe = build_causal_geography_for_pair(probe, pa, pb, seed=seed + i * 17, force=True)
+        geo = causal_geography_document(probe) or {}
+        if not geo.get('ready'):
+            pair_summaries.append({
+                'fromPlaceId': pa, 'toPlaceId': pb, 'ready': False,
+                'reason': geo.get('reason') or 'not_ready',
+            })
+            continue
+        constraint = (geo.get('constraints') or [{}])[0]
+        access = (geo.get('accessRules') or [{}])[0]
+        duration = _travel_duration_hours(
+            str(geo.get('mechanism') or ''),
+            bool(access.get('practicable')),
+            str(constraint.get('value') or ''),
+        )
+        route = {
+            'id': stable_id('croute', str(doc.get('worldId') or 'w'), pa, pb, digest=f'{seed + i:x}'),
+            'fromPlaceId': pa,
+            'toPlaceId': pb,
+            'mechanism': geo.get('mechanism'),
+            'practicable': bool(access.get('practicable')),
+            'reason': access.get('reason'),
+            'durationHours': duration,
+            'infrastructureExistence': (geo.get('infrastructures') or [{}])[0].get('existence'),
+            'constraintId': constraint.get('id'),
+            'accessId': access.get('id'),
+            'dependsOn': [constraint.get('id') or '', access.get('id') or ''],
+            'producerVersion': CAUSAL_NETWORK_VERSION,
+            'provenance': 'procedural',
+            'validationStatus': 'accepted',
+        }
+        routes.append(route)
+        pair_summaries.append({
+            'fromPlaceId': pa, 'toPlaceId': pb, 'ready': True,
+            'mechanism': geo.get('mechanism'),
+            'pairKey': geo.get('pairKey'),
+            'routeId': route['id'],
+        })
+        if primary_geo is None:
+            primary_geo = deepcopy(geo)
+            doc = probe  # keep hierarchy/links from first successful pair
+
+    if primary_geo is not None:
+        doc['causalGeography'] = primary_geo
+
+    doc['causalGeographyNetwork'] = {
+        'version': CAUSAL_NETWORK_VERSION,
+        'ready': bool(routes),
+        'pairCount': len(pair_summaries),
+        'pairs': pair_summaries,
+        'routes': routes,
+        'localSeed': _local_seed(str(doc.get('worldId') or 'w'), 'network', base=seed),
+        'producerVersion': CAUSAL_NETWORK_VERSION,
+        'provenance': 'procedural',
+        'validationStatus': 'accepted' if routes else 'incomplete',
+    }
+    doc = attach_settlement_foundations(doc, seed=seed)
+    return doc
+
+
+def seed_baseline_geography_event(
+    world_doc: dict[str, Any],
+    *,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Optional baseline historical note with material trace (not a campaign event)."""
+    doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    geo = causal_geography_document(doc) or {}
+    if not geo.get('ready'):
+        return doc
+    constraint = (geo.get('constraints') or [None])[0]
+    if not isinstance(constraint, dict):
+        return doc
+    # Mild past fluctuation that left a trace without auto-crisis.
+    event = {
+        'id': stable_id('cgevt', str(doc.get('worldId') or 'w'), 'baseline', digest=f'{seed:x}'),
+        'layer': 'historical_events',
+        'kind': 'constraint_fluctuation',
+        'occurredAt': 'world_baseline_past',
+        'cause': {
+            'kind': 'environmental_variation',
+            'ref': constraint.get('id'),
+            'verificationStatus': 'unverified',
+            'verificationReason': 'baseline_seed_without_resolved_campaign_evidence',
+        },
+        'effects': {
+            'trace': f"Les habitants se souviennent d’une variation de {constraint.get('key')}.",
+            'materialTrace': {
+                'constraintKey': constraint.get('key'),
+                'rememberedValue': constraint.get('value'),
+            },
+        },
+        'dependsOn': [constraint.get('id') or ''],
+        'producerVersion': CAUSAL_NETWORK_VERSION,
+        'provenance': 'procedural_baseline',
+        'validationStatus': 'accepted',
+    }
+    geo = deepcopy(geo)
+    hist = list(geo.get('baselineHistoricalEvents') or [])
+    hist.append(event)
+    geo['baselineHistoricalEvents'] = hist
+    doc['causalGeography'] = geo
+    return doc
+
+
+def build_wf2_bench(*, profile: str, seed: int) -> dict[str, Any]:
+    """Multi-place benches: fantasy_non_feudal (hydro network) or habitat_artificial (pressure)."""
+    from branch_demo.world_hierarchy import prepare_global_structure
+
+    if profile == 'fantasy_non_feudal':
+        places = [
+            {
+                'id': stable_id('place', 'wf2', 'a', digest=f'{seed:x}'),
+                'name': 'Assemblage de la Rive',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'high',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_EXISTING},
+                'summary': 'Collectivité sans roi ; le passage compte plus que le titre.',
+            },
+            {
+                'id': stable_id('place', 'wf2', 'b', digest=f'{seed+1:x}'),
+                'name': 'Ateliers du Gué',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'medium',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_EXISTING},
+            },
+            {
+                'id': stable_id('place', 'wf2', 'c', digest=f'{seed+2:x}'),
+                'name': 'Hautes Berges',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'low',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_PROPOSED},
+            },
+        ]
+        milieu = {'physicalEnvironment': 'terrestrial_breathable'}
+        title = 'Banc WF2 fantasy non féodal'
+    elif profile == 'habitat_artificial':
+        places = [
+            {
+                'id': stable_id('place', 'wf2', 'h1', digest=f'{seed:x}'),
+                'name': 'Module Respiration',
+                'kind': 'volume',
+                'physicalEnvironment': 'pressurized_habitat',
+                'pressureStatus': 'differential',
+                'crossingInfrastructure': {'kind': 'airlock_or_dock', 'existence': INFRA_EXISTING},
+            },
+            {
+                'id': stable_id('place', 'wf2', 'h2', digest=f'{seed+1:x}'),
+                'name': 'Sas de Service',
+                'kind': 'volume',
+                'physicalEnvironment': 'pressurized_habitat',
+                'pressureStatus': 'differential',
+                'crossingInfrastructure': {'kind': 'airlock_or_dock', 'existence': INFRA_EXISTING},
+            },
+            {
+                'id': stable_id('place', 'wf2', 'h3', digest=f'{seed+2:x}'),
+                'name': 'Dock Exposé',
+                'kind': 'volume',
+                'physicalEnvironment': 'vacuum_exposed_dock',
+            },
+        ]
+        milieu = {'physicalEnvironment': 'orbital_habitat'}
+        title = 'Banc WF2 habitat artificiel'
+    else:
+        raise ValueError(f'unknown wf2 profile {profile}')
+
+    world = {
+        'worldId': stable_id('world', 'wf2', profile, digest=f'{seed:x}'),
+        'title': title,
+        'places': places,
+        'institutions': [],
+        'characters': [],
+        'constraints': {},
+        'milieuFacts': milieu,
+        'categories': {},
+        'playableRegion': {
+            'ready': True,
+            'link': {'fromPlaceId': places[0]['id'], 'toPlaceId': places[1]['id']},
+        },
+    }
+    world = prepare_global_structure(world, seed=seed, force=True)
+    world = build_causal_geography_network(world, seed=seed, force=True)
+    world = seed_baseline_geography_event(world, seed=seed)
+    return world
+
+
+def network_mechanical_signature(world_doc: dict[str, Any]) -> dict[str, Any]:
+    net = world_doc.get('causalGeographyNetwork') if isinstance(world_doc.get('causalGeographyNetwork'), dict) else {}
+    foundations = world_doc.get('settlementFoundations') or []
+    return {
+        'networkReady': bool(net.get('ready')),
+        'routeCount': len(net.get('routes') or []),
+        'mechanisms': sorted({
+            str(r.get('mechanism') or '') for r in (net.get('routes') or []) if isinstance(r, dict)
+        }),
+        'durations': [
+            r.get('durationHours') for r in (net.get('routes') or []) if isinstance(r, dict)
+        ],
+        'foundationFactorKinds': sorted({
+            str(f.get('kind') or '')
+            for row in foundations if isinstance(row, dict)
+            for f in (row.get('whyHere') or []) if isinstance(f, dict)
+        }),
+        'baselineEvents': len((causal_geography_document(world_doc) or {}).get('baselineHistoricalEvents') or []),
+    }
