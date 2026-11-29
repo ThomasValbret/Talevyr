@@ -1,0 +1,386 @@
+{
+  "fingerprint": "dd13189c4ed347a21800842218c40f5b7b091e8fb2ca141e34d4a8fdfd64bba2",
+  "baselineExplain": {
+    "ok": true,
+    "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+    "steps": [
+      {
+        "step": "shared_environment",
+        "layer": "material_existence",
+        "id": "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620",
+        "detail": {
+          "resourceId": "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1",
+          "resourceKind": "surface_water",
+          "mechanism": "hydrological_crossing"
+        }
+      },
+      {
+        "step": "livelihood",
+        "layer": "rules_usages_institutions",
+        "id": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+        "detail": {
+          "livelihoodMode": "commons_rotating_stewardship",
+          "regime": "collective_stewardship"
+        }
+      },
+      {
+        "step": "institution",
+        "layer": "rules_usages_institutions",
+        "id": "cinst.ccom-world-causal-bench-hydrological_pair-0a322e.18a0417ffd",
+        "detail": {
+          "form": "informal_assembly",
+          "formality": "informal"
+        }
+      },
+      {
+        "step": "practice",
+        "layer": "rules_usages_institutions",
+        "id": "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349",
+        "detail": {
+          "allocationRule": "assembly_rota",
+          "label": "tour de garde du passage (assemblée)"
+        }
+      },
+      {
+        "step": "responsibility",
+        "layer": "rules_usages_institutions",
+        "id": "cresp.ccom-world-causal-bench-hydrological_pair-0a322e.a30a2a5a64",
+        "detail": {
+          "kind": "rotating_steward",
+          "holderId": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.5d467c2820"
+        }
+      }
+    ],
+    "dependsOn": [
+      "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620",
+      "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1"
+    ]
+  },
+  "event": {
+    "id": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+    "layer": "historical_events",
+    "kind": "local_passage_disruption",
+    "commandId": "trace-evt-1",
+    "occurredAt": "1042-03-14T12:00:00Z",
+    "cause": {
+      "kind": "ford_scour",
+      "ref": "constraint.waterLevel",
+      "detail": {
+        "kind": "ford_scour",
+        "ref": "constraint.waterLevel",
+        "detail": "crue printanière mesurée"
+      },
+      "verifiable": true
+    },
+    "effects": {
+      "activity": {
+        "activityId": "cact.world-causal-bench-hydrological_pair-0a322efb23-.c9fc25ecf1",
+        "effect": "disrupted",
+        "reason": "local_event:ford_scour",
+        "dependsOn": [
+          "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+          "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620"
+        ]
+      },
+      "practiceShift": {
+        "id": "cshift.cevt-world-causal-bench-hydrological_pair-0a322e.40ff9b9c02",
+        "layer": "rules_usages_institutions",
+        "practiceId": "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349",
+        "institutionId": "cinst.ccom-world-causal-bench-hydrological_pair-0a322e.18a0417ffd",
+        "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+        "before": {
+          "allocationRule": "assembly_rota",
+          "status": "active"
+        },
+        "after": {
+          "allocationRule": "assembly_rota",
+          "status": "suspended_pending_accord"
+        },
+        "causedByEventId": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "dependsOn": [
+          "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+          "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349"
+        ]
+      },
+      "communitiesTouched": [
+        "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+        "ccom.world-causal-bench-hydrological_pair-0a322efb23-.537a9c9be8"
+      ]
+    },
+    "witnessIds": [
+      "cper.ccom-world-causal-bench-hydrological_pair-0a322e.5d467c2820"
+    ],
+    "knowledgeByActor": {
+      "cper.ccom-world-causal-bench-hydrological_pair-0a322e.5d467c2820": {
+        "eventId": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "layer": "interpretations_beliefs",
+        "currency": "direct_witness",
+        "summary": "Témoin direct : ford_scour (constraint.waterLevel)",
+        "knowsCause": true,
+        "knowsEffects": true
+      },
+      "cper.ccom-world-causal-bench-hydrological_pair-0a322e.f9abce0197": {
+        "eventId": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "layer": "interpretations_beliefs",
+        "currency": "partial_rumour",
+        "summary": "A entendu parler d’un incident au passage (ford_scour), sans en voir la cause.",
+        "knowsCause": false,
+        "knowsEffects": true
+      },
+      "cper.ccom-world-causal-bench-hydrological_pair-0a322e.3471db0c95": {
+        "eventId": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "layer": "interpretations_beliefs",
+        "currency": "cross_community_rumour",
+        "summary": "Les voisins du passage ont changé leurs tours ; les termes contractuels restent les nôtres.",
+        "knowsCause": false,
+        "knowsEffects": false
+      }
+    },
+    "localSeed": 4079343887,
+    "producerVersion": "causal_societies_v1",
+    "provenance": "campaign_play",
+    "validationStatus": "accepted",
+    "dependsOn": [
+      "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620",
+      "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349",
+      "constraint.waterLevel"
+    ],
+    "validFrom": "1042-03-14T12:00:00Z",
+    "validTo": null,
+    "provider": "simulated_local_v1"
+  },
+  "asks": [
+    {
+      "ok": true,
+      "kind": "society_ask_event",
+      "outcome": "full_witness",
+      "characterId": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.5d467c2820",
+      "characterName": "Léna",
+      "answer": "Léna (témoin) : Témoin direct : ford_scour (constraint.waterLevel)",
+      "knowledge": {
+        "ok": true,
+        "characterId": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.5d467c2820",
+        "knowsEvent": true,
+        "knowsCause": true,
+        "knowsEffects": true,
+        "currency": "direct_witness",
+        "summary": "Témoin direct : ford_scour (constraint.waterLevel)",
+        "eventId": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "layer": "interpretations_beliefs"
+      },
+      "actorId": "actor.p1",
+      "requestText": "?",
+      "commandId": "",
+      "layer": "interpretations_beliefs",
+      "writtenTo": "campaignContinuity.populationOverlays.causalSocieties.knowledgeByActor"
+    },
+    {
+      "ok": true,
+      "kind": "society_ask_event",
+      "outcome": "partial_rumour",
+      "characterId": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.f9abce0197",
+      "characterName": "Mira",
+      "answer": "Mira (échos partiels) : A entendu parler d’un incident au passage (ford_scour), sans en voir la cause.",
+      "knowledge": {
+        "ok": true,
+        "characterId": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.f9abce0197",
+        "knowsEvent": true,
+        "knowsCause": false,
+        "knowsEffects": true,
+        "currency": "partial_rumour",
+        "summary": "A entendu parler d’un incident au passage (ford_scour), sans en voir la cause.",
+        "eventId": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "layer": "interpretations_beliefs"
+      },
+      "actorId": "actor.p1",
+      "requestText": "?",
+      "commandId": "",
+      "layer": "interpretations_beliefs",
+      "writtenTo": "campaignContinuity.populationOverlays.causalSocieties.knowledgeByActor"
+    }
+  ],
+  "initiative": {
+    "id": "cinit.world-causal-bench-hydrological_pair-0a322efb23-.7a560d4411",
+    "layer": "rules_usages_institutions",
+    "kind": "player_initiative",
+    "text": "Je propose un tour de garde pour le passage.",
+    "actorId": "actor.p1",
+    "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+    "organizationRegime": "collective_stewardship",
+    "matchedAffordanceId": "caff.ccom-world-causal-bench-hydrological_pair-0a322e.6f6254fc95",
+    "matchedVerb": "deliberate_in_assembly",
+    "scenarioPrescribed": false,
+    "commandId": "trace-init",
+    "occurredAt": "2026-11-28T03:35:06Z",
+    "producerVersion": "causal_societies_v1",
+    "provenance": "campaign_play",
+    "validationStatus": "accepted",
+    "dependsOn": [
+      "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+      "caff.ccom-world-causal-bench-hydrological_pair-0a322e.6f6254fc95"
+    ],
+    "provider": "simulated_local_v1"
+  },
+  "presentSituation": {
+    "ok": true,
+    "baselineChain": {
+      "ok": true,
+      "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+      "steps": [
+        {
+          "step": "shared_environment",
+          "layer": "material_existence",
+          "id": "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620",
+          "detail": {
+            "resourceId": "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1",
+            "resourceKind": "surface_water",
+            "mechanism": "hydrological_crossing"
+          }
+        },
+        {
+          "step": "livelihood",
+          "layer": "rules_usages_institutions",
+          "id": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+          "detail": {
+            "livelihoodMode": "commons_rotating_stewardship",
+            "regime": "collective_stewardship"
+          }
+        },
+        {
+          "step": "institution",
+          "layer": "rules_usages_institutions",
+          "id": "cinst.ccom-world-causal-bench-hydrological_pair-0a322e.18a0417ffd",
+          "detail": {
+            "form": "informal_assembly",
+            "formality": "informal"
+          }
+        },
+        {
+          "step": "practice",
+          "layer": "rules_usages_institutions",
+          "id": "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349",
+          "detail": {
+            "allocationRule": "assembly_rota",
+            "label": "tour de garde du passage (assemblée)"
+          }
+        },
+        {
+          "step": "responsibility",
+          "layer": "rules_usages_institutions",
+          "id": "cresp.ccom-world-causal-bench-hydrological_pair-0a322e.a30a2a5a64",
+          "detail": {
+            "kind": "rotating_steward",
+            "holderId": "cper.ccom-world-causal-bench-hydrological_pair-0a322e.5d467c2820"
+          }
+        }
+      ],
+      "dependsOn": [
+        "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620",
+        "cres.world-causal-bench-hydrological_pair-0a322efb23-.e2543d83e1"
+      ]
+    },
+    "events": [
+      {
+        "id": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "occurredAt": "1042-03-14T12:00:00Z",
+        "cause": {
+          "kind": "ford_scour",
+          "ref": "constraint.waterLevel",
+          "detail": {
+            "kind": "ford_scour",
+            "ref": "constraint.waterLevel",
+            "detail": "crue printanière mesurée"
+          },
+          "verifiable": true
+        },
+        "effects": {
+          "activity": {
+            "activityId": "cact.world-causal-bench-hydrological_pair-0a322efb23-.c9fc25ecf1",
+            "effect": "disrupted",
+            "reason": "local_event:ford_scour",
+            "dependsOn": [
+              "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+              "cenv.world-causal-bench-hydrological_pair-0a322efb23-.4709223620"
+            ]
+          },
+          "practiceShiftId": "cshift.cevt-world-causal-bench-hydrological_pair-0a322e.40ff9b9c02"
+        },
+        "witnessIds": [
+          "cper.ccom-world-causal-bench-hydrological_pair-0a322e.5d467c2820"
+        ]
+      }
+    ],
+    "practiceShifts": [
+      {
+        "id": "cshift.cevt-world-causal-bench-hydrological_pair-0a322e.40ff9b9c02",
+        "layer": "rules_usages_institutions",
+        "practiceId": "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349",
+        "institutionId": "cinst.ccom-world-causal-bench-hydrological_pair-0a322e.18a0417ffd",
+        "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+        "before": {
+          "allocationRule": "assembly_rota",
+          "status": "active"
+        },
+        "after": {
+          "allocationRule": "assembly_rota",
+          "status": "suspended_pending_accord"
+        },
+        "causedByEventId": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "dependsOn": [
+          "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+          "cprac.ccom-world-causal-bench-hydrological_pair-0a322e.3ecd48e349"
+        ]
+      }
+    ],
+    "knowledgeByActor": {
+      "cper.ccom-world-causal-bench-hydrological_pair-0a322e.5d467c2820": {
+        "eventId": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "layer": "interpretations_beliefs",
+        "currency": "direct_witness",
+        "summary": "Témoin direct : ford_scour (constraint.waterLevel)",
+        "knowsCause": true,
+        "knowsEffects": true
+      },
+      "cper.ccom-world-causal-bench-hydrological_pair-0a322e.f9abce0197": {
+        "eventId": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "layer": "interpretations_beliefs",
+        "currency": "partial_rumour",
+        "summary": "A entendu parler d’un incident au passage (ford_scour), sans en voir la cause.",
+        "knowsCause": false,
+        "knowsEffects": true
+      },
+      "cper.ccom-world-causal-bench-hydrological_pair-0a322e.3471db0c95": {
+        "eventId": "cevt.world-causal-bench-hydrological_pair-0a322efb23-.5813985c7f",
+        "layer": "interpretations_beliefs",
+        "currency": "cross_community_rumour",
+        "summary": "Les voisins du passage ont changé leurs tours ; les termes contractuels restent les nôtres.",
+        "knowsCause": false,
+        "knowsEffects": false
+      }
+    },
+    "initiatives": [
+      {
+        "id": "cinit.world-causal-bench-hydrological_pair-0a322efb23-.7a560d4411",
+        "layer": "rules_usages_institutions",
+        "kind": "player_initiative",
+        "text": "Je propose un tour de garde pour le passage.",
+        "actorId": "actor.p1",
+        "communityId": "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+        "organizationRegime": "collective_stewardship",
+        "matchedAffordanceId": "caff.ccom-world-causal-bench-hydrological_pair-0a322e.6f6254fc95",
+        "matchedVerb": "deliberate_in_assembly",
+        "scenarioPrescribed": false,
+        "commandId": "trace-init",
+        "occurredAt": "2026-11-28T03:35:06Z",
+        "producerVersion": "causal_societies_v1",
+        "provenance": "campaign_play",
+        "validationStatus": "accepted",
+        "dependsOn": [
+          "ccom.world-causal-bench-hydrological_pair-0a322efb23-.65ea4eaa40",
+          "caff.ccom-world-causal-bench-hydrological_pair-0a322e.6f6254fc95"
+        ],
+        "provider": "simulated_local_v1"
+      }
+    ]
+  }
+}

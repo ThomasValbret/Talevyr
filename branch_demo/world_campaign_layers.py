@@ -111,6 +111,41 @@ def _causal_geography_fingerprint_slice(world_doc: dict[str, Any] | None) -> dic
     }
 
 
+def _causal_societies_fingerprint_slice(world_doc: dict[str, Any] | None) -> dict[str, Any] | None:
+    try:
+        from branch_demo.causal_societies import causal_societies_document
+    except Exception:
+        return None
+    soc = causal_societies_document(world_doc)
+    if not soc or not soc.get('ready'):
+        return None
+    return {
+        'version': soc.get('version'),
+        'sharedEnvironmentId': (soc.get('sharedEnvironment') or {}).get('id'),
+        'resourceId': (soc.get('sharedEnvironment') or {}).get('resourceId'),
+        'communities': [
+            {
+                'id': c.get('id'),
+                'organizationRegime': c.get('organizationRegime'),
+                'livelihoodMode': c.get('livelihoodMode'),
+                'placeId': c.get('placeId'),
+                'institutionForm': (c.get('institution') or {}).get('form'),
+                'allocationRule': (c.get('practice') or {}).get('allocationRule'),
+                'responsibilityKind': (c.get('responsibility') or {}).get('kind'),
+            }
+            for c in (soc.get('communities') or []) if isinstance(c, dict)
+        ],
+        'relations': [
+            {
+                'id': r.get('id'), 'kind': r.get('kind'), 'layer': r.get('layer'),
+                'from': r.get('from'), 'to': r.get('to'),
+                'validFrom': r.get('validFrom'), 'validTo': r.get('validTo'),
+            }
+            for r in (soc.get('relations') or []) if isinstance(r, dict)
+        ],
+    }
+
+
 def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
     """Stable identity of reusable starting facts (ignores timestamps)."""
     if not isinstance(world_doc, dict):
@@ -217,6 +252,8 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
         'worldHierarchy': _hierarchy_fingerprint_slice(world_doc),
         # Lot38: causal geography baseline (not campaign consequences).
         'causalGeography': _causal_geography_fingerprint_slice(world_doc),
+        # Lot39: societies / local institutions baseline (events stay in campaign overlay).
+        'causalSocieties': _causal_societies_fingerprint_slice(world_doc),
     }
     raw = json.dumps(_canonical(slice_), ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(raw.encode('utf-8')).hexdigest()
