@@ -57,11 +57,13 @@ def stable_id(prefix: str, *parts: str, digest: str = '') -> str:
     return f'{prefix}.{short_slug}.{content_hash}'
 
 
-def empty_artifact_plan(*, extent: str = 'medium', genre: str = 'fantasy') -> dict[str, Any]:
+def empty_artifact_plan(*, extent: str = 'medium', genre: str = '') -> dict[str, Any]:
+    """Plan shell. Missing genre stays unspecified — never silently fantasy."""
+    resolved_genre = str(genre or '').strip() or 'unspecified'
     return {
         'version': ARTIFACT_PLAN_VERSION,
         'extent': str(extent or 'medium'),
-        'genre': str(genre or 'fantasy'),
+        'genre': resolved_genre,
         'createdAt': _utc(),
         'updatedAt': _utc(),
         'steps': {
@@ -417,7 +419,7 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
     foundry = game.get('worldFoundry') if isinstance(game.get('worldFoundry'), dict) else {}
     title = str(record.get('title') or preview.get('title') or 'Untitled world')
     world_id = stable_id('world', title, digest=f'{seed:x}')
-    resolved_genre = str(genre or frame.get('genre') or preview.get('genre') or 'fantasy')
+    resolved_genre = str(genre or frame.get('genre') or preview.get('genre') or 'unspecified')
     magic = str(frame.get('magicLevel') or 'medium')
     tech = str(frame.get('techLevel') or 'iron')
     era = str(frame.get('era') or '')
@@ -1140,10 +1142,10 @@ def ensure_world_prep_store(state: dict[str, Any]) -> dict[str, Any]:
     store = state.get('worldPrep') if isinstance(state.get('worldPrep'), dict) else {}
     if str(store.get('version') or '') != WORLD_PREP_CONTRACT_VERSION:
         extent = str(((state.get('config') or {}).get('worldComplexity') or (state.get('meta') or {}).get('worldComplexity') or 'medium'))
-        genre = str((((state.get('meta') or {}).get('launchIntent') or {}).get('settingGenre') or ((state.get('config') or {}).get('launchIntent') or {}).get('settingGenre') or 'fantasy'))
+        genre = str((((state.get('meta') or {}).get('launchIntent') or {}).get('settingGenre') or ((state.get('config') or {}).get('launchIntent') or {}).get('settingGenre') or 'unspecified'))
         store = {
             'version': WORLD_PREP_CONTRACT_VERSION,
-            'plan': empty_artifact_plan(extent=extent or 'medium', genre=genre or 'fantasy'),
+            'plan': empty_artifact_plan(extent=extent or 'medium', genre=genre or 'unspecified'),
             'acceptedWorld': None,
             'acceptedScenario': None,
             'provisional': {},
@@ -2327,16 +2329,23 @@ def _default_world_choice_fields(setting: str, intent: dict[str, Any]) -> dict[s
         ERA_DEFAULTS,
         SETTING_TO_WORLD_GENRE,
     )
-    setting_key = str(setting or 'fantasy')
+    setting_key = str(setting or 'unspecified')
     game_types = set(intent.get('gameTypes') or [])
     horror = 'psychological' if 'horror' in game_types else 'none'
-    tone = 'paranoid' if 'horror' in game_types else ('mystic' if setting_key == 'fantasy' else 'heroic')
+    if 'horror' in game_types:
+        tone = 'paranoid'
+    elif setting_key == 'fantasy':
+        tone = 'mystic'
+    elif setting_key in {'unspecified', ''}:
+        tone = 'unspecified'
+    else:
+        tone = 'heroic'
     secrecy = 'hidden_orders' if {'investigation', 'horror'} & game_types else 'open'
     return {
         'genre': SETTING_TO_WORLD_GENRE.get(setting_key, setting_key),
-        'era': str(intent.get('era') or ERA_DEFAULTS.get(setting_key) or 'medieval'),
-        'techLevel': DEFAULT_TECH_BY_SETTING.get(setting_key, 'iron'),
-        'magicLevel': DEFAULT_MAGIC_BY_SETTING.get(setting_key, 'none'),
+        'era': str(intent.get('era') or ERA_DEFAULTS.get(setting_key) or 'unspecified'),
+        'techLevel': DEFAULT_TECH_BY_SETTING.get(setting_key, 'unspecified'),
+        'magicLevel': DEFAULT_MAGIC_BY_SETTING.get(setting_key, 'unspecified'),
         'tone': tone,
         'horrorMode': horror,
         'secrecy': secrecy,
@@ -2601,7 +2610,7 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
         or intent.get('settingGenre')
         or game.get('genre')
         or world_snap.get('genre')
-        or 'fantasy'
+        or 'unspecified'
     )
     extent = str(
         pack_frame.get('complexityLevel')
@@ -2763,9 +2772,13 @@ def normalize_and_validate_place_routes(world_doc: dict[str, Any]) -> dict[str, 
 
 
 def _playable_region_templates(genre: str) -> dict[str, str]:
-    """Genre-aware defaults only — names and places come from the accepted world."""
-    g = str(genre or 'fantasy')
-    if g in {'hard_science', 'science_fiction', 'cyberpunk'}:
+    """Physical-frame defaults only — names and places come from the accepted world.
+
+    Unspecified / non-mapped genres use a neutral crossing template (not fantasy taverns
+    and not orbital airlocks).
+    """
+    g = str(genre or 'unspecified')
+    if g in {'hard_science', 'science_fiction', 'cyberpunk', 'transhuman_scifi', 'grim_scifi'}:
         return {
             'duration': 'one pressurization window (about twelve minutes)',
             'access': 'only while the local airlock cycle is green',
@@ -2777,18 +2790,19 @@ def _playable_region_templates(genre: str) -> dict[str, str]:
                 'who used the passage on their shift is logged and can be asked for a meeting, a delivery, or a missing hand-off.'
             ),
         }
-    if g in {'realistic', 'steampunk'}:
+    if g in {'realistic', 'steampunk', 'unspecified', 'none', 'unknown', ''}:
         return {
             'duration': 'one scheduled crossing (about twenty minutes)',
-            'access': 'only while the ferry / bridge window is open',
+            'access': 'only while the passage window is open',
             'ordinaryUse': 'workers, messengers and deliveries on the posted timetable',
-            'routine': 'keeps the crossing register and watches the berth',
+            'routine': 'keeps the crossing register and watches the approach',
             'factReason': 'kept the crossing register for that window',
             'factPattern': (
                 'On {link}, {witness} keeps the crossing register between {from_place} and {to_place}: '
-                'who boarded on their window is written down and can be used to find someone, set a rendezvous, or confirm a delivery.'
+                'who passed on their window is written down and can be used to find someone, set a rendezvous, or confirm a delivery.'
             ),
         }
+    # Explicit fantasy-like genres only.
     return {
         'duration': 'half a watch on foot',
         'access': 'only while the ford / gate remains passable',
@@ -3347,7 +3361,7 @@ def build_playable_region(
     ordered = preferred + [p for p in places if p not in preferred]
     place_a = ordered[0]
     place_b = ordered[1]
-    genre = str((world_doc.get('constraints') or {}).get('genre') or world_doc.get('genre') or 'fantasy')
+    genre = str((world_doc.get('constraints') or {}).get('genre') or world_doc.get('genre') or 'unspecified')
     tmpl = _playable_region_templates(genre)
     world_id = str(world_doc.get('worldId') or 'world')
     link_id = stable_id('link', world_id, str(place_a['id']), str(place_b['id']), digest=f'{seed + 17:x}')
@@ -3606,13 +3620,18 @@ def attach_playable_region_to_world(
             char['secrets'] = list(dict.fromkeys(str(x) for x in secrets if str(x).strip()))[:8]
             char['regionLinkId'] = link.get('id')
     doc = normalize_and_validate_place_routes(doc)
-    # Lot37: attach hierarchical spatial structure without a second world engine.
+    # Lot37 + WorldForge WF1: specialized producers (hierarchy / causal geo / societies).
+    # Selection is fact-driven via world_producers — not a second orchestrator.
     try:
-        from branch_demo.world_hierarchy import prepare_global_structure, hierarchy_document
-        if not hierarchy_document(doc):
-            doc = prepare_global_structure(doc, seed=seed or 0)
+        from branch_demo.world_producers import apply_world_producers
+        doc = apply_world_producers(doc, seed=seed or 0, language=lang, force=False)
     except Exception:
-        pass
+        try:
+            from branch_demo.world_hierarchy import prepare_global_structure, hierarchy_document
+            if not hierarchy_document(doc):
+                doc = prepare_global_structure(doc, seed=seed or 0)
+        except Exception:
+            pass
     return doc
 
 

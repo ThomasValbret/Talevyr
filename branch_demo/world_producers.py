@@ -1,0 +1,214 @@
+"""WorldForge WF1 — specialized world producers selected by structured facts.
+
+Not a second orchestrateur: callers invoke ``apply_world_producers`` from the
+existing prep attachment path. Selection never uses ``if genre == …``.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+from typing import Any, Callable
+
+
+PRODUCERS_VERSION = 'world_producers_v1'
+
+
+def _norm(value: Any) -> str:
+    return str(value or '').casefold().strip()
+
+
+def _has_hydro_facts(world_doc: dict[str, Any]) -> bool:
+    for place in world_doc.get('places') or []:
+        if not isinstance(place, dict):
+            continue
+        if place.get('waterLevel') not in (None, ''):
+            return True
+        hydro = place.get('hydrology')
+        if isinstance(hydro, dict) and hydro.get('present') is True:
+            return True
+        if place.get('riverAccess') not in (None, '', False):
+            return True
+    milieu = world_doc.get('milieuFacts') if isinstance(world_doc.get('milieuFacts'), dict) else {}
+    return bool(milieu.get('waterLevel') or milieu.get('hydrology'))
+
+
+def _has_pressure_facts(world_doc: dict[str, Any]) -> bool:
+    pressure_envs = {
+        'orbital_habitat', 'pressurized_habitat', 'vacuum_exposed_dock',
+        'vacuum', 'microgravity_habitat',
+    }
+    for place in world_doc.get('places') or []:
+        if not isinstance(place, dict):
+            continue
+        env = _norm(place.get('physicalEnvironment') or place.get('environment') or '')
+        if env in pressure_envs or 'vacuum' in env or 'pressurized' in env or 'orbital' in env:
+            return True
+        if place.get('pressureStatus') not in (None, '') or place.get('pressureDifferential') not in (None, ''):
+            return True
+    milieu = world_doc.get('milieuFacts') if isinstance(world_doc.get('milieuFacts'), dict) else {}
+    env = _norm(milieu.get('physicalEnvironment') or milieu.get('environment') or '')
+    return env in pressure_envs or 'vacuum' in env or 'orbital' in env
+
+
+def producer_catalog() -> list[dict[str, Any]]:
+    """Declared producers for inspection / GM tooling / cost estimates."""
+    return [
+        {
+            'id': 'world_hierarchy',
+            'version': 'world_hierarchy_v1',
+            'capabilities': ['global_structure', 'spatial_links', 'granularity'],
+            'preconditions': ['places_or_world_scope'],
+            'inputs': ['world.places', 'world.worldId', 'seed'],
+            'outputs': ['world.worldHierarchy'],
+            'phenomena': ['spatial_membership', 'practicable_links'],
+            'limits': ['not_a_climate_engine'],
+            'estimatedCost': {'kind': 'cpu', 'units': 'low'},
+            'validation': 'hierarchy_document.ready',
+        },
+        {
+            'id': 'milieu_sketch',
+            'version': 'milieu_sketch_v1',
+            'capabilities': ['livelihood', 'exchange', 'local_practice_cues'],
+            'preconditions': ['places'],
+            'inputs': ['world.places', 'foundry', 'seed'],
+            'outputs': ['world.milieuFacts', 'inhabitedRegion.milieu'],
+            'phenomena': ['ordinary_material_life'],
+            'limits': ['not_full_ecology'],
+            'estimatedCost': {'kind': 'cpu', 'units': 'low'},
+            'validation': 'milieu.ready_or_folded',
+        },
+        {
+            'id': 'causal_geography',
+            'version': 'causal_geography_v1',
+            'capabilities': ['barrier_mechanism', 'infrastructure_ladder', 'access', 'activity'],
+            'preconditions': ['structured_physical_barrier_facts', 'two_places'],
+            'inputs': ['world.places.physicalEnvironment|hydrology|pressure*', 'seed'],
+            'outputs': ['world.causalGeography'],
+            'phenomena': ['hydrological_crossing', 'pressure_barrier'],
+            'limits': ['one_pair_per_document_in_v1'],
+            'estimatedCost': {'kind': 'cpu', 'units': 'low'},
+            'validation': 'causalGeography.ready',
+        },
+        {
+            'id': 'causal_societies',
+            'version': 'causal_societies_v1',
+            'capabilities': ['communities', 'practices', 'epistemic_channels'],
+            'preconditions': ['shared_functional_environment_or_geo_ready'],
+            'inputs': ['world.causalGeography?', 'world.places', 'seed'],
+            'outputs': ['world.causalSocieties'],
+            'phenomena': ['collective_stewardship', 'contractual_exchange'],
+            'limits': ['two_demo_regimes_until_wf3'],
+            'estimatedCost': {'kind': 'cpu', 'units': 'low'},
+            'validation': 'causalSocieties.ready',
+        },
+    ]
+
+
+def select_producer_ids(world_doc: dict[str, Any]) -> list[str]:
+    """Choose producers from structured world facts — never from genre labels."""
+    if not isinstance(world_doc, dict):
+        return []
+    selected: list[str] = []
+    places = [p for p in (world_doc.get('places') or []) if isinstance(p, dict) and p.get('id')]
+    if places or world_doc.get('worldId'):
+        selected.append('world_hierarchy')
+    if places:
+        selected.append('milieu_sketch')
+    if len(places) >= 2 and (_has_hydro_facts(world_doc) or _has_pressure_facts(world_doc)):
+        selected.append('causal_geography')
+    # Societies: after geography ready, or when a shared playable link exists.
+    geo = world_doc.get('causalGeography') if isinstance(world_doc.get('causalGeography'), dict) else {}
+    region = world_doc.get('playableRegion') if isinstance(world_doc.get('playableRegion'), dict) else {}
+    if geo.get('ready') or (region.get('ready') and len(places) >= 2):
+        selected.append('causal_societies')
+    return selected
+
+
+def _place_pair(world_doc: dict[str, Any]) -> tuple[str, str] | None:
+    region = world_doc.get('playableRegion') if isinstance(world_doc.get('playableRegion'), dict) else {}
+    link = region.get('link') if isinstance(region.get('link'), dict) else {}
+    a = str(link.get('fromPlaceId') or '')
+    b = str(link.get('toPlaceId') or '')
+    if a and b and a != b:
+        return a, b
+    ids = [str(p.get('id')) for p in (world_doc.get('places') or []) if isinstance(p, dict) and p.get('id')]
+    if len(ids) >= 2:
+        return ids[0], ids[1]
+    return None
+
+
+def apply_world_producers(
+    world_doc: dict[str, Any],
+    *,
+    seed: int = 0,
+    language: str = 'fr',
+    force: bool = False,
+) -> dict[str, Any]:
+    """Run selected specialized producers on an existing world document."""
+    doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    selected = select_producer_ids(doc)
+    applied: list[dict[str, Any]] = []
+
+    if 'world_hierarchy' in selected:
+        try:
+            from branch_demo.world_hierarchy import prepare_global_structure, hierarchy_document
+            if force or not hierarchy_document(doc):
+                doc = prepare_global_structure(doc, seed=seed or 0, force=force)
+            applied.append({'id': 'world_hierarchy', 'ok': bool(hierarchy_document(doc))})
+        except Exception as exc:
+            applied.append({'id': 'world_hierarchy', 'ok': False, 'error': str(exc)[:200]})
+
+    # milieu_sketch is already folded in attach_playable_region; record selection only.
+    if 'milieu_sketch' in selected:
+        applied.append({
+            'id': 'milieu_sketch',
+            'ok': bool(doc.get('milieuFacts') or (doc.get('inhabitedRegion') or {}).get('milieu')),
+            'note': 'applied_upstream_in_attach_playable_region',
+        })
+
+    if 'causal_geography' in selected:
+        pair = _place_pair(doc)
+        if pair:
+            try:
+                from branch_demo.causal_geography import (
+                    build_causal_geography_for_pair,
+                    causal_geography_document,
+                )
+                doc = build_causal_geography_for_pair(
+                    doc, pair[0], pair[1], seed=seed or 0, force=force,
+                )
+                geo = causal_geography_document(doc) or {}
+                applied.append({
+                    'id': 'causal_geography',
+                    'ok': bool(geo.get('ready')),
+                    'pairKey': geo.get('pairKey'),
+                    'mechanism': geo.get('mechanism'),
+                    'reason': geo.get('reason'),
+                })
+            except Exception as exc:
+                applied.append({'id': 'causal_geography', 'ok': False, 'error': str(exc)[:200]})
+        else:
+            applied.append({'id': 'causal_geography', 'ok': False, 'reason': 'no_place_pair'})
+
+    # Re-evaluate societies after geography may have become ready.
+    selected_after = select_producer_ids(doc)
+    if 'causal_societies' in selected_after:
+        try:
+            from branch_demo.causal_societies import build_causal_societies, causal_societies_document
+            doc = build_causal_societies(doc, seed=seed or 0, force=force, language=language or 'fr')
+            soc = causal_societies_document(doc) or {}
+            applied.append({
+                'id': 'causal_societies',
+                'ok': bool(soc.get('ready')),
+                'communityCount': len(soc.get('communities') or []),
+            })
+        except Exception as exc:
+            applied.append({'id': 'causal_societies', 'ok': False, 'error': str(exc)[:200]})
+
+    doc['worldProducers'] = {
+        'version': PRODUCERS_VERSION,
+        'selected': selected_after if 'causal_societies' in selected_after else selected,
+        'applied': applied,
+        'selectionBasis': 'structured_physical_and_spatial_facts',
+        'genreUsed': False,
+    }
+    return doc
