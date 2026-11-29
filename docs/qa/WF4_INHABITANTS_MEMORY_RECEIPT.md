@@ -26,4 +26,7 @@ Après 3 h d’absence fictionnelle, un modificateur d’accès et un statut de 
 
 ## Commit
 
-*(renseigné après push)*
+| Réf. | SHA |
+|---|---|
+| Code WF4 | `b95203cb95a88960ef4804b9718605438ba2545c` |
+
