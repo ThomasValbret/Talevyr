@@ -39,4 +39,5 @@ jobs:
             tests/test_wf3_deep_history_societies.py \
             tests/test_wf4_inhabitants_memory.py \
             tests/test_wf5_gm_dossier.py \
+            tests/test_wf6_hooks_qualification.py \
             -q --tb=line
