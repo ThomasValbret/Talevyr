@@ -166,28 +166,39 @@ def apply_world_producers(
         })
 
     if 'causal_geography' in selected:
-        pair = _place_pair(doc)
-        if pair:
-            try:
-                from branch_demo.causal_geography import (
-                    build_causal_geography_for_pair,
-                    causal_geography_document,
-                )
-                doc = build_causal_geography_for_pair(
-                    doc, pair[0], pair[1], seed=seed or 0, force=force,
-                )
-                geo = causal_geography_document(doc) or {}
-                applied.append({
-                    'id': 'causal_geography',
-                    'ok': bool(geo.get('ready')),
-                    'pairKey': geo.get('pairKey'),
-                    'mechanism': geo.get('mechanism'),
-                    'reason': geo.get('reason'),
-                })
-            except Exception as exc:
-                applied.append({'id': 'causal_geography', 'ok': False, 'error': str(exc)[:200]})
-        else:
-            applied.append({'id': 'causal_geography', 'ok': False, 'reason': 'no_place_pair'})
+        places_n = len([p for p in (doc.get('places') or []) if isinstance(p, dict) and p.get('id')])
+        try:
+            from branch_demo.causal_geography import (
+                build_causal_geography_for_pair,
+                build_causal_geography_network,
+                causal_geography_document,
+                seed_baseline_geography_event,
+            )
+            if places_n >= 3:
+                doc = build_causal_geography_network(doc, seed=seed or 0, force=force)
+                doc = seed_baseline_geography_event(doc, seed=seed or 0)
+            else:
+                pair = _place_pair(doc)
+                if pair:
+                    doc = build_causal_geography_for_pair(
+                        doc, pair[0], pair[1], seed=seed or 0, force=force,
+                    )
+                    doc = seed_baseline_geography_event(doc, seed=seed or 0)
+                else:
+                    applied.append({'id': 'causal_geography', 'ok': False, 'reason': 'no_place_pair'})
+            geo = causal_geography_document(doc) or {}
+            net = doc.get('causalGeographyNetwork') if isinstance(doc.get('causalGeographyNetwork'), dict) else {}
+            applied.append({
+                'id': 'causal_geography',
+                'ok': bool(geo.get('ready') or net.get('ready')),
+                'pairKey': geo.get('pairKey'),
+                'mechanism': geo.get('mechanism'),
+                'reason': geo.get('reason'),
+                'networkRoutes': len(net.get('routes') or []),
+                'foundations': len(doc.get('settlementFoundations') or []),
+            })
+        except Exception as exc:
+            applied.append({'id': 'causal_geography', 'ok': False, 'error': str(exc)[:200]})
 
     # Re-evaluate societies after geography may have become ready.
     selected_after = select_producer_ids(doc)
