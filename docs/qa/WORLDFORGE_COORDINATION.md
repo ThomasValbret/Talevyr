@@ -13,7 +13,7 @@
 | WF3 histoire + sociétés + initiative→effet | PR #47 | `feature/wf3-deep-history-societies` |
 | WF4 PNJ + offscreen causal | PR #48 | `feature/wf4-inhabitants-memory` |
 | WF5 dossier MJ | PR #49 | `feature/wf5-gm-dossier` |
-| WF6 amorces + bancs qual | en cours | `feature/wf6-hooks-qualification-prep` |
+| WF6 amorces + bancs qual | PR (à ouvrir) | `feature/wf6-hooks-qualification-prep` |
 
 ## Décisions WF1
 
