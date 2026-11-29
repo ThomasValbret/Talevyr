@@ -27,4 +27,7 @@ Une contrainte `waterLevel=high` bloque le franchissement malgré une infra exis
 
 ## Commit
 
-*(renseigné après push)*
+| Réf. | SHA |
+|---|---|
+| Code WF2 | `da05b01e6548933e2b5944bc5d0c5089f1290b64` |
+
