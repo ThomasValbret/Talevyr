@@ -26,4 +26,7 @@ Une amorce « difficulté matérielle » peut être ignorée : le modificateur d
 
 ## Commit
 
-*(renseigné après push)*
+| Réf. | SHA |
+|---|---|
+| Code WF6 | `ccfbf3812ba0debbbd39719d3200e3e595c8c4e5` |
+
