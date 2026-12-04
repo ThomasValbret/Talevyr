@@ -54,3 +54,6 @@ jobs:
 
       - name: Autonomous NPC decisions and effects
         run: python -m pytest -q tests/test_npc_decisions_61.py
+
+      - name: Social dynamics and local information boundaries
+        run: python -m pytest -q tests/test_social_dynamics_62.py
