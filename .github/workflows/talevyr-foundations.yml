@@ -31,3 +31,5 @@ jobs:
         run: python -m pytest -q tests/test_integration_41_seal_resume.py tests/test_lot35_practice_resource_circuit.py tests/test_lot36_milieu_from_facts.py tests/test_lot37_hierarchical_world.py tests/test_lot38_causal_geography.py tests/test_lot39_causal_societies.py
       - name: WorldForge WF1 to WF6 and integration
         run: python -m pytest -q tests/test_wf1_worldforge_foundation.py tests/test_wf2_playable_geography.py tests/test_wf3_deep_history_societies.py tests/test_wf4_inhabitants_memory.py tests/test_wf5_gm_dossier.py tests/test_wf6_hooks_qualification.py tests/test_worldforge_integration_53.py
+      - name: Studio, sealed library and creation contract
+        run: python -m pytest -q tests/test_creation_studio_54.py

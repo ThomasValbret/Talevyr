@@ -4485,6 +4485,7 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
         'task': 'enrich_world_foundry_for_launch_preparation',
         'language': str(config.get('language') or 'fr'),
         'tableBrief': str(config.get('prepNotes') or '')[:1500],
+        'targetSessionMinutes': config.get('sessionDurationMinutes'),
         'roleContext': format_role_context_for_prompt(build_role_context(state, role='world_foundry', include_gm_secrets=True)),
         'currentWorld': {'id': world.get('id'), 'title': world.get('title'), 'summary': str(world.get('summary') or '')[:2000]},
         'requiredJsonShape': {
@@ -10094,7 +10095,7 @@ def request_table_roll(session_id: str, *, actor_id: str = '', formula: str = '1
 
 def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     config=deepcopy(config)
-    if config.get('imposedCharacters') is not None:
+    if config.get('imposedCharacters') is not None and not config.get('characterProvisionMode'):
         config['characterProvisionMode']='pregenerated_imposed' if config['imposedCharacters'] else 'player_selected'
     seed = _coerce_int(config.get('seed'), 0, 2_147_483_647, random.randint(1, 999_999))
     rng = random.Random(seed)
@@ -10110,6 +10111,11 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
             if mode == 'player_vote' and kind not in {'world','ruleset'}:
                 raise ValueError('Vote disponible uniquement pour le monde et les règles à cette étape.')
             if mode == 'random':
+                if kind in {'cast','scenario'}:
+                    config[kind + 'Id'] = None
+                    config['custom' + kind.title()] = None
+                    if kind == 'scenario':config['scenarioMode']='library'
+                    continue
                 ids = sorted(row['id'] for row in list_catalog()[kind + 's'] if row.get('id'))
                 if not ids:
                     raise ValueError('Bibliothèque vide : ' + kind)
@@ -10146,6 +10152,8 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
         config['scenarioId'] = ''
         config['customScenario'] = None
         custom_scenario = None
+    if world is not None and config.get('worldWorkshop') and isinstance(world.game.get('publishedWorld'),dict):
+        raise ValueError('Un canon publié est immuable ; choisissez un aperçu pour l’atelier.')
     if world is None:
         if auto_generate and not config.get('worldId') and custom_world is None:
             world = generate_world_from_minimal_intent(launch_intent, seed=seed, language=_normalize_language(config.get('language')))
@@ -10158,13 +10166,13 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     if config.get('castId') or custom_cast is not None:
         cast = resolve_or_inline_selection('casts', chosen_id=config.get('castId'), custom_payload=custom_cast, randomize=randomize and not config.get('castId'), rng=rng)
     else:
-        cast = campaign_frame.default_pack('casts', launch_intent['settingGenre'], anchors=[world, ruleset], randomize=randomize, rng=rng)
+        cast = campaign_frame.default_pack('casts', launch_intent['settingGenre'], anchors=[world, ruleset], randomize=randomize or modes.get('cast')=='random', rng=random.Random(f'{seed}:cast') if modes.get('cast')=='random' else rng)
     if auto_generate and not config.get('scenarioId') and custom_scenario is None:
         scenario = generate_scenario_from_minimal_intent(launch_intent, world=world, ruleset_id=ruleset.id, seed=seed, language=_normalize_language(config.get('language')))
     elif config.get('scenarioId') or custom_scenario is not None:
         scenario = resolve_or_inline_selection('scenarios', chosen_id=config.get('scenarioId'), custom_payload=custom_scenario, randomize=randomize and not config.get('scenarioId'), rng=rng)
     else:
-        scenario = campaign_frame.default_pack('scenarios', launch_intent['settingGenre'], anchors=[world, ruleset], randomize=randomize, rng=rng)
+        scenario = campaign_frame.default_pack('scenarios', launch_intent['settingGenre'], anchors=[world, ruleset], randomize=randomize or modes.get('scenario')=='random', rng=random.Random(f'{seed}:scenario') if modes.get('scenario')=='random' else rng)
 
     modules = [world.module, ruleset.module, cast.module, scenario.module]
     runtime_settings = materialize_runtime_settings_from_modules(modules, tab_id=DEFAULT_TAB_ID)
@@ -10538,6 +10546,7 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
             'prepNotes': prep_notes,
             'campaignName': campaign_name,
             'campaignMode': str(config.get('campaignMode') or 'autonomous_scenario'),
+            'sessionDurationMinutes': config.get('sessionDurationMinutes'),
             'worldWorkshop': bool(config.get('worldWorkshop')),
             'selectionModes': deepcopy(modes),
             'validateNarrationBeforeDisplay': True,

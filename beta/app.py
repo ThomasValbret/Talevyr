@@ -58,6 +58,9 @@ class PartyCreate(Named):
     gameTypes:list[ACTIVITY]=Field(default_factory=lambda:['adventure'],max_length=4)
     seed:int|None=Field(default=None,ge=0,le=2147483647)
     campaignMode:Literal['autonomous_scenario','campaign']='autonomous_scenario'
+    worldComplexity:Literal['','minimal','basic','medium','major','extended']=''
+    sessionDurationMinutes:int|None=Field(default=None,ge=15,le=720)
+    interactionMode:Literal['shared_text','seat_whispers']='shared_text'
     worldWorkshop:bool=False
     worldAssistance:Literal['procedural','ai']='ai'
     @model_validator(mode='after')
@@ -293,7 +296,7 @@ def _bootstrap_from_setup(setup:dict,join:str):
         'campaignName':setup['name'],
         'humanPlayers':1 if workshop else setup['humanPlayers'],
         'aiPlayers':int(setup.get('aiPlayers',0) or 0),
-        'settingGenre':setup.get('settingGenre','fantasy'),
+        'settingGenre':'' if setup.get('worldId') or modes.get('world') in {'random','player_vote'} else setup.get('settingGenre','fantasy'),
         'era':setup.get('era') or '',
         'scenarioMode':'generate' if workshop else ('library' if modes.get('scenario')=='random' else setup.get('scenarioMode','generate')),
         'language':setup.get('language','fr'),
@@ -312,6 +315,10 @@ def _bootstrap_from_setup(setup:dict,join:str):
         'gameTypes':setup.get('gameTypes') or ['adventure'],
         'campaignMode':setup.get('campaignMode','autonomous_scenario'),
         'worldWorkshop':workshop,
+        'worldComplexity':setup.get('worldComplexity') or '',
+        'sessionDurationMinutes':setup.get('sessionDurationMinutes'),
+        'interactionMode':setup.get('interactionMode','shared_text'),
+        'worldMemoryPolicy':'campaign_persistent' if setup.get('campaignMode')=='campaign' else 'session_ephemeral',
         'embeddingPlan':{'enabled':False},
         'managerCode':secrets.token_urlsafe(32),
         'joinCode':join,
@@ -487,7 +494,7 @@ def prepare(space:str,party:str,req:Request):
         if current['lobby']['phase'] in {'world_vote','rules_vote'}:raise HTTPException(409,'Terminez les votes avant la préparation.')
         if current.get('asyncPreparation',{}).get('status')!='done':configure_financed(p,u,key)
         result=checked(call_party(p,'/preparation/tick','POST',{'executeReady':True},headers={'X-Command-Id':key},u=u));op.ack=True
-        progress=result.get('asyncPreparation',{});safe={k:progress.get(k) for k in ['status','percent','completedTaskCount','totalTaskCount','guidance']};safe['operationId']=key
+        progress=result.get('asyncPreparation',{});safe={k:progress.get(k) for k in ['status','percent','doneCount','totalCount','failedCount','runningLabels','nextQueuedLabels','failedLabels','guidance']};safe['operationId']=key
         phase=checked(call_party(p,'',u=u))['state']['lobby']['phase']
         status=p['status'] if p['status'] in ['pause','recruitment'] else ('playable' if phase=='in_play' else 'preparation')
         def finalize(c):

@@ -287,6 +287,8 @@ class PlayBootstrapRequest(BaseModel):
     selectionModes: dict[str, Literal['automatic','manager_choice','random','player_vote']] | None = None
     worldWorkshop: bool = False
     campaignMode: Literal['autonomous_scenario','campaign'] = 'autonomous_scenario'
+    worldComplexity: Literal['','minimal','basic','medium','major','extended'] = ''
+    sessionDurationMinutes: int | None = Field(default=None,ge=15,le=720)
     rulesetId: str | None = None
     castId: str | None = None
     scenarioId: str | None = None
