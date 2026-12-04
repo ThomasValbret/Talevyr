@@ -2350,9 +2350,26 @@ def advance_causal_offscreen(
     minutes: int = 0,
     reason: str = '',
     seed: int = 0,
+    _hour_boundary: int | None = None,
 ) -> list[dict[str, Any]]:
     """Offscreen clock mutates access/practice/rumour — not GM summaries alone."""
-    if minutes < 60 or not isinstance(state, dict):
+    if not isinstance(state, dict) or minutes <= 0:
+        return []
+    clock = (state.get('worldContinuityRuntime') or {}).get('clock') or {}
+    elapsed = clock.get('elapsedMinutes')
+    # Advance exactly once at each crossed hour, independent of how players
+    # split their waiting time. Standalone callers keep the legacy contract.
+    if elapsed is not None and _hour_boundary is None:
+        previous = max(0, int(elapsed) - int(minutes))
+        return [
+            event
+            for hour in range(previous // 60 + 1, int(elapsed) // 60 + 1)
+            for event in advance_causal_offscreen(
+                state, world_doc, minutes=60, reason=reason, seed=seed,
+                _hour_boundary=hour * 60,
+            )
+        ]
+    if minutes < 60:
         return []
     doc = causal_societies_document(world_doc) or {}
     if not doc.get('ready'):
@@ -2366,12 +2383,8 @@ def advance_causal_offscreen(
     overlay.setdefault('accessModifiers', [])
     # Idempotence per hour bucket.
     bucket = max(1, int(minutes) // 60)
-    clock = (state.get('worldContinuityRuntime') or {}).get('clock') or {}
-    elapsed = clock.get('elapsedMinutes')
-    # Production clock calls are keyed by absolute fiction time; retain legacy
-    # deduplication for standalone calls that have no clock.
-    cmd = (f"offscreen-causal:minute:{int(elapsed)}"
-           if elapsed is not None else f"offscreen-causal:{bucket}:{reason or 'fiction_time'}")
+    cmd = (f"offscreen-causal:minute:{_hour_boundary}"
+           if _hour_boundary is not None else f"offscreen-causal:{bucket}:{reason or 'fiction_time'}")
     for prior in list(overlay.get('offscreenCausal') or []):
         if isinstance(prior, dict) and str(prior.get('commandId') or '') == cmd:
             return [deepcopy(prior)]
