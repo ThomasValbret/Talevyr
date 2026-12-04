@@ -78,6 +78,7 @@ def _scene_public_slice(state: dict[str, Any]) -> dict[str, Any]:
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
     return {
         'location': scene.get('location'),
+        'locationId': scene.get('locationId'),
         'objective': scene.get('objective'),
         'danger': scene.get('danger'),
         'progress': scene.get('progress'),
@@ -205,6 +206,22 @@ def _select_actor_memories(state: dict[str, Any], *, actor: dict[str, Any] | Non
                     out.append({'text': text[:240], 'id': str(hit.get('id') or '')})
         return out
 
+    def _load_society():
+        # Read only this actor's durable beliefs, never the GM society dossier.
+        continuity = state.get('campaignContinuity') or {}
+        overlay = (continuity.get('populationOverlays') or {}).get('causalSocieties') or {}
+        rows = (overlay.get('knowledgeByActor') or {}).get(actor_id) or actor.get('societyMemories') or []
+        return [
+            {'id': str(row.get('eventId') or row.get('id') or ''),
+             'text': f"{row.get('currency') or 'unknown'}: {row.get('summary') or ''}"
+                     f" (uncertainty: {row.get('uncertainty') or 'unspecified'})"}
+            for row in (_relevant_world_rows(rows, query, limit=3) or list(reversed(rows))[:3])
+            if isinstance(row, dict)
+            if row.get('summary')
+        ]
+
+    if role in {'npc_director', 'companion_director'}:
+        _probe('campaign.actor_society_beliefs', 'society_belief', _load_society, limit_chars=400)
     _probe('temporal_memory.actor_temporal_prompt_frame', 'temporal', _load_temporal, limit_chars=900)
     _probe('character_development.prompt_frame', 'relational', _load_relational, limit_chars=700)
     _probe('canonical_consequences.actor_scoped', 'canonical', _load_canonical, limit_chars=240)
@@ -447,6 +464,14 @@ def build_role_context(
             }.get(status, 'actor.memory.empty')
             packet['sources'].append(marker)
     if role_name in {'npc_director', 'companion_director'}:
+        own_id = str((actor or {}).get('id') or '')
+        own_runtime = ((state.get('worldContinuityRuntime') or {}).get('npcs') or {}).get(own_id) or {}
+        if own_id and isinstance(own_runtime, dict):
+            packet['ownInitiative'] = {
+                'agenda': own_runtime.get('agenda'),
+                'lastAction': deepcopy(own_runtime.get('lastOffscreenAction') or {}),
+                'nextActionAtMinute': own_runtime.get('nextActionAtMinute'),
+            }
         packet['knowledgeBoundary'] = 'actor_visible_only'
         packet['sources'].extend(['actor.private', 'scene.public'])
     elif role_name == 'perception_dispatcher':
@@ -479,6 +504,12 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             f"secret={actor.get('secret') or '[none]'} "
             f"tier={actor.get('simulationTier') or 'ordinary'}"
         )
+    initiative = packet.get('ownInitiative') or {}
+    if initiative.get('agenda') or initiative.get('lastAction'):
+        lines.append('Own agenda: ' + str(initiative.get('agenda') or '')[:220])
+        last = initiative.get('lastAction') or {}
+        if last.get('summary'):
+            lines.append('Own previous initiative: ' + str(last['summary'])[:400])
     memory = packet.get('memory') if isinstance(packet.get('memory'), dict) else {}
     selected = memory.get('selected') if isinstance(memory.get('selected'), list) else []
     if selected:
