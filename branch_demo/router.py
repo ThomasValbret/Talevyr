@@ -284,6 +284,11 @@ class PlayBootstrapRequest(BaseModel):
     npcEnabled: bool = True
     npcDensity: str = 'normal'
     worldId: str | None = None
+    selectionModes: dict[str, Literal['automatic','manager_choice','random','player_vote']] | None = None
+    worldWorkshop: bool = False
+    campaignMode: Literal['autonomous_scenario','campaign'] = 'autonomous_scenario'
+    worldComplexity: Literal['','minimal','basic','medium','major','extended'] = ''
+    sessionDurationMinutes: int | None = Field(default=None,ge=15,le=720)
     rulesetId: str | None = None
     castId: str | None = None
     scenarioId: str | None = None
@@ -512,6 +517,7 @@ class ClarificationSkipVoteRequest(BaseModel):
 
 class AsyncPreparationTickRequest(BaseModel):
     forceComplete: bool = False
+    executeReady: bool = False
 
 
 class ProviderRecoveryRequest(BaseModel):
@@ -698,6 +704,7 @@ class AuthoringGenerateRequest(BaseModel):
     adminToken: str = ''
     payload: dict[str, Any] = Field(default_factory=dict)
     saveToLibrary: bool = False
+    previewId: str = ''
 
 
 class CampaignGenerateRequest(BaseModel):
@@ -938,13 +945,20 @@ def api_world_studio_options():
 def api_world_studio_generate(body: AuthoringGenerateRequest):
     try:
         require_admin(body.adminToken)
-        generated = generate_world_frame(body.payload)
-        saved = None
+        from branch_demo.world_library import generate_preview, publish_preview
+        if body.previewId:
+            if not body.saveToLibrary:
+                raise ValueError('La référence d’aperçu sert à publier une version existante.')
+            return publish_preview(body.previewId, owner='native_admin')
+        draft = generate_preview(body.payload, owner='native_admin')
         if body.saveToLibrary:
-            saved = save_user_pack('worlds', generated['record'])
-        return {'generated': generated, 'saved': saved}
+            # Legacy single-request generate+save remains explicit and atomic.
+            return publish_preview(draft['previewId'], owner='native_admin')
+        return draft
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -1198,7 +1212,7 @@ async def api_play_session_preparation_stream(session_id: str, since: int = Quer
 @router.post('/sessions/{session_id}/preparation/tick')
 def api_play_session_preparation_tick(session_id: str, body: AsyncPreparationTickRequest):
     try:
-        summary = advance_async_preparation_for_session(session_id, force_complete=body.forceComplete)
+        summary = advance_async_preparation_for_session(session_id, force_complete=body.forceComplete, execute_ready=body.executeReady)
         lobby = get_lobby_state(session_id)
         return {'sessionId': session_id, 'asyncPreparation': summary, 'lobby': lobby.get('lobby') or {}}
     except KeyError as exc:

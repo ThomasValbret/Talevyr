@@ -7,7 +7,7 @@ from fastapi import FastAPI,Request,HTTPException
 from fastapi.responses import JSONResponse,HTMLResponse,FileResponse,StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
-from pydantic import BaseModel,ConfigDict,Field
+from pydantic import BaseModel,ConfigDict,Field,model_validator
 from beta import store as s
 from beta.operations import operation
 s.init();app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
@@ -34,7 +34,9 @@ class AccountUpdate(Body):status:str|None=None;level:str|None=None
 CREATION_PATHS=Literal['rapide','guide','avance']
 CHARACTER_PROVISION=Literal['biography_free','rules_explicit','pregenerated_optional','pregenerated_imposed','gm_curated','ai_assisted']
 GM_MODES=Literal['human_gm','human_facilitated','ai_gm','co_gm_ai_support','human_gm_ai_team','all_ai_table']
-SETTING_GENRES=Literal['fantasy','science_fiction','realistic','cyberpunk','steampunk','hard_science']
+SETTING_GENRES=Literal['','unspecified','fantasy','science_fiction','realistic','cyberpunk','steampunk','hard_science','grim_fantasy','transhuman_scifi','grim_scifi','mythos_horror','urban_gothic']
+CHOICE_MODE=Literal['automatic','manager_choice','random','player_vote']
+ACTIVITY=Literal['adventure','investigation','horror','romance']
 AI_FUNDED_GM={'ai_gm','all_ai_table','co_gm_ai_support','human_gm_ai_team'}
 class PartyCreate(Named):
     requestId:str
@@ -48,6 +50,36 @@ class PartyCreate(Named):
     characterProvisionMode:CHARACTER_PROVISION='biography_free'
     era:str=Field(default='',max_length=40)
     scenarioMode:Literal['generate','library']='generate'
+    worldId:str=Field(default='',max_length=128)
+    rulesetId:str=Field(default='',max_length=128)
+    castId:str=Field(default='',max_length=128)
+    scenarioId:str=Field(default='',max_length=128)
+    selectionModes:dict[str,CHOICE_MODE]=Field(default_factory=dict)
+    gameTypes:list[ACTIVITY]=Field(default_factory=lambda:['adventure'],max_length=4)
+    seed:int|None=Field(default=None,ge=0,le=2147483647)
+    campaignMode:Literal['autonomous_scenario','campaign']='autonomous_scenario'
+    worldComplexity:Literal['','minimal','basic','medium','major','extended']=''
+    sessionDurationMinutes:int|None=Field(default=None,ge=15,le=720)
+    interactionMode:Literal['shared_text','seat_whispers']='shared_text'
+    worldWorkshop:bool=False
+    worldAssistance:Literal['procedural','ai']='ai'
+    @model_validator(mode='after')
+    def coherent_choices(self):
+        for kind,mode in self.selectionModes.items():
+            if kind not in {'world','ruleset','cast','scenario'} or (mode=='player_vote' and kind not in {'world','ruleset'}):
+                raise ValueError('Catégorie de décision non prise en charge.')
+            value=getattr(self,kind+'Id')
+            if mode=='manager_choice' and not value:raise ValueError('Sélectionnez un pack.')
+            if mode in {'random','player_vote'} and value:raise ValueError('Choix délégué incompatible avec un pack imposé.')
+        if self.scenarioId and self.scenarioMode!='library':raise ValueError('Scénario de bibliothèque requis.')
+        if self.worldWorkshop and (self.aiPlayers or any(v=='player_vote' for v in self.selectionModes.values()) or self.worldId.startswith('user_worldv_')):
+            raise ValueError('Un atelier ne comporte ni joueurs IA, ni vote, ni version déjà scellée.')
+        return self
+class WorldDraftRequest(Body):
+    payload:dict=Field(default_factory=dict)
+    previewId:str=Field(default='',max_length=64)
+class WorldPublishRequest(Body):
+    worldVersionId:str=Field(min_length=1,max_length=128)
 class Command(Body):commandId:str=Field(min_length=8,max_length=80)
 class Restore(Body):saveId:str;commandId:str=Field(default_factory=lambda:uuid.uuid4().hex,min_length=8,max_length=80)
 
@@ -229,7 +261,7 @@ def backend(space,path,method='GET',body=None,headers=None,context=None):
     token=(root/'bridge').read_text().strip()
     if context and context.get('party') and path.startswith('/api/play/sessions/'):
         context={**context,'policy':json.dumps(finance.policies(context['party']),separators=(',',':'))}
-    with httpx.Client(transport=httpx.HTTPTransport(uds=str(root/'run/engine.sock')),base_url='http://engine',timeout=90) as c:
+    with httpx.Client(transport=httpx.HTTPTransport(uds=str(root/'run/engine.sock')),base_url='http://engine',timeout=600 if path.endswith('/preparation/tick') or path=='/__beta/finance-configure' else 90) as c:
         return c.request(method,path,json=body,headers={'X-Beta-Bridge':token,**(headers or {}),**{'X-Beta-'+k:v for k,v in (context or {}).items()}})
 def checked(r):
     if r.status_code>=400:
@@ -255,16 +287,18 @@ def _provision_flags(mode:str):
         'rulesSheetRequired':mode=='rules_explicit',
     }
 def _bootstrap_from_setup(setup:dict,join:str):
-    gm=setup.get('gmMode','human_gm')
+    workshop=bool(setup.get('worldWorkshop'))
+    gm=('ai_gm' if setup.get('worldAssistance')=='ai' else 'human_gm') if workshop else setup.get('gmMode','human_gm')
     needs_ai=gm in AI_FUNDED_GM
+    modes=setup.get('selectionModes') or {}
     provision=_provision_flags(setup.get('characterProvisionMode','biography_free'))
     cfg={
         'campaignName':setup['name'],
-        'humanPlayers':setup['humanPlayers'],
+        'humanPlayers':1 if workshop else setup['humanPlayers'],
         'aiPlayers':int(setup.get('aiPlayers',0) or 0),
-        'settingGenre':setup.get('settingGenre','fantasy'),
+        'settingGenre':'' if setup.get('worldId') or modes.get('world') in {'random','player_vote'} else setup.get('settingGenre','fantasy'),
         'era':setup.get('era') or '',
-        'scenarioMode':setup.get('scenarioMode','generate'),
+        'scenarioMode':'generate' if workshop else ('library' if modes.get('scenario')=='random' else setup.get('scenarioMode','generate')),
         'language':setup.get('language','fr'),
         'gmMode':gm,
         'provider':'openai',
@@ -276,15 +310,29 @@ def _bootstrap_from_setup(setup:dict,join:str):
         # replacing provider work when a first opening frame needs one retry.
         'generationCostPolicy':{'profile':'rich' if (needs_ai or int(setup.get('aiPlayers',0) or 0)>0) else 'balanced',
                                 **({'preGame':{'providerTasks':[]}} if not needs_ai else {})},
-        'setupVoteCategories':[],
+        'setupVoteCategories':[k for k,v in modes.items() if v=='player_vote'],
+        'selectionModes':modes,
+        'gameTypes':setup.get('gameTypes') or ['adventure'],
+        'campaignMode':setup.get('campaignMode','autonomous_scenario'),
+        'worldWorkshop':workshop,
+        'worldComplexity':setup.get('worldComplexity') or '',
+        'sessionDurationMinutes':setup.get('sessionDurationMinutes'),
+        'interactionMode':setup.get('interactionMode','shared_text'),
+        'worldMemoryPolicy':'campaign_persistent' if setup.get('campaignMode')=='campaign' else 'session_ephemeral',
         'embeddingPlan':{'enabled':False},
         'managerCode':secrets.token_urlsafe(32),
         'joinCode':join,
-        'seed':time.time_ns()%10000000,
+        'seed':setup.get('seed') if setup.get('seed') is not None else time.time_ns()%10000000,
         'creationPath':setup.get('creationPath','rapide'),
         **provision,
     }
     cfg.update(prepNotes=setup.get('prepNotes',''),openingStyle=setup.get('openingStyle','standard'))
+    for kind in ('world','ruleset','cast','scenario'):
+        if setup.get(kind+'Id'):cfg[kind+'Id']=setup[kind+'Id']
+    if workshop:
+        cfg.update(aiPlayers=0,npcEnabled=False,setupVoteCategories=[],selectionModes={})
+        for kind in ('ruleset','cast','scenario'):cfg.pop(kind+'Id',None)
+        cfg['generationCostPolicy']['preGame']={'providerTasks':['world_foundry','creative_critique'] if needs_ai else []}
     return cfg
 @app.post('/api/beta/spaces/{space}/parties')
 def create_party(space:str,b:PartyCreate,req:Request):
@@ -303,7 +351,10 @@ def create_party(space:str,b:PartyCreate,req:Request):
             ident=s.uid();join=secrets.token_urlsafe(32)
             c.execute('INSERT INTO parties VALUES (?,?,?,?,?,?,?,?,?)',(ident,space,b.name,'','',join,'creating',u['id'],b.requestId))
             c.execute('INSERT INTO participants(party,user) VALUES (?,?)',(ident,u['id']))
-            c.execute('INSERT INTO party_setup VALUES (?,?)',(ident,json.dumps({**b.model_dump(),'language':json.loads(u['preferences']).get('language','fr')})))
+            setup={**b.model_dump(),'language':json.loads(u['preferences']).get('language','fr')}
+            if setup['seed'] is None:setup['seed']=secrets.randbelow(2147483647)
+            setup['creationContract']=54
+            c.execute('INSERT INTO party_setup VALUES (?,?)',(ident,json.dumps(setup)))
             s.event(c,u['id'],'party_creation_reserved',space,ident)
     # The UUID and request key are durable before sending to the engine. A lost
     # response is recovered by the engine's canonical betaContext, not a new game.
@@ -315,6 +366,64 @@ def create_party(space:str,b:PartyCreate,req:Request):
         c.execute('BEGIN IMMEDIATE');s.membership(c,u,space,True)
         c.execute("UPDATE parties SET native=?,op=?,status='preparation' WHERE id=? AND native=''",(result['sessionId'],result['operatorCapability']['token'],ident));c.execute('INSERT OR IGNORE INTO party_sources VALUES (?,?)',(ident,result['sessionId']));s.event(c,u['id'],'party_created',space,ident)
     return {'id':ident,'status':'preparation'}
+def party_setup(party):
+    with s.db() as c:row=c.execute('SELECT payload FROM party_setup WHERE party=?',(party,)).fetchone()
+    return json.loads(row[0]) if row else {}
+
+def author_access(u,space,party):
+    p,_=s.party_access(u,space,party,organize=True)
+    if party_setup(party).get('worldWorkshop'):
+        if p['created_by']!=u['id']:raise HTTPException(403,'Atelier réservé à son auteur.')
+    elif not _human_gm_authorized(u,party):
+        raise HTTPException(403,'Habilitation MJ nécessaire pour consulter le canon.')
+    return p
+
+@app.get('/api/beta/spaces/{space}/catalog')
+def creation_catalog(space:str,req:Request):
+    u=user(req)
+    with s.db() as c:s.membership(c,u,space,True)
+    result=checked(backend(space,'/api/play/catalog'))
+    return {k:[{f:r.get(f) for f in ('id','title','description','worldVersionId','publicationKind') if f in r} for r in result.get(k,[]) if isinstance(r,dict)] for k in ('worlds','rulesets','casts','scenarios')}
+
+@app.get('/api/beta/spaces/{space}/world-studio/options')
+def studio_options(space:str,req:Request):
+    u=user(req)
+    with s.db() as c:s.membership(c,u,space,True)
+    return checked(backend(space,'/api/play/world-studio/options'))
+
+@app.post('/api/beta/spaces/{space}/world-studio/preview')
+def studio_preview(space:str,b:WorldDraftRequest,req:Request):
+    u=user(req)
+    with s.db() as c:s.membership(c,u,space,True)
+    s.throttle('studio:'+u['id'],20,60)
+    if b.previewId or len(json.dumps(b.payload))>16000:raise HTTPException(422,'Paramètres invalides.')
+    allowed={'title','description','seed','genre','era','techLevel','magicLevel','tone','complexityLevel','horrorMode','secrecy','detailDepth','surpriseMode','coherenceBias'}
+    if set(b.payload)-allowed:raise HTTPException(422,'Paramètre non autorisé.')
+    return checked(backend(space,'/__beta/world-preview','POST',{'payload':{**b.payload,'language':json.loads(u['preferences']).get('language','fr')}},context={'account':u['id'],'space':space}))
+
+@app.post('/api/beta/spaces/{space}/world-studio/publish-draft')
+def studio_draft_publish(space:str,b:WorldDraftRequest,req:Request):
+    u=user(req)
+    with s.db() as c:s.membership(c,u,space,True)
+    if not b.previewId or b.payload:raise HTTPException(422,'Identifiant d’aperçu requis, sans nouvelle génération.')
+    return checked(backend(space,'/__beta/world-draft-publish','POST',{'previewId':b.previewId},context={'account':u['id'],'space':space}))
+
+@app.get('/api/beta/spaces/{space}/parties/{party}/world')
+def studio_review(space:str,party:str,req:Request):
+    u=user(req);p=author_access(u,space,party)
+    result=checked(backend(space,'/__beta/world-review','POST',{'session':p['native']},context={'account':u['id'],'space':space,'party':party}))
+    if author_access(u,space,party)['native']!=p['native']:raise HTTPException(409,'Branche remplacée.')
+    return result
+
+@app.post('/api/beta/spaces/{space}/parties/{party}/world/publish')
+def studio_publish(space:str,party:str,b:WorldPublishRequest,req:Request):
+    u=user(req);p=author_access(u,space,party);key=req.headers.get('X-Command-Id') or uuid.uuid4().hex
+    with operation(u,p,key,'publish-world',b.model_dump(),organize=True) as op:
+        if op.cached:return op.cached
+        result=checked(backend(space,'/__beta/world-publish','POST',{'session':p['native'],'worldVersionId':b.worldVersionId},context={'account':u['id'],'space':space,'party':party}));op.ack=True
+        author_access(u,space,party);op.finish(result)
+    return result
+
 @app.get('/api/beta/spaces/{space}/parties/{party}')
 def party_detail(space:str,party:str,req:Request):
     u=user(req);p,m=s.party_access(u,space,party)
@@ -323,10 +432,11 @@ def party_detail(space:str,party:str,req:Request):
         participants=[dict(x) for x in c.execute('SELECT u.id,u.name,m.active FROM participants m JOIN users u ON u.id=m.user WHERE m.party=?',(party,))] if organize else []
         saves=[dict(x) for x in c.execute('SELECT id,slot,created FROM saves WHERE party=? ORDER BY created DESC',(party,))]
     with s.db() as c:participation=c.execute('SELECT status FROM participant_state WHERE party=? AND user=?',(party,u['id'])).fetchone()
-    return {'participationState':participation[0] if participation else 'ready','id':party,'name':p['name'],'status':p['status'],'organize':organize,'participant':bool(m),'participants':participants,'saves':saves}
+    return {'participationState':participation[0] if participation else 'ready','id':party,'name':p['name'],'status':p['status'],'organize':organize,'participant':bool(m) and not party_setup(party).get('worldWorkshop'),'participants':participants,'saves':saves,'worldWorkshop':bool(party_setup(party).get('worldWorkshop')),'canPublishWorld':organize and ((p['created_by']==u['id']) if party_setup(party).get('worldWorkshop') else _human_gm_authorized(u,party))}
 @app.put('/api/beta/spaces/{space}/parties/{party}/participants')
 def participants(space:str,party:str,b:Member,req:Request):
     u=user(req);p,_=s.party_access(u,space,party,organize=True)
+    if party_setup(party).get('worldWorkshop'):raise HTTPException(409,'Un atelier ne reçoit pas de joueurs.')
     with s.db() as c:
         target=c.execute('SELECT * FROM users WHERE id=?',(b.user,)).fetchone()
         if not target:raise HTTPException(404,'Compte introuvable.')
@@ -336,6 +446,7 @@ def participants(space:str,party:str,b:Member,req:Request):
 @app.post('/api/beta/spaces/{space}/parties/{party}/invitations')
 def party_invitation(space:str,party:str,req:Request):
     u=user(req);s.party_access(u,space,party,organize=True)
+    if party_setup(party).get('worldWorkshop'):raise HTTPException(409,'Un atelier ne reçoit pas de joueurs.')
     with s.db() as c:code=s.issue_code(c,'party',target=party,space=space);s.event(c,u['id'],'party_invite_created',space,party)
     return {'code':code}
 class Redeem(Body):code:str=Field(max_length=128)
@@ -359,11 +470,14 @@ def configure_financed(p,u,key):
     with s.db() as cp:
         row=cp.execute('SELECT payload FROM party_setup WHERE party=?',(p['id'],)).fetchone()
     setup=json.loads(row[0]) if row else {}
-    gm=setup.get('gmMode','human_gm')
-    ai_players=int(setup.get('aiPlayers',0) or 0)
+    workshop=bool(setup.get('worldWorkshop'))
+    gm=('ai_gm' if setup.get('worldAssistance')=='ai' else 'human_gm') if workshop else setup.get('gmMode','human_gm')
+    ai_players=0 if workshop else int(setup.get('aiPlayers',0) or 0)
     if gm not in AI_FUNDED_GM and ai_players<=0:return
     policies=finance.policies(p['id'])
     required=['world_foundry','creative_critique','scenario_plan','npc_and_cast','opening_frame','gm_presenter'] if gm in AI_FUNDED_GM else []
+    if workshop:required=['world_foundry','creative_critique']
+    elif setup.get('worldId','').startswith('user_worldv_'):required=[r for r in required if r not in {'world_foundry','creative_critique'}]
     if ai_players>0:required.append('companion_director')
     missing=[r for r in required if r not in policies]
     if missing:raise HTTPException(409,'Sans financement : autorisez et sélectionnez '+', '.join(missing)+'.')
@@ -373,11 +487,14 @@ def configure_financed(p,u,key):
 def prepare(space:str,party:str,req:Request):
     u=user(req);p,_=s.party_access(u,space,party,organize=True)
     key=req.headers.get('X-Command-Id') or uuid.uuid4().hex
+    if party_setup(party).get('worldWorkshop'):author_access(u,space,party)
     with operation(u,p,key,'prepare',{},organize=True) as op:
         if op.cached:return op.cached
-        configure_financed(p,u,key)
-        result=checked(call_party(p,'/preparation/tick','POST',{'forceComplete':True},headers={'X-Command-Id':key},u=u));op.ack=True
-        progress=result.get('asyncPreparation',{});safe={k:progress.get(k) for k in ['status','percent','completedTaskCount','totalTaskCount','guidance']};safe['operationId']=key
+        current=checked(call_party(p,'',u=u))['state']
+        if current['lobby']['phase'] in {'world_vote','rules_vote'}:raise HTTPException(409,'Terminez les votes avant la préparation.')
+        if current.get('asyncPreparation',{}).get('status')!='done':configure_financed(p,u,key)
+        result=checked(call_party(p,'/preparation/tick','POST',{'executeReady':True},headers={'X-Command-Id':key},u=u));op.ack=True
+        progress=result.get('asyncPreparation',{});safe={k:progress.get(k) for k in ['status','percent','doneCount','totalCount','failedCount','runningLabels','nextQueuedLabels','failedLabels','guidance']};safe['operationId']=key
         phase=checked(call_party(p,'',u=u))['state']['lobby']['phase']
         status=p['status'] if p['status'] in ['pause','recruitment'] else ('playable' if phase=='in_play' else 'preparation')
         def finalize(c):
@@ -388,11 +505,13 @@ def prepare(space:str,party:str,req:Request):
 @app.post('/api/beta/spaces/{space}/parties/{party}/launch')
 def launch(space:str,party:str,req:Request):
     u=user(req);p,_=s.party_access(u,space,party,organize=True);key=req.headers.get('X-Command-Id') or uuid.uuid4().hex
+    if party_setup(party).get('worldWorkshop'):raise HTTPException(409,'Un atelier doit être publié, pas ouvert comme partie.')
     with operation(u,p,key,'launch',{},organize=True) as op:
         if op.cached:return op.cached
-        configure_financed(p,u,key)
-        checked(call_party(p,'/preparation/tick','POST',{'forceComplete':True},headers={'X-Command-Id':key},u=u));op.ack=True
-        current=checked(call_party(p,'',u=u));checked(call_party(p,'/lobby/advance','POST',{'phase':'in_play','managerCode':current['state']['lobby']['managerCode']},u=u))
+        current=checked(call_party(p,'',u=u))
+        if current['state']['lobby']['phase'] in {'world_vote','rules_vote'}:raise HTTPException(409,'Votes non terminés.')
+        if current['state'].get('asyncPreparation',{}).get('status')!='done':raise HTTPException(409,'Préparation inachevée.')
+        checked(call_party(p,'/lobby/advance','POST',{'phase':'in_play','managerCode':current['state']['lobby']['managerCode']},u=u));op.ack=True
         def finalize(c):
             c.execute("UPDATE parties SET status='playable' WHERE id=?",(party,));s.event(c,u['id'],'party_opened',space,party)
         result={'status':'playable','operationId':key};op.finish(result,finalize)
@@ -411,6 +530,7 @@ def party_status(space:str,party:str,b:PartyState,req:Request):
 
 def player_context(u,space,party,expected_native=None):
     p,m=s.party_access(u,space,party,play=True)
+    if party_setup(party).get('worldWorkshop'):raise HTTPException(409,'Un atelier ne reçoit pas de joueurs.')
     if expected_native is not None and p['native']!=expected_native:raise HTTPException(409,'Branche remplacée; rechargez votre partie.')
     with s.db() as c:
         waiting=c.execute('SELECT status FROM participant_state WHERE party=? AND user=?',(party,u['id'])).fetchone()
@@ -443,7 +563,7 @@ def guarded_engine_call(u,p,suffix,method,body,cap,headers,organize,gm=False):
         op.finish(result,finalize)
         return result
 PLAYER_GET={'/view','/sync','/lobby','/memory','/memory/search','/canonical-consequences','/turn/stream'}
-PLAYER_POST={'/action','/roll','/roll-request','/arbitrate-intent','/reaction','/advance-ai','/conversation/continue','/turn/skip','/clarification/vote-skip','/table/free-roll-share','/lobby/bio','/lobby/ready','/lobby/chat','/lobby/character/preview','/lobby/character/save','/round/question','/round/share','/round/yield','/character/ability'}
+PLAYER_POST={'/action','/roll','/roll-request','/arbitrate-intent','/reaction','/advance-ai','/conversation/continue','/turn/skip','/clarification/vote-skip','/table/free-roll-share','/lobby/bio','/lobby/bio/propose','/lobby/vote','/lobby/ready','/lobby/chat','/lobby/character/preview','/lobby/character/save','/round/question','/round/share','/round/yield','/character/ability'}
 GM_GET={'/gm-assist','/gm-regie'}
 
 def _gm_path_allowed(method:str,suffix:str)->bool:
@@ -509,6 +629,7 @@ async def proxy(space:str,party:str,path:str,req:Request):
         return await relay_stream(req,u,p,m)
     if req.method!='GET' and p['status'] in ['pause','recruitment']:raise HTTPException(409,'Partie en pause ou recrutement; aucune conséquence engagée.')
     body=await req.json() if req.method!='GET' else None
+    if suffix=='/lobby/bio/propose' and 'companion_director' not in finance.policies(party):raise HTTPException(409,'Financez le rôle compagnon pour proposer une biographie.')
     if isinstance(body,dict) and not gm_cockpit:
         if body.get('actorId') and (not m or body['actorId']!=m['actor']):raise HTTPException(403,'Autre personnage interdit.')
         if body.get('seatId') and (not m or body['seatId']!=m['seat']):raise HTTPException(403,'Autre siège interdit.')

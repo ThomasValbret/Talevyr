@@ -175,6 +175,8 @@ def normalize_launch_intent(config: dict[str, Any] | None, *, pack: Any = None) 
         'era': era,
         'scenarioMode': scenario_mode,
         'generationProfile': profile,
+        'worldComplexity': str(cfg.get('worldComplexity') or ''),
+        'sessionDurationMinutes': cfg.get('sessionDurationMinutes'),
         'humanPlayers': int(cfg.get('humanPlayers') or 0),
         'aiPlayers': int(cfg.get('aiPlayers') or 0),
         'settingGenreSource': setting_source,
@@ -200,7 +202,7 @@ def _world_generation_payload(intent: dict[str, Any], *, seed: int, language: st
     setting = str(intent.get('settingGenre') or 'unspecified')
     game_types = list(intent.get('gameTypes') or [])
     profile = str(intent.get('generationProfile') or 'balanced')
-    complexity = {'economy': 'medium', 'balanced': 'major', 'rich': 'extended'}[profile]
+    complexity = str(intent.get('worldComplexity') or {'economy': 'medium', 'balanced': 'major', 'rich': 'extended'}[profile])
     # Horror pressure can color tone/secrecy; romance alone does not rewrite physical laws.
     horror = 'psychological' if 'horror' in game_types else 'none'
     if 'horror' in game_types:

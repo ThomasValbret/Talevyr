@@ -106,7 +106,7 @@ def _configure_financed(sid,b,context):
         return {'configured':True,'reused':True}
     # One accounted launch validation; no uncharged/global-key probe or fake token.
     # A human GM with AI companions need not finance scenario generation.
-    probe_phase='scenario_plan' if b['gmMode'] in ('ai_gm','all_ai_table','co_gm_ai_support','human_gm_ai_team') else 'companion_director'
+    probe_phase='world_foundry' if state.get('config',{}).get('worldWorkshop') else ('scenario_plan' if b['gmMode'] in ('ai_gm','all_ai_table','co_gm_ai_support','human_gm_ai_team') else 'companion_director')
     selected=b['policy'].get(probe_phase)
     if not isinstance(selected,dict) or not selected.get('model'):
         raise HTTPException(409,'Financement du rôle de validation manquant.')
@@ -136,6 +136,42 @@ def _configure_financed(sid,b,context):
     state.setdefault('meta',{})['financingPolicy']=signature
     engine._persist_preparation_checkpoint(state)
     return {'configured':True,'probeAccounted':True}
+
+@inner.post('/__beta/world-preview')
+async def world_preview(request:Request):
+    from branch_demo.world_library import generate_preview
+    body=await request.json();ctx=request.state.beta_context
+    if not ctx.get('account'):raise HTTPException(403,'Auteur requis.')
+    try:return generate_preview(body['payload'],owner=ctx['account'])
+    except (ValueError,TypeError,KeyError) as exc:raise HTTPException(422,str(exc))
+
+@inner.post('/__beta/world-draft-publish')
+async def world_draft_publish(request:Request):
+    from branch_demo.world_library import publish_preview
+    body=await request.json();ctx=request.state.beta_context
+    try:return publish_preview(body['previewId'],owner=ctx['account'])
+    except PermissionError as exc:raise HTTPException(403,str(exc))
+    except (ValueError,KeyError) as exc:raise HTTPException(422,str(exc))
+
+@engine.session_guard
+def _world_authoring_state(sid,context,version=None):
+    from branch_demo.world_library import world_review,publish_session_world
+    state=engine._load_session_state(sid)
+    if state.get('meta',{}).get('betaContext',{}).get('party')!=context.get('party'):raise HTTPException(403,'Autre partie interdite.')
+    try:
+        if version is None:return world_review(state)
+        return publish_session_world(state,expected_version=version)
+    except (ValueError,KeyError) as exc:raise HTTPException(422,str(exc))
+
+@inner.post('/__beta/world-review')
+async def review_world(request:Request):
+    body=await request.json()
+    return _world_authoring_state(body['session'],request.state.beta_context)
+
+@inner.post('/__beta/world-publish')
+async def publish_world(request:Request):
+    body=await request.json()
+    return _world_authoring_state(body['session'],request.state.beta_context,body['worldVersionId'])
 
 # Root-controlled fixture only: explicitly labelled, never a browser-selectable provider.
 if os.environ.get('TALEVYR_BETA_TEST_MODE')=='1' and not os.environ.get('TALEVYR_PROVIDER_SOCKET'):

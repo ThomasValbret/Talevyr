@@ -4465,6 +4465,9 @@ def _merge_provider_scenario_plan(prepared: dict[str, Any], provider_plan: dict[
     return prepared
 
 def _world_foundry_provider_required(state: dict[str, Any]) -> bool:
+    from branch_demo.world_library import published_world_from_state
+    if published_world_from_state(state) is not None:
+        return False
     if not preparation_provider_task_enabled(state, 'world_foundry'):
         return False
     profile = str((((state.get('config') or {}).get('generationCostPolicy') or {}) if isinstance((state.get('config') or {}).get('generationCostPolicy'), dict) else {}).get('profile') or 'balanced')
@@ -4482,6 +4485,7 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
         'task': 'enrich_world_foundry_for_launch_preparation',
         'language': str(config.get('language') or 'fr'),
         'tableBrief': str(config.get('prepNotes') or '')[:1500],
+        'targetSessionMinutes': config.get('sessionDurationMinutes'),
         'roleContext': format_role_context_for_prompt(build_role_context(state, role='world_foundry', include_gm_secrets=True)),
         'currentWorld': {'id': world.get('id'), 'title': world.get('title'), 'summary': str(world.get('summary') or '')[:2000]},
         'requiredJsonShape': {
@@ -4580,6 +4584,9 @@ def _apply_provider_world_foundry_branch(state: dict[str, Any]) -> dict[str, Any
 
 
 def _creative_critique_provider_required(state: dict[str, Any]) -> bool:
+    from branch_demo.world_library import published_world_from_state
+    if published_world_from_state(state) is not None:
+        return False
     if not preparation_provider_task_enabled(state, 'creative_critique'):
         return False
     profile = str((((state.get('config') or {}).get('generationCostPolicy') or {}) if isinstance((state.get('config') or {}).get('generationCostPolicy'), dict) else {}).get('profile') or 'balanced')
@@ -5566,7 +5573,7 @@ def _execute_preparation_checkpoint(state: dict[str, Any], task_id: str, task: d
         regie.checkpoint(state, task_id)
 
 
-def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool = False, now: datetime | None = None) -> bool:
+def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool = False, execute_ready: bool = False, now: datetime | None = None) -> bool:
     if (state.get('meta') or {}).get('betaContext'):
         # The beta's party/funding identity exists before any generation. Reads,
         # background workers and character confirmation must not pre-validate
@@ -5590,9 +5597,12 @@ def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool
     changed = bool(invalidated)
     events = prep.get('events') if isinstance(prep.get('events'), list) else []
 
+    executed = False
     for _ in range(3):
         local_changed = False
         for task_id in [str(spec['id']) for spec in _ASYNC_PREPARATION_TASK_SPECS]:
+            if execute_ready and executed:
+                break
             task = tasks.get(task_id)
             if not isinstance(task, dict):
                 continue
@@ -5604,7 +5614,8 @@ def _tick_async_preparation_state(state: dict[str, Any], *, force_complete: bool
                 task['status'] = 'queued'
                 task['progress'] = 0.0
                 continue
-            if force_complete:
+            if force_complete or execute_ready:
+                executed = True
                 task['status'] = 'done'
                 task['progress'] = 1.0
                 task['completedAt'] = now_stamp
@@ -5694,6 +5705,9 @@ def _async_preparation_summary(state: dict[str, Any]) -> dict[str, Any]:
     blocked = [row for row in rows if bool(row.get('blocksOpening')) and str(row.get('status') or '') not in {'done', 'skipped'}]
     weighted = sum(float(row.get('progress') or 0.0) for row in rows)
     percent = int(round((weighted / max(1, len(rows))) * 100)) if rows else 100
+    if (state.get('meta') or {}).get('betaContext'):
+        # Only committed checkpoints count as real public preparation progress.
+        percent = int(100 * len(done) / len(rows)) if rows else 100
     return {
         'version': 'async_preparation_summary_v1',
         'enabled': bool(prep.get('enabled', False)),
@@ -5720,18 +5734,18 @@ def _async_preparation_summary(state: dict[str, Any]) -> dict[str, Any]:
 
 
 @session_guard
-def advance_async_preparation_for_session(session_id: str, *, force_complete: bool = False) -> dict[str, Any]:
+def advance_async_preparation_for_session(session_id: str, *, force_complete: bool = False, execute_ready: bool = False) -> dict[str, Any]:
     state = _load_session_state(session_id)
     if not isinstance(state, dict):
         raise KeyError(session_id)
-    changed = _tick_async_preparation_state(state, force_complete=force_complete)
+    changed = _tick_async_preparation_state(state, force_complete=force_complete, execute_ready=execute_ready)
     if changed:
         _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
     return _async_preparation_summary(state)
 
 
 def _reset_preparation_tasks_for_provider_recovery(state: dict[str, Any], *, task_ids: list[str] | None = None) -> None:
-    candidates = task_ids or ['scenario_plan', 'npc_and_cast', 'memory_seed', 'opening_frame']
+    candidates = task_ids or ['world_context', 'scenario_plan', 'npc_and_cast', 'memory_seed', 'opening_frame']
     artifacts = (state.get('preparationArtifacts') or {}).get('tasks') or {}
     # A provider replacement affects unfinished work; committed results remain valid.
     ids = [key for key in candidates if not (artifacts.get(key) or {}).get('effectApplied')]
@@ -10081,11 +10095,39 @@ def request_table_roll(session_id: str, *, actor_id: str = '', formula: str = '1
 
 def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     config=deepcopy(config)
-    if config.get('imposedCharacters') is not None:
+    if config.get('imposedCharacters') is not None and not config.get('characterProvisionMode'):
         config['characterProvisionMode']='pregenerated_imposed' if config['imposedCharacters'] else 'player_selected'
     seed = _coerce_int(config.get('seed'), 0, 2_147_483_647, random.randint(1, 999_999))
     rng = random.Random(seed)
     randomize = bool(config.get('randomize'))
+    # Resolve explicitly delegated random library choices from a stable, per-component
+    # stream. A random rule choice never randomizes the world or casting.
+    modes = config.get('selectionModes') or {}
+    if modes:
+        from branch_demo.content import list_catalog
+        for kind, mode in modes.items():
+            if kind not in {'world','ruleset','cast','scenario'} or mode not in {'automatic','manager_choice','random','player_vote'}:
+                raise ValueError('Mode de choix non disponible.')
+            if mode == 'player_vote' and kind not in {'world','ruleset'}:
+                raise ValueError('Vote disponible uniquement pour le monde et les règles à cette étape.')
+            if mode == 'random':
+                if kind in {'cast','scenario'}:
+                    config[kind + 'Id'] = None
+                    config['custom' + kind.title()] = None
+                    if kind == 'scenario':config['scenarioMode']='library'
+                    continue
+                ids = sorted(row['id'] for row in list_catalog()[kind + 's'] if row.get('id'))
+                if not ids:
+                    raise ValueError('Bibliothèque vide : ' + kind)
+                config[kind + 'Id'] = random.Random(f'{seed}:{kind}').choice(ids)
+                config['custom' + kind.title()] = None
+                if kind == 'scenario':
+                    config['scenarioMode'] = 'library'
+        config['setupVoteCategories'] = list(dict.fromkeys([*(config.get('setupVoteCategories') or []),
+            *(kind for kind, mode in modes.items() if mode == 'player_vote')]))
+    if config.get('worldWorkshop'):
+        if not config.get('stagedLaunch') or config.get('setupVoteCategories'):
+            raise ValueError('Un atelier mondial est une préparation dédiée, sans vote ni ouverture.')
 
     custom_world = config.get('customWorld') if isinstance(config.get('customWorld'), dict) else None
     custom_ruleset = config.get('customRuleset') if isinstance(config.get('customRuleset'), dict) else None
@@ -10110,6 +10152,8 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
         config['scenarioId'] = ''
         config['customScenario'] = None
         custom_scenario = None
+    if world is not None and config.get('worldWorkshop') and isinstance(world.game.get('publishedWorld'),dict):
+        raise ValueError('Un canon publié est immuable ; choisissez un aperçu pour l’atelier.')
     if world is None:
         if auto_generate and not config.get('worldId') and custom_world is None:
             world = generate_world_from_minimal_intent(launch_intent, seed=seed, language=_normalize_language(config.get('language')))
@@ -10122,13 +10166,13 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     if config.get('castId') or custom_cast is not None:
         cast = resolve_or_inline_selection('casts', chosen_id=config.get('castId'), custom_payload=custom_cast, randomize=randomize and not config.get('castId'), rng=rng)
     else:
-        cast = campaign_frame.default_pack('casts', launch_intent['settingGenre'], anchors=[world, ruleset], randomize=randomize, rng=rng)
+        cast = campaign_frame.default_pack('casts', launch_intent['settingGenre'], anchors=[world, ruleset], randomize=randomize or modes.get('cast')=='random', rng=random.Random(f'{seed}:cast') if modes.get('cast')=='random' else rng)
     if auto_generate and not config.get('scenarioId') and custom_scenario is None:
         scenario = generate_scenario_from_minimal_intent(launch_intent, world=world, ruleset_id=ruleset.id, seed=seed, language=_normalize_language(config.get('language')))
     elif config.get('scenarioId') or custom_scenario is not None:
         scenario = resolve_or_inline_selection('scenarios', chosen_id=config.get('scenarioId'), custom_payload=custom_scenario, randomize=randomize and not config.get('scenarioId'), rng=rng)
     else:
-        scenario = campaign_frame.default_pack('scenarios', launch_intent['settingGenre'], anchors=[world, ruleset], randomize=randomize, rng=rng)
+        scenario = campaign_frame.default_pack('scenarios', launch_intent['settingGenre'], anchors=[world, ruleset], randomize=randomize or modes.get('scenario')=='random', rng=random.Random(f'{seed}:scenario') if modes.get('scenario')=='random' else rng)
 
     modules = [world.module, ruleset.module, cast.module, scenario.module]
     runtime_settings = materialize_runtime_settings_from_modules(modules, tab_id=DEFAULT_TAB_ID)
@@ -10442,6 +10486,8 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
         staged_launch=staged_launch,
         speed=str(config.get('asyncPreparationSpeed') or config.get('preparationSpeed') or 'visible'),
     )
+    if config.get('worldWorkshop'):
+        async_preparation['tasks'] = {'world_context': async_preparation['tasks']['world_context']}
 
     state = {
         'campaignFrame':campaign_frame.accepted(config, launch_intent, world, ruleset, cast, scenario, {'location':scene_location}, actors),
@@ -10489,6 +10535,7 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
             'characterEvolutionVersion': CHARACTER_EVOLUTION_VERSION,
             'generationCostProfile': str(generation_cost_policy_row.get('profile') or 'balanced'),
             'worldMemoryPolicy': world_memory_policy,
+            'worldWorkshop': bool(config.get('worldWorkshop')),
             'launchIntent': deepcopy(launch_intent),
             'scenarioMode': str(launch_intent.get('scenarioMode') or 'generate'),
             'worldComplexity': (((world.game or {}).get('frame') or {}).get('complexityLevel') if isinstance((world.game or {}).get('frame'), dict) else ''),
@@ -10497,6 +10544,11 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
         'config': {
             'openingStyle': str(config.get('openingStyle') or 'scenario'),
             'prepNotes': prep_notes,
+            'campaignName': campaign_name,
+            'campaignMode': str(config.get('campaignMode') or 'autonomous_scenario'),
+            'sessionDurationMinutes': config.get('sessionDurationMinutes'),
+            'worldWorkshop': bool(config.get('worldWorkshop')),
+            'selectionModes': deepcopy(modes),
             'validateNarrationBeforeDisplay': True,
             'imposedCharacters':imposed_characters,
             'startingLevel':int(config.get('startingLevel') or 1),
@@ -12397,6 +12449,8 @@ def cast_lobby_vote(session_id: str, *, seat_id: str, category: str, option_id: 
     from branch_demo.preparation_choices import active_categories
     if category in {'world', 'ruleset'} and category not in active_categories(state):
         raise PermissionError('Le vote est désactivé pour ce choix ou cette étape est terminée.')
+    if category in _character_parameter_categories() and lobby.get('phase') != 'character_build':
+        raise PermissionError('Le vote des paramètres de personnage est fermé.')
     if category in _character_parameter_categories() and category not in _allowed_vote_categories(lobby):
         raise PermissionError('votes are disabled for this parameter')
     if category in _character_parameter_categories():
@@ -12519,10 +12573,7 @@ def propose_lobby_biographies(session_id: str, *, seat_id: str, inspiration: str
     limit = min(character['maxChars'], 2000)
     system, prompt = biography_prompt(state, actor, inspiration, limit)
     try:
-        result = call_chat_provider(provider=resolved['provider'], model=resolved['model'],
-                                    base_url=resolved['baseUrl'], api_key_env=resolved['apiKeyEnv'],
-                                    system_prompt=system, user_prompt=prompt, temperature=0.7,
-                                    timeout_seconds=60, max_tokens=1600)
+        result = _call_provider_role(state, role='companion_director', system_prompt=system, user_prompt=prompt)
     except ProviderCallError:
         raise ValueError('Le modèle IA n’a pas répondu. Vérifiez sa connexion ou réessayez ; votre texte est conservé.') from None
     return {'proposals': parse_proposals(result.get('text'), limit),
@@ -12620,11 +12671,15 @@ def advance_lobby_phase(session_id: str, *, manager_code: str, phase: str) -> di
     bundle = get_game_session(session_id)
     state = bundle['state']
     _require_lobby_manager(state, manager_code)
+    if (state.get('config') or {}).get('worldWorkshop'):
+        raise ValueError('Un atelier mondial ne peut pas être ouvert comme une partie.')
     allowed = {'world_vote', 'rules_vote', 'character_build', 'ready_check', 'in_play'}
     if phase not in allowed:
         raise ValueError('unsupported phase')
     from branch_demo.preparation_choices import active_categories, finish_vote
     current_votes = active_categories(state)
+    if current_votes and (state.get('meta') or {}).get('betaContext') and phase != state['lobby']['phase']:
+        raise ValueError('Les votes doivent être terminés avant la préparation et l’ouverture.')
     if current_votes and phase != state['lobby']['phase']:
         finish_vote(state, current_votes[0])
         if phase in {'world_vote', 'rules_vote', 'character_build'}:

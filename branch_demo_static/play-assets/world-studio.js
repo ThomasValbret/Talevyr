@@ -98,14 +98,17 @@ async function loadOptions() {
 }
 
 
+let lastPreviewId = '';
 async function generate(saveToLibrary = false) {
+  if (saveToLibrary && !lastPreviewId) throw new Error('Générez et examinez un aperçu avant de publier.');
   const form = new FormData(document.getElementById('world-form'));
   const payload = Object.fromEntries(form.entries());
   payload.seed = Number(payload.seed || 1);
   const data = await getJson('/api/play/world-studio/generate', {
     method: 'POST',
-    body: JSON.stringify({ adminToken: localStorage.getItem(TOKEN_KEY) || '', payload, saveToLibrary }),
+    body: JSON.stringify({ adminToken: localStorage.getItem(TOKEN_KEY) || '', ...(saveToLibrary ? {previewId: lastPreviewId} : {payload}), saveToLibrary }),
   });
+  lastPreviewId = data.previewId || '';
   renderPreview(data);
 }
 
@@ -113,6 +116,7 @@ document.getElementById('admin-configure').addEventListener('click', () => authA
 document.getElementById('admin-login').addEventListener('click', () => authAction('login').catch((e) => alert(e.message)));
 document.getElementById('admin-redeem').addEventListener('click', () => authAction('redeem').catch((e) => alert(e.message)));
 document.getElementById('admin-status-refresh').addEventListener('click', () => refreshStatus().catch((e) => alert(e.message)));
+document.getElementById('world-form').addEventListener('input', () => { lastPreviewId = ''; });
 document.getElementById('world-form').addEventListener('submit', (event) => { event.preventDefault(); generate(false).catch((e) => alert(e.message)); });
 document.getElementById('save-world-library').addEventListener('click', () => generate(true).catch((e) => alert(e.message)));
 
