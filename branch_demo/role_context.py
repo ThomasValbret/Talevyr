@@ -482,6 +482,13 @@ def build_role_context(
             packet['regionKnowledge'] = {'hasWitnessFact': False, 'fact': None, 'link': None, 'status': 'retrieval_failed'}
             packet['sources'].append('worldPrep.witnessFact.retrieval_failed')
     if role_name == 'gm_presenter':
+        overlay = (((state.get('campaignContinuity') or {}).get('populationOverlays') or {}).get('causalSocieties') or {})
+        decisions = overlay.get('npcDecisions') or []
+        place_id = str((packet.get('scene') or {}).get('locationId') or '')
+        packet['npcDutyDecisions'] = _relevant_world_rows(decisions, query, place_id, limit=4)
+        if packet['npcDutyDecisions']:
+            packet['sources'].append('campaign.npcDecisions')
+    if role_name == 'gm_presenter':
         # The public presentation request is scoped to the current speaker.
         # GM-only planning without a speaker retains the broader ledger.
         speaker_id = str((actor or {}).get('id') or '')
@@ -560,6 +567,14 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
         last = initiative.get('lastAction') or {}
         if last.get('summary'):
             lines.append('Own previous initiative: ' + str(last['summary'])[:400])
+        decision = last.get('decision') or {}
+        if decision:
+            lines.append('Own decision: ' + str(decision.get('status') or '') +
+                         '; motive=' + str(decision.get('motive') or '')[:220] +
+                         '; effect actually applied=' + str(bool(decision.get('effectApplied'))) +
+                         '; actual effect=' + str(decision.get('after') or '')[:320])
+        elif last:
+            lines.append('Background hook is an intention, not proof of material execution.')
     memory = packet.get('memory') if isinstance(packet.get('memory'), dict) else {}
     selected = memory.get('selected') if isinstance(memory.get('selected'), list) else []
     if selected:
@@ -663,6 +678,11 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             f"worldVersion={camp.get('sourceWorldVersionId') or packet.get('reusableWorldVersionId') or ''} "
             f"promises={camp.get('promiseCount') or 0}"
         )
+    if packet.get('npcDutyDecisions'):
+        import json
+        lines.append('GM-only background decisions: distinguish deferred intentions from applied effects; expose only observable consequences.')
+        for decision in packet['npcDutyDecisions']:
+            lines.append(json.dumps(decision, ensure_ascii=False, default=str)[:900])
     if packet.get('campaignCommitments'):
         import json
         lines.append(
