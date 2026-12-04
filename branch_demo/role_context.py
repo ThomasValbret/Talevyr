@@ -289,10 +289,16 @@ def _campaign_commitment_rows(state, query, *, actor_id='', gm=False, limit=6):
             for entry in person.get(kind) or []:
                 if not isinstance(entry, dict):
                     continue
-                # Non-GM readers receive only records indexed under their own identity.
-                # Other people's private commitments must not be inferred from proximity.
-                if not gm and (not actor_id or str(owner) != actor_id):
-                    continue
+                # Match private_memory_visible_to: holder, recipient or public record.
+                if not gm:
+                    recipients = {str(x) for x in entry.get('recipients') or []}
+                    if not actor_id or not (
+                        str(owner) == actor_id
+                        or str(entry.get('towardActorId') or '') == actor_id
+                        or actor_id in recipients
+                        or entry.get('sharedWith') in {'public', 'table'}
+                    ):
+                        continue
                 rows.append({'characterId': str(owner), 'name': person.get('characterName') or person.get('name'),
                              'kind': kind, 'record': deepcopy(entry)})
     return _relevant_world_rows(rows, query, limit=limit) or rows[-limit:]
