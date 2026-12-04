@@ -232,6 +232,34 @@ def _select_actor_memories(state: dict[str, Any], *, actor: dict[str, Any] | Non
     }
 
 
+def _relevant_world_rows(rows, query, location_id='', limit=8):
+    """Rank the full effective register before imposing the prompt budget."""
+    import re
+    import unicodedata
+
+    def normalize(value):
+        return ''.join(ch for ch in unicodedata.normalize('NFKD', str(value or '').casefold())
+                       if not unicodedata.combining(ch))
+
+    q = normalize(query)
+    tokens = {x for x in re.findall(r'\w+', q) if len(x) >= 3}
+    ranked = []
+    for index, row in enumerate(rows or []):
+        if not isinstance(row, dict):
+            continue
+        name = normalize(row.get('name') or row.get('label'))
+        identity = normalize(row.get('id'))
+        words = set(re.findall(r'\w+', normalize(row)))
+        exact = bool(name and re.search(r'(?<!\w)' + re.escape(name) + r'(?!\w)', q))
+        explicit_id = bool(identity and identity in tokens)
+        local = bool(location_id and location_id in (row.get('id'), row.get('placeId'), row.get('locationId')))
+        score = 100 * (exact or explicit_id) + 10 * len(tokens & words) + 4 * local
+        if score:
+            ranked.append((-score, index, row))
+    ranked.sort(key=lambda item: item[:2])
+    return [deepcopy(row) for _, _, row in ranked[:limit]]
+
+
 def build_role_context(
     state: dict[str, Any],
     *,
@@ -310,6 +338,11 @@ def build_role_context(
                 packet['placeRoutes'] = place_routes_with_effective_access(
                     world_doc, state, place_id=place_id,
                 )[:8]
+                packet['relevantWorldFacts'] = {
+                    'places': _relevant_world_rows(world_doc.get('places'), query, place_id),
+                    'characters': _relevant_world_rows(world_doc.get('characters'), query, place_id),
+                }
+                packet['sources'].append('worldPrep.query_ranked')
                 packet['inhabitedRegion'] = inhabited_region_for_prompt(world_doc, state)
                 packet['whoWouldBeHere'] = who_would_be_here(
                     world_doc, place_id=place_id, place_name=scene_loc, moment_key='now', limit=3,
@@ -559,6 +592,16 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
         )
         for fact in list(pop.get('introductionFacts') or [])[:2]:
             lines.append(f"Population fact: {fact}")
+    facts = packet.get('relevantWorldFacts') or {}
+    if packet.get('role') == 'gm_presenter':
+        import json
+        for kind in ('places', 'characters'):
+            for row in facts.get(kind) or []:
+                lines.append('Relevant canonical ' + kind + ': ' + json.dumps(row, ensure_ascii=False, default=str)[:1200])
+        for route in packet.get('placeRoutes') or []:
+            lines.append('Local route: ' + json.dumps(route, ensure_ascii=False, default=str)[:500])
+        if packet.get('worldPrepContextStatus') == 'retrieval_failed':
+            lines.append('World retrieval failed; do not invent missing canonical facts.')
     dossier = packet.get('gmLivingDossier') if isinstance(packet.get('gmLivingDossier'), dict) else {}
     if dossier.get('gmPromptFrame'):
         lines.append(str(dossier.get('gmPromptFrame') or ''))
