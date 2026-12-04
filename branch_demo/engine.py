@@ -4490,7 +4490,12 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'factions': [{'name': 'faction', 'agenda': 'agenda', 'pressure': 'pressure'}],
             'geography': [{
                 'name': 'place name',
-                'pressure': 'local pressure',
+                'pressure': 'local social or material pressure',
+                'physicalEnvironment': 'actual physical environment, if known',
+                'hydrology': {'present': False},
+                'waterLevel': 'only if established',
+                'pressureStatus': 'only if a real pressure differential is established',
+                'crossingInfrastructure': {'kind': 'type if warranted', 'existence': 'existing|proposed|absent'},
                 'routes': [{'to': 'existing place name or unexplored label', 'distance': 'travel cost', 'unexplored': False}],
             }],
             'historyBeats': ['historical beat that still matters'],
@@ -4504,6 +4509,8 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'do not invent player characters',
             'use agenda (not aim) for faction purpose; legacy aim is still accepted when reading',
             'route.to must name an existing place or set unexplored=true for a voluntary unknown destination',
+            'physical fields are optional: omit unknown or inapplicable values; never copy the example placeholders; no rivers, airlocks, or resource gates merely because of genre',
+            'distinguish existing infrastructure from proposed infrastructure; preserve authored facts',
         ],
     }
     return system, json.dumps(user, ensure_ascii=False)

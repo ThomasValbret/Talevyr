@@ -1421,6 +1421,33 @@ def individualize_from_population(
     if not isinstance(world_doc, dict):
         return None
     region = world_doc.get('inhabitedRegion') if isinstance(world_doc.get('inhabitedRegion'), dict) else {}
+    # WF4: prefer causal-society members at the place before aggregate individualization.
+    try:
+        from branch_demo.causal_societies import find_society_member_for_place
+        bridged = find_society_member_for_place(
+            world_doc, place_id=str(place_id or ''), hint=str(hint or ''),
+        )
+        if isinstance(bridged, dict) and bridged.get('characterId'):
+            if isinstance(state, dict):
+                from branch_demo.world_campaign_layers import (
+                    ensure_campaign_continuity,
+                    record_campaign_inhabitant_overlay,
+                )
+                ensure_campaign_continuity(state, seed=int(seed or state.get('seed') or 0))
+                record_campaign_inhabitant_overlay(state, {
+                    'id': bridged['characterId'],
+                    'name': bridged.get('characterName'),
+                    'placeId': bridged.get('placeId'),
+                    'occupation': bridged.get('position'),
+                    'biography': bridged.get('biography'),
+                    'routines': bridged.get('routines'),
+                    'personalInterest': bridged.get('personalObjective'),
+                    'fromSociety': True,
+                    'summary': f"{bridged.get('characterName')} — {bridged.get('position')}",
+                })
+            return bridged
+    except Exception:
+        pass
     if not region.get('ready'):
         return None
     lang = str(region.get('language') or 'fr')
@@ -1887,7 +1914,11 @@ def advance_offscreen_affairs(
     minutes: int = 0,
     reason: str = '',
 ) -> list[dict[str, Any]]:
-    """Advance intrigue actors' off-screen plans with fiction time."""
+    """Advance intrigue actors' off-screen plans with fiction time.
+
+    WF4: when causal societies are ready, also mutate access/practice/rumour
+    via ``advance_causal_offscreen`` (not GM summaries alone).
+    """
     if minutes <= 0 or not isinstance(world_doc, dict):
         return []
     region = world_doc.get('inhabitedRegion') if isinstance(world_doc.get('inhabitedRegion'), dict) else {}
@@ -1937,6 +1968,33 @@ def advance_offscreen_affairs(
             'visibility': 'gm_and_related',
         }
         events.append(event)
+    # WF4 causal clock — mutates practice/access/rumour when societies exist.
+    if isinstance(state, dict):
+        try:
+            from branch_demo.causal_societies import (
+                advance_causal_offscreen,
+                causal_societies_document,
+            )
+            if (causal_societies_document(world_doc) or {}).get('ready'):
+                causal_events = advance_causal_offscreen(
+                    state, world_doc,
+                    minutes=minutes,
+                    reason=reason or 'fiction_time',
+                    seed=int(state.get('seed') or 0),
+                )
+                for ce in causal_events:
+                    if isinstance(ce, dict):
+                        events.append({
+                            **ce,
+                            'summary': (
+                                f"Offscreen causal: {ce.get('afterStatus')} "
+                                f"({ce.get('accessModifier')})"
+                            )[:320],
+                            'characterId': ce.get('communityId'),
+                            'causal': True,
+                        })
+        except Exception:
+            pass
     if isinstance(state, dict) and events:
         from branch_demo.world_campaign_layers import record_campaign_offscreen_affairs
         record_campaign_offscreen_affairs(state, events)
@@ -3170,6 +3228,9 @@ def apply_player_population_act(
                 'exige l’attestation', "exige l'attestation",
                 'propose a stewardship', 'call the passage assembly',
                 'propose a new passage contract',
+                'convoquer le conseil de maisonnée', 'convoque le conseil de maisonnée',
+                'parrainer un passage', 'parraine un passage',
+                'convene the household counsel', 'sponsor a kin passage',
             )
             # Also match affordance labels already on the sealed societies document.
             for com in soc.get('communities') or []:

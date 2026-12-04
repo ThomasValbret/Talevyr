@@ -12,6 +12,7 @@ worlds are not silently regenerated under a newer sketcher.
 from __future__ import annotations
 
 import random
+from copy import deepcopy
 from typing import Any
 
 MILIEU_SKETCH_VERSION = 'milieu_sketch_v2'
@@ -830,16 +831,24 @@ def fold_foundry_milieu_facts(
     if not isinstance(foundry, dict):
         return doc
     places = [p for p in (doc.get('places') or []) if isinstance(p, dict)]
-    by_name = {str(p.get('name') or '').casefold(): p for p in places if p.get('name')}
+    by_id = {str(p['id']): p for p in places if p.get('id')}
     for row in list(foundry.get('geography') or []):
         if not isinstance(row, dict):
             continue
         name = str(row.get('name') or row.get('label') or '').strip()
-        if not name:
-            continue
-        target = by_name.get(name.casefold())
+        ref = str(row.get('id') or row.get('placeId') or '').strip()
+        matches = [p for p in places if name and str(p.get('name') or '').casefold() == name.casefold()]
+        target = by_id.get(ref) if ref else (matches[0] if len(matches) == 1 else None)
         if target is None:
             continue
+        physical_keys = ('physicalEnvironment', 'waterLevel', 'hydrology', 'riverAccess',
+                         'pressureStatus', 'pressureDifferential', 'crossingInfrastructure')
+        for key in physical_keys:
+            value = row.get(key)
+            if value not in (None, '', []) and target.get(key) in (None, '', []):
+                # Respect authored values, including explicit False / zero.
+                target[key] = deepcopy(value)
+                target.setdefault('physicalFactProvenance', {})[key] = 'accepted_foundry'
         env = row.get('environment') or row.get('physicalEnvironment') or row.get('habitat')
         if env and not target.get('environment'):
             target['environment'] = str(env)
@@ -874,7 +883,8 @@ def fold_foundry_milieu_facts(
             for key in (
                 'physicalEnvironment', 'settlementReason', 'livelihood', 'exchange',
                 'resourceControl', 'pastEvent', 'socialOrganisation',
-                'requiresResourceController', 'occupations',
+                'requiresResourceController', 'occupations', 'waterLevel', 'hydrology',
+                'riverAccess', 'pressureStatus', 'pressureDifferential', 'crossingInfrastructure',
             ):
                 if key not in block:
                     continue

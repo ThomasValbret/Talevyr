@@ -289,7 +289,7 @@ class PlayBootstrapRequest(BaseModel):
     scenarioId: str | None = None
     scenarioMode: Literal['library','generate'] = 'library'
     gameTypes: list[str] | None = None
-    settingGenre: str = 'fantasy'
+    settingGenre: str = ''  # empty → unspecified in normalize; not a silent fantasy choice
     era: str = ''
     promptProfileId: str = 'structured_ai_gm'
     language: Literal['fr', 'en'] = 'fr'

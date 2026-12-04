@@ -1,8 +1,13 @@
 # Recette — Qualification créative réelle (préparation, sans exécution payante)
 
 **Statut :** prêt à autoriser — **aucun appel payant lancé**.  
-**Dépend de :** chaîne validée PR #41→#44 (après réception 39bis).  
+**Dépend de :** chaîne validée PR #41→#44 (après réception 39bis) + stack WorldForge WF1–WF6 (smoke simulé).  
 **Pas de lot 40** tant que cette qualification n’a pas séparé besoins réels et envies.
+
+### Smoke WorldForge (simulé, gratuit)
+
+Bancs déterministes A–E via `build_wf6_bench` + comparaison masquée `compare_masked_benches`  
+(`tests/test_wf6_hooks_qualification.py`). Amorces (`playHooks`) dérivées de faits acceptés, ignorables sans effacer le fait. **Ne remplace pas** la qualification créative payante ci-dessous.
 
 ## Objectif
 

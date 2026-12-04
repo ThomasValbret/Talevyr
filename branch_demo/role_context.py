@@ -373,6 +373,12 @@ def build_role_context(
         except Exception:
             packet['worldPrepContextStatus'] = 'retrieval_failed'
             packet['sources'].append('worldPrep.retrieval_failed')
+        # WF5: living GM dossier, using the same effective world.
+        try:
+            from branch_demo.gm_world_views import attach_gm_living_dossier_to_role_packet
+            packet = attach_gm_living_dossier_to_role_packet(packet, state, role=role_name)
+        except Exception:
+            packet['sources'].append('gmLivingDossier.retrieval_failed')
     if role_name in {'npc_director', 'companion_director'}:
         try:
             from branch_demo.world_prep_contract import accepted_world_document, witness_region_knowledge_for_character
@@ -553,6 +559,16 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
         )
         for fact in list(pop.get('introductionFacts') or [])[:2]:
             lines.append(f"Population fact: {fact}")
+    dossier = packet.get('gmLivingDossier') if isinstance(packet.get('gmLivingDossier'), dict) else {}
+    if dossier.get('gmPromptFrame'):
+        lines.append(str(dossier.get('gmPromptFrame') or ''))
+        answers = dossier.get('answers') if isinstance(dossier.get('answers'), dict) else {}
+        here = answers.get('hereAndNow') if isinstance(answers.get('hereAndNow'), dict) else {}
+        if here.get('regimesPresent') is not None:
+            lines.append(
+                f"Dossier consumes regimes={here.get('regimesPresent')} "
+                f"mech={here.get('geographyMechanism') or '—'}"
+            )
     return '\n'.join(lines)
 
 
