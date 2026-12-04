@@ -8,10 +8,11 @@ from fastapi import HTTPException
 from beta import store as s
 
 class Operation:
-    def __init__(self,u,p,key,kind,payload,organize=False,play=False,replay_safe=True):
-        self.u=u;self.p=p;self.key=key;self.kind=kind;self.payload=json.dumps(payload,sort_keys=True,ensure_ascii=False);self.organize=organize;self.play=play;self.completed=False;self.cached=None;self.plan={};self.prior_uncertain=False;self.ack=False;self.replay_safe=replay_safe
+    def __init__(self,u,p,key,kind,payload,organize=False,play=False,replay_safe=True,gm=False):
+        self.u=u;self.p=p;self.key=key;self.kind=kind;self.payload=json.dumps(payload,sort_keys=True,ensure_ascii=False);self.organize=organize;self.play=play;self.completed=False;self.cached=None;self.plan={};self.prior_uncertain=False;self.ack=False;self.replay_safe=replay_safe;self.gm=gm
     def check(self,c):
         s.membership(c,self.u,self.p['space'],self.organize)
+        if self.gm:s.require_party_gm(c,self.u,self.p['space'],self.p['id'])
         current=c.execute('SELECT * FROM parties WHERE id=? AND space=?',(self.p['id'],self.p['space'])).fetchone()
         if current and not current['native']:raise HTTPException(409,'Création de partie en cours; reprendre sa demande initiale avant de jouer.')
         if not current or current['native']!=self.p['native']:raise HTTPException(409,'La branche de cette partie a changé. Relisez la partie avant de renvoyer.')
@@ -53,13 +54,13 @@ class Operation:
         self.completed=True
 
 @contextmanager
-def operation(u,p,key,kind,payload,*,organize=False,play=False,replay_safe=True):
+def operation(u,p,key,kind,payload,*,organize=False,play=False,replay_safe=True,gm=False):
     uuid.UUID(p['id']);folder=s.ROOT/'party-locks';folder.mkdir(exist_ok=True,mode=0o700)
     lock=(folder/(p['id']+'.lock')).open('a')
     try:
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:raise HTTPException(409,'Une opération est en cours dans cette partie. Les autres espaces restent disponibles.')
-        op=Operation(u,p,key,kind,payload,organize,play,replay_safe);op.reserve()
+        op=Operation(u,p,key,kind,payload,organize,play,replay_safe,gm);op.reserve()
         try:yield op
         except BaseException as error:
             if not op.completed:

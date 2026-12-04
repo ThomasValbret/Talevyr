@@ -109,6 +109,19 @@ def party_access(u,space,party,organize=False,play=False):
         if not organize and not play:
             if not member:membership(c,u,space,True)
         return dict(p),dict(member) if member else None
+def require_party_gm(c,u,space,party):
+    """Narrative authority is a party grant, not space ownership."""
+    membership(c,u,space)
+    if not c.execute('SELECT 1 FROM gm WHERE party=? AND user=? AND active=1',(party,u['id'])).fetchone():
+        raise HTTPException(403,'Habilitation MJ distincte requise.')
+
+def gm_party_access(u,space,party):
+    with db() as c:
+        require_party_gm(c,u,space,party)
+        p=c.execute('SELECT * FROM parties WHERE id=? AND space=?',(party,space)).fetchone()
+        if not p:raise HTTPException(404,'Partie introuvable dans cet espace.')
+        return dict(p),None
+
 def reserve_quentin(destination):
     """Root-only administrative CLI; never exposed as an HTTP bootstrap."""
     with db() as c:
