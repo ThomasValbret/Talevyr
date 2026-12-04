@@ -1157,11 +1157,53 @@ def maybe_emit_npc_front_beat(state: dict[str, Any], *, npc_id: str, source_acto
 
 def _interaction_publicity(text: str = '', reason: str = '') -> str:
     lower = f"{text} {reason}".lower()
+    if 'private_exchange' in str(reason or '') or any(token in lower for token in ('à voix basse', 'a voix basse', 'en privé', 'en prive', 'privately', 'in secret', 'secretly', 'discreetly', 'discretement', 'discrètement')):
+        return 'private'
     if any(token in lower for token in ('devant tout le monde', 'publiquement', 'openly', 'in public', 'before everyone', 'à haute voix', 'a haute voix')):
         return 'public'
-    if any(token in lower for token in ('à voix basse', 'a voix basse', 'en privé', 'en prive', 'privately', 'in secret', 'secretly', 'discreetly', 'discretement', 'discrètement')):
-        return 'private'
     return 'unclear'
+
+
+def _can_witness_local_exchange(state, target, observer):
+    """Actual co-presence, not a shared home address or faction membership."""
+    from branch_demo.table_round import _actor_locus
+    if (observer.get('worldContinuity') or {}).get('lifeStatus') == 'dead':
+        return False
+    if 'dead' in {str(x).casefold() for x in observer.get('conditions') or []}:
+        return False
+    # Without a known current location, do not manufacture a witness.
+    if not (observer.get('currentLocationId') or observer.get('currentLocation')):
+        return False
+    if not (target.get('currentLocationId') or target.get('currentLocation')):
+        return False
+    place = _actor_locus(state, target)
+    return bool(place and place == _actor_locus(state, observer))
+
+
+def _remember_personal_exchange(state, *, npc_id, counterpart_id, signal, summary, indirect=False, place_id=''):
+    """Durable directional observations, not a second canonical trust ledger."""
+    if not npc_id or not counterpart_id or npc_id == counterpart_id:
+        return {}
+    from branch_demo.world_campaign_layers import ensure_campaign_continuity
+    continuity = ensure_campaign_continuity(state)
+    overlay = continuity.setdefault('populationOverlays', {})
+    observers = overlay.setdefault('socialObservationsByActor', {})
+    record = observers.setdefault(npc_id, {}).setdefault(counterpart_id, {
+        'actorId': counterpart_id, 'directCount': 0, 'indirectCount': 0,
+        'directDisposition': 'unknown', 'places': {},
+    })
+    key = 'indirectCount' if indirect else 'directCount'
+    record[key] = int(record.get(key) or 0) + 1
+    if not indirect:
+        record['directDisposition'] = _next_trust_label(record.get('directDisposition'), signal)
+        record['lastDirectSummary'] = summary
+    else:
+        record['lastIndirectSummary'] = summary
+    record['lastSceneNo'] = _current_scene_no(state)
+    if place_id:
+        place = record['places'].setdefault(place_id, {'friendly': 0, 'hostile': 0, 'inquiry': 0, 'neutral': 0})
+        place[signal] = int(place.get(signal) or 0) + 1
+    return deepcopy(record)
 
 
 def _same_front_or_faction(frame: dict[str, Any], other_frame: dict[str, Any]) -> bool:
@@ -1471,9 +1513,13 @@ def build_npc_relation_propagation_frame(state: dict[str, Any], *, npc_id: str, 
         return None
     visibility_mode = str(web.get('visibility') or 'light').strip()
     publicity = _interaction_publicity(text, reason)
+    if publicity == 'private':
+        return None
     scored: list[tuple[int, dict[str, Any], dict[str, Any]]] = []
     for actor in (actors.get('npcs') or []):
         if not isinstance(actor, dict) or str(actor.get('id') or '') not in linked_ids:
+            continue
+        if not _can_witness_local_exchange(state, target, actor):
             continue
         other_frame = actor.get('npcFrame') if isinstance(actor.get('npcFrame'), dict) else {}
         score = _propagation_score(frame, other_frame, publicity, visibility_mode)
@@ -1502,6 +1548,10 @@ def build_npc_relation_propagation_frame(state: dict[str, Any], *, npc_id: str, 
         relation['recentSignals'] = recent[-8:]
         other_frame['relationMemory'] = relation
         actor['npcFrame'] = other_frame
+        from branch_demo.table_round import _actor_locus
+        _remember_personal_exchange(state, npc_id=str(actor.get('id') or ''),
+                                    counterpart_id=source_actor_id, signal=signal,
+                                    summary=summary, indirect=True, place_id=_actor_locus(state, target))
         affected_ids.append(str(actor.get('id') or ''))
         affected_names.append(str(actor.get('name') or ''))
     web['lastPropagationSceneNo'] = _current_scene_no(state)
@@ -1559,11 +1609,14 @@ def build_npc_rumor_frame(state: dict[str, Any], *, npc_id: str, source_actor_id
         return None
     frame = target.get('npcFrame') if isinstance(target.get('npcFrame'), dict) else {}
     rumor = frame.get('rumorProfile') if isinstance(frame.get('rumorProfile'), dict) else {}
-    relation = state.get('lastNpcRelationPropagationFrame') if isinstance(state.get('lastNpcRelationPropagationFrame'), dict) and str((state.get('lastNpcRelationPropagationFrame') or {}).get('actorId') or '') == str(npc_id) else {}
-    linked_names = list(relation.get('affectedNpcNames') or []) if isinstance(relation, dict) else []
+    # Recompute recipients for this exchange; the preceding propagation frame
+    # may belong to a different moment, location or audience.
+    linked_names = []
     if not bool(rumor.get('active')):
         return None
     publicity = _interaction_publicity(text, reason)
+    if publicity == 'private':
+        return None
     lower = str(text or '').lower()
     scope = str(rumor.get('defaultScope') or 'local')
     if any(token in lower for token in ('garde', 'watch', 'rapport', 'official', 'officiel', 'institution', 'bureau', 'ordre', 'dossier')):
@@ -1575,6 +1628,8 @@ def build_npc_rumor_frame(state: dict[str, Any], *, npc_id: str, source_actor_id
     if not linked_names:
         for actor in (actors.get('npcs') or []):
             if not isinstance(actor, dict) or str(actor.get('id') or '') == str(npc_id):
+                continue
+            if not _can_witness_local_exchange(state, target, actor):
                 continue
             other_frame = actor.get('npcFrame') if isinstance(actor.get('npcFrame'), dict) else {}
             if scope == 'institutional':
@@ -1933,10 +1988,16 @@ def note_npc_interaction(state: dict[str, Any], *, npc_id: str, source_actor_id:
     relation['lastSceneNo'] = scene_no
     linked = _normalize_list([*(relation.get('linkedActorIds') or []), str(source_actor_id or '')], limit=8)
     relation['linkedActorIds'] = linked
+    # Compatibility digest only; decisions for individual people use their own observations.
     relation['trustLabel'] = _next_trust_label(str(relation.get('trustLabel') or 'unknown'), signal)
     relation['relationCharge'] = signal
     summary = _signal_summary(text, signal, other_actor_name=source_actor_name)
     relation['lastMeaningfulEvent'] = summary
+    from branch_demo.table_round import _actor_locus
+    personal = _remember_personal_exchange(state, npc_id=npc_id, counterpart_id=source_actor_id,
+                                           signal=signal, summary=summary, place_id=_actor_locus(state, target))
+    if personal:
+        relation['trustLabel'] = personal['directDisposition']
     recent = [item for item in (relation.get('recentSignals') or []) if isinstance(item, dict)]
     recent.append({
         'sceneNo': scene_no,

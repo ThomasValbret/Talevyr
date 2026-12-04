@@ -227,7 +227,7 @@ def _apply_commitment_relationship_implications(
         previous = _merge_previous(state, key, {})
         perspectives = deepcopy(previous.get('perspectives') or {}) if isinstance(previous.get('perspectives'), dict) else {}
         view = perspectives.get(beneficiary) if isinstance(perspectives.get(beneficiary), dict) else {}
-        trust = max(-5, min(5, int(view.get('trust') or previous.get('trust') or 0) + delta))
+        trust = max(-5, min(5, int(view.get('trust', 0) if perspectives else previous.get('trust') or 0) + delta))
         perspectives[beneficiary] = {
             **deepcopy(view),
             'trust': trust,
@@ -238,7 +238,7 @@ def _apply_commitment_relationship_implications(
             'source': f'commitment_{status}',
         }
         perspectives.setdefault(promisor, {
-            'trust': int(previous.get('trust') or 0),
+            'trust': 0 if previous.get('perspectives') else int(previous.get('trust') or 0),
             'stance': str(previous.get('stance') or 'working'),
             'conflict': str(previous.get('conflict') or ''),
             'source': 'legacy_or_unspecified',
@@ -496,7 +496,7 @@ def sync_social_relationship(
     # acting character.  Keep that direction instead of forcing both actors to
     # share one symmetric trust score.
     target_view = perspectives.get(target_actor_id) if isinstance(perspectives.get(target_actor_id), dict) else {}
-    target_trust = max(-5, min(5, int(target_view.get('trust') or previous.get('trust') or 0) + trust_delta))
+    target_trust = max(-5, min(5, int(target_view.get('trust', 0) if perspectives else previous.get('trust') or 0) + trust_delta))
     target_conflict = counter_pressure if counter_pressure not in {'', 'none'} else str(target_view.get('conflict') or previous.get('conflict') or '')
     perspectives[target_actor_id] = {
         **deepcopy(target_view),
@@ -508,7 +508,7 @@ def sync_social_relationship(
         'source': source,
     }
     perspectives.setdefault(actor_id, {
-        'trust': int(previous.get('trust') or 0),
+        'trust': 0 if previous.get('perspectives') else int(previous.get('trust') or 0),
         'stance': str(previous.get('stance') or 'working'),
         'conflict': str(previous.get('conflict') or ''),
         'source': 'legacy_or_unspecified',

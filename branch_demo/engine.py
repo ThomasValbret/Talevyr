@@ -15044,7 +15044,7 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             "Return at most 60 words of spoken dialogue; a brief question is allowed when needed. No narration, no stage directions, no JSON."
         )
         npc_retry = npc_prompt + '\nReturn only one short spoken line in character.'
-        responder_ctx = build_role_context(state, role=responder_role, actor=responder, query=text)
+        responder_ctx = build_role_context(state, role=responder_role, actor=responder, query=text, counterpart_actor_id=str((actor or {}).get('id') or ''))
         npc_prompt += '\n' + format_role_context_for_prompt(responder_ctx)
         npc_system = _actor_specific_prompt_kit(state, responder, role=responder_role) or role_system_prompt(state, responder_role, actor=responder) or system_prompt
         npc_result = _role_conversation_line_if_available(state, role=responder_role, system_prompt=npc_system, user_prompt=npc_prompt, retry_prompt=npc_retry + '\nGive a fresh answer grounded in this exchange; do not copy a prior reply.', previous_lines=previous_lines)
@@ -15082,7 +15082,12 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             speaker_type = 'npc' if str(responder.get('type') or '') == 'npc' else 'ai'
             _append_history(state, _history_event(speaker_type, str(responder.get('name') or 'Réponse'), secondary_text, details={'messageClass': 'conversation_response', 'trigger': trigger, 'sourceActorId': str((actor or {}).get('id') or ''), 'responderActorId': str(responder.get('id') or ''), 'responderRole': responder_role, 'providerSource': secondary_source}, source=secondary_source))
             _record_actor_behavior_choice(state, actor=responder, text=secondary_text, action_kind='conversation', source='conversation_response')
-            _record_npc_runtime_interaction(state, actor_id=str((actor or {}).get('id') or ''), target_actor_id=str(responder.get('id') or ''), text=text, reason='conversation_response')
+            # The addressed NPC already observed this utterance before generation.
+            # Do not count the same player's words again when the reply is delivered.
+            addressed_id = str((player_intent or {}).get('addressedToActorId') or (player_intent or {}).get('targetActorId') or '')
+            if trigger != 'message_submit' or addressed_id != str(responder.get('id') or ''):
+                social_reason = 'conversation_response' if str((player_intent or {}).get('privacyMode') or 'public') in {'public', 'shared', 'table'} else 'conversation_response:private_exchange'
+                _record_npc_runtime_interaction(state, actor_id=str((actor or {}).get('id') or ''), target_actor_id=str(responder.get('id') or ''), text=text, reason=social_reason)
         # Additional named recipients (collective address) get their own role contexts.
         # Explicit multi-address raises the speaker budget for this beat even when the
         # default scene policy keeps maxVisibleSpeakers at 1.
@@ -15097,7 +15102,7 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             if not isinstance(extra, dict) or str(extra.get('type') or '') not in {'npc', 'ai'}:
                 continue
             extra_role = 'npc_director' if str(extra.get('type') or '') == 'npc' else 'companion_director'
-            extra_ctx = build_role_context(state, role=extra_role, actor=extra, query=text)
+            extra_ctx = build_role_context(state, role=extra_role, actor=extra, query=text, counterpart_actor_id=str((actor or {}).get('id') or ''))
             extra_prompt = (
                 f"You are writing one short in-character response for {extra.get('name')} ({extra.get('role') or extra.get('type')}).\n"
                 f"They are one of several people addressed by {actor_name}: {text or '[conversation continuation]'}\n"
@@ -15300,7 +15305,8 @@ def _capture_nonmechanical_expression(state: dict[str, Any], *, actor_id: str, t
     event_type = 'ai' if actor_type == 'ai' else 'npc' if actor_type == 'npc' else 'player'
     history_details['actorId'] = actor_id
     _append_history(state, _history_event(event_type, actor_name, text or '[speech]', details=history_details))
-    _record_npc_runtime_interaction(state, actor_id=actor_id, target_actor_id=str(player_intent.get('addressedToActorId') or player_intent.get('targetActorId') or ''), text=text, reason='utterance')
+    social_reason = 'utterance' if str(player_intent.get('privacyMode') or 'public') in {'public', 'shared', 'table'} else 'utterance:private_exchange'
+    _record_npc_runtime_interaction(state, actor_id=actor_id, target_actor_id=str(player_intent.get('addressedToActorId') or player_intent.get('targetActorId') or ''), text=text, reason=social_reason)
     conversation_beat = _append_conversation_reaction(
         state,
         actor=actor,

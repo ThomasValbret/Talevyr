@@ -323,6 +323,7 @@ def build_role_context(
     actor: dict[str, Any] | None = None,
     query: str = '',
     include_gm_secrets: bool = False,
+    counterpart_actor_id: str = '',
 ) -> dict[str, Any]:
     """Assemble a filtered context packet for one functional role invocation."""
     role_name = str(role or 'gm_presenter').strip() or 'gm_presenter'
@@ -528,6 +529,19 @@ def build_role_context(
                 'lastAction': deepcopy(own_runtime.get('lastOffscreenAction') or {}),
                 'nextActionAtMinute': own_runtime.get('nextActionAtMinute'),
             }
+        observers = (((state.get('campaignContinuity') or {}).get('populationOverlays') or {}).get('socialObservationsByActor') or {})
+        own_observations = (observers.get(own_id) or {}) if own_id else {}
+        rows = [dict(row, id=counterpart) for counterpart, row in own_observations.items() if isinstance(row, dict)]
+        names = {str(a.get('id') or ''): str(a.get('name') or '') for bucket in ('humans', 'npcs', 'aiPlayers')
+                 for a in ((state.get('actors') or {}).get(bucket) or []) if isinstance(a, dict)}
+        for row in rows:
+            row['name'] = names.get(row['id']) or row['id']
+        direct = [row for row in rows if row['id'] == counterpart_actor_id]
+        other = [row for row in rows if row['id'] != counterpart_actor_id]
+        ranked = _relevant_world_rows(other, query, limit=4) or other[-4:]
+        packet['socialObservations'] = (direct + ranked)[:4]
+        if packet['socialObservations']:
+            packet['sources'].append('campaign.socialObservationsByActor')
         packet['campaignCommitments'] = _campaign_commitment_rows(state, query, actor_id=own_id)
         packet['knowledgeBoundary'] = 'actor_visible_only'
         packet['sources'].extend(['actor.private', 'scene.public'])
@@ -575,6 +589,13 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
                          '; actual effect=' + str(decision.get('after') or '')[:320])
         elif last:
             lines.append('Background hook is an intention, not proof of material execution.')
+    if packet.get('socialObservations'):
+        lines.append('Your personal social observations (not objective facts or another character\'s beliefs):')
+        for row in packet['socialObservations']:
+            lines.append(f"- counterpart={row.get('name') or row.get('actorId')} ({row.get('actorId')}); direct disposition={row.get('directDisposition')}; "
+                         f"direct exchanges={row.get('directCount', 0)}; indirect reports={row.get('indirectCount', 0)}; "
+                         f"last direct={str(row.get('lastDirectSummary') or '')[:180]}; "
+                         f"last indirect (uncertain)={str(row.get('lastIndirectSummary') or '')[:180]}")
     memory = packet.get('memory') if isinstance(packet.get('memory'), dict) else {}
     selected = memory.get('selected') if isinstance(memory.get('selected'), list) else []
     if selected:
