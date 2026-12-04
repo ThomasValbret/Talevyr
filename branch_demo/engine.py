@@ -13951,9 +13951,10 @@ def _conversation_candidate_responder(state: dict[str, Any], *, actor_id: str = 
     intent = player_intent if isinstance(player_intent, dict) else {}
     addressed_id = str(intent.get('addressedToActorId') or intent.get('targetActorId') or '').strip()
     speaker = _get_actor_by_id(state, actor_id) or {}
-    location = str(speaker.get('currentLocation') or '')
+    from branch_demo.table_round import _actor_locus
+    location = _actor_locus(state, speaker) if speaker else ''
     def present(row):
-        return bool(location) and isinstance(row, dict) and str(row.get('currentLocation') or '') == location and row.get('lifeStatus') not in {'dead', 'absent'}
+        return bool(location) and isinstance(row, dict) and _actor_locus(state, row) == location and row.get('lifeStatus') not in {'dead', 'absent'} and (row.get('worldContinuity') or {}).get('lifeStatus') != 'dead' and 'dead' not in {str(v).casefold() for v in row.get('conditions') or []}
     if addressed_id and addressed_id != actor_id:
         target = _get_actor_by_id(state, addressed_id)
         if present(target) and str(target.get('type') or '') in {'npc', 'ai'}:
@@ -14896,8 +14897,13 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
     recipient_id = str((player_intent or {}).get('addressedToActorId') or (player_intent or {}).get('targetActorId') or '')
     recipient = _get_actor_by_id(state, recipient_id) or {}
     if recipient.get('type') == 'human':
-        return {'status':'awaiting_human', 'responseRoute':'human_recipient', 'responderText':'', 'gmText':''}
+        from branch_demo.table_round import hearers
+        if recipient_id in hearers(state, str((actor or {}).get('id') or '')):
+            return {'status':'awaiting_human', 'responseRoute':'human_recipient', 'responderText':'', 'gmText':''}
+        return {'status':'recipient_unavailable', 'responseRoute':'recipient_not_present', 'responderText':'', 'gmText':''}
     responder = _conversation_candidate_responder(state, actor_id=str((actor or {}).get('id') or ''), player_intent=player_intent)
+    if recipient_id and recipient.get('type') in {'npc', 'ai'} and not responder:
+        return {'status':'recipient_unavailable', 'responseRoute':'recipient_not_present', 'responderText':'', 'gmText':''}
     behavior_policy = _game_behavior_policy(state)
     response_mode = str(behavior_policy.get('conversationResponseMode') or 'recipient_first')
     explicit_recipient_id = str((player_intent or {}).get('addressedToActorId') or (player_intent or {}).get('targetActorId') or '').strip()
@@ -15288,6 +15294,7 @@ def continue_table_conversation(session_id: str, *, actor_id: str = '', reason: 
     return {'sessionId': session_id, 'projectId': bundle['projectId'], 'projectName': bundle['projectName'], 'state': state}
 
 def _capture_nonmechanical_expression(state: dict[str, Any], *, actor_id: str, text: str, player_intent: dict[str, Any], arbitration_decision: dict[str, Any], interpreted_text: str = '') -> dict[str, Any]:
+    history_start = len(state.get('history') or [])
     actor = _get_actor_by_id(state, actor_id)
     actor_name = str((actor or {}).get('name') or 'Player')
     expression_class = str(player_intent.get('expressionClass') or 'roleplay_utterance')
@@ -15304,7 +15311,15 @@ def _capture_nonmechanical_expression(state: dict[str, Any], *, actor_id: str, t
     actor_type = str((actor or {}).get('type') or 'human')
     event_type = 'ai' if actor_type == 'ai' else 'npc' if actor_type == 'npc' else 'player'
     history_details['actorId'] = actor_id
-    _append_history(state, _history_event(event_type, actor_name, text or '[speech]', details=history_details))
+    history_details['floorYieldSerial'] = int((state.get('tablePacing') or {}).get('yieldSerial', 0))
+    history_details['floorSceneNo'] = (state.get('worldMemory') or {}).get('currentSceneNo', 1)
+    privacy_mode = str(player_intent.get('privacyMode') or 'public')
+    addressed_id = str(player_intent.get('addressedToActorId') or player_intent.get('targetActorId') or '')
+    private = privacy_mode not in {'public', 'shared', 'table', ''}
+    _append_history(state, _history_event(event_type, actor_name, text or '[speech]',
+        visibility='actors' if private else 'shared',
+        actor_ids=[v for v in (actor_id, addressed_id) if v] if private else [],
+        details=history_details))
     social_reason = 'utterance' if str(player_intent.get('privacyMode') or 'public') in {'public', 'shared', 'table'} else 'utterance:private_exchange'
     _record_npc_runtime_interaction(state, actor_id=actor_id, target_actor_id=str(player_intent.get('addressedToActorId') or player_intent.get('targetActorId') or ''), text=text, reason=social_reason)
     conversation_beat = _append_conversation_reaction(
@@ -15389,7 +15404,7 @@ def _capture_nonmechanical_expression(state: dict[str, Any], *, actor_id: str, t
     }
     if actor_type == 'human':
         from branch_demo.table_round import mark_reading_pause
-        mark_reading_pause(state)
+        mark_reading_pause(state, history_start=history_start)
     return state['lastResolution']
 
 
