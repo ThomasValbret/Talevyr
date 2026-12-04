@@ -151,12 +151,17 @@ def reconcile(api,row):
         fresh(row)
         from branch_demo.regie import clean
         recovered=clean(receipt.get('result') or {})
+        status, reason = _contribution_processing_outcome(
+            recovered, command_id=row['native_command'], contribution_id=row['id'],
+        )
+        if status == 'done':
+            reason = 'Résultat retrouvé dans le reçu natif; aucun nouvel envoi.'
         with s.db() as c:
             # Rights are rechecked in the same short finalization transaction.
             actor_access(c,u,row['space'],row['party'])
             current=c.execute('SELECT native FROM parties WHERE id=?',(row['party'],)).fetchone()
             if current['native']!=row['native']:raise HTTPException(409,'Branche modifiée.')
-            c.execute("UPDATE contributions SET status='done',reason='Résultat retrouvé dans le reçu natif; aucun nouvel envoi.',result=?,updated=?,finished=? WHERE seq=?",(canonical(recovered),time.time(),time.time(),row['seq']))
+            c.execute("UPDATE contributions SET status=?,reason=?,result=?,updated=?,finished=? WHERE seq=?",(status,reason,canonical(recovered),time.time(),time.time(),row['seq']))
             c.execute("UPDATE party_operations SET status='done',result=?,error='' WHERE party=? AND command=?",(canonical(recovered),row['party'],row['native_command']))
     except HTTPException:
         update(row['seq'],'uncertain','Résultat natif conservé; livraison bloquée par les droits ou le contexte actuels.')
@@ -200,7 +205,10 @@ def process_row(api,row):
         if (s.ROOT/'maintenance').exists():return
         op.reserve()
         if op.cached is not None:
-            update(row['seq'],'done','Reçu de traitement retrouvé.',result=op.cached);return
+            status, reason = _contribution_processing_outcome(
+                op.cached, command_id=row['native_command'], contribution_id=row['id'],
+            )
+            update(row['seq'],status,'Reçu de traitement retrouvé.' if status=='done' else reason,result=op.cached);return
         op.prepare(envelope)
         with s.db() as c:
             c.execute('BEGIN IMMEDIATE');current,member=actor_access(c,u,p['space'],p['id'])
