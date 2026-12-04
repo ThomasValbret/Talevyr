@@ -14896,6 +14896,15 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
     )
     recipient_id = str((player_intent or {}).get('addressedToActorId') or (player_intent or {}).get('targetActorId') or '')
     recipient = _get_actor_by_id(state, recipient_id) or {}
+    from branch_demo.table_round import hearers
+    speaker_id = str((actor or {}).get('id') or '')
+    local_audience = hearers(state, speaker_id)
+    privacy_mode = str((player_intent or {}).get('privacyMode') or 'public')
+    private_exchange = privacy_mode not in {'public', 'shared', 'table', ''}
+    response_audience = ([aid for aid in (speaker_id, recipient_id) if aid and aid in local_audience]
+                         if private_exchange else local_audience)
+    all_actor_ids = {a.get('id') for rows in (state.get('actors') or {}).values() if isinstance(rows, list) for a in rows}
+    response_scope = {'visibility': 'actors', 'actor_ids': response_audience} if private_exchange or (response_audience and set(response_audience) != all_actor_ids) else {}
     if recipient.get('type') == 'human':
         from branch_demo.table_round import hearers
         if recipient_id in hearers(state, str((actor or {}).get('id') or '')):
@@ -14907,7 +14916,7 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
     behavior_policy = _game_behavior_policy(state)
     response_mode = str(behavior_policy.get('conversationResponseMode') or 'recipient_first')
     explicit_recipient_id = str((player_intent or {}).get('addressedToActorId') or (player_intent or {}).get('targetActorId') or '').strip()
-    extra_recipient_ids = [str(x) for x in ((player_intent or {}).get('addressedToActorIds') or []) if str(x).strip() and str(x) != explicit_recipient_id]
+    extra_recipient_ids = [str(x) for x in ((player_intent or {}).get('addressedToActorIds') or []) if str(x).strip() and str(x) != explicit_recipient_id and str(x) in response_audience]
     # Default behavior is intentionally conservative: an explicitly addressed
     # character answers directly; ambient speech is framed by the GM instead
     # of selecting an arbitrary NPC/companion just because one exists.  Manual
@@ -15013,7 +15022,7 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             gm_text = _minimum_continuity_text_from_state(state)
             gm_source = 'conversation_fallback'
     if gm_text:
-        _append_history(state, _history_event('gm', 'MJ', gm_text, details={'messageClass': 'conversation_reaction', 'trigger': trigger, 'expressionClass': expression_class, 'sourceActorId': str((actor or {}).get('id') or ''), 'sourceActorName': actor_name, 'responderActorId': str((responder or {}).get('id') or ''), 'responderActorName': str((responder or {}).get('name') or ''), 'providerSource': gm_source}, source=gm_source))
+        _append_history(state, _history_event('gm', 'MJ', gm_text, **response_scope, details={'messageClass': 'conversation_reaction', 'trigger': trigger, 'expressionClass': expression_class, 'sourceActorId': str((actor or {}).get('id') or ''), 'sourceActorName': actor_name, 'responderActorId': str((responder or {}).get('id') or ''), 'responderActorName': str((responder or {}).get('name') or ''), 'providerSource': gm_source}, source=gm_source))
 
     secondary_text = ''
     secondary_source = ''
@@ -15080,13 +15089,13 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             secondary_text = ''
             name = str(responder.get('name') or 'ce personnage')
             primary_unavailable_notice = (f'La réponse de {name} n’a pas pu être produite. Aucune parole ni conséquence ne lui est attribuée. Réessayez ou vérifiez le modèle côté hôte.' if _is_french(state) else f'{name} could not produce a response. No speech or consequence has been attributed to this character. Retry or check the host model settings.')
-            _append_history(state, _history_event('gm', 'MJ', primary_unavailable_notice, details={'messageClass':'service_notice', 'reason':str(npc_result.get('reason') or '')}, source='provider_unavailable_notice'))
+            _append_history(state, _history_event('gm', 'MJ', primary_unavailable_notice, **response_scope, details={'messageClass':'service_notice', 'reason':str(npc_result.get('reason') or '')}, source='provider_unavailable_notice'))
             # Still attempt additional explicit addressees before aborting the beat.
             if not extra_recipient_ids:
                 return {'status':'provider_unavailable', 'gmText':primary_unavailable_notice, 'responderText':'', 'responseRoute':'provider_unavailable', 'trigger':trigger}
         if secondary_text:
             speaker_type = 'npc' if str(responder.get('type') or '') == 'npc' else 'ai'
-            _append_history(state, _history_event(speaker_type, str(responder.get('name') or 'Réponse'), secondary_text, details={'messageClass': 'conversation_response', 'trigger': trigger, 'sourceActorId': str((actor or {}).get('id') or ''), 'responderActorId': str(responder.get('id') or ''), 'responderRole': responder_role, 'providerSource': secondary_source}, source=secondary_source))
+            _append_history(state, _history_event(speaker_type, str(responder.get('name') or 'Réponse'), secondary_text, **response_scope, details={'messageClass': 'conversation_response', 'trigger': trigger, 'sourceActorId': str((actor or {}).get('id') or ''), 'responderActorId': str(responder.get('id') or ''), 'responderRole': responder_role, 'providerSource': secondary_source}, source=secondary_source))
             _record_actor_behavior_choice(state, actor=responder, text=secondary_text, action_kind='conversation', source='conversation_response')
             # The addressed NPC already observed this utterance before generation.
             # Do not count the same player's words again when the reply is delivered.
@@ -15145,6 +15154,7 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
                         extra_type,
                         str(extra.get('name') or 'Réponse'),
                         str(extra_result.get('text') or '').strip(),
+                        **response_scope,
                         details={'messageClass': 'conversation_response', 'trigger': trigger, 'multiRecipient': True, 'responderActorId': str(extra.get('id') or ''), 'responderRole': extra_role},
                         source=f"conversation_provider:{extra_result.get('provider') or 'provider'}",
                     ),
@@ -15152,7 +15162,7 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             else:
                 name = str(extra.get('name') or 'ce personnage')
                 notice = (f'La réponse de {name} n’a pas pu être produite. Aucune parole ni conséquence ne lui est attribuée.' if _is_french(state) else f'{name} could not produce a response. No speech or consequence has been attributed.')
-                _append_history(state, _history_event('gm', 'MJ', notice, details={'messageClass': 'service_notice', 'multiRecipient': True, 'reason': str(extra_result.get('reason') or '')}, source='provider_unavailable_notice'))
+                _append_history(state, _history_event('gm', 'MJ', notice, **response_scope, details={'messageClass': 'service_notice', 'multiRecipient': True, 'reason': str(extra_result.get('reason') or '')}, source='provider_unavailable_notice'))
 
     loop = state.get('conversationLoop') if isinstance(state.get('conversationLoop'), dict) else {}
     revision = int(loop.get('revision') or 0) + 1
@@ -15298,6 +15308,9 @@ def _capture_nonmechanical_expression(state: dict[str, Any], *, actor_id: str, t
     actor = _get_actor_by_id(state, actor_id)
     actor_name = str((actor or {}).get('name') or 'Player')
     expression_class = str(player_intent.get('expressionClass') or 'roleplay_utterance')
+    if expression_class != 'table_talk':
+        from branch_demo.natural_address import apply_natural_address_to_intent
+        player_intent = apply_natural_address_to_intent(state, player_intent, text=interpreted_text or text, speaker_id=actor_id)
     visible_expression = _publish_visible_expression(state, player_intent=player_intent, arbitration_decision=arbitration_decision)
     history_details = {
         'messageClass': expression_class,
@@ -15321,7 +15334,9 @@ def _capture_nonmechanical_expression(state: dict[str, Any], *, actor_id: str, t
         actor_ids=[v for v in (actor_id, addressed_id) if v] if private else [],
         details=history_details))
     social_reason = 'utterance' if str(player_intent.get('privacyMode') or 'public') in {'public', 'shared', 'table'} else 'utterance:private_exchange'
-    _record_npc_runtime_interaction(state, actor_id=actor_id, target_actor_id=str(player_intent.get('addressedToActorId') or player_intent.get('targetActorId') or ''), text=text, reason=social_reason)
+    from branch_demo.table_round import hearers
+    if expression_class != 'table_talk' and addressed_id in hearers(state, actor_id):
+        _record_npc_runtime_interaction(state, actor_id=actor_id, target_actor_id=addressed_id, text=text, reason=social_reason)
     conversation_beat = _append_conversation_reaction(
         state,
         actor=actor,
