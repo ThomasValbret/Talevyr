@@ -39,6 +39,9 @@ LAYER_BELIEF = 'interpretations_beliefs'
 
 REGIME_COLLECTIVE = 'collective_stewardship'
 REGIME_CONTRACTUAL = 'contractual_exchange'
+REGIME_KINSHIP = 'kinship_household'
+
+ALL_REGIMES = (REGIME_COLLECTIVE, REGIME_CONTRACTUAL, REGIME_KINSHIP)
 
 CAUSE_VERIFIED = 'verified'
 CAUSE_UNVERIFIED = 'unverified'
@@ -144,6 +147,36 @@ def _shared_environment_from_world(world_doc: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _social_composition(regime: str) -> dict[str, str]:
+    """Composable axes: decision, access, work, kinship, sanction, legitimation."""
+    if regime == REGIME_COLLECTIVE:
+        return {
+            'decision': 'assembly_deliberation',
+            'access': 'commons_clearance',
+            'work': 'rotating_stewardship',
+            'kinship': 'optional_household_tie',
+            'sanction': 'assembly_censure',
+            'legitimation': 'oral_accord_record',
+        }
+    if regime == REGIME_KINSHIP:
+        return {
+            'decision': 'elder_household_counsel',
+            'access': 'kin_sponsored_passage',
+            'work': 'household_duty_rota',
+            'kinship': 'primary_organizing_tie',
+            'sanction': 'household_exclusion',
+            'legitimation': 'line_memory_and_oath',
+        }
+    return {
+        'decision': 'pairwise_renegotiation',
+        'access': 'contract_attestation',
+        'work': 'negotiated_labour_terms',
+        'kinship': 'irrelevant_to_passage',
+        'sanction': 'contract_breach_mark',
+        'legitimation': 'witnessed_terms',
+    }
+
+
 def _regime_bundle(regime: str, *, french: bool = True) -> dict[str, Any]:
     """Structural differences — not narrative templates or population quotas."""
     if regime == REGIME_COLLECTIVE:
@@ -157,6 +190,12 @@ def _regime_bundle(regime: str, *, french: bool = True) -> dict[str, Any]:
             'decisionVerb': 'deliberate_in_assembly',
             'passageVerb': 'request_commons_clearance',
             'knowledgeChannel': 'assembly_minutes_oral',
+            'initiativeEffect': {
+                'practiceStatus': 'rota_reopened',
+                'accessModifier': 'commons_pending_clearance',
+                'allocationRule': 'assembly_rota',
+            },
+            'socialComposition': _social_composition(REGIME_COLLECTIVE),
             'label': 'gestion collective' if french else 'collective stewardship',
             'practiceLabel': (
                 'tour de garde du passage (assemblée)'
@@ -176,6 +215,42 @@ def _regime_bundle(regime: str, *, french: bool = True) -> dict[str, Any]:
                 'consult the last oral accord',
             ],
         }
+    if regime == REGIME_KINSHIP:
+        return {
+            'organizationRegime': REGIME_KINSHIP,
+            'livelihoodMode': 'household_shared_duties',
+            'institutionForm': 'elder_household_circle',
+            'institutionFormality': 'customary_informal',
+            'allocationRule': 'kin_duty_share',
+            'responsibilityKind': 'household_elder',
+            'decisionVerb': 'convene_household_counsel',
+            'passageVerb': 'sponsor_kin_passage',
+            'knowledgeChannel': 'line_memory_oral',
+            'initiativeEffect': {
+                'practiceStatus': 'duty_share_revised',
+                'accessModifier': 'kin_sponsor_required',
+                'allocationRule': 'kin_duty_share',
+            },
+            'socialComposition': _social_composition(REGIME_KINSHIP),
+            'label': 'maisonnée parentèle' if french else 'kinship household',
+            'practiceLabel': (
+                'partage des devoirs de passage (maisonnée)'
+                if french else 'household passage duty share'
+            ),
+            'responsibilityLabel': (
+                'aîné·e de maisonnée — parraine ou refuse le passage'
+                if french else 'household elder — sponsors or refuses passage'
+            ),
+            'affordanceLabels': [
+                'convoquer le conseil de maisonnée',
+                'parrainer un passage parenté',
+                'consulter la mémoire de lignée',
+            ] if french else [
+                'convene the household counsel',
+                'sponsor a kin passage',
+                'consult the line memory',
+            ],
+        }
     return {
         'organizationRegime': REGIME_CONTRACTUAL,
         'livelihoodMode': 'negotiated_passage_contracts',
@@ -186,6 +261,12 @@ def _regime_bundle(regime: str, *, french: bool = True) -> dict[str, Any]:
         'decisionVerb': 'renegotiate_terms',
         'passageVerb': 'pay_or_attest_contract',
         'knowledgeChannel': 'contract_witnesses',
+        'initiativeEffect': {
+            'practiceStatus': 'terms_renegotiation_open',
+            'accessModifier': 'attestation_pending',
+            'allocationRule': 'contract_terms',
+        },
+        'socialComposition': _social_composition(REGIME_CONTRACTUAL),
         'label': 'gestion contractuelle' if french else 'contractual management',
         'practiceLabel': (
             'contrats de passage négociés'
@@ -227,10 +308,16 @@ def _build_community(
         stable_id('cper', cid, 'beta', digest=f'{seed:x}'),
     ]
     # Distinct positions: steward/keeper vs peripheral member.
+    lead_names_fr = ('Léna', 'Oren', 'Nara')
+    lead_names_en = ('Lena', 'Oren', 'Nara')
+    peri_names_fr = ('Mira', 'Sef', 'Tavi')
+    peri_names_en = ('Mira', 'Sef', 'Tavi')
+    lead = (lead_names_fr if french else lead_names_en)[index % 3]
+    peri = (peri_names_fr if french else peri_names_en)[index % 3]
     members = [
         {
             'id': member_ids[0],
-            'name': ('Léna' if index == 0 else 'Oren') if french else ('Lena' if index == 0 else 'Oren'),
+            'name': lead,
             'communityId': cid,
             'placeId': place_id,
             'position': bundle['responsibilityKind'],
@@ -239,7 +326,7 @@ def _build_community(
         },
         {
             'id': member_ids[1],
-            'name': ('Mira' if index == 0 else 'Sef') if french else ('Mira' if index == 0 else 'Sef'),
+            'name': peri,
             'communityId': cid,
             'placeId': place_id,
             'position': 'peripheral_member',
@@ -324,6 +411,8 @@ def _build_community(
         'actionAffordances': affordances,
         'members': members,
         'knowledgeChannel': bundle['knowledgeChannel'],
+        'socialComposition': deepcopy(bundle.get('socialComposition') or {}),
+        'initiativeEffect': deepcopy(bundle.get('initiativeEffect') or {}),
         'localSeed': _local_seed(cid, regime, base=seed),
         'producerVersion': CAUSAL_SOCIETIES_VERSION,
         'provenance': 'procedural',
@@ -335,14 +424,29 @@ def _build_community(
     }
 
 
+def _default_regime_pair(world_id: str, seed: int) -> list[str]:
+    bit = _local_seed(world_id, 'regimes', base=seed) & 1
+    return (
+        [REGIME_COLLECTIVE, REGIME_CONTRACTUAL]
+        if bit == 0
+        else [REGIME_CONTRACTUAL, REGIME_COLLECTIVE]
+    )
+
+
 def build_causal_societies(
     world_doc: dict[str, Any],
     *,
     seed: int = 0,
     force: bool = False,
     language: str = 'fr',
+    regimes: list[str] | None = None,
+    compose_extra: bool = False,
 ) -> dict[str, Any]:
-    """Derive two communities sharing one functional environment, distinct orgs."""
+    """Derive communities sharing one functional environment, distinct orgs.
+
+    Default remains two demo regimes (lot39). Pass ``regimes`` or
+    ``compose_extra=True`` (when ≥3 places) to include kinship household.
+    """
     out = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
     existing = causal_societies_document(out)
     if existing and existing.get('ready') and not force:
@@ -351,58 +455,51 @@ def build_causal_societies(
     world_id = str(out.get('worldId') or 'world')
     french = str(language).lower().startswith('fr')
     env = _shared_environment_from_world(out)
+    # Prefer all world places when composing beyond the shared pair.
+    all_places = [
+        str(p.get('id') or '') for p in (out.get('places') or [])
+        if isinstance(p, dict) and p.get('id')
+    ]
     place_ids = [p for p in (env.get('placeIds') or []) if p]
     if len(place_ids) < 2:
         place_ids = (place_ids + place_ids)[:2] or ['place.a', 'place.b']
+    for pid in all_places:
+        if pid and pid not in place_ids:
+            place_ids.append(pid)
 
-    # Deterministic distinct regimes from seed — never auto-hostility.
-    bit = _local_seed(world_id, 'regimes', base=seed) & 1
-    regimes = (
-        [REGIME_COLLECTIVE, REGIME_CONTRACTUAL]
-        if bit == 0
-        else [REGIME_CONTRACTUAL, REGIME_COLLECTIVE]
-    )
+    if regimes:
+        chosen = [r for r in regimes if r in ALL_REGIMES]
+        if len(chosen) < 2:
+            chosen = _default_regime_pair(world_id, seed)
+    else:
+        chosen = _default_regime_pair(world_id, seed)
+        if compose_extra and len(place_ids) >= 3 and REGIME_KINSHIP not in chosen:
+            chosen = list(chosen) + [REGIME_KINSHIP]
 
     communities = [
         _build_community(
-            world_id=world_id, seed=seed, index=0, regime=regimes[0],
-            env=env, place_id=place_ids[0], french=french,
-        ),
-        _build_community(
-            world_id=world_id, seed=seed, index=1, regime=regimes[1],
-            env=env, place_id=place_ids[1], french=french,
-        ),
+            world_id=world_id, seed=seed, index=i, regime=chosen[i],
+            env=env, place_id=place_ids[i % len(place_ids)], french=french,
+        )
+        for i in range(len(chosen))
     ]
 
     relations: list[dict[str, Any]] = []
-    relations.append(_relation(
-        kind='occupies_shared_environment',
-        layer=LAYER_MATERIAL,
-        frm=communities[0]['id'], to=env['id'],
-        world_id=world_id, seed=seed,
-        depends_on=[env['resourceId']],
-    ))
-    relations.append(_relation(
-        kind='occupies_shared_environment',
-        layer=LAYER_MATERIAL,
-        frm=communities[1]['id'], to=env['id'],
-        world_id=world_id, seed=seed + 1,
-        depends_on=[env['resourceId']],
-    ))
-    relations.append(_relation(
-        kind='depends_on_resource',
-        layer=LAYER_MATERIAL,
-        frm=communities[0]['id'], to=env['resourceId'],
-        world_id=world_id, seed=seed,
-        depends_on=[env['id']],
-    ))
-    relations.append(_relation(
-        kind='depends_on_resource',
-        layer=LAYER_MATERIAL,
-        frm=communities[1]['id'], to=env['resourceId'],
-        world_id=world_id, seed=seed + 1,
-        depends_on=[env['id']],
-    ))
+    for i, com in enumerate(communities):
+        relations.append(_relation(
+            kind='occupies_shared_environment',
+            layer=LAYER_MATERIAL,
+            frm=com['id'], to=env['id'],
+            world_id=world_id, seed=seed + i,
+            depends_on=[env['resourceId']],
+        ))
+        relations.append(_relation(
+            kind='depends_on_resource',
+            layer=LAYER_MATERIAL,
+            frm=com['id'], to=env['resourceId'],
+            world_id=world_id, seed=seed + i,
+            depends_on=[env['id']],
+        ))
     for com in communities:
         relations.append(_relation(
             kind='institutes',
@@ -470,7 +567,8 @@ def build_causal_societies(
             {'id': r['id'], 'kind': r['kind'], 'layer': r['layer'], 'from': r['from'], 'to': r['to']}
             for r in relations
         ],
-        'historicalEvents': [],  # baseline empty — events are campaign/local
+        'historicalEvents': [],  # filled by seed_baseline_society_history (WF3)
+        'composedRegimes': list(chosen),
         'localSeed': _local_seed(world_id, 'societies', base=seed),
         'producerVersion': CAUSAL_SOCIETIES_VERSION,
         'provenance': 'procedural',
@@ -489,6 +587,7 @@ def build_societies_bench(*, seed: int = 3901, language: str = 'fr') -> dict[str
 
 def community_structural_signature(community: dict[str, Any]) -> dict[str, Any]:
     """Compare orgs beyond names/descriptions."""
+    composition = community.get('socialComposition') or {}
     return {
         'organizationRegime': community.get('organizationRegime'),
         'livelihoodMode': community.get('livelihoodMode'),
@@ -501,6 +600,11 @@ def community_structural_signature(community: dict[str, Any]) -> dict[str, Any]:
             if isinstance(a, dict)
         }),
         'knowledgeChannel': community.get('knowledgeChannel'),
+        'decisionAxis': composition.get('decision'),
+        'accessAxis': composition.get('access'),
+        'kinshipAxis': composition.get('kinship'),
+        'sanctionAxis': composition.get('sanction'),
+        'legitimationAxis': composition.get('legitimation'),
     }
 
 
@@ -597,6 +701,7 @@ def _campaign_societies_overlay(state: dict[str, Any]) -> dict[str, Any]:
     overlay.setdefault('knowledgeByActor', {})
     overlay.setdefault('rumourTransmissions', [])
     overlay.setdefault('initiatives', [])
+    overlay.setdefault('accessModifiers', [])
     overlay.setdefault('departures', [])
     # Migrate legacy single-memory maps to lists.
     kb = overlay.get('knowledgeByActor') or {}
@@ -1485,6 +1590,14 @@ def ask_inhabitant_about_event(
     else:
         answer = f"{name} : {knowledge.get('summary')}"
         outcome = 'distant_rumour'
+    timeline_event = None
+    if knowledge.get('knowsEvent'):
+        timeline_event = unify_society_ask_into_temporal_memory(
+            state,
+            character_id=character_id,
+            knowledge=knowledge if isinstance(knowledge, dict) else {},
+            command_id=str(command_id or ''),
+        )
     return {
         'ok': True,
         'kind': 'society_ask_event',
@@ -1498,11 +1611,118 @@ def ask_inhabitant_about_event(
             str(knowledge.get('summary') or '')[:40] in npc_frame
             or 'I recall' in npc_frame
         ),
+        'temporalMemoryEventId': (timeline_event or {}).get('id') if isinstance(timeline_event, dict) else None,
         'actorId': actor_id,
         'requestText': text,
         'commandId': str(command_id or ''),
         'layer': LAYER_BELIEF,
         'writtenTo': 'campaignContinuity.populationOverlays.causalSocieties.knowledgeByActor',
+    }
+
+
+def _actor_position_in_community(com: dict[str, Any], actor_id: str) -> str | None:
+    aid = str(actor_id or '')
+    if not aid:
+        return None
+    for m in com.get('members') or []:
+        if isinstance(m, dict) and str(m.get('id') or '') == aid:
+            return str(m.get('position') or '') or None
+    return None
+
+
+def apply_initiative_institutional_effect(
+    state: dict[str, Any],
+    world_doc: dict[str, Any],
+    *,
+    community: dict[str, Any],
+    matched: dict[str, Any] | None,
+    actor_id: str,
+    initiative_id: str,
+    seed: int = 0,
+    command_id: str = '',
+) -> dict[str, Any]:
+    """Rewrite practice/access from a matched affordance when position allows."""
+    overlay = _campaign_societies_overlay(state)
+    if not matched:
+        return {
+            'applied': False,
+            'reason': 'no_matched_affordance',
+            'accessModifier': None,
+            'practiceShift': None,
+        }
+    required = matched.get('requiresPosition')
+    position = _actor_position_in_community(community, actor_id)
+    if required and position != required:
+        return {
+            'applied': False,
+            'reason': 'position_refused',
+            'requiredPosition': required,
+            'actorPosition': position,
+            'accessModifier': None,
+            'practiceShift': None,
+        }
+
+    effect_spec = community.get('initiativeEffect') or _regime_bundle(
+        str(community.get('organizationRegime') or REGIME_CONTRACTUAL)
+    ).get('initiativeEffect') or {}
+    stamp = _utc()
+    practice = community.get('practice') or {}
+    after_rule = effect_spec.get('allocationRule') or practice.get('allocationRule')
+    after_status = effect_spec.get('practiceStatus') or 'initiative_applied'
+    access_mod = effect_spec.get('accessModifier') or 'access_pending'
+    shift = {
+        'id': stable_id('cshift', initiative_id, practice.get('id') or 'p', digest=f'{seed:x}'),
+        'layer': LAYER_INSTITUTION,
+        'kind': 'initiative_effect',
+        'practiceId': practice.get('id'),
+        'institutionId': (community.get('institution') or {}).get('id'),
+        'communityId': community.get('id'),
+        'initiativeId': initiative_id,
+        'before': {
+            'allocationRule': practice.get('allocationRule'),
+            'status': 'active',
+            'accessModifier': None,
+        },
+        'after': {
+            'allocationRule': after_rule,
+            'status': after_status,
+            'accessModifier': access_mod,
+        },
+        'causedByInitiativeId': initiative_id,
+        'matchedAffordanceId': matched.get('id'),
+        'matchedVerb': matched.get('verb'),
+        'commandId': str(command_id or ''),
+        'replaced': False,
+        'validFrom': stamp,
+        'validTo': None,
+        'dependsOn': [initiative_id, practice.get('id') or ''],
+        'producerVersion': CAUSAL_SOCIETIES_VERSION,
+        'provenance': 'campaign_play',
+        'validationStatus': 'accepted',
+    }
+    shifts = list(overlay.get('practiceShifts') or [])
+    shifts.append(shift)
+    overlay['practiceShifts'] = shifts
+    # Durable access rewrite visible to GM/player traces (campaign overlay).
+    access_rows = list(overlay.get('accessModifiers') or [])
+    access_rows.append({
+        'id': stable_id('cacc', initiative_id, access_mod, digest=f'{seed:x}'),
+        'communityId': community.get('id'),
+        'modifier': access_mod,
+        'initiativeId': initiative_id,
+        'practiceShiftId': shift['id'],
+        'validFrom': stamp,
+        'validTo': None,
+    })
+    overlay['accessModifiers'] = access_rows
+    return {
+        'applied': True,
+        'reason': 'position_ok',
+        'requiredPosition': required,
+        'actorPosition': position,
+        'accessModifier': access_mod,
+        'practiceShift': shift,
+        'writtenTo': 'campaignContinuity.populationOverlays.causalSocieties.practiceShifts',
     }
 
 
@@ -1516,7 +1736,7 @@ def record_unplanned_initiative(
     command_id: str = '',
     seed: int = 0,
 ) -> dict[str, Any]:
-    """Player initiative not prescribed by a scenario — recorded against a community affordance or freeform."""
+    """Player initiative not prescribed by a scenario — may rewrite practice/access."""
     doc = causal_societies_document(world_doc) or {}
     communities = [c for c in (doc.get('communities') or []) if isinstance(c, dict)]
     com = None
@@ -1537,11 +1757,17 @@ def record_unplanned_initiative(
             com = communities[0]
 
     overlay = _campaign_societies_overlay(state)
+    overlay.setdefault('accessModifiers', [])
     cmd = str(command_id or '').strip()
     if cmd:
         for prior in list(overlay.get('initiatives') or []):
             if isinstance(prior, dict) and str(prior.get('commandId') or '') == cmd:
-                return {'ok': True, 'idempotentReplay': True, 'initiative': deepcopy(prior)}
+                return {
+                    'ok': True,
+                    'idempotentReplay': True,
+                    'initiative': deepcopy(prior),
+                    'effect': deepcopy(prior.get('effect') or {}),
+                }
 
     matched = None
     low = _norm(text)
@@ -1550,19 +1776,39 @@ def record_unplanned_initiative(
             continue
         label = _norm(aff.get('label'))
         verb = _norm(aff.get('verb')).replace('_', ' ')
-        label_stem = label.replace('proposer ', 'propose ').replace('convoquer ', 'convoque ').replace('exiger ', 'exige ')
+        label_stem = (
+            label.replace('proposer ', 'propose ')
+            .replace('convoquer ', 'convoque ')
+            .replace('exiger ', 'exige ')
+            .replace('parrainer ', 'parraine ')
+        )
         if (
             (label and label in low)
             or (label_stem and label_stem in low)
             or (verb and verb in low)
             or ('tour de garde' in label and 'tour de garde' in low)
             or ('contrat de passage' in label and 'contrat de passage' in low)
+            or ('conseil de maisonnée' in label and 'maisonnée' in low)
+            or ('household counsel' in label and 'household' in low)
         ):
             matched = aff
             break
 
+    initiative_id = stable_id(
+        'cinit', str(world_doc.get('worldId') or 'w'), cmd or text[:24], digest=f'{seed:x}',
+    )
+    effect = apply_initiative_institutional_effect(
+        state, world_doc,
+        community=com or {},
+        matched=matched,
+        actor_id=actor_id,
+        initiative_id=initiative_id,
+        seed=seed,
+        command_id=cmd,
+    )
+
     initiative = {
-        'id': stable_id('cinit', str(world_doc.get('worldId') or 'w'), cmd or text[:24], digest=f'{seed:x}'),
+        'id': initiative_id,
         'layer': LAYER_INSTITUTION,
         'kind': 'player_initiative',
         'text': str(text or '')[:400],
@@ -1571,6 +1817,16 @@ def record_unplanned_initiative(
         'organizationRegime': (com or {}).get('organizationRegime'),
         'matchedAffordanceId': (matched or {}).get('id'),
         'matchedVerb': (matched or {}).get('verb'),
+        'effectApplied': bool(effect.get('applied')),
+        'effectReason': effect.get('reason'),
+        'effect': {
+            'applied': bool(effect.get('applied')),
+            'reason': effect.get('reason'),
+            'accessModifier': effect.get('accessModifier'),
+            'practiceShiftId': (effect.get('practiceShift') or {}).get('id'),
+            'requiredPosition': effect.get('requiredPosition'),
+            'actorPosition': effect.get('actorPosition'),
+        },
         'scenarioPrescribed': False,
         'commandId': cmd,
         'occurredAt': _utc(),
@@ -1586,6 +1842,7 @@ def record_unplanned_initiative(
     return {
         'ok': True,
         'initiative': initiative,
+        'effect': effect,
         'communityId': (com or {}).get('id'),
         'organizationRegime': (com or {}).get('organizationRegime'),
         'writtenTo': 'campaignContinuity.populationOverlays.causalSocieties.initiatives',
@@ -1646,9 +1903,642 @@ def mechanical_society_signature(world_doc: dict[str, Any]) -> dict[str, Any]:
             (c.get('institution') or {}).get('form')
             for c in (doc.get('communities') or []) if isinstance(c, dict)
         ],
+        'decisionAxes': [
+            (c.get('socialComposition') or {}).get('decision')
+            for c in (doc.get('communities') or []) if isinstance(c, dict)
+        ],
+        'baselineEventCount': len(doc.get('historicalEvents') or []),
         'structurallyDistinct': societies_differ_structurally(doc),
         'relationLayers': sorted({
             str(r.get('layer') or '')
             for r in (doc.get('relations') or []) if isinstance(r, dict)
         }),
+    }
+
+
+def seed_baseline_society_history(
+    world_doc: dict[str, Any],
+    *,
+    seed: int = 0,
+    event_count: int = 3,
+) -> dict[str, Any]:
+    """Seed 2–4 dated world-baseline events with material traces and divergent readings.
+
+    Writes only on the reusable world document — campaigns keep separate journals.
+    Never invents king/war/crisis; uses milieu strain + practice adjustment.
+    """
+    out = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    doc = causal_societies_document(out)
+    if not isinstance(doc, dict) or not doc.get('ready'):
+        return out
+    existing = [e for e in (doc.get('historicalEvents') or []) if isinstance(e, dict)]
+    if existing:
+        return out
+
+    communities = [c for c in (doc.get('communities') or []) if isinstance(c, dict)]
+    env = doc.get('sharedEnvironment') or {}
+    world_id = str(out.get('worldId') or 'world')
+    n = max(2, min(4, int(event_count or 3)))
+    templates = [
+        {
+            'kind': 'resource_strain_notice',
+            'materialTrace': 'worn_crossing_mark',
+            'causeKind': 'resource_pressure',
+        },
+        {
+            'kind': 'practice_adjustment',
+            'materialTrace': 'relocated_duty_token',
+            'causeKind': 'usage_drift',
+        },
+        {
+            'kind': 'shared_access_accord',
+            'materialTrace': 'oral_accord_token',
+            'causeKind': 'local_accord',
+        },
+        {
+            'kind': 'knowledge_channel_shift',
+            'materialTrace': 'witness_list_update',
+            'causeKind': 'channel_change',
+        },
+    ]
+    events: list[dict[str, Any]] = []
+    for i in range(n):
+        tmpl = templates[i % len(templates)]
+        year_offset = (n - i) * 3 + (_local_seed(world_id, tmpl['kind'], base=seed) % 3)
+        dated = f'Y-{year_offset:02d}-03-{(i % 27) + 1:02d}'
+        eid = stable_id('cbev', world_id, tmpl['kind'], digest=f'{seed:x}-{i}')
+        primary = communities[i % len(communities)] if communities else {}
+        secondary = communities[(i + 1) % len(communities)] if len(communities) > 1 else primary
+        interpretations = []
+        for com in communities[:3]:
+            regime = str(com.get('organizationRegime') or '')
+            if regime == REGIME_COLLECTIVE:
+                reading = 'L’assemblée a réparti le fardeau ; la cause reste locale.'
+            elif regime == REGIME_KINSHIP:
+                reading = 'La maisonnée retient une dette de devoir, pas une hostilité.'
+            else:
+                reading = 'Les termes ont bougé ; chacun garde sa lecture contractuelle.'
+            interpretations.append({
+                'communityId': com.get('id'),
+                'organizationRegime': regime,
+                'layer': LAYER_BELIEF,
+                'summary': reading,
+                'agreesWithCause': regime != REGIME_CONTRACTUAL or i % 2 == 0,
+            })
+        # Ensure at least one divergent pair when ≥2 communities.
+        if len(interpretations) >= 2:
+            interpretations[0]['agreesWithCause'] = True
+            interpretations[1]['agreesWithCause'] = False
+            interpretations[1]['summary'] = (
+                interpretations[1]['summary'] + ' Lecture divergente sur la cause.'
+            )
+        events.append({
+            'id': eid,
+            'layer': LAYER_EVENT,
+            'kind': tmpl['kind'],
+            'dated': dated,
+            'scope': 'world_baseline',
+            'cause': {
+                'kind': tmpl['causeKind'],
+                'verificationStatus': CAUSE_UNVERIFIED,
+                'ref': env.get('resourceId') or '',
+            },
+            'materialTrace': {
+                'kind': tmpl['materialTrace'],
+                'placeId': primary.get('placeId'),
+                'dependsOn': [env.get('id') or '', env.get('resourceId') or ''],
+            },
+            'effects': {
+                'communitiesTouched': [primary.get('id'), secondary.get('id')],
+                'practiceHint': (primary.get('practice') or {}).get('allocationRule'),
+            },
+            'interpretations': interpretations,
+            'localSeed': _local_seed(eid, base=seed),
+            'producerVersion': CAUSAL_SOCIETIES_VERSION,
+            'provenance': 'procedural_baseline',
+            'validationStatus': 'accepted',
+            'provider': SIMULATED_PROVIDER,
+            'campaignIsolated': True,
+        })
+
+    doc['historicalEvents'] = events
+    doc['baselineHistorySeeded'] = True
+    out['causalSocieties'] = doc
+    return out
+
+
+def build_wf3_bench(*, profile: str, seed: int, language: str = 'fr') -> dict[str, Any]:
+    """WF3 benches: A fantasy non-feudal, B kinship-heavy, C habitat, E mixed compose."""
+    from branch_demo.causal_geography import (
+        INFRA_EXISTING,
+        INFRA_PROPOSED,
+        build_causal_geography_network,
+        seed_baseline_geography_event,
+    )
+    from branch_demo.world_hierarchy import prepare_global_structure
+
+    if profile in {'A', 'fantasy_non_feudal'}:
+        places = [
+            {
+                'id': stable_id('place', 'wf3a', 'a', digest=f'{seed:x}'),
+                'name': 'Rive Assemblée',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'medium',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_EXISTING},
+            },
+            {
+                'id': stable_id('place', 'wf3a', 'b', digest=f'{seed+1:x}'),
+                'name': 'Gué des Contrats',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'medium',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_EXISTING},
+            },
+            {
+                'id': stable_id('place', 'wf3a', 'c', digest=f'{seed+2:x}'),
+                'name': 'Maisonnée des Berges',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'low',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_PROPOSED},
+            },
+        ]
+        regimes = [REGIME_COLLECTIVE, REGIME_CONTRACTUAL, REGIME_KINSHIP]
+        title = 'Banc WF3 A — fantasy non féodal'
+        milieu = {'physicalEnvironment': 'terrestrial_breathable'}
+    elif profile in {'B', 'kinship_line'}:
+        places = [
+            {
+                'id': stable_id('place', 'wf3b', 'a', digest=f'{seed:x}'),
+                'name': 'Foyer Amont',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'low',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_EXISTING},
+            },
+            {
+                'id': stable_id('place', 'wf3b', 'b', digest=f'{seed+1:x}'),
+                'name': 'Foyer Aval',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'low',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_EXISTING},
+            },
+        ]
+        regimes = [REGIME_KINSHIP, REGIME_COLLECTIVE]
+        title = 'Banc WF3 B — parentèle'
+        milieu = {'physicalEnvironment': 'terrestrial_breathable'}
+    elif profile in {'C', 'habitat_artificial'}:
+        places = [
+            {
+                'id': stable_id('place', 'wf3c', 'h1', digest=f'{seed:x}'),
+                'name': 'Module Clan',
+                'kind': 'volume',
+                'physicalEnvironment': 'pressurized_habitat',
+                'pressureStatus': 'differential',
+                'crossingInfrastructure': {'kind': 'airlock_or_dock', 'existence': INFRA_EXISTING},
+            },
+            {
+                'id': stable_id('place', 'wf3c', 'h2', digest=f'{seed+1:x}'),
+                'name': 'Sas Contractuel',
+                'kind': 'volume',
+                'physicalEnvironment': 'pressurized_habitat',
+                'pressureStatus': 'differential',
+                'crossingInfrastructure': {'kind': 'airlock_or_dock', 'existence': INFRA_EXISTING},
+            },
+            {
+                'id': stable_id('place', 'wf3c', 'h3', digest=f'{seed+2:x}'),
+                'name': 'Dock Collectif',
+                'kind': 'volume',
+                'physicalEnvironment': 'pressurized_habitat',
+                'pressureStatus': 'nominal',
+                'crossingInfrastructure': {'kind': 'airlock_or_dock', 'existence': INFRA_EXISTING},
+            },
+        ]
+        regimes = [REGIME_KINSHIP, REGIME_CONTRACTUAL, REGIME_COLLECTIVE]
+        title = 'Banc WF3 C — habitat artificiel'
+        milieu = {'physicalEnvironment': 'orbital_habitat'}
+    elif profile in {'E', 'mixed_compose'}:
+        places = [
+            {
+                'id': stable_id('place', 'wf3e', 'a', digest=f'{seed:x}'),
+                'name': 'Carrefour Mixte',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'medium',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_EXISTING},
+            },
+            {
+                'id': stable_id('place', 'wf3e', 'b', digest=f'{seed+1:x}'),
+                'name': 'Atelier Partagé',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'medium',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_EXISTING},
+            },
+            {
+                'id': stable_id('place', 'wf3e', 'c', digest=f'{seed+2:x}'),
+                'name': 'Cour Parentèle',
+                'kind': 'settlement',
+                'physicalEnvironment': 'terrestrial_breathable',
+                'waterLevel': 'low',
+                'hydrology': {'present': True},
+                'crossingInfrastructure': {'kind': 'ford_or_ferry', 'existence': INFRA_PROPOSED},
+            },
+        ]
+        regimes = [REGIME_CONTRACTUAL, REGIME_COLLECTIVE, REGIME_KINSHIP]
+        title = 'Banc WF3 E — composition mixte'
+        milieu = {'physicalEnvironment': 'terrestrial_breathable'}
+    else:
+        raise ValueError(f'unknown wf3 profile {profile}')
+
+    world: dict[str, Any] = {
+        'worldId': stable_id('world', 'wf3', profile, digest=f'{seed:x}'),
+        'title': title,
+        'places': places,
+        'institutions': [],
+        'characters': [],
+        'constraints': {},
+        'milieuFacts': milieu,
+        'categories': {},
+        'playableRegion': {
+            'ready': True,
+            'link': {'fromPlaceId': places[0]['id'], 'toPlaceId': places[1]['id']},
+        },
+    }
+    world = prepare_global_structure(world, seed=seed, force=True)
+    if len(places) >= 3:
+        world = build_causal_geography_network(world, seed=seed, force=True)
+        world = seed_baseline_geography_event(world, seed=seed)
+    world = build_causal_societies(
+        world, seed=seed, force=True, language=language, regimes=regimes,
+    )
+    world = seed_baseline_society_history(world, seed=seed, event_count=3)
+    return world
+
+
+def society_history_signature(world_doc: dict[str, Any]) -> dict[str, Any]:
+    doc = causal_societies_document(world_doc) or {}
+    events = [e for e in (doc.get('historicalEvents') or []) if isinstance(e, dict)]
+    return {
+        'ready': bool(doc.get('ready')),
+        'regimes': [
+            c.get('organizationRegime')
+            for c in (doc.get('communities') or []) if isinstance(c, dict)
+        ],
+        'eventCount': len(events),
+        'eventKinds': [e.get('kind') for e in events],
+        'materialTraces': [
+            (e.get('materialTrace') or {}).get('kind') for e in events
+        ],
+        'divergentInterpretations': any(
+            len({bool(i.get('agreesWithCause')) for i in (e.get('interpretations') or []) if isinstance(i, dict)}) > 1
+            for e in events
+        ),
+        'campaignIsolated': all(bool(e.get('campaignIsolated')) for e in events) if events else False,
+    }
+
+
+def attach_society_member_profiles(
+    world_doc: dict[str, Any],
+    *,
+    seed: int = 0,
+    language: str = 'fr',
+) -> dict[str, Any]:
+    """Minimal biography + practice-tied routines on society members (WF4)."""
+    out = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    doc = causal_societies_document(out)
+    if not isinstance(doc, dict) or not doc.get('ready'):
+        return out
+    french = str(language).lower().startswith('fr')
+    for com in doc.get('communities') or []:
+        if not isinstance(com, dict):
+            continue
+        practice = com.get('practice') or {}
+        practice_id = str(practice.get('id') or '')
+        regime = str(com.get('organizationRegime') or '')
+        for m in com.get('members') or []:
+            if not isinstance(m, dict) or m.get('routines'):
+                continue
+            position = str(m.get('position') or '')
+            if french:
+                bio = (
+                    f"{m.get('name')} tient la charge « {position} » dans {com.get('label')} ; "
+                    f"sa journée suit la pratique {practice.get('label') or practice_id}."
+                )
+            else:
+                bio = (
+                    f"{m.get('name')} holds « {position} » in {com.get('label')}; "
+                    f"the day follows practice {practice.get('label') or practice_id}."
+                )
+            slots = (
+                [
+                    {'slot': 'dawn', 'verb': 'inspect_passage', 'practiceId': practice_id},
+                    {'slot': 'day', 'verb': str((com.get('actionAffordances') or [{}])[0].get('verb') or 'deliberate'), 'practiceId': practice_id},
+                    {'slot': 'dusk', 'verb': 'handoff_duty', 'practiceId': practice_id},
+                ]
+                if position != 'peripheral_member'
+                else [
+                    {'slot': 'day', 'verb': 'observe_and_relay', 'practiceId': practice_id},
+                    {'slot': 'dusk', 'verb': 'listen_rumour', 'practiceId': practice_id},
+                ]
+            )
+            m['biography'] = {
+                'summary': bio[:400],
+                'organizationRegime': regime,
+                'placeId': m.get('placeId'),
+                'localSeed': _local_seed(str(m.get('id') or ''), 'bio', base=seed),
+            }
+            m['routines'] = slots
+            m['personalObjective'] = (
+                f"Maintenir {practice.get('allocationRule') or 'la pratique'} selon {regime}."
+                if french
+                else f"Keep {practice.get('allocationRule') or 'the practice'} under {regime}."
+            )
+    # Mirror onto world characters when ids match.
+    by_id = {
+        str(m.get('id')): m
+        for c in (doc.get('communities') or []) if isinstance(c, dict)
+        for m in (c.get('members') or []) if isinstance(m, dict) and m.get('id')
+    }
+    for ch in out.get('characters') or []:
+        if not isinstance(ch, dict):
+            continue
+        src = by_id.get(str(ch.get('id') or ''))
+        if not src:
+            continue
+        ch.setdefault('biography', src.get('biography'))
+        ch.setdefault('routines', src.get('routines'))
+        ch.setdefault('personalObjective', src.get('personalObjective'))
+    doc['memberProfilesAttached'] = True
+    out['causalSocieties'] = doc
+    return out
+
+
+def find_society_member_for_place(
+    world_doc: dict[str, Any],
+    *,
+    place_id: str = '',
+    hint: str = '',
+) -> dict[str, Any] | None:
+    """Bridge aggregates → society members before inventing a new individualized sheet."""
+    doc = causal_societies_document(world_doc) or {}
+    if not doc.get('ready'):
+        return None
+    pid = str(place_id or '')
+    low = _norm(hint)
+    ranked: list[tuple[int, dict[str, Any], dict[str, Any]]] = []
+    for com in doc.get('communities') or []:
+        if not isinstance(com, dict):
+            continue
+        for m in com.get('members') or []:
+            if not isinstance(m, dict) or not m.get('id'):
+                continue
+            score = 0
+            if pid and str(m.get('placeId') or '') == pid:
+                score += 5
+            elif pid:
+                continue
+            if low:
+                blob = ' '.join([
+                    str(m.get('name') or ''),
+                    str(m.get('position') or ''),
+                    str(com.get('label') or ''),
+                    str((com.get('practice') or {}).get('label') or ''),
+                    str(m.get('personalObjective') or ''),
+                ]).casefold()
+                if any(tok and tok in blob for tok in low.split() if len(tok) > 3):
+                    score += 3
+                if str(m.get('position') or '') != 'peripheral_member':
+                    score += 1
+            ranked.append((score, m, com))
+    if not ranked:
+        return None
+    ranked.sort(key=lambda row: (-row[0], str(row[1].get('id') or '')))
+    best_score, member, com = ranked[0]
+    if best_score <= 0 and hint:
+        return None
+    return {
+        'outcome': 'society_member',
+        'characterId': member.get('id'),
+        'characterName': member.get('name'),
+        'placeId': member.get('placeId'),
+        'position': member.get('position'),
+        'communityId': com.get('id'),
+        'organizationRegime': com.get('organizationRegime'),
+        'biography': deepcopy(member.get('biography') or {}),
+        'routines': deepcopy(member.get('routines') or []),
+        'personalObjective': member.get('personalObjective'),
+        'fromSociety': True,
+        'individualizedFromAggregate': False,
+        'magnitudeUnchanged': True,
+    }
+
+
+def advance_causal_offscreen(
+    state: dict[str, Any],
+    world_doc: dict[str, Any],
+    *,
+    minutes: int = 0,
+    reason: str = '',
+    seed: int = 0,
+) -> list[dict[str, Any]]:
+    """Offscreen clock mutates access/practice/rumour — not GM summaries alone."""
+    if minutes < 60 or not isinstance(state, dict):
+        return []
+    doc = causal_societies_document(world_doc) or {}
+    if not doc.get('ready'):
+        return []
+    communities = [c for c in (doc.get('communities') or []) if isinstance(c, dict)]
+    if not communities:
+        return []
+
+    overlay = _campaign_societies_overlay(state)
+    overlay.setdefault('offscreenCausal', [])
+    overlay.setdefault('accessModifiers', [])
+    # Idempotence per hour bucket.
+    bucket = max(1, int(minutes) // 60)
+    cmd = f"offscreen-causal:{bucket}:{reason or 'fiction_time'}"
+    for prior in list(overlay.get('offscreenCausal') or []):
+        if isinstance(prior, dict) and str(prior.get('commandId') or '') == cmd:
+            return [deepcopy(prior)]
+
+    tick = _local_seed(str(world_doc.get('worldId') or 'w'), cmd, base=seed or int(state.get('seed') or 0))
+    com = communities[tick % len(communities)]
+    practice = com.get('practice') or {}
+    members = [m for m in (com.get('members') or []) if isinstance(m, dict)]
+    steward = next((m for m in members if m.get('position') != 'peripheral_member'), members[0] if members else {})
+    peripheral = next((m for m in members if m.get('position') == 'peripheral_member'), None)
+    stamp = _utc()
+    effect_spec = com.get('initiativeEffect') or {}
+    after_status = {
+        REGIME_COLLECTIVE: 'assembly_awaiting_rota',
+        REGIME_CONTRACTUAL: 'terms_softening',
+        REGIME_KINSHIP: 'duty_share_drift',
+    }.get(str(com.get('organizationRegime') or ''), 'offscreen_drift')
+    access_mod = effect_spec.get('accessModifier') or f"offscreen:{com.get('organizationRegime')}"
+
+    shift = {
+        'id': stable_id('cshift', 'offscreen', practice.get('id') or 'p', digest=f'{tick:x}'),
+        'layer': LAYER_INSTITUTION,
+        'kind': 'offscreen_causal',
+        'practiceId': practice.get('id'),
+        'institutionId': (com.get('institution') or {}).get('id'),
+        'communityId': com.get('id'),
+        'before': {'allocationRule': practice.get('allocationRule'), 'status': 'active'},
+        'after': {
+            'allocationRule': practice.get('allocationRule'),
+            'status': after_status,
+            'accessModifier': access_mod,
+        },
+        'minutes': minutes,
+        'reason': reason or 'fiction_time',
+        'commandId': cmd,
+        'validFrom': stamp,
+        'validTo': None,
+        'replaced': False,
+        'dependsOn': [practice.get('id') or '', com.get('id') or ''],
+        'producerVersion': CAUSAL_SOCIETIES_VERSION,
+        'provenance': 'offscreen_clock',
+        'validationStatus': 'accepted',
+        'provider': SIMULATED_PROVIDER,
+    }
+    shifts = list(overlay.get('practiceShifts') or [])
+    shifts.append(shift)
+    overlay['practiceShifts'] = shifts
+    access_rows = list(overlay.get('accessModifiers') or [])
+    access_rows.append({
+        'id': stable_id('cacc', 'offscreen', access_mod, digest=f'{tick:x}'),
+        'communityId': com.get('id'),
+        'modifier': access_mod,
+        'practiceShiftId': shift['id'],
+        'minutes': minutes,
+        'validFrom': stamp,
+        'validTo': None,
+        'provenance': 'offscreen_clock',
+    })
+    overlay['accessModifiers'] = access_rows
+
+    rumour_packet = None
+    if peripheral and steward and steward.get('id') and peripheral.get('id'):
+        rumour_packet = transmit_rumour(
+            state,
+            event_id=shift['id'],
+            from_actor_id=str(steward['id']),
+            to_actor_id=str(peripheral['id']),
+            channel=str(com.get('knowledgeChannel') or 'oral_neighbour'),
+            summary=(
+                f"Pendant l’absence des voyageurs, la pratique "
+                f"« {practice.get('label') or practice.get('allocationRule')} » a dérivé ({after_status})."
+            ),
+            transmitted_at=stamp,
+            deformation='offscreen_generalised',
+            uncertainty=0.4,
+            seed=tick,
+            knows_cause=False,
+            knows_effects=True,
+            command_id=f'{cmd}:rumour',
+        )
+
+    event = {
+        'id': stable_id('coff', com.get('id') or 'c', digest=f'{tick:x}'),
+        'kind': 'offscreen_causal_mutation',
+        'commandId': cmd,
+        'communityId': com.get('id'),
+        'organizationRegime': com.get('organizationRegime'),
+        'practiceShiftId': shift['id'],
+        'accessModifier': access_mod,
+        'afterStatus': after_status,
+        'minutes': minutes,
+        'reason': reason or 'fiction_time',
+        'rumourTransmissionId': (rumour_packet or {}).get('transmission', {}).get('id') if rumour_packet else None,
+        'visibility': 'gm_and_related',
+        'occurredAt': stamp,
+        'provider': SIMULATED_PROVIDER,
+    }
+    rows = list(overlay.get('offscreenCausal') or [])
+    rows.append(event)
+    overlay['offscreenCausal'] = rows
+
+    try:
+        from branch_demo.temporal_memory import append_canonical_event
+        append_canonical_event(
+            state,
+            kind='offscreen_causal_mutation',
+            summary=str(event.get('afterStatus') or 'offscreen drift')[:400],
+            actor_id=str(steward.get('id') or ''),
+            visibility='gm_only',
+            source='wf4_offscreen_clock',
+            canonicality='world_clock',
+            details={
+                'communityId': com.get('id'),
+                'practiceShiftId': shift['id'],
+                'accessModifier': access_mod,
+                'minutes': minutes,
+            },
+        )
+    except Exception:
+        pass
+
+    return [event]
+
+
+def unify_society_ask_into_temporal_memory(
+    state: dict[str, Any],
+    *,
+    character_id: str,
+    knowledge: dict[str, Any],
+    command_id: str = '',
+) -> dict[str, Any] | None:
+    """Partial stack unify: society ask memories also land on temporal timeline."""
+    if not isinstance(state, dict) or not knowledge:
+        return None
+    try:
+        from branch_demo.temporal_memory import append_canonical_event
+        return append_canonical_event(
+            state,
+            kind='society_knowledge_ask',
+            summary=str(knowledge.get('summary') or '')[:400],
+            actor_id=str(character_id or ''),
+            visibility='gm_and_related',
+            source='wf4_society_ask',
+            canonicality='belief',
+            details={
+                'currency': knowledge.get('currency'),
+                'knowsCause': knowledge.get('knowsCause'),
+                'knowsEffects': knowledge.get('knowsEffects'),
+                'commandId': command_id,
+                'memoryId': knowledge.get('id'),
+            },
+        )
+    except Exception:
+        return None
+
+
+def build_wf4_bench(*, profile: str = 'A', seed: int = 94001, language: str = 'fr') -> dict[str, Any]:
+    """WF4 bench: WF3 world + member profiles attached."""
+    world = build_wf3_bench(profile=profile, seed=seed, language=language)
+    return attach_society_member_profiles(world, seed=seed, language=language)
+
+
+def offscreen_causal_signature(state: dict[str, Any]) -> dict[str, Any]:
+    overlay = ((state.get('campaignContinuity') or {}).get('populationOverlays') or {}).get('causalSocieties') or {}
+    causal = [e for e in (overlay.get('offscreenCausal') or []) if isinstance(e, dict)]
+    shifts = [
+        s for s in (overlay.get('practiceShifts') or [])
+        if isinstance(s, dict) and s.get('kind') == 'offscreen_causal'
+    ]
+    return {
+        'offscreenCausalCount': len(causal),
+        'offscreenShiftCount': len(shifts),
+        'accessModifiers': len(overlay.get('accessModifiers') or []),
+        'statuses': [e.get('afterStatus') for e in causal],
     }

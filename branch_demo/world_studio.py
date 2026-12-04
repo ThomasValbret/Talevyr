@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import random
 import re
+from copy import deepcopy
 from typing import Any
 
 from branch_demo.content import build_inline_pack
@@ -261,8 +262,35 @@ GENRE_BLUEPRINTS.update({
     },
 })
 
+# Neutral frame when genre is unspecified — no tavern/shrine/feudal cast defaults.
+_NEUTRAL_BLUEPRINT: dict[str, Any] = {
+    'locations': ['Shared crossing', 'Habitation cluster', 'Work yard', 'Archive room', 'Transit node'],
+    'hooks': ['A constraint changed a routine', 'Two groups disagree about access', 'A resource stock is uncertain'],
+    'archetypes': ['Resident', 'Steward', 'Traveller', 'Technician', 'Witness'],
+    'species': ['Human'],
+    'institutions': ['Local assembly', 'Work crew', 'Household network'],
+    'faction_bases': ['Caretakers', 'Passers', 'Keepers of records'],
+    'region_bases': ['Approach', 'Settlement core', 'Hinter link'],
+    'landmarks': ['Marker stone', 'Supply cache', 'Observation point'],
+    'tags': ['unspecified', 'neutral'],
+    'world_pillar_templates': [
+        'Physical constraints outrank narrative convenience.',
+        'Communities may be informal; no state is assumed.',
+    ],
+    'forbidden_templates': {
+        'none': ['Do not invent a monarchy, war, or crisis to make the region interesting.'],
+        'low': ['Do not invent a monarchy, war, or crisis to make the region interesting.'],
+        'medium': ['Do not invent a monarchy, war, or crisis to make the region interesting.'],
+        'high': ['Do not invent a monarchy, war, or crisis to make the region interesting.'],
+    },
+}
+
+
 def _genre_data(genre: str) -> dict[str, Any]:
-    return GENRE_BLUEPRINTS.get(genre) or GENRE_BLUEPRINTS['fantasy']
+    key = str(genre or '').strip()
+    if not key or key in {'unspecified', 'none', 'unknown'}:
+        return deepcopy(_NEUTRAL_BLUEPRINT)
+    return GENRE_BLUEPRINTS.get(key) or deepcopy(_NEUTRAL_BLUEPRINT)
 
 
 def _scenario_affinities(*, genre: str, tone: str, horror_mode: str, magic_level: str, tech_level: str) -> list[dict[str, Any]]:
@@ -512,17 +540,21 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
     rng = random.Random(seed)
     complexity_level = str(payload.get('complexityLevel') or 'medium')
     complexity = _complexity_profile(complexity_level)
-    genre = str(payload.get('genre') or 'fantasy')
-    era = str(payload.get('era') or 'medieval')
-    tone = str(payload.get('tone') or 'heroic')
-    magic_level = str(payload.get('magicLevel') or 'medium')
-    tech_level = str(payload.get('techLevel') or 'iron')
+    # WF1: do not silently fill fantasy/medieval/iron when the caller omitted fields.
+    from branch_demo.generation_params import params_from_payload, UNSPECIFIED, attach_generation_params
+    gen_params = params_from_payload(payload)
+    genre = str(gen_params['genre']['value'] or UNSPECIFIED)
+    era = str(gen_params['era']['value'] or UNSPECIFIED)
+    tone = str(gen_params['tone']['value'] or UNSPECIFIED)
+    magic_level = str(gen_params['magicLevel']['value'] or UNSPECIFIED)
+    tech_level = str(gen_params['techLevel']['value'] or UNSPECIFIED)
+    # Soft operational defaults that are not genre identity (still provenance-stamped below).
     horror_mode = str(payload.get('horrorMode') or 'none')
     secrecy = str(payload.get('secrecy') or 'open')
     detail_depth = str(payload.get('detailDepth') or 'table_ready')
     surprise_mode = str(payload.get('surpriseMode') or 'declared')
     coherence_bias = str(payload.get('coherenceBias') or 'balanced')
-    language = str(payload.get('language') or 'fr')
+    language = str(payload.get('language') or gen_params['language']['value'] or 'fr')
     data = _genre_data(genre)
 
     naming = ledger_from_payload({
@@ -816,9 +848,10 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
         },
     }, fallback_id=f'user_world_{_sid(title)}', fallback_title=title)
     assert record is not None
-    return {
+    result = {
         'record': record.raw,
         'catalogRow': record.catalog_row(),
+        'generationParams': gen_params,
         'preview': {
             'title': title,
             'complexityLevel': complexity_level,
@@ -843,5 +876,9 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
             'publicAtlas': document_bundle['publicAtlas'],
             'hiddenAtlas': document_bundle['hiddenAtlas'],
             'documentBundle': document_bundle,
+            'generationParams': gen_params,
         },
     }
+    game['generationParams'] = gen_params
+    world_foundry['generationParams'] = gen_params
+    return result

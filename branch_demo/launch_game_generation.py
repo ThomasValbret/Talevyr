@@ -50,6 +50,13 @@ SETTING_TO_WORLD_GENRE = {
     'steampunk': 'steampunk',
     'hard_science': 'hard_science',
     'science_fiction': 'science_fiction',
+    # Studio-extended genres (aligned without forcing fantasy fallback).
+    'grim_fantasy': 'grim_fantasy',
+    'transhuman_scifi': 'transhuman_scifi',
+    'grim_scifi': 'grim_scifi',
+    'mythos_horror': 'mythos_horror',
+    'urban_gothic': 'urban_gothic',
+    'unspecified': 'unspecified',
 }
 
 ERA_DEFAULTS = {
@@ -59,6 +66,12 @@ ERA_DEFAULTS = {
     'steampunk': 'industrial',
     'hard_science': 'near_future',
     'science_fiction': 'far_future',
+    'grim_fantasy': 'medieval',
+    'transhuman_scifi': 'far_future',
+    'grim_scifi': 'far_future',
+    'mythos_horror': 'modern',
+    'urban_gothic': 'modern',
+    'unspecified': 'unspecified',
 }
 
 # Player activity at the table (distinct from settingGenre / physical world laws).
@@ -72,6 +85,12 @@ DEFAULT_TECH_BY_SETTING = {
     'steampunk': 'powder',
     'hard_science': 'hard_science',
     'science_fiction': 'posthuman',
+    'grim_fantasy': 'iron',
+    'transhuman_scifi': 'posthuman',
+    'grim_scifi': 'posthuman',
+    'mythos_horror': 'modern',
+    'urban_gothic': 'modern',
+    'unspecified': 'unspecified',
 }
 
 DEFAULT_MAGIC_BY_SETTING = {
@@ -81,6 +100,12 @@ DEFAULT_MAGIC_BY_SETTING = {
     'steampunk': 'low',
     'hard_science': 'none',
     'science_fiction': 'none',
+    'grim_fantasy': 'medium',
+    'transhuman_scifi': 'none',
+    'grim_scifi': 'none',
+    'mythos_horror': 'low',
+    'urban_gothic': 'low',
+    'unspecified': 'unspecified',
 }
 
 
@@ -97,19 +122,22 @@ def normalize_launch_intent(config: dict[str, Any] | None, *, pack: Any = None) 
     if not types:
         types = ['adventure']
     # Public bootstrap may inject schema defaults (e.g. settingGenre='fantasy').
-    # Only fields listed in _explicitFields (router model_fields_set) count as table choices.
+    # When `_explicitFields` is present (router model_fields_set), ONLY listed fields
+    # count as table choices — even if the list is empty.
+    # When the key is absent (direct engine callers), a non-empty settingGenre is explicit.
+    has_explicit_key = '_explicitFields' in cfg
     explicit_fields = {
         str(x) for x in (cfg.get('_explicitFields') or [])
     } if isinstance(cfg.get('_explicitFields'), (list, tuple, set)) else set()
-    # Direct engine callers without _explicitFields: a non-empty settingGenre is treated as explicit.
-    if not explicit_fields and str(cfg.get('settingGenre') or '').strip():
-        explicit_fields.add('settingGenre')
-    if not explicit_fields and str(cfg.get('era') or '').strip():
-        explicit_fields.add('era')
+    if not has_explicit_key:
+        if str(cfg.get('settingGenre') or '').strip():
+            explicit_fields.add('settingGenre')
+        if str(cfg.get('era') or '').strip():
+            explicit_fields.add('era')
     raw_setting = str(cfg.get('settingGenre') or '').strip().lower().replace('-', '_')
     raw_era = str(cfg.get('era') or '').strip().lower().replace('-', '_')
     if 'settingGenre' in explicit_fields and raw_setting:
-        setting = raw_setting
+        setting = raw_setting if raw_setting in SETTING_TO_WORLD_GENRE else raw_setting
         setting_source = 'explicit'
     else:
         inferred = None
@@ -120,8 +148,9 @@ def normalize_launch_intent(config: dict[str, Any] | None, *, pack: Any = None) 
             setting = inferred
             setting_source = 'pack_compat'
         else:
-            setting = raw_setting if raw_setting in SETTING_TO_WORLD_GENRE else 'fantasy'
-            setting_source = 'default'
+            # WF1: injected schema fantasy / empty → unspecified (not silent medieval world).
+            setting = 'unspecified'
+            setting_source = 'default_unspecified'
     if setting not in SETTING_TO_WORLD_GENRE:
         raise ValueError('Genre non disponible : choisissez un genre proposé ou un cadre personnalisé explicite.')
     if 'era' in explicit_fields and raw_era:
@@ -168,13 +197,20 @@ def recommended_ruleset_id(intent: dict[str, Any]) -> str:
 
 
 def _world_generation_payload(intent: dict[str, Any], *, seed: int, language: str) -> dict[str, Any]:
-    setting = str(intent.get('settingGenre') or 'fantasy')
+    setting = str(intent.get('settingGenre') or 'unspecified')
     game_types = list(intent.get('gameTypes') or [])
     profile = str(intent.get('generationProfile') or 'balanced')
     complexity = {'economy': 'medium', 'balanced': 'major', 'rich': 'extended'}[profile]
     # Horror pressure can color tone/secrecy; romance alone does not rewrite physical laws.
     horror = 'psychological' if 'horror' in game_types else 'none'
-    tone = 'paranoid' if 'horror' in game_types else ('mystic' if setting == 'fantasy' else 'heroic')
+    if 'horror' in game_types:
+        tone = 'paranoid'
+    elif setting == 'fantasy':
+        tone = 'mystic'
+    elif setting in {'unspecified', ''}:
+        tone = 'unspecified'
+    else:
+        tone = 'heroic'
     magic = DEFAULT_MAGIC_BY_SETTING.get(setting, 'none')
     tech = DEFAULT_TECH_BY_SETTING.get(setting, 'iron')
     secrecy = 'hidden_orders' if {'investigation', 'horror'} & set(game_types) else 'open'
