@@ -940,6 +940,53 @@ def _move_actor_to_place(state: dict[str, Any], *, actor_id: str, place_id: str,
     return {'moved': moved, 'toPlaceId': place_id, 'toPlaceName': place_name}
 
 
+def _select_crossing_slice(world_doc, state, actor_id, text):
+    """Select an adjacent canonical route, never teleport to the primary pair."""
+    import re
+    primary = causal_geography_document(world_doc) or {}
+    network = world_doc.get('causalGeographyNetwork') or {}
+    routes = network.get('routes') or []
+    places = {str(p['id']): p for p in world_doc.get('places') or []
+              if isinstance(p, dict) and p.get('id')}
+    actor = next((a for bucket in ('humans', 'aiPlayers', 'npcs')
+                  for a in (state.get('actors') or {}).get(bucket, [])
+                  if isinstance(a, dict) and str(a.get('id')) == str(actor_id)), {})
+    location = str(actor.get('currentLocationId') or actor.get('currentLocation') or
+                   (state.get('scene') or {}).get('locationId') or '')
+    location = next((pid for pid, p in places.items()
+                     if _norm(p.get('name')) == _norm(location)), location)
+    if not routes:
+        return world_doc, False, None
+    if not location or location not in places:
+        return None, False, 'unknown_actor_location'
+    candidates = []
+    for route in routes:
+        origin, dest = str(route.get('fromPlaceId') or ''), str(route.get('toPlaceId') or '')
+        if location not in (origin, dest):
+            continue
+        reverse = location == dest
+        target = origin if reverse else dest
+        if target in places:
+            candidates.append((route, reverse, target))
+    low = _norm(text)
+    named = {pid for pid, p in places.items() if pid != location and
+             any(token and re.search(r'(?<!\w)' + re.escape(token) + r'(?!\w)', low)
+                 for token in (_norm(p.get('name')), _norm(pid)))}
+    if named:
+        candidates = [item for item in candidates if item[2] in named]
+    if len(candidates) != 1:
+        return None, False, 'ambiguous_route' if candidates else 'no_adjacent_route'
+    route, reverse, _ = candidates[0]
+    if (primary.get('accessRules') or [{}])[0].get('id') == route.get('accessId'):
+        return world_doc, reverse, None
+    # New networks retain the exact accepted slice. Legacy summaries alone
+    # cannot prove the identity of the underlying constraint and access.
+    slice_doc = route.get('causalSlice')
+    if not isinstance(slice_doc, dict) or not slice_doc.get('ready'):
+        return None, False, 'route_slice_unavailable'
+    return {**world_doc, 'causalGeography': slice_doc}, reverse, None
+
+
 def attempt_causal_crossing(
     state: dict[str, Any],
     world_doc: dict[str, Any],
@@ -977,7 +1024,23 @@ def attempt_causal_crossing(
                 state['lastCausalGeographyAct'] = packet
                 return packet
 
-    effective = effective_causal_geography(world_doc, state)
+    selected_world, reverse, selection_error = _select_crossing_slice(world_doc, state, actor_id, text)
+    if selection_error:
+        hints = {
+            'unknown_actor_location': 'Votre position doit être précisée avant de pouvoir franchir le passage.',
+            'ambiguous_route': 'Plusieurs passages sont possibles. Lequel souhaitez-vous emprunter ?',
+            'no_adjacent_route': 'Aucun passage direct établi ne mène à cette destination depuis votre position.',
+            'route_slice_unavailable': 'Les conditions de ce passage ne sont pas suffisamment établies pour confirmer le franchissement.',
+        }
+        packet = {
+            'ok': True, 'kind': 'causal_crossing', 'outcome': 'blocked',
+            'reason': selection_error, 'actorId': actor_id, 'commandId': cmd,
+            'requestText': str(text or ''), 'publicHint': hints[selection_error],
+            'movement': {'moved': False},
+        }
+        state['lastCausalGeographyAct'] = packet
+        return packet
+    effective = effective_causal_geography(selected_world, state)
     if not effective or not effective.get('ready'):
         return {'ok': False, 'outcome': 'no_causal_geography'}
     access = (effective.get('accessRules') or [None])[0]
@@ -988,6 +1051,8 @@ def attempt_causal_crossing(
     practicable = bool(access.get('practicable'))
     to_place = str(access.get('toPlaceId') or '')
     from_place = str(access.get('fromPlaceId') or '')
+    if reverse:
+        from_place, to_place = to_place, from_place
     place_name = ''
     for p in (world_doc.get('places') or []):
         if isinstance(p, dict) and str(p.get('id') or '') == to_place:
@@ -1074,12 +1139,13 @@ def attempt_causal_crossing(
         'movement': movement,
         'access': deepcopy(access),
         'activity': deepcopy(activity),
-        'chain': explain_causal_chain(world_doc, target_id=str(activity.get('id') or '')),
+        'chain': explain_causal_chain(selected_world, target_id=str(activity.get('id') or '')),
         'writtenTo': 'campaignContinuity.populationOverlays.causalGeography.historicalJournal',
         'publicHint': consequence['publicHint'],
         'actorId': actor_id,
         'commandId': cmd,
         'idempotentReplay': False,
+        'requestText': str(text or ''),
     }
     state['lastCausalGeographyAct'] = packet
     return packet
@@ -1347,6 +1413,7 @@ def build_causal_geography_network(
             'practicable': bool(access.get('practicable')),
             'reason': access.get('reason'),
             'durationHours': duration,
+            'causalSlice': deepcopy(geo),
             'infrastructureExistence': (geo.get('infrastructures') or [{}])[0].get('existence'),
             'constraintId': constraint.get('id'),
             'accessId': access.get('id'),
