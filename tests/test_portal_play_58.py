@@ -102,6 +102,25 @@ def test_portal_private_question_real_native_receipt(world, monkeypatch):
     assert bob.get(pb+'/contributions/'+body['id']).status_code==404
     assert 'PORTAL58_PRIVATE_AZUR' not in bob.get(pb+'/contributions').text
 
+    # A second seat contributes independently through the same authenticated
+    # portal path. Table talk deliberately makes no provider request.
+    fresh = bob.get(pb+'/engine/api/play/sessions/'+sid+'/view')
+    assert fresh.status_code==200,fresh.text
+    scene={'id':'portal58-bob-speech','native':sid,'actorId':bob_actor[0],
+           'type':'scene','text':'/table Je propose une courte pause.',
+           'revision':fresh.json()['authority']['revision'],
+           'payload':{'expressionMode':'table_talk'},'audience':'table'}
+    accepted=bob.post(pb+'/contributions',json=scene,headers=bh)
+    assert accepted.status_code==201,accepted.text
+    command=accepted.json()['nativeCommandId']
+    process_party(api,party)
+    own_scene=bob.get(pb+'/contributions/'+scene['id'])
+    assert own_scene.status_code==200,own_scene.text
+    assert own_scene.json()['status']=='done',own_scene.text
+    native_receipt=contribution_receipt_snapshot(sid,command,bob_actor[0],bob_actor[2])
+    assert native_receipt['commandStatus']=='completed'
+    assert c.get(pb+'/contributions/'+scene['id']).status_code==404
+
 
 def test_recovered_technical_failure_is_not_done(inbox, monkeypatch):
     q=inbox
