@@ -34,6 +34,8 @@ def test_portal_private_question_real_native_receipt(world, monkeypatch):
     boot = native.post('/api/play/bootstrap', json={
         'campaignName':'Portal58','humanPlayers':2,'aiPlayers':0,
         'gmMode':'human_gm','stagedLaunch':False,'joinCode':'SYNTHETIC58-join',
+        'worldId':'voidfront_transhuman','settingGenre':'science_fiction',
+        'scenarioMode':'generate','language':'fr',
         'managerCode':'SYNTHETIC58-host','embeddingPlan':{'enabled':False},'seed':5858,
     })
     assert boot.status_code == 200, boot.text
