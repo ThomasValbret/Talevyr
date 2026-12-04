@@ -1026,7 +1026,20 @@ def attempt_causal_crossing(
 
     selected_world, reverse, selection_error = _select_crossing_slice(world_doc, state, actor_id, text)
     if selection_error:
-        return {'ok': False, 'outcome': selection_error, 'publicHint': selection_error}
+        hints = {
+            'unknown_actor_location': 'Votre position doit être précisée avant de pouvoir franchir le passage.',
+            'ambiguous_route': 'Plusieurs passages sont possibles. Lequel souhaitez-vous emprunter ?',
+            'no_adjacent_route': 'Aucun passage direct établi ne mène à cette destination depuis votre position.',
+            'route_slice_unavailable': 'Les conditions de ce passage ne sont pas suffisamment établies pour confirmer le franchissement.',
+        }
+        packet = {
+            'ok': True, 'kind': 'causal_crossing', 'outcome': 'blocked',
+            'reason': selection_error, 'actorId': actor_id, 'commandId': cmd,
+            'requestText': str(text or ''), 'publicHint': hints[selection_error],
+            'movement': {'moved': False},
+        }
+        state['lastCausalGeographyAct'] = packet
+        return packet
     effective = effective_causal_geography(selected_world, state)
     if not effective or not effective.get('ready'):
         return {'ok': False, 'outcome': 'no_causal_geography'}
@@ -1132,6 +1145,7 @@ def attempt_causal_crossing(
         'actorId': actor_id,
         'commandId': cmd,
         'idempotentReplay': False,
+        'requestText': str(text or ''),
     }
     state['lastCausalGeographyAct'] = packet
     return packet
