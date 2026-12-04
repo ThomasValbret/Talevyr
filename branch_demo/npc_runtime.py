@@ -1157,10 +1157,10 @@ def maybe_emit_npc_front_beat(state: dict[str, Any], *, npc_id: str, source_acto
 
 def _interaction_publicity(text: str = '', reason: str = '') -> str:
     lower = f"{text} {reason}".lower()
+    if 'private_exchange' in str(reason or '') or any(token in lower for token in ('à voix basse', 'a voix basse', 'en privé', 'en prive', 'privately', 'in secret', 'secretly', 'discreetly', 'discretement', 'discrètement')):
+        return 'private'
     if any(token in lower for token in ('devant tout le monde', 'publiquement', 'openly', 'in public', 'before everyone', 'à haute voix', 'a haute voix')):
         return 'public'
-    if any(token in lower for token in ('à voix basse', 'a voix basse', 'en privé', 'en prive', 'privately', 'in secret', 'secretly', 'discreetly', 'discretement', 'discrètement')):
-        return 'private'
     return 'unclear'
 
 
@@ -1609,8 +1609,9 @@ def build_npc_rumor_frame(state: dict[str, Any], *, npc_id: str, source_actor_id
         return None
     frame = target.get('npcFrame') if isinstance(target.get('npcFrame'), dict) else {}
     rumor = frame.get('rumorProfile') if isinstance(frame.get('rumorProfile'), dict) else {}
-    relation = state.get('lastNpcRelationPropagationFrame') if isinstance(state.get('lastNpcRelationPropagationFrame'), dict) and str((state.get('lastNpcRelationPropagationFrame') or {}).get('actorId') or '') == str(npc_id) else {}
-    linked_names = list(relation.get('affectedNpcNames') or []) if isinstance(relation, dict) else []
+    # Recompute recipients for this exchange; the preceding propagation frame
+    # may belong to a different moment, location or audience.
+    linked_names = []
     if not bool(rumor.get('active')):
         return None
     publicity = _interaction_publicity(text, reason)
@@ -1987,13 +1988,16 @@ def note_npc_interaction(state: dict[str, Any], *, npc_id: str, source_actor_id:
     relation['lastSceneNo'] = scene_no
     linked = _normalize_list([*(relation.get('linkedActorIds') or []), str(source_actor_id or '')], limit=8)
     relation['linkedActorIds'] = linked
+    # Compatibility digest only; decisions for individual people use their own observations.
     relation['trustLabel'] = _next_trust_label(str(relation.get('trustLabel') or 'unknown'), signal)
     relation['relationCharge'] = signal
     summary = _signal_summary(text, signal, other_actor_name=source_actor_name)
     relation['lastMeaningfulEvent'] = summary
     from branch_demo.table_round import _actor_locus
-    _remember_personal_exchange(state, npc_id=npc_id, counterpart_id=source_actor_id,
-                                signal=signal, summary=summary, place_id=_actor_locus(state, target))
+    personal = _remember_personal_exchange(state, npc_id=npc_id, counterpart_id=source_actor_id,
+                                           signal=signal, summary=summary, place_id=_actor_locus(state, target))
+    if personal:
+        relation['trustLabel'] = personal['directDisposition']
     recent = [item for item in (relation.get('recentSignals') or []) if isinstance(item, dict)]
     recent.append({
         'sceneNo': scene_no,
