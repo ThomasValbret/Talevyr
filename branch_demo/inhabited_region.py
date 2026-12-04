@@ -1951,6 +1951,8 @@ def advance_offscreen_affairs(
                     'interests': [person.get('personalInterest')],
                 })
     events = []
+    clock = ((state or {}).get('worldContinuityRuntime') or {}).get('clock') or {}
+    event_time = clock.get('elapsedMinutes', minutes)
     ticks = max(1, minutes // 60)  # one step per fiction hour, bounded
     for idx, actor in enumerate(actors[:4]):
         if idx >= ticks and minutes < 180:
@@ -1959,7 +1961,7 @@ def advance_offscreen_affairs(
         if not plan:
             continue
         event = {
-            'id': _stable_id('affair', str(actor.get('characterId')), str(minutes), digest=f'{idx}'),
+            'id': _stable_id('affair', str(actor.get('characterId')), str(event_time), digest=f'{idx}'),
             'characterId': actor.get('characterId'),
             'characterName': actor.get('characterName'),
             'minutes': minutes,
