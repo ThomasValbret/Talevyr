@@ -2366,7 +2366,12 @@ def advance_causal_offscreen(
     overlay.setdefault('accessModifiers', [])
     # Idempotence per hour bucket.
     bucket = max(1, int(minutes) // 60)
-    cmd = f"offscreen-causal:{bucket}:{reason or 'fiction_time'}"
+    clock = (state.get('worldContinuityRuntime') or {}).get('clock') or {}
+    elapsed = clock.get('elapsedMinutes')
+    # Production clock calls are keyed by absolute fiction time; retain legacy
+    # deduplication for standalone calls that have no clock.
+    cmd = (f"offscreen-causal:minute:{int(elapsed)}"
+           if elapsed is not None else f"offscreen-causal:{bucket}:{reason or 'fiction_time'}")
     for prior in list(overlay.get('offscreenCausal') or []):
         if isinstance(prior, dict) and str(prior.get('commandId') or '') == cmd:
             return [deepcopy(prior)]
