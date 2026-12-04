@@ -299,12 +299,17 @@ def auto_step(session_id):
         return {'sessionId': session_id, 'advanced': False}
     turn = e._runtime_turn_state(state)
     if e._scene_flow_mode(state.get('scene')) == 'free' and not e._reaction_window_from_turn_state(turn).get('open'):
-        location = str(state.get('scene', {}).get('location') or '')
+        location = _actor_locus(state, {})
         candidates = [a for bucket in ('aiPlayers', 'npcs') for a in state.get('actors', {}).get(bucket, [])
-                      if a.get('type') in ('ai', 'npc') and str(a.get('currentLocation') or location) == location]
+                      if a.get('type') in ('ai', 'npc') and _actor_locus(state, a) == location
+                      and (a.get('worldContinuity') or {}).get('lifeStatus') != 'dead'
+                      and 'dead' not in {str(v).casefold() for v in a.get('conditions') or []}]
+        if not candidates:
+            return {'sessionId': session_id, 'advanced': False}
         if candidates:
             index = int(pacing.get('aiCursor', 0)) % len(candidates)
-            focus_actor(state, candidates[index]['id'])
+            if not focus_actor(state, candidates[index]['id']):
+                return {'sessionId': session_id, 'advanced': False}
             pacing['aiCursor'] = index + 1
     actor = e._get_actor_by_id(state, state.get('runtimeTurnState', {}).get('activeActorId', '')) or {}
     if actor.get('type') not in ('ai', 'npc'):
@@ -347,11 +352,31 @@ def personal_question(text):
     return bool(re.match(r"^(est ce que je (sais|connais|reconnais|me souviens)|ai je deja|qu.est ce que je sais|que sais je|do i (know|remember|recognize)|have i (seen|heard)|what do i know)",plain))
 
 
+def _actor_locus(state, actor):
+    """Use canonical IDs when available, resolving legacy display names."""
+    scene = state.get('scene') or {}
+    actor = actor or {}
+    raw = str(actor.get('currentLocationId') or actor.get('currentLocation') or
+              scene.get('locationId') or scene.get('location') or '')
+    world = (state.get('worldPrep') or {}).get('acceptedWorld') or {}
+    for place in world.get('places') or []:
+        if isinstance(place, dict) and raw.casefold() in {
+            str(place.get('id') or '').casefold(), str(place.get('name') or '').casefold()
+        } and raw:
+            return str(place.get('id') or raw)
+    if raw == str(scene.get('location') or '') and scene.get('locationId'):
+        return str(scene['locationId'])
+    return raw
+
+
 def hearers(state, actor_id):
-    speaker=api()._get_actor_by_id(state,actor_id) or {}
-    location=str(speaker.get('currentLocation') or state.get('scene',{}).get('location') or '')
-    return [a['id'] for group in state.get('actors',{}).values() for a in group
-            if str(a.get('currentLocation') or state.get('scene',{}).get('location') or '')==location]
+    speaker = api()._get_actor_by_id(state, actor_id) or {}
+    if not speaker:
+        return []
+    location = _actor_locus(state, speaker)
+    return [a['id'] for group in (state.get('actors') or {}).values()
+            if isinstance(group, list) for a in group
+            if isinstance(a, dict) and a.get('id') and _actor_locus(state, a) == location]
 
 
 def pacing_beat(state):
