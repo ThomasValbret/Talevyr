@@ -394,11 +394,8 @@ def _initiative_candidates(state, turn):
     pacing = state.get('tablePacing') or {}
     index = int(pacing.get('aiCursor', 0)) % len(candidates)
     ordered = candidates[index:] + candidates[:index]
-    humans = {a.get('id') for a in (state.get('actors') or {}).get('humans', [])}
-    last = next((row for row in reversed(state.get('history') or [])
-                 if row.get('type') == 'player'
-                 and (row.get('details') or {}).get('actorId') in humans
-                 and row.get('visibility', 'shared') == 'shared'), {})
+    messages = _human_fiction_messages(state)
+    last = messages[-1] if messages else {}
     details = last.get('details') or {}
     target = details.get('addressedToActorId') or details.get('targetActorId')
     # No extra speech merely because a character was named: the existing
@@ -415,7 +412,10 @@ def hearers(state, actor_id):
     location = _actor_locus(state, speaker)
     return [a['id'] for group in (state.get('actors') or {}).values()
             if isinstance(group, list) for a in group
-            if isinstance(a, dict) and a.get('id') and _actor_locus(state, a) == location]
+            if isinstance(a, dict) and a.get('id') and location and _actor_locus(state, a) == location
+            and a.get('lifeStatus') not in {'dead', 'absent'}
+            and (a.get('worldContinuity') or {}).get('lifeStatus') != 'dead'
+            and 'dead' not in {str(v).casefold() for v in a.get('conditions') or []}]
 
 
 def _human_fiction_messages(state):
@@ -436,7 +436,7 @@ def awaiting_human_reply(state):
     if not messages:
         return False
     details = messages[-1].get('details') or {}
-    target = details.get('addressedToActorId')
+    target = details.get('addressedToActorId') or details.get('targetActorId')
     speaker = details.get('actorId')
     humans = {a.get('id') for a in (state.get('actors') or {}).get('humans', [])}
     if not target or target == speaker or target not in humans or 'floorYieldSerial' not in details:
