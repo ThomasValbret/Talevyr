@@ -45,3 +45,6 @@ jobs:
 
       - name: Authenticated portal and real native receipts
         run: python -m pytest -q tests/test_portal_play_58.py
+
+      - name: GM prompt and recall qualification
+        run: python -m pytest -q tests/test_gm_qualification_59.py
