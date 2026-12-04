@@ -13396,6 +13396,13 @@ def _apply_action_resolution(state: dict[str, Any], *, actor_id: str, text: str,
             resolution=resolution,
             deterministic_exposition_available=(isinstance(social_resolution_details, dict) or not _is_social_action_kind(str(resolution.action_kind or ''))),
         )
+        # Crossing is an engine-owned physical outcome, not a map interaction.
+        # Keep the GM's narration grounded in the actual result even when a
+        # model hallucinates successful movement or an unavailable route.
+        if isinstance(pop_act, dict) and pop_act.get('kind') == 'causal_crossing' and pop_act.get('publicHint'):
+            gm_text = str(pop_act['publicHint'])
+            gm_source = 'canonical_crossing_result'
+            gm_ruling = {}
         # Engine decision is authoritative for population outcomes — provider text must not contradict it.
         if isinstance(pop_act, dict) and pop_act.get('publicHint'):
             hint = str(pop_act.get('publicHint') or '').strip()
