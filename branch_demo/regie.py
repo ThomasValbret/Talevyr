@@ -13,7 +13,8 @@ from pathlib import Path
 CURRENT = ContextVar('talevyr_regie', default={})
 CONNECTION_ALIAS = ContextVar('talevyr_connection_alias', default='Connexion non capturée')
 SECRET_KEYS = {'secret','password','pwh','cookie','set-cookie','csrf','invitation','activationcode','recoverycode','passwordhash','token','admintoken','managercode','joincode','managercopyline','playercopyline','hostcode','playercode','apikey','apikeyenv','authorization','x-table-capability','playercapability','operatorcapability'}
-PHASES = ('scenario_plan','npc_and_cast','opening_frame','gm_presenter','npc_director','companion_director','rules_arbiter')
+PREPARATION_PHASES = ('scenario_plan','npc_and_cast','opening_frame','world_foundry','creative_critique')
+PHASES = (*PREPARATION_PHASES,'gm_presenter','npc_director','companion_director','rules_arbiter')
 
 def enabled(): return bool(os.environ.get('TALEVYR_REGIE_DB'))
 def utc(): return datetime.now(timezone.utc).isoformat()
@@ -109,7 +110,7 @@ def state(sid):
     return {'revision':row[1],'state':json.loads(row[0])} if row else None
 
 def policy(phase, source=None):
-    prep=phase in PHASES[:3]
+    prep=phase in PREPARATION_PHASES
     base={'method':'staged_provider_v1' if prep else 'on_demand_v1','version':1,'model':'gpt-6-luna','serviceTier':'flex','fallbacks':[],
           'reasoningEffort':'none','maxOutputTokens':4096 if prep else 1200,'requestTimeoutSeconds':180 if prep else 90,
           'acceptedWaitSeconds':None,'onDeadline':'hold','maxAttempts':1,'preparedElements':'enrich_existing_validated','structure':'existing_engine_contract'}

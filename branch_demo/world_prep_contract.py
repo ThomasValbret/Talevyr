@@ -1787,8 +1787,8 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
             **({'placeRefUnresolved': True} if place_issue else {}),
         }
         target = by_id.get(nid) if nid else None
-        if target is None and name:
-            # Name match only when unique — never rewrite another character sharing a label.
+        if target is None and not nid and name:
+            # Legacy id-less input only. A supplied distinct id is authoritative.
             target = _unique_name_index(name)
         if target is None:
             characters.append(payload)
@@ -1797,8 +1797,8 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
             # Enrich without erasing prior facts / stable id / authored place.
             prev = characters[target]
             payload['id'] = str(prev.get('id') or payload['id'])
-            payload['secrets'] = list(dict.fromkeys(list(prev.get('secrets') or []) + payload['secrets']))[:8]
-            payload['knownInfo'] = list(dict.fromkeys(list(prev.get('knownInfo') or []) + payload['knownInfo']))[:10]
+            payload['secrets'] = list(dict.fromkeys(list(prev.get('secrets') or []) + payload['secrets']))
+            payload['knownInfo'] = list(dict.fromkeys(list(prev.get('knownInfo') or []) + payload['knownInfo']))
             if prev.get('summary') and not payload.get('summary'):
                 payload['summary'] = prev.get('summary')
             incoming_explicit = str(npc.get('placeId') or npc.get('placeRef') or npc.get('locationId') or '').strip()
@@ -1824,7 +1824,7 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
         name = str(newbie.get('name') or '')
         nid = str(newbie.get('id') or '')
         target = by_id.get(nid) if nid else None
-        if target is None and name:
+        if target is None and not nid and name:
             target = _unique_name_index(name)
         place_id, place_issue = _resolve_entity_place_id(newbie, places, fallback_index=idx)
         payload = {
@@ -1845,8 +1845,8 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
         else:
             prev = characters[target]
             payload['id'] = str(prev.get('id') or payload['id'])
-            payload['secrets'] = list(dict.fromkeys(list(prev.get('secrets') or []) + payload['secrets']))[:8]
-            payload['knownInfo'] = list(dict.fromkeys(list(prev.get('knownInfo') or []) + payload['knownInfo']))[:10]
+            payload['secrets'] = list(dict.fromkeys(list(prev.get('secrets') or []) + payload['secrets']))
+            payload['knownInfo'] = list(dict.fromkeys(list(prev.get('knownInfo') or []) + payload['knownInfo']))
             incoming_explicit = str(newbie.get('placeId') or newbie.get('placeRef') or '').strip()
             if incoming_explicit:
                 resolved_id, issue = _resolve_entity_place_id(newbie, places, fallback_index=idx)
@@ -1878,9 +1878,9 @@ def enrich_world_from_session_actors(world_doc: dict[str, Any], state: dict[str,
         objectives = list(prev.get('objectives') or [])
         if upd.get('agenda'):
             objectives.append(str(upd.get('agenda')))
-        prev['secrets'] = list(dict.fromkeys(str(x) for x in secrets if str(x).strip()))[:8]
-        prev['knownInfo'] = list(dict.fromkeys(str(x) for x in known if str(x).strip()))[:10]
-        prev['objectives'] = list(dict.fromkeys(str(x) for x in objectives if str(x).strip()))[:6]
+        prev['secrets'] = list(dict.fromkeys(str(x) for x in secrets if str(x).strip()))
+        prev['knownInfo'] = list(dict.fromkeys(str(x) for x in known if str(x).strip()))
+        prev['objectives'] = list(dict.fromkeys(str(x) for x in objectives if str(x).strip()))
         if upd.get('role') and not prev.get('role'):
             prev['role'] = str(upd.get('role'))
         characters[tidx] = prev
@@ -2171,8 +2171,8 @@ def _match_cast_update_target(
     """Match cast enrichments by id first; name only when unique. Never clobber ambiguous names."""
     uid = str(update.get('id') or update.get('characterId') or '').strip()
     by_id = {str(c.get('id')): c for c in characters if isinstance(c, dict) and c.get('id')}
-    if uid and uid in by_id:
-        return by_id[uid], 'id'
+    if uid:
+        return (by_id[uid], 'id') if uid in by_id else (None, 'unmatched_id')
     name = str(update.get('name') or '').strip()
     if not name:
         return None, 'unmatched'
@@ -2673,14 +2673,13 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
     # Also fold session actors that are NPCs into the world cast without truncating.
     actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
     existing_ids = {str(c.get('id')) for c in (world_doc.get('characters') or []) if isinstance(c, dict)}
-    existing_names = {str(c.get('name') or '').casefold() for c in (world_doc.get('characters') or []) if isinstance(c, dict)}
     places = world_doc.get('places') or []
     for idx, npc in enumerate(actors.get('npcs') or []):
         if not isinstance(npc, dict):
             continue
         nid = str(npc.get('id') or '')
         name = str(npc.get('name') or '')
-        if nid in existing_ids or name.casefold() in existing_names:
+        if nid and nid in existing_ids:
             continue
         place_id, place_issue = _resolve_entity_place_id(npc, places, fallback_index=idx)
         world_doc['characters'].append({

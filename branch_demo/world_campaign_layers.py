@@ -464,7 +464,7 @@ def _apply_character_cast_overlays(
                     merged[key] = row.get(key) or merged.get(key)
         for list_key in ('secrets', 'knownInfo', 'objectives'):
             combined = list(merged.get(list_key) or []) + list(row.get(list_key) or [])
-            merged[list_key] = list(dict.fromkeys(str(x) for x in combined if str(x).strip()))[:10]
+            merged[list_key] = list(dict.fromkeys(str(x) for x in combined if str(x).strip()))
         merged['fromCampaignOverlay'] = True
         chars[cid] = merged
     doc['characters'] = list(chars.values())
@@ -519,7 +519,7 @@ def _merge_campaign_overlays_into_world(
                 continue
             pid = str(place.get('id') or '')
             local = [p for p in region['inhabitants'] if str(p.get('placeId') or '') == pid]
-            place['inhabitantIds'] = [p['id'] for p in local][:8]
+            place['inhabitantIds'] = [p['id'] for p in local]
             place['writtenCount'] = len(local)
             # Magnitude never grows from individualization.
         chars = {
@@ -546,10 +546,10 @@ def _merge_campaign_overlays_into_world(
         doc['characters'] = list(chars.values())
     shifts = list(overlays.get('practiceShifts') or [])
     if shifts:
-        region['practiceShifts'] = deepcopy(shifts)[-24:]
+        region['practiceShifts'] = deepcopy(shifts)
     affairs = list(overlays.get('offscreenAffairs') or [])
     if affairs:
-        region['offscreenAffairs'] = deepcopy(affairs)[-32:]
+        region['offscreenAffairs'] = deepcopy(affairs)
     doc['inhabitedRegion'] = region
     doc['campaignOverlayMeta'] = {
         'sourceWorldVersionId': continuity.get('sourceWorldVersionId'),
@@ -586,7 +586,7 @@ def record_campaign_inhabitant_overlay(
     row['recordedBy'] = 'play_act'
     row['recordedAt'] = _utc()
     added.append(row)
-    overlays['inhabitantsAdded'] = added[-48:]
+    overlays['inhabitantsAdded'] = added
     continuity['populationOverlays'] = overlays
     continuity['revision'] = int(continuity.get('revision') or 1) + 1
     continuity['lastTouchedAt'] = _utc()
@@ -631,12 +631,12 @@ def record_campaign_character_overlays(
                     merged[key] = payload.get(key)
             for list_key in ('secrets', 'knownInfo', 'objectives'):
                 combined = list(merged.get(list_key) or []) + list(payload.get(list_key) or [])
-                merged[list_key] = list(dict.fromkeys(str(x) for x in combined if str(x).strip()))[:10]
+                merged[list_key] = list(dict.fromkeys(str(x) for x in combined if str(x).strip()))
             merged['recordedBy'] = source
             merged['recordedAt'] = _utc()
             existing[cid] = merged
         stamped.append(existing[cid])
-    overlays['characters'] = list(existing.values())[-96:]
+    overlays['characters'] = list(existing.values())
     continuity['populationOverlays'] = overlays
     continuity['revision'] = int(continuity.get('revision') or 1) + 1
     continuity['lastTouchedAt'] = _utc()
@@ -722,7 +722,7 @@ def record_campaign_practice_shift(
     row['recordedBy'] = 'play_act'
     row['recordedAt'] = _utc()
     shifts.append(row)
-    overlays['practiceShifts'] = shifts[-24:]
+    overlays['practiceShifts'] = shifts
     continuity['populationOverlays'] = overlays
     continuity['revision'] = int(continuity.get('revision') or 1) + 1
     continuity['lastTouchedAt'] = _utc()
@@ -746,7 +746,7 @@ def record_campaign_offscreen_affairs(
         row['recordedAt'] = _utc()
         stamped.append(row)
         affairs.append(row)
-    overlays['offscreenAffairs'] = affairs[-48:]
+    overlays['offscreenAffairs'] = affairs
     continuity['populationOverlays'] = overlays
     continuity['revision'] = int(continuity.get('revision') or 1) + 1
     continuity['lastTouchedAt'] = _utc()
@@ -793,7 +793,7 @@ def bind_scenario_to_layers(
             'status': 'prepared',
             'eventsFired': False,
         })
-        continuity['scenarioHistory'] = history[-24:]
+        continuity['scenarioHistory'] = history
         continuity['lastTouchedAt'] = _utc()
         state['campaignContinuity'] = continuity
     return {
@@ -909,7 +909,7 @@ def abandon_scenario_prep(state: dict[str, Any]) -> dict[str, Any]:
             'status': 'abandoned',
             'eventsFired': False,
         })
-        continuity['scenarioHistory'] = history[-24:]
+        continuity['scenarioHistory'] = history
         state['campaignContinuity'] = continuity
     return {
         'operation': 'abandon_scenario',

@@ -105,12 +105,22 @@ def _configure_financed(sid,b,context):
             return {'configured':True,'reused':True,'unfinishedRequeued':True}
         return {'configured':True,'reused':True}
     # One accounted launch validation; no uncharged/global-key probe or fake token.
-    token=regie.CURRENT.set({'sid':sid,'command':b['command']+':provider-validation','phase':'scenario_plan','step':b['command']+':validation','beta':context,'policy':regie.policy('scenario_plan',b['policy'])})
+    # A human GM with AI companions need not finance scenario generation.
+    probe_phase='scenario_plan' if b['gmMode'] in ('ai_gm','all_ai_table','co_gm_ai_support','human_gm_ai_team') else 'companion_director'
+    selected=b['policy'].get(probe_phase)
+    if not isinstance(selected,dict) or not selected.get('model'):
+        raise HTTPException(409,'Financement du rôle de validation manquant.')
+    token=regie.CURRENT.set({'sid':sid,'command':b['command']+':provider-validation','phase':probe_phase,'step':b['command']+':validation','beta':context,'policy':regie.policy(probe_phase,b['policy'])})
     try:
-        from branch_demo.providers import validate_provider_for_ai_mj
-        probe=validate_provider_for_ai_mj(provider='openai',model=b['policy']['scenario_plan']['model'],base_url='https://api.openai.com/v1')
+        from branch_demo.providers import validate_provider_for_ai_mj, ProviderCallError
+        try:
+            probe=validate_provider_for_ai_mj(provider='openai',model=selected['model'],base_url='https://api.openai.com/v1')
+        except ProviderCallError as exc:
+            raise HTTPException(409,'Validation du fournisseur non aboutie.') from exc
     finally:regie.CURRENT.reset(token)
-    engine._apply_recovery_provider_to_runtime(state,provider='openai',model=b['policy']['scenario_plan']['model'],base_url='https://api.openai.com/v1')
+    if not isinstance(probe,dict) or probe.get('ok') is not True:
+        raise HTTPException(409,'Validation du fournisseur non aboutie.')
+    engine._apply_recovery_provider_to_runtime(state,provider='openai',model=selected['model'],base_url='https://api.openai.com/v1')
     state['config']['gmMode']=b['gmMode']
     # Preserve bootstrap profile (e.g. rich for AI parties). Replacing the whole
     # generationCostPolicy with only phases forced a silent fallback to balanced
@@ -118,6 +128,8 @@ def _configure_financed(sid,b,context):
     prior=state.get('config',{}).get('generationCostPolicy')
     prior=prior if isinstance(prior,dict) else {}
     merged=dict(prior); merged['phases']=b['policy']
+    if probe_phase=='companion_director':
+        merged['preGame']={**(merged.get('preGame') or {}),'providerTasks':[]}
     if not merged.get('profile'):
         merged['profile']='rich' if b.get('gmMode') in ('ai_gm','co_gm_ai_support','human_gm_ai_team','all_ai_table') or int((state.get('config') or {}).get('aiPlayers') or 0)>0 else 'balanced'
     state['config']['generationCostPolicy']=merged

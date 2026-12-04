@@ -371,7 +371,8 @@ def build_role_context(
                     }
                     packet['sources'].append('lastPopulationAct')
         except Exception:
-            pass
+            packet['worldPrepContextStatus'] = 'retrieval_failed'
+            packet['sources'].append('worldPrep.retrieval_failed')
     if role_name in {'npc_director', 'companion_director'}:
         try:
             from branch_demo.world_prep_contract import accepted_world_document, witness_region_knowledge_for_character
@@ -383,7 +384,8 @@ def build_role_context(
             else:
                 packet['sources'].append('worldPrep.witnessFact.absent_for_actor')
         except Exception:
-            packet['regionKnowledge'] = {'hasWitnessFact': False, 'fact': None, 'link': None}
+            packet['regionKnowledge'] = {'hasWitnessFact': False, 'fact': None, 'link': None, 'status': 'retrieval_failed'}
+            packet['sources'].append('worldPrep.witnessFact.retrieval_failed')
     if role_name in {'npc_director', 'companion_director', 'perception_dispatcher', 'gm_presenter'}:
         memory = _select_actor_memories(state, actor=actor, query=query, role=role_name)
         packet['memory'] = memory

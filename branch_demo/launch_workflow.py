@@ -46,7 +46,7 @@ def launch_workflow(state: dict[str, Any]) -> dict[str, Any]:
             from branch_demo.world_prep_contract import world_prep_opening_blockers
             blockers.extend(world_prep_opening_blockers(state))
         except Exception:
-            pass
+            blockers.append('Validation des artefacts du monde indisponible')
     if wait_players and joined < expected:
         blockers.append(f'{expected - joined} joueur(s) à accueillir')
     if wait_players and ready_count < expected:

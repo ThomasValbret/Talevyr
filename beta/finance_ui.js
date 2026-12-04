@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-const $=id=>document.getElementById(id), params=new URLSearchParams(location.search), labels={scenario_plan:'Conception',npc_and_cast:'Distribution',opening_frame:'Ouverture',gm_presenter:'Narration MJ',npc_director:'PNJ',companion_director:'PJ IA',rules_arbiter:'Arbitrage'};
+const $=id=>document.getElementById(id), params=new URLSearchParams(location.search), labels={world_foundry:'Fonderie du monde',creative_critique:'Critique créative',scenario_plan:'Conception',npc_and_cast:'Distribution',opening_frame:'Ouverture',gm_presenter:'Narration MJ',npc_director:'PNJ',companion_director:'PJ IA',rules_arbiter:'Arbitrage'};
 let me=null,data=null,scope={space:params.get('space')||'',party:params.get('party')||''},tab=params.get('tab')||'connections',generation=0,loadId=0,pending=null,visibleRows=[];
 const money=v=>v===null||v===undefined?'Non chiffré':Number(v).toLocaleString('fr-FR',{minimumFractionDigits:6,maximumFractionDigits:9})+' USD';
 const nano=v=>{const raw=String(v??'0');const text=/e/i.test(raw)?Number(raw).toFixed(9):raw;const [whole,fraction='']=text.split('.');if(!/^\d+$/.test(whole)||!/^\d*$/.test(fraction))throw Error('Montant USD invalide dans la projection');return BigInt(whole)*1000000000n+BigInt((fraction+'000000000').slice(0,9))};const fromNano=v=>(v/1000000000n).toString()+'.'+(v%1000000000n).toString().padStart(9,'0');
