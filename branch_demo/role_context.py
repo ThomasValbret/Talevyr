@@ -78,6 +78,7 @@ def _scene_public_slice(state: dict[str, Any]) -> dict[str, Any]:
     scene = state.get('scene') if isinstance(state.get('scene'), dict) else {}
     return {
         'location': scene.get('location'),
+        'locationId': scene.get('locationId'),
         'objective': scene.get('objective'),
         'danger': scene.get('danger'),
         'progress': scene.get('progress'),
@@ -205,6 +206,22 @@ def _select_actor_memories(state: dict[str, Any], *, actor: dict[str, Any] | Non
                     out.append({'text': text[:240], 'id': str(hit.get('id') or '')})
         return out
 
+    def _load_society():
+        # Read only this actor's durable beliefs, never the GM society dossier.
+        continuity = state.get('campaignContinuity') or {}
+        overlay = (continuity.get('populationOverlays') or {}).get('causalSocieties') or {}
+        rows = (overlay.get('knowledgeByActor') or {}).get(actor_id) or actor.get('societyMemories') or []
+        return [
+            {'id': str(row.get('eventId') or row.get('id') or ''),
+             'text': f"{row.get('currency') or 'unknown'}: {row.get('summary') or ''}"
+                     f" (uncertainty: {row.get('uncertainty') or 'unspecified'})"}
+            for row in (_relevant_world_rows(rows, query, limit=3) or list(reversed(rows))[:3])
+            if isinstance(row, dict)
+            if row.get('summary')
+        ]
+
+    if role in {'npc_director', 'companion_director'}:
+        _probe('campaign.actor_society_beliefs', 'society_belief', _load_society, limit_chars=400)
     _probe('temporal_memory.actor_temporal_prompt_frame', 'temporal', _load_temporal, limit_chars=900)
     _probe('character_development.prompt_frame', 'relational', _load_relational, limit_chars=700)
     _probe('canonical_consequences.actor_scoped', 'canonical', _load_canonical, limit_chars=240)
@@ -258,6 +275,33 @@ def _relevant_world_rows(rows, query, location_id='', limit=8):
             ranked.append((-score, index, row))
     ranked.sort(key=lambda item: item[:2])
     return [deepcopy(row) for _, _, row in ranked[:limit]]
+
+
+def _campaign_commitment_rows(state, query, *, actor_id='', gm=False, limit=6):
+    """Project durable commitments without exposing another actor's private exchanges."""
+    continuity = state.get('campaignContinuity') or {}
+    population = continuity.get('populationContinuity') or state.get('populationContinuity') or {}
+    rows = []
+    for owner, person in (population.get('byCharacterId') or {}).items():
+        if not isinstance(person, dict):
+            continue
+        for kind in ('promises', 'refusals'):
+            for entry in person.get(kind) or []:
+                if not isinstance(entry, dict):
+                    continue
+                # Match private_memory_visible_to: holder, recipient or public record.
+                if not gm:
+                    recipients = {str(x) for x in entry.get('recipients') or []}
+                    if not actor_id or not (
+                        str(owner) == actor_id
+                        or str(entry.get('towardActorId') or '') == actor_id
+                        or actor_id in recipients
+                        or entry.get('sharedWith') in {'public', 'table'}
+                    ):
+                        continue
+                rows.append({'characterId': str(owner), 'name': person.get('characterName') or person.get('name'),
+                             'kind': kind, 'record': deepcopy(entry)})
+    return _relevant_world_rows(rows, query, limit=limit) or rows[-limit:]
 
 
 def build_role_context(
@@ -386,6 +430,8 @@ def build_role_context(
                             if isinstance(row, dict)
                         ),
                     }
+                    if role_name == 'gm_presenter':
+                        packet['campaignCommitments'] = _campaign_commitment_rows(state, query, gm=True)
                     packet['sources'].append('campaignContinuity')
                 if reusable_world_document(state):
                     packet['sources'].append('worldPrep.reusableWorld')
@@ -447,6 +493,15 @@ def build_role_context(
             }.get(status, 'actor.memory.empty')
             packet['sources'].append(marker)
     if role_name in {'npc_director', 'companion_director'}:
+        own_id = str((actor or {}).get('id') or '')
+        own_runtime = ((state.get('worldContinuityRuntime') or {}).get('npcs') or {}).get(own_id) or {}
+        if own_id and isinstance(own_runtime, dict):
+            packet['ownInitiative'] = {
+                'agenda': own_runtime.get('agenda'),
+                'lastAction': deepcopy(own_runtime.get('lastOffscreenAction') or {}),
+                'nextActionAtMinute': own_runtime.get('nextActionAtMinute'),
+            }
+        packet['campaignCommitments'] = _campaign_commitment_rows(state, query, actor_id=own_id)
         packet['knowledgeBoundary'] = 'actor_visible_only'
         packet['sources'].extend(['actor.private', 'scene.public'])
     elif role_name == 'perception_dispatcher':
@@ -479,6 +534,12 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             f"secret={actor.get('secret') or '[none]'} "
             f"tier={actor.get('simulationTier') or 'ordinary'}"
         )
+    initiative = packet.get('ownInitiative') or {}
+    if initiative.get('agenda') or initiative.get('lastAction'):
+        lines.append('Own agenda: ' + str(initiative.get('agenda') or '')[:220])
+        last = initiative.get('lastAction') or {}
+        if last.get('summary'):
+            lines.append('Own previous initiative: ' + str(last['summary'])[:400])
     memory = packet.get('memory') if isinstance(packet.get('memory'), dict) else {}
     selected = memory.get('selected') if isinstance(memory.get('selected'), list) else []
     if selected:
@@ -582,6 +643,11 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             f"worldVersion={camp.get('sourceWorldVersionId') or packet.get('reusableWorldVersionId') or ''} "
             f"promises={camp.get('promiseCount') or 0}"
         )
+    if packet.get('campaignCommitments'):
+        import json
+        for entry in packet['campaignCommitments']:
+            lines.append('Established commitment/refusal (not proof of execution): ' +
+                         json.dumps(entry, ensure_ascii=False, default=str)[:800])
     pop = packet.get('lastPopulationAct') if isinstance(packet.get('lastPopulationAct'), dict) else {}
     if pop:
         lines.append(

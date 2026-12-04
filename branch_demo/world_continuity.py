@@ -271,9 +271,9 @@ def _sync_npcs(state: dict[str, Any], runtime: dict[str, Any]) -> None:
             'offscreenActionCount': 0,
             'lastOffscreenAction': {},
         }
-        if actor.get('currentLocation'):
-            row['currentLocationName'] = str(actor['currentLocation'])
-            row['currentLocationId'] = location_id(row['currentLocationName'])
+        if actor.get('currentLocation') or actor.get('currentLocationId'):
+            row['currentLocationName'] = str(actor.get('currentLocation') or actor['currentLocationId'])
+            row['currentLocationId'] = str(actor.get('currentLocationId') or location_id(row['currentLocationName']))
             row['presence'] = 'present' if row['currentLocationId'] == current_location_id else 'offscreen'
         row['actorName'] = str(actor.get('name') or row.get('actorName') or '')
         row['agenda'] = _clean(((actor.get('liveControl') or {}).get('agenda') if isinstance(actor.get('liveControl'), dict) else '') or actor.get('policy') or row.get('agenda') or '', 220)
@@ -290,6 +290,7 @@ def _sync_npcs(state: dict[str, Any], runtime: dict[str, Any]) -> None:
                 loc['npcIds'].append(actor_id)
                 loc['npcIds'] = loc['npcIds'][-24:]
         actor['currentLocation'] = str(row.get('currentLocationName') or '')
+        actor['currentLocationId'] = str(row.get('currentLocationId') or '')
         actor['worldContinuity'] = {
             'currentLocationId': str(row.get('currentLocationId') or ''),
             'currentLocationName': str(row.get('currentLocationName') or ''),
