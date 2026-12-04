@@ -42,3 +42,6 @@ jobs:
 
       - name: Integrated narrative play qualification
         run: python -m pytest -q tests/test_integrated_play_57.py
+
+      - name: Authenticated portal and real native receipts
+        run: python -m pytest -q tests/test_portal_play_58.py
