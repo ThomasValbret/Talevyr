@@ -15082,7 +15082,12 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             speaker_type = 'npc' if str(responder.get('type') or '') == 'npc' else 'ai'
             _append_history(state, _history_event(speaker_type, str(responder.get('name') or 'Réponse'), secondary_text, details={'messageClass': 'conversation_response', 'trigger': trigger, 'sourceActorId': str((actor or {}).get('id') or ''), 'responderActorId': str(responder.get('id') or ''), 'responderRole': responder_role, 'providerSource': secondary_source}, source=secondary_source))
             _record_actor_behavior_choice(state, actor=responder, text=secondary_text, action_kind='conversation', source='conversation_response')
-            _record_npc_runtime_interaction(state, actor_id=str((actor or {}).get('id') or ''), target_actor_id=str(responder.get('id') or ''), text=text, reason='conversation_response')
+            # The addressed NPC already observed this utterance before generation.
+            # Do not count the same player's words again when the reply is delivered.
+            addressed_id = str((player_intent or {}).get('addressedToActorId') or (player_intent or {}).get('targetActorId') or '')
+            if trigger != 'message_submit' or addressed_id != str(responder.get('id') or ''):
+                social_reason = 'conversation_response' if str((player_intent or {}).get('privacyMode') or 'public') in {'public', 'shared', 'table'} else 'conversation_response:private_exchange'
+                _record_npc_runtime_interaction(state, actor_id=str((actor or {}).get('id') or ''), target_actor_id=str(responder.get('id') or ''), text=text, reason=social_reason)
         # Additional named recipients (collective address) get their own role contexts.
         # Explicit multi-address raises the speaker budget for this beat even when the
         # default scene policy keeps maxVisibleSpeakers at 1.
@@ -15300,7 +15305,8 @@ def _capture_nonmechanical_expression(state: dict[str, Any], *, actor_id: str, t
     event_type = 'ai' if actor_type == 'ai' else 'npc' if actor_type == 'npc' else 'player'
     history_details['actorId'] = actor_id
     _append_history(state, _history_event(event_type, actor_name, text or '[speech]', details=history_details))
-    _record_npc_runtime_interaction(state, actor_id=actor_id, target_actor_id=str(player_intent.get('addressedToActorId') or player_intent.get('targetActorId') or ''), text=text, reason='utterance')
+    social_reason = 'utterance' if str(player_intent.get('privacyMode') or 'public') in {'public', 'shared', 'table'} else 'utterance:private_exchange'
+    _record_npc_runtime_interaction(state, actor_id=actor_id, target_actor_id=str(player_intent.get('addressedToActorId') or player_intent.get('targetActorId') or ''), text=text, reason=social_reason)
     conversation_beat = _append_conversation_reaction(
         state,
         actor=actor,
