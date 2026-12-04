@@ -139,10 +139,10 @@ def _configure_financed(sid,b,context):
 
 @inner.post('/__beta/world-preview')
 async def world_preview(request:Request):
-    from branch_demo.world_library import create_preview
+    from branch_demo.world_library import generate_preview
     body=await request.json();ctx=request.state.beta_context
     if not ctx.get('account'):raise HTTPException(403,'Auteur requis.')
-    try:return create_preview(body['payload'],owner=ctx['account'])
+    try:return generate_preview(body['payload'],owner=ctx['account'])
     except (ValueError,TypeError,KeyError) as exc:raise HTTPException(422,str(exc))
 
 @inner.post('/__beta/world-draft-publish')
