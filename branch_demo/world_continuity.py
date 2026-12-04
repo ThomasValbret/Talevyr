@@ -705,6 +705,10 @@ def _advance_npcs(state: dict[str, Any], runtime: dict[str, Any], *, current_min
     actor_map = {str(row.get('id') or ''): row for row in _npc_rows(state)}
     cadence = _npc_cadence_minutes(state)
     events: list[dict[str, Any]] = []
+    from branch_demo.world_campaign_layers import effective_world_document
+    from branch_demo.causal_societies import resolve_member_autonomous_decision
+    world = effective_world_document(state)
+
     for actor_id, npc in runtime.get('npcs', {}).items():
         if not isinstance(npc, dict) or str(npc.get('lifeStatus') or 'alive') != 'alive':
             continue
@@ -715,7 +719,25 @@ def _advance_npcs(state: dict[str, Any], runtime: dict[str, Any], *, current_min
             kind, summary = _npc_hook_summary(state, actor, npc)
             npc['offscreenActionCount'] = int(npc.get('offscreenActionCount') or 0) + 1
             npc['nextActionAtMinute'] = due + cadence
-            npc['lastOffscreenAction'] = {'kind': kind, 'summary': summary, 'atMinute': due}
+            decision = None
+            if world and actor:
+                decision = resolve_member_autonomous_decision(
+                    state, world, actor_id=str(actor_id),
+                    place_id=str(npc.get('currentLocationId') or ''),
+                    at_minute=due, agenda=str(npc.get('agenda') or ''),
+                    seed=int(state.get('seed') or 0),
+                )
+            if decision:
+                kind = 'institutional_duty'
+                name = str(npc.get('actorName') or actor_id)
+                status = decision['status']
+                if _is_french(state):
+                    summary = f"{name} : décision liée à sa charge ({status}). {decision['motive']}"
+                else:
+                    summary = f"{name}: decision tied to duty ({status}). {decision['motive']}"
+            npc['lastOffscreenAction'] = {'kind': kind, 'summary': summary, 'atMinute': due,
+                                          'decision': deepcopy(decision),
+                                          'effectApplied': bool((decision or {}).get('effectApplied'))}
             influence = _record_influence(
                 runtime,
                 kind='npc_offscreen_action',
@@ -727,9 +749,11 @@ def _advance_npcs(state: dict[str, Any], runtime: dict[str, Any], *, current_min
                 occurred_at_minute=due,
                 visibility='gm_only',
                 source_ref=f"npc:{actor_id}:{npc['offscreenActionCount']}",
-                payload={'hookKind': kind},
+                payload={'hookKind': kind, 'decisionId': (decision or {}).get('id'),
+                         'effectApplied': bool((decision or {}).get('effectApplied'))},
             )
-            event = {'kind': 'npc_offscreen_action', 'summary': summary, 'actorId': str(actor_id), 'atMinute': due, 'influenceId': influence['id'], 'visibility': 'gm_only'}
+            event = {'kind': 'npc_offscreen_action', 'summary': summary, 'actorId': str(actor_id), 'atMinute': due, 'influenceId': influence['id'], 'visibility': 'gm_only',
+                     'decision': deepcopy(decision)}
             events.append(event)
             append_canonical_event(
                 state,
@@ -739,7 +763,8 @@ def _advance_npcs(state: dict[str, Any], runtime: dict[str, Any], *, current_min
                 visibility='gm_only',
                 source='world_continuity_time_advance',
                 canonicality='background_world_event',
-                details={'worldMinute': due, 'hookKind': kind, 'locationId': str(npc.get('currentLocationId') or '')},
+                details={'worldMinute': due, 'hookKind': kind, 'locationId': str(npc.get('currentLocationId') or ''),
+                         'decisionId': (decision or {}).get('id'), 'practiceShiftId': (decision or {}).get('practiceShiftId')},
             )
             runtime['stats']['npcOffscreenActions'] = int(runtime['stats'].get('npcOffscreenActions') or 0) + 1
             due = npc['nextActionAtMinute']
