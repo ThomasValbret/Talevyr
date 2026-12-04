@@ -15044,7 +15044,7 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             "Return at most 60 words of spoken dialogue; a brief question is allowed when needed. No narration, no stage directions, no JSON."
         )
         npc_retry = npc_prompt + '\nReturn only one short spoken line in character.'
-        responder_ctx = build_role_context(state, role=responder_role, actor=responder, query=text)
+        responder_ctx = build_role_context(state, role=responder_role, actor=responder, query=text, counterpart_actor_id=str((actor or {}).get('id') or ''))
         npc_prompt += '\n' + format_role_context_for_prompt(responder_ctx)
         npc_system = _actor_specific_prompt_kit(state, responder, role=responder_role) or role_system_prompt(state, responder_role, actor=responder) or system_prompt
         npc_result = _role_conversation_line_if_available(state, role=responder_role, system_prompt=npc_system, user_prompt=npc_prompt, retry_prompt=npc_retry + '\nGive a fresh answer grounded in this exchange; do not copy a prior reply.', previous_lines=previous_lines)
@@ -15102,7 +15102,7 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             if not isinstance(extra, dict) or str(extra.get('type') or '') not in {'npc', 'ai'}:
                 continue
             extra_role = 'npc_director' if str(extra.get('type') or '') == 'npc' else 'companion_director'
-            extra_ctx = build_role_context(state, role=extra_role, actor=extra, query=text)
+            extra_ctx = build_role_context(state, role=extra_role, actor=extra, query=text, counterpart_actor_id=str((actor or {}).get('id') or ''))
             extra_prompt = (
                 f"You are writing one short in-character response for {extra.get('name')} ({extra.get('role') or extra.get('type')}).\n"
                 f"They are one of several people addressed by {actor_name}: {text or '[conversation continuation]'}\n"
