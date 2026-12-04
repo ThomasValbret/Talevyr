@@ -299,18 +299,15 @@ def auto_step(session_id):
         return {'sessionId': session_id, 'advanced': False}
     turn = e._runtime_turn_state(state)
     if e._scene_flow_mode(state.get('scene')) == 'free' and not e._reaction_window_from_turn_state(turn).get('open'):
-        location = _actor_locus(state, {})
-        candidates = [a for bucket in ('aiPlayers', 'npcs') for a in state.get('actors', {}).get(bucket, [])
-                      if a.get('type') in ('ai', 'npc') and _actor_locus(state, a) == location
-                      and (a.get('worldContinuity') or {}).get('lifeStatus') != 'dead'
-                      and 'dead' not in {str(v).casefold() for v in a.get('conditions') or []}]
+        candidates = _initiative_candidates(state, turn)
         if not candidates:
             return {'sessionId': session_id, 'advanced': False}
-        if candidates:
-            index = int(pacing.get('aiCursor', 0)) % len(candidates)
-            if not focus_actor(state, candidates[index]['id']):
-                return {'sessionId': session_id, 'advanced': False}
-            pacing['aiCursor'] = index + 1
+        chosen = candidates[0]
+        if not focus_actor(state, chosen['id']):
+            return {'sessionId': session_id, 'advanced': False}
+        pacing['aiCursor'] = int(pacing.get('aiCursor', 0)) + 1
+        pacing['lastInitiativeActorId'] = chosen['id']
+        pacing['lastInitiativeReason'] = 'eligible_local_character'
     actor = e._get_actor_by_id(state, state.get('runtimeTurnState', {}).get('activeActorId', '')) or {}
     if actor.get('type') not in ('ai', 'npc'):
         return {'sessionId': session_id, 'advanced': False}
@@ -369,6 +366,35 @@ def _actor_locus(state, actor):
     return raw
 
 
+def _initiative_candidates(state, turn):
+    """Eligible local actors; prefer an addressed character, then rotate fairly."""
+    location = _actor_locus(state, {})
+    allowed = set(turn.get('turnOrder') or [])
+    candidates = [a for bucket in ('aiPlayers', 'npcs')
+                  for a in (state.get('actors') or {}).get(bucket, [])
+                  if a.get('id') in allowed and a.get('type') in ('ai', 'npc')
+                  and _actor_locus(state, a) == location
+                  and (a.get('worldContinuity') or {}).get('lifeStatus') != 'dead'
+                  and 'dead' not in {str(v).casefold() for v in a.get('conditions') or []}]
+    if not candidates:
+        return []
+    pacing = state.get('tablePacing') or {}
+    index = int(pacing.get('aiCursor', 0)) % len(candidates)
+    ordered = candidates[index:] + candidates[:index]
+    humans = {a.get('id') for a in (state.get('actors') or {}).get('humans', [])}
+    last = next((row for row in reversed(state.get('history') or [])
+                 if row.get('type') == 'player'
+                 and (row.get('details') or {}).get('actorId') in humans
+                 and row.get('visibility', 'shared') == 'shared'), {})
+    details = last.get('details') or {}
+    target = details.get('addressedToActorId') or details.get('targetActorId')
+    # No extra speech merely because a character was named: the existing
+    # consumed-beat and typing gates still apply in auto_step.
+    if target:
+        ordered.sort(key=lambda actor: actor['id'] != target)
+    return ordered
+
+
 def hearers(state, actor_id):
     speaker = api()._get_actor_by_id(state, actor_id) or {}
     if not speaker:
@@ -401,6 +427,10 @@ def auto_may_run(session_id):
     if api()._scene_flow_mode(state.get('scene'))!='free':
         actor=api()._get_actor_by_id(state,state.get('scene',{}).get('activeActorId','')) or {}
         if actor.get('type') not in ('ai','npc'):return False
+    else:
+        turn = api()._runtime_turn_state(state)
+        if not api()._reaction_window_from_turn_state(turn).get('open') and not _initiative_candidates(state, turn):
+            return False
     return True
 
 
