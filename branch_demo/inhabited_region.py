@@ -1781,7 +1781,7 @@ def record_population_interaction(
         'recipients': [str(r) for r in (recipients or []) if str(r)],
     }
     notes.append(entry)
-    row[bucket] = notes[-12:]
+    row[bucket] = notes  # Durable played facts; prompt projections may be bounded.
     by_id[str(character_id)] = row
     from branch_demo.world_campaign_layers import sync_population_continuity_into_campaign
     sync_population_continuity_into_campaign(state)
