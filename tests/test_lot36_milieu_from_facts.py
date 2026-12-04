@@ -828,12 +828,29 @@ def test_public_path_prep_open_seek_demarche_save(monkeypatch):
     assert scene.get('status') in {'active', 'ready', 'open', 'in_play'} or scene.get('locationId') or scene.get('location'), scene
 
     p1, p2 = players[0], players[1]
+    assert p1['actorId'] != p2['actorId']
+    # Each seat has independent authority, including while another player types.
+    from branch_demo import table_round
+    before_spoof = authority_snapshot(sid)['revision']
+    spoof = _play_action(client, sid, p1['token'], p2['actorId'],
+                         'Je prends la parole.', command_id='lot57-spoof')
+    assert spoof.status_code == 403, spoof.text
+    assert authority_snapshot(sid)['revision'] == before_spoof
+    activity = client.post(
+        f'/api/play/sessions/{sid}/round/activity',
+        json={'actorId': p2['actorId'], 'typing': True},
+        headers={'X-Table-Capability': p2['token']},
+    )
+    assert activity.status_code == 200, activity.text
+    assert table_round.blocked_by_human(sid)
+    assert not table_round.auto_may_run(sid)
     r_seek = _play_action(
         client, sid, p1['token'], p1['actorId'],
         'Je cherche quelqu’un qui connaît la vie locale ici.',
         command_id='lot36-p1-seek',
     )
     assert r_seek.status_code == 200, r_seek.text
+    # Human input is not blocked by another human's typing lease.
     st = engine._load_session_state(sid)
     pop_seek = st.get('lastPopulationAct') or {}
     assert pop_seek.get('kind') == 'seek_contact' or pop_seek.get('outcome')
@@ -937,6 +954,10 @@ def test_public_path_prep_open_seek_demarche_save(monkeypatch):
         }, ensure_ascii=False, indent=2), encoding='utf-8')
         pytest.fail(f'next-scenario failed: {next_sc.status_code} {next_sc.text[:400]}')
     assert next_sc.status_code == 200
+    after_next = engine._load_session_state(a2_sid)
+    assert world_content_fingerprint(ensure_world_prep_store(after_next)['reusableWorld']) == fp_before
+    assert (after_next.get('campaignContinuity') or {}).get('campaignId') == (st_loaded.get('campaignContinuity') or {}).get('campaignId')
+    assert {a['id'] for a in after_next['actors']['humans']} == {a['id'] for a in st_loaded['actors']['humans']}
 
     # B reuses same reference world id/seed; A overlays must not appear.
     created_b = _bootstrap_public(client, seed=SEED, campaign_name='Lot36 B', world_id='voidfront_transhuman')

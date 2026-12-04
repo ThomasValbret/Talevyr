@@ -39,3 +39,6 @@ jobs:
 
       - name: Narrative agency and campaign memory
         run: python -m pytest -q tests/test_narrative_agency_56.py
+
+      - name: Integrated narrative play qualification
+        run: python -m pytest -q tests/test_integrated_play_57.py
