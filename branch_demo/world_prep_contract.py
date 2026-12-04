@@ -3811,6 +3811,22 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
     store = ensure_world_prep_store(state)
     plan = store.get('plan') if isinstance(store.get('plan'), dict) else empty_artifact_plan()
     steps = plan.setdefault('steps', {})
+    from branch_demo.world_library import published_world_from_state
+    published = published_world_from_state(state)
+    if published is not None and not isinstance(store.get('reusableWorld'), dict):
+        from branch_demo.world_campaign_layers import seal_reusable_world
+        plan['extent'] = str(published.get('extent') or 'medium')
+        plan['genre'] = str(published.get('genre') or (published.get('constraints') or {}).get('genre') or 'unspecified')
+        readiness = world_readiness(published, extent=plan['extent'])
+        if not readiness['ready']:
+            return {'worldReady': False, 'readiness': readiness}
+        for step_id in ('choices_constraints','physical_world','history_societies','establishments_characters','present_state'):
+            _accept_step(plan, step_id, {'worldId': published.get('worldId'), 'source': 'published_world',
+                'worldDocument': published} if step_id == 'present_state' else
+                {'worldId': published.get('worldId'), 'source': 'published_world'})
+        store['plan'] = plan
+        seal_reusable_world(state, published)
+        store = ensure_world_prep_store(state)
     # Resume: never rebuild over a sealed reusable world (historical algorithm stamps stay).
     present = steps.get('present_state') if isinstance(steps.get('present_state'), dict) else {}
     sealed = (
@@ -3831,7 +3847,10 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
         region = world_doc.get('playableRegion') if isinstance(world_doc.get('playableRegion'), dict) else {}
         inhabited = world_doc.get('inhabitedRegion') if isinstance(world_doc.get('inhabitedRegion'), dict) else {}
         # Only fill missing playable attachment; never regenerate a ready inhabited region.
-        if not region.get('ready') and not inhabited.get('ready'):
+        if published is not None:
+            # Publication is immutable, never regenerate the accepted baseline.
+            pass
+        elif not region.get('ready') and not inhabited.get('ready'):
             world_doc = attach_playable_region_to_world(
                 world_doc, seed=seed or int(state.get('seed') or 0),
             )
@@ -3858,7 +3877,9 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
             store['acceptedWorld'] = deepcopy(world_doc)
             store['updatedAt'] = _utc()
             state['worldPrep'] = store
-        ensure_campaign_continuity(state, seed=seed or int(state.get('seed') or 0))
+        cfg = state.get('config') or {}
+        if not cfg.get('worldWorkshop'):
+            ensure_campaign_continuity(state, mode=cfg.get('campaignMode') or 'autonomous_scenario', campaign_name=cfg.get('campaignName') or '', seed=seed or int(state.get('seed') or 0))
         ready = world_readiness(world_doc, extent=str(plan.get('extent') or 'medium'))
         return {
             'worldReady': ready['ready'],
@@ -3928,12 +3949,13 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
         cfg = state.get('config') if isinstance(state.get('config'), dict) else {}
         if str(cfg.get('campaignMode') or '').casefold() == 'campaign' or str(cfg.get('campaignId') or '').strip():
             mode = 'campaign'
-        ensure_campaign_continuity(
-            state,
-            mode=mode,
-            campaign_name=str(cfg.get('campaignName') or ''),
-            seed=seed or int(state.get('seed') or 0),
-        )
+        if not cfg.get('worldWorkshop'):
+            ensure_campaign_continuity(
+                state,
+                mode=mode,
+                campaign_name=str(cfg.get('campaignName') or ''),
+                seed=seed or int(state.get('seed') or 0),
+            )
     else:
         store['acceptedWorld'] = None
         seal_info = None

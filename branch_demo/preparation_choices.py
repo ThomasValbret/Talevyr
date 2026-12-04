@@ -40,6 +40,10 @@ def finish_vote(state, category):
     cfg = state['config']; language = cfg.get('language', 'fr')
     previous_frame=deepcopy(state.get('campaignFrame') or {})
     intent=cfg.get('launchIntent') or e.normalize_launch_intent(cfg)
+    if 'world' in enabled and lobby.get('votes', {}).get('world'):
+        intent=e.normalize_launch_intent({'gameTypes': intent.get('gameTypes'), 'scenarioMode': cfg.get('scenarioMode'), 'generationCostPolicy': cfg.get('generationCostPolicy'), 'humanPlayers': cfg.get('humanPlayers'), 'aiPlayers': cfg.get('aiPlayers'), '_explicitFields': []}, pack=world)
+        cfg['launchIntent']=deepcopy(intent)
+        state.setdefault('meta', {})['launchIntent']=deepcopy(intent)
     if previous_frame:
         from branch_demo.campaign_frame import default_pack
         for name in ('cast','scenario'):

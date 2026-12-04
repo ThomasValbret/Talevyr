@@ -57,6 +57,7 @@ class PackRecord:
             'ruleContractId': str(game.get('ruleContractId') or ''),
             'archetypes': list(char_opts.get('archetypes') or []),
             'builtin': not bool(self.raw.get('_userLibrary')),
+            **({'worldVersionId': (game.get('publishedWorld') or {}).get('versionId'), 'publicationKind': 'sealed_world'} if isinstance(game.get('publishedWorld'), dict) else {}),
         }
 
 
@@ -423,6 +424,8 @@ def save_user_pack(kind_plural: str, payload: dict[str, Any]) -> dict[str, Any]:
     title = str(payload.get('title') or f'Custom {singular.title()}').strip() or f'Custom {singular.title()}'
     requested_id = _sanitize_library_id(str(payload.get('id') or title))
     fallback_id = requested_id if requested_id.startswith('user_') else f'user_{requested_id}'
+    if kind_plural == 'worlds' and fallback_id.startswith(('user_worldv_', 'user_worlddraft_')):
+        raise ValueError('Une version publiée du Studio est immuable; publiez une nouvelle version.')
     payload = {**payload, 'id': fallback_id}
     record = build_inline_pack(singular, payload, fallback_id=fallback_id, fallback_title=title)
     if record is None:

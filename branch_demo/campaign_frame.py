@@ -40,7 +40,7 @@ def accepted(config, intent, world, rules, cast, scenario, scene, actors):
                           'aliases':[a for a in aliases.get(name, []) if isinstance(a,str)]})
     return {'version':1, 'choices':deepcopy(intent),
             'modeSource':'explicit' if 'scenarioMode' in explicit else 'default_library',
-            'components':{k:{'id':p.id,'title':p.title,'source':'explicit' if config.get(k+'Id') or isinstance(config.get('custom'+k.title()),dict) else ('procedural' if p.id.startswith('generated_') else 'compatible_default')} for k,p in packs.items()},
+            'components':{k:{'id':p.id,'title':p.title,'source':'random' if (config.get('selectionModes') or {}).get(k)=='random' else 'explicit' if config.get(k+'Id') or isinstance(config.get('custom'+k.title()),dict) else ('procedural' if p.id.startswith('generated_') else 'compatible_default')} for k,p in packs.items()},
             'locations':locations, 'sceneLocationId':location_id(scene['location']),
             'characterDefaults':{a['id']:{'roleId':(a.get('characterBuild') or {}).get('roleId'), 'source':'explicit_template' if a['id'] in config.get('_authoredActorIds',[]) else 'generated_default_confirm_in_lobby'} for a in actors.get('humans',[])}}
 
