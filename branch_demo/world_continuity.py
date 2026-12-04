@@ -591,8 +591,11 @@ def _record_influence(
     persistence: str = 'session',
     source_ref: str = '',
     payload: dict[str, Any] | None = None,
+    occurred_at_minute: int | None = None,
 ) -> dict[str, Any]:
     now = int(((runtime.get('clock') or {}).get('elapsedMinutes') or 0))
+    if occurred_at_minute is not None:
+        now = int(occurred_at_minute)
     influence_id = f"influence_{_hash('|'.join([kind, summary, origin_location_id, target_location_id, actor_id, source_ref, str(now)]), 18)}"
     row = {
         'id': influence_id,
@@ -623,12 +626,12 @@ def _advance_fronts(state: dict[str, Any], runtime: dict[str, Any], *, previous_
     for front in runtime.get('fronts', {}).values():
         if not isinstance(front, dict) or str(front.get('status') or 'active') != 'active':
             continue
-        advances = 0
-        while int(front.get('nextAdvanceAtMinute') or 0) <= current_minute and advances < 2:
-            advances += 1
+        while (str(front.get('status') or 'active') == 'active'
+               and int(front.get('nextAdvanceAtMinute') or 0) <= current_minute):
             front['progress'] = min(6, int(front.get('progress') or 0) + 1)
             front['advanceCount'] = int(front.get('advanceCount') or 0) + 1
-            front['lastAdvancedAtMinute'] = int(front.get('nextAdvanceAtMinute') or current_minute)
+            front['lastAdvancedAtMinute'] = int(front.get('nextAdvanceAtMinute') or 0)
+            occurred = front['lastAdvancedAtMinute']
             front['nextAdvanceAtMinute'] = int(front['lastAdvancedAtMinute']) + max(60, int(front.get('cadenceMinutes') or 480))
             if int(front.get('progress') or 0) >= 6:
                 front['status'] = 'escalated'
@@ -641,7 +644,8 @@ def _advance_fronts(state: dict[str, Any], runtime: dict[str, Any], *, previous_
                 kind='front_offscreen_progress',
                 summary=summary,
                 target_location_id=str(((runtime.get('currentScene') or {}).get('locationId') or '')),
-                due_at_minute=current_minute,
+                due_at_minute=occurred,
+                occurred_at_minute=occurred,
                 visibility='gm_only',
                 source_ref=str(front.get('frontId') or ''),
                 payload={'frontId': str(front.get('frontId') or ''), 'progress': int(front.get('progress') or 0)},
@@ -652,7 +656,7 @@ def _advance_fronts(state: dict[str, Any], runtime: dict[str, Any], *, previous_
                 'summary': summary,
                 'frontId': str(front.get('frontId') or ''),
                 'progress': int(front.get('progress') or 0),
-                'atMinute': current_minute,
+                'atMinute': occurred,
                 'visibility': 'gm_only',
             }
             events.append(event)
@@ -663,7 +667,7 @@ def _advance_fronts(state: dict[str, Any], runtime: dict[str, Any], *, previous_
                 visibility='gm_only',
                 source='world_continuity_time_advance',
                 canonicality='background_world_event',
-                details={'frontId': event['frontId'], 'progress': event['progress'], 'worldMinute': current_minute},
+                details={'frontId': event['frontId'], 'progress': event['progress'], 'worldMinute': occurred},
             )
             runtime['stats']['frontAdvances'] = int(runtime['stats'].get('frontAdvances') or 0) + 1
     return events
@@ -704,38 +708,41 @@ def _advance_npcs(state: dict[str, Any], runtime: dict[str, Any], *, current_min
     for actor_id, npc in runtime.get('npcs', {}).items():
         if not isinstance(npc, dict) or str(npc.get('lifeStatus') or 'alive') != 'alive':
             continue
-        if int(npc.get('nextActionAtMinute') or 0) > current_minute:
-            continue
         actor = actor_map.get(str(actor_id)) or {}
-        kind, summary = _npc_hook_summary(state, actor, npc)
-        npc['offscreenActionCount'] = int(npc.get('offscreenActionCount') or 0) + 1
-        npc['nextActionAtMinute'] = current_minute + cadence
-        npc['lastOffscreenAction'] = {'kind': kind, 'summary': summary, 'atMinute': current_minute}
-        influence = _record_influence(
-            runtime,
-            kind='npc_offscreen_action',
-            summary=summary,
-            origin_location_id=str(npc.get('currentLocationId') or ''),
-            target_location_id=str(npc.get('currentLocationId') or ''),
-            actor_id=str(actor_id),
-            due_at_minute=current_minute,
-            visibility='gm_only',
-            source_ref=f"npc:{actor_id}:{npc['offscreenActionCount']}",
-            payload={'hookKind': kind},
-        )
-        event = {'kind': 'npc_offscreen_action', 'summary': summary, 'actorId': str(actor_id), 'atMinute': current_minute, 'influenceId': influence['id'], 'visibility': 'gm_only'}
-        events.append(event)
-        append_canonical_event(
-            state,
-            kind='npc_offscreen_action',
-            summary=summary,
-            actor_id=str(actor_id),
-            visibility='gm_only',
-            source='world_continuity_time_advance',
-            canonicality='background_world_event',
-            details={'worldMinute': current_minute, 'hookKind': kind, 'locationId': str(npc.get('currentLocationId') or '')},
-        )
-        runtime['stats']['npcOffscreenActions'] = int(runtime['stats'].get('npcOffscreenActions') or 0) + 1
+        # Legacy entries without a schedule start at this boundary, not minute zero.
+        due = int(npc.get('nextActionAtMinute') if npc.get('nextActionAtMinute') is not None else current_minute)
+        while due <= current_minute:
+            kind, summary = _npc_hook_summary(state, actor, npc)
+            npc['offscreenActionCount'] = int(npc.get('offscreenActionCount') or 0) + 1
+            npc['nextActionAtMinute'] = due + cadence
+            npc['lastOffscreenAction'] = {'kind': kind, 'summary': summary, 'atMinute': due}
+            influence = _record_influence(
+                runtime,
+                kind='npc_offscreen_action',
+                summary=summary,
+                origin_location_id=str(npc.get('currentLocationId') or ''),
+                target_location_id=str(npc.get('currentLocationId') or ''),
+                actor_id=str(actor_id),
+                due_at_minute=due,
+                occurred_at_minute=due,
+                visibility='gm_only',
+                source_ref=f"npc:{actor_id}:{npc['offscreenActionCount']}",
+                payload={'hookKind': kind},
+            )
+            event = {'kind': 'npc_offscreen_action', 'summary': summary, 'actorId': str(actor_id), 'atMinute': due, 'influenceId': influence['id'], 'visibility': 'gm_only'}
+            events.append(event)
+            append_canonical_event(
+                state,
+                kind='npc_offscreen_action',
+                summary=summary,
+                actor_id=str(actor_id),
+                visibility='gm_only',
+                source='world_continuity_time_advance',
+                canonicality='background_world_event',
+                details={'worldMinute': due, 'hookKind': kind, 'locationId': str(npc.get('currentLocationId') or '')},
+            )
+            runtime['stats']['npcOffscreenActions'] = int(runtime['stats'].get('npcOffscreenActions') or 0) + 1
+            due = npc['nextActionAtMinute']
     return events
 
 
