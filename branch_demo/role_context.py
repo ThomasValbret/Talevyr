@@ -277,6 +277,27 @@ def _relevant_world_rows(rows, query, location_id='', limit=8):
     return [deepcopy(row) for _, _, row in ranked[:limit]]
 
 
+def _campaign_commitment_rows(state, query, *, actor_id='', gm=False, limit=6):
+    """Project durable commitments without exposing another actor's private exchanges."""
+    continuity = state.get('campaignContinuity') or {}
+    population = continuity.get('populationContinuity') or state.get('populationContinuity') or {}
+    rows = []
+    for owner, person in (population.get('byCharacterId') or {}).items():
+        if not isinstance(person, dict):
+            continue
+        for kind in ('promises', 'refusals'):
+            for entry in person.get(kind) or []:
+                if not isinstance(entry, dict):
+                    continue
+                # Non-GM readers receive only records indexed under their own identity.
+                # Other people's private commitments must not be inferred from proximity.
+                if not gm and (not actor_id or str(owner) != actor_id):
+                    continue
+                rows.append({'characterId': str(owner), 'name': person.get('characterName') or person.get('name'),
+                             'kind': kind, 'record': deepcopy(entry)})
+    return _relevant_world_rows(rows, query, limit=limit) or rows[-limit:]
+
+
 def build_role_context(
     state: dict[str, Any],
     *,
@@ -403,6 +424,8 @@ def build_role_context(
                             if isinstance(row, dict)
                         ),
                     }
+                    if role_name == 'gm_presenter':
+                        packet['campaignCommitments'] = _campaign_commitment_rows(state, query, gm=True)
                     packet['sources'].append('campaignContinuity')
                 if reusable_world_document(state):
                     packet['sources'].append('worldPrep.reusableWorld')
@@ -472,6 +495,7 @@ def build_role_context(
                 'lastAction': deepcopy(own_runtime.get('lastOffscreenAction') or {}),
                 'nextActionAtMinute': own_runtime.get('nextActionAtMinute'),
             }
+        packet['campaignCommitments'] = _campaign_commitment_rows(state, query, actor_id=own_id)
         packet['knowledgeBoundary'] = 'actor_visible_only'
         packet['sources'].extend(['actor.private', 'scene.public'])
     elif role_name == 'perception_dispatcher':
@@ -613,6 +637,11 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             f"worldVersion={camp.get('sourceWorldVersionId') or packet.get('reusableWorldVersionId') or ''} "
             f"promises={camp.get('promiseCount') or 0}"
         )
+    if packet.get('campaignCommitments'):
+        import json
+        for entry in packet['campaignCommitments']:
+            lines.append('Established commitment/refusal (not proof of execution): ' +
+                         json.dumps(entry, ensure_ascii=False, default=str)[:800])
     pop = packet.get('lastPopulationAct') if isinstance(packet.get('lastPopulationAct'), dict) else {}
     if pop:
         lines.append(
