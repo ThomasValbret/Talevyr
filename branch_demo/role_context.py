@@ -301,7 +301,19 @@ def _campaign_commitment_rows(state, query, *, actor_id='', gm=False, limit=6):
                         continue
                 rows.append({'characterId': str(owner), 'name': person.get('characterName') or person.get('name'),
                              'kind': kind, 'record': deepcopy(entry)})
-    return _relevant_world_rows(rows, query, limit=limit) or rows[-limit:]
+    # Explicit recall ("our agreement", "what did we promise?") often contains
+    # no words from the actual commitment. Prefer the speaker's own exchanges
+    # to unrelated public entries before imposing the fallback budget.
+    relevant = _relevant_world_rows(rows, query, limit=limit)
+    if relevant:
+        return relevant
+    own = [row for row in rows if actor_id and (
+        row['characterId'] == actor_id
+        or str(row['record'].get('towardActorId') or '') == actor_id
+        or actor_id in (row['record'].get('recipients') or [])
+    )]
+    others = [row for row in rows if row not in own]
+    return (list(reversed(own)) + list(reversed(others)))[:limit]
 
 
 def build_role_context(
@@ -430,8 +442,6 @@ def build_role_context(
                             if isinstance(row, dict)
                         ),
                     }
-                    if role_name == 'gm_presenter':
-                        packet['campaignCommitments'] = _campaign_commitment_rows(state, query, gm=True)
                     packet['sources'].append('campaignContinuity')
                 if reusable_world_document(state):
                     packet['sources'].append('worldPrep.reusableWorld')
@@ -471,6 +481,16 @@ def build_role_context(
         except Exception:
             packet['regionKnowledge'] = {'hasWitnessFact': False, 'fact': None, 'link': None, 'status': 'retrieval_failed'}
             packet['sources'].append('worldPrep.witnessFact.retrieval_failed')
+    if role_name == 'gm_presenter':
+        # The public presentation request is scoped to the current speaker.
+        # GM-only planning without a speaker retains the broader ledger.
+        speaker_id = str((actor or {}).get('id') or '')
+        packet['campaignCommitments'] = _campaign_commitment_rows(
+            state, query, actor_id=speaker_id, gm=not speaker_id,
+        )
+        if packet['campaignCommitments']:
+            packet['sources'].append('campaignCommitments')
+        packet['commitmentAudience'] = 'speaker_scoped' if speaker_id else 'gm_only'
     if role_name in {'npc_director', 'companion_director', 'perception_dispatcher', 'gm_presenter'}:
         memory = _select_actor_memories(state, actor=actor, query=query, role=role_name)
         packet['memory'] = memory
@@ -645,6 +665,12 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
         )
     if packet.get('campaignCommitments'):
         import json
+        lines.append(
+            'Commitment ledger: distinguish the original terms, the party who promised, '
+            'conditions and actual execution. Recall existing terms without asking for '
+            'acceptance again. Private entries are not public dialogue; disclose only '
+            'to entitled listeners. Do not invent completion or expand obligations.'
+        )
         for entry in packet['campaignCommitments']:
             lines.append('Established commitment/refusal (not proof of execution): ' +
                          json.dumps(entry, ensure_ascii=False, default=str)[:800])
