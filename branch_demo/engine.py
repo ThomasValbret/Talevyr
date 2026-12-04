@@ -4885,15 +4885,13 @@ def _apply_provider_npc_cast_branch(state: dict[str, Any]) -> dict[str, Any]:
     actors = state.get('actors') if isinstance(state.get('actors'), dict) else {}
     npcs = [deepcopy(row) for row in (actors.get('npcs') or []) if isinstance(row, dict)]
     by_id = {str(row.get('id') or ''): idx for idx, row in enumerate(npcs)}
-    by_name = {str(row.get('name') or '').strip().lower(): idx for idx, row in enumerate(npcs) if str(row.get('name') or '').strip()}
-    for index, update in enumerate(provider_cast.get('npcUpdates') or []):
-        target = by_id.get(str(update.get('id') or ''))
-        if target is None:
-            target = by_name.get(str(update.get('name') or '').strip().lower())
-        if target is None and index < len(npcs):
-            target = index
+    from branch_demo.world_prep_contract import _match_cast_update_target
+    for update in provider_cast.get('npcUpdates') or []:
+        target_row, match = _match_cast_update_target(npcs, update)
+        target = by_id.get(str((target_row or {}).get('id') or ''))
         if target is None or target >= len(npcs):
             continue
+        update['id'] = str(npcs[target]['id'])
         row = npcs[target]
         if state.get('config', {}).get('scenarioMode') == 'generate' and update.get('name') and len(update['name']) <= 80:
             from branch_demo.play_contracts import rename_prepared_npc
@@ -4930,6 +4928,8 @@ def _apply_provider_npc_cast_branch(state: dict[str, Any]) -> dict[str, Any]:
         }
         if importance in {'ordinary', 'figure'}:
             new_row['ordinaryNpc'] = {'version': 'ordinary_npc_v1', 'provisional': True, 'functionInScene': str(created.get('role') or ''), 'simulationTier': 'figure', 'source': 'provider_npc_cast'}
+        # Use the same server-minted identity in the roster and accepted draft.
+        created['id'] = new_row['id']
         npcs.append(new_row)
     actors['npcs'] = npcs
     state['actors'] = actors

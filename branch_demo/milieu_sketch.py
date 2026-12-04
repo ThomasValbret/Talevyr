@@ -671,16 +671,23 @@ def build_milieu_sketch(
         and _normalize_physical_id(str(authored.get('physicalEnvironment'))) != kind
     ):
         facts = dict(facts)
+        # Only invalidate obsolete provisional dimensions, not accepted facts.
+        independent = {'requiresResourceController', 'socialOrganisation'}
+        metadata = {'source', 'authorProvided', 'fieldProvenance'}
         kept = {
-            k: authored[k] for k in ('requiresResourceController', 'socialOrganisation', 'fieldProvenance')
-            if k in authored
+            k: v for k, v in authored.items()
+            if k not in metadata and (
+                k in independent or _field_tier(authored, k) in {'author', 'accepted_foundry'}
+            )
+        }
+        provenance_rows = authored.get('fieldProvenance')
+        provenance_rows = provenance_rows if isinstance(provenance_rows, dict) else {}
+        kept['fieldProvenance'] = {
+            k: {**(provenance_rows.get(k) if isinstance(provenance_rows.get(k), dict) else {}),
+                'tier': _field_tier(authored, k)}
+            for k in kept
         }
         kept['source'] = 'world_studio_milieu_hints_overridden_by_place_facts'
-        if 'fieldProvenance' in kept and isinstance(kept['fieldProvenance'], dict):
-            kept['fieldProvenance'] = {
-                k: v for k, v in kept['fieldProvenance'].items()
-                if k in {'requiresResourceController', 'socialOrganisation'}
-            }
         facts['authoredMilieu'] = kept
         authored = facts['authoredMilieu']
     social = social_organisation(facts, physical)
