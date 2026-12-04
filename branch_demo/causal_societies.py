@@ -1726,6 +1726,78 @@ def apply_initiative_institutional_effect(
     }
 
 
+def resolve_member_autonomous_decision(
+    state: dict[str, Any], world_doc: dict[str, Any], *,
+    actor_id: str, place_id: str, at_minute: int,
+    agenda: str = '', seed: int = 0,
+) -> dict[str, Any] | None:
+    """Resolve a bounded institutional choice from an accepted member's own duties.
+
+    No name matching, no authority inferred from a title, no fabricated resources.
+    A routine that only observes or consults must not rewrite a practice.
+    """
+    doc = causal_societies_document(world_doc) or {}
+    if not doc.get('ready') or not actor_id or not place_id:
+        return None
+    community = next((c for c in doc.get('communities') or []
+                      if isinstance(c, dict) and str(c.get('placeId') or '') == place_id
+                      and _actor_position_in_community(c, actor_id)), None)
+    if community is None:
+        return None
+    member = next(m for m in community['members'] if str(m.get('id') or '') == actor_id)
+    cmd = f"npc-duty:{actor_id}:{community['id']}:{int(at_minute)}"
+    overlay = _campaign_societies_overlay(state)
+    decisions = overlay.setdefault('npcDecisions', [])
+    prior = next((row for row in decisions if row.get('commandId') == cmd), None)
+    if prior:
+        return deepcopy(prior)
+    practice = community.get('practice') or {}
+    position = _actor_position_in_community(community, actor_id)
+    # The accepted member profile supplies both the motive and the feasible verbs.
+    routines = {str(r.get('verb') or '') for r in member.get('routines') or []
+                if isinstance(r, dict) and r.get('practiceId') == practice.get('id')}
+    eligible = [a for a in community.get('actionAffordances') or []
+                if isinstance(a, dict) and a.get('requiresPosition') == position
+                and a.get('verb') in routines and position
+                and a.get('verb') != 'consult_local_knowledge']
+    spec = community.get('initiativeEffect') or {}
+    last = next((row for row in reversed(overlay.get('practiceShifts') or [])
+                 if row.get('practiceId') == practice.get('id') and not row.get('replaced')), {})
+    before = last.get('after') or {'status': 'active', 'allocationRule': practice.get('allocationRule')}
+    target = {'status': spec.get('practiceStatus'), 'allocationRule': spec.get('allocationRule') or practice.get('allocationRule'),
+              'accessModifier': spec.get('accessModifier')}
+    motive = str(member.get('personalObjective') or agenda or practice.get('label') or '')[:400]
+    decision = {
+        'id': stable_id('npcdecision', actor_id, cmd, digest=f'{seed:x}'),
+        'commandId': cmd, 'actorId': actor_id, 'communityId': community['id'],
+        'placeId': place_id, 'atMinute': int(at_minute), 'motive': motive,
+        'position': position, 'practiceId': practice.get('id'), 'before': deepcopy(before),
+        'status': 'deferred', 'reason': 'no_authorized_routine', 'effectApplied': False,
+        'visibility': 'gm_only',
+    }
+    if eligible and motive and all(target.values()):
+        matched = eligible[0]
+        decision['affordanceId'] = matched.get('id')
+        decision['verb'] = matched.get('verb')
+        if all(before.get(k) == v for k, v in target.items()):
+            decision.update(status='maintained', reason='practice_already_matches_duty')
+        else:
+            effect = apply_initiative_institutional_effect(
+                state, world_doc, community=community, matched=matched,
+                actor_id=actor_id, initiative_id=decision['id'], seed=seed, command_id=cmd,
+            )
+            if effect.get('applied'):
+                shift = effect['practiceShift']
+                shift['before'] = deepcopy(before)
+                decision.update(status='applied', reason='authorized_duty',
+                                effectApplied=True, practiceShiftId=shift['id'],
+                                after=deepcopy(shift['after']))
+            else:
+                decision['reason'] = effect.get('reason') or 'refused'
+    decisions.append(deepcopy(decision))
+    return decision
+
+
 def record_unplanned_initiative(
     state: dict[str, Any],
     world_doc: dict[str, Any],
