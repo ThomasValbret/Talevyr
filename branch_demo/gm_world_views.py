@@ -367,6 +367,8 @@ def attach_gm_living_dossier_to_role_packet(
     try:
         dossier = gm_mandate_answers(state, viewer_role='gm')
     except Exception:
+        packet['gmLivingDossierStatus'] = 'retrieval_failed'
+        packet.setdefault('sources', []).append('gmLivingDossier.retrieval_failed')
         return packet
     packet['gmLivingDossier'] = {
         'version': dossier.get('version'),

@@ -358,7 +358,7 @@ def _genre_constraints(
     secrecy: str = '',
     extent: str = '',
 ) -> dict[str, Any]:
-    blueprint = GENRE_BLUEPRINTS.get(genre) or GENRE_BLUEPRINTS.get('fantasy') or {}
+    blueprint = GENRE_BLUEPRINTS.get(genre) or {}
     forbidden = (blueprint.get('forbidden_templates') or {}).get(magic_level) or (blueprint.get('forbidden_templates') or {}).get('medium') or []
     return {
         'genre': genre,
@@ -420,8 +420,8 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
     title = str(record.get('title') or preview.get('title') or 'Untitled world')
     world_id = stable_id('world', title, digest=f'{seed:x}')
     resolved_genre = str(genre or frame.get('genre') or preview.get('genre') or 'unspecified')
-    magic = str(frame.get('magicLevel') or 'medium')
-    tech = str(frame.get('techLevel') or 'iron')
+    magic = str(frame.get('magicLevel') or 'unspecified')
+    tech = str(frame.get('techLevel') or 'unspecified')
     era = str(frame.get('era') or '')
     tone = str(frame.get('tone') or '')
     secrecy = str(frame.get('secrecy') or '')
@@ -449,6 +449,8 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         for key in (
             'physicalEnvironment', 'environment', 'habitat', 'activities', 'relations',
             'dependsOn', 'ordinaryUse', 'resources',
+            'waterLevel', 'hydrology', 'riverAccess', 'pressureStatus',
+            'pressureDifferential', 'crossingInfrastructure',
         ):
             if key in row and row.get(key) not in (None, '', []):
                 place_row[key] = deepcopy(row.get(key)) if isinstance(row.get(key), (dict, list)) else row.get(key)
@@ -465,7 +467,7 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
                     stamped['source'] = 'author'
             authored_routes.append(stamped)
         if authored_routes:
-            place_row['routes'] = authored_routes[:8]
+            place_row['routes'] = authored_routes
         if row.get('resources') and 'resources' not in place_row:
             place_row['resources'] = list(row.get('resources') or [])[:8]
         places.append(place_row)
@@ -678,7 +680,8 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         for key in (
             'physicalEnvironment', 'requiresResourceController', 'socialOrganisation',
             'settlementReason', 'livelihood', 'exchange', 'resourceControl', 'pastEvent',
-            'occupations',
+            'occupations', 'waterLevel', 'hydrology', 'riverAccess',
+            'pressureStatus', 'pressureDifferential', 'crossingInfrastructure',
         ):
             if key in author_milieu and author_milieu[key] not in (None, ''):
                 milieu_facts[key] = deepcopy(author_milieu[key])
@@ -711,6 +714,9 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         if field_prov:
             milieu_facts['fieldProvenance'] = field_prov
         doc['milieuFacts'] = milieu_facts
+    from branch_demo.generation_params import params_from_payload
+    params = game.get('generationParams') or frame_result.get('generationParams') or preview.get('generationParams')
+    doc['generationParams'] = deepcopy(params) if isinstance(params, dict) else params_from_payload(frame)
     if unresolved_place_refs:
         doc['unresolvedPlaceRefs'] = unresolved_place_refs[:24]
     return doc
@@ -2476,7 +2482,7 @@ def _frame_result_from_selected_pack(
     merged_game['frame'] = merged_frame
 
     # Preserve authored fragments (never overwrite with generated copies).
-    for key in ('places', 'locations', 'startingLocations', 'npcs', 'locationAliases', 'hooks', 'sceneTags', 'startingInventory', 'characterOptions'):
+    for key in ('places', 'locations', 'startingLocations', 'npcs', 'locationAliases', 'hooks', 'sceneTags', 'startingInventory', 'characterOptions', 'milieuFacts', 'generationParams'):
         if game.get(key):
             merged_game[key] = deepcopy(game.get(key))
     if game.get('summary'):
@@ -3582,7 +3588,7 @@ def attach_playable_region_to_world(
                 'to': next((p.get('name') for p in (doc.get('places') or []) if str(p.get('id')) == to_id), to_id),
                 **route_stamp,
             })
-            place['routes'] = routes[:6]
+            place['routes'] = routes
         elif pid == to_id:
             routes = [r for r in (place.get('routes') or []) if isinstance(r, dict)]
             routes = [r for r in routes if str(r.get('toPlaceId') or r.get('to') or '') not in {from_id}]
@@ -3591,7 +3597,7 @@ def attach_playable_region_to_world(
                 'to': next((p.get('name') for p in (doc.get('places') or []) if str(p.get('id')) == from_id), from_id),
                 **route_stamp,
             })
-            place['routes'] = routes[:6]
+            place['routes'] = routes
     # Witness-only knowledge: do not broadcast the fact to the whole cast.
     fact = region.get('witnessFact') if isinstance(region.get('witnessFact'), dict) else {}
     witness_id = str(fact.get('knownByCharacterId') or '')
@@ -3602,16 +3608,16 @@ def attach_playable_region_to_world(
             if str(char.get('id') or '') != witness_id:
                 # Strip accidental copies of this fact from other characters.
                 known = [k for k in list(char.get('knownInfo') or []) if str(k) != str(fact.get('text'))]
-                char['knownInfo'] = known[:10]
+                char['knownInfo'] = known
                 continue
             known = list(char.get('knownInfo') or [])
             known.append(str(fact.get('text')))
-            char['knownInfo'] = list(dict.fromkeys(str(x) for x in known if str(x).strip()))[:10]
+            char['knownInfo'] = list(dict.fromkeys(str(x) for x in known if str(x).strip()))
             secrets = list(char.get('secrets') or [])
             reason = str(fact.get('reason') or '').strip()
             if reason:
                 secrets.append(f"Region duty: {reason}")
-            char['secrets'] = list(dict.fromkeys(str(x) for x in secrets if str(x).strip()))[:8]
+            char['secrets'] = list(dict.fromkeys(str(x) for x in secrets if str(x).strip()))
             char['regionLinkId'] = link.get('id')
     doc = normalize_and_validate_place_routes(doc)
     # Lot37 + WorldForge: producers selected from structured facts.

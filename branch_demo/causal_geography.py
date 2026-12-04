@@ -1284,7 +1284,7 @@ def build_causal_geography_network(
     *,
     seed: int = 0,
     force: bool = False,
-    max_pairs: int = 4,
+    max_pairs: int | None = None,
 ) -> dict[str, Any]:
     """Build causal slices for consecutive place pairs; keep primary pair in causalGeography."""
     doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
@@ -1318,7 +1318,10 @@ def build_causal_geography_network(
     routes: list[dict[str, Any]] = []
     primary_geo: dict[str, Any] | None = None
 
-    for i in range(min(max_pairs, len(ordered_ids) - 1)):
+    pair_count = len(ordered_ids) - 1
+    if max_pairs is not None:
+        pair_count = min(max(0, int(max_pairs)), pair_count)
+    for i in range(pair_count):
         pa, pb = ordered_ids[i], ordered_ids[i + 1]
         probe = deepcopy(doc)
         probe = build_causal_geography_for_pair(probe, pa, pb, seed=seed + i * 17, force=True)
@@ -1420,6 +1423,8 @@ def seed_baseline_geography_event(
     }
     geo = deepcopy(geo)
     hist = list(geo.get('baselineHistoricalEvents') or [])
+    if hist:
+        return doc  # baseline history is not a new event on each preparation tick
     hist.append(event)
     geo['baselineHistoricalEvents'] = hist
     doc['causalGeography'] = geo

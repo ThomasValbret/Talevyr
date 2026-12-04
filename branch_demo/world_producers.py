@@ -84,7 +84,7 @@ def producer_catalog() -> list[dict[str, Any]]:
             'inputs': ['world.places.physicalEnvironment|hydrology|pressure*', 'seed'],
             'outputs': ['world.causalGeography'],
             'phenomena': ['hydrological_crossing', 'pressure_barrier'],
-            'limits': ['one_pair_per_document_in_v1'],
+            'limits': ['network_of_consecutive_pairs', 'crossing_runtime_primary_pair'],
             'estimatedCost': {'kind': 'cpu', 'units': 'low'},
             'validation': 'causalGeography.ready',
         },
@@ -154,11 +154,18 @@ def _place_pair(world_doc: dict[str, Any]) -> tuple[str, str] | None:
     link = region.get('link') if isinstance(region.get('link'), dict) else {}
     a = str(link.get('fromPlaceId') or '')
     b = str(link.get('toPlaceId') or '')
-    if a and b and a != b:
+    from branch_demo.causal_geography import select_mechanism_ids
+    places = {str(p['id']): p for p in world_doc.get('places') or []
+              if isinstance(p, dict) and p.get('id')}
+    if a in places and b in places and a != b and select_mechanism_ids(places[a], places[b], world_doc):
         return a, b
-    ids = [str(p.get('id')) for p in (world_doc.get('places') or []) if isinstance(p, dict) and p.get('id')]
-    if len(ids) >= 2:
-        return ids[0], ids[1]
+    ids = list(places)
+    # Search only candidate barrier sites first, not an arbitrary first pair.
+    candidates = [str(p['id']) for p in _places_with_barrier_facts(world_doc)] or ids
+    for first in candidates:
+        for second in ids:
+            if first != second and select_mechanism_ids(places[first], places[second], world_doc):
+                return first, second
     return None
 
 

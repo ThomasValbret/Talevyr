@@ -255,6 +255,34 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
         # Lot39: societies / local institutions baseline (events stay in campaign overlay).
         'causalSocieties': _causal_societies_fingerprint_slice(world_doc),
     }
+    # Add WF fields only when present, preserving legacy fingerprint inputs.
+    wf = {}
+    for key in ('generationParams', 'causalGeographyNetwork', 'settlementFoundations'):
+        if key in world_doc:
+            wf[key] = world_doc[key]
+    geo = world_doc.get('causalGeography') or {}
+    soc = world_doc.get('causalSocieties') or {}
+    if 'baselineHistoricalEvents' in geo:
+        wf['geographyHistory'] = geo['baselineHistoricalEvents']
+    if 'historicalEvents' in soc:
+        wf['societyHistory'] = soc['historicalEvents']
+    if soc.get('memberProfilesAttached'):
+        wf['societyMembers'] = [
+            {'communityId': c.get('id'), 'members': c.get('members')}
+            for c in soc.get('communities') or [] if isinstance(c, dict)
+        ]
+    physical = []
+    for place in world_doc.get('places') or []:
+        if not isinstance(place, dict):
+            continue
+        row = {k: place[k] for k in ('waterLevel', 'hydrology', 'riverAccess',
+                'pressureStatus', 'pressureDifferential', 'crossingInfrastructure') if k in place}
+        if row:
+            physical.append({'id': place.get('id'), **row})
+    if physical:
+        wf['physicalFacts'] = physical
+    if wf:
+        slice_['worldForgeFacts'] = wf
     raw = json.dumps(_canonical(slice_), ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(raw.encode('utf-8')).hexdigest()
 
