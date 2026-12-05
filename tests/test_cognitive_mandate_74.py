@@ -1,7 +1,6 @@
 """Real finance transactions + supplier-only deterministic double. Zero paid calls."""
-from copy import deepcopy
+import concurrent.futures
 from datetime import datetime,timezone,timedelta
-from pathlib import Path
 import json,uuid
 import pytest
 from fastapi import HTTPException
@@ -21,7 +20,6 @@ def mandated(funded,tmp_path,monkeypatch):
        'expiresAt':(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat(),
        'ceilingUsd':'0.02','maxAttempts':2,'maxWireBytes':64000,
        'maxOutputTokens':2000,'roles':list(f.ROLES)}
-    # Fixed typo-proof construction of two party/grant identities.
     p=tmp_path/'mandate.json'
     def write():
         p.write_text(json.dumps(m));p.chmod(0o600)
@@ -81,3 +79,37 @@ def test_scope_and_wire_limits(mandated,kind):
     write()
     with pytest.raises(HTTPException):f.reserve(ctx,payload)
     assert not f.spend(party=ctx['party'])['rows']
+
+def test_aggregate_limit_across_two_distinct_real_party_grants(mandated,funded):
+    f,ctx,payload,m,write,p=mandated
+    w,_,key,g,_,_=funded
+    c,s,h,*_=w
+    party=str(uuid.uuid4())
+    with s.db() as db:
+        db.execute('INSERT INTO parties VALUES (?,?,?,?,?,?,?,?,?)',(party,ctx['space'],'second','native-second','op','join','playable',ctx['account'],'fixture-second'))
+        db.execute('INSERT INTO participants(party,user,seat,actor,cap) VALUES (?,?,?,?,?)',(party,ctx['account'],'seat2','actor2','cap2'))
+    base='/api/beta/spaces/'+ctx['space']+'/parties/'+party
+    r=c.post(base+'/financing',json={'credentialId':key,'roles':list(f.ROLES),'models':[m['model']],'modes':[m['serviceTier']],'ceilingUsd':'1','requestId':'lot74-second-grant'},headers=h)
+    assert r.status_code==200,r.text
+    second=r.json()['id']
+    assert c.patch(base+'/financing',json={'role':'gm_presenter','grantId':second,'model':m['model'],'mode':m['serviceTier']},headers=h).status_code==200
+    m['parties']={ctx['party']:g,party:second};m['maxAttempts']=1;write()
+    second_ctx={**ctx,'party':party,'sid':'native-second','command':'second-party-command'}
+    def reserve(x):
+        try:return f.reserve(x,payload)['id']
+        except HTTPException as error:return error.status_code
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        results=list(pool.map(reserve,[ctx,second_ctx]))
+    assert sum(isinstance(x,str) for x in results)==1 and 409 in results
+    with f.db() as db:assert db.execute('SELECT count(*) FROM attempts').fetchone()[0]==1
+
+def test_invalid_mandate_still_rejected_in_optimized_python(tmp_path):
+    import os,subprocess,sys
+    from pathlib import Path
+    p=subprocess.run([sys.executable,'-O','-c',"from beta.qualification_mandate import parse; parse(b'{}',sha='a'*40)"],cwd=Path(__file__).resolve().parents[1],capture_output=True,text=True,timeout=30)
+    assert p.returncode!=0 and 'mandat absent' in p.stderr
+
+def test_operator_runner_compiles_without_inference():
+    from pathlib import Path
+    path=Path(__file__).resolve().parents[1]/'qa'/'lot74_cognitive_recipe.py'
+    compile(path.read_text(),str(path),'exec')

@@ -50,22 +50,31 @@ isolée ne sont pas provisionnés. Ne jamais utiliser un ancien mandat lot21.
 
 ## Exécution
 
-`python qa/lot74_cognitive_recipe.py --mandate ... --accounts ... --plan ... --control ... --spaces ... --transport ... --url https://localhost:<port> --ca ... --output ... --execute-authorized-real-inference`
+`python qa/lot74_cognitive_recipe.py --mandate ... --accounts ... --plan ... --control ... --spaces ... --transport ... --url https://localhost:<port> --ca ... --output ... --phase prepare --execute-authorized-real-inference`
 
-Comptes privés JSON: owner/player, chacun name/password. Plan privé: objet
-indexé par les deux UUID de partie, avec bios (owner/player) et scenes (six
-objets name, who, kind, expression, text, expectedFacts). Familles: recall_partial,
-private_other, decline_hook, npc_knowledge, movement, resume_recall (dernier).
-Les faits attendus doivent être fondés sur des faits réellement préparés,
-observés ou établis pendant une passe de jeu, non des prémisses inventées
-par le banc; si le scénario ne les offre pas, arrêter et revoir le plan.
-Le script ne préinjecte pas de souvenirs ou de conséquences. Il confirme les
-fiches, prépare par ticks publics, vérifie les tentatives réelles de plan/cast/
-ouverture et le scénario accepté, ouvre, soumet des contributions via la file,
-sauvegarde/restaure, rejoue une intervention. Chaque réponse est conservée avec
-état avant/après, reçu et tentatives financières liées à la commande. Le banc
-arrête au premier refus ou absence de preuve, sans répéter la demande. Le
-dossier est privé; seuls les comptes synthétiques sont admissibles.
+Comptes privés JSON: owner/player, chacun name/password. Phase prepare :
+plan indexé par UUID de partie, avec uniquement bios (owner/player). Le banc
+confirme les fiches et prépare par ticks publics; il exige les tentatives
+réelles de fonderie, critique, plan/cast/ouverture (sonde de validation
+exclue), le scénario accepté et conserve les preuves privées. Examiner la
+sortie prepared-summary.json et les états de préparation avant de construire
+les actes suivants. Ne pas utiliser un monde déjà scellé pour cette recette
+des cinq générateurs.
+
+Phase play : même commande avec `--phase play --preparation-evidence <dossier
+prepare>`, nouveau dossier de sortie et nouveau plan contenant uniquement
+scenes (objets name, who, kind, expression, text, expectedFacts). Familles
+obligatoires: recall_partial, private_other, decline_hook, npc_knowledge,
+movement, resume_recall (dernier). Des scènes d'établissement des accords
+peuvent précéder leur rappel; l'opérateur doit lire les effets avant de
+prétendre qu'un engagement a été pris. Si le plan ne correspond pas au monde
+ou aux résultats, arrêter sans inventer des prémisses. Le fichier résumé,
+le registre financier et le sceau doivent correspondre avant la reprise de
+recette; aucune reprise automatique d'un envoi échoué ou incertain.
+Le script ouvre la table, soumet des contributions via la file, sauvegarde/
+restaure, rejoue une intervention. Chaque réponse est conservée avec état
+avant/après, reçu et tentatives financières liées à la commande. Le banc
+arrête au premier refus ou absence de preuve, sans répéter la demande.
 L'opérateur arrête les producteurs et révoque ses délégations temporaires en
 fin de passe. Le script ne modifie pas les droits financiers.
 
@@ -96,3 +105,5 @@ medium, 5 habités, 175 habitants estimés, 16 fiches individualisées. Reprendr
 le générateur hiérarchique, les routes et leurs dépendances physiques; définir
 des niveaux de détail distincts et une admission contextuelle au prompt,
 sans modifier les mondes déjà scellés. Ce lot n'augmente pas la carte.
+
+Revision: financial validation uses explicit exceptions (also under Python -O); a protected mandate descriptor rejects symlinks/non-regular files and oversized data. The real recipe separates preparation from play, so a scene plan is not guessed before the model produces the world. The offline two-party concurrent reservation test exercises the aggregate limit, not merely two commands in one party. The new stage runner is compiled in CI but cannot be cognitively qualified without actual funding and isolated services.

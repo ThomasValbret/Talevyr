@@ -27,25 +27,29 @@ FIELDS={'version','authorizationRef','applicationSha','space','parties','model',
 def refuse(message):
     raise HTTPException(409,'Qualification cognitive : '+message)
 
+def _require(condition):
+    if not condition:raise ValueError('invalid mandate')
+
+
 def parse(raw, *, now=None, sha=None):
     try:
         m=json.loads(raw)
-        assert isinstance(m,dict) and set(m)==FIELDS and m['version']==1
-        assert isinstance(m['authorizationRef'],str) and 8<=len(m['authorizationRef'])<=200
-        assert len(m['applicationSha'])==40 and all(c in '0123456789abcdef' for c in m['applicationSha'])
-        assert m['applicationSha']==(sha if sha is not None else os.environ.get('TALEVYR_APP_SHA'))
+        _require(isinstance(m,dict) and set(m)==FIELDS and m['version']==1)
+        _require(isinstance(m['authorizationRef'],str) and 8<=len(m['authorizationRef'])<=200)
+        _require(len(m['applicationSha'])==40 and all(c in '0123456789abcdef' for c in m['applicationSha']))
+        _require(m['applicationSha']==(sha if sha is not None else os.environ.get('TALEVYR_APP_SHA')))
         def ident(x):return isinstance(x,str) and str(uuid.UUID(x))==x
-        assert ident(m['space']) and isinstance(m['parties'],dict) and len(m['parties'])==2
-        assert all(ident(k) and ident(v) for k,v in m['parties'].items()) and len(set(m['parties'].values()))==2
-        assert m['model'] in MODELS and m['serviceTier'] in {'default','flex'}
+        _require(ident(m['space']) and isinstance(m['parties'],dict) and len(m['parties'])==2)
+        _require(all(ident(k) and ident(v) for k,v in m['parties'].items()) and len(set(m['parties'].values()))==2)
+        _require(m['model'] in MODELS and m['serviceTier'] in {'default','flex'})
         expiry=datetime.fromisoformat(m['expiresAt'].replace('Z','+00:00'))
-        assert expiry.tzinfo is not None and expiry.timestamp()>(time.time() if now is None else now)
+        _require(expiry.tzinfo is not None and expiry.timestamp()>(time.time() if now is None else now))
         cap=Decimal(str(m['ceilingUsd']))
-        assert cap.is_finite() and 0<cap<=100 and cap*10**9==int(cap*10**9)
+        _require(cap.is_finite() and 0<cap<=100 and cap*10**9==int(cap*10**9))
         for k,lo,hi in [('maxAttempts',1,200),('maxWireBytes',1024,64000),('maxOutputTokens',64,8192)]:
-            assert type(m[k]) is int and lo<=m[k]<=hi
-        assert isinstance(m['roles'],list) and len(m['roles'])==len(set(m['roles'])) and set(m['roles'])<=ROLES
-        assert set(ROLES)-{'companion_director'}<=set(m['roles'])
+            _require(type(m[k]) is int and lo<=m[k]<=hi)
+        _require(isinstance(m['roles'],list) and len(m['roles'])==len(set(m['roles'])) and set(m['roles'])<=ROLES)
+        _require(set(ROLES)-{'companion_director'}<=set(m['roles']))
         return m
     except (ValueError,TypeError,KeyError,AssertionError,ArithmeticError,AttributeError):
         refuse('mandat absent, expiré ou invalide; aucun envoi.')
@@ -56,12 +60,14 @@ def load():
     try:
         p=Path(path)
         # Reject empty path, relative paths, symlinks, writable-by-others files.
-        assert path and p.is_absolute() and not p.is_symlink()
-        st=p.stat()
-        assert stat.S_ISREG(st.st_mode) and not st.st_mode & 0o077 and st.st_size<=16000
-        assert os.environ.get('TALEVYR_LOT14_SIMULATION')!='1'
-        raw=p.read_bytes()
-    except (OSError,AssertionError):
+        _require(path and p.is_absolute() and not p.is_symlink())
+        _require(os.environ.get('TALEVYR_LOT14_SIMULATION')!='1')
+        with os.fdopen(os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK),'rb') as f:
+            st=os.fstat(f.fileno())
+            _require(stat.S_ISREG(st.st_mode) and not st.st_mode & 0o077 and st.st_size<=16000)
+            raw=f.read(16001)
+            _require(len(raw)<=16000)
+    except (OSError,ValueError):
         refuse('fichier de mandat privé indisponible; aucun envoi.')
     return parse(raw),hashlib.sha256(raw).hexdigest()
 

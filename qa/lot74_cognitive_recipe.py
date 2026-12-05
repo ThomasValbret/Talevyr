@@ -7,6 +7,7 @@ Do not execute in CI, against production, or without a separate user mandate.
 """
 from pathlib import Path
 import argparse,hashlib,json,os,re,sqlite3,sys,time,uuid
+from contextlib import closing
 from urllib.parse import urlparse
 import httpx
 ROOT=Path(__file__).resolve().parents[1]
@@ -35,6 +36,8 @@ def main():
     parser=argparse.ArgumentParser()
     for name in ('mandate','accounts','plan','control','spaces','transport','url','ca','output'):
         parser.add_argument('--'+name,required=True)
+    parser.add_argument('--phase',choices=['prepare','play'],required=True)
+    parser.add_argument('--preparation-evidence',help='Private directory from completed preparation phase')
     parser.add_argument('--execute-authorized-real-inference',action='store_true')
     a=parser.parse_args()
     require(a.execute_authorized_real_inference and os.environ.get('GITHUB_ACTIONS')!='true','Explicit real authorization required; never CI')
@@ -52,7 +55,9 @@ def main():
     require(control.parent in out.parents and out!=control and control not in out.parents and not out.exists(),'New isolated evidence directory required')
     accounts=json.loads(read_private(a.accounts))
     plan=json.loads(read_private(a.plan))
-    require(set(accounts)=={'owner','player'} and set(plan)==set(m['parties']),'Two separate accounts and two authorized parties required')
+    require(set(accounts)=={'owner','player'} and accounts['owner']['name']!=accounts['player']['name'] and set(plan)==set(m['parties']),'Two separate accounts and two authorized parties required')
+    require(bool(a.preparation_evidence)==(a.phase=='play'),'Preparation evidence is required only for play phase')
+    digest=hashlib.sha256(raw).hexdigest()
     bridge=(spaces/m['space']/'bridge').read_text().strip()
     with httpx.Client(transport=httpx.HTTPTransport(uds=str(sock)),base_url='http://transport',timeout=10) as t:
         r=t.get('/qualification/'+m['space'],headers={'X-Beta-Bridge':bridge})
@@ -66,15 +71,18 @@ def main():
         return r.json()
     csrf={}
     def rows():
-        with connection(control/'finance.sqlite') as c:
+        with closing(connection(control/'finance.sqlite')) as c:
             return [dict(r) for r in c.execute('SELECT a.id,a.status,a.phase,a.payload,f.command,f.party,f.native,f.cost_nusd,f.bound_nusd FROM attempts a JOIN financial_context f ON f.attempt=a.id ORDER BY a.started,a.id')]
     def safe_ledger():
         result=rows()
-        require(all(r['status']=='completed' and r['cost_nusd'] is not None and not json.loads(r['payload']).get('simulation') for r in result),'Unresolved, failed or synthetic attempt; stop without retry')
+        require(all(r['status']=='completed' and r['cost_nusd'] is not None and
+                    (p:=json.loads(r['payload'])).get('applicationAllowed') is True and not p.get('simulation')
+                    and p.get('servedTier')==m['serviceTier'] and (p.get('request') or {}).get('model')==m['model']
+                    for r in result),'Unresolved, refused, failed or synthetic attempt; stop without retry')
         require(len(result)<=m['maxAttempts'] and sum(r['cost_nusd'] for r in result)<=int(__import__('decimal').Decimal(str(m['ceilingUsd']))*10**9),'Mandate exceeded; stop')
         return result
     def native(party):
-        with connection(control/'control.sqlite') as c:
+        with closing(connection(control/'control.sqlite')) as c:
             row=c.execute('SELECT native,op FROM parties WHERE id=? AND space=?',(party,m['space'])).fetchone()
         require(row is not None,'Party outside stage')
         headers={'X-Beta-Bridge':bridge,'X-Beta-Space':m['space'],'X-Beta-Party':party,'X-Table-Capability':row['op']}
@@ -105,44 +113,81 @@ def main():
         require(clients['owner'].get('/healthz').json()['sha']==sha,'Portal SHA mismatch')
         sp=call('owner','/spaces/'+m['space'])
         require(sp['space']['synthetic'] and sp['space']['status']=='ready','Not an isolated ready QA space')
-        require(not rows(),'Finance ledger must be fresh; no automatic resume or historical reuse')
+        if a.phase=='prepare':
+            require(not rows(),'Finance ledger must be fresh; no automatic resume or historical reuse')
+            prior_preparation={}
+        else:
+            evidence=Path(a.preparation_evidence).resolve()
+            require(control.parent in evidence.parents and evidence!=control and control not in evidence.parents,'Preparation evidence must remain in isolated stage')
+            prior_preparation=json.loads(read_private(str(evidence/'prepared-summary.json')))
+            require(prior_preparation['sha']==sha and prior_preparation['mandateDigest']==digest
+                    and set(prior_preparation['parties'])==set(m['parties'])
+                    and prior_preparation['attemptIds']==[r['id'] for r in safe_ledger()],
+                    'Preparation evidence or ledger mismatch; no automatic retry')
         # Preflight both parties before first potentially paid request.
         worlds=set()
         required_scenes={'recall_partial','private_other','decline_hook','npc_knowledge','movement','resume_recall'}
         for party,sc in plan.items():
-            require(set(sc)=={'bios','scenes'} and set(sc['bios'])==set(accounts),'Invalid scenario script')
-            require({x['name'] for x in sc['scenes']}==required_scenes and len(sc['scenes'])==len(required_scenes) and sc['scenes'][-1]['name']=='resume_recall','All six scene families required; resume last')
-            require(all(x['who'] in accounts and x['kind'] in {'scene','private_question'} and x['expression'] in {'roleplay_utterance','declared_intent','table_talk'} and isinstance(x['text'],str) and x['text'].strip() and x.get('expectedFacts') for x in sc['scenes']),'Scenes must be grounded in explicit expected facts')
+            if a.phase=='prepare':
+                require(set(sc)=={'bios'} and set(sc['bios'])==set(accounts),'Preparation requires two biographies only')
+            else:
+                require(set(sc)=={'scenes'},'Play phase requires scenes only')
+                names=[x['name'] for x in sc['scenes']]
+                # Optional establishment scenes may be interposed before recall.
+                require(required_scenes<=set(names) and len(names)==len(set(names)) and names[-1]=='resume_recall','All six scene families required; resume last')
+                require(all(x['who'] in accounts and x['kind'] in {'scene','private_question'} and x['expression'] in {'roleplay_utterance','declared_intent','table_talk'} and isinstance(x['text'],str) and x['text'].strip() and x.get('expectedFacts') for x in sc['scenes']),'Scenes must be grounded in explicit expected facts')
             funding=call('owner',prefix(party)+'/financing')
             grant=next((g for g in funding['grants'] if g['id']==m['parties'][party]),None)
             require(grant and grant['state']=='active' and grant['models']==[m['model']] and grant['modes']==[m['serviceTier']] and set(grant['roles'])==set(m['roles']) and not funding.get('sharePools'),'Exact exclusive role grant required')
             require(set(funding['selection'])==set(m['roles']) and all(v=={'grantId':grant['id'],'model':m['model'],'mode':m['serviceTier']} for v in funding['selection'].values()),'Funding selections mismatch')
             st=native(party)
-            require(st['lobby']['phase']=='character_build' and len(st['actors']['humans'])==2 and st['config']['campaignMode']=='campaign','Fresh two-player campaign required')
-            require(not (st.get('worldPrep') or {}).get('acceptedScenario'),'Already prepared scenario not admissible')
+            require(len(st['actors']['humans'])==2 and st['config']['campaignMode']=='campaign','Two-player campaign required')
+            if a.phase=='prepare':
+                require(st['lobby']['phase']=='character_build' and not (st.get('worldPrep') or {}).get('acceptedScenario'),'Fresh unprepared party required')
+            else:
+                accepted=prior_preparation['parties'][party]
+                require(st['sessionId']==accepted['native'] and st['lobby']['phase']=='ready_check'
+                        and st['asyncPreparation']['status']=='done'
+                        and st['worldPrep']['worldContentFingerprint']==accepted['fingerprint']
+                        and st['worldPrep'].get('acceptedScenario'),'Preparation changed; stop')
             worlds.add(st['content']['world']['id'])
         require(len(worlds)==2,'Distinct worlds required')
         out.mkdir(mode=0o700)
+        accepted_parties={}
         for i,(party,sc) in enumerate(plan.items(),1):
             pb=prefix(party);ctx={who:context(who,party) for who in accounts}
             require(len({x['actor'] for x in ctx.values()})==2,'Distinct seats required')
-            for who,x in ctx.items():
-                call(who,ep(x)+'/lobby/bio','POST',{'seatId':x['seat'],'bio':sc['bios'][who]})
-                call(who,ep(x)+'/lobby/ready','POST',{'seatId':x['seat'],'ready':True})
-            for tick in range(24):
-                before={r['id'] for r in safe_ledger()}
-                progress=call('owner',pb+'/prepare','POST',{},command=uuid.uuid4().hex)
-                prove_attempts(party,before)
-                if progress['status']=='done':break
-                require(not progress.get('failedCount'),'Preparation failed; no automatic retry')
-            else:raise RuntimeError('Preparation not complete')
-            prepared=native(party)
-            prep_rows=[r for r in safe_ledger() if r['party']==party]
-            require({'scenario_plan','npc_and_cast','opening_frame'}<={r['phase'] for r in prep_rows},'Preparation lacks real provider evidence')
-            require((prepared.get('worldPrep') or {}).get('acceptedScenario'),'No accepted scenario')
-            capture(f'{i}-preparation',{'state':prepared,'attempts':prep_rows})
+            if a.phase=='prepare':
+                for who,x in ctx.items():
+                    call(who,ep(x)+'/lobby/bio','POST',{'seatId':x['seat'],'bio':sc['bios'][who]})
+                    call(who,ep(x)+'/lobby/ready','POST',{'seatId':x['seat'],'ready':True})
+                for tick in range(24):
+                    before={r['id'] for r in safe_ledger()}
+                    progress=call('owner',pb+'/prepare','POST',{},command=uuid.uuid4().hex)
+                    prove_attempts(party,before)
+                    if progress['status']=='done':break
+                    require(not progress.get('failedCount'),'Preparation failed; no automatic retry')
+                else:raise RuntimeError('Preparation not complete')
+                prepared=native(party)
+                prep_rows=[r for r in safe_ledger() if r['party']==party]
+                # Validation probe alone is not evidence that a generator ran.
+                generation_tasks={}
+                for r in prep_rows:
+                    request=json.loads(r['payload']).get('request') or {}
+                    for message in request.get('messages',[]):
+                        if message.get('role')!='user':continue
+                        try:data=json.loads(message.get('content',''))
+                        except (ValueError,TypeError):continue
+                        if isinstance(data,dict) and data.get('task'):
+                            generation_tasks[r['phase']]=data['task']
+                require({'world_foundry','scenario_plan','npc_and_cast','opening_frame'}<=set(generation_tasks)
+                        and any(r['phase']=='creative_critique' for r in prep_rows),
+                        'Preparation lacks real generation evidence (probe excluded)')
+                require((prepared.get('worldPrep') or {}).get('acceptedScenario'),'No accepted scenario')
+                capture(f'{i}-preparation',{'party':party,'state':prepared,'attempts':prep_rows})
+                accepted_parties[party]={'native':prepared['sessionId'],'fingerprint':prepared['worldPrep']['worldContentFingerprint']}
+                continue
             call('owner',pb+'/launch','POST',{},command=uuid.uuid4().hex)
-            checkpoint=None
             for scene in sc['scenes']:
                 if scene['name']=='resume_recall':
                     before=native(party)
@@ -165,7 +210,7 @@ def main():
                 while time.monotonic()<deadline:
                     result=call(who,pb+'/contributions/'+ident)
                     if result['status']=='done':break
-                    require(result['status'] in {'received','waiting','processing'},'Contribution not confirmed; no resend')
+                    require(result['status'] in {'received','waiting','dispatching'},'Contribution not confirmed; no resend')
                     time.sleep(1)
                 else:raise RuntimeError('Contribution timeout; no resend')
                 attempts=prove_attempts(party,prior,result['nativeCommandId'])
@@ -173,7 +218,11 @@ def main():
                 capture(f'{i}-{scene["name"]}',{'scene':scene,'receipt':result,'before':state_before,'after':state_after,'attempts':attempts,'semanticVerdict':'unreviewed'})
                 require(attempts,'No actual provider call for this scene; unqualified')
             print('Mechanical evidence captured for party',i,flush=True)
-        capture('summary',{'sha':sha,'mandateDigest':hashlib.sha256(raw).hexdigest(),'attempts':safe_ledger(),'verdict':'semantic_review_required'})
+        if a.phase=='prepare':
+            capture('prepared-summary',{'sha':sha,'mandateDigest':digest,'parties':accepted_parties,
+                    'attemptIds':[r['id'] for r in safe_ledger()],'verdict':'prepared_only'})
+        else:
+            capture('summary',{'sha':sha,'mandateDigest':digest,'attempts':safe_ledger(),'verdict':'semantic_review_required'})
     finally:
         # Never silently change, broaden, or revoke user-owned financing here.
         # The operator must stop isolated producers and revoke temporary grants.
