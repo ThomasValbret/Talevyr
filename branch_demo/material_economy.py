@@ -82,15 +82,18 @@ def _route_specs(world):
     seen_pairs = set()
     for (origin, dest), row in sorted(ordinary.items()):
         pair = frozenset((origin, dest))
-        if pair in seen_pairs:
+        reverse = ordinary.get((dest, origin))
+        # Combine only explicitly reciprocal routes with the same identity
+        # (or neither direction has a separate identity).
+        own_ref = str(row.get('linkId') or row.get('id') or '')
+        reverse_ref = str((reverse or {}).get('linkId') or (reverse or {}).get('id') or '')
+        reciprocal = reverse is not None and own_ref == reverse_ref
+        if reciprocal and pair in seen_pairs:
             continue
-        seen_pairs.add(pair)
-        reciprocal = (dest, origin) in ordinary
-        # Do not combine differently identified one-way links under one
-        # authority. A single shared canonical link is still bidirectional
-        # only when both directions are explicitly resolved.
+        if reciprocal:
+            seen_pairs.add(pair)
         playable_id = str(playable.get('id') or '') if pair == frozenset((playable.get('fromPlaceId'), playable.get('toPlaceId'))) else ''
-        rid = str(row.get('linkId') or row.get('id') or playable_id or _id(world.get('worldId'), origin, dest, 'resolved_route'))
+        rid = str(own_ref or playable_id or _id(world.get('worldId'), origin, dest, 'resolved_route'))
         minutes = row.get('travelMinutes')
         hours = minutes / 60 if _int(minutes, 0, 525600) else row.get('durationHours', 1)
         route = {**row, 'id': rid, 'durationHours': hours, 'routeKind': 'accepted_place_route',
@@ -388,7 +391,7 @@ def _event(runtime, day, kind, anchor, places, values, dependencies):
     return row
 
 
-def _tick(model, runtime, *, day, access, practices):
+def _tick(model, runtime, *, day, access, practices, resident_floors):
     accounts = {a['id']: a for a in model['accounts']}
     links = {r['id']: r for r in model['tradeLinks']}
     pop = runtime['populations']
@@ -400,7 +403,7 @@ def _tick(model, runtime, *, day, access, practices):
         before = row['residents']
         births, row['birthCarry'] = divmod(row['birthCarry'] + before * p['birthsPer1000Year'], 365000)
         deaths, row['deathCarry'] = divmod(row['deathCarry'] + before * p['deathsPer1000Year'], 365000)
-        deaths = min(deaths, max(0, before - p['knownResidentsFloor']))
+        deaths = min(deaths, max(0, before - resident_floors.get(p['placeId'], p['knownResidentsFloor'])))
         row['residents'] = before + births - deaths
         if births or deaths:
             events.append(_event(runtime, day, 'demographic_change', p['id'], [p['placeId']],
@@ -516,9 +519,18 @@ def advance_material_economy(state, world, *, previous_minute, current_minute):
     if runtime['lastDay'] >= target:
         return []
     access, practices = _access_states(world, state), _practice_states(world, state)
+    # Later individualized residents also retain their identity; a statistical
+    # death never removes an existing sheet or makes its resident count invalid.
+    named = {}
+    base_region = world.get('inhabitedRegion') or {}
+    for row in _rows(base_region.get('inhabitants')) + _rows((old_cont.get('populationOverlays') or {}).get('inhabitantsAdded')):
+        if row.get('id') and row.get('placeId'):
+            named.setdefault(row['placeId'], set()).add(row['id'])
+    resident_floors = {p['placeId']: max(p['knownResidentsFloor'], len(named.get(p['placeId'], set())))
+                       for p in model['demography']}
     events = []
     for day in range(runtime['lastDay'] + 1, target + 1):
-        events.extend(_tick(model, runtime, day=day, access=access, practices=practices))
+        events.extend(_tick(model, runtime, day=day, access=access, practices=practices, resident_floors=resident_floors))
     cont = ensure_campaign_continuity(state, seed=int(state.get('seed') or 0))
     cont.setdefault('populationOverlays', {})['materialEconomy'] = runtime
     state['campaignContinuity'] = cont
@@ -663,12 +675,47 @@ _ANGLES = {
 }
 
 
+def _opening_angles(fact):
+    """Select affordance questions from actual state, never fabricate an event."""
+    k, v = fact['kind'], fact.get('values') or {}
+    if k == 'economic_balance':
+        status = fact.get('status')
+        if status == 'shortage':
+            return ['investigate the recorded unmet demand and distinguish it from rumour',
+                    'negotiate access, priorities or substitution without assuming consent',
+                    'personal ties and obligations strained by an actual shortfall']
+        if status == 'surplus':
+            return ['a non-crisis opportunity for exchange, gifts or joint work',
+                    'who maintains or can legitimately distribute the reserve',
+                    'relationships and competing uses of a real surplus']
+        if v.get('inputResourceKey'):
+            return ['find or negotiate the actual production input',
+                    'observe the work and its practical limits', 'cooperate or seek an alternative recipe']
+        return ['ordinary routines around this resource', 'verify reserves or investigate a discrepancy only if established',
+                'personal encounters through production, service or exchange']
+    if k == 'economic_trade':
+        if not v.get('dispatchAllowed'):
+            return ['inspect the actual access or institutional gate', 'negotiate, wait or seek an existing alternative',
+                    'personal and commercial obligations affected by the delay']
+        if v.get('pendingCargo'):
+            return ['a scheduled meeting or task around a shipment still in transit',
+                    'check its actual due date or evidence of dispatch', 'cooperation or rivalry over future delivery']
+    if k == 'economic_governance' and v.get('registerOpen'):
+        return ['consult the existing open register without inventing entries',
+                'compare participant interests and authority', 'ordinary encounters around public access']
+    if k == 'economic_history':
+        return ['consult the dated ledger record, not a fictional witness confession',
+                'explore how different people may interpret the same actual change',
+                'follow the present consequences without replaying the past event']
+    return _ANGLES[k]
+
+
 def economic_hook_rows(facts):
     """All meaningful anchors retained; prompt admission is a separate decision."""
     return [{'id': 'econhook.' + f['id'], 'factId': f['id'], 'factKind': f['kind'],
              'factLayer': f['layer'], 'kind': 'material_difficulty' if f.get('status') in {'shortage', 'blocked'} else 'opportunity',
              'title': f['kind'], 'playerFacing': f['summary'],
-             'placeIds': f['placeIds'], 'angles': _ANGLES[f['kind']],
+             'placeIds': f['placeIds'], 'angles': _opening_angles(f),
              'ignorable': True, 'discardDoesNotEraseFact': True,
              'provenance': 'derived_from_accepted_economic_model_or_recorded_ledger',
              'validationStatus': 'accepted'}

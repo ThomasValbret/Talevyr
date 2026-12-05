@@ -183,6 +183,23 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4,
     return selected
 
 
+def thread_connections(threads):
+    """Cross-hook relationships, not a claim that one plot causes another."""
+    connections = []
+    for i, a in enumerate(threads):
+        a_ids = {f['id'] for f in a.get('facts') or []}
+        for b in threads[i+1:]:
+            b_ids = {f['id'] for f in b.get('facts') or []}
+            shared = sorted(a_ids & b_ids)
+            local = sorted(set(a.get('anchorPlaceIds') or []) & set(b.get('anchorPlaceIds') or []))
+            if shared or local:
+                connections.append({'threadIds': [a['id'], b['id']],
+                                    'kind': 'connected_via_retained_facts' if shared else 'same_place_context_only',
+                                    'sharedFactIds': shared[:6], 'sharedPlaceIds': local})
+    connections.sort(key=lambda c: (c['kind'] != 'connected_via_retained_facts', -len(c['sharedFactIds']), c['threadIds']))
+    return connections[:16]
+
+
 def thread_context_for_state(state, *, query='', local=False):
     from branch_demo.world_prep_contract import accepted_world_document, accepted_scenario_document
     world = accepted_world_document(state)
@@ -203,14 +220,18 @@ def bind_thread_proposals(plan, advertised):
     allowed = {str(r['id']) for r in advertised}
     raw = plan.get('raw') if isinstance(plan.get('raw'), dict) else plan
     refs = raw.get('causalThreadIds')
-    requested = [str(x) for x in refs[:8] if isinstance(x, str)] if isinstance(refs, list) else []
+    requested = [x for x in refs if isinstance(x, str)] if isinstance(refs, list) else []
     accepted = list(dict.fromkeys(x for x in requested if x in allowed))
-    rejected = list(dict.fromkeys(x for x in requested if x not in allowed))
+    rejected = list(dict.fromkeys(x[:120] for x in requested if x not in allowed))
+    if refs is not None and (not isinstance(refs, list) or len(refs) > 8 or any(not isinstance(x, str) for x in refs)):
+        rejected.append('invalid_thread_reference_list')
     # Optional structured applications bind the selected situation to exact
     # advertised facts. Free-form prose cannot certify semantic coherence.
     by_id = {r['id']: r for r in advertised}
     applications, bad_facts = [], []
     raw_applications = raw.get('threadApplications')
+    if raw_applications is not None and (not isinstance(raw_applications, list) or len(raw_applications) > 8):
+        bad_facts.append('invalid_thread_applications')
     if isinstance(raw_applications, list):
         for row in raw_applications[:8]:
             if not isinstance(row, dict):
@@ -223,8 +244,8 @@ def bind_thread_proposals(plan, advertised):
             thread = by_id[tid]
             allowed_facts = {f['id'] for f in thread.get('facts') or []}
             refs = row.get('factIds')
-            if not isinstance(refs, list) or not refs:
-                bad_facts.append('missing_fact_refs')
+            if not isinstance(refs, list) or not refs or len(refs) > 12:
+                bad_facts.append('invalid_fact_refs')
                 continue
             valid = []
             for fid in refs[:12]:
@@ -236,6 +257,10 @@ def bind_thread_proposals(plan, advertised):
                 applications.append({'threadId': tid, 'factIds': valid,
                                      'situationUse': str(row.get('situationUse') or '')[:360],
                                      'ifIgnored': str(row.get('ifIgnored') or '')[:240]})
+    if isinstance(raw_applications, list) and accepted:
+        covered = {a['threadId'] for a in applications}
+        if covered != set(accepted):
+            bad_facts.append('incomplete_thread_applications')
     plan['causalThreadBinding'] = {'selectedIds': accepted, 'rejectedIds': list(dict.fromkeys(rejected)),
                                    'rejectedFactIds': list(dict.fromkeys(bad_facts)),
                                    'status': 'invalid_reference' if rejected or bad_facts else 'linked' if accepted else 'unlinked',
@@ -269,6 +294,7 @@ def handoff_for_state(state, *, query='', local=False):
             ordered = extra + [r for r in rows if r['id'] not in extra_ids]
         rows = ordered[:(5 if local else 7)]
     return {'threads': rows, 'selection': deepcopy(binding),
+            'threadConnections': thread_connections(rows),
             'economicOverview': economic_overview(world, state, place_ids=places, limit=5 if local else 8),
             'rule': 'Shared situation, not a script. Use actual current quantities and declared units, distinguish estimates from transactions, follow player choices; do not reveal backstage knowledge or declare proposed effects completed.'}
 
@@ -286,6 +312,7 @@ def gm_thread_frame(state, query=''):
         if len(text) <= budget - 2000:
             lines.append(text)
             budget -= len(text)
+    admitted = []
     for thread in handoff['threads']:
         compact = deepcopy(thread)
         text = json.dumps(compact, ensure_ascii=False, separators=(',', ':'))
@@ -303,7 +330,13 @@ def gm_thread_frame(state, query=''):
         if len(text) > budget:
             continue
         lines.append(text)
+        admitted.append(compact)
         budget -= len(text)
+    connections = thread_connections(admitted)
+    if connections:
+        text = 'Connections between retained threads: ' + json.dumps(connections, ensure_ascii=False, separators=(',', ':'))
+        if len(text) <= budget:
+            lines.append(text)
     if len(lines) == 1:
         return ''
     lines.append(handoff['rule'])

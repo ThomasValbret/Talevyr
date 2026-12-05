@@ -4293,7 +4293,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     accepted_tech = ((accepted_world.get('categories') or {}).get('technologies') or {}) if isinstance(accepted_world.get('categories'), dict) else {}
     accepted_geo = ((accepted_world.get('categories') or {}).get('geography') or {}) if isinstance(accepted_world.get('categories'), dict) else {}
     launch_intent = deepcopy(config.get('launchIntent') or {})
-    from branch_demo.causal_narrative import causal_thread_context
+    from branch_demo.causal_narrative import causal_thread_context, thread_connections
     from branch_demo.material_economy import economic_overview
     threads = causal_thread_context(accepted_world, state, limit=7 if (accepted_world.get('economicModel') or {}).get('ready') else 4)
     system = (
@@ -4344,6 +4344,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'playableRegion': playable_region_for_prompt(accepted_world),
         },
         'causalThreads': threads,
+        'threadConnections': thread_connections(threads),
         'economicOverview': economic_overview(accepted_world, state),
         'ruleset': {'id': ruleset.get('id'), 'title': ruleset.get('title'), 'summary': ruleset.get('summary')},
         'ruleDoctrine': deepcopy((state.get('ruleSystem') or {}).get('gmDoctrine') or {}) if isinstance(state.get('ruleSystem'), dict) else {},
@@ -4367,7 +4368,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'obey accepted world constraints (era, techLevel, magicLevel) and reference accepted place ids when locating scenes',
             'respect activityTypes without rewriting the physical world laws',
             'Build one connected situation from relevant causalThreads, not one subplot per fact. Return used thread IDs and threadApplications with exact fact IDs when using them; distinguish causal edges from local context, needs from actual supplies, and candidate consequences from events. Give linked motives, alternatives and developments if ignored, never force a hook.',
-            'Use economicOverview quantities, units, production inputs, pending cargo, authority and dated changes as actual constraints. Estimates are fictional planning assumptions, not proof of a historical census, a price, or a named person’s wealth. An economic opening can be ordinary, beneficial, cooperative, romantic or tense; do not manufacture a shortage or conspiracy. Let several facets emerge from the same material situation.',
+            'Use threadConnections to combine compatible openings through shared facts; same-place context is not causal proof. Unrelated threads may remain unused. Use economicOverview quantities, units, production inputs, pending cargo, authority and dated changes as actual constraints. Estimates are fictional planning assumptions, not proof of a historical census, a price, or a named person’s wealth. An economic opening can be ordinary, beneficial, cooperative, romantic or tense; do not manufacture a shortage or conspiracy. Let several facets emerge from the same material situation.',
             'begin with concrete daily activities, relationships and reasons to be here when the chosen opening is calm',
             'give NPCs different practical motives, concrete answers and actions; avoid endless ominous warnings or withholding every clue',
             'include at least two usable ways forward and consequences that change established facts rather than repeating pressure',

@@ -282,3 +282,39 @@ def test_ordinary_existing_routes_work_without_barrier_and_never_invent_reverse(
     raw.pop('economicModel')
     raw['places'][0]['routes'] = [{'toPlaceId': 'b', 'destinationStatus': 'resolved'}]
     assert len(attach_economic_model(raw, seed=SEED)['economicModel']['tradeLinks']) == 1
+
+
+def test_real_preparation_request_builders_share_typed_fact_references():
+    from branch_demo import engine
+    from branch_demo.causal_narrative import thread_connections
+    world = _world()
+    state = _state(world)
+    _run(state, world, 0, 1)
+    state['content'] = {}
+    state['config']['scenarioMode'] = 'library'
+    state['preparedScenario'] = {}
+    state['campaignFrame'] = {'sceneLocationId': 'b', 'locations': [{'id': 'b', 'name': 'Lower Reach', 'aliases': []}]}
+    _, raw = engine._scenario_provider_prompt_bundle(state)
+    request = json.loads(raw)
+    assert request['economicOverview']['facts']
+    assert request['threadConnections']
+    threads = request['causalThreads']
+    chosen = next(t for t in threads if t['anchorKind'] == 'economic_balance')
+    plan = {'raw': {'causalThreadIds': [chosen['id']], 'threadApplications': [
+        {'threadId': chosen['id'], 'factIds': [chosen['anchorFactId']], 'situationUse': 'A shared practical task'}]}}
+    assert bind_thread_proposals(plan, threads)['status'] == 'linked'
+    state['preparedScenario']['providerScenarioPlan'] = plan
+    for builder in (engine._npc_cast_provider_prompt_bundle, engine._opening_frame_provider_prompt_bundle):
+        _, raw = builder(state)
+        handoff = json.loads(raw)['causalHandoff']
+        assert handoff['selection']['selectedIds'] == [chosen['id']]
+        assert chosen['id'] in {t['id'] for t in handoff['threads']}
+        assert handoff['economicOverview']['facts']
+    by_id = {t['id']: {f['id'] for f in t['facts']} for t in threads}
+    for c in thread_connections(threads):
+        left, right = c['threadIds']
+        assert set(c['sharedFactIds']) <= by_id[left] & by_id[right]
+        if c['kind'] == 'same_place_context_only':
+            assert not c['sharedFactIds']
+    assert bind_thread_proposals({'causalThreadIds': [chosen['id'], 3]}, threads)['status'] == 'invalid_reference'
+    assert bind_thread_proposals({'causalThreadIds': [chosen['id']], 'threadApplications': []}, threads)['status'] == 'invalid_reference'
