@@ -917,6 +917,8 @@ def _prepare_next_campaign_scenario(state: dict[str, Any], *, seed: int, title: 
         prepared['opening'] = fresh['premise']
         prepared['onboardingFrame'] = deepcopy(state['openingSceneFrame'])
         state.setdefault('promptDossier', {})['preparedScenarioSummary'] = fresh['premise']
+        from branch_demo.narrative_focus import refresh_accepted_scenario_prompts
+        refresh_accepted_scenario_prompts(state, prepared['providerScenarioPlan'], successor=True)
     result = materialize_scenario_artifact_for_session(state, seed=use_seed, title_override=title)
     if not result.get('scenarioReady'):
         if prior_situation.get('status') in {'structured_proposal','local_current_world'}:

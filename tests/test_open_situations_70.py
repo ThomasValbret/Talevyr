@@ -103,3 +103,21 @@ def test_actual_historical_materialization_and_successor():
     assert state['worldPrep']['acceptedScenario']['openSituation']['status']=='local_current_world'
     assert state['campaignContinuity']['scenarioSituationArchive'][0]['situation']['premise']=='A fictional encounter'
     assert world_content_fingerprint(reusable_world_document(state))==fp
+
+
+def test_successor_refreshes_only_server_owned_prompts():
+    from branch_demo.narrative_focus import refresh_accepted_scenario_prompts
+    from branch_demo.characters import private_frame_hash
+    old='Old plot'
+    state={'turn':9,'config':{'scenarioMode':'generate'},'preparedScenario':{'summary':old},
+           'promptDossier':{'scenarioFrame':old,'campaignFoundryText':old,'gmMasterPrompt':'Manual author instruction',
+                            'bootstrapScenarioPromptBinding':{'source':'bootstrap_prompt_dossier_v1',
+                            'summaryHash':private_frame_hash(old),'segments':{'scenarioFrame':private_frame_hash(old),
+                            'campaignFoundryText':private_frame_hash(old)},'composites':{}}},
+           'history':[{'text':'Played event'}]}
+    plan={'title':'Next','summary':'New','openSituation':{'status':'local_current_world','premise':'New situation'}}
+    refresh_accepted_scenario_prompts(state,plan,successor=True)
+    assert 'Old plot' not in state['promptDossier']['scenarioFrame']
+    assert 'New situation' in state['promptDossier']['campaignFoundryText']
+    assert state['promptDossier']['gmMasterPrompt']=='Manual author instruction'
+    assert state['history']==[{'text':'Played event'}]

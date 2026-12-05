@@ -116,9 +116,9 @@ def bind_bootstrap_scenario_prompts(dossier, prepared, custom_sections):
     }
 
 
-def refresh_accepted_scenario_prompts(state, plan):
+def refresh_accepted_scenario_prompts(state, plan, *, successor=False):
     """Refresh unchanged server-compiled scenario parts, never played history."""
-    if state.get('config', {}).get('scenarioMode') != 'generate' or state.get('lobby', {}).get('phase') == 'in_play' or int(state.get('turn') or 0) > 0:
+    if not successor and (state.get('config', {}).get('scenarioMode') != 'generate' or state.get('lobby', {}).get('phase') == 'in_play' or int(state.get('turn') or 0) > 0):
         return []
     from branch_demo.characters import private_frame_hash
     dossier = state.get('promptDossier') or {}
@@ -131,12 +131,16 @@ def refresh_accepted_scenario_prompts(state, plan):
         'Hidden truth: ' + str(raw.get('hiddenTruth') or ''),
         'Lead web: ' + '; '.join(str(r.get('id') or '') + ': ' + str(r.get('playerView') or '') for r in prepared.get('leadWeb', [])),
         'Fronts: ' + '; '.join(str(r.get('name') or '') for r in prepared.get('fronts', []))]))
+    situation = plan.get('openSituation') or {}
+    source = 'local_current_world' if successor else 'accepted_provider_plan'
+    if situation.get('status') in {'structured_proposal','local_current_world'}:
+        summary = 'Open situation (optional prepared material, not acquired facts): ' + situation['premise']
     if binding.get('summaryHash') == private_frame_hash(prepared.get('summary')):
         prepared['summary'] = summary
         binding['summaryHash'] = private_frame_hash(summary)
     scene = state.get('scene') or {};cfg = state.get('config') or {}
     replacements = {
-        'campaignFrameText': 'Campaign frame: ' + str(plan.get('title') or '') + '; openingStyle=' + str(cfg.get('openingStyle') or 'standard') + '; source=accepted_provider_plan.',
+        'campaignFrameText': 'Campaign frame: ' + str(plan.get('title') or '') + '; openingStyle=' + str(cfg.get('openingStyle') or 'standard') + '; source=' + source + '.',
         'campaignFoundryText': summary,
         'scenarioFrame': '\n'.join([
             'Campaign: ' + str((state.get('content', {}).get('world') or {}).get('title') or '') + ' / ' + str(plan.get('title') or ''),
@@ -162,7 +166,7 @@ def refresh_accepted_scenario_prompts(state, plan):
         if old != new:archived[key] = old
         dossier[key] = new;binding['segments'][key] = private_frame_hash(new)
     if archived:
-        state.setdefault('preparationArtifacts', {}).setdefault('events', []).append({'kind': 'bootstrap_scenario_prompts_refreshed', 'source': 'accepted_provider_plan', 'archived': archived, 'authoredOrEditedPromptsPreserved': [key for key in _SCENARIO_PROMPT_COMPOSITES if key not in archived]})
+        state.setdefault('preparationArtifacts', {}).setdefault('events', []).append({'kind': 'bootstrap_scenario_prompts_refreshed', 'source': source, 'archived': archived, 'authoredOrEditedPromptsPreserved': [key for key in _SCENARIO_PROMPT_COMPOSITES if key not in archived]})
     return list(archived)
 
 

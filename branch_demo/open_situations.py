@@ -44,6 +44,8 @@ def request_contract(state):
 
 def add_request(state, request):
     request['activityContract'] = request_contract(state)
+    request['requiredJsonShape']['hiddenTruth'] = 'Optional hidden explanation only when genuinely needed; no compulsory secret.'
+    request['requiredJsonShape']['leadWeb'] = 'Optional legacy clue web; the structured handles supply the playable opportunities.'
     request['requiredJsonShape']['openSituation'] = {
         'premise': 'one concrete situation compatible with the same world and selected threads',
         'handles': [{'id': 'unique lowercase identifier', 'activity': 'one requested activity',
@@ -150,7 +152,7 @@ def live_context(state, query='', limit=4):
     return {'status':situation['status'],'activities':situation['activities'],
             'premise':situation['premise'],'handles':usable[:limit],
             'ifIgnored':situation['ifIgnored'],
-            'rule':'GM only. Optional possibilities, no sequence, no completed effects. Re-evaluate current facts; never force a prepared handle or reveal backstage information.'}
+            'rule':'GM only. Prepared premise and offers are hypotheses, not current facts. Optional possibilities, no sequence, no completed effects. Re-evaluate current facts; never force a prepared handle or reveal backstage information.'}
 
 
 def apply_dossier(doc, situation):
