@@ -4637,6 +4637,23 @@ def _creative_critique_provider_required(state: dict[str, Any]) -> bool:
     return profile == 'rich'
 
 
+def _creative_critique_prompt_bundle(state: dict[str, Any], *, subject: str, draft: dict[str, Any]) -> tuple[str,str]:
+    from branch_demo.role_context import role_system_prompt, build_role_context, format_role_context_for_prompt
+    from branch_demo.creation_handoff import generation_context
+    system_prompt = role_system_prompt(state, 'creative_critique')
+    ctx = build_role_context(state, role='creative_critique', include_gm_secrets=True)
+    user_prompt = (
+        f"Critique and revise this {subject} proposal for launch readiness.\n"
+        f"{format_role_context_for_prompt(ctx)}\n"
+        f"ACCEPTED_GENERATION_CONTEXT_JSON:\n{json.dumps(generation_context(state), ensure_ascii=False)}\n"
+        f"PROPOSAL_JSON:\n{json.dumps(draft, ensure_ascii=False)[:6000]}\n"
+        "Return JSON only with keys: revisedSummary (string), strengths (array), risks (array), "
+        "revisedHooks (array of short playable hooks), keepInvariants (array). "
+        "Do not invent a new world, change the accepted mechanical rules or force a hook; revise the given proposal."
+    )
+    return system_prompt,user_prompt
+
+
 def _apply_provider_creative_critique_branch(state: dict[str, Any], *, subject: str, proposal: dict[str, Any] | None) -> dict[str, Any]:
     """Revise a concrete proposal. No claim of iterative generation without the draft."""
     if not _creative_critique_provider_required(state):
@@ -4648,18 +4665,8 @@ def _apply_provider_creative_critique_branch(state: dict[str, Any], *, subject: 
         cfg = state.get('provider') if isinstance(state.get('provider'), dict) else {}
     if not str(cfg.get('provider') or '').strip():
         return {'status': 'incomplete', 'reason': 'no_provider_for_creative_critique'}
-    from branch_demo.role_context import role_system_prompt, build_role_context, format_role_context_for_prompt
     draft = proposal.get('providerWorldFoundry') or proposal.get('providerScenarioPlan') or proposal
-    system_prompt = role_system_prompt(state, 'creative_critique')
-    ctx = build_role_context(state, role='creative_critique', include_gm_secrets=True)
-    user_prompt = (
-        f"Critique and revise this {subject} proposal for launch readiness.\n"
-        f"{format_role_context_for_prompt(ctx)}\n"
-        f"PROPOSAL_JSON:\n{json.dumps(draft, ensure_ascii=False)[:6000]}\n"
-        "Return JSON only with keys: revisedSummary (string), strengths (array), risks (array), "
-        "revisedHooks (array of short playable hooks), keepInvariants (array). "
-        "Do not invent a new world; revise the given proposal."
-    )
+    system_prompt,user_prompt = _creative_critique_prompt_bundle(state,subject=subject,draft=draft)
     budget = _provider_call_budget(state, task_id='creative_critique', cfg=cfg)
     reservation = reserve_generation_call(state, phase='preGame', role='creative_critique', task_id='creative_critique', requested_tokens=int(budget.get('maxTokens') or 0))
     if not reservation.get('allowed'):

@@ -10,8 +10,8 @@ def test_portal_to_native_generation_handoff(env,tmp_path,monkeypatch):
     from test_v132_runtime_rules_kernel import _fresh_client
     from pydantic import ValidationError
     req=PartyCreate(name='Generation72',requestId='72',creationPath='avance',
-        worldId='black_lodge_mythos',rulesetId='edge_2d6',
-        selectionModes={'world':'manager_choice','ruleset':'manager_choice'},
+        worldId='black_lodge_mythos',rulesetId='edge_2d6',castId='noir_crew',
+        selectionModes={'world':'manager_choice','ruleset':'manager_choice','cast':'manager_choice'},
         gameTypes=['romance','social','combat','survival','exploration'],
         startingLevel=2,characterAllocationMode='random',
         campaignMode='campaign',sessionDurationMinutes=90,seed=72,
@@ -51,6 +51,9 @@ def test_portal_to_native_generation_handoff(env,tmp_path,monkeypatch):
     _,raw=engine._scenario_provider_prompt_bundle(state)
     request=json.loads(raw)
     assert request['activityContract']['activities']==req.gameTypes
+    _,critique=engine._creative_critique_prompt_bundle(state,subject='world_foundry',draft={'summary':'Draft'})
+    critique_context=json.loads(critique.split('ACCEPTED_GENERATION_CONTEXT_JSON:\n',1)[1].split('\nPROPOSAL_JSON:',1)[0])
+    assert critique_context==request['generationContext']
     roster=request['partyContract']['mechanicalRoster']
     assert roster[0]['actionSkills']['search']=='records' and roster[0]['attributes']
     state=json.loads(json.dumps(state))
@@ -65,6 +68,52 @@ def test_portal_to_native_generation_handoff(env,tmp_path,monkeypatch):
     rows=[{'id':k,'text':'test','visibility':'skill','requires':{'skillId':k,'minimum':0}}
           for k in ('records','invented')]
     assert [r['id'] for r in normalize_knowledge_catalog(rows,allowed_skills=allowed_skill_ids(state))]==['records']
+    from branch_demo.table_round import knowledge_entries
+    state['knowledgeCatalog']=normalize_knowledge_catalog(rows,allowed_skills=allowed_skill_ids(state))
+    assert any(r['id']=='lore:records' for r in knowledge_entries(state,actor['id']))
+    # Even a threshold of zero does not admit a character without the skill.
+    no_skill=deepcopy(state)
+    no_skill['actors']['humans'][0]['rulesSheet']['skills']=[
+        s for s in actor['rulesSheet']['skills'] if s['id']!='records']
+    assert not any(r['id']=='lore:records' for r in knowledge_entries(no_skill,actor['id']))
+
+    # Capture the actual planning branch at its provider boundary, not a
+    # substitute prompt builder. Model output is a deterministic test fixture.
+    from branch_demo.world_prep_contract import materialize_world_artifacts_for_session, materialize_scenario_artifact_for_session
+    assert materialize_world_artifacts_for_session(state,seed=72)['worldReady']
+    state['config']['gmMode']='ai_gm'
+    state['config']['generationCostPolicy']={'profile':'balanced'}
+    state['provider'].update(provider='ollama',model='synthetic-receipt',validationOk=True)
+    captured=[]
+    def fake_provider(**kw):
+        request=json.loads(kw['user_prompt'])
+        captured.append(request)
+        assert request['generationContext']['rules']['actionSkills']['search']=='records'
+        assert request['generationContext']['rules']['modularResolution']=={'strong':11,'mixed':8}
+        place=request['world']['places'][0]['id']
+        handles=[]
+        for activity,profile in request['activityContract']['profiles'].items():
+            for channel in profile['channels'][:2]:
+                ident=activity+'_'+channel
+                handles.append({'id':ident,'activity':activity,'channel':channel,'threadId':'',
+                                'factIds':[],'placeId':place,'offer':'Possibilité '+ident,
+                                'possibleChange':'Conséquence éventuelle '+ident})
+        return {'text':json.dumps({'title':'Plan 72','summary':'Une rencontre locale.',
+                'objective':'Explorer les possibilités du lieu.','openingPressure':'Une invitation.',
+                'causalThreadIds':[],'openSituation':{'premise':'Une rencontre locale.','handles':handles,
+                                                     'ifIgnored':'La vie continue.'},
+                'knowledge':rows},ensure_ascii=False)}
+    monkeypatch.setattr(engine,'_call_chat_provider_with_budget',fake_provider)
+    outcome=engine._apply_provider_scenario_plan_branch(state)
+    assert outcome['status']=='provider_enriched',outcome
+    assert len(captured)==1 and captured[0]['activityContract']['activities']==req.gameTypes
+    assert [r['id'] for r in state['knowledgeCatalog']]==['records']
+    accepted=materialize_scenario_artifact_for_session(state,seed=72)
+    assert accepted['scenarioReady'],accepted
+    assert accepted['scenario']['openSituation']['status']=='structured_proposal'
+    assert {h['activity'] for h in accepted['scenario']['openSituation']['handles']}==set(req.gameTypes)
+    assert state['content']['ruleset']['gameSnapshot']['modularResolution']=={'strong':11,'mixed':8}
+
 
 def test_historical_preview_is_preserved_and_used(tmp_path,monkeypatch):
     from branch_demo import content
