@@ -344,7 +344,17 @@ print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'ca
                     check('independent_accounts_and_authority',crossSeatDenied=403,organizerNotGM=403,playerRestoreDenied=403)
                     first=contribution(a,pb,'Je dis : « Les ateliers dépendent de ces échanges. Parlons aux habitants. »')
                     second_row=contribution(b,pb,'Je dis : « Je vous accompagne pour écouter leur point de vue. »')
-                    private=contribution(b,pb,'Que sais-je de mon histoire personnelle ? MARQUEUR_PRIVE_73','private_question')
+                    # Invalid private input must remain a draft, not become a public action.
+                    b.locator('#beta-contribution-mode').select_option('private_question')
+                    invalid='Que sais-je de mon histoire personnelle ? MARQUEUR_PRIVE_73'
+                    b.locator('#table-declaration-input').fill(invalid)
+                    before_private=request(b,'GET',pb+'/contributions')['contributions']
+                    b.locator('#table-send-declaration').click()
+                    expect(b.locator('#beta-contribution-status')).to_contain_text('Ce mode attend une question')
+                    expect(b.locator('#table-declaration-input')).to_have_value(invalid)
+                    assert request(b,'GET',pb+'/contributions')['contributions']==before_private
+                    check('invalid_private_draft_preserved',noDeposit=True)
+                    private=contribution(b,pb,'Que sais-je de mon histoire personnelle (MARQUEUR_PRIVE_73) ?','private_question')
                     request(a,'GET',pb+'/contributions/'+private['id'],status=404)
                     assert 'MARQUEUR_PRIVE_73' not in json.dumps(own_view(a,pb,sid))
                     # Roll through the actual dice control (a free roll is not an
