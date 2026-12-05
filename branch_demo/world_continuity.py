@@ -785,6 +785,11 @@ def advance_world_time(state: dict[str, Any], *, minutes: int, reason: str = '',
     minutes = max(0, min(43_200, int(minutes or 0)))
     previous = int(((runtime.get('clock') or {}).get('elapsedMinutes') or 0))
     current = previous + minutes
+    from branch_demo.material_economy import advance_material_economy
+    from branch_demo.world_campaign_layers import reusable_world_document
+    economic_events = advance_material_economy(
+        state, reusable_world_document(state), previous_minute=previous, current_minute=current,
+    ) if minutes > 0 else []
     runtime['clock'] = _clock_payload(current, int(runtime.get('startMinuteOfDay') or 480))
     runtime['stats']['minutesAdvanced'] = int(runtime['stats'].get('minutesAdvanced') or 0) + minutes
     activated = _activate_due_influences(runtime, current_minute=current)
@@ -820,6 +825,7 @@ def advance_world_time(state: dict[str, Any], *, minutes: int, reason: str = '',
         'frontEvents': front_events,
         'npcEvents': npc_events,
         'populationEvents': population_events,
+        'economicEventCount': len(economic_events),
         'activatedInfluences': activated,
     }
     runtime['backgroundEvents'] = (runtime.get('backgroundEvents') or []) + [event, *front_events, *npc_events]

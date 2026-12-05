@@ -257,7 +257,7 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
     }
     # Add WF fields only when present, preserving legacy fingerprint inputs.
     wf = {}
-    for key in ('generationParams', 'causalGeographyNetwork', 'settlementFoundations', 'localEcology'):
+    for key in ('generationParams', 'causalGeographyNetwork', 'settlementFoundations', 'localEcology', 'economicModel'):
         if key in world_doc:
             wf[key] = world_doc[key]
     geo = world_doc.get('causalGeography') or {}
@@ -579,6 +579,8 @@ def _merge_campaign_overlays_into_world(
     if affairs:
         region['offscreenAffairs'] = deepcopy(affairs)
     doc['inhabitedRegion'] = region
+    from branch_demo.material_economy import project_population
+    project_population(doc, continuity)
     doc['campaignOverlayMeta'] = {
         'sourceWorldVersionId': continuity.get('sourceWorldVersionId'),
         'campaignId': continuity.get('campaignId'),

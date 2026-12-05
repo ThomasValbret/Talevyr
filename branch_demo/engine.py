@@ -4294,7 +4294,8 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     accepted_geo = ((accepted_world.get('categories') or {}).get('geography') or {}) if isinstance(accepted_world.get('categories'), dict) else {}
     launch_intent = deepcopy(config.get('launchIntent') or {})
     from branch_demo.causal_narrative import causal_thread_context
-    threads = causal_thread_context(accepted_world, state)
+    from branch_demo.material_economy import economic_overview
+    threads = causal_thread_context(accepted_world, state, limit=7 if (accepted_world.get('economicModel') or {}).get('ready') else 4)
     system = (
         'Tu es un architecte de scénario pour une table de jeu de rôle papier assistée par IA. '
         'Tu dois produire uniquement un objet JSON strict, court, sans markdown. '
@@ -4316,6 +4317,9 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'beats': [{'label': 'beat label', 'purpose': 'what it tests or reveals'}],
             'npcHooks': ['short hook'],
             'causalThreadIds': ['exact id from causalThreads if used; [] if none'],
+            'threadApplications': [{'threadId': 'one selected thread id', 'factIds': ['exact fact ids from its facts'],
+                                    'situationUse': 'how these actual conditions connect interests and playable alternatives',
+                                    'ifIgnored': 'plausible future development, not a committed event'}],
             'memorySeeds': ['short persistent fact'],
             'completionMode': 'canonical_requirements only for an objective exactly established by these material conditions; otherwise clock_and_requirements or omit',
             'completionRequirements': [{'family':'location_state','consequenceId':'stable-material-id','field':'condition','equals':'repaired'}],
@@ -4340,6 +4344,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'playableRegion': playable_region_for_prompt(accepted_world),
         },
         'causalThreads': threads,
+        'economicOverview': economic_overview(accepted_world, state),
         'ruleset': {'id': ruleset.get('id'), 'title': ruleset.get('title'), 'summary': ruleset.get('summary')},
         'ruleDoctrine': deepcopy((state.get('ruleSystem') or {}).get('gmDoctrine') or {}) if isinstance(state.get('ruleSystem'), dict) else {},
         'launchIntent': launch_intent,
@@ -4361,7 +4366,8 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'avoid long prose',
             'obey accepted world constraints (era, techLevel, magicLevel) and reference accepted place ids when locating scenes',
             'respect activityTypes without rewriting the physical world laws',
-            'Build one connected situation from relevant causalThreads, not one subplot per fact. Return used thread IDs; distinguish causal edges from local context, needs from actual supplies, and candidate consequences from events. Give linked motives, alternatives and developments if ignored, never force a hook.',
+            'Build one connected situation from relevant causalThreads, not one subplot per fact. Return used thread IDs and threadApplications with exact fact IDs when using them; distinguish causal edges from local context, needs from actual supplies, and candidate consequences from events. Give linked motives, alternatives and developments if ignored, never force a hook.',
+            'Use economicOverview quantities, units, production inputs, pending cargo, authority and dated changes as actual constraints. Estimates are fictional planning assumptions, not proof of a historical census, a price, or a named person’s wealth. An economic opening can be ordinary, beneficial, cooperative, romantic or tense; do not manufacture a shortage or conspiracy. Let several facets emerge from the same material situation.',
             'begin with concrete daily activities, relationships and reasons to be here when the chosen opening is calm',
             'give NPCs different practical motives, concrete answers and actions; avoid endless ominous warnings or withholding every clue',
             'include at least two usable ways forward and consequences that change established facts rather than repeating pressure',
@@ -4509,6 +4515,14 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
                 'elevationM': 'number if established, otherwise omit',
                 'annualPrecipitationMm': 'number if established, otherwise omit',
                 'meanTemperatureC': 'number if established, otherwise omit',
+                'economyInputs': [{'resourceKey': 'lowercase stable resource key', 'unit': 'same lowercase unit at exchanging places',
+                                   'openingStock': 'nonnegative integer planning amount', 'productionPerDay': 'nonnegative integer',
+                                   'consumptionPerResidentDay': 'nonnegative integer', 'fixedConsumptionPerDay': 'nonnegative integer',
+                                   'reserveDays': 'integer 0..365', 'tradable': True,
+                                   'inputResourceKey': 'optional local resource key needed for production',
+                                   'inputUnitsPerOutput': 'positive integer only if inputResourceKey supplied'}],
+                'demographyInputs': {'birthsPer1000Year': 'optional integer 0..1000', 'deathsPer1000Year': 'optional integer 0..1000',
+                                     'workforceSharePermille': 'optional integer 0..1000', 'householdSize': 'optional positive integer'},
                 'crossingInfrastructure': {'kind': 'type if warranted', 'existence': 'existing|proposed|absent'},
                 'routes': [{'to': 'existing place name or unexplored label', 'distance': 'travel cost', 'unexplored': False}],
             }],
@@ -4526,6 +4540,7 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'physical fields are optional: omit unknown or inapplicable values; never copy the example placeholders; no rivers, airlocks, or resource gates merely because of genre',
             'distinguish existing infrastructure from proposed infrastructure; preserve authored facts',
             'Describe terrain, climate, water, resources, routes, livelihoods and historical pressures as a connected causal situation. Omit inapplicable measurements for artificial habitats. Do not equate climatic suitability with actual production.',
+            'Optional economyInputs are explicit fictional model proposals, not measured historical facts. Use integer quantities and consistent resource units; only include production that fits material and technological facts. Missing input resources cannot produce output. Omit unknown data, do not copy placeholder strings. An empty economyInputs list opts that place out of default resource accounts.',
         ],
     }
     return system, json.dumps(user, ensure_ascii=False)
@@ -4724,8 +4739,8 @@ def _apply_provider_scenario_plan_branch(state: dict[str, Any]) -> dict[str, Any
         provider_plan = _normalize_provider_scenario_plan(payload)
         from branch_demo.causal_narrative import bind_thread_proposals
         binding = bind_thread_proposals(provider_plan, json.loads(user_prompt).get('causalThreads') or [])
-        if binding['rejectedIds']:
-            raise ValueError('provider_scenario_unknown_causal_thread')
+        if binding['rejectedIds'] or binding['rejectedFactIds']:
+            raise ValueError('provider_scenario_unknown_causal_thread_or_fact')
         from branch_demo.narrative_focus import replace_generated_plan
         replace_generated_plan(state, provider_plan)
     except Exception as exc:
@@ -4819,7 +4834,7 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'include cooperative and indifferent people when appropriate; do not make everyone a secretive antagonist',
             'you MAY add newNpcs when the table needs additional ordinary or major figures; there is no global cast ceiling of 2/4/6',
             'prefer enriching existing ids; use newNpcs only for genuinely missing cast pressure',
-            'Tie distinct NPC motives and routines to the selected causal threads, not unrelated secret plots. Do not grant knowledge of a fact merely because the GM has it.',
+            'Tie distinct NPC motives and routines to the selected causal threads, not unrelated secret plots. Economic facts may support different livelihoods, obligations and opportunities. Do not grant knowledge of exact stocks, secret ownership, or another person’s ledger merely because the GM has it; use established authority and knowledge channels.',
             'keep each field short',
             'do not require unavailable tools',
         ],
@@ -5029,7 +5044,7 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
             'do not mention this is generated',
             'do not ask for dice yet',
             'keep the table able to act immediately',
-            'Open on a perceptible consequence of the same situation if relevant; no compulsory hook, no resolution, no revelation of hidden causes.',
+            'Open on a perceptible consequence of the same situation if relevant; no compulsory hook, no resolution, no revelation of hidden causes. A pending shipment is not delivered; a production plan is not stock; a low reserve does not prove a famine. Show ordinary life and opportunities as well as pressure.',
             'use only confirmedHumanRoster names for player characters; never invent alternate PC names',
         ],
     }

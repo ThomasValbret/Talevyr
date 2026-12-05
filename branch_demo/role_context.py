@@ -469,6 +469,12 @@ def build_role_context(
             packet = attach_gm_living_dossier_to_role_packet(packet, state, role=role_name)
         except Exception:
             packet['sources'].append('gmLivingDossier.retrieval_failed')
+    if role_name == 'gm_presenter':
+        from branch_demo.causal_narrative import gm_thread_frame
+        frame = gm_thread_frame(state, query)
+        if frame:
+            packet['causalThreadFrame'] = frame
+            packet['sources'].append('causal_narrative.gm_thread_frame')
     if role_name in {'npc_director', 'companion_director'}:
         try:
             from branch_demo.world_prep_contract import accepted_world_document, witness_region_knowledge_for_character
@@ -737,6 +743,8 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             lines.append('Local route: ' + json.dumps(route, ensure_ascii=False, default=str)[:500])
         if packet.get('worldPrepContextStatus') == 'retrieval_failed':
             lines.append('World retrieval failed; do not invent missing canonical facts.')
+    if packet.get('role') == 'gm_presenter' and packet.get('causalThreadFrame'):
+        lines.append(str(packet['causalThreadFrame']))
     dossier = packet.get('gmLivingDossier') if isinstance(packet.get('gmLivingDossier'), dict) else {}
     if dossier.get('gmPromptFrame'):
         lines.append(str(dossier.get('gmPromptFrame') or ''))

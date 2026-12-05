@@ -148,7 +148,8 @@ def attach_economic_model(world, *, seed=0):
                             'demographicRatesSource': 'explicit_input' if d else 'unchanged_without_rates',
                             'workforceHouseholdSource': 'explicit_or_planning_assumption'})
         proposed = p.get('economyInputs') if explicit else _default_accounts(
-            {**p, 'id': pid}, resident, eco, seed=seed)
+            {**p, 'id': pid, 'physicalEnvironment': p.get('physicalEnvironment') or p.get('environment')
+             or (out.get('milieuFacts') or {}).get('physicalEnvironment') or ''}, resident, eco, seed=seed)
         if not isinstance(proposed, list):
             issues.append({'placeId': pid, 'reason': 'economy_inputs_not_list'})
             continue
@@ -207,6 +208,17 @@ def attach_economic_model(world, *, seed=0):
         origin, dest = str(access.get('fromPlaceId') or ''), str(access.get('toPlaceId') or '')
         if not origin or not dest or origin == dest:
             continue
+        # A causal society practice that explicitly affects this access
+        # activity may govern dispatch. An ordinary exchange practice on this
+        # pair is useful social context, but does not confer a new veto.
+        geo = route.get('causalSlice') or out.get('causalGeography') or {}
+        activity_ids = {a['id'] for a in _rows(geo.get('activities'))
+                        if a.get('requiresAccessId') == access['id']}
+        route_practices = sorted(pid for pid, p in causal.items()
+                                 if p.get('affectsActivityId') in activity_ids)
+        exchange_practices = sorted(pid for pid, p in ordinary.items()
+                                    if p.get('dependencyKind') == 'exchange'
+                                    and {p.get('placeId'), p.get('linkedPlaceId')} == {origin, dest})
         for a in accounts:
             if a['placeId'] != origin or not a['tradable']:
                 continue
@@ -226,6 +238,7 @@ def attach_economic_model(world, *, seed=0):
                           'accessId': access['id'], 'accountIds': [a['id'], b['id']],
                           'placeIds': [origin, dest], 'resourceKey': a['resourceKey'], 'unit': a['unit'],
                           'capacityPerDay': capacity, 'capacitySource': capacity_source,
+                          'routePracticeIds': route_practices, 'exchangeContextIds': exchange_practices,
                           'transitDays': max(1, math.ceil(hours / 24)),
                           'durationSource': 'daily_abstraction_of_baseline_route_duration'})
     if demographic or accounts or issues:
@@ -255,7 +268,7 @@ def _runtime(world, state=None):
     continuity = (state or {}).get('campaignContinuity') or {}
     saved = (continuity.get('populationOverlays') or {}).get('materialEconomy')
     if isinstance(saved, dict) and saved.get('version') == VERSION:
-        return deepcopy(saved)
+        return saved  # Read-only callers do not copy the full historical journal.
     return _initial(model)
 
 
@@ -303,8 +316,8 @@ def _gate(link, accounts, access, practices):
     current = access.get(link['accessId']) or {}
     if not current.get('open'):
         return False, current.get('reason') or 'access_not_established'
-    for aid in link['accountIds']:
-        pid = accounts[aid]['practiceId']
+    practice_ids = list(link.get('routePracticeIds') or []) + [accounts[aid]['practiceId'] for aid in link['accountIds']]
+    for pid in practice_ids:
         if pid and (practices.get(pid) or {}).get('status') in _BLOCKED_PRACTICES:
             return False, 'allocation_accord_pending'
     return True, 'access_and_bound_practices_allow_dispatch'
@@ -443,7 +456,7 @@ def advance_material_economy(state, world, *, previous_minute, current_minute):
     existing = (old_cont.get('populationOverlays') or {}).get('materialEconomy')
     # Old saves/newly enabled models start at the prior clock, never replay
     # unknown history. New worlds advance on the first full elapsed day.
-    runtime = _runtime(world, state) if isinstance(existing, dict) else _initial(model, previous_day)
+    runtime = deepcopy(existing) if isinstance(existing, dict) and existing.get('version') == VERSION else _initial(model, previous_day)
     if runtime['lastDay'] >= target:
         return []
     access, practices = _access_states(world, state), _practice_states(world, state)
@@ -520,17 +533,36 @@ def economic_facts(world, state=None):
                           'placeIds': [a['placeId']], 'dependsOn': [aid, a['practiceId']],
                           'summary': f"Allocation practice bound to {a['resourceKey']}; {current.get('status', 'unknown')}.",
                           'values': {'practiceId': a['practiceId'], **deepcopy(current)}})
+    # Even absent a resource-specific authority, offer grounded institutional
+    # situations from the actual local practices. Co-location is context only.
+    ordinary, causal = _practice_index(world)
+    bound_practices = {a['practiceId'] for a in accounts.values() if a['practiceId']}
+    for pid, p in sorted({**ordinary, **causal}.items()):
+        if pid in bound_practices:
+            continue
+        place = p.get('placeId')
+        local_accounts = [a['id'] for a in accounts.values() if a['placeId'] == place]
+        if not local_accounts:
+            continue
+        current = practices.get(pid) or {}
+        facts.append({'id': _id(pid, 'local_governance'), 'kind': 'economic_governance', 'layer': 'institution',
+                      'placeIds': [place], 'dependsOn': [pid],
+                      'summary': f"Existing local practice: {p.get('label') or pid}; resource authority is not inferred.",
+                      'values': {'practiceId': pid, 'contextAccountIds': local_accounts,
+                                 'resourceBinding': 'local_context_only', **deepcopy(current)}})
     for link in model['tradeLinks']:
         opened, reason = _gate(link, accounts, access, practices)
         cargo = [s for s in runtime['shipments'] if s['linkId'] == link['id']]
         facts.append({'id': link['id'], 'kind': 'economic_trade', 'layer': 'material',
-                      'placeIds': link['placeIds'], 'dependsOn': [*link['accountIds'], link['accessId']],
+                      'placeIds': link['placeIds'], 'dependsOn': [*link['accountIds'], link['accessId'], *link.get('routePracticeIds', [])],
                       'status': 'open' if opened else 'blocked',
                       'summary': f"{link['resourceKey']} exchange: {reason}, pending cargo {sum(s['amount'] for s in cargo)} {link['unit']}.",
                       'values': {'resourceKey': link['resourceKey'], 'unit': link['unit'],
                                  'capacityPerDay': link['capacityPerDay'], 'capacitySource': link['capacitySource'],
                                  'transitDays': link['transitDays'], 'dispatchAllowed': opened, 'reason': reason,
                                  'accountIds': link['accountIds'], 'routeId': link['routeId'],
+                                 'routePracticeIds': link.get('routePracticeIds', []),
+                                 'exchangeContextIds': link.get('exchangeContextIds', []),
                                  'pendingCargo': sum(s['amount'] for s in cargo),
                                  'nextDueDay': min((s['dueDay'] for s in cargo), default=None)}})
     # Keep one recent event per event kind/affected account or link, plus
@@ -575,6 +607,8 @@ def economic_hook_rows(facts):
 
 def economic_overview(world, state=None, *, place_ids=(), limit=8):
     facts = economic_facts(world, state)
+    if not facts:
+        return {}
     focus = set(str(x) for x in place_ids if x)
     priority = {'shortage': 4, 'blocked': 3, 'low_reserve': 2, 'surplus': 1}
     facts.sort(key=lambda f: (-int(bool(focus.intersection(f['placeIds']))),
