@@ -66,3 +66,13 @@ jobs:
 
       - name: Long campaigns and durable world continuity
         run: python -m pytest -q tests/test_long_campaign_65.py
+
+      - name: Three-world comparative qualification
+        run: python -m pytest -q tests/test_three_world_qualification_66.py --junitxml=qa-lot66.xml
+      - name: Publish masked qualification receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: talevyr-lot66-comparative-receipt
+          path: qa-lot66.xml
+          if-no-files-found: warn
