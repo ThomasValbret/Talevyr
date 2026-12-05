@@ -58,3 +58,48 @@ def test_legacy_is_not_qualified_and_local_successor_does_not_invent_effects(mon
     assert new['status']=='local_current_world'
     assert all(h['factIds']==['new-fact'] for h in new['handles'])
     assert not new['outcomesCommitted']
+
+
+def test_actual_historical_materialization_and_successor():
+    from pathlib import Path
+    from branch_demo.world_prep_contract import materialize_world_artifacts_for_session, materialize_scenario_artifact_for_session
+    from branch_demo.world_campaign_layers import open_next_campaign_scenario, reusable_world_document, world_content_fingerprint
+    from branch_demo.engine import _scenario_provider_prompt_bundle, _npc_cast_provider_prompt_bundle
+    from branch_demo.causal_narrative import handoff_for_state
+    dossier=json.loads((Path(__file__).parent/'fixtures'/'historical_london_1851.json').read_text())
+    state={'seed':70,'config':{'language':'fr','scenarioMode':'generate','campaignMode':'campaign','campaignName':'history',
+                               'launchIntent':{'gameTypes':['romance','investigation']}},
+           'content':{'world':{'id':'test','title':'London','gameSnapshot':{'historicalMode':'documented','historicalDossier':dossier}}},
+           'scene':{'location':'Hyde Park','locationId':'hyde-park'},'actors':{'humans':[],'npcs':[],'aiPlayers':[]},
+           'preparedScenario':{}}
+    assert materialize_world_artifacts_for_session(state,seed=70)['worldReady']
+    fp=world_content_fingerprint(reusable_world_document(state))
+    _, raw=_scenario_provider_prompt_bundle(state)
+    req=json.loads(raw)
+    assert req['activityContract']['activities']==['romance','investigation']
+    assert req['historicalContext']
+    thread=next(t for t in req['causalThreads'] if t['placeIds'])
+    place=thread['placeIds'][0]
+    handles=[]
+    for activity, channels in [('romance',['conversation','shared_activity']),('investigation',['document','testimony'])]:
+        for channel in channels:
+            handles.append({'id':channel,'activity':activity,'channel':channel,'threadId':thread['id'],
+                            'factIds':[thread['anchorFactId']],'placeId':place,'offer':channel+' opportunity',
+                            'possibleChange':'Possible change '+channel})
+    plan={'raw':{'causalThreadIds':[thread['id']],'openSituation':{'premise':'A fictional encounter','handles':handles,'ifIgnored':'Life continues'}},
+          'summary':'A fictional encounter','title':'First'}
+    bind_thread_proposals(plan,req['causalThreads'])
+    plan['openSituation']=validate(plan,req)
+    state['preparedScenario']['providerScenarioPlan']=plan
+    result=materialize_scenario_artifact_for_session(state,seed=70)
+    assert result['scenarioReady'],result['readiness']
+    assert result['scenario']['openSituation']['status']=='structured_proposal'
+    assert handoff_for_state(state)['openSituation']['premise']=='A fictional encounter'
+    _, raw=_npc_cast_provider_prompt_bundle(state)
+    assert json.loads(raw)['causalHandoff']['openSituation']['status']=='structured_proposal'
+    state=json.loads(json.dumps(state))
+    next_result=open_next_campaign_scenario(state, title='Second')
+    assert next_result['scenarioReady'] and not next_result['eventsFired']
+    assert state['worldPrep']['acceptedScenario']['openSituation']['status']=='local_current_world'
+    assert state['campaignContinuity']['scenarioSituationArchive'][0]['situation']['premise']=='A fictional encounter'
+    assert world_content_fingerprint(reusable_world_document(state))==fp

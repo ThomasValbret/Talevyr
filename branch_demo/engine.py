@@ -4387,7 +4387,8 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     from branch_demo.narrative_focus import authoring_request
     user = authoring_request(state, user)
     from branch_demo.open_situations import add_request
-    user = add_request(state, user)
+    if config.get('scenarioMode') == 'generate':
+        user = add_request(state, user)
     add_historical_request(user, context_for_request(accepted_world, state, threads=threads, query=str(config.get('prepNotes') or '')))
     return system, json.dumps(user, ensure_ascii=False)
 
@@ -4759,7 +4760,9 @@ def _apply_provider_scenario_plan_branch(state: dict[str, Any]) -> dict[str, Any
         if binding['rejectedIds'] or binding['rejectedFactIds']:
             raise ValueError('provider_scenario_unknown_causal_thread_or_fact')
         from branch_demo.open_situations import validate
-        provider_plan['openSituation'] = validate(provider_plan, json.loads(user_prompt))
+        request = json.loads(user_prompt)
+        if 'activityContract' in request:
+            provider_plan['openSituation'] = validate(provider_plan, request)
         from branch_demo.narrative_focus import replace_generated_plan
         replace_generated_plan(state, provider_plan)
     except Exception as exc:

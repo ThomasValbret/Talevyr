@@ -92,7 +92,7 @@ def authoring_request(state, payload):
                      'hiddenMeaning': 'how it fits the actual situation', 'front': 'existing front name'}],
     })
     payload['hardConstraints'].extend([
-        'Use 2-3 fronts, 2-3 beats, 3-4 leads and 2-4 knowledge entries. Keep summaries compact enough to finish the JSON.',
+        'For a structured openSituation, fronts and beats are optional; do not manufacture opposition, a clue ladder or escalation. Otherwise keep legacy material compact. Keep knowledge entries grounded and do not invent facts.',
         'Each character brief needs a distinct past event, local relationship and personal stake; avoid giving everyone the same mission in different words.',
         'Every significant choice must change a named relationship, access, possession, obligation or situation. Include refusal and alternative approaches; no predetermined ending.',
         'Openings may be ordinary, joyful, social, practical or uncertain. Tension is optional unless explicitly requested. An unchosen hook may remain unused.',

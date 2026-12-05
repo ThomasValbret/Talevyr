@@ -900,12 +900,23 @@ def _prepare_next_campaign_scenario(state: dict[str, Any], *, seed: int, title: 
             prepared.pop(key,None)
         prepared['openSituation'] = fresh
         prepared['providerScenarioPlan'] = {'openSituation':fresh,'summary':fresh['premise'],
+                                            'regionPlaceRefs':list(dict.fromkeys(h['placeId'] for h in fresh['handles'])),
                                             'title':str(title or 'Scénario suivant'),
                                             'source':'local_current_world_not_provider'}
         from branch_demo.prepared_objectives import invalidate
         invalidate(state)
         state.setdefault('scene', {})['objective'] = fresh['premise']
         state['scene']['danger'] = ''
+        # Clear obsolete opening prose without removing world memory or actor
+        # records. This is a new local proposal, not a new provider execution.
+        state['openingSceneFrame'] = {'title':str(title or 'Scénario suivant'),
+                                      'text':fresh['premise'], 'location':state['scene'].get('location'),
+                                      'objective':fresh['premise']}
+        prepared['openingSceneFrame'] = deepcopy(state['openingSceneFrame'])
+        prepared['visibleHook'] = fresh['premise']
+        prepared['opening'] = fresh['premise']
+        prepared['onboardingFrame'] = deepcopy(state['openingSceneFrame'])
+        state.setdefault('promptDossier', {})['preparedScenarioSummary'] = fresh['premise']
     result = materialize_scenario_artifact_for_session(state, seed=use_seed, title_override=title)
     if not result.get('scenarioReady'):
         if prior_situation.get('status') in {'structured_proposal','local_current_world'}:

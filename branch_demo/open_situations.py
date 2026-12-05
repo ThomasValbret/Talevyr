@@ -161,7 +161,11 @@ def apply_dossier(doc, situation):
     doc['openSituation'] = deepcopy(situation)
     doc['causalSituation']['summary'] = situation['premise']
     doc['ifIgnored'] = {'summary':situation['ifIgnored'],'developments':[]}
-    doc['possibleDevelopments'] = []
+    doc['possibleDevelopments'] = [
+        {'id':h['id'], 'label':h['offer'], 'ifPlayersAct':h['possibleChange'],
+         'ifPlayersIgnore':situation['ifIgnored'], 'invariantReason':'Same possibility is not a committed event.',
+         'optional':True} for h in situation['handles']]
+    doc['ifIgnored']['developments'] = [situation['ifIgnored']]
     doc['optionalThreads'] = [{'id':h['id'],'label':h['offer'],'required':False} for h in situation['handles']]
     approaches = []
     for i,h in enumerate(situation['handles']):
@@ -180,6 +184,10 @@ def apply_dossier(doc, situation):
             p['opportunities'] = [{'id':p['placeId']+'-free','label':'Interaction libre / free interaction',
                                    'consequence':'Possible local interaction; no predetermined outcome','consequenceKind':'possible'}]
         p['obstacles'] = []
+    # Remove generic stakes from the bootstrap rather than imposing a debt
+    # or secret on a player. Actual individual biographies remain untouched.
+    doc['personalStakes'] = [{**s, 'text':situation['premise'], 'scope':'optional_shared_situation'}
+                              for s in doc.get('personalStakes') or [] if isinstance(s,dict)]
     for key in ('antagonist','antagonistCharacterId','concretePuzzle','mysteryFacts'):
         doc.pop(key,None)
 
@@ -188,6 +196,13 @@ def local_successor(state, world):
     """Fresh, explicitly local candidate from current facts, not old provider prose."""
     from branch_demo.causal_narrative import causal_thread_context
     place = (state.get('scene') or {}).get('locationId')
+    known_places = {p['id']:p for p in world.get('places') or [] if isinstance(p,dict) and p.get('id')}
+    if place not in known_places:
+        from branch_demo.world_prep_contract import resolve_place_references
+        resolved = resolve_place_references(world, [(state.get('scene') or {}).get('location')])
+        place = next(iter(resolved['resolvedIds']), None)
+    if place not in known_places:
+        return {'version':VERSION,'status':'local_current_world','activities':activities(state),'handles':[]}
     threads = causal_thread_context(world,state,place_ids=[place],limit=7)
     selected = activities(state)
     handles = []
@@ -196,12 +211,39 @@ def local_successor(state, world):
         for i,channel in enumerate(PROFILES[activity]['channels'][:2]):
             t = threads[(len(handles))%len(threads)] if threads else {}
             pid = next((p for p in t.get('anchorPlaceIds') or [] if p==place),None) or next(iter(t.get('anchorPlaceIds') or []),None) or place
-            if pid not in {p['id'] for p in world.get('places') or []}:
+            if pid not in known_places:
                 continue
-            offer = (f'Explorer une possibilité locale ({activity}/{channel})' if french else f'Explore a local opportunity ({activity}/{channel})')
+            anchor = next((f for f in t.get('facts') or [] if f.get('id')==t.get('anchorFactId')), {})
+            label = str((anchor.get('state') or {}).get('summary') or (anchor.get('state') or {}).get('label') or known_places[pid].get('name') or pid)[:130]
+            verbs = {
+                'conversation':('Engager une conversation sur','Talk about'),
+                'shared_activity':('Proposer une activité commune autour de','Offer a shared activity around'),
+                'document':('Chercher une trace accessible concernant','Look for an accessible record about'),
+                'observation':('Observer les conditions de','Observe conditions at'),
+                'testimony':('Demander un témoignage sur','Ask for testimony about'),
+                'exploration':('Explorer les possibilités accessibles autour de','Explore accessible possibilities around'),
+                'practical':('Examiner une action pratique concernant','Consider a practical action concerning'),
+                'combat':('Évaluer les risques d’une confrontation concernant','Assess confrontation risks concerning'),
+                'negotiation':('Proposer un accord concernant','Propose an agreement concerning'),
+                'protective_action':('Examiner une protection concernant','Consider protection concerning'),
+            }
+            verb = verbs.get(channel,('Envisager librement','Freely consider'))[0 if french else 1]
+            offer = f'{verb} : {label}'
+            change = {
+                'conversation':('Une rencontre peut préciser les souhaits de chacun.','An encounter may clarify each person’s wishes.'),
+                'shared_activity':('Une coopération peut créer ou modifier une relation, si chacun le souhaite.','Cooperation may change a relationship if each wishes.'),
+                'document':('Une source accessible peut éclairer la question, si elle existe.','An accessible source may clarify the question if it exists.'),
+                'observation':('Les observations peuvent préciser les conditions actuelles.','Observation may clarify current conditions.'),
+                'testimony':('Une personne présente peut apporter sa version, sans garantie.','A present person may offer their account, without guarantee.'),
+                'exploration':('Un déplacement autorisé peut révéler un autre aspect du lieu.','Permitted travel may reveal another aspect of the place.'),
+                'practical':('Un travail possible peut modifier une condition après résolution.','Practical work may change a condition after resolution.'),
+                'combat':('Une confrontation évitable peut avoir des coûts selon les règles.','An avoidable confrontation may have costs under the rules.'),
+                'negotiation':('Un accord peut modifier les engagements si les parties consentent.','An agreement may change commitments if parties consent.'),
+                'protective_action':('Une action de protection peut limiter un risque établi.','A protective action may reduce an established risk.'),
+            }.get(channel,('Une possibilité peut évoluer après résolution.','A possibility may change after resolution.'))[0 if french else 1]
             handles.append({'id':f'{activity}-{channel}-{i}','activity':activity,'channel':channel,
                             'threadId':t.get('id',''),'factIds':[t['anchorFactId']] if t else [],
-                            'placeId':pid,'offer':offer,'possibleChange':('Une relation, une information ou une possibilité peut évoluer selon les actes.' if french else 'A relationship, information or opportunity may change through action.'),
+                            'placeId':pid,'offer':offer,'possibleChange':change,
                             'optional':True,'outcomesCommitted':False})
     return {'version':VERSION,'status':'local_current_world','activities':selected,
             'premise':'Reprise à partir des conditions présentes du monde.' if french else 'Resume from current world conditions.',

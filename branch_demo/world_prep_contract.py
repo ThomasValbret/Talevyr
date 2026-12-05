@@ -1974,6 +1974,12 @@ def enrich_scenario_from_provider_plan(
         max_count=max(2, len(list(doc.get('regionPlaceIds') or [])) or 2),
     )
     region_ids = list(region_selection['regionPlaceIds'])
+    situation = plan.get('openSituation') or {}
+    if situation.get('status') in {'structured_proposal','local_current_world'}:
+        for h in situation.get('handles') or []:
+            pid = h.get('placeId')
+            if pid in world_places and pid not in region_ids:
+                region_ids.append(pid)
     resolution = region_selection['resolution']
     central_place_ids = list(region_selection.get('centralResolvedIds') or [])
     if not central_place_ids and region_selection['centralRefs'] and resolution['resolvedIds']:
