@@ -121,3 +121,14 @@ def test_successor_refreshes_only_server_owned_prompts():
     assert 'New situation' in state['promptDossier']['campaignFoundryText']
     assert state['promptDossier']['gmMasterPrompt']=='Manual author instruction'
     assert state['history']==[{'text':'Played event'}]
+
+
+def test_public_backend_activity_selection_preserves_non_adventure_choices():
+    from branch_demo.launch_game_generation import normalize_launch_intent, _scenario_skeleton
+    for activity,skeleton in [('romance','court_intrigue'),('social','court_intrigue'),
+                              ('combat','warband'),('survival','survival'),('exploration','frontier_expedition')]:
+        intent=normalize_launch_intent({'gameTypes':[activity],'settingGenre':'realistic','era':'industrial'})
+        assert intent['gameTypes']==[activity]
+        assert _scenario_skeleton(intent)==skeleton
+    mixed=normalize_launch_intent({'gameTypes':['romance','combat','investigation']})
+    assert mixed['gameTypes']==['romance','combat','investigation']

@@ -75,8 +75,9 @@ ERA_DEFAULTS = {
 }
 
 # Player activity at the table (distinct from settingGenre / physical world laws).
-# Romance is preserved through scenario prep; deep relationship generation comes later.
-KNOWN_ACTIVITY_TYPES = ('adventure', 'investigation', 'horror', 'romance')
+# Keep the public backend vocabulary and scenario contract in sync.
+from branch_demo.open_situations import PROFILES as ACTIVITY_PROFILES
+KNOWN_ACTIVITY_TYPES = tuple(ACTIVITY_PROFILES)
 
 DEFAULT_TECH_BY_SETTING = {
     'realistic': 'modern',
@@ -246,6 +247,14 @@ def _scenario_skeleton(intent: dict[str, Any]) -> str:
         return 'investigation'
     if 'horror' in types:
         return 'occult_descent'
+    if 'adventure' in types or 'exploration' in types:
+        return 'frontier_expedition'
+    if 'combat' in types:
+        return 'warband'
+    if 'survival' in types:
+        return 'survival'
+    if types & {'romance', 'social'}:
+        return 'court_intrigue'  # provisional studio structure, not an accepted intrigue
     return 'frontier_expedition'
 
 
@@ -322,6 +331,12 @@ def _genre_specific_launch_scenario(raw: dict[str, Any], *, intent: dict[str, An
     game_types = set(intent.get('gameTypes') or [])
     french = str(language or '').lower().startswith('fr')
     if not french:
+        return raw
+    # The old genre-specializer would replace every romance/social/combat/
+    # survival bootstrap with the same expedition or cyberpunk mystery.
+    # Preserve the selected studio structure provisionally; the scenario
+    # architect owns the actual open situation.
+    if not game_types.intersection({'adventure','investigation','horror','exploration'}):
         return raw
 
     if 'investigation' in game_types and 'horror' in game_types and setting == 'realistic':
