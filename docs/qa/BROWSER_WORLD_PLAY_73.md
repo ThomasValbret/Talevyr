@@ -1,0 +1,24 @@
+# Lot 73 — browser qualification, world to playable campaign
+
+The new hosted-CI journey starts with an empty isolated native library and
+synthetic users. Chromium uses the real portal via local HTTPS, with the
+production private Unix-domain bridge, native engine and contribution worker.
+Only host provisioning is simulated (isolated account and queued-space setup);
+no browser request rewriting, no preconstructed world/session, no direct
+game-state writes. Generation is procedural with a human GM and inference
+paused. The hosted runner is disposable, not the public beta.
+
+Required stages: generate preview, persist exact preview, prepare workshop by
+public ticks, review and publish accepted world, choose that version in a new
+campaign, configure custom rules, invite second player, confirm sheets, launch,
+verify world fingerprint and actual prompt builders on persisted state, submit
+two players' dialogue and private question, free dice, save, play again, restore,
+and resume with both accounts. Negative checks cover player/organizer separation,
+cross-seat writes, private receipts, workshop access, premature launch and old
+branch reads. The free die is intentionally not claimed as a resolved check.
+
+Proof: CI artifact talevyr-lot73-browser-receipt contains incremental masked
+assertions. A failure remains a failed gate. No production data, secrets, model
+calls or deployment; LLM semantic quality, paid-model adjudication, actual
+production TLS/network, Docker replacement and independent human play are not
+qualified by this run.
