@@ -102,6 +102,20 @@ def producer_catalog() -> list[dict[str, Any]]:
             'estimatedCost': {'kind': 'cpu', 'units': 'low'},
             'validation': 'causalSocieties.ready',
         },
+        {
+            'id': 'material_economy',
+            'version': 'material_economy_v1',
+            'capabilities': ['resident_estimates', 'resource_accounts', 'production_inputs',
+                             'bounded_exchange', 'historical_ledger', 'causal_openings'],
+            'preconditions': ['resident_places_or_explicit_economy_inputs'],
+            'inputs': ['inhabitedRegion.places', 'localEcology', 'causalGeography',
+                       'causalSocieties', 'places.economyInputs', 'seed'],
+            'outputs': ['economicModel', 'campaignContinuity.populationOverlays.materialEconomy'],
+            'phenomena': ['daily_material_life', 'scarcity', 'supply_chain', 'aggregate_demography'],
+            'limits': ['fictional_units', 'not_a_calibrated_market_or_census'],
+            'estimatedCost': {'kind': 'cpu', 'units': 'low'},
+            'validation': 'economicModel.ready_and_conservation',
+        },
     ]
 
 
@@ -278,6 +292,16 @@ def apply_world_producers(
             applied.append({'id': 'causal_societies', 'ok': False, 'error': str(exc)[:200]})
 
     doc = attach_ecological_links(doc)
+    from branch_demo.material_economy import attach_economic_model
+    doc = attach_economic_model(doc, seed=seed or 0)
+    economy = doc.get('economicModel') or {}
+    if economy.get('ready'):
+        if 'material_economy' not in selected_after:
+            selected_after.append('material_economy')
+        applied.append({'id': 'material_economy', 'ok': True,
+                        'accountCount': len(economy.get('accounts') or []),
+                        'tradeLinkCount': len(economy.get('tradeLinks') or []),
+                        'diagnostics': economy.get('issues') or []})
     # WF6: ignorable play hooks derived from accepted facts (does not mutate facts).
     try:
         from branch_demo.world_hooks import attach_play_hooks
@@ -294,7 +318,7 @@ def apply_world_producers(
 
     doc['worldProducers'] = {
         'version': PRODUCERS_VERSION,
-        'selected': selected_after if 'causal_societies' in selected_after else selected,
+        'selected': selected_after,
         'applied': applied,
         'selectionBasis': 'structured_physical_and_spatial_facts',
         'genreUsed': False,

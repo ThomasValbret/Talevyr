@@ -158,6 +158,8 @@ def collect_accepted_facts(
     for row in list(ecology.get('facts') or []) + list(ecology.get('routeFactors') or []):
         if isinstance(row, dict) and row.get('id'):
             facts.append({**deepcopy(row), 'layer': 'material'})
+    from branch_demo.material_economy import economic_facts
+    facts.extend(economic_facts(world_doc, state))
     # Deduplicate by id.
     seen: set[str] = set()
     out: list[dict[str, Any]] = []
@@ -214,7 +216,10 @@ def generate_play_hooks_from_facts(
     facets: list[str] | None = None,
 ) -> dict[str, Any]:
     """Build ignorable hooks from accepted facts; optional multi-facet expansion."""
-    facts = collect_accepted_facts(world_doc, state)
+    all_facts = collect_accepted_facts(world_doc, state)
+    from branch_demo.material_economy import KINDS, economic_hook_rows
+    economic = [f for f in all_facts if f.get('kind') in KINDS]
+    facts = [f for f in all_facts if f.get('kind') not in KINDS]
     world_id = str((world_doc or {}).get('worldId') or 'world')
     french = str(language).lower().startswith('fr')
     chosen_facets = [f for f in (facets or list(PLAY_FACETS)) if f in PLAY_FACETS] or list(PLAY_FACETS)
@@ -225,7 +230,14 @@ def generate_play_hooks_from_facts(
                                    'ecological_potential': 2}[f['kind']])
     capacity = max(1, int(limit))
     if ecological and capacity >= 3:
-        reserved = ecological[:min(2, capacity - 2)]
+        # Distinct kinds before duplicate relief factors: never lose the
+        # material water-management opening to two routes on the same terrain.
+        diverse = []
+        for kind in ('route_relief_cost', 'water_management_need', 'ecological_potential'):
+            candidate = next((f for f in ecological if f['kind'] == kind), None)
+            if candidate:
+                diverse.append(candidate)
+        reserved = (diverse + [f for f in ecological if f not in diverse])[:min(2, capacity - 2)]
         reserved_ids = {f['id'] for f in reserved}
         ordinary = [f for f in facts if f['id'] not in reserved_ids]
         chosen = ordinary[:capacity - len(reserved)] + reserved
@@ -273,11 +285,18 @@ def generate_play_hooks_from_facts(
             'validationStatus': 'accepted',
             'provider': SIMULATED_PROVIDER,
         })
+    by_id = {f['id']: f for f in economic}
+    for hook in economic_hook_rows(economic):
+        fact = by_id[hook['factId']]
+        hook.update({'facets': [facet_hook_for_fact(fact, facet=fac, language=language) for fac in chosen_facets],
+                     'localSeed': _local_seed(hook['id'], base=seed), 'producerVersion': HOOKS_VERSION,
+                     'provider': SIMULATED_PROVIDER})
+        hooks.append(hook)
     return {
         'version': HOOKS_VERSION,
         'ready': bool(hooks),
         'provider': SIMULATED_PROVIDER,
-        'factCount': len(facts),
+        'factCount': len(all_facts),
         'hookCount': len(hooks),
         'hooks': hooks,
         'facets': list(chosen_facets),

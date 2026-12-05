@@ -850,6 +850,10 @@ def fold_foundry_milieu_facts(
                 # Respect authored values, including explicit False / zero.
                 target[key] = deepcopy(value)
                 target.setdefault('physicalFactProvenance', {})[key] = 'accepted_foundry'
+        for key in ('economyInputs', 'demographyInputs'):
+            if key in row and key not in target:
+                target[key] = deepcopy(row[key])
+                target.setdefault('physicalFactProvenance', {})[key] = 'accepted_foundry'
         env = row.get('environment') or row.get('physicalEnvironment') or row.get('habitat')
         if env and not target.get('environment'):
             target['environment'] = str(env)

@@ -455,6 +455,10 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
         ):
             if key in row and row.get(key) not in (None, '', []):
                 place_row[key] = deepcopy(row.get(key)) if isinstance(row.get(key), (dict, list)) else row.get(key)
+        for key in ('economyInputs', 'demographyInputs'):
+            if key in row:
+                place_row[key] = deepcopy(row[key])
+                place_row.setdefault('physicalFactProvenance', {})[key] = 'author'
         # Preserve authored routes field-by-field (duration / access / ordinaryUse + provenance flags).
         authored_routes: list[dict[str, Any]] = []
         for route in list(row.get('routes') or []):
