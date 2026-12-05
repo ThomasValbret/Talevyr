@@ -845,6 +845,15 @@ def open_next_campaign_scenario(
     Reuses the sealed world + campaign overlays (effective world). Does not fire
     abandoned scenario events. Suitable for A → A2 without hand-editing saves.
     """
+    # A rejected successor must not destroy the currently playable scenario.
+    candidate = deepcopy(state)
+    result = _prepare_next_campaign_scenario(candidate, seed=seed, title=title)
+    state.clear()
+    state.update(candidate)
+    return result
+
+
+def _prepare_next_campaign_scenario(state: dict[str, Any], *, seed: int, title: str) -> dict[str, Any]:
     from branch_demo.world_prep_contract import (
         build_scenario_document,
         enrich_scenario_from_provider_plan,
@@ -852,12 +861,22 @@ def open_next_campaign_scenario(
         scenario_readiness,
         accepted_world_document,
     )
+    continuity = ensure_campaign_continuity(state)
+    history = list(continuity.get('scenarioHistory') or [])
+    previous = ((state.get('worldPrep') or {}).get('acceptedScenario') or {})
+    previous_ids = {str(row.get('scenarioId')) for row in history if isinstance(row, dict) and row.get('scenarioId')}
+    if previous.get('scenarioId'):
+        previous_ids.add(str(previous['scenarioId']))
     abandoned = abandon_scenario_prep(state)
     world = effective_world_document(state) or accepted_world_document(state) or reusable_world_document(state)
     if not isinstance(world, dict):
         raise ValueError('no reusable world available for next scenario')
-    use_seed = int(seed or (int(state.get('seed') or 0) + 17))
-    result = materialize_scenario_artifact_for_session(state, seed=use_seed)
+    # Keep the world seed immutable, but allocate a fresh scenario seed per
+    # successful successor. Explicit seeds remain reproducible.
+    ordinal = max(len([row for row in history if isinstance(row, dict) and row.get('status') == 'prepared']),
+                  int(continuity.get('nextScenarioOrdinal') or 0), 1)
+    use_seed = int(seed or (int(state.get('seed') or 0) + 17 + ordinal))
+    result = materialize_scenario_artifact_for_session(state, seed=use_seed, title_override=title)
     if not result.get('scenarioReady'):
         pc_ids = [
             str(a.get('id')) for a in (state.get('actors') or {}).get('humans') or []
@@ -889,6 +908,15 @@ def open_next_campaign_scenario(
         if not ready.get('ready'):
             raise ValueError(f"next scenario not ready: {ready.get('missing')}")
         result = {'scenarioReady': True, 'scenarioId': scenario.get('scenarioId')}
+    accepted = ((state.get('worldPrep') or {}).get('acceptedScenario') or {})
+    scenario_id = str(accepted.get('scenarioId') or '')
+    if not scenario_id or scenario_id in previous_ids:
+        raise ValueError('next scenario requires a new accepted scenario identity')
+    continuity = state['campaignContinuity']
+    continuity['nextScenarioOrdinal'] = ordinal + 1
+    continuity['lastTouchedAt'] = _utc()
+    # Persist the actual accepted identity, including on the primary path.
+    result['scenarioId'] = scenario_id
     # Clear async opening gates so the table can resume play.
     prep = state.setdefault('asyncPreparation', {})
     if isinstance(prep, dict):
@@ -905,6 +933,8 @@ def open_next_campaign_scenario(
         'abandoned': abandoned,
         'scenarioReady': bool(result.get('scenarioReady')),
         'scenarioId': result.get('scenarioId'),
+        'scenarioSeed': use_seed,
+        'scenarioOrdinal': ordinal,
         'sourceWorldVersionId': (campaign_continuity_document(state) or {}).get('sourceWorldVersionId'),
         'reads': 'effective_world_document=reusableWorld+campaignOverlays',
         'writes': 'worldPrep.acceptedScenario|campaignContinuity.scenarioHistory',

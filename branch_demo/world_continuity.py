@@ -240,7 +240,6 @@ def _sync_locations_from_world_memory(state: dict[str, Any], runtime: dict[str, 
             cid = str(change.get('id') or '')
             if cid and cid not in row['persistentChangeIds']:
                 row['persistentChangeIds'].append(cid)
-        row['persistentChangeIds'] = row['persistentChangeIds'][-24:]
 
 
 
@@ -288,7 +287,6 @@ def _sync_npcs(state: dict[str, Any], runtime: dict[str, Any]) -> None:
             loc = runtime.get('locations', {}).get(loc_id)
             if isinstance(loc, dict) and actor_id not in loc['npcIds']:
                 loc['npcIds'].append(actor_id)
-                loc['npcIds'] = loc['npcIds'][-24:]
         actor['currentLocation'] = str(row.get('currentLocationName') or '')
         actor['currentLocationId'] = str(row.get('currentLocationId') or '')
         actor['worldContinuity'] = {
@@ -335,6 +333,11 @@ def _ingest_world_memory_entries(state: dict[str, Any], runtime: dict[str, Any])
         if not entry_id or entry_id in ingested:
             continue
         ingested.add(entry_id)
+        # Older saves may have evicted the ingestion marker while retaining
+        # the influence. Do not restart a resolved/expired effect on reload.
+        influence_id = f"influence_{_hash(entry_id, 18)}"
+        if influence_id in influences:
+            continue
         kind = str(entry.get('kind') or 'world_fact')
         location_name = str(entry.get('locationName') or ((state.get('scene') or {}).get('location') or 'Unknown place'))
         lid = str(entry.get('locationId') or location_id(location_name))
@@ -345,7 +348,6 @@ def _ingest_world_memory_entries(state: dict[str, Any], runtime: dict[str, Any])
             delay = 60
         elif kind == 'world_initiative':
             delay = 120
-        influence_id = f"influence_{_hash(entry_id, 18)}"
         influence = {
             'id': influence_id,
             'kind': kind,
@@ -367,13 +369,10 @@ def _ingest_world_memory_entries(state: dict[str, Any], runtime: dict[str, Any])
             loc['influenceIds'].append(influence_id)
         if persistence not in {'transient', 'ephemeral'} and entry_id not in loc['persistentChangeIds']:
             loc['persistentChangeIds'].append(entry_id)
-        loc['influenceIds'] = loc['influenceIds'][-32:]
-        loc['persistentChangeIds'] = loc['persistentChangeIds'][-24:]
-    ordered_ingested = [str(value) for value in (runtime.get('ingestedWorldMemoryIds') or []) if str(value)]
-    for entry_id in ingested:
-        if entry_id not in ordered_ingested:
-            ordered_ingested.append(entry_id)
-    runtime['ingestedWorldMemoryIds'] = ordered_ingested[-240:]
+    ordered_ingested = list(dict.fromkeys(str(value) for value in (runtime.get('ingestedWorldMemoryIds') or []) if str(value)))
+    previous_ids = set(ordered_ingested)
+    ordered_ingested.extend(sorted(ingested - previous_ids))
+    runtime['ingestedWorldMemoryIds'] = ordered_ingested
 
 
 
@@ -562,16 +561,13 @@ def archive_current_scene(state: dict[str, Any], *, reason: str = '') -> dict[st
     current['endedAtMinute'] = now
     current['endedAtLabel'] = str((runtime.get('clock') or {}).get('label') or '')
     current['endReason'] = _clean(reason or 'scene_transition', 180)
-    current['archivedDetailIds'] = archived_detail_ids[-24:]
-    current['archivedThreadIds'] = archived_thread_ids[-12:]
+    current['archivedDetailIds'] = archived_detail_ids
+    current['archivedThreadIds'] = archived_thread_ids
     current['outcome'] = str(((state.get('scene') or {}).get('status') or 'active'))
     runtime['sceneLedger'].append(current)
-    runtime['sceneLedger'] = runtime['sceneLedger'][-80:]
     if isinstance(location, dict):
         location['lastVisitedAtMinute'] = now
         location['lastSceneId'] = scene_id
-        location['elementIds'] = location['elementIds'][-48:]
-        location['threadIds'] = location['threadIds'][-24:]
     runtime['stats']['elementsCarried'] = int(runtime['stats'].get('elementsCarried') or 0) + len(archived_detail_ids)
     state['worldContinuityRuntime'] = runtime
     return deepcopy(current)
@@ -616,7 +612,6 @@ def _record_influence(
     target = runtime.get('locations', {}).get(row['targetLocationId']) if isinstance(runtime.get('locations'), dict) else None
     if isinstance(target, dict) and influence_id not in target['influenceIds']:
         target['influenceIds'].append(influence_id)
-        target['influenceIds'] = target['influenceIds'][-32:]
     return row
 
 
@@ -828,7 +823,6 @@ def advance_world_time(state: dict[str, Any], *, minutes: int, reason: str = '',
         'activatedInfluences': activated,
     }
     runtime['backgroundEvents'] = (runtime.get('backgroundEvents') or []) + [event, *front_events, *npc_events]
-    runtime['backgroundEvents'] = runtime['backgroundEvents'][-80:]
     state['worldContinuityRuntime'] = runtime
     if minutes > 0:
         append_canonical_event(

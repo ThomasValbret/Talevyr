@@ -3973,7 +3973,7 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
     }
 
 
-def materialize_scenario_artifact_for_session(state: dict[str, Any], *, seed: int = 0) -> dict[str, Any]:
+def materialize_scenario_artifact_for_session(state: dict[str, Any], *, seed: int = 0, title_override: str = '') -> dict[str, Any]:
     """Accept scenario dossier into state['worldPrep'] during scenario_plan.
 
     Reads the world *as it became for this campaign* (effective world). Writes only
@@ -4037,6 +4037,13 @@ def materialize_scenario_artifact_for_session(state: dict[str, Any], *, seed: in
             'entryFrames': list(provider_plan.get('beats') or [])[:6],
         }
         campaign_pack['title'] = str(provider_plan.get('title') or campaign_pack['title'])
+    if str(title_override or '').strip():
+        title = str(title_override).strip()[:120]
+        campaign_pack['title'] = title
+        campaign_pack['record']['title'] = title
+        # The enrichment stage must not overwrite an explicitly selected title.
+        if provider_plan:
+            provider_plan = {**provider_plan, 'title': title}
     scenario_doc = build_scenario_document(
         world_doc=world_doc,
         campaign_pack=campaign_pack,
