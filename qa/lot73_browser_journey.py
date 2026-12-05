@@ -271,10 +271,27 @@ if __name__=='__main__':
                     # Preparation may proceed while players confirm, but cannot open early.
                     request(a,'POST',pb+'/launch',{},409)
                     prepare(a,space,party)
+                    _,before_sheets=native_state(space,party)
+                    assert before_sheets['asyncPreparation']['status']=='done'
+                    assert before_sheets['worldPrep']['worldContentFingerprint']==reviewed['fingerprint']
                     enter(a,space,party);enter(b,space,party)
                     for p,label in ((a,'Alice'),(b,'Bob')):
                         confirm(p,label+' a travaillé dans les archives des ateliers et souhaite comprendre les échanges locaux.')
                     party_page(a,space,party)
+                    _,changed=native_state(space,party)
+                    assert changed['asyncPreparation']['status']!='done'
+                    assert changed['worldPrep']['worldContentFingerprint']==reviewed['fingerprint']
+                    request(a,'POST',pb+'/launch',{},409)
+                    check('confirmed_sheets_invalidate_dependent_preparation',worldPreserved=True,prematureLaunchDenied=409)
+                    prepare(a,space,party)
+                    _,reprepared=native_state(space,party)
+                    assert reprepared['asyncPreparation']['status']=='done'
+                    assert reprepared['worldPrep']['worldContentFingerprint']==reviewed['fingerprint']
+                    from copy import deepcopy
+                    for actor in reprepared['actors']['humans']:
+                        assert actor['characterBuild']['roleId']=='unclassed'
+                        assert actor['rulesSheet']['actionSkills']['search']=='records'
+                    check('preparation_after_sheet_changes',worldPreserved=True,confirmedPlayers=2)
                     click_request(a,'#launch','/launch')
                     sid=live(a,space,party);assert live(b,space,party)==sid
                     sid2,state=native_state(space,party);assert sid==sid2

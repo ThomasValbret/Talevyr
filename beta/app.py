@@ -526,7 +526,7 @@ def launch(space:str,party:str,req:Request):
         if op.cached:return op.cached
         current=checked(call_party(p,'',u=u))
         if current['state']['lobby']['phase'] in {'world_vote','rules_vote'}:raise HTTPException(409,'Votes non terminés.')
-        if current['state'].get('asyncPreparation',{}).get('status')!='done':raise HTTPException(409,'Préparation inachevée.')
+        if current['state'].get('asyncPreparation',{}).get('status')!='done':raise HTTPException(409,'Préparation inachevée ou à reprendre après modification des fiches. Utilisez « Préparer la partie » avant de l’ouvrir.')
         checked(call_party(p,'/lobby/advance','POST',{'phase':'in_play','managerCode':current['state']['lobby']['managerCode']},u=u));op.ack=True
         def finalize(c):
             c.execute("UPDATE parties SET status='playable' WHERE id=?",(party,));s.event(c,u['id'],'party_opened',space,party)
