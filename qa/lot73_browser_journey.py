@@ -6,6 +6,7 @@ one space's transport; all game operations go through the public UI.
 """
 from pathlib import Path
 import contextlib
+import faulthandler
 import json
 import os
 import secrets
@@ -48,18 +49,19 @@ def request(page, method, path, body=None, status=200):
     assert res.status==status,(method,path,res.status,status)
     return res.json()
 
-def click_request(page, selector, suffix, *, method='POST',status=200):
+def click_request(page, selector, suffix, *, method='POST',status=200,read_body=True):
     print('BEGIN browser request',selector,method,suffix.rsplit('/',1)[-1],flush=True)
     with page.expect_response(lambda r:r.url.split('?')[0].endswith(suffix) and r.request.method==method,timeout=60000) as captured:
         page.locator(selector).click(timeout=60000)
     r=captured.value
     if r.status!=status:
-        try:detail=r.json().get('detail','')
-        except Exception:detail=''
-        # Detail text only, never bodies containing tokens or private payloads.
-        raise AssertionError((selector,suffix,r.status,status,str(detail)[:400]))
+        # Do not let an unconsumed error body block the synchronous driver.
+        raise AssertionError((selector,suffix,r.status,status))
     print('HTTP receipt',method,suffix.rsplit('/',1)[-1],r.status,flush=True)
-    return r.json()
+    if not read_body:return
+    data=r.json()
+    print('JSON decoded',method,suffix.rsplit('/',1)[-1],flush=True)
+    return data
 
 def login(browser,name,password,width=1280):
     ctx=browser.new_context(ignore_https_errors=True,viewport={'width':width,'height':900})
@@ -139,6 +141,10 @@ def contribution(p,pb,text,kind='scene',expression='roleplay_utterance'):
     return r
 
 if __name__=='__main__':
+    # Playwright's synchronous response.body() does not have a timeout.
+    # Emit useful Python stacks rather than silently occupying the whole job.
+    faulthandler.enable()
+    faulthandler.dump_traceback_later(180,repeat=True)
     assert os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('RUNNER_ENVIRONMENT')=='github-hosted','Hosted CI only'
     assert not Path('/data/game.sqlite').exists() and not Path('/run/secrets/bridge').exists()
     assert not os.environ.get('TALEVYR_PROVIDER_SOCKET')
@@ -371,10 +377,20 @@ print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'ca
                     print('BEGIN checkpoint state read',flush=True)
                     _,saved_state=native_state(space,party)
                     check('checkpoint_state_read',worldFingerprint=saved_state['worldPrep']['worldContentFingerprint'])
-                    save=click_request(a,'#beta-save-game',pb+'/save')
-                    expect(a.locator('#beta-save-status')).to_contain_text('Sauvegarde conservée.')
+                    # The application itself must consume and validate the JSON
+                    # receipt. Do not fetch an otherwise discarded CDP body.
+                    before_save_ids={x['id'] for x in request(a,'GET',pb)['saves']}
+                    click_request(a,'#beta-save-game',pb+'/save',read_body=False)
+                    status=a.locator('#beta-save-status')
+                    expect(status).to_contain_text('Sauvegarde conservée.',timeout=30000)
+                    save={'id':status.get_attribute('data-save-id',timeout=10000),
+                          'slot':status.get_attribute('data-save-slot',timeout=10000)}
+                    assert save['id'] and save['slot'] and save['id'] not in before_save_ids
+                    check('save_receipt_consumed_by_browser',confirmed=True)
+                    print('BEGIN durable save listing',flush=True)
                     listed=request(a,'GET',pb)['saves']
                     assert any(x['id']==save['id'] and x['slot']==save['slot'] for x in listed)
+                    assert {x['id'] for x in listed}-before_save_ids=={save['id']}
                     check('save_receipt_persisted',listed=True)
                     a.locator('[data-table-pane=story]').click()
                     contribution(a,pb,'/table Je propose de reprendre après une courte pause.','scene','table_talk')
@@ -397,6 +413,7 @@ print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'ca
                     assert not errors,errors[:5]
                     check('browser_complete',desktop=1280,mobile=390,pageErrors=0)
                     browser.close()
+                    faulthandler.cancel_dump_traceback_later()
             finally:
                 # Keep only safe stage receipts. Server logs can contain
                 # generated/private data and are intentionally not artifacts.

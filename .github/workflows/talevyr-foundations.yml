@@ -117,7 +117,7 @@ jobs:
           sudo mkdir -p /data /run/secrets
           sudo chown "$USER" /data /run/secrets
       - name: Browser journey from generated world to restored play
-        run: python qa/lot73_browser_journey.py
+        run: timeout --signal=TERM --kill-after=15s 8m python -u qa/lot73_browser_journey.py
       - name: Publish masked journey receipt
         if: always()
         uses: actions/upload-artifact@v4
