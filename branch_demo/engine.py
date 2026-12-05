@@ -4267,6 +4267,7 @@ def _normalize_provider_scenario_plan(payload: dict[str, Any]) -> dict[str, Any]
 
 
 def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
+    from branch_demo.creation_handoff import generation_context
     from branch_demo.play_contracts import character_brief_roster
     from branch_demo.world_prep_contract import accepted_world_document, playable_region_for_prompt
     char_service.refresh_party_contract(state)
@@ -4304,6 +4305,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     )
     user = {
         'task': 'enrich_or_replace_scenario_plan_for_launch_preparation',
+        'generationContext': generation_context(state),
         'campaignFrame': campaign_frame.context(state),
         'tableBrief': str(config.get('prepNotes') or '').strip()[:1500],
         'language': str(config.get('language') or 'fr'),
@@ -4312,7 +4314,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'summary': 'one paragraph premise',
             'publicWorldBrief': 'context known by all characters, in the selected language, no hidden scenario secrets',
             'tone': 'table tone',
-            'knowledge': [{'id': 'stable topic identifier', 'title': 'topic', 'text': 'an established fact known before play, never an unrevealed plot twist', 'visibility': 'shared or skill', 'requires': {'skillId': 'investigation, special, support, perception, survival or social', 'minimum': '0 to 100 normalized proficiency'}, 'tags': ['topic keywords']}],
+            'knowledge': [{'id': 'stable topic identifier', 'title': 'topic', 'text': 'an established fact known before play, never an unrevealed plot twist', 'visibility': 'shared or skill', 'requires': {'skillId': 'exact skill ID from generationContext.rules.skills', 'minimum': '0 to 100 normalized proficiency'}, 'tags': ['topic keywords']}],
             'openingPressure': 'initial situation consistent with openingStyle; an ordinary invitation or small opportunity for calm openings, no compulsory crisis',
             'fronts': [{'name': 'front name', 'pressure': 'what it does if ignored'}],
             'beats': [{'label': 'beat label', 'purpose': 'what it tests or reveals'}],
@@ -4497,6 +4499,7 @@ def _world_foundry_provider_required(state: dict[str, Any]) -> bool:
 
 
 def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
+    from branch_demo.creation_handoff import generation_context
     from branch_demo.role_context import role_system_prompt, build_role_context, format_role_context_for_prompt
     content = state.get('content') if isinstance(state.get('content'), dict) else {}
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
@@ -4505,6 +4508,7 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     system += '\nReturn only a strict JSON object. Develop original social, geographic and historical texture without starting play.'
     user = {
         'task': 'enrich_world_foundry_for_launch_preparation',
+        'generationContext': generation_context(state),
         'language': str(config.get('language') or 'fr'),
         'tableBrief': str(config.get('prepNotes') or '')[:1500],
         'targetSessionMinutes': config.get('sessionDurationMinutes'),
@@ -4772,7 +4776,8 @@ def _apply_provider_scenario_plan_branch(state: dict[str, Any]) -> dict[str, Any
     prepared = state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}
     prepared = _merge_provider_scenario_plan(prepared, provider_plan)
     from branch_demo.table_round import normalize_knowledge_catalog
-    state['knowledgeCatalog'] = normalize_knowledge_catalog(payload.get('knowledge', []))
+    from branch_demo.creation_handoff import allowed_skill_ids
+    state['knowledgeCatalog'] = normalize_knowledge_catalog(payload.get('knowledge', []), allowed_skills=allowed_skill_ids(state))
     from branch_demo.play_contracts import apply_character_briefs
     apply_character_briefs(state, payload.get('characterBriefs', []))
     char_service.refresh_party_contract(state)
@@ -4807,6 +4812,7 @@ def _npc_cast_provider_required(state: dict[str, Any]) -> bool:
 
 
 def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
+    from branch_demo.creation_handoff import generation_context
     from branch_demo.causal_narrative import handoff_for_state
     content = state.get('content') if isinstance(state.get('content'), dict) else {}
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
@@ -4835,6 +4841,7 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     )
     user = {
         'task': 'refine_npc_and_cast_for_launch_preparation',
+        'generationContext': generation_context(state),
         'campaignFrame': campaign_frame.context(state),
         'tableBrief': str(config.get('prepNotes') or '').strip()[:1500],
         'language': str(config.get('language') or 'fr'),
@@ -5027,6 +5034,7 @@ def _apply_provider_npc_cast_branch(state: dict[str, Any]) -> dict[str, Any]:
 
 
 def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
+    from branch_demo.creation_handoff import generation_context
     from branch_demo.causal_narrative import handoff_for_state
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
     prepared = state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}
@@ -5051,6 +5059,7 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
     )
     user = {
         'task': 'write_opening_frame_for_launch_preparation',
+        'generationContext': generation_context(state),
         'campaignFrame': campaign_frame.context(state),
         'tableBrief': str(config.get('prepNotes') or '').strip()[:1500],
         'language': str(config.get('language') or 'fr'),
@@ -10237,6 +10246,13 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     if not effective_ruleset_id and custom_ruleset is None:
         effective_ruleset_id = recommended_ruleset_id(launch_intent)
     ruleset = resolve_or_inline_selection('rulesets', chosen_id=effective_ruleset_id or config.get('rulesetId'), custom_payload=custom_ruleset, randomize=randomize and not effective_ruleset_id, rng=rng)
+    if config.get('ruleCustomization') is not None:
+        if (custom_ruleset is not None or not config.get('rulesetId') or modes.get('ruleset')!='manager_choice'
+                or config.get('worldWorkshop') or config.get('setupVoteCategories') or config.get('randomize')):
+            raise ValueError('Personnalisation incompatible avec les choix de règles.')
+        from branch_demo.creation_handoff import customize_pack
+        ruleset=customize_pack(ruleset,config['ruleCustomization'])
+        custom_ruleset=ruleset.raw
     if config.get('castId') or custom_cast is not None:
         cast = resolve_or_inline_selection('casts', chosen_id=config.get('castId'), custom_payload=custom_cast, randomize=randomize and not config.get('castId'), rng=rng)
     else:
@@ -10759,7 +10775,8 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
         },
     }
     from branch_demo.table_round import normalize_knowledge_catalog
-    state['knowledgeCatalog'] = normalize_knowledge_catalog((scenario.game or {}).get('knowledge', []))
+    from branch_demo.creation_handoff import allowed_skill_ids
+    state['knowledgeCatalog'] = normalize_knowledge_catalog((scenario.game or {}).get('knowledge', []), allowed_skills=allowed_skill_ids(state))
     _apply_character_frame_to_players(state)
     ensure_npc_runtime_state(state)
     ensure_world_continuity_runtime(state)

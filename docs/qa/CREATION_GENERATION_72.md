@@ -1,0 +1,9 @@
+# Lot 72 — creation studio and generation handoff
+
+The portal exposes all eight existing activity profiles, starting level and allocation mode, and an advanced bounded JSON customization of a manager-selected rules pack (without vote). The native engine clones the pack for this session, preserving the original ID and doctrine, and validates via the existing sheet compiler; the library is not mutated. The Studio can accept a curator-provided historical dossier via its existing preview/publish-draft route. Source admission is not fact checking.
+
+All four production preparation request builders carry a common generationContext computed from the actual rules snapshot, compiled sheet and catalog; the direct GM/actor path receives enriched mechanical_brief data. Scenario knowledge admits declared custom skills; unknown skill IDs cannot unlock private lore. The tests trace portal schema and bootstrap mapping into native saved state, actual preparation request builders and a resolved roll. No provider inference is required to verify these inputs. This is not a real LLM quality test, browser test, general canon editor, independent rule language or automatic historical research. The JSON editor is deliberately limited to existing executable features; arbitrary code and unsupplied future mechanics are rejected.
+
+## Permanent delivery rule
+
+Every future generation-related feature must demonstrate the chain from author/table choices through accepted state to the actual production request builder (not a synthetic equivalent), output validation and materialization, game consumption and restoration where relevant. Include negative evidence: invalid references, contradictory data, private knowledge boundaries and mutation of inputs should be tested. Mark paths not exercised, provider calls not executed and unsupported mechanics explicitly. A green component test alone does not establish integration. Keep cumulative regression tests.

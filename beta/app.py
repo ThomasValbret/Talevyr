@@ -36,7 +36,7 @@ CHARACTER_PROVISION=Literal['biography_free','rules_explicit','pregenerated_opti
 GM_MODES=Literal['human_gm','human_facilitated','ai_gm','co_gm_ai_support','human_gm_ai_team','all_ai_table']
 SETTING_GENRES=Literal['','unspecified','fantasy','science_fiction','realistic','cyberpunk','steampunk','hard_science','grim_fantasy','transhuman_scifi','grim_scifi','mythos_horror','urban_gothic']
 CHOICE_MODE=Literal['automatic','manager_choice','random','player_vote']
-ACTIVITY=Literal['adventure','investigation','horror','romance']
+ACTIVITY=Literal['adventure','investigation','horror','romance','combat','social','exploration','survival']
 AI_FUNDED_GM={'ai_gm','all_ai_table','co_gm_ai_support','human_gm_ai_team'}
 class PartyCreate(Named):
     requestId:str
@@ -55,7 +55,10 @@ class PartyCreate(Named):
     castId:str=Field(default='',max_length=128)
     scenarioId:str=Field(default='',max_length=128)
     selectionModes:dict[str,CHOICE_MODE]=Field(default_factory=dict)
-    gameTypes:list[ACTIVITY]=Field(default_factory=lambda:['adventure'],max_length=4)
+    gameTypes:list[ACTIVITY]=Field(default_factory=lambda:['adventure'],min_length=1,max_length=8)
+    startingLevel:int=Field(default=1,ge=1,le=10)
+    characterAllocationMode:Literal['point_buy','random','fixed']='point_buy'
+    ruleCustomization:dict|None=None
     seed:int|None=Field(default=None,ge=0,le=2147483647)
     campaignMode:Literal['autonomous_scenario','campaign']='autonomous_scenario'
     worldComplexity:Literal['','minimal','basic','medium','major','extended']=''
@@ -71,6 +74,14 @@ class PartyCreate(Named):
             value=getattr(self,kind+'Id')
             if mode=='manager_choice' and not value:raise ValueError('Sélectionnez un pack.')
             if mode in {'random','player_vote'} and value:raise ValueError('Choix délégué incompatible avec un pack imposé.')
+        if len(set(self.gameTypes))!=len(self.gameTypes):raise ValueError('Activités dupliquées.')
+        if self.ruleCustomization is not None:
+            if (self.creationPath!='avance' or self.worldWorkshop or not self.rulesetId
+                    or self.selectionModes.get('ruleset')!='manager_choice'
+                    or any(v=='player_vote' for v in self.selectionModes.values())):
+                raise ValueError('Les règles personnalisées exigent un pack choisi en mode avancé, sans vote.')
+            if len(json.dumps(self.ruleCustomization))>24000 or set(self.ruleCustomization)-{'characterOptions','characterCreation','modularResolution'}:
+                raise ValueError('Personnalisation de règles non autorisée.')
         if self.scenarioId and self.scenarioMode!='library':raise ValueError('Scénario de bibliothèque requis.')
         if self.worldWorkshop and (self.aiPlayers or any(v=='player_vote' for v in self.selectionModes.values()) or self.worldId.startswith('user_worldv_')):
             raise ValueError('Un atelier ne comporte ni joueurs IA, ni vote, ni version déjà scellée.')
@@ -313,6 +324,9 @@ def _bootstrap_from_setup(setup:dict,join:str):
         'setupVoteCategories':[k for k,v in modes.items() if v=='player_vote'],
         'selectionModes':modes,
         'gameTypes':setup.get('gameTypes') or ['adventure'],
+        'startingLevel':setup.get('startingLevel',1),
+        'characterAllocationMode':setup.get('characterAllocationMode','point_buy'),
+        'ruleCustomization':setup.get('ruleCustomization'),
         'campaignMode':setup.get('campaignMode','autonomous_scenario'),
         'worldWorkshop':workshop,
         'worldComplexity':setup.get('worldComplexity') or '',
@@ -353,7 +367,7 @@ def create_party(space:str,b:PartyCreate,req:Request):
             c.execute('INSERT INTO participants(party,user) VALUES (?,?)',(ident,u['id']))
             setup={**b.model_dump(),'language':json.loads(u['preferences']).get('language','fr')}
             if setup['seed'] is None:setup['seed']=secrets.randbelow(2147483647)
-            setup['creationContract']=54
+            setup['creationContract']=72
             c.execute('INSERT INTO party_setup VALUES (?,?)',(ident,json.dumps(setup)))
             s.event(c,u['id'],'party_creation_reserved',space,ident)
     # The UUID and request key are durable before sending to the engine. A lost
@@ -396,8 +410,10 @@ def studio_preview(space:str,b:WorldDraftRequest,req:Request):
     u=user(req)
     with s.db() as c:s.membership(c,u,space,True)
     s.throttle('studio:'+u['id'],20,60)
-    if b.previewId or len(json.dumps(b.payload))>16000:raise HTTPException(422,'Paramètres invalides.')
-    allowed={'title','description','seed','genre','era','techLevel','magicLevel','tone','complexityLevel','horrorMode','secrecy','detailDepth','surpriseMode','coherenceBias'}
+    historical='historicalDossier' in b.payload
+    if b.previewId or len(json.dumps(b.payload))>(128000 if historical else 16000):raise HTTPException(422,'Paramètres invalides.')
+    allowed={'title','description','seed','genre','era','techLevel','magicLevel','tone','complexityLevel','horrorMode','secrecy','detailDepth','surpriseMode','coherenceBias','historicalDossier'}
+    if historical and not isinstance(b.payload['historicalDossier'],dict):raise HTTPException(422,'Dossier historique JSON invalide.')
     if set(b.payload)-allowed:raise HTTPException(422,'Paramètre non autorisé.')
     return checked(backend(space,'/__beta/world-preview','POST',{'payload':{**b.payload,'language':json.loads(u['preferences']).get('language','fr')}},context={'account':u['id'],'space':space}))
 

@@ -128,7 +128,11 @@ def mechanical_brief(actor):
     sheet=actor.get('rulesSheet') or {}
     return {'actorId':actor.get('id'),'name':actor.get('name'),'profession':actor.get('archetype'),
         'species':actor.get('species'),'level':actor.get('level'),
-        'skills':[{k:s.get(k) for k in ('id','name','value')} for s in sheet.get('skills',[])],
+        'family':sheet.get('family'),'classless':bool(sheet.get('classless')),
+        'attributes':[{k:a.get(k) for k in ('id','name','value','stat')} for a in sheet.get('attributes',[])],
+        'actionSkills':deepcopy(sheet.get('actionSkills') or {}),
+        'modularResolution':deepcopy((sheet.get('ruleGame') or {}).get('modularResolution')),
+        'skills':[{k:s.get(k) for k in ('id','name','value','attributeId','description') if k in s} for s in sheet.get('skills',[])],
         'perks':deepcopy(sheet.get('perks',[])),'abilities':deepcopy(sheet.get('powers',[])),
         'resources':deepcopy(actor.get('resources',[])), 'publicBond':actor.get('scenarioBond',{}).get('publicBrief','')}
 

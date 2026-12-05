@@ -69,7 +69,8 @@ def knowledge_entries(state, actor_id):
         requirement = row.get('requires') or {}
         if row.get('visibility') == 'skill' and not requirement.get('skillId'):
             continue
-        if requirement.get('skillId') and skill_score(actor, requirement['skillId']) < float(requirement.get('minimum', 100)):
+        if requirement.get('skillId') and (not any(s.get('id')==requirement['skillId'] for s in skills)
+                or skill_score(actor, requirement['skillId']) < float(requirement.get('minimum', 100))):
             continue
         if requirement.get('roleIds') and actor.get('characterBuild', {}).get('roleId') not in requirement['roleIds']:
             continue
@@ -335,15 +336,17 @@ def auto_step(session_id):
     return {'sessionId': session_id, 'advanced': True}
 
 
-def normalize_knowledge_catalog(rows):
+def normalize_knowledge_catalog(rows, *, allowed_skills=None):
     result=[]
+    from branch_demo.character_rules import SKILLS
+    allowed=set(SKILLS) | set(allowed_skills or ())
     def strings(value):return [str(v) for v in value] if isinstance(value,list) else []
     for row in (rows if isinstance(rows,list) else [])[:60]:
         if not isinstance(row,dict) or row.get('visibility') not in ('shared','skill','actors'):
             continue
         requirement=row.get('requires') if isinstance(row.get('requires'),dict) else {}
         skill=str(requirement.get('skillId') or '')
-        if skill and skill not in {'combat','athletics','perception','investigation','stealth','social','survival','resistance','support','special'}:
+        if skill and skill not in allowed:
             continue
         try: minimum=max(0,min(100,float(requirement.get('minimum',100))))
         except (ValueError,TypeError):continue

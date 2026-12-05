@@ -301,6 +301,7 @@ class PlayBootstrapRequest(BaseModel):
     openingStyle: Literal['standard','social','mission','journey','mystery','crisis','scenario'] = 'standard'
     customWorld: dict[str, Any] | None = None
     customRuleset: dict[str, Any] | None = None
+    ruleCustomization: dict[str, Any] | None = None
     customCast: dict[str, Any] | None = None
     customScenario: dict[str, Any] | None = None
     customPromptBundle: dict[str, Any] | None = None

@@ -61,7 +61,7 @@ async function publicVersion(){
   $('version').textContent='Bêta — version publique indisponible';
   try{const response=await fetch('/healthz',{cache:'no-store'});if(!response.ok)return;const info=await response.json();if(typeof info.sha==='string'&&/^[a-f0-9]{7,64}$/.test(info.sha))$('version').textContent='Bêta '+info.sha.slice(0,12)}catch(error){}
 }
-function bind(id,fn){$(id)?.addEventListener('submit',e=>{e.preventDefault();const b=e.target.querySelector('button');if(b?.disabled)return;if(b)b.disabled=true;Promise.resolve(fn(Object.fromEntries(new FormData(e.target)))).catch(e=>message(e.message)).finally(()=>{if(b)b.disabled=false})})}
+function bind(id,fn){$(id)?.addEventListener('submit',e=>{e.preventDefault();const b=e.target.querySelector('button');if(b?.disabled)return;if(b)b.disabled=true;Promise.resolve().then(()=>fn(Object.fromEntries(new FormData(e.target)))).catch(e=>message(e.message)).finally(()=>{if(b)b.disabled=false})})}
 async function load(){const generation=++navigation;try{const result=await api('/me');if(generation!==navigation)return;me=result;$('version').textContent='Bêta '+String(me.version||'indisponible').slice(0,12);home()}catch(e){if(generation!==navigation)return;me=null;guest()}}
 function guest(){navigation++;partyInvitationResults.clear();adminPrivateResults.clear();message('');publicVersion();space='';party='';$('context').textContent='Espace : aucun · Partie : aucune';$('content').innerHTML=`<div class="grid"><form id="login"><h2>Connexion</h2><label>Identifiant<input name="name" autocomplete="username" required></label><label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label><button>Connexion</button></form><form id="register"><h2>Créer mon compte</h2><p>Sans invitation : votre compte attend la validation de Quentin.</p><label>Identifiant<input name="name" required></label><label>Mot de passe (12 caractères minimum)<input type="password" name="password" minlength="12" required></label><label>Invitation globale, facultative<input name="invitation" autocomplete="off"></label><button>S’inscrire</button></form></div><details><summary>Activer mon compte ou récupérer mon accès</summary><form id="activate"><label>Code reçu par canal privé<input name="code" autocomplete="off" required></label><label>Nouveau mot de passe<input name="password" type="password" minlength="12" required></label><label>Procédure<select name="kind"><option value="activation">Activation</option><option value="recovery">Récupération</option></select></label><button>Choisir mon mot de passe</button><p>Sans code, demandez une récupération à Quentin. Aucun mot de passe n’est envoyé par courriel dans cette bêta.</p></form></details>`;
 bind('login',async b=>{me=await api('/login','POST',b);message('Connexion établie.');await load()});bind('register',async b=>{await api('/register','POST',b);message('Compte créé. Connectez-vous pour consulter son état.');$('register').reset()});bind('activate',async b=>{await api('/activate','POST',b);$('activate').reset();message('Mot de passe choisi. Vous pouvez vous connecter.')})}
@@ -74,8 +74,8 @@ if(partyForm){
   applyCreationPath(partyForm,'rapide');
   if(d.space.status==='ready')loadCreationCatalog(ctx,id,partyForm).catch(e=>{if(currentContext(ctx))message(e.message)});
   bindWorldStudio(ctx,id,partyForm);
-  partyForm.querySelectorAll('[data-path]').forEach(btn=>btn.onclick=()=>{const current=collectPartyForm(partyForm);current.creationPath=btn.dataset.path;fillPartyForm(partyForm,current);});
-  $('save-draft').onclick=()=>{writeDraft(collectPartyForm(partyForm));message('Brouillon enregistré dans ce navigateur.');};
+  partyForm.querySelectorAll('[data-path]').forEach(btn=>btn.onclick=()=>{try{const current=collectPartyForm(partyForm);current.creationPath=btn.dataset.path;fillPartyForm(partyForm,current);}catch(e){message(e.message)}});
+  $('save-draft').onclick=()=>{try{writeDraft(collectPartyForm(partyForm));message('Brouillon enregistré dans ce navigateur.');}catch(e){message(e.message)}};
   $('load-draft').onclick=()=>{const draft=readDraft();if(!draft){message('Aucun brouillon local.');return;}fillPartyForm(partyForm,draft);message('Brouillon repris.');};
   $('clear-draft').onclick=()=>{clearDraft();message('Brouillon effacé.');};
   bind('party',()=>operation(ctx,()=>api('/spaces/'+id+'/parties','POST',{...collectPartyForm(partyForm),requestId:partyRequestId}),{done:r=>{clearDraft();return 'Partie créée dans cet espace.';},current:r=>showParty(id,r.id)}));
@@ -144,14 +144,14 @@ async function loadCreationCatalog(ctx,id,form){
   }
 }
 function worldStudioMarkup(ready){
-  return '<section><h3>Studio mondial</h3><p>Créer un aperçu procédural, le conserver exactement, puis ouvrir un atelier de préparation indépendant. L’assistance IA nécessite un financement explicite de la fonderie et de la critique.</p><form id="world-preview"><label>Titre<input name="title" required maxlength="100"></label><label>Description<textarea name="description" rows="3" maxlength="1500"></textarea></label><label>Genre<select name="genre"><option value="fantasy">Fantasy</option><option value="science_fiction">Science-fiction</option><option value="realistic">Réaliste</option><option value="cyberpunk">Cyberpunk</option><option value="steampunk">Steampunk</option><option value="hard_science">Hard science</option></select></label><label>Graine<input name="seed" type="number" min="0" max="2147483647"></label><button '+(ready?'':'disabled')+'>Créer un aperçu</button></form><pre id="world-preview-output"></pre><button id="world-draft" disabled>Conserver cet aperçu en bibliothèque</button><button id="world-workshop" disabled>Créer un atelier IA depuis cet aperçu</button><button id="world-workshop-local" disabled>Créer un atelier procédural</button></section>';
+  return '<section><h3>Studio mondial</h3><p>Créer un aperçu procédural, le conserver exactement, puis ouvrir un atelier de préparation indépendant. L’assistance IA nécessite un financement explicite de la fonderie et de la critique.</p><form id="world-preview"><label>Titre<input name="title" required maxlength="100"></label><label>Description<textarea name="description" rows="3" maxlength="1500"></textarea></label><label>Genre<select name="genre"><option value="fantasy">Fantasy</option><option value="science_fiction">Science-fiction</option><option value="realistic">Réaliste</option><option value="cyberpunk">Cyberpunk</option><option value="steampunk">Steampunk</option><option value="hard_science">Hard science</option></select></label><label>Graine<input name="seed" type="number" min="0" max="2147483647"></label><label>Dossier historique documenté (JSON facultatif)<textarea name="historicalDossier" rows="6" maxlength="128000"></textarea><small class="hint">Si fourni, ce dossier fait autorité pour le lieu, les dates et les lois du monde. Les sources sont admises par l’auteur, pas certifiées automatiquement.</small></label><button '+(ready?'':'disabled')+'>Créer un aperçu</button></form><pre id="world-preview-output"></pre><button id="world-draft" disabled>Conserver cet aperçu en bibliothèque</button><button id="world-workshop" disabled>Créer un atelier IA depuis cet aperçu</button><button id="world-workshop-local" disabled>Créer un atelier procédural</button></section>';
 }
 function bindWorldStudio(ctx,id,form){
   let preview=null,draft=null;
   const reset=()=>{preview=null;draft=null;for(const k of ['world-draft','world-workshop','world-workshop-local'])$(k).disabled=true};
   $('world-preview').addEventListener('input',reset);
   api('/spaces/'+id+'/world-studio/options').then(data=>{if(!currentContext(ctx))return;const form=$('world-preview');for(const [key,values] of Object.entries(data.options||{})){if(!Array.isArray(values))continue;let select=form.elements[key];if(!select){const label=document.createElement('label');label.textContent=key+' ';select=document.createElement('select');select.name=key;label.append(select);form.insertBefore(label,form.querySelector('button'))}const value=select.value;select.replaceChildren(new Option('Automatique',''));for(const option of values)select.add(new Option(option,option));select.value=value||''}}).catch(e=>{if(currentContext(ctx))message(e.message)});
-  bind('world-preview',async raw=>{reset();const payload=Object.fromEntries(Object.entries(raw).filter(([k,v])=>v!==''));if(payload.seed!==undefined)payload.seed=Number(payload.seed);
+  bind('world-preview',async raw=>{reset();const payload=Object.fromEntries(Object.entries(raw).filter(([k,v])=>v!==''));if(payload.seed!==undefined)payload.seed=Number(payload.seed);if(payload.historicalDossier)payload.historicalDossier=JSON.parse(payload.historicalDossier);
     const result=await api('/spaces/'+id+'/world-studio/preview','POST',{payload});
     if(!currentContext(ctx))return;preview=result.previewId;$('world-preview-output').textContent=JSON.stringify(result.generated,null,2);$('world-draft').disabled=false;
   });
@@ -182,7 +182,7 @@ function partyFormMarkup(ready){
 <label>Cadre<select name="settingGenre"><option value="fantasy">Fantasy</option><option value="science_fiction">Science-fiction</option><option value="realistic">Réaliste</option><option value="cyberpunk">Cyberpunk</option><option value="steampunk">Steampunk</option><option value="hard_science">Hard science</option></select></label>
 <label>Époque<input name="era" maxlength="40" placeholder="Auto si vide"></label>
 <label>Continuité<select name="campaignMode"><option value="autonomous_scenario">Partie autonome</option><option value="campaign">Campagne persistante</option></select></label>
-<label>Activités<select name="gameTypes" multiple size="4"><option value="adventure" selected>Aventure</option><option value="investigation">Enquête</option><option value="horror">Horreur</option><option value="romance">Romance</option></select></label>
+<label>Activités<select name="gameTypes" multiple size="8"><option value="adventure" selected>Aventure</option><option value="investigation">Enquête</option><option value="horror">Horreur</option><option value="romance">Romance</option><option value="combat">Combat</option><option value="social">Vie sociale</option><option value="exploration">Exploration</option><option value="survival">Survie</option></select></label>
 <label>Graine reproductible<input name="seed" type="number" min="0" max="2147483647" placeholder="Aléatoire"></label>
 <label>Durée visée (minutes)<input name="sessionDurationMinutes" type="number" min="15" max="720" placeholder="Libre"></label>
 <label>Complexité mondiale<select name="worldComplexity"><option value="">Automatique</option><option value="minimal">Minimale</option><option value="basic">Simple</option><option value="medium">Moyenne</option><option value="major">Large</option><option value="extended">Étendue</option></select></label>
@@ -205,6 +205,15 @@ function partyFormMarkup(ready){
 <option value="ai_assisted">Complétés / proposés par le MJ IA</option>
 </select></label>
 <p class="hint">Classe, race ou budgets de points ne sont imposés que si le mode de fiche et les règles de la partie le demandent.</p>
+</div>
+<div class="path-panel" data-for="avance">
+<h4>Règles et création mécanique</h4>
+<div class="field-grid">
+<label>Niveau de départ<input name="startingLevel" type="number" min="1" max="10" value="1"></label>
+<label>Répartition des attributs<select name="characterAllocationMode"><option value="point_buy">Budget de points</option><option value="random">Aléatoire reproductible</option><option value="fixed">Fixée par profession</option></select></label>
+</div>
+<label>Personnalisation déclarative (JSON facultatif)<textarea name="ruleCustomization" rows="8" maxlength="24000" placeholder='{"characterOptions":{"classless":true}}'></textarea></label>
+<p class="hint">Choisir explicitement un pack de règles, sans vote. Champs : characterOptions (attributs, compétences, associations action-compétence, classe facultative), characterCreation (budget et progression), modularResolution (seuils 2d6 uniquement). Le moteur valide avant création. Aucun code exécutable. Les valeurs sont conservées dans la partie, pas dans le pack de bibliothèque.</p>
 </div>
 <div class="path-panel" data-for="rapide">
 <p class="hint">Automatismes du parcours rapide : cadre fantasy, ouverture standard, scénario généré, fiches libres autour de la biographie, préparation équilibrée. Changez de parcours pour modifier ces choix sans perdre le nom ni la composition déjà saisis.</p>
@@ -250,6 +259,8 @@ function collectPartyForm(form){
     gameTypes:new FormData(form).getAll('gameTypes').length?new FormData(form).getAll('gameTypes'):['adventure'],
     seed:raw.seed?Number(raw.seed):null,
     worldComplexity:raw.worldComplexity||'',sessionDurationMinutes:raw.sessionDurationMinutes?Number(raw.sessionDurationMinutes):null,interactionMode:raw.interactionMode||'shared_text',
+    startingLevel:Number(raw.startingLevel||1),characterAllocationMode:raw.characterAllocationMode||'point_buy',
+    ruleCustomization:raw.ruleCustomization?.trim()?JSON.parse(raw.ruleCustomization):null,
     selectionModes:Object.fromEntries(['world','ruleset','cast','scenario'].filter(k=>raw[k+'Choice']).map(k=>[k,raw[k+'Choice']])),
     ...Object.fromEntries(['world','ruleset','cast','scenario'].filter(k=>raw[k+'Choice']==='manager_choice').map(k=>[k+'Id',raw[k+'Id']||''])),
     ...(raw.scenarioChoice==='manager_choice'||raw.scenarioChoice==='random'?{scenarioMode:'library'}:{})
@@ -260,7 +271,7 @@ function fillPartyForm(form,data){
   applyCreationPath(form,data.creationPath||'rapide');
   for(const [k,v] of Object.entries(data)){
     const el=form.elements[k]; if(!el||el.disabled) continue;
-    if(k==='gameTypes'){for(const o of el.options)o.selected=v.includes(o.value)}else el.value=v??'';
+    if(k==='gameTypes'){for(const o of el.options)o.selected=v.includes(o.value)}else if(k==='ruleCustomization'){el.value=v?JSON.stringify(v,null,2):''}else el.value=v??'';
   }
   for(const [k,v] of Object.entries(data.selectionModes||{})){const el=form.elements[k+'Choice'];if(el&&!el.disabled)el.value=v;}
 }
