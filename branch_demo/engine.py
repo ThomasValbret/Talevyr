@@ -4386,6 +4386,9 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     system += '\n' + opening_instruction(state)
     from branch_demo.narrative_focus import authoring_request
     user = authoring_request(state, user)
+    from branch_demo.open_situations import add_request
+    if config.get('scenarioMode') == 'generate':
+        user = add_request(state, user)
     add_historical_request(user, context_for_request(accepted_world, state, threads=threads, query=str(config.get('prepNotes') or '')))
     return system, json.dumps(user, ensure_ascii=False)
 
@@ -4450,6 +4453,8 @@ def _merge_provider_scenario_plan(prepared: dict[str, Any], provider_plan: dict[
     base_plan['providerOverlay'] = deepcopy(plan)
     prepared['scenarioGenerationPlan'] = base_plan
     prepared['providerScenarioPlan'] = deepcopy(plan)
+    if plan.get('openSituation'):
+        prepared['openSituation'] = deepcopy(plan['openSituation'])
     if plan.get('fronts'):
         existing = [deepcopy(row) for row in (prepared.get('fronts') or []) if isinstance(row, dict)]
         known = {str(row.get('name') or '').strip().lower() for row in existing}
@@ -4754,6 +4759,10 @@ def _apply_provider_scenario_plan_branch(state: dict[str, Any]) -> dict[str, Any
         binding = bind_thread_proposals(provider_plan, json.loads(user_prompt).get('causalThreads') or [])
         if binding['rejectedIds'] or binding['rejectedFactIds']:
             raise ValueError('provider_scenario_unknown_causal_thread_or_fact')
+        from branch_demo.open_situations import validate
+        request = json.loads(user_prompt)
+        if 'activityContract' in request:
+            provider_plan['openSituation'] = validate(provider_plan, request)
         from branch_demo.narrative_focus import replace_generated_plan
         replace_generated_plan(state, provider_plan)
     except Exception as exc:

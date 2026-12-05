@@ -85,3 +85,6 @@ jobs:
 
       - name: Documented historical evidence and era boundaries
         run: python -m pytest -q tests/test_historical_dossier_69.py
+
+      - name: Activity-aware open scenarios and campaign continuity
+        run: python -m pytest -q tests/test_open_situations_70.py

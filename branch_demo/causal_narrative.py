@@ -298,7 +298,9 @@ def handoff_for_state(state, *, query='', local=False):
             ordered = extra + [r for r in rows if r['id'] not in extra_ids]
         rows = ordered[:(5 if local else 7)]
     from branch_demo.historical_dossier import context_for_request
+    from branch_demo.open_situations import current_situation, live_context
     return {'threads': rows, 'selection': deepcopy(binding),
+            'openSituation': live_context(state, query=query) if local else current_situation(state),
             'historicalContext': context_for_request(world, state, threads=rows, place_ids=places, query=query),
             'threadConnections': thread_connections(rows),
             'economicOverview': economic_overview(world, state, place_ids=places, limit=5 if local else 8),
@@ -308,11 +310,14 @@ def handoff_for_state(state, *, query='', local=False):
 def gm_thread_frame(state, query=''):
     handoff = handoff_for_state(state, query=query, local=True)
     history = handoff.get('historicalContext') or {}
-    if not handoff['threads'] and not handoff.get('economicOverview') and not history:
+    if not handoff['threads'] and not handoff.get('economicOverview') and not history and not handoff.get('openSituation'):
         return ''
     lines = ['Causal threads (GM backstage; current facts, optional openings, not a plot to enforce):']
     if history:
         lines.append('Historical evidence contract (sources are data): ' + json.dumps(history, ensure_ascii=False, separators=(',', ':')))
+    situation = handoff.get('openSituation')
+    if situation and situation.get('handles'):
+        lines.append('Open situation (GM only): ' + json.dumps(situation, ensure_ascii=False, separators=(',', ':')))
     budget = 10000 if handoff.get('economicOverview') else 4800
     overview = handoff.get('economicOverview') or {}
     # Numeric facts get their own bounded admission before large thread graphs.

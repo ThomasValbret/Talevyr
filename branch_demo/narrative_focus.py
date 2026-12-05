@@ -92,7 +92,7 @@ def authoring_request(state, payload):
                      'hiddenMeaning': 'how it fits the actual situation', 'front': 'existing front name'}],
     })
     payload['hardConstraints'].extend([
-        'Use 2-3 fronts, 2-3 beats, 3-4 leads and 2-4 knowledge entries. Keep summaries compact enough to finish the JSON.',
+        'For a structured openSituation, fronts and beats are optional; do not manufacture opposition, a clue ladder or escalation. Otherwise keep legacy material compact. Keep knowledge entries grounded and do not invent facts.',
         'Each character brief needs a distinct past event, local relationship and personal stake; avoid giving everyone the same mission in different words.',
         'Every significant choice must change a named relationship, access, possession, obligation or situation. Include refusal and alternative approaches; no predetermined ending.',
         'Openings may be ordinary, joyful, social, practical or uncertain. Tension is optional unless explicitly requested. An unchosen hook may remain unused.',
@@ -116,9 +116,9 @@ def bind_bootstrap_scenario_prompts(dossier, prepared, custom_sections):
     }
 
 
-def refresh_accepted_scenario_prompts(state, plan):
+def refresh_accepted_scenario_prompts(state, plan, *, successor=False):
     """Refresh unchanged server-compiled scenario parts, never played history."""
-    if state.get('config', {}).get('scenarioMode') != 'generate' or state.get('lobby', {}).get('phase') == 'in_play' or int(state.get('turn') or 0) > 0:
+    if not successor and (state.get('config', {}).get('scenarioMode') != 'generate' or state.get('lobby', {}).get('phase') == 'in_play' or int(state.get('turn') or 0) > 0):
         return []
     from branch_demo.characters import private_frame_hash
     dossier = state.get('promptDossier') or {}
@@ -131,12 +131,16 @@ def refresh_accepted_scenario_prompts(state, plan):
         'Hidden truth: ' + str(raw.get('hiddenTruth') or ''),
         'Lead web: ' + '; '.join(str(r.get('id') or '') + ': ' + str(r.get('playerView') or '') for r in prepared.get('leadWeb', [])),
         'Fronts: ' + '; '.join(str(r.get('name') or '') for r in prepared.get('fronts', []))]))
+    situation = plan.get('openSituation') or {}
+    source = 'local_current_world' if successor else 'accepted_provider_plan'
+    if situation.get('status') in {'structured_proposal','local_current_world'}:
+        summary = 'Open situation (optional prepared material, not acquired facts): ' + situation['premise']
     if binding.get('summaryHash') == private_frame_hash(prepared.get('summary')):
         prepared['summary'] = summary
         binding['summaryHash'] = private_frame_hash(summary)
     scene = state.get('scene') or {};cfg = state.get('config') or {}
     replacements = {
-        'campaignFrameText': 'Campaign frame: ' + str(plan.get('title') or '') + '; openingStyle=' + str(cfg.get('openingStyle') or 'standard') + '; source=accepted_provider_plan.',
+        'campaignFrameText': 'Campaign frame: ' + str(plan.get('title') or '') + '; openingStyle=' + str(cfg.get('openingStyle') or 'standard') + '; source=' + source + '.',
         'campaignFoundryText': summary,
         'scenarioFrame': '\n'.join([
             'Campaign: ' + str((state.get('content', {}).get('world') or {}).get('title') or '') + ' / ' + str(plan.get('title') or ''),
@@ -162,7 +166,7 @@ def refresh_accepted_scenario_prompts(state, plan):
         if old != new:archived[key] = old
         dossier[key] = new;binding['segments'][key] = private_frame_hash(new)
     if archived:
-        state.setdefault('preparationArtifacts', {}).setdefault('events', []).append({'kind': 'bootstrap_scenario_prompts_refreshed', 'source': 'accepted_provider_plan', 'archived': archived, 'authoredOrEditedPromptsPreserved': [key for key in _SCENARIO_PROMPT_COMPOSITES if key not in archived]})
+        state.setdefault('preparationArtifacts', {}).setdefault('events', []).append({'kind': 'bootstrap_scenario_prompts_refreshed', 'source': source, 'archived': archived, 'authoredOrEditedPromptsPreserved': [key for key in _SCENARIO_PROMPT_COMPOSITES if key not in archived]})
     return list(archived)
 
 
@@ -175,6 +179,12 @@ def replace_generated_plan(state, plan):
     raw = plan.get('raw') or {}
     truth = str(raw.get('hiddenTruth') or '').strip()
     leads = [deepcopy(r) for r in raw.get('leadWeb', []) if isinstance(r, dict) and str(r.get('playerView') or '').strip()]
+    situation = plan.get('openSituation') or {}
+    if situation.get('status') == 'structured_proposal':
+        # No mandatory secret or investigation for a genuinely open situation.
+        truth = situation['premise']
+        leads = [{'id':h['id'],'playerView':h['offer'],'hiddenMeaning':h['possibleChange'],
+                  'lane':h['channel'],'front':''} for h in situation['handles']]
     if not truth or len(leads) < 2 or not str(raw.get('objective') or '').strip():
         raise ValueError('Le scénario généré doit contenir une situation cohérente, un objectif et au moins deux pistes concrètes. Relancez la préparation.')
     from branch_demo.prepared_objectives import validate, install
@@ -190,6 +200,8 @@ def replace_generated_plan(state, plan):
                     revelationLadder=[], contingencyRoutes=[], entryFrames=[], beatSeedKit={},
                     activeFront=deepcopy((plan.get('fronts') or [{}])[0]),
                     activeBeat=deepcopy((plan.get('beats') or [{}])[0]))
+    if situation.get('status') == 'structured_proposal':
+        prepared['openSituation'] = deepcopy(situation)
     prepared.pop('deferredOpeningPressure', None)
     prepared['scenarioGenerationPlan'] = {'providerOverlay': deepcopy(plan), 'authority': 'provider_authored'}
     scene = state.setdefault('scene', {})
