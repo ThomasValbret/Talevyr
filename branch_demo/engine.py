@@ -4293,6 +4293,8 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     accepted_tech = ((accepted_world.get('categories') or {}).get('technologies') or {}) if isinstance(accepted_world.get('categories'), dict) else {}
     accepted_geo = ((accepted_world.get('categories') or {}).get('geography') or {}) if isinstance(accepted_world.get('categories'), dict) else {}
     launch_intent = deepcopy(config.get('launchIntent') or {})
+    from branch_demo.causal_narrative import causal_thread_context
+    threads = causal_thread_context(accepted_world, state)
     system = (
         'Tu es un architecte de scénario pour une table de jeu de rôle papier assistée par IA. '
         'Tu dois produire uniquement un objet JSON strict, court, sans markdown. '
@@ -4313,6 +4315,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'fronts': [{'name': 'front name', 'pressure': 'what it does if ignored'}],
             'beats': [{'label': 'beat label', 'purpose': 'what it tests or reveals'}],
             'npcHooks': ['short hook'],
+            'causalThreadIds': ['exact id from causalThreads if used; [] if none'],
             'memorySeeds': ['short persistent fact'],
             'completionMode': 'canonical_requirements only for an objective exactly established by these material conditions; otherwise clock_and_requirements or omit',
             'completionRequirements': [{'family':'location_state','consequenceId':'stable-material-id','field':'condition','equals':'repaired'}],
@@ -4336,6 +4339,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             },
             'playableRegion': playable_region_for_prompt(accepted_world),
         },
+        'causalThreads': threads,
         'ruleset': {'id': ruleset.get('id'), 'title': ruleset.get('title'), 'summary': ruleset.get('summary')},
         'ruleDoctrine': deepcopy((state.get('ruleSystem') or {}).get('gmDoctrine') or {}) if isinstance(state.get('ruleSystem'), dict) else {},
         'launchIntent': launch_intent,
@@ -4357,6 +4361,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'avoid long prose',
             'obey accepted world constraints (era, techLevel, magicLevel) and reference accepted place ids when locating scenes',
             'respect activityTypes without rewriting the physical world laws',
+            'Build one connected situation from relevant causalThreads, not one subplot per fact. Return used thread IDs; distinguish causal edges from local context, needs from actual supplies, and candidate consequences from events. Give linked motives, alternatives and developments if ignored, never force a hook.',
             'begin with concrete daily activities, relationships and reasons to be here when the chosen opening is calm',
             'give NPCs different practical motives, concrete answers and actions; avoid endless ominous warnings or withholding every clue',
             'include at least two usable ways forward and consequences that change established facts rather than repeating pressure',
@@ -4499,6 +4504,11 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
                 'hydrology': {'present': False},
                 'waterLevel': 'only if established',
                 'pressureStatus': 'only if a real pressure differential is established',
+                'terrain': 'plain|hills|mountains|plateau, only if relevant',
+                'climate': 'arid|temperate|tropical|polar, only if relevant',
+                'elevationM': 'number if established, otherwise omit',
+                'annualPrecipitationMm': 'number if established, otherwise omit',
+                'meanTemperatureC': 'number if established, otherwise omit',
                 'crossingInfrastructure': {'kind': 'type if warranted', 'existence': 'existing|proposed|absent'},
                 'routes': [{'to': 'existing place name or unexplored label', 'distance': 'travel cost', 'unexplored': False}],
             }],
@@ -4515,6 +4525,7 @@ def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'route.to must name an existing place or set unexplored=true for a voluntary unknown destination',
             'physical fields are optional: omit unknown or inapplicable values; never copy the example placeholders; no rivers, airlocks, or resource gates merely because of genre',
             'distinguish existing infrastructure from proposed infrastructure; preserve authored facts',
+            'Describe terrain, climate, water, resources, routes, livelihoods and historical pressures as a connected causal situation. Omit inapplicable measurements for artificial habitats. Do not equate climatic suitability with actual production.',
         ],
     }
     return system, json.dumps(user, ensure_ascii=False)
@@ -4711,6 +4722,10 @@ def _apply_provider_scenario_plan_branch(state: dict[str, Any]) -> dict[str, Any
         )
         payload = _extract_json_object_from_text(str(result.get('text') or ''))
         provider_plan = _normalize_provider_scenario_plan(payload)
+        from branch_demo.causal_narrative import bind_thread_proposals
+        binding = bind_thread_proposals(provider_plan, json.loads(user_prompt).get('causalThreads') or [])
+        if binding['rejectedIds']:
+            raise ValueError('provider_scenario_unknown_causal_thread')
         from branch_demo.narrative_focus import replace_generated_plan
         replace_generated_plan(state, provider_plan)
     except Exception as exc:
@@ -4793,7 +4808,8 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
         },
         'world': {'id': world.get('id'), 'title': world.get('title'), 'summary': world.get('summary')},
         'scenario': {'id': scenario.get('id'), 'title': scenario.get('title'), 'summary': scenario.get('summary')},
-        'providerScenarioPlan': {'title': provider_plan.get('title'), 'summary': provider_plan.get('summary'), 'fronts': provider_plan.get('fronts'), 'npcHooks': provider_plan.get('npcHooks')},
+        'providerScenarioPlan': {'title': provider_plan.get('title'), 'summary': provider_plan.get('summary'), 'fronts': provider_plan.get('fronts'), 'npcHooks': provider_plan.get('npcHooks'), 'causalThreadBinding': provider_plan.get('causalThreadBinding')},
+        'causalHandoff': __import__('branch_demo.causal_narrative', fromlist=['handoff_for_state']).handoff_for_state(state),
         'currentNpcs': npcs,
         'hardConstraints': [
             'JSON object only',
@@ -4802,6 +4818,7 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
             'include cooperative and indifferent people when appropriate; do not make everyone a secretive antagonist',
             'you MAY add newNpcs when the table needs additional ordinary or major figures; there is no global cast ceiling of 2/4/6',
             'prefer enriching existing ids; use newNpcs only for genuinely missing cast pressure',
+            'Tie distinct NPC motives and routines to the selected causal threads, not unrelated secret plots. Do not grant knowledge of a fact merely because the GM has it.',
             'keep each field short',
             'do not require unavailable tools',
         ],
@@ -5001,6 +5018,7 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
         'scene': {'location': scene.get('location'), 'objective': scene.get('objective'), 'danger': scene.get('danger')},
         'providerScenarioPlan': prepared.get('providerScenarioPlan') if isinstance(prepared.get('providerScenarioPlan'), dict) else {},
         'providerNpcCast': prepared.get('providerNpcCast') if isinstance(prepared.get('providerNpcCast'), dict) else {},
+        'causalHandoff': __import__('branch_demo.causal_narrative', fromlist=['handoff_for_state']).handoff_for_state(state, local=True),
         'confirmedHumanRoster': human_roster,
         'companionNames': companion_names,
         'npcNames': npc_names,
@@ -5009,6 +5027,7 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
             'do not mention this is generated',
             'do not ask for dice yet',
             'keep the table able to act immediately',
+            'Open on a perceptible consequence of the same situation if relevant; no compulsory hook, no resolution, no revelation of hidden causes.',
             'use only confirmedHumanRoster names for player characters; never invent alternate PC names',
         ],
     }
@@ -26044,6 +26063,8 @@ def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, act
         query=action_text,
     )
     world_continuity_frame = build_world_continuity_prompt_frame(state)
+    from branch_demo.causal_narrative import gm_thread_frame
+    causal_thread_frame = gm_thread_frame(state, action_text)
     scenario_reservoir = _compact_live_scenario_reservoir(state, action_text) if layered else ''
     ludic_quality_frame = build_ludic_quality_prompt_frame(state, action_text=action_text, resolution=resolution) if layered else ''
     living_campaign_frame = build_living_campaign_prompt_frame(
@@ -26116,6 +26137,7 @@ def _llm_user_prompt(state: dict[str, Any], *, actor: dict[str, Any] | None, act
         + _durable_world_prompt_frame(state, str(actor.get('id') or ''), action_text)
         + prepared_objectives.gm_context(state)
         + world_continuity_frame + '\n'
+        + causal_thread_frame
         + prep_line
         + scenario_reservoir
         + ludic_quality_frame

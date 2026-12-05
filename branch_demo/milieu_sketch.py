@@ -842,7 +842,8 @@ def fold_foundry_milieu_facts(
         if target is None:
             continue
         physical_keys = ('physicalEnvironment', 'waterLevel', 'hydrology', 'riverAccess',
-                         'pressureStatus', 'pressureDifferential', 'crossingInfrastructure')
+                         'pressureStatus', 'pressureDifferential', 'crossingInfrastructure',
+                         'terrain', 'climate', 'elevationM', 'annualPrecipitationMm', 'meanTemperatureC')
         for key in physical_keys:
             value = row.get(key)
             if value not in (None, '', []) and target.get(key) in (None, '', []):

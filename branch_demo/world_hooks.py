@@ -154,6 +154,10 @@ def collect_accepted_facts(
                     'summary': str(r.get('summary') or 'rumour')[:200],
                     'placeIds': [],
                 })
+    ecology = world_doc.get('localEcology') or {}
+    for row in list(ecology.get('facts') or []) + list(ecology.get('routeFactors') or []):
+        if isinstance(row, dict) and row.get('id'):
+            facts.append({**deepcopy(row), 'layer': 'material'})
     # Deduplicate by id.
     seen: set[str] = set()
     out: list[dict[str, Any]] = []
@@ -215,7 +219,17 @@ def generate_play_hooks_from_facts(
     french = str(language).lower().startswith('fr')
     chosen_facets = [f for f in (facets or list(PLAY_FACETS)) if f in PLAY_FACETS] or list(PLAY_FACETS)
     hooks: list[dict[str, Any]] = []
-    for i, fact in enumerate(facts[: max(1, int(limit))]):
+    # Reserve room for ecological openings before a long list of institutional details.
+    ecological = [f for f in facts if f.get('kind') in {'water_management_need', 'ecological_potential', 'route_relief_cost'}]
+    capacity = max(1, int(limit))
+    if ecological and capacity >= 3:
+        reserved = ecological[:min(2, capacity - 2)]
+        reserved_ids = {f['id'] for f in reserved}
+        ordinary = [f for f in facts if f['id'] not in reserved_ids]
+        chosen = ordinary[:capacity - len(reserved)] + reserved
+    else:
+        chosen = facts[:capacity]
+    for i, fact in enumerate(chosen):
         hook_kind = _hook_kind_for_fact(fact)
         hid = stable_id('hook', world_id, str(fact.get('id') or i), digest=f'{seed:x}-{i}')
         if french:
