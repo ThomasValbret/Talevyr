@@ -49,21 +49,23 @@ def request(page, method, path, body=None, status=200):
     return res.json()
 
 def click_request(page, selector, suffix, *, method='POST',status=200):
-    with page.expect_response(lambda r:r.url.split('?')[0].endswith(suffix) and r.request.method==method,timeout=150000) as captured:
-        page.locator(selector).click(timeout=150000)
+    print('BEGIN browser request',selector,method,suffix.rsplit('/',1)[-1],flush=True)
+    with page.expect_response(lambda r:r.url.split('?')[0].endswith(suffix) and r.request.method==method,timeout=60000) as captured:
+        page.locator(selector).click(timeout=60000)
     r=captured.value
     if r.status!=status:
         try:detail=r.json().get('detail','')
         except Exception:detail=''
         # Detail text only, never bodies containing tokens or private payloads.
         raise AssertionError((selector,suffix,r.status,status,str(detail)[:400]))
+    print('HTTP receipt',method,suffix.rsplit('/',1)[-1],r.status,flush=True)
     return r.json()
 
 def login(browser,name,password,width=1280):
     ctx=browser.new_context(ignore_https_errors=True,viewport={'width':width,'height':900})
     p=ctx.new_page()
     p.set_default_timeout(60000)
-    p.on('dialog',lambda dialog:dialog.accept())
+    # No synchronous modal callback: Chromium automatically dismisses unexpected dialogs.
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.goto(BASE)
     p.locator('#login [name=name]').fill(name)
@@ -226,7 +228,11 @@ if __name__=='__main__':
                     assert doc.get('places') and doc.get('characters') and doc.get('categories')
                     published=click_request(a,'#world-publish','/world/publish')['record']['id']
                     assert published.startswith('user_worldv_')
-                    check('world_prepared_and_published',version=reviewed['worldVersionId'],fingerprint=reviewed['fingerprint'],places=len(doc['places']),inhabitants=len(doc['characters']))
+                    aggregate=(doc.get('inhabitedRegion') or {}).get('aggregate') or {}
+                    check('world_prepared_and_published',version=reviewed['worldVersionId'],fingerprint=reviewed['fingerprint'],
+                          places=len(doc['places']),individualizedCharacters=len(doc['characters']),
+                          inhabitedPlaces=len((doc.get('inhabitedRegion') or {}).get('places') or []),
+                          populationEstimate=aggregate.get('totalMagnitudeEstimate'),complexity='medium')
                     expect(a.locator('#party')).to_be_visible()
                     a.locator('[data-path=avance]').click()
                     form=a.locator('#party')
@@ -362,8 +368,14 @@ print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'ca
                     a.locator('[data-table-pane=dice]').click()
                     click_request(a,'[data-free-roll-formula="1d6"]','/table/free-roll-share')
                     check('real_browser_free_dice',mechanicalConsequence=False)
+                    print('BEGIN checkpoint state read',flush=True)
                     _,saved_state=native_state(space,party)
-                    save=click_request(a,'button:has-text("Sauvegarder")',pb+'/save')
+                    check('checkpoint_state_read',worldFingerprint=saved_state['worldPrep']['worldContentFingerprint'])
+                    save=click_request(a,'#beta-save-game',pb+'/save')
+                    expect(a.locator('#beta-save-status')).to_contain_text('Sauvegarde conservée.')
+                    listed=request(a,'GET',pb)['saves']
+                    assert any(x['id']==save['id'] and x['slot']==save['slot'] for x in listed)
+                    check('save_receipt_persisted',listed=True)
                     a.locator('[data-table-pane=story]').click()
                     contribution(a,pb,'/table Je propose de reprendre après une courte pause.','scene','table_talk')
                     _,later=native_state(space,party)
