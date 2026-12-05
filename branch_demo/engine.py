@@ -4770,6 +4770,7 @@ def _npc_cast_provider_required(state: dict[str, Any]) -> bool:
 
 
 def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
+    from branch_demo.causal_narrative import handoff_for_state
     content = state.get('content') if isinstance(state.get('content'), dict) else {}
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
     prepared = state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}
@@ -4809,7 +4810,7 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
         'world': {'id': world.get('id'), 'title': world.get('title'), 'summary': world.get('summary')},
         'scenario': {'id': scenario.get('id'), 'title': scenario.get('title'), 'summary': scenario.get('summary')},
         'providerScenarioPlan': {'title': provider_plan.get('title'), 'summary': provider_plan.get('summary'), 'fronts': provider_plan.get('fronts'), 'npcHooks': provider_plan.get('npcHooks'), 'causalThreadBinding': provider_plan.get('causalThreadBinding')},
-        'causalHandoff': __import__('branch_demo.causal_narrative', fromlist=['handoff_for_state']).handoff_for_state(state),
+        'causalHandoff': handoff_for_state(state),
         'currentNpcs': npcs,
         'hardConstraints': [
             'JSON object only',
@@ -4979,6 +4980,7 @@ def _apply_provider_npc_cast_branch(state: dict[str, Any]) -> dict[str, Any]:
 
 
 def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
+    from branch_demo.causal_narrative import handoff_for_state
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
     prepared = state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}
     opening = state.get('openingSceneFrame') if isinstance(state.get('openingSceneFrame'), dict) else {}
@@ -5018,7 +5020,7 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
         'scene': {'location': scene.get('location'), 'objective': scene.get('objective'), 'danger': scene.get('danger')},
         'providerScenarioPlan': prepared.get('providerScenarioPlan') if isinstance(prepared.get('providerScenarioPlan'), dict) else {},
         'providerNpcCast': prepared.get('providerNpcCast') if isinstance(prepared.get('providerNpcCast'), dict) else {},
-        'causalHandoff': __import__('branch_demo.causal_narrative', fromlist=['handoff_for_state']).handoff_for_state(state, local=True),
+        'causalHandoff': handoff_for_state(state, local=True),
         'confirmedHumanRoster': human_roster,
         'companionNames': companion_names,
         'npcNames': npc_names,

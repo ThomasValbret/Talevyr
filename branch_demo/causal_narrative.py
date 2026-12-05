@@ -29,14 +29,26 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4)
                             'key', 'value', 'summary', 'label', 'practicable', 'reason', 'enabled',
                             'existence', 'allocationRule', 'organizationRegime', 'holderId',
                             'status', 'values', 'elevationDifferenceM') if k in row}}
-    for field in ('constraints', 'resources', 'infrastructureNeeds', 'infrastructures', 'accessRules', 'activities'):
-        for row in geo.get(field) or []:
-            add(row, field, [row.get('fromPlaceId'), row.get('toPlaceId'), row.get('placeId')])
+    def add_geography(slice_doc):
+        for field in ('constraints', 'resources', 'infrastructureNeeds', 'infrastructures', 'accessRules', 'activities'):
+            for row in slice_doc.get(field) or []:
+                add(row, field, [row.get('fromPlaceId'), row.get('toPlaceId'), row.get('placeId')])
+    add_geography(geo)
     eco = world.get('localEcology') or {}
     for row in list(eco.get('facts') or []) + list(eco.get('routeFactors') or []):
         add(row, row['kind'])
     for row in (world.get('causalGeographyNetwork') or {}).get('routes') or []:
-        add(row, 'route', [row.get('fromPlaceId'), row.get('toPlaceId')])
+        slice_doc = row.get('causalSlice')
+        if isinstance(slice_doc, dict):
+            current = effective_causal_geography({'causalGeography': slice_doc}, state) or {}
+            add_geography(current)
+        # Route network summaries are baseline; never expose stale practicability.
+        access = nodes.get(str(row.get('accessId') or ''), {}).get('state', {})
+        route = {k: v for k, v in row.items() if k not in ('practicable', 'reason')}
+        for k in ('practicable', 'reason'):
+            if k in access:
+                route[k] = access[k]
+        add(route, 'route', [row.get('fromPlaceId'), row.get('toPlaceId')])
     soc = causal_societies_document(world) or {}
     env = soc.get('sharedEnvironment') or {}
     if env.get('id'):
@@ -50,6 +62,10 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4)
             add({**member, 'dependsOn': [com['id']]}, 'member', p)
     # Index only verifiable edges. No assumed causal edge from shared location.
     edges = [(dep, ident) for ident, row in nodes.items() for dep in row['dependsOn'] if dep in nodes]
+    neighbours = {ident: set() for ident in nodes}
+    for a, b in edges:
+        neighbours[a].add(b)
+        neighbours[b].add(a)
     q = set(re.findall(r'[^\W_]{3,}', str(query).casefold()))
     focus = {str(x) for x in place_ids if x}
     threads = []
@@ -62,20 +78,20 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4)
         if fid not in nodes:
             add(fact, fact.get('kind') or 'fact')
         anchor = nodes[fid]
-        # Traverse a bounded causal neighbourhood, favouring linked practices.
+        # Grow a connected neighbourhood from the anchor. Every retained node
+        # has an actual path to it; ranking cannot cut out bridge nodes.
+        kinds = {'constraints': 0, 'accessRules': 1, 'activities': 2, 'shared_environment': 3,
+                 'practice': 4, 'institution': 4, 'responsibility': 5, 'community': 5,
+                 'route': 3, 'resources': 3, 'local_physical_conditions': 1}
+        chosen = [anchor]
         seen = {fid}
-        frontier = {fid}
-        for _ in range(5):
-            nxt = {b for a,b in edges if a in frontier} | {a for a,b in edges if b in frontier}
-            frontier = nxt - seen
-            seen.update(frontier)
-            if not frontier:
-                break
-        linked = [nodes[x] for x in sorted(seen) if x != fid]
-        kinds = {'constraints': 0, 'accessRules': 1, 'activities': 2, 'practice': 3,
-                 'responsibility': 4, 'water_management_need': 1, 'ecological_potential': 2}
-        linked.sort(key=lambda r: (kinds.get(r['kind'], 10), r['id']))
-        chosen = [anchor, *linked[:11]]
+        frontier = set(neighbours.get(fid, ()))
+        while frontier and len(chosen) < 12:
+            ident = min(frontier, key=lambda x: (kinds.get(nodes[x]['kind'], 10), x))
+            frontier.remove(ident)
+            seen.add(ident)
+            chosen.append(nodes[ident])
+            frontier.update(neighbours.get(ident, set()) - seen)
         selected_ids = {r['id'] for r in chosen}
         actual_places = set(anchor['placeIds']) | {str(p) for p in fact.get('placeIds') or [] if p}
         actual_places.update(p for r in chosen for p in r['placeIds'])
@@ -88,7 +104,15 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4)
             'localContextNotCausalProof': local[:3],
             'optional': True, 'instruction': 'Use present conditions, competing interests and possible consequences; no predetermined outcome.'}))
     threads.sort(key=lambda item: (-item[0][0], -item[0][1], -item[0][2], item[1]['id']))
-    return [row for _, row in threads[:max(0, min(6, int(limit)))]]
+    cap = max(0, min(6, int(limit)))
+    selected = [row for _, row in threads[:cap]]
+    # Keep one ecological opening in the offered portfolio when present;
+    # do not let many similar geography hooks consume all the context.
+    ecology = next((row for _, row in threads if row['facts'][0]['kind'] in
+                    {'route_relief_cost', 'water_management_need', 'ecological_potential'}), None)
+    if cap >= 2 and ecology and not any(r['id'] == ecology['id'] for r in selected):
+        selected[-1] = ecology
+    return selected
 
 
 def thread_context_for_state(state, *, query='', local=False):
@@ -132,7 +156,6 @@ def handoff_for_state(state, *, query='', local=False):
         h = focused.get('playHooks') or {}
         h['hooks'] = [r for r in h.get('hooks') or [] if r.get('id') in selected]
         extra = causal_thread_context(focused, state, query=query, limit=4)
-        ids = {r['id'] for r in rows}
         rows = (extra + [r for r in rows if r['id'] not in {e['id'] for e in extra}])[:4]
     return {'threads': rows, 'selection': deepcopy(binding),
             'rule': 'Shared situation, not a script. Follow player choices; do not reveal backstage knowledge or declare proposed effects completed.'}

@@ -221,6 +221,8 @@ def generate_play_hooks_from_facts(
     hooks: list[dict[str, Any]] = []
     # Reserve room for ecological openings before a long list of institutional details.
     ecological = [f for f in facts if f.get('kind') in {'water_management_need', 'ecological_potential', 'route_relief_cost'}]
+    ecological.sort(key=lambda f: {'route_relief_cost': 0, 'water_management_need': 1,
+                                   'ecological_potential': 2}[f['kind']])
     capacity = max(1, int(limit))
     if ecological and capacity >= 3:
         reserved = ecological[:min(2, capacity - 2)]

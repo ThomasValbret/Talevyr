@@ -56,8 +56,15 @@ def test_threads_reference_real_dependencies_and_current_access():
     for thread in before:
         assert thread['anchorFactId'] in facts and thread['optional']
         ids = {r['id'] for r in thread['facts']}
+        connected = {thread['anchorFactId']}
         for edge in thread['causalEdges']:
             assert edge['from'] in ids and edge['to'] in ids
+        for _ in ids:
+            for edge in thread['causalEdges']:
+                if edge['from'] in connected or edge['to'] in connected:
+                    connected.update((edge['from'], edge['to']))
+        assert connected == ids
+    assert any(r['facts'][0]['kind'] == 'route_relief_cost' for r in before)
     chosen = next(t for t in before if any(r['kind'] == 'accessRules' for r in t['facts']))
     geo = causal_geography_document(world)
     constraint = geo['constraints'][0]
