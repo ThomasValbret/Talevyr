@@ -4994,6 +4994,8 @@ def _apply_provider_npc_cast_branch(state: dict[str, Any]) -> dict[str, Any]:
             'lifeStatus': 'active',
             'providerCastBinding': {'status': 'provider_created', 'appliedAt': _utc_stamp(), 'provider': str(cfg.get('provider') or ''), 'model': str(cfg.get('model') or ''), 'budget': deepcopy(budget)},
         }
+        if historical_binding:
+            new_row['historicalStatus'] = 'fiction'
         if importance in {'ordinary', 'figure'}:
             new_row['ordinaryNpc'] = {'version': 'ordinary_npc_v1', 'provisional': True, 'functionInScene': str(created.get('role') or ''), 'simulationTier': 'figure', 'source': 'provider_npc_cast'}
         # Use the same server-minted identity in the roster and accepted draft.

@@ -1579,7 +1579,7 @@ def enrich_world_from_provider_foundry(
 ) -> dict[str, Any]:
     """Fold validated LLM foundry/critique into durable world entities without wiping ids."""
     doc = deepcopy(world_doc)
-    if not isinstance(foundry, dict):
+    if doc.get('historicalMode') == 'documented' or not isinstance(foundry, dict):
         return doc
     world_id = str(doc.get('worldId') or 'world')
     places = doc.setdefault('places', [])
@@ -3881,8 +3881,8 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
         region = world_doc.get('playableRegion') if isinstance(world_doc.get('playableRegion'), dict) else {}
         inhabited = world_doc.get('inhabitedRegion') if isinstance(world_doc.get('inhabitedRegion'), dict) else {}
         # Only fill missing playable attachment; never regenerate a ready inhabited region.
-        if published is not None:
-            # Publication is immutable, never regenerate the accepted baseline.
+        if published is not None or requested(world_doc):
+            # Publication and documented dossiers are immutable; no generic completion.
             pass
         elif not region.get('ready') and not inhabited.get('ready'):
             world_doc = attach_playable_region_to_world(
@@ -3930,6 +3930,8 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
         try:
             world_doc = _world_doc_from_session_content(state, seed=seed or int(state.get('seed') or 0))
             world_doc = attach_playable_region_to_world(world_doc, seed=seed or int(state.get('seed') or 0))
+            from branch_demo.historical_dossier import guard_location
+            guard_location(world_doc, state)
             ready = world_readiness(world_doc, extent=world_doc.get('extent') or 'medium')
             if not ready['ready']:
                 raise ValueError('; '.join(ready['missing']))

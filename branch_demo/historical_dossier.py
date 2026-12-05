@@ -429,7 +429,11 @@ def historical_readiness(world, *, extent='medium'):
             raise ValueError('historical_timeline_projection_changed')
         if world.get('worldId') != 'historical_' + _digest(dossier)[:24]:
             raise ValueError('historical_world_identity_changed')
-        if (world.get('constraints') or {}).get('magicLevel') != 'none':
+        if (world.get('historicalMode') != MODE or world.get('genre') != 'realistic'
+                or world.get('historicalAuthority') != 'curator_admitted_not_independently_verified'
+                or any((world.get('constraints') or {}).get(k) != v for k, v in
+                       {'magicLevel': 'none', 'era': dossier['scope']['asOf'], 'genre': 'realistic',
+                        'techLevel': 'documented_only'}.items())):
             raise ValueError('historical_physical_constraints_changed')
         if (world.get('economicModel') or {}).get('issues'):
             raise ValueError('historical_economic_inputs_invalid')
@@ -439,7 +443,7 @@ def historical_readiness(world, *, extent='medium'):
     return {'ready': not missing, 'missing': missing, 'extent': extent,
             'validationKind': 'historical_evidence_contract_not_truth_verification',
             'counts': {'places': len(world.get('places') or []), 'institutions': len(world.get('institutions') or []),
-                       'characters': len(world.get('characters') or [])}}
+                       'characters': len(world.get('characters') or []), 'categories': len(world.get('categories') or {})}}
 
 
 def _day(world, state=None, elapsed=None):
@@ -447,6 +451,18 @@ def _day(world, state=None, elapsed=None):
     if elapsed is None:
         elapsed = int((((state or {}).get('worldContinuityRuntime') or {}).get('clock') or {}).get('elapsedMinutes') or 0)
     return ordinal(scope['asOf'], scope['calendar']) + max(0, elapsed)//1440
+
+
+def guard_location(world, state):
+    if (world or {}).get('historicalMode') != MODE:
+        return
+    names = {p['name'].casefold().strip() for p in world['places']}
+    location = str((state.get('scene') or {}).get('location') or '').strip()
+    if location and location.casefold() not in names:
+        raise ValueError('historical_scene_location_outside_dossier')
+    for row in (state.get('campaignFrame') or {}).get('locations') or []:
+        if str(row.get('name') or '').strip().casefold() not in names:
+            raise ValueError('historical_campaign_location_outside_dossier')
 
 
 def guard_clock(world, elapsed):
@@ -487,7 +503,9 @@ def historical_context(world, state=None, *, place_ids=(), query='', limit=18, a
     # uncitable paraphrase. Include its references beyond the soft budget.
     chosen += [c for c in candidates if c['id'] in required and c not in chosen]
     source_ids = {e['sourceId'] for c in chosen for e in c.get('evidence', [])}
-    return {**header, 'claims': deepcopy(chosen),
+    visible_ids = {c['id'] for c in chosen}
+    chosen = [{**deepcopy(c), 'dependsOn': [x for x in c.get('dependsOn', []) if x in visible_ids]} for c in chosen]
+    return {**header, 'claims': chosen,
             'sources': [deepcopy(s) for s in dossier['sources'] if s['id'] in source_ids],
             'omittedClaimCount': len(candidates)-len(chosen),
             'availabilityRestrictions': [c['subjectId'] for c in candidates if c['kind'] == 'availability'

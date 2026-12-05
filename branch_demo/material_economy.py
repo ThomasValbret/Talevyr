@@ -71,6 +71,8 @@ def _route_specs(world):
     for origin, p in sorted(places.items()):
         for row in _rows(p.get('routes')):
             dest = str(row.get('toPlaceId') or '')
+            if (world.get('historicalMode') == 'documented' and not _int(row.get('travelMinutes'), 0, 525600)):
+                continue  # no invented travel duration in documented mode
             if (dest not in places or dest == origin or row.get('destinationStatus') != 'resolved'
                     or row.get('synthetic') or row.get('unexplored') or row.get('practicable') is False
                     or row.get('status') in {'proposed', 'planned', 'blocked'}

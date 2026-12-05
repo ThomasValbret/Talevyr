@@ -61,7 +61,7 @@ def attach_local_ecology(world, *, seed=0):
                     values[field] = p[field]
                     provenance[field] = (p.get('physicalFactProvenance') or {}).get(field, 'accepted_place')
                 # Invalid explicit data is not silently replaced.
-            elif bounds:
+            elif bounds and out.get('historicalMode') != 'documented':
                 values[field] = _draw(seed, pid, field, bounds)
                 provenance[field] = 'seeded_estimate_from_terrain_or_climate'
         if not values:
