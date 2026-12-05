@@ -230,7 +230,14 @@ def generate_play_hooks_from_facts(
                                    'ecological_potential': 2}[f['kind']])
     capacity = max(1, int(limit))
     if ecological and capacity >= 3:
-        reserved = ecological[:min(2, capacity - 2)]
+        # Distinct kinds before duplicate relief factors: never lose the
+        # material water-management opening to two routes on the same terrain.
+        diverse = []
+        for kind in ('route_relief_cost', 'water_management_need', 'ecological_potential'):
+            candidate = next((f for f in ecological if f['kind'] == kind), None)
+            if candidate:
+                diverse.append(candidate)
+        reserved = (diverse + [f for f in ecological if f not in diverse])[:min(2, capacity - 2)]
         reserved_ids = {f['id'] for f in reserved}
         ordinary = [f for f in facts if f['id'] not in reserved_ids]
         chosen = ordinary[:capacity - len(reserved)] + reserved

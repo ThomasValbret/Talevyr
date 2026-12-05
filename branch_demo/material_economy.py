@@ -43,9 +43,13 @@ def _rows(value):
 
 
 def _route_specs(world):
-    """Only existing causal access IDs, never a graph shortcut or invented road."""
+    """Existing canonical access or resolved authored/prepared travel links.
+
+    A pair with a causal barrier never gains an alternative via a generic
+    route summary. Directionality of ordinary routes is not invented.
+    """
     network = _rows((world.get('causalGeographyNetwork') or {}).get('routes'))
-    seen = set()
+    seen, causal_pairs = set(), set()
     for r in network:
         geo = r.get('causalSlice')
         if not isinstance(geo, dict) or not geo.get('ready'):
@@ -53,12 +57,48 @@ def _route_specs(world):
         for access in _rows(geo.get('accessRules')):
             if access.get('id') == r.get('accessId') and access.get('id') not in seen:
                 seen.add(access['id'])
-                yield r, access
+                causal_pairs.add(frozenset((access.get('fromPlaceId'), access.get('toPlaceId'))))
+                yield {**r, 'routeKind': 'causal_access'}, access
     geo = world.get('causalGeography') or {}
     if geo.get('ready'):
         for access in _rows(geo.get('accessRules')):
             if access.get('id') and access['id'] not in seen:
-                yield {'id': access['id'], 'durationHours': 1}, access
+                seen.add(access['id'])
+                causal_pairs.add(frozenset((access.get('fromPlaceId'), access.get('toPlaceId'))))
+                yield {'id': access['id'], 'durationHours': 1, 'routeKind': 'causal_access'}, access
+    places = {str(p['id']): p for p in _rows(world.get('places')) if p.get('id')}
+    ordinary = {}
+    for origin, p in sorted(places.items()):
+        for row in _rows(p.get('routes')):
+            dest = str(row.get('toPlaceId') or '')
+            if (dest not in places or dest == origin or row.get('destinationStatus') != 'resolved'
+                    or row.get('synthetic') or row.get('unexplored') or row.get('practicable') is False
+                    or row.get('status') in {'proposed', 'planned', 'blocked'}
+                    or row.get('existence') in {'proposed', 'planned', 'absent'}
+                    or frozenset((origin, dest)) in causal_pairs):
+                continue
+            ordinary.setdefault((origin, dest), row)
+    playable = (world.get('playableRegion') or {}).get('link') or {}
+    seen_pairs = set()
+    for (origin, dest), row in sorted(ordinary.items()):
+        pair = frozenset((origin, dest))
+        if pair in seen_pairs:
+            continue
+        seen_pairs.add(pair)
+        reciprocal = (dest, origin) in ordinary
+        # Do not combine differently identified one-way links under one
+        # authority. A single shared canonical link is still bidirectional
+        # only when both directions are explicitly resolved.
+        playable_id = str(playable.get('id') or '') if pair == frozenset((playable.get('fromPlaceId'), playable.get('toPlaceId'))) else ''
+        rid = str(row.get('linkId') or row.get('id') or playable_id or _id(world.get('worldId'), origin, dest, 'resolved_route'))
+        minutes = row.get('travelMinutes')
+        hours = minutes / 60 if _int(minutes, 0, 525600) else row.get('durationHours', 1)
+        route = {**row, 'id': rid, 'durationHours': hours, 'routeKind': 'accepted_place_route',
+                 'playableLinkId': playable_id if rid == playable_id else '',
+                 'reciprocal': reciprocal}
+        access = {'id': _id(world.get('worldId'), origin, dest, 'resolved_access'),
+                  'fromPlaceId': origin, 'toPlaceId': dest}
+        yield route, access
 
 
 def _practice_index(world):
@@ -239,6 +279,9 @@ def attach_economic_model(world, *, seed=0):
                           'placeIds': [origin, dest], 'resourceKey': a['resourceKey'], 'unit': a['unit'],
                           'capacityPerDay': capacity, 'capacitySource': capacity_source,
                           'routePracticeIds': route_practices, 'exchangeContextIds': exchange_practices,
+                          'routeKind': route.get('routeKind') or 'causal_access',
+                          'playableLinkId': route.get('playableLinkId') or '',
+                          'reciprocal': route.get('reciprocal', True),
                           'transitDays': max(1, math.ceil(hours / 24)),
                           'durationSource': 'daily_abstraction_of_baseline_route_duration'})
     if demographic or accounts or issues:
@@ -282,6 +325,19 @@ def _access_states(world, state):
         current = effective_causal_geography({'causalGeography': geo}, state) or {}
         for a in _rows(current.get('accessRules')):
             result[a['id']] = {'open': a.get('practicable') is True, 'reason': a.get('reason') or ''}
+    from branch_demo.world_prep_contract import effective_link_access
+    playable = None
+    for route, a in _route_specs(world):
+        if route.get('routeKind') != 'accepted_place_route':
+            continue
+        accessible, reason = True, 'accepted_resolved_route'
+        if route.get('playableLinkId'):
+            if playable is None:
+                playable = effective_link_access(state, world)
+            if playable.get('linkId') == route['playableLinkId']:
+                accessible = bool(playable.get('accessible'))
+                reason = playable.get('blockedReason') or 'accepted_playable_link'
+        result[a['id']] = {'open': accessible, 'reason': reason}
     return result
 
 
@@ -409,7 +465,7 @@ def _tick(model, runtime, *, day, access, practices):
         a, b = link['accountIds']
         target = {aid: ledger[aid]['demand'] * accounts[aid]['reserveDays'] for aid in (a, b)}
         deficit = {aid: max(0, target[aid] - stocks[aid] - incoming[aid]) for aid in (a, b)}
-        dst = min((a, b), key=lambda aid: (-deficit[aid], aid))
+        dst = min((a, b), key=lambda aid: (-deficit[aid], aid)) if link.get('reciprocal', True) else b
         src = b if dst == a else a
         amount = min(deficit[dst], max(0, stocks[src] - target[src]), link['capacityPerDay'])
         if amount <= 0:
@@ -508,19 +564,31 @@ def economic_facts(world, state=None):
                                  'estimatedWorkforce': n * p['workforceSharePermille'] // 1000,
                                  'estimatedHouseholds': (n + p['householdSize'] - 1) // p['householdSize'],
                                  'birthsPer1000Year': p['birthsPer1000Year'], 'deathsPer1000Year': p['deathsPer1000Year'],
+                                 'workforceSharePermille': p['workforceSharePermille'], 'householdSize': p['householdSize'],
+                                 'demographicRatesSource': p['demographicRatesSource'],
+                                 'workforceHouseholdSource': p['workforceHouseholdSource'],
                                  'source': p['populationSource']}})
     for aid, a in accounts.items():
         stock = runtime['stocks'][aid]
         demand = _demand(a, population[a['populationId']]['residents'])
         last = runtime['lastBalances'].get(aid) or {}
         reserve = demand * a['reserveDays']
+        planned = a['productionPerDay']
+        if a['productionScalesWithPopulation']:
+            base = next(p['residents'] for p in model['demography'] if p['id'] == a['populationId'])
+            planned = planned * population[a['populationId']]['residents'] // max(1, base)
+        if a.get('productionDisabledReason'):
+            planned = 0
         status = 'shortage' if last.get('unserved') else 'low_reserve' if stock < reserve else 'surplus' if stock > reserve + demand else 'balanced'
         dependencies = [a['populationId']] + [a[k] for k in ('ecologyFactId', 'inputAccountId', 'practiceId') if a.get(k)]
         facts.append({'id': aid, 'kind': 'economic_balance', 'layer': 'material', 'placeIds': [a['placeId']],
                       'dependsOn': dependencies, 'status': status,
                       'summary': f"{a['resourceKey']}: stock {stock} {a['unit']}, demand {demand}/day, {status}.",
                       'values': {'resourceKey': a['resourceKey'], 'unit': a['unit'], 'stock': stock,
-                                 'demandPerDay': demand, 'plannedProductionPerDay': a['productionPerDay'],
+                                 'demandPerDay': demand, 'plannedProductionPerDay': planned,
+                                 'plannedDailyBalance': planned - demand,
+                                 'availableAboveReserve': max(0, stock - reserve),
+                                 'reserveGapAfterPendingImports': max(0, reserve - stock - pending[aid]),
                                  'productionDisabledReason': a.get('productionDisabledReason'),
                                  'inputResourceKey': a['inputResourceKey'], 'inputUnitsPerOutput': a['inputUnitsPerOutput'],
                                  'lastProduced': last.get('produced'), 'lastConsumed': last.get('consumed'),
@@ -561,6 +629,8 @@ def economic_facts(world, state=None):
                                  'capacityPerDay': link['capacityPerDay'], 'capacitySource': link['capacitySource'],
                                  'transitDays': link['transitDays'], 'dispatchAllowed': opened, 'reason': reason,
                                  'accountIds': link['accountIds'], 'routeId': link['routeId'],
+                                 'routeKind': link.get('routeKind'), 'accessId': link['accessId'],
+                                 'reciprocal': link.get('reciprocal', True),
                                  'routePracticeIds': link.get('routePracticeIds', []),
                                  'exchangeContextIds': link.get('exchangeContextIds', []),
                                  'pendingCargo': sum(s['amount'] for s in cargo),

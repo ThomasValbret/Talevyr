@@ -79,6 +79,12 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4,
     for fact in facts.values():
         if fact.get('kind') in KINDS:
             add(fact, fact['kind'])
+            value = fact.get('values') or {}
+            if fact['kind'] == 'economic_trade' and value.get('routeKind') == 'accepted_place_route':
+                add({'id': value.get('accessId'), 'values': {
+                    'routeId': value.get('routeId'), 'reciprocal': value.get('reciprocal'),
+                    'dispatchAllowed': value.get('dispatchAllowed'), 'reason': value.get('reason')}},
+                    'accepted_route_access', fact['placeIds'])
     # Index only verifiable edges. No assumed causal edge from shared location.
     edges = [(dep, ident) for ident, row in nodes.items() for dep in row['dependsOn'] if dep in nodes]
     neighbours = {ident: set() for ident in nodes}

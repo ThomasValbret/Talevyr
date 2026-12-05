@@ -252,3 +252,33 @@ def test_generation_is_deterministic_inputs_preserve_author_zero_and_units_do_no
     raw['places'][1]['economyInputs'][0]['unit'] = 'grain_sack'
     mismatch = attach_economic_model(raw, seed=SEED)
     assert mismatch['economicModel']['tradeLinks'] == []
+
+
+def test_ordinary_existing_routes_work_without_barrier_and_never_invent_reverse():
+    world = _world()
+    world.pop('economicModel')
+    world.pop('causalGeography')
+    world.pop('causalGeographyNetwork', None)
+    world['places'][0]['routes'] = [{'toPlaceId': 'b', 'destinationStatus': 'resolved',
+                                    'id': 'road-a-b', 'travelMinutes': 3000}]
+    world['places'][1]['routes'] = []
+    ordinary = attach_economic_model(world, seed=SEED)
+    assert len(ordinary['economicModel']['tradeLinks']) == 1
+    link = ordinary['economicModel']['tradeLinks'][0]
+    assert link['routeKind'] == 'accepted_place_route'
+    assert link['transitDays'] == 3 and not link['reciprocal']
+    state = _state(ordinary)
+    _run(state, ordinary, 0, 3)
+    assert _ledger(state)['lastBalances'][_aid(ordinary, 'b')]['arrived'] == 0
+    _run(state, ordinary, 3, 4)
+    assert _ledger(state)['lastBalances'][_aid(ordinary, 'b')]['arrived'] > 0
+    _assert_conservation(ordinary, _ledger(state))
+    # A proposed route is not trade; a duplicate generic link cannot bypass
+    # a causal barrier. Neither is silently interpreted as new infrastructure.
+    raw = deepcopy(world)
+    raw['places'][0]['routes'][0]['status'] = 'proposed'
+    assert attach_economic_model(raw, seed=SEED)['economicModel']['tradeLinks'] == []
+    raw = _world()
+    raw.pop('economicModel')
+    raw['places'][0]['routes'] = [{'toPlaceId': 'b', 'destinationStatus': 'resolved'}]
+    assert len(attach_economic_model(raw, seed=SEED)['economicModel']['tradeLinks']) == 1
