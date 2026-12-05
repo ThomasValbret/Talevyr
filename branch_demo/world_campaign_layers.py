@@ -874,6 +874,8 @@ def _prepare_next_campaign_scenario(state: dict[str, Any], *, seed: int, title: 
     previous_ids = {str(row.get('scenarioId')) for row in history if isinstance(row, dict) and row.get('scenarioId')}
     if previous.get('scenarioId'):
         previous_ids.add(str(previous['scenarioId']))
+    from branch_demo.open_situations import current_situation, local_successor
+    prior_situation = current_situation(state)
     abandoned = abandon_scenario_prep(state)
     world = effective_world_document(state) or accepted_world_document(state) or reusable_world_document(state)
     if not isinstance(world, dict):
@@ -883,8 +885,31 @@ def _prepare_next_campaign_scenario(state: dict[str, Any], *, seed: int, title: 
     ordinal = max(len([row for row in history if isinstance(row, dict) and row.get('status') == 'prepared']),
                   int(continuity.get('nextScenarioOrdinal') or 0), 1)
     use_seed = int(seed or (int(state.get('seed') or 0) + 17 + ordinal))
+    if prior_situation.get('status') in {'structured_proposal','local_current_world'}:
+        prepared = state.setdefault('preparedScenario', {})
+        continuity = state['campaignContinuity']
+        continuity.setdefault('scenarioSituationArchive', []).append({
+            'scenarioId': previous.get('scenarioId'), 'situation': prior_situation,
+            'providerPlan': deepcopy(prepared.get('providerScenarioPlan') or {})})
+        fresh = local_successor(state, world)
+        if len(fresh['handles']) < 2:
+            raise ValueError('next scenario lacks current local affordances')
+        for key in ('providerScenarioPlan','providerNpcCast','fronts','narrativeBeats','leadWeb','hiddenTruth',
+                    'hiddenArchitecture','activeFront','activeBeat','beatSeedKit','revelationLadder','contingencyRoutes',
+                    'entryFrames','scenarioGenerationPlan','providerSummary','providerOpeningPressure','openingSceneFrame'):
+            prepared.pop(key,None)
+        prepared['openSituation'] = fresh
+        prepared['providerScenarioPlan'] = {'openSituation':fresh,'summary':fresh['premise'],
+                                            'title':str(title or 'Scénario suivant'),
+                                            'source':'local_current_world_not_provider'}
+        from branch_demo.prepared_objectives import invalidate
+        invalidate(state)
+        state.setdefault('scene', {})['objective'] = fresh['premise']
+        state['scene']['danger'] = ''
     result = materialize_scenario_artifact_for_session(state, seed=use_seed, title_override=title)
     if not result.get('scenarioReady'):
+        if prior_situation.get('status') in {'structured_proposal','local_current_world'}:
+            raise ValueError('next open situation not ready')
         pc_ids = [
             str(a.get('id')) for a in (state.get('actors') or {}).get('humans') or []
             if isinstance(a, dict) and a.get('id')

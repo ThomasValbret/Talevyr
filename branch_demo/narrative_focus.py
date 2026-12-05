@@ -175,6 +175,12 @@ def replace_generated_plan(state, plan):
     raw = plan.get('raw') or {}
     truth = str(raw.get('hiddenTruth') or '').strip()
     leads = [deepcopy(r) for r in raw.get('leadWeb', []) if isinstance(r, dict) and str(r.get('playerView') or '').strip()]
+    situation = plan.get('openSituation') or {}
+    if situation.get('status') == 'structured_proposal':
+        # No mandatory secret or investigation for a genuinely open situation.
+        truth = situation['premise']
+        leads = [{'id':h['id'],'playerView':h['offer'],'hiddenMeaning':h['possibleChange'],
+                  'lane':h['channel'],'front':''} for h in situation['handles']]
     if not truth or len(leads) < 2 or not str(raw.get('objective') or '').strip():
         raise ValueError('Le scénario généré doit contenir une situation cohérente, un objectif et au moins deux pistes concrètes. Relancez la préparation.')
     from branch_demo.prepared_objectives import validate, install
@@ -190,6 +196,8 @@ def replace_generated_plan(state, plan):
                     revelationLadder=[], contingencyRoutes=[], entryFrames=[], beatSeedKit={},
                     activeFront=deepcopy((plan.get('fronts') or [{}])[0]),
                     activeBeat=deepcopy((plan.get('beats') or [{}])[0]))
+    if situation.get('status') == 'structured_proposal':
+        prepared['openSituation'] = deepcopy(situation)
     prepared.pop('deferredOpeningPressure', None)
     prepared['scenarioGenerationPlan'] = {'providerOverlay': deepcopy(plan), 'authority': 'provider_authored'}
     scene = state.setdefault('scene', {})

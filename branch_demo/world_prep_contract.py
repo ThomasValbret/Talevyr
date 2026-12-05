@@ -2163,6 +2163,8 @@ def enrich_scenario_from_provider_plan(
         'causalThreadBinding': deepcopy(plan.get('causalThreadBinding') or {}),
         'note': 'Fronts and beats are preparation tools, not a mandatory script. Approaches are possibilities only.',
     }
+    from branch_demo.open_situations import apply_dossier
+    apply_dossier(doc, plan.get('openSituation') or {})
     doc['creativeProvenance'] = {
         'providerScenarioPlan': bool(plan),
         'provider': str(plan.get('provider') or ''),
