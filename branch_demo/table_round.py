@@ -272,11 +272,21 @@ def yield_turn(session_id, actor_id):
     return {'sessionId': session_id, 'yielded': True}
 
 
-def mark_reading_pause(state):
-    """Give humans time to read the completed reply without blocking their input."""
-    word_count = sum(len(str(row.get('text') or '').split()) for row in state.get('history', [])[-2:])
-    finished = time.time()
-    state.setdefault('tablePacing', {})['readUntil'] = finished + max(int(state.get('tablePacing', {}).get('readingSeconds', 45)), min(120, word_count * .4))
+def mark_reading_pause(state, *, history_start=None, now=None):
+    """Time the new visible AI/MJ prose, not private diagnostics or human speech."""
+    history = state.get('history') or []
+    rows = history[history_start:] if history_start is not None else history[-2:]
+    humans = {a.get('id') for a in (state.get('actors') or {}).get('humans', [])}
+    word_count = sum(len(str(row.get('text') or '').split()) for row in rows
+                     if isinstance(row, dict) and row.get('type') in {'gm', 'ai', 'npc'}
+                     and (row.get('visibility', 'shared') == 'shared'
+                          or (row.get('visibility') == 'actors' and humans.intersection(row.get('actorIds') or [])))
+                     and (row.get('details') or {}).get('messageClass') != 'service_notice')
+    finished = time.time() if now is None else now
+    pacing = state.setdefault('tablePacing', {})
+    if word_count:
+        duration = max(int(pacing.get('readingSeconds', 45)), min(120, word_count * .4))
+        pacing['readUntil'] = max(float(pacing.get('readUntil') or 0), finished + duration)
     return finished
 
 
@@ -294,6 +304,8 @@ def auto_step(session_id):
             or now < pacing.get('readUntil', pacing.get('lastAiAt', 0) + 45)
             or e._pending_roll_requests_for_turn_loop(state) or state.get('clarificationRuntime', {}).get('pending')):
         return {'sessionId': session_id, 'advanced': False}
+    if awaiting_human_reply(state):
+        return {'sessionId': session_id, 'advanced': False, 'reason': 'human_reply'}
     beat = pacing_beat(state)
     if pacing.get('consumedBeat') == beat:
         return {'sessionId': session_id, 'advanced': False}
@@ -313,10 +325,11 @@ def auto_step(session_id):
         return {'sessionId': session_id, 'advanced': False}
     pacing.update(consumedBeat=beat, lastAiAt=now)
     e._sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    history_start = len(state.get('history') or [])
     e.advance_ai_table(session_id, steps=1)
     latest = e.get_game_session(session_id)['state']
     # Start the reading interval AFTER generation finishes, including slow providers.
-    finished = mark_reading_pause(latest)
+    finished = mark_reading_pause(latest, history_start=history_start)
     latest['tablePacing']['lastAiAt'] = finished
     e._sessions_api().update_session_workspace_state(session_id, json.dumps(latest))
     return {'sessionId': session_id, 'advanced': True}
@@ -381,11 +394,8 @@ def _initiative_candidates(state, turn):
     pacing = state.get('tablePacing') or {}
     index = int(pacing.get('aiCursor', 0)) % len(candidates)
     ordered = candidates[index:] + candidates[:index]
-    humans = {a.get('id') for a in (state.get('actors') or {}).get('humans', [])}
-    last = next((row for row in reversed(state.get('history') or [])
-                 if row.get('type') == 'player'
-                 and (row.get('details') or {}).get('actorId') in humans
-                 and row.get('visibility', 'shared') == 'shared'), {})
+    messages = _human_fiction_messages(state)
+    last = messages[-1] if messages else {}
     details = last.get('details') or {}
     target = details.get('addressedToActorId') or details.get('targetActorId')
     # No extra speech merely because a character was named: the existing
@@ -402,13 +412,52 @@ def hearers(state, actor_id):
     location = _actor_locus(state, speaker)
     return [a['id'] for group in (state.get('actors') or {}).values()
             if isinstance(group, list) for a in group
-            if isinstance(a, dict) and a.get('id') and _actor_locus(state, a) == location]
+            if isinstance(a, dict) and a.get('id') and location and _actor_locus(state, a) == location
+            and a.get('lifeStatus') not in {'dead', 'absent'}
+            and (a.get('worldContinuity') or {}).get('lifeStatus') != 'dead'
+            and 'dead' not in {str(v).casefold() for v in a.get('conditions') or []}]
+
+
+def _human_fiction_messages(state):
+    humans = {a['id'] for a in (state.get('actors') or {}).get('humans', [])}
+    return [r for r in state.get('history', []) if isinstance(r, dict)
+            and r.get('type') == 'player'
+            and (r.get('details') or {}).get('actorId') in humans
+            and (r.get('details') or {}).get('messageClass') not in {'table_talk', 'service_notice'}
+            and r.get('visibility', 'shared') in {'shared', 'actors'}
+            and str((r.get('details') or {}).get('privacyMode') or 'public') in {'public', 'shared', 'table'}]
+
+
+def awaiting_human_reply(state):
+    """An addressed human has the floor in free play until speech or explicit yield."""
+    if api()._scene_flow_mode(state.get('scene')) != 'free':
+        return False
+    messages = _human_fiction_messages(state)
+    if not messages:
+        return False
+    details = messages[-1].get('details') or {}
+    target = details.get('addressedToActorId') or details.get('targetActorId')
+    speaker = details.get('actorId')
+    humans = {a.get('id') for a in (state.get('actors') or {}).get('humans', [])}
+    if not target or target == speaker or target not in humans or 'floorYieldSerial' not in details:
+        return False
+    if details.get('floorSceneNo') != (state.get('worldMemory') or {}).get('currentSceneNo', 1):
+        return False
+    if int(details['floorYieldSerial']) != int((state.get('tablePacing') or {}).get('yieldSerial', 0)):
+        return False
+    # A distant addressee cannot hold a local conversation hostage.
+    return target in hearers(state, speaker)
 
 
 def pacing_beat(state):
-    humans={a['id'] for a in state.get('actors',{}).get('humans',[])}
-    messages=[r for r in state.get('history',[]) if r.get('type')=='player' and r.get('visibility','shared')=='shared' and r.get('details',{}).get('actorId') in humans]
-    return hashlib.sha256(json.dumps([len(messages),messages[-1:] or ['opening'],state.get('tablePacing',{}).get('yieldSerial',0), state.get('scene',{}).get('activeActorId') if api()._scene_flow_mode(state.get('scene'))!='free' else 'free'],sort_keys=True).encode()).hexdigest()
+    messages = _human_fiction_messages(state)
+    scene = state.get('scene') or {}
+    scene_key = [(state.get('worldMemory') or {}).get('currentSceneNo', 1),
+                 scene.get('id'), scene.get('locationId') or scene.get('location')]
+    return hashlib.sha256(json.dumps([scene_key, len(messages), messages[-1:] or ['opening'],
+        (state.get('tablePacing') or {}).get('yieldSerial', 0),
+        scene.get('activeActorId') if api()._scene_flow_mode(scene) != 'free' else 'free'],
+        sort_keys=True).encode()).hexdigest()
 
 
 def auto_may_run(session_id):
@@ -421,6 +470,7 @@ def auto_may_run(session_id):
     now=time.time()
     if pacing.get('startedAt') and now-pacing['startedAt']<20:return False
     if now < pacing.get('readUntil', pacing.get('lastAiAt',0)+45):return False
+    if awaiting_human_reply(state):return False
     if pacing.get('consumedBeat')==pacing_beat(state):return False
     if state.get('clarificationRuntime',{}).get('pending'):return False
     if any(r.get('status','pending')=='pending' for r in state.get('rollArbitration',{}).get('pendingRequests',[])):return False
@@ -453,6 +503,7 @@ def pacing_view(state, session_id):
     elif state.get('clarificationRuntime', {}).get('pending'): reason = 'clarification'
     elif blocked_by_human(session_id): reason = 'typing'
     elif until > now: reason = 'reading'
+    elif awaiting_human_reply(state): reason = 'human_reply'
     elif pacing.get('consumedBeat') == pacing_beat(state): reason = 'human_floor'
     elif api()._scene_flow_mode(state.get('scene')) != 'free':
         active = api()._get_actor_by_id(state, state.get('scene', {}).get('activeActorId', '')) or {}

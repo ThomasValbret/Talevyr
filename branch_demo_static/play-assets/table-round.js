@@ -106,6 +106,7 @@
       typing:say('Un joueur écrit ; les compagnons attendent.','A player is typing; companions are waiting.'),
       human_turn:say('Tour humain : jouez ou laissez la main.','Human turn: act or yield.'),
       human_floor:say('La parole est aux joueurs. Écrivez ou laissez la main.','The floor is yours. Write or yield.'),
+      human_reply:say('Un personnage joueur est interpellé ; les initiatives automatiques attendent une réponse ou un passage de main.','A player character has been addressed; automatic initiatives await a reply or a yield.'),
       ready:say('Un compagnon pourra prendre une initiative.','A companion may take an initiative.')};
     $('table-pacing-status').textContent=pacingReason==='reading' && remaining>0
       ?say(`Temps de lecture : encore ${remaining} s. Vous pouvez intervenir.`,`Reading time: ${remaining} s. You can still act.`)

@@ -57,3 +57,6 @@ jobs:
 
       - name: Social dynamics and local information boundaries
         run: python -m pytest -q tests/test_social_dynamics_62.py
+
+      - name: Narrative pacing and free dialogue
+        run: python -m pytest -q tests/test_narrative_pacing_63.py
