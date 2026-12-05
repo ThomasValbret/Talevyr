@@ -175,6 +175,15 @@ def infer(body: dict, request: Request):
     return execute(context, body['payload'])
 
 
+@app.get('/qualification/{space}')
+def qualification_status(space:str,request:Request):
+    authenticate(space,request.headers.get('X-Beta-Bridge',''))
+    from beta.qualification_mandate import load
+    active=load()
+    if not active or active[0]['space']!=space:raise HTTPException(403,'Qualification non autorisée.')
+    return {'active':True,'sha':active[0]['applicationSha'],'mandateDigest':active[1]}
+
+
 @app.on_event('startup')
 def identity():
     # Same authorization gate as the portal: TestClient/import must not clobber
