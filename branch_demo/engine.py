@@ -4295,7 +4295,8 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     launch_intent = deepcopy(config.get('launchIntent') or {})
     from branch_demo.causal_narrative import causal_thread_context, thread_connections
     from branch_demo.material_economy import economic_overview
-    threads = causal_thread_context(accepted_world, state, limit=7 if (accepted_world.get('economicModel') or {}).get('ready') else 4)
+    from branch_demo.historical_dossier import context_for_request, add_historical_request
+    threads = causal_thread_context(accepted_world, state, limit=7 if (accepted_world.get('economicModel') or {}).get('ready') or accepted_world.get('historicalMode') == 'documented' else 4)
     system = (
         'Tu es un architecte de scénario pour une table de jeu de rôle papier assistée par IA. '
         'Tu dois produire uniquement un objet JSON strict, court, sans markdown. '
@@ -4385,6 +4386,7 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     system += '\n' + opening_instruction(state)
     from branch_demo.narrative_focus import authoring_request
     user = authoring_request(state, user)
+    add_historical_request(user, context_for_request(accepted_world, state, threads=threads, query=str(config.get('prepNotes') or '')))
     return system, json.dumps(user, ensure_ascii=False)
 
 
@@ -4477,6 +4479,9 @@ def _merge_provider_scenario_plan(prepared: dict[str, Any], provider_plan: dict[
     return prepared
 
 def _world_foundry_provider_required(state: dict[str, Any]) -> bool:
+    from branch_demo.historical_dossier import request_from_state
+    if request_from_state(state)[0]:
+        return False  # a creative provider cannot establish historical evidence
     from branch_demo.world_library import published_world_from_state
     if published_world_from_state(state) is not None:
         return False
@@ -4611,6 +4616,9 @@ def _apply_provider_world_foundry_branch(state: dict[str, Any]) -> dict[str, Any
 
 
 def _creative_critique_provider_required(state: dict[str, Any]) -> bool:
+    from branch_demo.historical_dossier import request_from_state
+    if request_from_state(state)[0]:
+        return False
     from branch_demo.world_library import published_world_from_state
     if published_world_from_state(state) is not None:
         return False
@@ -4738,6 +4746,10 @@ def _apply_provider_scenario_plan_branch(state: dict[str, Any]) -> dict[str, Any
         )
         payload = _extract_json_object_from_text(str(result.get('text') or ''))
         provider_plan = _normalize_provider_scenario_plan(payload)
+        from branch_demo.historical_dossier import validate_applications
+        historical_binding = validate_applications(payload, json.loads(user_prompt).get('historicalContext'))
+        if historical_binding:
+            provider_plan['historicalBinding'] = historical_binding
         from branch_demo.causal_narrative import bind_thread_proposals
         binding = bind_thread_proposals(provider_plan, json.loads(user_prompt).get('causalThreads') or [])
         if binding['rejectedIds'] or binding['rejectedFactIds']:
@@ -4842,6 +4854,8 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     }
     from branch_demo.launch_round import opening_instruction
     system += '\n' + opening_instruction(state)
+    from branch_demo.historical_dossier import add_historical_request
+    add_historical_request(user, user['causalHandoff'].get('historicalContext'))
     return system, json.dumps(user, ensure_ascii=False)
 
 
@@ -4926,6 +4940,12 @@ def _apply_provider_npc_cast_branch(state: dict[str, Any]) -> dict[str, Any]:
         )
         payload = _extract_json_object_from_text(str(result.get('text') or ''))
         provider_cast = _normalize_provider_npc_cast(payload)
+        from branch_demo.historical_dossier import validate_applications, validate_cast_names
+        from branch_demo.world_prep_contract import accepted_world_document
+        historical_binding = validate_applications(payload, json.loads(user_prompt).get('historicalContext'))
+        if historical_binding:
+            validate_cast_names(payload, accepted_world_document(state))
+            provider_cast['historicalBinding'] = historical_binding
     except Exception as exc:
         recovery = _record_provider_recovery_fault(state, task_id='npc_and_cast', reason=str(exc), provider_cfg=cfg, role='npc_director', stage='npc_and_cast_preparation')
         return {'status': 'failed_recoverable', 'reason': str(exc)[:500], 'recovery': recovery}
@@ -5054,6 +5074,8 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
         user['presenceContract'] = {'actors': [{'id': a.get('id'), 'name': a.get('name'), 'currentLocation': a.get('currentLocation')} for bucket in ('humans', 'aiPlayers', 'npcs') for a in actors.get(bucket, [])], 'rule': 'Establish a coherent opening position for every human and AI player in initialPositions, using only accepted campaignFrame location IDs. Preserve an already established position. Characters may start separately; do not infer co-location from the scene. initialPositions is an actor-private structured proposal, not permission to disclose another character’s position. Public opening text must not reveal separated private positions or address absent characters as present. NPC positions may be supplied when not yet established.'}
     from branch_demo.launch_round import opening_instruction
     system += '\n' + opening_instruction(state)
+    from branch_demo.historical_dossier import add_historical_request
+    add_historical_request(user, user['causalHandoff'].get('historicalContext'))
     return system, json.dumps(user, ensure_ascii=False)
 
 
@@ -5106,6 +5128,10 @@ def _apply_provider_opening_frame_branch(state: dict[str, Any]) -> dict[str, Any
         )
         payload = _extract_json_object_from_text(str(result.get('text') or ''))
         provider_opening = _normalize_provider_opening_frame(payload)
+        from branch_demo.historical_dossier import validate_applications
+        historical_binding = validate_applications(payload, json.loads(user_prompt).get('historicalContext'))
+        if historical_binding:
+            provider_opening['historicalBinding'] = historical_binding
         campaign_frame.validate_opening(state, provider_opening)
         from branch_demo.opening_presence import validate_initial_positions
         initial_positions = validate_initial_positions(state, provider_opening)

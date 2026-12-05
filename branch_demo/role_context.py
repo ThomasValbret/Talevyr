@@ -7,6 +7,7 @@ omniscient when switching from GM to NPC to companion.
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 from typing import Any
 
 from branch_demo.director_stack import DIRECTOR_ROLE_ORDER, ROLE_MEMORY_PLANES
@@ -556,6 +557,13 @@ def build_role_context(
         packet['sources'].extend(['scene.public', 'actor.senses'])
     else:
         packet['knowledgeBoundary'] = 'role_plane'
+    if role_name != 'gm_presenter':
+        from branch_demo.historical_dossier import historical_context
+        from branch_demo.world_prep_contract import accepted_world_document
+        guard = historical_context(accepted_world_document(state), state, actor_safe=True)
+        if guard:
+            packet['historicalActorGuard'] = guard
+            packet['sources'].append('historical_dossier.era_guard')
     # Deduplicate sources while preserving order.
     packet['sources'] = list(dict.fromkeys(str(x) for x in packet['sources'] if str(x).strip()))
     return packet
@@ -568,6 +576,8 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
     lines = [
         f"Role context: {packet.get('role')} / plane={packet.get('memoryPlane')} / boundary={packet.get('knowledgeBoundary')}",
     ]
+    if packet.get('historicalActorGuard'):
+        lines.append('Historical era guard (not actor knowledge): ' + json.dumps(packet['historicalActorGuard'], ensure_ascii=False))
     scene = packet.get('scene') if isinstance(packet.get('scene'), dict) else {}
     if scene:
         lines.append(

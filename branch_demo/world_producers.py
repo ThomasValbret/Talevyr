@@ -192,6 +192,9 @@ def apply_world_producers(
 ) -> dict[str, Any]:
     """Run selected specialized producers on an existing world document."""
     doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    from branch_demo.historical_dossier import requested, attach_documented_region
+    if requested(doc):
+        return attach_documented_region(doc, seed=seed, language=language)
     from branch_demo.local_ecology import attach_local_ecology, attach_ecological_links
     doc = attach_local_ecology(doc, seed=seed)
     selected = select_producer_ids(doc)

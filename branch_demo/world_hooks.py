@@ -160,6 +160,8 @@ def collect_accepted_facts(
             facts.append({**deepcopy(row), 'layer': 'material'})
     from branch_demo.material_economy import economic_facts
     facts.extend(economic_facts(world_doc, state))
+    from branch_demo.historical_dossier import historical_facts
+    facts.extend(historical_facts(world_doc, state))
     # Deduplicate by id.
     seen: set[str] = set()
     out: list[dict[str, Any]] = []
@@ -218,8 +220,10 @@ def generate_play_hooks_from_facts(
     """Build ignorable hooks from accepted facts; optional multi-facet expansion."""
     all_facts = collect_accepted_facts(world_doc, state)
     from branch_demo.material_economy import KINDS, economic_hook_rows
+    from branch_demo.historical_dossier import HISTORICAL_KINDS, historical_hook_rows
     economic = [f for f in all_facts if f.get('kind') in KINDS]
-    facts = [f for f in all_facts if f.get('kind') not in KINDS]
+    historical = [f for f in all_facts if f.get('kind') in HISTORICAL_KINDS]
+    facts = [f for f in all_facts if f.get('kind') not in KINDS | HISTORICAL_KINDS]
     world_id = str((world_doc or {}).get('worldId') or 'world')
     french = str(language).lower().startswith('fr')
     chosen_facets = [f for f in (facets or list(PLAY_FACETS)) if f in PLAY_FACETS] or list(PLAY_FACETS)
@@ -285,8 +289,8 @@ def generate_play_hooks_from_facts(
             'validationStatus': 'accepted',
             'provider': SIMULATED_PROVIDER,
         })
-    by_id = {f['id']: f for f in economic}
-    for hook in economic_hook_rows(economic):
+    by_id = {f['id']: f for f in economic + historical}
+    for hook in economic_hook_rows(economic) + historical_hook_rows(historical):
         fact = by_id[hook['factId']]
         hook.update({'facets': [facet_hook_for_fact(fact, facet=fac, language=language) for fac in chosen_facets],
                      'localSeed': _local_seed(hook['id'], base=seed), 'producerVersion': HOOKS_VERSION,

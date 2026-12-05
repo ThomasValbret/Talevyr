@@ -103,6 +103,9 @@ def _accept_step(plan: dict[str, Any], step_id: str, artifact: dict[str, Any], *
 
 def world_readiness(world_doc: dict[str, Any], *, extent: str = 'medium') -> dict[str, Any]:
     """Criteria for declaring an initial world ready for the chosen extent."""
+    from branch_demo.historical_dossier import requested, historical_readiness
+    if requested(world_doc):
+        return historical_readiness(world_doc, extent=extent)
     blueprint = COMPLEXITY_BLUEPRINTS.get(str(extent or 'medium')) or COMPLEXITY_BLUEPRINTS['medium']
     categories = world_doc.get('categories') if isinstance(world_doc.get('categories'), dict) else {}
     places = world_doc.get('places') if isinstance(world_doc.get('places'), list) else []
@@ -415,6 +418,11 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
     record = frame_result.get('record') if isinstance(frame_result.get('record'), dict) else {}
     preview = frame_result.get('preview') if isinstance(frame_result.get('preview'), dict) else {}
     game = record.get('game') if isinstance(record.get('game'), dict) else {}
+    from branch_demo.historical_dossier import requested, build_documented_world
+    if requested(game):
+        return build_documented_world(game.get('historicalDossier'), extent=extent,
+                                      title=str(record.get('title') or ''),
+                                      language=str((game.get('frame') or {}).get('language') or 'fr'))
     frame = game.get('frame') if isinstance(game.get('frame'), dict) else {}
     foundry = game.get('worldFoundry') if isinstance(game.get('worldFoundry'), dict) else {}
     title = str(record.get('title') or preview.get('title') or 'Untitled world')
@@ -2632,6 +2640,12 @@ def _world_doc_from_session_content(state: dict[str, Any], *, seed: int) -> dict
     ) or 'medium'
     # Studio complexityLevel values (major/extended/…) are valid blueprint keys when present.
     extent_for_doc = extent if extent in COMPLEXITY_BLUEPRINTS else 'medium'
+    from branch_demo.historical_dossier import request_from_state, build_documented_world
+    historical, dossier = request_from_state(state)
+    if historical:
+        return build_documented_world(dossier, extent=extent_for_doc,
+                                      language=str(config.get('language') or 'fr'),
+                                      title=str(world_snap.get('title') or ''))
     resolved = _default_world_choice_fields(str(intent.get('settingGenre') or genre), intent)
     # Pack frame wins for physical laws already baked by World Studio / author.
     for key in ('genre', 'era', 'techLevel', 'magicLevel', 'tone', 'horrorMode', 'secrecy'):
@@ -3518,6 +3532,9 @@ def attach_playable_region_to_world(
 ) -> dict[str, Any]:
     """Install inhabited population (pre-scenario), then playable region + routes."""
     doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    from branch_demo.historical_dossier import requested, attach_documented_region
+    if requested(doc):
+        return attach_documented_region(doc, seed=seed, language=language or doc.get('language') or 'fr')
     lang = str(
         language
         or ((doc.get('constraints') or {}).get('language') if isinstance(doc.get('constraints'), dict) else '')
@@ -3821,6 +3838,15 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
     steps = plan.setdefault('steps', {})
     from branch_demo.world_library import published_world_from_state
     published = published_world_from_state(state)
+    from branch_demo.historical_dossier import request_from_state, requested, validate_dossier
+    historical, raw_dossier = request_from_state(state)
+    prior = store.get('reusableWorld') or store.get('acceptedWorld') or published
+    if historical and isinstance(prior, dict):
+        try:
+            if not requested(prior) or validate_dossier(raw_dossier) != prior.get('historicalDossier'):
+                raise ValueError('historical_request_conflicts_with_existing_world')
+        except ValueError as exc:
+            return {'worldReady': False, 'readiness': {'ready': False, 'missing': [str(exc)]}}
     if published is not None and not isinstance(store.get('reusableWorld'), dict):
         from branch_demo.world_campaign_layers import seal_reusable_world
         plan['extent'] = str(published.get('extent') or 'medium')
@@ -3897,16 +3923,31 @@ def materialize_world_artifacts_for_session(state: dict[str, Any], *, seed: int 
             'acceptedSteps': [k for k, v in steps.items() if isinstance(v, dict) and v.get('accepted')],
             'resumed': True,
         }
-    world_doc = _world_doc_from_session_content(state, seed=seed or int(state.get('seed') or 0))
     prepared = state.get('preparedScenario') if isinstance(state.get('preparedScenario'), dict) else {}
     foundry = prepared.get('providerWorldFoundry') if isinstance(prepared.get('providerWorldFoundry'), dict) else None
     critique = prepared.get('providerCreativeCritique') if isinstance(prepared.get('providerCreativeCritique'), dict) else None
-    # Creative productions must land in accepted entities (not only preparedScenario.*).
-    world_doc = enrich_world_from_provider_foundry(world_doc, foundry, critique, seed=seed or int(state.get('seed') or 0))
-    from branch_demo.milieu_sketch import fold_foundry_milieu_facts
-    world_doc = fold_foundry_milieu_facts(world_doc, foundry)
-    world_doc = enrich_world_from_session_actors(world_doc, state, seed=seed or int(state.get('seed') or 0))
-    world_doc = attach_playable_region_to_world(world_doc, seed=seed or int(state.get('seed') or 0), foundry=foundry)
+    if historical:
+        try:
+            world_doc = _world_doc_from_session_content(state, seed=seed or int(state.get('seed') or 0))
+            world_doc = attach_playable_region_to_world(world_doc, seed=seed or int(state.get('seed') or 0))
+            ready = world_readiness(world_doc, extent=world_doc.get('extent') or 'medium')
+            if not ready['ready']:
+                raise ValueError('; '.join(ready['missing']))
+        except ValueError as exc:
+            _accept_step(plan, 'history_societies', {}, missing=[str(exc)])
+            store['acceptedWorld'] = None
+            store['plan'] = plan
+            return {'worldReady': False, 'readiness': {'ready': False, 'missing': [str(exc)]}}
+        foundry, critique = None, None
+        plan['extent'], plan['genre'] = world_doc['extent'], world_doc['genre']
+    else:
+        world_doc = _world_doc_from_session_content(state, seed=seed or int(state.get('seed') or 0))
+        # Creative productions must land in accepted entities (not only preparedScenario.*).
+        world_doc = enrich_world_from_provider_foundry(world_doc, foundry, critique, seed=seed or int(state.get('seed') or 0))
+        from branch_demo.milieu_sketch import fold_foundry_milieu_facts
+        world_doc = fold_foundry_milieu_facts(world_doc, foundry)
+        world_doc = enrich_world_from_session_actors(world_doc, state, seed=seed or int(state.get('seed') or 0))
+        world_doc = attach_playable_region_to_world(world_doc, seed=seed or int(state.get('seed') or 0), foundry=foundry)
     store['provisional']['worldDocument'] = deepcopy(world_doc)
     choices = {
         'extent': plan.get('extent'),

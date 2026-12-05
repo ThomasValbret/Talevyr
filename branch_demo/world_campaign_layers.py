@@ -257,7 +257,7 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
     }
     # Add WF fields only when present, preserving legacy fingerprint inputs.
     wf = {}
-    for key in ('generationParams', 'causalGeographyNetwork', 'settlementFoundations', 'localEcology', 'economicModel'):
+    for key in ('generationParams', 'causalGeographyNetwork', 'settlementFoundations', 'localEcology', 'economicModel', 'historicalMode', 'historicalDossier', 'historicalDossierDigest', 'historicalAuthority'):
         if key in world_doc:
             wf[key] = world_doc[key]
     geo = world_doc.get('causalGeography') or {}
@@ -296,6 +296,11 @@ def world_version_id(world_doc: dict[str, Any] | None) -> str:
 def seal_reusable_world(state: dict[str, Any], world_doc: dict[str, Any]) -> dict[str, Any]:
     """Operation 1 write: freeze the reusable world baseline. Does not open a campaign."""
     from branch_demo.world_prep_contract import ensure_world_prep_store
+    from branch_demo.historical_dossier import requested, historical_readiness
+    if requested(world_doc):
+        ready = historical_readiness(world_doc, extent=world_doc.get('extent') or 'medium')
+        if not ready['ready']:
+            raise ValueError('; '.join(ready['missing']))
     store = ensure_world_prep_store(state)
     sealed = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
     # Strip play-only mutations if any leaked into the doc before seal.

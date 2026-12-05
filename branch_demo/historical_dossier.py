@@ -143,7 +143,14 @@ def _valid_value(c):
 
 
 def validate_dossier(raw):
-    """Return a normalized immutable evidence input or raise with actionable reason."""
+    """Reject malformed input with an actionable ValueError at the API boundary."""
+    try:
+        return _validate_dossier(raw)
+    except (TypeError, KeyError, OverflowError) as exc:
+        raise ValueError('historical_dossier_malformed') from exc
+
+
+def _validate_dossier(raw):
     if not isinstance(raw, dict) or raw.get('version') != VERSION:
         raise ValueError('historical_dossier_required_or_version_invalid')
     scope = raw.get('scope')
@@ -264,6 +271,8 @@ def _projection(dossier):
         if c['status'] != 'documented' and not (c['status'] == 'estimate' and k in {'population', 'economy', 'place_field'}):
             continue
         if k == 'institution':
+            if pid in places:
+                raise ValueError('historical_entity_identity_collision:' + c['id'])
             if v['placeId'] not in places:
                 raise ValueError('historical_institution_place_unresolved:' + c['id'])
             if not any(i['id'] == pid for i in institutions):
@@ -412,9 +421,8 @@ def historical_readiness(world, *, extent='medium'):
         if len(actual) != len(world.get('places', [])) or set(expected) != set(actual):
             raise ValueError('historical_place_projection_changed')
         for pid, row in expected.items():
-            for key, value in row.items():
-                if actual[pid].get(key) != value:
-                    raise ValueError('historical_place_projection_changed:' + pid + ':' + key)
+            if actual[pid] != row:
+                raise ValueError('historical_place_projection_changed:' + pid)
         if world.get('institutions') != institutions:
             raise ValueError('historical_institution_projection_changed')
         if (world.get('categories') or {}).get('history', {}).get('entries') != events:
@@ -423,6 +431,8 @@ def historical_readiness(world, *, extent='medium'):
             raise ValueError('historical_world_identity_changed')
         if (world.get('constraints') or {}).get('magicLevel') != 'none':
             raise ValueError('historical_physical_constraints_changed')
+        if (world.get('economicModel') or {}).get('issues'):
+            raise ValueError('historical_economic_inputs_invalid')
         missing = []
     except (ValueError, TypeError, KeyError) as exc:
         missing = [str(exc)]
@@ -447,7 +457,7 @@ def guard_clock(world, elapsed):
         raise ValueError('historical_scope_exhausted_extend_reviewed_dossier_before_advancing')
 
 
-def historical_context(world, state=None, *, place_ids=(), query='', limit=18, actor_safe=False):
+def historical_context(world, state=None, *, place_ids=(), query='', limit=18, actor_safe=False, include_claim_ids=()):
     if not isinstance(world, dict) or world.get('historicalMode') != MODE:
         return {}
     dossier, day = world['historicalDossier'], _day(world, state)
@@ -465,19 +475,51 @@ def historical_context(world, state=None, *, place_ids=(), query='', limit=18, a
     tokens = set(re.findall(r'\w{3,}', str(query).casefold()))
     focus = set(p for p in place_ids if p)
     candidates = [c for c in active if c['status'] != 'fiction']
+    required = set(include_claim_ids)
     def rank(c):
-        return (0 if c['kind'] == 'availability' and c['status'] == 'documented' and c['value'] is False else 1,
+        return (-int(c['id'] in required), 0 if c['kind'] == 'availability' and c['status'] == 'documented' and c['value'] is False else 1,
                 -int(bool(focus & ({c['subjectId']} | set(c.get('placeIds') or [])))),
                 -len(tokens & set(re.findall(r'\w{3,}', c['statement'].casefold()))),
                 0 if c['status'] == 'documented' else 1, c['id'])
     candidates.sort(key=rank)
     chosen = candidates[:max(1, min(32, limit))]
+    # A retained thread must have its original evidence, not only an
+    # uncitable paraphrase. Include its references beyond the soft budget.
+    chosen += [c for c in candidates if c['id'] in required and c not in chosen]
     source_ids = {e['sourceId'] for c in chosen for e in c.get('evidence', [])}
     return {**header, 'claims': deepcopy(chosen),
             'sources': [deepcopy(s) for s in dossier['sources'] if s['id'] in source_ids],
             'omittedClaimCount': len(candidates)-len(chosen),
             'availabilityRestrictions': [c['subjectId'] for c in candidates if c['kind'] == 'availability'
                                          and c['status'] == 'documented' and c['value'] is False]}
+
+
+def context_for_request(world, state=None, *, threads=(), place_ids=(), query=''):
+    required = {f['id'][8:] for t in threads for f in t.get('facts', [])
+                if str(f.get('id', '')).startswith('history.')}
+    return historical_context(world, state, place_ids=place_ids, query=query, include_claim_ids=required)
+
+
+def add_historical_request(user, context):
+    if context:
+        user['historicalContext'] = context
+        user.setdefault('requiredJsonShape', {})['historicalApplications'] = [
+            {'claimId': 'exact advertised claim ID', 'status': 'exact advertised status',
+             'use': 'describe how this evidence constrains the fictional situation'}]
+        user.setdefault('hardConstraints', []).append(
+            RULE + ' Return historicalApplications for real historical assertions; '
+            'an empty list means no sourced assertions, not a certificate of truth.')
+
+
+def validate_cast_names(payload, world):
+    if (world or {}).get('historicalMode') != MODE:
+        return
+    dossier = world['historicalDossier']
+    real = {c['value']['name'].casefold().strip() for c in dossier['claims']
+            if c['kind'] == 'person' and c['status'] == 'documented'}
+    for row in _rows(payload.get('npcUpdates')) + _rows(payload.get('newNpcs')):
+        if str(row.get('name') or '').strip().casefold() in real:
+            raise ValueError('historical_real_person_cannot_be_fictional_cast')
 
 
 def validate_applications(payload, context):
@@ -488,6 +530,8 @@ def validate_applications(payload, context):
         raise ValueError('historical_applications_required')
     allowed = {c['id']: c for c in context.get('claims', [])}
     rows, seen = [], set()
+    if len(payload['historicalApplications']) > len(allowed):
+        raise ValueError('historical_application_count_invalid')
     for r in payload['historicalApplications']:
         if not isinstance(r, dict) or not _token(r.get('claimId')) or r['claimId'] not in allowed or r['claimId'] in seen:
             raise ValueError('historical_application_unknown_or_duplicate_claim')
