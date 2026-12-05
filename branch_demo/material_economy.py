@@ -71,6 +71,8 @@ def _route_specs(world):
     for origin, p in sorted(places.items()):
         for row in _rows(p.get('routes')):
             dest = str(row.get('toPlaceId') or '')
+            if (world.get('historicalMode') == 'documented' and not _int(row.get('travelMinutes'), 0, 525600)):
+                continue  # no invented travel duration in documented mode
             if (dest not in places or dest == origin or row.get('destinationStatus') != 'resolved'
                     or row.get('synthetic') or row.get('unexplored') or row.get('practicable') is False
                     or row.get('status') in {'proposed', 'planned', 'blocked'}
@@ -158,6 +160,8 @@ def attach_economic_model(world, *, seed=0):
     wid = out.get('worldId') or 'world'
     for pid, p in sorted(places.items()):
         estimate = population.get(pid, {})
+        if out.get('historicalMode') == 'documented' and not p.get('historicalPopulation'):
+            continue  # unknown resident count is not zero
         resident = estimate.get('populationMagnitude', 0) if estimate.get('presencePattern') == 'resident' else 0
         if not _int(resident):
             resident = 0
@@ -187,7 +191,8 @@ def attach_economic_model(world, *, seed=0):
                             'knownResidentsFloor': min(resident, max(0, int(estimate.get('writtenCount') or 0))),
                             'birthsPer1000Year': births, 'deathsPer1000Year': deaths,
                             'workforceSharePermille': workforce, 'householdSize': household,
-                            'populationSource': 'inhabited_region_resident_estimate',
+                            'populationSource': estimate.get('populationProvenance') or 'inhabited_region_resident_estimate',
+                            'historicalClaimId': (p.get('historicalPopulation') or {}).get('claimId'),
                             'demographicRatesSource': 'explicit_input' if d else 'unchanged_without_rates',
                             'workforceHouseholdSource': 'explicit_or_planning_assumption'})
         proposed = p.get('economyInputs') if explicit else _default_accounts(
@@ -232,7 +237,8 @@ def attach_economic_model(world, *, seed=0):
                        'inputResourceKey': input_key or '', 'inputUnitsPerOutput': input_per if input_key else 0,
                        'productionScalesWithPopulation': not explicit,
                        'planningRatioPercent': row.get('_planningRatioPercent') if not explicit else None,
-                       'ecologyFactId': row.get('_ecologyFactId') if not explicit else None}
+                       'ecologyFactId': row.get('_ecologyFactId') if not explicit else None,
+                       'historicalClaimId': p.get('historicalEconomyClaimId')}
             accounts.append(account)
     by_place_key = {(a['placeId'], a['resourceKey']): a for a in accounts}
     # A missing input cannot become free production. Preserve the account but
@@ -551,7 +557,7 @@ def project_population(world, continuity):
             row['baselinePopulationMagnitude'] = spec['residents']
             row['populationMagnitude'] = (saved['populations'].get(spec['id']) or {}).get('residents', spec['residents'])
     if isinstance(region.get('aggregate'), dict):
-        region['aggregate']['totalMagnitudeEstimate'] = sum(int(p.get('populationMagnitude') or 0) for p in _rows(region.get('places')))
+        region['aggregate']['totalMagnitudeEstimate'] = None if world.get('historicalMode') == 'documented' else sum(int(p.get('populationMagnitude') or 0) for p in _rows(region.get('places')))
 
 
 def economic_facts(world, state=None):
@@ -570,8 +576,9 @@ def economic_facts(world, state=None):
     for p in model['demography']:
         n = population[p['id']]['residents']
         facts.append({'id': p['id'], 'kind': 'economic_population', 'layer': 'material',
-                      'placeIds': [p['placeId']], 'dependsOn': [],
-                      'summary': f"Estimated resident population: {n}; not a census or sheet count.",
+                      'placeIds': [p['placeId']],
+                      'dependsOn': ['history.' + p['historicalClaimId']] if p.get('historicalClaimId') else [],
+                      'summary': f"Simulated resident population: {n}; historical baseline provenance retained separately.",
                       'values': {'residents': n, 'baselineResidents': p['residents'],
                                  'estimatedWorkforce': n * p['workforceSharePermille'] // 1000,
                                  'estimatedHouseholds': (n + p['householdSize'] - 1) // p['householdSize'],
@@ -593,6 +600,8 @@ def economic_facts(world, state=None):
             planned = 0
         status = 'shortage' if last.get('unserved') else 'low_reserve' if stock < reserve else 'surplus' if stock > reserve + demand else 'balanced'
         dependencies = [a['populationId']] + [a[k] for k in ('ecologyFactId', 'inputAccountId', 'practiceId') if a.get(k)]
+        if a.get('historicalClaimId'):
+            dependencies.append('history.' + a['historicalClaimId'])
         facts.append({'id': aid, 'kind': 'economic_balance', 'layer': 'material', 'placeIds': [a['placeId']],
                       'dependsOn': dependencies, 'status': status,
                       'summary': f"{a['resourceKey']}: stock {stock} {a['unit']}, demand {demand}/day, {status}.",

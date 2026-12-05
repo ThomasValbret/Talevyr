@@ -46,7 +46,10 @@ def accepted(config, intent, world, rules, cast, scenario, scene, actors):
 
 
 def context(state):
-    return {'accepted':deepcopy(state.get('campaignFrame')),
+    frame = deepcopy(state.get('campaignFrame'))
+    if isinstance(frame, dict) and isinstance(frame.get('choices'), dict):
+        frame['choices'].pop('historicalDossier', None)
+    return {'accepted':frame,
             'characters':[{'id':a['id'],'profession':a.get('archetype'),'biography':a.get('biography'),'build':deepcopy(a.get('characterBuild'))} for a in state.get('actors',{}).get('humans',[])]}
 
 

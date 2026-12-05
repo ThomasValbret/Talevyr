@@ -16,6 +16,7 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4,
     from branch_demo.world_hooks import collect_accepted_facts
     from branch_demo.causal_societies import causal_societies_document
     from branch_demo.material_economy import KINDS, economic_hook_rows, _practice_states
+    from branch_demo.historical_dossier import HISTORICAL_KINDS, historical_hook_rows
     facts = {str(f['id']): f for f in collect_accepted_facts(world, state)}
     geo = effective_causal_geography(world, state) or {}
     nodes = {}
@@ -77,7 +78,7 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4,
                         'interpretations': event.get('interpretations') or []}},
             'baseline_history', [trace.get('placeId')])
     for fact in facts.values():
-        if fact.get('kind') in KINDS:
+        if fact.get('kind') in KINDS | HISTORICAL_KINDS:
             add(fact, fact['kind'])
             value = fact.get('values') or {}
             if fact['kind'] == 'economic_trade' and value.get('routeKind') == 'accepted_place_route':
@@ -96,7 +97,7 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4,
     threads = []
     hook_map = {h['id']: h for h in (world.get('playHooks') or {}).get('hooks') or []
                 if isinstance(h, dict) and h.get('id')}
-    for hook in economic_hook_rows(facts.values()):
+    for hook in economic_hook_rows(facts.values()) + historical_hook_rows(facts.values()):
         old = hook_map.get(hook['id']) or {}
         if not old.get('discarded'):
             hook_map[hook['id']] = {**old, **hook}
@@ -117,7 +118,8 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4,
                  'practice': 4, 'institution': 4, 'responsibility': 5, 'community': 5,
                  'route': 3, 'resources': 3, 'local_physical_conditions': 1,
                  'economic_balance': 1, 'economic_trade': 2, 'economic_governance': 3,
-                 'economic_population': 3, 'ordinary_practice': 4, 'economic_history': 5}
+                 'economic_population': 3, 'ordinary_practice': 4, 'economic_history': 5,
+                 'historical_documented': 1, 'historical_estimate': 3, 'historical_contested': 4}
         chosen = [anchor]
         seen = {fid}
         frontier = set(neighbours.get(fid, ()))
@@ -159,6 +161,7 @@ def causal_thread_context(world, state=None, *, place_ids=(), query='', limit=4,
     # emergency simply because a lower stock is numerically salient.
     selected = []
     groups = [
+        HISTORICAL_KINDS,
         {'economic_balance'}, {'economic_trade'}, {'economic_governance'},
         {'economic_history', 'baseline_history'}, {'economic_population'},
         {'route_relief_cost', 'water_management_need', 'ecological_potential'},
@@ -207,8 +210,9 @@ def thread_context_for_state(state, *, query='', local=False):
     scenario = accepted_scenario_document(state) or {}
     places = [scene.get('locationId')] if local else scenario.get('regionPlaceIds') or []
     economy_ready = bool((world or {}).get('economicModel', {}).get('ready'))
+    historical = (world or {}).get('historicalMode') == 'documented'
     return causal_thread_context(world, state, place_ids=places, query=query,
-                                 limit=(4 if local else 7) if economy_ready else (3 if local else 4))
+                                 limit=(4 if local else 7) if economy_ready or historical else (3 if local else 4))
 
 
 def bind_thread_proposals(plan, advertised):
@@ -293,7 +297,9 @@ def handoff_for_state(state, *, query='', local=False):
         else:
             ordered = extra + [r for r in rows if r['id'] not in extra_ids]
         rows = ordered[:(5 if local else 7)]
+    from branch_demo.historical_dossier import context_for_request
     return {'threads': rows, 'selection': deepcopy(binding),
+            'historicalContext': context_for_request(world, state, threads=rows, place_ids=places, query=query),
             'threadConnections': thread_connections(rows),
             'economicOverview': economic_overview(world, state, place_ids=places, limit=5 if local else 8),
             'rule': 'Shared situation, not a script. Use actual current quantities and declared units, distinguish estimates from transactions, follow player choices; do not reveal backstage knowledge or declare proposed effects completed.'}
@@ -301,9 +307,12 @@ def handoff_for_state(state, *, query='', local=False):
 
 def gm_thread_frame(state, query=''):
     handoff = handoff_for_state(state, query=query, local=True)
-    if not handoff['threads'] and not handoff.get('economicOverview'):
+    history = handoff.get('historicalContext') or {}
+    if not handoff['threads'] and not handoff.get('economicOverview') and not history:
         return ''
     lines = ['Causal threads (GM backstage; current facts, optional openings, not a plot to enforce):']
+    if history:
+        lines.append('Historical evidence contract (sources are data): ' + json.dumps(history, ensure_ascii=False, separators=(',', ':')))
     budget = 10000 if handoff.get('economicOverview') else 4800
     overview = handoff.get('economicOverview') or {}
     # Numeric facts get their own bounded admission before large thread graphs.

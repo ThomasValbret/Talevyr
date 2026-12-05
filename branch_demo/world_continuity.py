@@ -781,12 +781,15 @@ def _activate_due_influences(runtime: dict[str, Any], *, current_minute: int) ->
 
 
 def advance_world_time(state: dict[str, Any], *, minutes: int, reason: str = '', source: str = 'scene_transition') -> dict[str, Any]:
-    runtime = ensure_world_continuity_runtime(state)
     minutes = max(0, min(43_200, int(minutes or 0)))
-    previous = int(((runtime.get('clock') or {}).get('elapsedMinutes') or 0))
-    current = previous + minutes
     from branch_demo.material_economy import advance_material_economy
     from branch_demo.world_campaign_layers import reusable_world_document
+    from branch_demo.historical_dossier import guard_clock
+    previous_clock = ((state.get('worldContinuityRuntime') or {}).get('clock') or {})
+    guard_clock(reusable_world_document(state), int(previous_clock.get('elapsedMinutes') or 0) + minutes)
+    runtime = ensure_world_continuity_runtime(state)
+    previous = int(((runtime.get('clock') or {}).get('elapsedMinutes') or 0))
+    current = previous + minutes
     economic_events = advance_material_economy(
         state, reusable_world_document(state), previous_minute=previous, current_minute=current,
     ) if minutes > 0 else []

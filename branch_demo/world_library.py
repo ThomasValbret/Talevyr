@@ -54,7 +54,8 @@ def generate_preview(payload: dict, *, owner: str) -> dict:
     ident = uuid.uuid4().hex
     _atomic_new(content.USER_LIBRARY_ROOT / '.world_previews' / (ident + '.json'),
                 {'owner': owner, 'generated': generated})
-    return {'previewId': ident, 'generated': generated, 'saved': None, 'generationKind': 'procedural'}
+    return {'previewId': ident, 'generated': generated, 'saved': None,
+            'generationKind': 'documented_dossier' if generated.get('preview', {}).get('historicalMode') == 'documented' else 'procedural'}
 
 
 def get_preview(ident: str, *, owner: str) -> dict:
@@ -88,7 +89,8 @@ def _publish(record: dict, *, prefix: str) -> dict:
 def publish_preview(ident: str, *, owner: str) -> dict:
     generated = get_preview(ident, owner=owner)
     saved = _publish(generated['record'], prefix='user_worlddraft_')
-    return {'previewId': ident, 'generated': generated, 'saved': saved, 'generationKind': 'procedural'}
+    return {'previewId': ident, 'generated': generated, 'saved': saved,
+            'generationKind': 'documented_dossier' if generated.get('preview', {}).get('historicalMode') == 'documented' else 'procedural'}
 
 
 def published_world_from_state(state: dict) -> dict | None:

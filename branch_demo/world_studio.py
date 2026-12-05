@@ -532,6 +532,9 @@ def _world_documents(*, title: str, premise: str, player_facing_brief: str, pill
 
 def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
     payload = payload if isinstance(payload, dict) else {}
+    from branch_demo.historical_dossier import requested, documented_studio_frame
+    if requested(payload):
+        return documented_studio_frame(payload)
     raw_seed = payload.get('seed')
     if raw_seed is None or str(raw_seed).strip() == '':
         seed = random.randint(1, 2_147_483_647)
