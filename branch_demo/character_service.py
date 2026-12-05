@@ -87,8 +87,8 @@ def validate_actor(state,actor):
     if b.get('version')!=cr.VERSION:raise ValueError('Fiche mécanique incomplète.')
     ctx=cr.actor_context(state['characterCatalog'],actor)
     rebuilt=cr.build(actor,engine()._runtime_ruleset_pack_for_state(state),ctx,role_id=b['roleId'],species_id=b['speciesId'],level=b['level'],allocation=b['allocation'],slot=b.get('slot'))
-    for key in ('attributes','skills','perks','powers'):
-        if rebuilt['rulesSheet'][key]!=actor['rulesSheet'][key]:raise ValueError('La fiche ne correspond plus aux règles. Réappliquez-la avant de confirmer.')
+    for key in ('attributes','skills','perks','powers','actionSkills','classless'):
+        if rebuilt['rulesSheet'].get(key)!=actor['rulesSheet'].get(key):raise ValueError('La fiche ne correspond plus aux règles. Réappliquez-la avant de confirmer.')
 
 
 def validate_party(state):
@@ -154,7 +154,7 @@ def prepare_ai_ability(state,actor,ability_id,decision):
     if any(r.get('actorId')==actor['id'] for r in engine()._pending_roll_requests(state)):return False
     proposal=decision.get('suggestedRoll') or {}; action=proposal.get('label') or proposal.get('actionId')
     power=next((p for p in actor.get('rulesSheet',{}).get('powers',[]) if p['id']==ability_id),None)
-    if not power or power['skillId']!=cr.ACTIONS.get(action):return False
+    if not power or power['skillId']!=cr.skill_for_action(actor,action):return False
     try:cr.activate(actor,ability_id)
     except ValueError:return False
     from branch_demo.rule_systems import build_check_proposal

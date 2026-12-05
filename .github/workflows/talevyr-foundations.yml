@@ -88,3 +88,6 @@ jobs:
 
       - name: Activity-aware open scenarios and campaign continuity
         run: python -m pytest -q tests/test_open_situations_70.py
+
+      - name: Modular character rules and legacy sheet regressions
+        run: python -m pytest -q tests/test_modular_character_rules_71.py tests/test_talevyr_character_templates.py tests/test_v132_runtime_rules_kernel.py

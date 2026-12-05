@@ -305,6 +305,9 @@ def action_definition(ruleset_id: str, action_id: str, game: dict[str, Any] | No
     row.setdefault('label', action_id.replace('_', ' ').title())
     row.setdefault('stat', 'wits')
     row.setdefault('skill', 'general')
+    mapped = (game or {}).get('characterActionSkills') or {}
+    if action_id in mapped:
+        row['skill'] = mapped[action_id]
     row.setdefault('roll', 'gm_decides' if contract.get('mode') == 'freeform' else True)
     return row
 
@@ -419,6 +422,18 @@ def clamp_situational_modifier(ruleset_id: str, value: Any, game: dict[str, Any]
     return max(minimum, min(maximum, number))
 
 
+def modular_bands(game: dict[str, Any] | None, family: str) -> dict[str, int] | None:
+    """Optional data-only bands; only implemented for the actual 2d6 resolver."""
+    if not isinstance(game, dict) or 'modularResolution' not in game:
+        return None
+    row = game['modularResolution']
+    if (family != '2d6' or not isinstance(row, dict) or set(row) != {'strong','mixed'}
+            or any(type(v) is not int for v in row.values())
+            or not 3 <= row['mixed'] < row['strong'] <= 14):
+        raise ValueError('Bandes de résolution 2d6 invalides.')
+    return deepcopy(row)
+
+
 def build_check_proposal(
     ruleset_id: str,
     *,
@@ -452,7 +467,8 @@ def build_check_proposal(
         difficulty = f'{required_successes}+ successes at {success_threshold}+'
     elif family == '2d6':
         formula = f'2d6{total_modifier:+d}' if total_modifier else '2d6'
-        difficulty = '10+ strong · 7-9 mixed · 6- failure'
+        bands = modular_bands(game, family) or {'strong':10,'mixed':7}
+        difficulty = f"{bands['strong']}+ strong · {bands['mixed']}-{bands['strong']-1} mixed · {bands['mixed']-1}- failure"
     elif family == 'd6':
         formula = f'1d6{total_modifier:+d}' if total_modifier else '1d6'
         difficulty = str(action.get('dc') or 6)
@@ -486,7 +502,7 @@ def build_check_proposal(
     }
 
 
-def resolve_reference_roll(ruleset_id: str, *, action_id: str, roll: dict[str, Any] | None, difficulty: Any = None) -> dict[str, Any] | None:
+def resolve_reference_roll(ruleset_id: str, *, action_id: str, roll: dict[str, Any] | None, difficulty: Any = None, game: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """Resolve first-party reference systems; legacy packs keep historical paths."""
     rid = str(ruleset_id or '')
     if rid not in _REFERENCE_SYSTEMS:
@@ -553,10 +569,11 @@ def resolve_reference_roll(ruleset_id: str, *, action_id: str, roll: dict[str, A
         return {'actionKind': action_id, 'roll': roll, 'progressDelta': p, 'threatDelta': t, 'outcome': outcome, 'guidance': guidance}
 
     if rid in {'graphwrite_freeform', 'graphwrite_edge'}:
-        if total >= 10:
+        bands=modular_bands(game,'2d6') or {'strong':10,'mixed':7}
+        if total >= bands['strong']:
             band, outcome, p, t = 'strong', 'strong success', 2, 0
             guidance = 'Grant the intent strongly and move the fiction forward.' if rid == 'graphwrite_freeform' else 'Grant strong momentum; preserve visible pressure only when the fiction already established it.'
-        elif total >= 7:
+        elif total >= bands['mixed']:
             band, outcome, p, t = 'mixed', 'mixed success', 1, 1
             guidance = 'Grant meaningful progress with a visible cost, complication, or hard choice.' if rid == 'graphwrite_freeform' else 'Advance the objective and move one concrete pressure: heat, trace, gear, time, exposure, or position.'
         else:

@@ -10381,7 +10381,7 @@ def create_game_session(config: dict[str, Any]) -> dict[str, Any]:
     actors = {'humans': human_players, 'aiPlayers': ai_players, 'npcs': active_npcs}
     if requested_players is not None and len(human_players)!=requested_humans:raise ValueError('Le nombre de fiches importées doit correspondre au nombre de PJ humains.')
     if requested_ai_players is not None and len(ai_players)!=requested_ai:raise ValueError('Le nombre de compagnons importés doit correspondre au nombre de PJ IA.')
-    character_catalog=char_rules.catalog(world,scenario,config)
+    character_catalog=char_rules.catalog(world,scenario,config,rules=ruleset)
     from branch_demo.language_policy import localize_catalog
     localize_catalog(character_catalog, language)
     imposed_characters=bool(config.get('imposedCharacters') if config.get('imposedCharacters') is not None else character_control['provisionMode']=='pregenerated_imposed')
@@ -16468,7 +16468,7 @@ def _resolve_turn(state: dict[str, Any], *, actor: dict[str, Any] | None, text: 
     if isinstance(actor,dict) and (actor.get('rulesSheet') or {}).get('version')==char_rules.VERSION:
         resolution_id={'d100':'graphwrite_investigation','d10_pool':'graphwrite_gothic','d20':'graphwrite_adventure','2d6':'graphwrite_edge','d6':'rapid_d6'}[actor['rulesSheet']['family']]
         if isinstance(roll,dict) and roll.get('ruleCheckProposal'):char_rules.consume(actor,action_kind)
-    reference = resolve_reference_roll(resolution_id, action_id=action_kind, roll=roll, difficulty=(roll or {}).get('dc') if isinstance(roll, dict) else None)
+    reference = resolve_reference_roll(resolution_id, action_id=action_kind, roll=roll, difficulty=(roll or {}).get('dc') if isinstance(roll, dict) else None, game=((actor or {}).get('rulesSheet') or {}).get('ruleGame'))
     if isinstance(reference, dict):
         if resolution_id!=ruleset_id and (actor or {}).get('characterBuild'):
             reference['guidance']='Apply this result using only the current world and character capabilities. Keep consequences and provide a viable continuation after failure.'
