@@ -106,7 +106,9 @@ def test_bootstrap_and_regie_expose_runtime_kernel_and_projection(tmp_path: Path
     assert 'budgets' in actor_projection['actors'][human_id]
     assert 'tracks' in actor_projection['actors'][human_id]
 
-    regie = client.get(f"/api/play/sessions/{payload['sessionId']}/gm-regie")
+    route = f"/api/play/sessions/{payload['sessionId']}/gm-regie"
+    assert client.get(route).status_code == 401
+    regie = client.get(route, headers={'X-Table-Capability':payload['operatorCapability']['token']})
     assert regie.status_code == 200, regie.text
     regie_payload = regie.json()['regie']
     assert regie_payload['runtimeRulesKernel']['family'] == 'd10_pool'
@@ -117,6 +119,7 @@ def test_private_view_includes_actor_runtime_projection(tmp_path: Path) -> None:
     client = _fresh_client(tmp_path)
     bootstrap = client.post('/api/play/bootstrap', json={
         'campaignName': 'Private runtime view',
+        'joinCode': 'kernel-132-test-join',
         'saveSlotName': 'autosave',
         'humanPlayers': 1,
         'aiPlayers': 0,
@@ -132,7 +135,15 @@ def test_private_view_includes_actor_runtime_projection(tmp_path: Path) -> None:
     assert bootstrap.status_code == 200, bootstrap.text
     bundle = bootstrap.json()
     actor_id = bundle['state']['actors']['humans'][0]['id']
-    view = client.get(f"/api/play/sessions/{bundle['sessionId']}/view", params={'actorId': actor_id, 'seatId': 'seat_test'})
+    route = f"/api/play/sessions/{bundle['sessionId']}/view"
+    assert client.get(route, params={'actorId':actor_id}).status_code == 401
+    join = client.post(f"/api/play/sessions/{bundle['sessionId']}/lobby/join",
+                       json={'seatName':'kernel-seat','password':'kernel-132-test-join','actorId':actor_id})
+    assert join.status_code == 200, join.text
+    seat=join.json()
+    assert seat['joinedActorId']==actor_id
+    view = client.get(route, params={'actorId':actor_id,'seatId':seat['joinedSeatId']},
+                      headers={'X-Table-Capability':seat['playerCapability']['token']})
     assert view.status_code == 200, view.text
     payload = view.json()
     assert payload['view']['actorRuntime']['actorId'] == actor_id
@@ -151,3 +162,36 @@ def test_generation_manifest_and_docs_expose_runtime_kernel_guide(tmp_path: Path
     guide = (ROOT / 'docs' / 'jdr_runtime_rules_kernel_guide.md').read_text(encoding='utf-8').lower()
     assert 'canonical runtime state' in guide
     assert 'modify_budget' in guide
+
+
+def test_custom_rules_pack_reaches_public_bootstrap_and_saved_native_resolution(tmp_path: Path) -> None:
+    from copy import deepcopy
+    client = _fresh_client(tmp_path)
+    from branch_demo.content import get_pack
+    from branch_demo import engine
+    game=deepcopy(get_pack('rulesets','edge_2d6').game)
+    game['ruleContract']={'family':'2d6'}
+    game['modularResolution']={'strong':11,'mixed':8}
+    game['characterOptions']={
+        'classless':True,
+        'skills':[{'id':'records','name':'Records','stat':'wits'}],
+        'actionSkills':{'search':'records'},
+    }
+    res=client.post('/api/play/bootstrap',json={
+        'campaignName':'Modular rules 71','humanPlayers':1,'aiPlayers':0,
+        'npcEnabled':False,'worldId':'black_lodge_mythos',
+        'castId':'noir_crew','scenarioId':'debt_ledger',
+        'customRuleset':{'id':'custom_rules_71','title':'Custom 71','game':game},
+        'provider':'ollama','model':'','seed':71,
+    })
+    assert res.status_code==200,res.text
+    bundle=res.json()
+    state=engine._load_session_state(bundle['sessionId'])
+    actor=state['actors']['humans'][0]
+    assert actor['rulesSheet']['actionSkills']['search']=='records'
+    assert actor['rulesSheet']['ruleGame']['modularResolution']=={'strong':11,'mixed':8}
+    from branch_demo.rule_systems import actor_action_modifier
+    assert actor_action_modifier(actor,'custom_rules_71','search')['skill']=='records'
+    result=engine._resolve_turn(state,actor=actor,text='search',requested_roll=None,
+                                resolved_roll={'total':7,'rolls':[3,4],'label':'search'})
+    assert result.outcome=='failure'
