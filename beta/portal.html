@@ -269,7 +269,9 @@ function fillPartyForm(form,data){
   if(!data)return;
   applyCreationPath(form,data.creationPath||'rapide');
   for(const [k,v] of Object.entries(data)){
-    const el=form.elements[k]; if(!el||el.disabled) continue;
+    // Quick defaults share names with advanced inputs. RadioNodeList.value
+    // is not a general form setter; select only the active control.
+    const el=Array.from(form.elements).find(control=>control.name===k&&!control.disabled); if(!el) continue;
     if(k==='gameTypes'){for(const o of el.options)o.selected=v.includes(o.value)}else if(k==='ruleCustomization'){el.value=v?JSON.stringify(v,null,2):''}else el.value=v??'';
   }
   for(const [k,v] of Object.entries(data.selectionModes||{})){const el=form.elements[k+'Choice'];if(el&&!el.disabled)el.value=v;}

@@ -240,17 +240,21 @@ if __name__=='__main__':
                     form.locator('[name=castId]').select_option('noir_crew')
                     form.locator('[name=gameTypes]').select_option(['social','exploration','investigation'])
                     form.locator('[name=campaignMode]').select_option('campaign')
-                    form.locator('[name=characterProvisionMode]').select_option('rules_explicit')
+                    form.locator('select[name=characterProvisionMode]:enabled').select_option('rules_explicit')
                     form.locator('[name=startingLevel]').fill('2')
-                    form.locator('[name=openingStyle]').select_option('social')
+                    form.locator('select[name=openingStyle]:enabled').select_option('social')
                     form.locator('[name=sessionDurationMinutes]').fill('90')
                     form.locator('[name=seed]').fill('7374')
                     customization={'characterOptions':{'classless':True,'skills':[{'id':'records','name':'Archives','stat':'wits'}],'actionSkills':{'search':'records'}},'modularResolution':{'strong':11,'mixed':8}}
                     form.locator('[name=ruleCustomization]').fill(json.dumps(customization))
                     a.locator('#save-draft').click()
                     form.locator('[name=name]').fill('Brouillon altéré')
+                    form.locator('select[name=openingStyle]:enabled').select_option('crisis')
+                    form.locator('select[name=characterProvisionMode]:enabled').select_option('gm_curated')
                     a.locator('#load-draft').click()
                     expect(form.locator('[name=name]')).to_have_value('Les Rives en jeu 73')
+                    expect(form.locator('select[name=openingStyle]:enabled')).to_have_value('social')
+                    expect(form.locator('select[name=characterProvisionMode]:enabled')).to_have_value('rules_explicit')
                     party=click_request(a,'#party button[type=submit], #party > button:not([type])','/parties')['id']
                     pb='/api/beta/spaces/'+space+'/parties/'+party
                     expect(a.locator('#invite')).to_be_visible()

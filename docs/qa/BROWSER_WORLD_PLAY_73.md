@@ -31,3 +31,5 @@ qualified by this run.
 - The workshop receives the procedural preview's actual naming seed, including
   automatically generated seeds; a new preview resets the workshop idempotency
   key. The browser test checks the actual native workshop seed.
+
+First browser run (47548732211): real services, exact preview and accepted/published world succeeded (8 places, 16 inhabitants). The next step stopped on duplicate active/hidden form names in the test locator; the same duplicate-name pattern was a real draft-restoration bug (RadioNodeList instead of the active input). Both corrected; the receipt now explicitly mutates and reloads the opening and character provision fields.
