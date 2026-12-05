@@ -305,6 +305,9 @@ def action_definition(ruleset_id: str, action_id: str, game: dict[str, Any] | No
     row.setdefault('label', action_id.replace('_', ' ').title())
     row.setdefault('stat', 'wits')
     row.setdefault('skill', 'general')
+    mapped = (game or {}).get('characterActionSkills') or {}
+    if action_id in mapped:
+        row['skill'] = mapped[action_id]
     row.setdefault('roll', 'gm_decides' if contract.get('mode') == 'freeform' else True)
     return row
 

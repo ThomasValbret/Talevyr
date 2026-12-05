@@ -77,7 +77,7 @@ def integer(value, label, low, high):
     return value
 
 
-def profession(label, setting, details=None):
+def profession(label, setting, details=None, *, skill_ids=None):
     d=deepcopy(details or {}); key=slug(label); primary='wits'
     for words,stat in [(('guard','garde','sold','fighter','warrior','guerrier','security','securite','mercen','marshal','hunter','chasseur','predator'),'might'),
                        (('pilot','scout','eclaireur','rogue','roublard','rodeur','ranger','infiltr','runner','voleur'),'agility'),
@@ -94,11 +94,84 @@ def profession(label, setting, details=None):
                          (('pilot',),['athletics','special'])]:
         if any(w in key for w in words): trained=skills; break
     trained=d.get('trainedSkills',trained)
-    if not isinstance(trained,list) or not trained or any(s not in SKILLS for s in trained): raise ValueError('Compétences de métier invalides.')
+    allowed = set(SKILLS) if skill_ids is None else set(skill_ids)
+    if not isinstance(trained,list) or not trained or any(s not in allowed for s in trained): raise ValueError('Compétences de métier invalides.')
     return {'id':str(d.get('id') or key),'label':str(label)[:80],'primary':primary,'secondary':secondary,
             'trainedSkills':list(dict.fromkeys(trained))[:3], 'minimums':d.get('minimums') or {},
             'species':d.get('species') or [],'equipment':d.get('equipment') or [SETTINGS[setting][2]],
             'description':str(d.get('description') or '')[:700], 'abilities':d.get('abilities') or []}
+
+
+def _definition_id(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[a-z][a-z0-9_]{0,63}', value):
+        raise ValueError('Identifiant mécanique invalide.')
+    return value
+
+
+def _definition_text(value, label, maximum=100):
+    if not isinstance(value, str) or not value.strip() or len(value) > maximum:
+        raise ValueError(f'{label} invalide.')
+    return value.strip()
+
+
+def _custom_definitions(options, style):
+    """Compile data-only vocabulary. Canonical action IDs remain the runtime ABI."""
+    attrs = options.get('attributes')
+    if 'attributes' in options:
+        if not isinstance(attrs, list) or not 5 <= len(attrs) <= 16:
+            raise ValueError('Définissez entre 5 et 16 caractéristiques.')
+        compiled = []
+        for row in attrs:
+            if not isinstance(row, dict) or set(row) - {'id','name','stat','description'}:
+                raise ValueError('Définition de caractéristique invalide.')
+            key = _definition_id(row.get('id'))
+            stat = row.get('stat')
+            if stat not in STATS or (key in STATS and key != stat):
+                raise ValueError('Pont de caractéristique canonique invalide.')
+            compiled.append({'id':key,'name':_definition_text(row.get('name'),'Nom de caractéristique'),
+                             'stat':stat,'description':str(row.get('description') or '')[:600]})
+        if len({a['id'] for a in compiled}) != len(compiled) or {a['stat'] for a in compiled} != set(STATS):
+            raise ValueError('Caractéristiques dupliquées ou pont canonique incomplet.')
+        attrs = compiled
+    skills = [{'id':k,'name':n,'stat':v} for (k,v),n in zip(SKILLS.items(),style[0])]
+    supplied = options.get('skills') or []
+    if not isinstance(supplied, list) or len(supplied)>40:
+        raise ValueError('Catalogue de compétences invalide.')
+    seen = set()
+    for row in supplied:
+        if not isinstance(row, dict) or set(row) - {'id','name','stat','attributeId','description'}:
+            raise ValueError('Définition de compétence invalide.')
+        key = _definition_id(row.get('id'))
+        if key in seen:
+            raise ValueError('Compétence dupliquée.')
+        seen.add(key)
+        existing = next((item for item in skills if item['id']==key), None)
+        stat = row.get('stat', (existing or {}).get('stat'))
+        if stat not in STATS:
+            raise ValueError('Caractéristique de compétence inconnue.')
+        item = {'id':key,'name':_definition_text(row.get('name'),'Nom de compétence'),'stat':stat}
+        if 'attributeId' in row:
+            item['attributeId'] = _definition_id(row['attributeId'])
+        if 'stat' in row:
+            item['explicitStat'] = True
+        if 'description' in row:
+            item['description'] = str(row['description'])[:600]
+        if existing is None:
+            skills.append(item)
+        else:
+            existing.update(item)
+    mapping = options.get('actionSkills', {})
+    if not isinstance(mapping, dict) or any(
+        k not in {*ACTIONS, 'freeform'} or not isinstance(v, str) or v not in {s['id'] for s in skills}
+        for k,v in mapping.items()
+    ):
+        raise ValueError('Association action-compétence inconnue.')
+    return attrs, skills, mapping
+
+
+def skill_for_action(actor, action_id):
+    sheet = (actor or {}).get('rulesSheet') or {}
+    return (sheet.get('actionSkills') or {}).get(action_id, ACTIONS.get(action_id, 'investigation'))
 
 
 def catalog(world, scenario=None, config=None):
@@ -116,7 +189,11 @@ def catalog(world, scenario=None, config=None):
         for tokens,kind in [(('cyberpunk',),'cyberpunk'),(('science','hard_sf','space','voidfront','transhuman','night_sector'),'science_fiction'),(('steampunk',),'steampunk'),(('gothic','velvet','vampire'),'gothic'),(('fantasy','emberfall','sunfall','grimreach'),'fantasy')]:
             if any(t in tags for t in tokens): setting=kind; break
     style=SETTINGS[setting]
-    role_rows=options.get('professions') or options.get('archetypes') or style[1]
+    attrs,skills,action_skills=_custom_definitions(options,style)
+    skill_ids={s['id'] for s in skills}
+    classless=options.get('classless',False)
+    if type(classless) is not bool: raise ValueError('Option sans classe invalide.')
+    role_rows=options.get('professions') or options.get('archetypes') or ([] if classless else style[1])
     if config.get('allowedCharacterRoles'):
         available=[{'label':r} if isinstance(r,str) else r for r in role_rows]
         role_rows=[next((r for r in available if slug(label) in {slug(r.get('id','')),slug(r.get('label') or r.get('name',''))}),{'label':label}) for label in config['allowedCharacterRoles']]
@@ -125,7 +202,11 @@ def catalog(world, scenario=None, config=None):
         item={'label':item} if isinstance(item,str) else item
         label=str(item.get('label') or item.get('name') or '').strip()
         if not label: raise ValueError('Métier sans nom.')
-        roles.append(profession(label,setting,item))
+        roles.append(profession(label,setting,item,skill_ids=skill_ids))
+    if classless and (not config.get('allowedCharacterRoles') or 'Sans classe' in config['allowedCharacterRoles']):
+        roles.insert(0,{'id':'unclassed','label':'Sans classe','primary':'wits','secondary':'grit',
+                        'trainedSkills':[],'minimums':{},'species':[],'equipment':[],
+                        'description':'','abilities':[],'classless':True})
     if not 1<=len(roles)<=40 or len({r['id'] for r in roles})!=len(roles): raise ValueError('Métiers absents ou dupliqués.')
     species=[]
     for item in options.get('species') or ['Humain']:
@@ -136,15 +217,13 @@ def catalog(world, scenario=None, config=None):
     if len({r['id'] for r in species})!=len(species): raise ValueError('Origines dupliquées.')
     for role in roles:
         if not set(role['species'])<={s['id'] for s in species}: raise ValueError('Origine de métier absente du monde.')
-    skills=[{'id':k,'name':n,'stat':v} for (k,v),n in zip(SKILLS.items(),style[0])]
-    for row in options.get('skills') or []:
-        if row.get('id') not in SKILLS: raise ValueError('Identifiant de compétence inconnu.')
-        next(s for s in skills if s['id']==row['id'])['name']=str(row['name'])[:100]
     return {'version':'talevyr_catalog_v1','worldId':world.id,'worldTitle':world.title,'setting':setting,
             'worldBrief':str(foundry.get('playerFacingBrief') or game.get('summary') or world.description)[:2500],
             'invariants':deepcopy(foundry.get('invariants') or []),'forbiddenElements':deepcopy(foundry.get('forbiddenElements') or []),
             'scenarioId':scenario.id if scenario else '', 'publicHook':str(sg.get('publicBrief') or cf.get('visibleHook') or sg.get('objective') or sg.get('summary') or '')[:900],
             'roles':roles,'species':species,'skills':skills,'attributeLabels':options.get('attributeLabels') or {},
+            **({'attributeDefinitions':attrs} if attrs is not None else {}),
+            **({'actionSkills':action_skills} if action_skills else {}),
             'magic':str(frame.get('magicLevel') or ('medium' if setting=='fantasy' else 'none')) not in ('none','disabled','0'),
             'perkLabel':style[3],'abilityLabel':style[4],'effortLabel':style[5],
             'requirements':deepcopy(sg.get('characterRequirements') or cf.get('characterRequirements') or [])}
@@ -171,8 +250,13 @@ def template(rules,ctx,level=1):
     for k,v in (rules.game.get('characterCreation') or {}).items():
         if k in spec: spec[k]=integer(v,k,-5 if k in ('min','primaryMin','secondaryMin') else 0,100)
     if spec['step']<1 or spec['max']<=spec['min'] or (spec['max']-spec['min'])%spec['step']: raise ValueError('Échelle de caractéristiques invalide.')
-    attrs=[{'id':key,'name':str(ctx['attributeLabels'].get(key) or label),'stat':stat,
-            'min':spec['min'],'max':spec['max'],'step':spec['step']} for key,label,stat in ATTRS[family]]
+    defs=ctx.get('attributeDefinitions')
+    if defs is None:
+        defs=[{'id':key,'name':label,'stat':stat} for key,label,stat in ATTRS[family]]
+    attrs=[{**a,'name':str(ctx['attributeLabels'].get(a['id']) or a['name']),
+            'min':spec['min'],'max':spec['max'],'step':spec['step']} for a in defs]
+    if any(s.get('attributeId') and s['attributeId'] not in {a['id'] for a in attrs} for s in ctx['skills']):
+        raise ValueError('Compétence liée à une caractéristique absente.')
     spec['budget']=min(spec['budget']+(level-1)*spec['growth'],len(attrs)*(spec['max']-spec['min'])//spec['step'])
     return {**spec,'attributes':attrs,'family':family,'profile':profile,'level':level}
 
@@ -180,8 +264,9 @@ def template(rules,ctx,level=1):
 def limits(t,role,origin,slot=None):
     attrs=t['attributes']; by_id={a['id']:a for a in attrs}; minimums={a['id']:a['min'] for a in attrs}
     def native(key): return next(a['id'] for a in attrs if a['stat']==key) if key in STATS else key
-    for stat,value in ((role['primary'],t['primaryMin']),(role['secondary'],t['secondaryMin'])):
-        k=native(stat); minimums[k]=max(minimums[k],value)
+    if not role.get('classless'):
+        for stat,value in ((role['primary'],t['primaryMin']),(role['secondary'],t['secondaryMin'])):
+            k=native(stat); minimums[k]=max(minimums[k],value)
     for k,v in list(role['minimums'].items())+list(((slot or {}).get('minimums') or {}).items()):
         k=native(k)
         if k not in by_id: raise ValueError('Minimum sur une caractéristique inconnue.')
@@ -207,7 +292,7 @@ def allocate(t,role,origin,slot=None,*,seed=0,randomize=False,initial=None):
     while remaining:
         available=[a for a in t['attributes'] if values[a['id']]+a['step']+bonuses[a['id']]<=a['max']]
         if not available: raise ValueError('Budget incompatible avec les plafonds et bonus d’origine.')
-        a=rng.choice(available) if randomize else min(available,key=lambda a:(values[a['id']]-a['min'])/a['step']-(2 if a['stat']==role['primary'] else 1 if a['stat']==role['secondary'] else 0))
+        a=rng.choice(available) if randomize else min(available,key=lambda a:(values[a['id']]-a['min'])/a['step']-(0 if role.get('classless') else 2 if a['stat']==role['primary'] else 1 if a['stat']==role['secondary'] else 0))
         values[a['id']]+=a['step']; remaining-=1
     validate_allocation(t,role,origin,values,slot)
     return values
@@ -234,21 +319,26 @@ def build(actor,rules,ctx,*,role_id,species_id,level=1,allocation=None,seed=0,ra
     bonuses=validate_allocation(t,role,origin,values,slot); minima,_=limits(t,role,origin,slot)
     attrs=[{**a,'base':values[a['id']],'originBonus':bonuses[a['id']],'value':values[a['id']]+bonuses[a['id']]} for a in t['attributes']]
     broad={k:next(a['value'] for a in attrs if a['stat']==k) for k in STATS}
-    trained=role['trainedSkills']; perk_skill=trained[0]; perk_bonus=5 if family=='d100' else 1; skills=[]
+    trained=role['trainedSkills']; perk_skill=trained[0] if trained else None; perk_bonus=5 if family=='d100' else 1; skills=[]
     for i,s in enumerate(ctx['skills']):
-        attr_id=NATIVE_SKILLS.get(family,list(SKILLS.values()))[i]; value=next(a['value'] for a in attrs if a['id']==attr_id)
+        attr_id=s.get('attributeId')
+        if not attr_id and i<len(SKILLS) and not ctx.get('attributeDefinitions') and not s.get('explicitStat'):
+            attr_id=NATIVE_SKILLS.get(family,list(SKILLS.values()))[i]
+        if not attr_id:
+            attr_id=next(a['id'] for a in attrs if a['stat']==s['stat'])
+        value=next(a['value'] for a in attrs if a['id']==attr_id)
         base=(value-10)//2 if family=='d20' else value
         training=0
         if s['id'] in trained: training={'d20':2+(level-1)//4,'d100':15+5*((level-1)//3),'d10_pool':min(3,1+(level-1)//4),'2d6':1,'d6':1}[family]
         perk=perk_bonus if s['id']==perk_skill else 0; low,high={'d20':(-5,10),'d100':(5,95),'d10_pool':(1,10),'2d6':(-3,3),'d6':(0,6)}[family]
         skills.append({**s,'attributeId':attr_id,'attributeContribution':base,'training':training,'perkBonus':perk,'value':max(low,min(high,base+training+perk)),'cap':high})
-    skill=next(s for s in skills if s['id']==perk_skill)
-    perks=[{'id':'profession_training','name':f"{ctx['perkLabel']} — {skill['name']}",'skillId':perk_skill,'bonus':perk_bonus,'rank':1,'description':f"Bonus de {perk_bonus} déjà inclus dans cette compétence."}]
+    skill=next((s for s in skills if s['id']==perk_skill),None)
+    perks=[] if skill is None else [{'id':'profession_training','name':f"{ctx['perkLabel']} — {skill['name']}",'skillId':perk_skill,'bonus':perk_bonus,'rank':1,'description':f"Bonus de {perk_bonus} déjà inclus dans cette compétence."}]
     magic_role=ctx['magic'] and any(w in slug(role['label']) for w in ('wizard','mage','sorc','pretre','priest'))
-    powers=deepcopy(role['abilities'] or [{'id':'focused_expertise','name':f"{'Canalisation' if magic_role else ctx['abilityLabel']} — {skill['name']}",'skillId':perk_skill,'kind':'magic' if magic_role else 'technique'}])
+    powers=[] if skill is None else deepcopy(role['abilities'] or [{'id':'focused_expertise','name':f"{'Canalisation' if magic_role else ctx['abilityLabel']} — {skill['name']}",'skillId':perk_skill,'kind':'magic' if magic_role else 'technique'}])
     if len(powers)>4 or len({p.get('id') for p in powers})!=len(powers): raise ValueError('Capacités trop nombreuses ou dupliquées.')
     for p in powers:
-        if not p.get('id') or not p.get('name') or p.get('skillId') not in SKILLS: raise ValueError('Capacité mal définie.')
+        if not p.get('id') or not p.get('name') or p.get('skillId') not in {s['id'] for s in skills}: raise ValueError('Capacité mal définie.')
         if p.get('kind')=='magic' and not ctx['magic']: raise ValueError('La magie est interdite dans ce monde.')
         p['bonus']=integer(p.get('bonus',perk_bonus),'Bonus de capacité',1,10 if family=='d100' else 2)
         p['cost']=integer(p.get('cost',1),'Coût de capacité',1,3)
@@ -269,6 +359,11 @@ def build(actor,rules,ctx,*,role_id,species_id,level=1,allocation=None,seed=0,ra
         'creation':{'budget':t['budget'],'minimums':minima,'level':level},
         'ruleGame':{'ruleContract':{**deepcopy(rules.game.get('ruleContract') or {}),'family':family}},
         'context':{'worldId':ctx['worldId'],'scenarioId':ctx['scenarioId'],'setting':ctx['setting']}}
+    if ctx.get('actionSkills'):
+        actor['rulesSheet']['actionSkills']=deepcopy(ctx['actionSkills'])
+        actor['rulesSheet']['ruleGame']['characterActionSkills']=deepcopy(ctx['actionSkills'])
+    if role.get('classless'):
+        actor['rulesSheet']['classless']=True
     actor['characterBuild']={'version':VERSION,'roleId':role_id,'speciesId':species_id,'level':level,'allocation':values,
         'slot':deepcopy(slot),'imposed':bool(imposed),'revision':int(actor.get('characterBuild',{}).get('revision') or 0)+1}
     sync_health(actor)
@@ -286,6 +381,8 @@ def build(actor,rules,ctx,*,role_id,species_id,level=1,allocation=None,seed=0,ra
         for power in actor['rulesSheet']['powers']:
             if power.get('description','').startswith('Renforce le prochain jet'):
                 power['description']='Strengthens the next check using this skill. The reserve is spent on activation; only one ability can be prepared at a time.'
+    if role.get('classless'):
+        actor['biography']=str(actor.get('name') or '')+' · '+ctx['worldTitle']+'\n\n'+public_brief
     actor['playerFacingSummary']=f"{role['label']} · {origin['label']} · {ctx['worldTitle']}"
     return actor
 
@@ -294,8 +391,8 @@ def actor_context(ctx,actor):
     if actor.get('type')!='npc': return ctx
     ctx=deepcopy(ctx);label=str(actor.get('archetype') or actor.get('role') or 'Intervenant')
     existing=next((i for i,r in enumerate(ctx['roles']) if slug(r['label'])==slug(label)),None)
-    if existing is None: ctx['roles'].append(profession(label,ctx['setting'],actor.get('characterTemplate')))
-    elif actor.get('characterTemplate'):ctx['roles'][existing]=profession(label,ctx['setting'],actor['characterTemplate'])
+    if existing is None: ctx['roles'].append(profession(label,ctx['setting'],actor.get('characterTemplate'),skill_ids={s['id'] for s in ctx['skills']}))
+    elif actor.get('characterTemplate'):ctx['roles'][existing]=profession(label,ctx['setting'],actor['characterTemplate'],skill_ids={s['id'] for s in ctx['skills']})
     origin=str(actor.get('species') or '').strip()
     if origin and not any(s['label']==origin for s in ctx['species']):ctx['species'].append({'id':slug(origin),'label':origin,'bonuses':{}})
     return ctx
@@ -342,7 +439,7 @@ def cast(actors,rules,ctx,plan,config,seed):
 def modifier(actor, action_id):
     sheet=actor.get('rulesSheet') or {}
     if sheet.get('version')!=VERSION:return None
-    skill=ACTIONS.get(action_id,'investigation');row=next(s for s in sheet['skills'] if s['id']==skill)
+    skill=skill_for_action(actor,action_id);row=next(s for s in sheet['skills'] if s['id']==skill)
     active=sheet.get('activeAbility');bonus=int(active['bonus']) if active and active['skillId']==skill else 0
     low,high={'d20':(-5,12),'d100':(5,95),'d10_pool':(1,12),'2d6':(-3,5),'d6':(0,8)}[sheet['family']]
     return {'modifier':max(low,min(high,row['value']+bonus)),'source':('pool:' if sheet['family']=='d10_pool' else 'skill:')+skill+(':ability' if bonus else ''),
@@ -362,7 +459,7 @@ def activate(actor, ability_id):
 
 def consume(actor,action):
     sheet=(actor or {}).get('rulesSheet') or {}; active=sheet.get('activeAbility')
-    if active and active['skillId']==ACTIONS.get(action,'investigation'):sheet['activeAbility']=None
+    if active and active['skillId']==skill_for_action(actor,action):sheet['activeAbility']=None
 
 
 def attach_roll(roll,proposal):
