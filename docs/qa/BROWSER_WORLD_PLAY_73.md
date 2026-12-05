@@ -22,3 +22,12 @@ assertions. A failure remains a failed gate. No production data, secrets, model
 calls or deployment; LLM semantic quality, paid-model adjudication, actual
 production TLS/network, Docker replacement and independent human play are not
 qualified by this run.
+
+## Integration corrections detected during journey review
+
+- Imported pack era and extent are no longer replaced by default genre
+  metadata when building scenario intent. A conflicting explicit era on a
+  sealed published world is rejected; exact historical dates are preserved.
+- The workshop receives the procedural preview's actual naming seed, including
+  automatically generated seeds; a new preview resets the workshop idempotency
+  key. The browser test checks the actual native workshop seed.

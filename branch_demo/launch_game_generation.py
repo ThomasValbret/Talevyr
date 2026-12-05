@@ -154,9 +154,22 @@ def normalize_launch_intent(config: dict[str, Any] | None, *, pack: Any = None) 
             setting_source = 'default_unspecified'
     if setting not in SETTING_TO_WORLD_GENRE:
         raise ValueError('Genre non disponible : choisissez un genre proposé ou un cadre personnalisé explicite.')
-    if 'era' in explicit_fields and raw_era:
+    # A selected authored world supplies its actual era, not the genre's
+    # generic period. Keep exact historical dates and explicit unknowns.
+    pack_game = getattr(pack, 'game', None) or {}
+    pack_frame = pack_game.get('frame') if isinstance(pack_game.get('frame'), dict) else {}
+    published = pack_game.get('publishedWorld')
+    published_doc = published.get('document', {}) if isinstance(published, dict) else {}
+    sealed_constraints = published_doc.get('constraints') or {}
+    pack_era = str(sealed_constraints.get('era') or pack_frame.get('era') or '').strip()
+    if published_doc and 'era' in explicit_fields and raw_era and raw_era != pack_era.lower().replace('-', '_'):
+        raise ValueError('L’époque du canon publié est immuable.')
+    if 'era' in explicit_fields and raw_era and not published_doc:
         era = raw_era
         era_source = 'explicit'
+    elif pack_era:
+        era = pack_era
+        era_source = 'pack_compat'
     elif setting_source == 'pack_compat':
         era = ERA_DEFAULTS[setting]
         era_source = 'pack_compat'
@@ -176,7 +189,7 @@ def normalize_launch_intent(config: dict[str, Any] | None, *, pack: Any = None) 
         'era': era,
         'scenarioMode': scenario_mode,
         'generationProfile': profile,
-        'worldComplexity': str(cfg.get('worldComplexity') or ''),
+        'worldComplexity': str(published_doc.get('extent') or cfg.get('worldComplexity') or pack_frame.get('complexityLevel') or ''),
         'sessionDurationMinutes': cfg.get('sessionDurationMinutes'),
         'humanPlayers': int(cfg.get('humanPlayers') or 0),
         'aiPlayers': int(cfg.get('aiPlayers') or 0),

@@ -221,6 +221,8 @@ if __name__=='__main__':
                     reviewed=click_request(a,'#world-review','/parties/'+workshop+'/world',method='GET')
                     assert reviewed['ready'] and reviewed['fingerprint']
                     doc=reviewed['document']
+                    _,workshop_state=native_state(space,workshop)
+                    assert workshop_state['seed']==7373
                     assert doc.get('places') and doc.get('characters') and doc.get('categories')
                     published=click_request(a,'#world-publish','/world/publish')['record']['id']
                     assert published.startswith('user_worldv_')
@@ -275,7 +277,9 @@ if __name__=='__main__':
                     wp=state['worldPrep']
                     assert wp['worldContentFingerprint']==reviewed['fingerprint']
                     assert state['content']['world']['id']==published
-                    assert state['config']['launchIntent']['gameTypes']==['social','exploration','investigation']
+                    assert state['config']['launchIntent']['gameTypes']==['investigation','social','exploration']
+                    assert state['config']['launchIntent']['era']=='industrial'
+                    assert state['config']['launchIntent']['worldComplexity']=='medium'
                     assert state['config']['campaignMode']=='campaign'
                     assert state['config']['sessionDurationMinutes']==90
                     assert wp.get('acceptedScenario')

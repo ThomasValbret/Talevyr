@@ -139,3 +139,16 @@ def test_historical_preview_is_preserved_and_used(tmp_path,monkeypatch):
         assert request['historicalContext'] and request['activityContract']['activities']==['social','romance']
     finally:
         content.load_content_bank.cache_clear()
+
+
+def test_imported_world_era_and_extent_reach_scenario_intent():
+    from types import SimpleNamespace
+    from branch_demo.launch_game_generation import normalize_launch_intent
+    world=SimpleNamespace(game={'frame':{'genre':'realistic','era':'industrial','complexityLevel':'basic'}})
+    intent=normalize_launch_intent({'scenarioMode':'generate'},pack=world)
+    assert intent['era']=='industrial' and intent['worldComplexity']=='basic'
+    world.game['publishedWorld']={'document':{'constraints':{'era':'1851-05-01'},'extent':'medium'}}
+    intent=normalize_launch_intent({'scenarioMode':'generate','worldComplexity':'extended'},pack=world)
+    assert intent['era']=='1851-05-01' and intent['worldComplexity']=='medium'
+    with pytest.raises(ValueError):
+        normalize_launch_intent({'era':'modern'},pack=world)
