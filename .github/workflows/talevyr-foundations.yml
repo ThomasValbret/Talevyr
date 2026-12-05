@@ -63,3 +63,6 @@ jobs:
 
       - name: Long memory and query-ranked role context
         run: python -m pytest -q tests/test_long_memory_64.py
+
+      - name: Long campaigns and durable world continuity
+        run: python -m pytest -q tests/test_long_campaign_65.py
