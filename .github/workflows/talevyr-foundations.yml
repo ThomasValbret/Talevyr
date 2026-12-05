@@ -76,3 +76,6 @@ jobs:
           name: talevyr-lot66-comparative-receipt
           path: qa-lot66.xml
           if-no-files-found: warn
+
+      - name: Causal ecology and narrative handoff
+        run: python -m pytest -q tests/test_causal_ecology_67.py

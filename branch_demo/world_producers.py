@@ -178,8 +178,12 @@ def apply_world_producers(
 ) -> dict[str, Any]:
     """Run selected specialized producers on an existing world document."""
     doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
+    from branch_demo.local_ecology import attach_local_ecology, attach_ecological_links
+    doc = attach_local_ecology(doc, seed=seed)
     selected = select_producer_ids(doc)
     applied: list[dict[str, Any]] = []
+    if (doc.get('localEcology') or {}).get('ready'):
+        applied.append({'id': 'local_ecology', 'ok': True, 'factCount': len(doc['localEcology']['facts'])})
 
     if 'world_hierarchy' in selected:
         try:
@@ -273,6 +277,7 @@ def apply_world_producers(
         except Exception as exc:
             applied.append({'id': 'causal_societies', 'ok': False, 'error': str(exc)[:200]})
 
+    doc = attach_ecological_links(doc)
     # WF6: ignorable play hooks derived from accepted facts (does not mutate facts).
     try:
         from branch_demo.world_hooks import attach_play_hooks

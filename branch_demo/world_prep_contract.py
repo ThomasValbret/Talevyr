@@ -451,6 +451,7 @@ def build_world_document_from_frame(frame_result: dict[str, Any], *, extent: str
             'dependsOn', 'ordinaryUse', 'resources',
             'waterLevel', 'hydrology', 'riverAccess', 'pressureStatus',
             'pressureDifferential', 'crossingInfrastructure',
+            'terrain', 'climate', 'elevationM', 'annualPrecipitationMm', 'meanTemperatureC',
         ):
             if key in row and row.get(key) not in (None, '', []):
                 place_row[key] = deepcopy(row.get(key)) if isinstance(row.get(key), (dict, list)) else row.get(key)
@@ -2147,6 +2148,7 @@ def enrich_scenario_from_provider_plan(
     doc['prepTools'] = {
         'fronts': fronts[:6],
         'beats': list(plan.get('beats') or [])[:8],
+        'causalThreadBinding': deepcopy(plan.get('causalThreadBinding') or {}),
         'note': 'Fronts and beats are preparation tools, not a mandatory script. Approaches are possibilities only.',
     }
     doc['creativeProvenance'] = {
@@ -3528,6 +3530,8 @@ def attach_playable_region_to_world(
     naming = WorldNameLedger.from_snapshot(naming_raw) if naming_raw else None
     # Fold validated foundry cues into the same place/milieuFacts representation first.
     doc = fold_foundry_milieu_facts(doc, foundry)
+    from branch_demo.local_ecology import attach_local_ecology
+    doc = attach_local_ecology(doc, seed=seed)
     existing = doc.get('inhabitedRegion') if isinstance(doc.get('inhabitedRegion'), dict) else {}
     existing_algo = str(existing.get('algorithmVersion') or existing.get('version') or '')
     # Ready artefacts are preserved across algorithm bumps (no silent retroactive regen).
