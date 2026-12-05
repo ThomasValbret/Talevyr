@@ -60,3 +60,6 @@ jobs:
 
       - name: Narrative pacing and free dialogue
         run: python -m pytest -q tests/test_narrative_pacing_63.py
+
+      - name: Long memory and query-ranked role context
+        run: python -m pytest -q tests/test_long_memory_64.py

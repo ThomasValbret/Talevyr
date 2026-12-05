@@ -189,7 +189,7 @@ def _update_actor_beliefs_from_event(state: dict[str, Any], event: dict[str, Any
         event_ids = [str(value) for value in (row.get('eventIds') or []) if str(value)]
         if event_id and event_id not in event_ids:
             event_ids.append(event_id)
-        row['eventIds'] = event_ids[-240:]
+        row['eventIds'] = event_ids  # Prompt windows, not durable memory, are bounded.
         fact_map = row.get('facts') if isinstance(row.get('facts'), dict) else {}
         for fact in applied_facts:
             if not _fact_visible_to_actor(fact, actor_id):
@@ -256,7 +256,6 @@ def append_canonical_event(
             applied_facts.append(deepcopy(applied))
             event['factKeys'].append(str(applied.get('key') or ''))
     timeline['events'].append(event)
-    timeline['events'] = timeline['events'][-1200:]
     timeline['nextSeq'] = seq + 1
     timeline['updatedAt'] = event['occurredAt']
     _update_actor_beliefs_from_event(state, event, applied_facts)
@@ -348,7 +347,31 @@ def share_known_fact_snapshots(state: dict[str, Any], *, source_actor_id: str,
     return list(dict.fromkeys(learned))
 
 
-def actor_temporal_projection(state: dict[str, Any], actor_id: str, *, max_events: int = 8, max_facts: int = 12) -> dict[str, Any]:
+def _select_prompt_events(rows: list[dict[str, Any]], *, query: str, limit: int) -> list[dict[str, Any]]:
+    """Rank the full authorized event history before applying the prompt window."""
+    cap = max(1, int(limit))
+    anchors = _recall_terms(query)
+    scored = []
+    for row in rows:
+        summary_terms = _recall_terms(str(row.get('summary') or ''))
+        overlap = anchors & summary_terms
+        if not overlap or len(overlap) < (1 if len(anchors) <= 2 else 2):
+            continue
+        scored.append((len(overlap), int(row.get('seq') or 0), str(row.get('id') or ''), row))
+    scored.sort(key=lambda item: (-item[0], -item[1], item[2]))
+    selected = [item[3] for item in scored[:min(3, cap)]]
+    seen = {str(row.get('id') or '') for row in selected}
+    for row in sorted(rows, key=lambda row: int(row.get('seq') or 0), reverse=True):
+        if len(selected) >= cap:
+            break
+        identity = str(row.get('id') or '')
+        if identity not in seen:
+            selected.append(row)
+            seen.add(identity)
+    return selected
+
+
+def actor_temporal_projection(state: dict[str, Any], actor_id: str, *, max_events: int = 8, max_facts: int = 12, query: str = '') -> dict[str, Any]:
     ensure_temporal_memory(state)
     runtime = state['actorBeliefRuntime']
     actor_row = runtime.get('actors', {}).get(str(actor_id or '')) if isinstance(runtime.get('actors'), dict) else None
@@ -358,10 +381,21 @@ def actor_temporal_projection(state: dict[str, Any], actor_id: str, *, max_event
         deepcopy(event)
         for event in (state['canonicalTimeline'].get('events') or [])
         if isinstance(event, dict) and str(event.get('id') or '') in event_ids
-    ][-max(1, max_events):]
+    ]
     fact_rows = [deepcopy(row) for row in (actor_row.get('facts') or {}).values() if isinstance(row, dict)]
     fact_rows.sort(key=lambda row: (int(row.get('learnedAtSeq') or 0), str(row.get('key') or '')), reverse=True)
-    fact_rows = fact_rows[:max(1, max_facts)]
+    if query:
+        events = _select_prompt_events(
+            [row for row in events if row.get('kind') not in {'session_state_established', 'legacy_snapshot_import'}],
+            query=query, limit=max_events,
+        )
+        fact_rows, _ = _select_prompt_facts(
+            [row for row in fact_rows if not str(row.get('key') or '').startswith('scene.')],
+            query=query, limit=max_facts,
+        )
+    else:
+        events = events[-max(1, max_events):]
+        fact_rows = fact_rows[:max(1, max_facts)]
     return {
         'version': TEMPORAL_MEMORY_VERSION,
         'actorId': str(actor_id or ''),
@@ -470,6 +504,8 @@ def _select_prompt_facts(rows: list[dict[str, Any]], *, query: str, limit: int) 
         key=lambda row: (-int(row.get('learnedAtSeq') or row.get('validFromSeq') or row.get('factVersionSeq') or 0), str(row.get('key') or '')),
     )
     for row in recent:
+        if len(selected) >= cap:
+            break
         key = str(row.get('key') or '')
         if key not in seen:
             selected.append(row)
@@ -484,8 +520,8 @@ def _select_prompt_facts(rows: list[dict[str, Any]], *, query: str, limit: int) 
             break
     return selected[:cap], diagnostics
 
-def actor_temporal_prompt_frame(state: dict[str, Any], actor_id: str, *, max_events: int = 5, max_facts: int = 8) -> str:
-    projection = actor_temporal_projection(state, actor_id, max_events=max_events, max_facts=max_facts)
+def actor_temporal_prompt_frame(state: dict[str, Any], actor_id: str, *, max_events: int = 5, max_facts: int = 8, query: str = '') -> str:
+    projection = actor_temporal_projection(state, actor_id, max_events=max_events, max_facts=max_facts, query=query)
     lines = [
         'Campaign memory (only events/facts this character could know; unseen updates are not known):'
     ]
@@ -493,12 +529,18 @@ def actor_temporal_prompt_frame(state: dict[str, Any], actor_id: str, *, max_eve
     if facts:
         lines.append('Facts as learned (may be outdated; not universal certainty):')
         for row in facts:
-            lines.append(f"- {row.get('label') or row.get('key')}: {_compact_value(row.get('value'))}")
+            if query:
+                lines.append(f"- {row.get('label') or row.get('key')} [ref={row.get('key')}; "
+                             f"version={row.get('factVersionSeq')}; learned={row.get('learnedAtSeq')}; "
+                             f"source={row.get('sourceEventId')}]: {_fact_value_for_prompt(row.get('value'), limit=280)}")
+            else:
+                lines.append(f"- {row.get('label') or row.get('key')}: {_compact_value(row.get('value'))}")
     events = [row for row in (projection.get('events') or []) if str(row.get('kind') or '') not in {'session_state_established', 'legacy_snapshot_import'}]
     if events:
-        lines.append('Remembered events:')
+        lines.append('Remembered events (attributed records, not automatically true):' if query else 'Remembered events:')
         for row in events:
-            lines.append(f"- r{row.get('round')} t{row.get('turn')} · {str(row.get('summary') or '')[:240]}")
+            provenance = f" [{row.get('id')} · seq={row.get('seq')} · {row.get('canonicality') or 'event'}]" if query else ''
+            lines.append(f"- r{row.get('round')} t{row.get('turn')}{provenance} · {str(row.get('summary') or '')[:240]}")
     if len(lines) == 1:
         lines.append('- [no campaign events learned yet]')
     return '\n'.join(lines)
@@ -541,7 +583,14 @@ def canonical_temporal_prompt_frame(state: dict[str, Any], *, max_events: int = 
         if isinstance(row, dict)
         and str(row.get('kind') or '') not in {'session_state_established', 'legacy_snapshot_import'}
         and (not actor_id or _event_visible_to_actor(row, actor_id))
-    ][-max(1, max_events):]
+    ]
+    if query:
+        if actor_id:
+            known_ids = set((state['actorBeliefRuntime']['actors'].get(actor_id) or {}).get('eventIds') or [])
+            events = [row for row in events if row.get('id') in known_ids]
+        events = _select_prompt_events(events, query=query, limit=max_events)
+    else:
+        events = events[-max(1, max_events):]
     if actor_id:
         # A private later version must neither replace nor erase the earlier
         # version this actor actually learned.
@@ -585,7 +634,7 @@ def canonical_temporal_prompt_frame(state: dict[str, Any], *, max_events: int = 
     elif actor_id and query:
         lines.append('For this request, aucune connaissance autorisée sélectionnée ne correspond suffisamment; ne fabrique pas de contenu exact.')
     if events:
-        lines.append('Recent committed events:')
+        lines.append('Selected committed events (relevant then recent):' if query else 'Recent committed events:')
         for row in events:
             lines.append(f"- r{row.get('round')} t{row.get('turn')} · {str(row.get('summary') or '')[:240]}")
     return '\n'.join(lines)

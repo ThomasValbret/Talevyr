@@ -152,7 +152,7 @@ def _select_actor_memories(state: dict[str, Any], *, actor: dict[str, Any] | Non
 
     def _load_temporal():
         from branch_demo.temporal_memory import actor_temporal_prompt_frame
-        return actor_temporal_prompt_frame(state, actor_id, max_events=3, max_facts=5)
+        return actor_temporal_prompt_frame(state, actor_id, max_events=3, max_facts=3, query=query)
 
     def _load_relational():
         from branch_demo.character_development import character_development_prompt_frame
@@ -222,7 +222,7 @@ def _select_actor_memories(state: dict[str, Any], *, actor: dict[str, Any] | Non
 
     if role in {'npc_director', 'companion_director'}:
         _probe('campaign.actor_society_beliefs', 'society_belief', _load_society, limit_chars=400)
-    _probe('temporal_memory.actor_temporal_prompt_frame', 'temporal', _load_temporal, limit_chars=900)
+    _probe('temporal_memory.actor_temporal_prompt_frame', 'temporal', _load_temporal, limit_chars=2800 if query else 900)
     _probe('character_development.prompt_frame', 'relational', _load_relational, limit_chars=700)
     _probe('canonical_consequences.actor_scoped', 'canonical', _load_canonical, limit_chars=240)
     _probe('memory_cluster.search', 'cluster', _load_cluster, limit_chars=240)
@@ -602,7 +602,9 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
         lines.append('Selected memories (' + ','.join(str(x) for x in (memory.get('provenance') or [])[:4]) + '):')
         for row in selected[:6]:
             if isinstance(row, dict) and str(row.get('text') or '').strip():
-                lines.append(f"- [{row.get('plane') or 'mem'}] {str(row.get('text') or '').strip()[:220]}")
+                # Structured temporal evidence must survive final prompt assembly.
+                cap = 2800 if row.get('plane') == 'temporal' and memory.get('query') else 220
+                lines.append(f"- [{row.get('plane') or 'mem'}] {str(row.get('text') or '').strip()[:cap]}")
     elif any(str(s).startswith('actor.memory.') for s in list(packet.get('sources') or [])):
         # Honest absence — never invent memories; do not leak diagnostic detail to the model beyond status.
         lines.append(f"Selected memories: [{memory.get('status') or 'empty'} for this actor]")
