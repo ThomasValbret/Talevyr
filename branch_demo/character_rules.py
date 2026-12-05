@@ -174,9 +174,17 @@ def skill_for_action(actor, action_id):
     return (sheet.get('actionSkills') or {}).get(action_id, ACTIONS.get(action_id, 'investigation'))
 
 
-def catalog(world, scenario=None, config=None):
+def catalog(world, scenario=None, config=None, *, rules=None):
     game=world.game or {}; sg=scenario.game if scenario else {}; config=config or {}
     options={**deepcopy(game.get('characterOptions') or {}),**deepcopy(sg.get('characterOptions') or {})}
+    # Explicit mechanical rules take precedence; world/scenario retain setting and laws.
+    if rules is not None:
+        declared=rules.game.get('characterOptions',{})
+        if not isinstance(declared,dict):
+            raise ValueError('Options de personnage des règles invalides.')
+        for key in ('attributes','skills','actionSkills','classless','professions','attributeLabels'):
+            if key in declared:
+                options[key]=deepcopy(declared[key])
     frame=game.get('frame') or {}; foundry=game.get('worldFoundry') or {}; cf=sg.get('campaignFoundry') or {}
     tags=' '.join([world.id,str(frame.get('genre') or ''),*map(str,game.get('sceneTags') or [])]).lower()
     setting=options.get('setting')
@@ -196,14 +204,14 @@ def catalog(world, scenario=None, config=None):
     role_rows=options.get('professions') or options.get('archetypes') or ([] if classless else style[1])
     if config.get('allowedCharacterRoles'):
         available=[{'label':r} if isinstance(r,str) else r for r in role_rows]
-        role_rows=[next((r for r in available if slug(label) in {slug(r.get('id','')),slug(r.get('label') or r.get('name',''))}),{'label':label}) for label in config['allowedCharacterRoles']]
+        role_rows=[next((r for r in available if slug(label) in {slug(r.get('id','')),slug(r.get('label') or r.get('name',''))}),{'label':label}) for label in config['allowedCharacterRoles'] if not (classless and slug(label) in ('sans_classe','unclassed'))]
     roles=[]
     for item in role_rows:
         item={'label':item} if isinstance(item,str) else item
         label=str(item.get('label') or item.get('name') or '').strip()
         if not label: raise ValueError('Métier sans nom.')
         roles.append(profession(label,setting,item,skill_ids=skill_ids))
-    if classless and (not config.get('allowedCharacterRoles') or 'Sans classe' in config['allowedCharacterRoles']):
+    if classless and (not config.get('allowedCharacterRoles') or any(slug(label) in ('sans_classe','unclassed') for label in config['allowedCharacterRoles'])):
         roles.insert(0,{'id':'unclassed','label':'Sans classe','primary':'wits','secondary':'grit',
                         'trainedSkills':[],'minimums':{},'species':[],'equipment':[],
                         'description':'','abilities':[],'classless':True})
@@ -246,6 +254,8 @@ def party_plan(ctx, humans, ai, imposed):
 def template(rules,ctx,level=1):
     level=integer(level,'Niveau',1,10); profile=canonical_rules_profile(rules); family=profile['family']
     if family not in SCALES: raise ValueError('Famille de règles non prise en charge.')
+    from branch_demo.rule_systems import modular_bands
+    bands=modular_bands(rules.game, family)
     spec=dict(zip(('min','max','step','budget','growth','primaryMin','secondaryMin'),SCALES[family]))
     for k,v in (rules.game.get('characterCreation') or {}).items():
         if k in spec: spec[k]=integer(v,k,-5 if k in ('min','primaryMin','secondaryMin') else 0,100)
@@ -258,7 +268,7 @@ def template(rules,ctx,level=1):
     if any(s.get('attributeId') and s['attributeId'] not in {a['id'] for a in attrs} for s in ctx['skills']):
         raise ValueError('Compétence liée à une caractéristique absente.')
     spec['budget']=min(spec['budget']+(level-1)*spec['growth'],len(attrs)*(spec['max']-spec['min'])//spec['step'])
-    return {**spec,'attributes':attrs,'family':family,'profile':profile,'level':level}
+    return {**spec,'attributes':attrs,'family':family,'profile':profile,'level':level,**({'modularResolution':bands} if bands is not None else {})}
 
 
 def limits(t,role,origin,slot=None):
@@ -359,6 +369,8 @@ def build(actor,rules,ctx,*,role_id,species_id,level=1,allocation=None,seed=0,ra
         'creation':{'budget':t['budget'],'minimums':minima,'level':level},
         'ruleGame':{'ruleContract':{**deepcopy(rules.game.get('ruleContract') or {}),'family':family}},
         'context':{'worldId':ctx['worldId'],'scenarioId':ctx['scenarioId'],'setting':ctx['setting']}}
+    if t.get('modularResolution'):
+        actor['rulesSheet']['ruleGame']['modularResolution']=deepcopy(t['modularResolution'])
     if ctx.get('actionSkills'):
         actor['rulesSheet']['actionSkills']=deepcopy(ctx['actionSkills'])
         actor['rulesSheet']['ruleGame']['characterActionSkills']=deepcopy(ctx['actionSkills'])

@@ -72,3 +72,39 @@ def test_invalid_definitions_fail_before_character_is_created(mutation):
     opts=options();mutation(opts)
     with pytest.raises(ValueError):
         build(opts=opts)
+
+
+def test_rule_pack_owns_mechanical_options_and_bands():
+    from branch_demo.rule_systems import resolve_reference_roll
+    rules=pack('rules')
+    rules.game['characterOptions']=options()
+    rules.game['modularResolution']={'strong':11,'mixed':8}
+    ctx=cr.catalog(pack('world',options={'classless':False}),rules=rules)
+    actor=cr.build({'id':'h1','type':'human'},rules,ctx,role_id='engineer',species_id='humain')
+    game=actor['rulesSheet']['ruleGame']
+    proposal=build_check_proposal(rules.id,action_id='search',actor_modifier=0,game=game)
+    assert '11+ strong' in proposal['difficulty'] and '8-10 mixed' in proposal['difficulty']
+    roll={'total':7,'rolls':[3,4]}
+    assert resolve_reference_roll('graphwrite_edge',action_id='search',roll=deepcopy(roll))['outcome']=='mixed success'
+    assert resolve_reference_roll('graphwrite_edge',action_id='search',roll=deepcopy(roll),game=game)['outcome']=='failure'
+    rules.game['modularResolution']={'strong':7,'mixed':8}
+    with pytest.raises(ValueError,match='Bandes'):
+        cr.template(rules,ctx)
+
+def test_classless_host_filter():
+    ctx=cr.catalog(pack('world',options=options()),config={'allowedCharacterRoles':['Sans classe']})
+    assert [r['id'] for r in ctx['roles']]==['unclassed']
+
+
+def test_engine_resolves_with_saved_bands_not_roll_metadata():
+    from branch_demo import engine
+    rules=pack('rules')
+    rules.game['characterOptions']=options()
+    rules.game['modularResolution']={'strong':11,'mixed':8}
+    ctx=cr.catalog(pack('world'),rules=rules)
+    actor=cr.build({'id':'h1','type':'human'},rules,ctx,role_id='engineer',species_id='humain')
+    actor=json.loads(json.dumps(actor))
+    state={'seed':71,'turn':1,'content':{'ruleset':{'id':rules.id}},'scene':{}}
+    roll={'total':7,'rolls':[3,4],'label':'search','ruleCheckProposal':{'modularResolution':{'strong':6,'mixed':4}}}
+    result=engine._resolve_turn(state,actor=actor,text='search',requested_roll=None,resolved_roll=roll)
+    assert result.outcome=='failure'
