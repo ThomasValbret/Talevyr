@@ -392,10 +392,25 @@ print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'ca
                     assert any(x['id']==save['id'] and x['slot']==save['slot'] for x in listed)
                     assert {x['id'] for x in listed}-before_save_ids=={save['id']}
                     check('save_receipt_persisted',listed=True)
-                    a.locator('[data-table-pane=story]').click()
-                    contribution(a,pb,'/table Je propose de reprendre après une courte pause.','scene','table_talk')
+                    # Desktop has simultaneous story and dice columns; only
+                    # mobile has a visible Story tab. Exercise both layouts.
+                    expect(a.locator('[data-table-pane=story]')).to_be_hidden()
+                    expect(a.locator('#table-pane-story')).to_be_visible()
+                    expect(a.locator('#table-pane-dice')).to_be_visible()
+                    b.locator('[data-table-pane=dice]').click()
+                    expect(b.locator('#table-pane-dice')).to_be_visible()
+                    expect(b.locator('#table-pane-story')).to_be_hidden()
+                    b.locator('[data-table-pane=story]').click()
+                    expect(b.locator('#table-pane-story')).to_be_visible()
+                    expect(b.locator('#table-pane-dice')).to_be_hidden()
+                    check('responsive_story_dice_navigation',desktopSimultaneous=True,mobileSwitch=True)
+                    post_save_text='Je dis : « Je souhaite consulter les archives demain. »'
+                    contribution(a,pb,post_save_text,'scene','roleplay_utterance')
                     _,later=native_state(space,party)
                     assert later['history']!=saved_state['history']
+                    assert any('Je souhaite consulter les archives demain' in e.get('text','') for e in later['history'])
+                    assert not any('Je souhaite consulter les archives demain' in e.get('text','') for e in saved_state['history'])
+                    check('post_save_fiction_changed',newUtterance=True)
                     party_page(a,space,party)
                     restored=click_request(a,'[data-restore="'+save['id']+'"]',pb+'/restore')
                     new_sid=restored['native'];assert new_sid!=sid
@@ -405,7 +420,11 @@ print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'ca
                     assert loaded['actors']['humans'][0]['rulesSheet']==saved_state['actors']['humans'][0]['rulesSheet']
                     request(a,'GET',endpoint+'/view',status=409)
                     assert live(a,space,party)==new_sid and live(b,space,party)==new_sid
-                    contribution(b,pb,'/table Nous reprenons notre discussion.','scene','table_talk')
+                    resumed_text='Je dis : « Reprenons notre discussion au sujet des ateliers. »'
+                    contribution(b,pb,resumed_text,'scene','roleplay_utterance')
+                    _,resumed_state=native_state(space,party)
+                    assert any('Reprenons notre discussion au sujet des ateliers' in e.get('text','') for e in resumed_state['history'])
+                    assert not any('Je souhaite consulter les archives demain' in e.get('text','') for e in resumed_state['history'])
                     check('restored_and_played_again',distinctBranch=True,historyRestored=True,worldFingerprintPreserved=True,oldBranchDenied=409)
                     for page,width in ((a,1280),(b,390)):
                         page.set_viewport_size({'width':width,'height':900})
