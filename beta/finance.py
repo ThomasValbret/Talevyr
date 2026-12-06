@@ -251,6 +251,8 @@ def reserve(context,payload):
             if old['grant_id']!=g['id']:
                 raise HTTPException(409,'Répétition de commande incompatible avec le financeur déjà retenu.')
             return internal_attempt(old)
+        from beta.qualification_mandate import check as qualification_check
+        qualification_check(c,ctx,payload,g,amount)
         if _grant_remaining(c,g['id'])<amount:raise HTTPException(409,'Plafond atteint : aucun envoi.')
         if _credential_remaining(c,credential['id'])<amount:raise HTTPException(409,'Plafond atteint : aucun envoi.')
         attempt=str(uuid.uuid4()).replace('-','');now=regie.utc()
@@ -267,10 +269,12 @@ def get_attempt(ident):
     return internal_attempt(r)
 def engage(ident):
     with admission_db() as c:
-        r=c.execute('SELECT a.*,f.context,f.grant_id,f.grant_revision,f.credential FROM attempts a JOIN financial_context f ON a.id=f.attempt WHERE a.id=?',(ident,)).fetchone()
+        r=c.execute('SELECT a.*,f.context,f.grant_id,f.grant_revision,f.credential,f.bound_nusd FROM attempts a JOIN financial_context f ON a.id=f.attempt WHERE a.id=?',(ident,)).fetchone()
         if not r or r['status']!='reserved':raise HTTPException(409,'Tentative engagée ou incertaine : aucun renvoi automatique.')
         p=json.loads(r['payload']);g,key=validate(c,json.loads(r['context']),p['request'],r['grant_id'])
         if g['revision']!=r['grant_revision']:raise HTTPException(409,'Délégation modifiée : nouvelle décision requise.')
+        from beta.qualification_mandate import check as qualification_check
+        qualification_check(c,json.loads(r['context']),p['request'],g,r['bound_nusd'],existing_attempt=ident)
         # Resolve only after authorization. Persist engagement before handing secret to sender.
         secret=secret_path(key['id']).read_text()
         c.execute("UPDATE attempts SET status='engaged' WHERE id=?",(ident,))

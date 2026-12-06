@@ -95,6 +95,9 @@ jobs:
       - name: Creation workshop and real generation handoff
         run: python -m pytest -q tests/test_creation_generation_72.py
 
+      - name: Cognitive qualification pre-send mandate (offline)
+        run: python -m pytest -q tests/test_cognitive_mandate_74.py
+
   browser-world-play:
     runs-on: ubuntu-latest
     timeout-minutes: 18
