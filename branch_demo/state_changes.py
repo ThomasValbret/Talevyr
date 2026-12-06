@@ -443,6 +443,9 @@ def split_changes(text):
 def instruction(state, actor_id, action_text):
     roster = [{'id': a['id'], 'name': a.get('name'), 'location': a.get('currentLocation'),
                'inventory': a.get('inventory', [])} for a in actors(state).values()]
+    from branch_demo.local_travel import local_travel_context
+    travel = local_travel_context(state, actor_id)
+    travel_frame = ('\nLOCAL TRAVEL AUTHORITY (GM only): ' + json.dumps(travel, ensure_ascii=False)) if travel else ''
     return ('\nSTATE MUTATION CONTRACT: if an object is acquired, transferred or dropped, or a character moves to a different place, '
             'append <state_changes>[...]</state_changes> in this same answer. Otherwise append <state_changes>[]</state_changes>, never a bare array in the public prose. '
             'Each row: {"op":"acquire|transfer|seize|drop|move","actorId":"id","mode":"gift|loan|return","sourceActorId":"holder id","evidence":"exact short phrase in your public prose",'
@@ -459,7 +462,7 @@ def instruction(state, actor_id, action_text):
             'injury and recovery must match the authoritative resolution and resource receipt, not this block. '
             'Use inventory labels exactly. Keep destination names short. Do not turn an attempted action into success against its roll. '
             f'Acting ID: {actor_id}. Requested change: {requested_change(action_text) or "none required"}. Current state: '
-            + json.dumps(roster, ensure_ascii=False))
+            + json.dumps(roster, ensure_ascii=False) + travel_frame)
 
 
 def validate_power(state, actor, text, action_id=''):
@@ -570,6 +573,8 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
     if actor_id not in roster:
         raise ValueError('Acteur du changement introuvable.')
     origin = roster[actor_id].get('currentLocation')
+    travel_minutes = 5
+    local_travel_applied = False
     acting_moves = [r for r in rows if r.get('op') == 'move' and r.get('actorId') == actor_id]
     moved_ids = [r.get('actorId') for r in rows if r.get('op') == 'move']
     if len(moved_ids) != len(set(moved_ids)):
@@ -605,12 +610,27 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
             if not _movement_arrival_confirmed(actor, roster, acting_actor_id=actor_id, destination=destination, evidence=row.get('evidence',''), public_text=public_text):
                 raise ValueError('Arrivée du personnage à cette destination non confirmée par la narration.')
             _assert_playable_link_allows_move(trial, origin=str(origin or ''), destination=destination)
+            from branch_demo.local_travel import validate_local_travel
+            route = validate_local_travel(trial, str(origin or ''), destination)
+            if route is not None:
+                destination = route['destinationName']
+                if aid == actor_id:
+                    travel_minutes = route['durationMinutes']
+                    local_travel_applied = True
             actor['currentLocation'] = destination
+            if route is not None:
+                actor['currentLocationId'] = route['destinationId']
+            elif 'currentLocationId' in actor:
+                actor.pop('currentLocationId')
             facts = [{'key': f'actor.{aid}.location', 'value': destination, 'visibility':'actors', 'visibleActorIds':[aid]}]
             if aid == actor_id:
                 trial['scene']['location'] = destination
+                if route is not None:
+                    trial['scene']['locationId'] = route['destinationId']
+                elif 'locationId' in trial['scene']:
+                    trial['scene'].pop('locationId')
                 facts.append({'key':'scene.location', 'value':destination, 'visibility':'actors', 'visibleActorIds':[aid]})
-            append_canonical_event(trial, kind='movement', summary=row['evidence'], actor_id=aid, visibility='actors', visible_actor_ids=[aid], facts=facts)
+            append_canonical_event(trial, kind='movement', summary=row['evidence'], actor_id=aid, visibility='actors', visible_actor_ids=[aid], facts=facts, details={'localRoute': route} if route is not None else {})
         elif op in {'acquire', 'transfer', 'seize', 'drop'}:
             item = str(row.get('item') or '').strip()
             if not 2 <= len(item) <= 120:
@@ -743,7 +763,7 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
             raise ValueError('Type de changement non autorisé.')
     if any(r.get('op') == 'move' and r.get('actorId') == actor_id for r in rows):
         from branch_demo.world_continuity import advance_world_time
-        advance_world_time(trial, minutes=5, reason='déplacement entre lieux', source='player_action')
+        advance_world_time(trial, minutes=travel_minutes, reason='déplacement entre lieux', source='player_action')
     # An empty list explicitly confirms a refusal or an impossible action. The
     # contract must never force the model to invent success to satisfy a schema.
     # Preserve references held by the ongoing turn resolver.
@@ -752,6 +772,11 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
     state['scene'].clear(); state['scene'].update(trial['scene'])
     for key in ('canonicalTimeline','canonicalFacts','actorBeliefRuntime','canonicalConsequenceLedger','worldContinuityRuntime'):
         if key in trial: state[key] = trial[key]
+    if local_travel_applied:
+        # Preserve economic/population effects of the same accepted clock tick.
+        for key in ('campaignContinuity', 'populationContinuity'):
+            if key in trial:
+                state[key] = trial[key]
     return rows
 
 
