@@ -127,3 +127,16 @@ def test_duration_admits_only_actual_time():
     assert _minutes({'distance':'half a watch on foot'}) is None
     assert _minutes({'durationMinutes':True}) is None
     assert _minutes({'durationHours':float('inf')}) is None
+
+def test_crossing_clock_failure_rolls_back_whole_mutation(monkeypatch):
+    state,world,a,b,site,target=causal_fixture()
+    apply_causal_constraint_change(world,constraint_key='waterLevel',new_value='low',state=state,seed=79)
+    state['actors']['humans'][0].update(currentLocation=a['name'],currentLocationId=a['id'])
+    before=deepcopy(state)
+    from branch_demo import world_continuity
+    def fail(*args,**kwargs):
+        raise ValueError('clock refused')
+    monkeypatch.setattr(world_continuity,'advance_world_time',fail)
+    with pytest.raises(ValueError,match='clock refused'):
+        attempt_causal_crossing(state,world,text='Je franchis le gué.',actor_id='alice',command_id='atomic')
+    assert state==before

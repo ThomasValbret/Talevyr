@@ -4,6 +4,7 @@ No new route, transport entitlement or duration is inferred from proximity.
 Causal access supersedes ordinary route descriptions for the same pair.
 The local-only path used by NPC routines remains deliberately unchanged.
 """
+from copy import deepcopy
 import heapq
 import math
 import re
@@ -37,6 +38,8 @@ def _minutes(row):
     if not match:
         return None
     amount=float(match[1].replace(',','.'))
+    if not math.isfinite(amount) or amount>MAX_TRAVEL_MINUTES:
+        return None
     minutes=math.ceil(amount*(60 if match[2] in {'hour','hours','heure','heures','h'} else 1))
     return minutes if 0<minutes<=MAX_TRAVEL_MINUTES else None
 
@@ -65,7 +68,7 @@ def _playable_gate(world,state,a,b):
     if not lid or {a,b}!={link.get('fromPlaceId'),link.get('toPlaceId')}:
         return True
     # Match the existing link authority and exact current closure, not labels.
-    return not _blocked(state,link=lid) and bool(effective_link_access(state,world).get('accessible',True))
+    return not _blocked(state,link=lid) and bool(effective_link_access(deepcopy(state),world).get('accessible',True))
 
 def _causal_leg(world,state,places,a,b,rid,aid,geo,status):
     from branch_demo.causal_geography import (effective_causal_geography,

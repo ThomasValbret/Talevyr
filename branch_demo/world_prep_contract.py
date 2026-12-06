@@ -3769,7 +3769,8 @@ def effective_link_access(
             matching.append(row)
     if not matching:
         return baseline
-    latest = matching[-1]
+    # consequence_summary orders records newest-first; never resurrect a superseded closure.
+    latest = max(matching, key=lambda row: int(row.get('eventSeq') or 0))
     value = latest.get('value') if isinstance(latest.get('value'), dict) else {}
     accessible = value.get('accessible')
     if accessible is None:
