@@ -273,7 +273,8 @@ def _sync_npcs(state: dict[str, Any], runtime: dict[str, Any]) -> None:
         if actor.get('currentLocation') or actor.get('currentLocationId'):
             row['currentLocationName'] = str(actor.get('currentLocation') or actor['currentLocationId'])
             row['currentLocationId'] = str(actor.get('currentLocationId') or location_id(row['currentLocationName']))
-            row['presence'] = 'present' if row['currentLocationId'] == current_location_id else 'offscreen'
+            row['presence'] = 'present' if (row['currentLocationId'] == current_location_id or
+                location_id(row['currentLocationName']) == current_location_id) else 'offscreen'
         row['actorName'] = str(actor.get('name') or row.get('actorName') or '')
         row['agenda'] = _clean(((actor.get('liveControl') or {}).get('agenda') if isinstance(actor.get('liveControl'), dict) else '') or actor.get('policy') or row.get('agenda') or '', 220)
         row['conditions'] = [str(value) for value in (actor.get('conditions') or []) if str(value)][:8]
@@ -787,6 +788,7 @@ def advance_world_time(state: dict[str, Any], *, minutes: int, reason: str = '',
     from branch_demo.historical_dossier import guard_clock
     previous_clock = ((state.get('worldContinuityRuntime') or {}).get('clock') or {})
     guard_clock(reusable_world_document(state), int(previous_clock.get('elapsedMinutes') or 0) + minutes)
+    established_ids = {a['id'] for a in _npc_rows(state) if a.get('currentLocation') or a.get('currentLocationId')}
     runtime = ensure_world_continuity_runtime(state)
     previous = int(((runtime.get('clock') or {}).get('elapsedMinutes') or 0))
     current = previous + minutes
@@ -814,6 +816,10 @@ def advance_world_time(state: dict[str, Any], *, minutes: int, reason: str = '',
                     state['worldPrep'] = store
         except Exception:
             population_events = []
+    if minutes > 0:
+        from branch_demo.site_routine_runtime import advance_site_routines
+        npc_events.extend(advance_site_routines(state, runtime, reusable_world_document(state),
+            previous_minute=previous, current_minute=current, established_ids=established_ids))
     time_summary = (
         f"Le temps du monde avance de {minutes} minutes."
         if _is_french(state) else f"World time advances by {minutes} minutes."
@@ -884,6 +890,9 @@ def _move_npcs_for_transition(state: dict[str, Any], runtime: dict[str, Any], *,
     present: list[str] = []
     absent: list[str] = []
     current_scene_id = str(((runtime.get('currentScene') or {}).get('sceneId') or ''))
+    from branch_demo.site_routine_runtime import routines
+    from branch_demo.world_campaign_layers import reusable_world_document
+    scheduled = routines(reusable_world_document(state))
     for actor in _npc_rows(state):
         actor_id = str(actor.get('id') or '')
         row = runtime.get('npcs', {}).get(actor_id)
@@ -896,8 +905,12 @@ def _move_npcs_for_transition(state: dict[str, Any], runtime: dict[str, Any], *,
             row['currentLocationName'] = target_name
             row['presence'] = 'present' if row['currentLocationId'] == destination_id else 'offscreen'
             row['movementReason'] = _clean(move.get('reason') or 'explicit scene transition', 180)
-        elif str(row.get('currentLocationId') or '') == destination_id:
+        elif (str(row.get('currentLocationId') or '') == destination_id or
+              (actor_id in scheduled and location_id(row.get('currentLocationName')) == destination_id)):
             row['presence'] = 'present'
+        elif actor_id in scheduled:
+            # A scene cut is not an implicit journey for an established routine NPC.
+            row['presence'] = 'offscreen'
         else:
             anchors = [str(value).lower() for value in ((actor.get('npcFrame') or {}).get('locationAnchors') or []) if str(value)] if isinstance(actor.get('npcFrame'), dict) else []
             anchor_match = any(_slug(value) in destination_id or _slug(destination_name) in _slug(value) for value in anchors)
@@ -914,6 +927,8 @@ def _move_npcs_for_transition(state: dict[str, Any], runtime: dict[str, Any], *,
         else:
             absent.append(str(row.get('actorName') or actor_id))
         actor['currentLocation'] = str(row.get('currentLocationName') or '')
+        if actor_id in scheduled:
+            actor['currentLocationId'] = str(row.get('currentLocationId') or '')
         actor['worldContinuity'] = {
             'currentLocationId': str(row.get('currentLocationId') or ''),
             'currentLocationName': str(row.get('currentLocationName') or ''),
