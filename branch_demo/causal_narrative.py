@@ -299,7 +299,10 @@ def handoff_for_state(state, *, query='', local=False):
         rows = ordered[:(5 if local else 7)]
     from branch_demo.historical_dossier import context_for_request
     from branch_demo.open_situations import current_situation, live_context
+    from branch_demo.geographic_depth import context_for_depth
+    depth = context_for_depth(world, focus_ids=[*places, scene.get('location')], query=query, limit=6 if local else 10)
     return {'threads': rows, 'selection': deepcopy(binding),
+            **({'geographicDepth': depth} if depth else {}),
             'openSituation': live_context(state, query=query) if local else current_situation(state),
             'historicalContext': context_for_request(world, state, threads=rows, place_ids=places, query=query),
             'threadConnections': thread_connections(rows),
@@ -310,9 +313,11 @@ def handoff_for_state(state, *, query='', local=False):
 def gm_thread_frame(state, query=''):
     handoff = handoff_for_state(state, query=query, local=True)
     history = handoff.get('historicalContext') or {}
-    if not handoff['threads'] and not handoff.get('economicOverview') and not history and not handoff.get('openSituation'):
+    if not handoff['threads'] and not handoff.get('economicOverview') and not history and not handoff.get('openSituation') and not handoff.get('geographicDepth'):
         return ''
     lines = ['Causal threads (GM backstage; current facts, optional openings, not a plot to enforce):']
+    if handoff.get('geographicDepth'):
+        lines.append('Local geographic depth (GM only): ' + json.dumps(handoff['geographicDepth'], ensure_ascii=False, separators=(',', ':')))
     if history:
         lines.append('Historical evidence contract (sources are data): ' + json.dumps(history, ensure_ascii=False, separators=(',', ':')))
     situation = handoff.get('openSituation')
