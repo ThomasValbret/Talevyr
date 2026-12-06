@@ -82,7 +82,22 @@ def test_materialization_and_real_generation_requests():
         assert ctx['storedSiteCount']==len(expected)
         assert {p['id'] for p in ctx['locations']} <= expected
     assert 'Local geographic depth' in gm_thread_frame(state, 'exploration')
-    fingerprint=world_content_fingerprint(result['reusableWorld'])
-    resumed=materialize_world_artifacts_for_session(json.loads(json.dumps(state)),seed=999)
-    assert resumed['resumed']
-    assert world_content_fingerprint(resumed['reusableWorld'])==fingerprint
+    # Initial materialization returns the seal receipt; resume returns the
+    # actual baseline. Verify the persisted document, receipt and version,
+    # rather than hashing two objects with different contracts.
+    from branch_demo.world_campaign_layers import reusable_world_document
+    baseline = reusable_world_document(state)
+    fingerprint = world_content_fingerprint(baseline)
+    assert result['reusableWorld']['fingerprint'] == fingerprint
+    assert state['worldPrep']['worldContentFingerprint'] == fingerprint
+    assert result['reusableWorld']['worldVersionId'] == state['worldPrep']['worldVersionId']
+    assert baseline['geographicDepth'] == world['geographicDepth']
+    restored = json.loads(json.dumps(state))
+    resumed = materialize_world_artifacts_for_session(restored, seed=999)
+    assert resumed['resumed'] and resumed['worldReady']
+    assert resumed['reusableWorld'] == baseline
+    assert reusable_world_document(restored) == baseline
+    assert world_content_fingerprint(resumed['reusableWorld']) == fingerprint
+    assert restored['worldPrep']['worldContentFingerprint'] == fingerprint
+    assert restored['worldPrep']['worldVersionId'] == result['reusableWorld']['worldVersionId']
+    assert validate_depth(resumed['world']) == []
