@@ -54,7 +54,15 @@ def generation_context(state):
     actors=state.get('actors') or {}
     sheet=next((a['rulesSheet'] for b in ('humans','aiPlayers','npcs') for a in actors.get(b,[])
                 if isinstance(a.get('rulesSheet'),dict) and a['rulesSheet'].get('family')), {})
+    from branch_demo.world_prep_contract import accepted_world_document, accepted_scenario_document
+    from branch_demo.geographic_depth import context_for_depth
+    world = accepted_world_document(state) or {}
+    scenario = accepted_scenario_document(state) or {}
+    scene = state.get('scene') or {}
+    focus = [scene.get('locationId'), scene.get('location'), *(scenario.get('regionPlaceIds') or [])]
+    depth = context_for_depth(world, focus_ids=focus, limit=12)
     return {'version':'generation_handoff_v1','activities':activities(state),
+            **({'geographicDepth': depth} if depth else {}),
             'campaignMode':cfg.get('campaignMode','autonomous_scenario'),
             'durationMinutes':cfg.get('sessionDurationMinutes'),
             'openingStyle':cfg.get('openingStyle'),

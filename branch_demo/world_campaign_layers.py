@@ -257,7 +257,7 @@ def world_content_fingerprint(world_doc: dict[str, Any] | None) -> str:
     }
     # Add WF fields only when present, preserving legacy fingerprint inputs.
     wf = {}
-    for key in ('generationParams', 'causalGeographyNetwork', 'settlementFoundations', 'localEcology', 'economicModel', 'historicalMode', 'historicalDossier', 'historicalDossierDigest', 'historicalAuthority'):
+    for key in ('generationParams', 'causalGeographyNetwork', 'settlementFoundations', 'localEcology', 'economicModel', 'historicalMode', 'historicalDossier', 'historicalDossierDigest', 'historicalAuthority', 'geographicDepth'):
         if key in world_doc:
             wf[key] = world_doc[key]
     geo = world_doc.get('causalGeography') or {}

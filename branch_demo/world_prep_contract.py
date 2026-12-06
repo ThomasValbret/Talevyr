@@ -143,6 +143,9 @@ def world_readiness(world_doc: dict[str, Any], *, extent: str = 'medium') -> dic
         ref = str(row.get('placeId') or '')
         if ref and ref not in place_ids:
             missing.append(f'broken_place_ref:{ref}')
+    if world_doc.get('geographicDepth'):
+        from branch_demo.geographic_depth import validate_depth
+        missing.extend(validate_depth(world_doc))
     # Structural vs creative: empty-looking filler summaries are structural failures.
     for key in ('geography', 'history', 'civilizations'):
         block = categories.get(key) if isinstance(categories.get(key), dict) else {}
@@ -3656,7 +3659,11 @@ def attach_playable_region_to_world(
     # Lot37 + WorldForge: producers selected from structured facts.
     from branch_demo.world_producers import apply_world_producers
     doc = apply_world_producers(doc, seed=seed or 0, language=lang, force=False)
-    return doc
+    # Only a fresh preparation may introduce new local geography.
+    if not existing.get('ready'):
+        from branch_demo.geographic_depth import attach_geographic_depth
+        doc = attach_geographic_depth(doc, seed=seed, language=lang)
+    return normalize_and_validate_place_routes(doc) if doc.get('geographicDepth') else doc
 
 
 def playable_region_for_prompt(world_doc: dict[str, Any] | None) -> dict[str, Any]:
