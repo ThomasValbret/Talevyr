@@ -32,7 +32,7 @@ def target_for(extent):
     return SITE_TARGETS.get(str(extent or 'medium'), SITE_TARGETS['medium'])
 
 def is_procedural(world):
-    return str(world.get('sourcePackId') or '').startswith(('user_world_', 'generated_'))
+    return str(world.get('sourcePackId') or '').startswith(('user_world_', 'user_worlddraft_', 'generated_'))
 
 def attach_geographic_depth(world, *, seed=0, language='fr'):
     from branch_demo.world_prep_contract import stable_id

@@ -232,11 +232,17 @@ if __name__=='__main__':
                     _,workshop_state=native_state(space,workshop)
                     assert workshop_state['seed']==7373
                     assert doc.get('places') and doc.get('characters') and doc.get('categories')
+                    depth = doc.get('geographicDepth') or {}
+                    assert depth.get('sitesPerAnchorTarget') == 5 and depth.get('sites'), 'Procedural workshop must materialize geographic depth'
+                    assert len(doc['places']) > 8
+                    site_ids = {r['placeId'] for r in depth['sites']}
+                    assert site_ids <= {p['id'] for p in doc['places']}
+                    assert not site_ids.intersection(p['id'] for p in (doc.get('inhabitedRegion') or {}).get('places', []))
                     published=click_request(a,'#world-publish','/world/publish')['record']['id']
                     assert published.startswith('user_worldv_')
                     aggregate=(doc.get('inhabitedRegion') or {}).get('aggregate') or {}
                     check('world_prepared_and_published',version=reviewed['worldVersionId'],fingerprint=reviewed['fingerprint'],
-                          places=len(doc['places']),individualizedCharacters=len(doc['characters']),
+                          places=len(doc['places']), geographicSites=len(site_ids),individualizedCharacters=len(doc['characters']),
                           inhabitedPlaces=len((doc.get('inhabitedRegion') or {}).get('places') or []),
                           populationEstimate=aggregate.get('totalMagnitudeEstimate'),complexity='medium')
                     expect(a.locator('#party')).to_be_visible()
@@ -309,6 +315,7 @@ if __name__=='__main__':
                     sid2,state=native_state(space,party);assert sid==sid2
                     wp=state['worldPrep']
                     assert wp['worldContentFingerprint']==reviewed['fingerprint']
+                    assert wp['reusableWorld']['geographicDepth'] == depth
                     assert state['content']['world']['id']==published
                     assert state['config']['launchIntent']['gameTypes']==['investigation','social','exploration']
                     assert state['config']['launchIntent']['era']=='industrial'
@@ -337,7 +344,10 @@ req=json.loads(raw)
 assert req['world']['places'] and req['causalThreads']
 assert req['activityContract']['activities']==ctx['activities']
 assert ctx['rules']['actionSkills']['search']=='records'
-print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'causalThreadsInRequest':len(req['causalThreads'])}))
+geo=ctx['geographicDepth']
+assert geo['storedSiteCount']==len(s['worldPrep']['reusableWorld']['geographicDepth']['sites'])
+assert geo['locations'] and all(p['id'] in {r['placeId'] for r in s['worldPrep']['reusableWorld']['geographicDepth']['sites']} for p in geo['locations'])
+print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'causalThreadsInRequest':len(req['causalThreads']),'geographicSitesStored':geo['storedSiteCount'],'geographicSitesInRequest':len(geo['locations'])}))
 """
                     probe=subprocess.run([sys.executable,'-c',code],input=json.dumps(state),text=True,capture_output=True,cwd=ROOT,env={**env,'DB_PATH':str(tmp/'probe.sqlite')},timeout=120)
                     assert probe.returncode==0,probe.stderr[-1200:]

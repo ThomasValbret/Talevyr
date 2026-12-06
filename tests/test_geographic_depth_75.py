@@ -58,13 +58,23 @@ def test_no_automatic_depth_for_documented_or_library_world():
     world['sourcePackId']='curated_library'
     assert attach_geographic_depth(world)==world
 
-def test_materialization_and_real_generation_requests():
+def test_materialization_and_real_generation_requests(tmp_path, monkeypatch):
     from branch_demo import engine
     from branch_demo.causal_narrative import gm_thread_frame
     generated=generate_world_frame({'seed':75,'genre':'realistic','era':'contemporary',
                                     'complexityLevel':'medium','language':'fr'})
-    pack=generated['record']
-    game=deepcopy(pack['game'])
+    from branch_demo import content
+    from branch_demo.world_library import generate_preview, publish_preview
+    monkeypatch.setattr(content, 'USER_LIBRARY_ROOT', tmp_path)
+    content.load_content_bank.cache_clear()
+    preview = generate_preview({'seed':75,'genre':'realistic','era':'contemporary',
+                                'complexityLevel':'medium','language':'fr'}, owner='lot75')
+    published = publish_preview(preview['previewId'], owner='lot75')
+    pack = deepcopy(generated['record'])
+    pack['id'] = published['saved']['record']['id']
+    assert pack['id'].startswith('user_worlddraft_')
+    game = deepcopy(content.get_pack('worlds', pack['id']).game)
+    content.load_content_bank.cache_clear()
     game['milieuFacts']={'physicalEnvironment':'terrestrial','source':'author','authorProvided':True}
     state={'seed':75,'config':{'language':'fr','scenarioMode':'generate',
           'launchIntent':{'gameTypes':['exploration'],'worldComplexity':'medium'}},

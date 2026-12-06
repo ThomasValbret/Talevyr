@@ -32,3 +32,7 @@ interrégionaux, de distribution des habitants entre sites et de comptes locaux
 ne sont pas démontrés dans cette première tranche. La durée de 5 minutes est une
 hypothèse fictionnelle locale, non une mesure géographique. Aucun appel IA payant
 ni déploiement. Ne pas considérer le lot comme qualifié avant la CI.
+
+## Correction de la première CI
+
+Run 47603197669 : régressions antérieures et navigateur verts ; 3/4 tests du lot. Le test de reprise hachait le reçu initial au lieu du document scellé (contrat de retour différent en reprise). La nouvelle recette vérifie reçu, empreinte, version et égalité exacte du document persistant. La recette navigateur révélait aussi une absence de densification (8 lieux) : le préfixe réel des brouillons Studio publiés est `user_worlddraft_`, distinct de `user_world_`. Ce parcours est désormais admis, sans ouvrir les mondes déjà scellés `user_worldv_`. Les assertions de publication et de génération exigent désormais les sites réellement matérialisés, leur conservation et leur admission dans le contexte. Nouvelle CI requise.
