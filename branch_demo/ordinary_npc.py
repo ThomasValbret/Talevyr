@@ -93,6 +93,8 @@ def spawn_ordinary_npc(
     )
     from branch_demo.world_campaign_layers import effective_world_document
     world_doc = effective_world_document(state)
+    from branch_demo.site_life import resolve_site, person_available
+    site_id=resolve_site(world_doc or {}, place_name=loc)
     prior = None
     hint = ' '.join([str(name or ''), str(role or ''), str(function_in_scene or '')])
     if name:
@@ -110,14 +112,14 @@ def spawn_ordinary_npc(
              or str(r.get('name') or '').casefold() == str(prior.get('characterName') or '').casefold()),
             None,
         )
-        if isinstance(existing, dict):
+        if isinstance(existing, dict) and (not site_id or person_available(world_doc,state,existing['id'],site_id)):
             return deepcopy(existing)
     individualized = None
     if isinstance(world_doc, dict) and (world_doc.get('inhabitedRegion') or {}).get('ready'):
         individualized = individualize_from_population(
             world_doc,
             state,
-            place_id=str(scene.get('locationId') or ''),
+            place_id=site_id or str(scene.get('locationId') or ''),
             place_name=loc,
             hint=hint,
             seed=int(state.get('seed') or 0) + len(npcs),

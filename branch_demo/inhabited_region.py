@@ -1421,6 +1421,37 @@ def individualize_from_population(
     if not isinstance(world_doc, dict):
         return None
     region = world_doc.get('inhabitedRegion') if isinstance(world_doc.get('inhabitedRegion'), dict) else {}
+    from branch_demo.site_life import resolve_site, contact_candidates
+    site_id = resolve_site(world_doc, place_id, place_name)
+    if site_id:
+        candidates = contact_candidates(world_doc, state, place_id=site_id)
+        people = {p['id']:p for p in region.get('inhabitants',[]) if p.get('id')}
+        # Explicit names take priority; a generic request can use any eligible
+        # contact, but a specific name must never be replaced by someone else.
+        from branch_demo.table_intents import normalized
+        value = ' ' + normalized(hint) + ' '
+        named = {cid for cid,p in people.items() if p.get('name') and
+                 ' '+normalized(p['name']).strip()+' ' in value}
+        ranked = [p for p in candidates if not named or p['characterId'] in named]
+        if not named:
+            ranked.sort(key=lambda p:(-_score_request_fit(people[p['characterId']],hint),p['characterId']))
+        site = next(p for p in world_doc['places'] if p['id']==site_id)
+        if not ranked:
+            return {'outcome':'absent','reason':'no_scheduled_or_present_contact',
+                    'placeId':site_id,'placeName':site['name'],'fromPopulation':True,
+                    'magnitudeUnchanged':True,'individualizedFromAggregate':False}
+        candidate=ranked[0]
+        chosen=deepcopy(people[candidate['characterId']])
+        chosen['homePlaceId']=chosen.get('placeId')
+        chosen['placeId']=site_id
+        chosen['placeName']=site['name']
+        presence_link=candidate['presenceSource']
+        _remember_population_contact(state, chosen, presence_link)
+        return {'outcome':'found','characterId':chosen['id'],'characterName':chosen['name'],
+                'placeId':site_id,'placeName':site['name'],'occupation':chosen.get('occupation'),
+                'observed':chosen.get('observed'),'personalInterest':chosen.get('personalInterest'),
+                'ties':chosen.get('ties',[]),'fromPopulation':True,'magnitudeUnchanged':True,
+                'individualizedFromAggregate':False,'presenceLink':presence_link}
     # WF4: prefer causal-society members at the place before aggregate individualization.
     try:
         from branch_demo.causal_societies import find_society_member_for_place
@@ -1635,34 +1666,7 @@ def individualize_from_population(
 
     occupation = localize_occupation(str(chosen.get('occupation') or ''), language=lang)
     chosen['occupation'] = occupation
-    if isinstance(state, dict):
-        index = state.setdefault('populationContinuity', {})
-        if not isinstance(index, dict):
-            index = {}
-            state['populationContinuity'] = index
-        by_id = index.setdefault('byCharacterId', {})
-        prior = by_id.get(str(chosen['id'])) if isinstance(by_id.get(str(chosen['id'])), dict) else {}
-        by_id[str(chosen['id'])] = {
-            'characterId': chosen.get('id'),
-            'characterName': chosen.get('name'),
-            'placeId': chosen.get('placeId'),
-            'placeName': chosen.get('placeName'),
-            'occupation': occupation,
-            'presenceLink': presence_link,
-            'observed': chosen.get('observed') or prior.get('observed') or '',
-            'personalInterest': chosen.get('personalInterest') or prior.get('personalInterest') or '',
-            'privateNotes': list(prior.get('privateNotes') or []),
-            'promises': list(prior.get('promises') or []),
-            'refusals': list(prior.get('refusals') or []),
-            'practiceEffects': list(prior.get('practiceEffects') or []),
-            'individualizedAt': prior.get('individualizedAt') or 'play',
-        }
-        index.setdefault('byPlaceId', {}).setdefault(str(chosen.get('placeId') or ''), [])
-        place_list = index['byPlaceId'][str(chosen.get('placeId') or '')]
-        if str(chosen['id']) not in place_list:
-            place_list.append(str(chosen['id']))
-        from branch_demo.world_campaign_layers import sync_population_continuity_into_campaign
-        sync_population_continuity_into_campaign(state)
+    _remember_population_contact(state, chosen, presence_link)
     return {
         'outcome': 'found',
         'characterId': chosen.get('id'),
@@ -1680,6 +1684,37 @@ def individualize_from_population(
         'presenceLink': presence_link,
         'writtenTo': 'campaignContinuity' if isinstance(state, dict) else 'call_only',
     }
+
+
+def _remember_population_contact(state, chosen, presence_link):
+    if isinstance(state, dict):
+        index = state.setdefault('populationContinuity', {})
+        if not isinstance(index, dict):
+            index = {}
+            state['populationContinuity'] = index
+        by_id = index.setdefault('byCharacterId', {})
+        prior = by_id.get(str(chosen['id'])) if isinstance(by_id.get(str(chosen['id'])), dict) else {}
+        by_id[str(chosen['id'])] = {
+            'characterId': chosen.get('id'),
+            'characterName': chosen.get('name'),
+            'placeId': chosen.get('placeId'),
+            'placeName': chosen.get('placeName'),
+            'occupation': chosen.get('occupation'),
+            'presenceLink': presence_link,
+            'observed': chosen.get('observed') or prior.get('observed') or '',
+            'personalInterest': chosen.get('personalInterest') or prior.get('personalInterest') or '',
+            'privateNotes': list(prior.get('privateNotes') or []),
+            'promises': list(prior.get('promises') or []),
+            'refusals': list(prior.get('refusals') or []),
+            'practiceEffects': list(prior.get('practiceEffects') or []),
+            'individualizedAt': prior.get('individualizedAt') or 'play',
+        }
+        index.setdefault('byPlaceId', {}).setdefault(str(chosen.get('placeId') or ''), [])
+        place_list = index['byPlaceId'][str(chosen.get('placeId') or '')]
+        if str(chosen['id']) not in place_list:
+            place_list.append(str(chosen['id']))
+        from branch_demo.world_campaign_layers import sync_population_continuity_into_campaign
+        sync_population_continuity_into_campaign(state)
 
 
 def lookup_individualized(
@@ -3285,6 +3320,18 @@ def apply_player_population_act(
     lang = str((state.get('config') or {}).get('language') or 'fr')
     french = str(lang).lower().startswith('fr')
     request_text = str(text or '')[:400]
+    from branch_demo.site_life import resolve_site, person_available
+    # Only an explicitly established actor position can enable a nested contact.
+    speaker = next((p for rows in (state.get('actors') or {}).values() if isinstance(rows,list)
+                    for p in rows if isinstance(p,dict) and p.get('id')==actor_id),{})
+    own_site=resolve_site(world_doc,speaker.get('currentLocationId'),speaker.get('currentLocation'))
+    scene_site=resolve_site(world_doc,place_id,place_name)
+    if own_site:
+        place_id=own_site
+        place_name=next(p['name'] for p in world_doc['places'] if p['id']==own_site)
+    elif scene_site:
+        # A different player's scene is not evidence that the speaker is here.
+        return None
 
     if kind == 'seek_contact':
         found = individualize_from_population(
@@ -3389,6 +3436,10 @@ def apply_player_population_act(
         return packet
 
     practices = ordinary_practices_from_state(state, world_doc)
+    if own_site:
+        from branch_demo.site_life import site_context
+        context=site_context(world_doc,state,place_id=own_site,include_economy=False)
+        practices=[p for p in practices if p.get('id') in context['practiceIds']]
 
     # On-site consult/exercise reads the current practice rule — interlocutor optional.
     if kind == 'consult_or_exercise':
@@ -3476,6 +3527,12 @@ def apply_player_population_act(
             target_name = str(prior.get('characterName') or target_name)
     if not target_id:
         return None
+    if own_site and not person_available(world_doc,state,target_id,own_site):
+        packet={'kind':kind,'outcome':'absent','actorId':actor_id,'actKey':act_key,
+                'commandId':str(command_id or ''),'placeId':own_site,
+                'publicHint':'Cet interlocuteur n’est pas établi ici.' if french else 'This contact is not established here.'}
+        state['lastPopulationAct']=packet
+        return packet
     person_row = lookup_individualized(state, character_id=target_id) or {
         'characterId': target_id,
         'characterName': target_name,

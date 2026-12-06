@@ -409,9 +409,16 @@ def build_role_context(
                 }
                 packet['sources'].append('worldPrep.query_ranked')
                 packet['inhabitedRegion'] = inhabited_region_for_prompt(world_doc, state)
+                from branch_demo.site_life import site_context
+                local_life=site_context(world_doc,state,place_id=place_id,place_name=scene_loc)
+                if local_life:
+                    packet['siteLife']=local_life
                 packet['whoWouldBeHere'] = who_would_be_here(
                     world_doc, place_id=place_id, place_name=scene_loc, moment_key='now', limit=3,
                 )
+                if local_life:
+                    # No aggregate home population or unrelated inhabitants become site presence.
+                    packet['whoWouldBeHere'] = {'ready':False}
                 if isinstance(scenario_doc, dict) and isinstance(scenario_doc.get('situationCast'), dict):
                     packet['situationCast'] = {
                         'main': scenario_doc['situationCast'].get('mainIntrigue'),
@@ -756,6 +763,8 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
         for kind in ('places', 'characters'):
             for row in facts.get(kind) or []:
                 lines.append('Relevant canonical ' + kind + ': ' + json.dumps(row, ensure_ascii=False, default=str)[:1200])
+        if packet.get('siteLife'):
+            lines.append('Site life (GM only): ' + json.dumps(packet['siteLife'], ensure_ascii=False))
         if packet.get('localTravel'):
             lines.append('Local travel authority (GM only): ' + json.dumps(packet['localTravel'], ensure_ascii=False))
         for route in packet.get('placeRoutes') or []:

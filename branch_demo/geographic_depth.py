@@ -154,7 +154,8 @@ def attach_geographic_depth(world, *, seed=0, language='fr'):
     errors = validate_depth(doc)
     if errors:
         raise ValueError('geographic_depth_invalid:' + ';'.join(errors))
-    return doc
+    from branch_demo.site_life import attach_site_life
+    return attach_site_life(doc, language=language)
 
 def validate_depth(world):
     depth = world.get('geographicDepth') or {}
@@ -185,7 +186,8 @@ def validate_depth(world):
                 errors.append('local_route_mismatch:' + pid)
     if not (world.get('worldHierarchy') or {}).get('spatialValidation', {}).get('ok'):
         errors.append('invalid_hierarchy')
-    return errors
+    from branch_demo.site_life import validate_site_life
+    return errors + validate_site_life(world)
 
 def context_for_depth(world, *, focus_ids=(), query='', limit=12):
     """Bounded GM/preparation projection; never an actor knowledge grant."""

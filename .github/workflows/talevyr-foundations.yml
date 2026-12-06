@@ -104,6 +104,9 @@ jobs:
       - name: Local geographic travel and movement regressions
         run: python -m pytest -q tests/test_local_travel_76.py tests/test_lot15_movement.py tests/test_lot17_asserted_movement.py
 
+      - name: Living geographic sites and population contacts
+        run: python -m pytest -q tests/test_site_life_77.py
+
   browser-world-play:
     runs-on: ubuntu-latest
     timeout-minutes: 18
