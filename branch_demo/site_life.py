@@ -163,8 +163,10 @@ def site_context(world, state=None, *, place_id='', place_name='', limit=4, incl
             continue
         loc=_resolve(places,actor.get('currentLocationId')) or _resolve(places,actor.get('currentLocation'))
         if loc==pid:
+            routine_status = (((state.get('worldContinuityRuntime') or {}).get('npcs') or {}).get(cid) or {}).get('siteRoutine') or {}
             actual.append({'characterId':cid,'characterName':p['name'],
-                'occupation':p.get('occupation'),'presenceSource':'established_actor_position'})
+                'occupation':p.get('occupation'),'presenceSource':'established_actor_position',
+                **({'routineStatus':routine_status['status']} if routine_status.get('status') else {})})
     if active and not _blocked(state,target=pid) and _path(state,places,sites,anchor,pid):
         for r in life['routines']:
             cid=r['characterId']
