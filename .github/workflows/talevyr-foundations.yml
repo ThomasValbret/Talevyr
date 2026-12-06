@@ -101,6 +101,9 @@ jobs:
       - name: Geographic depth and generation handoffs
         run: python -m pytest -q tests/test_geographic_depth_75.py
 
+      - name: Local geographic travel and movement regressions
+        run: python -m pytest -q tests/test_local_travel_76.py tests/test_lot15_movement.py tests/test_lot17_asserted_movement.py
+
   browser-world-play:
     runs-on: ubuntu-latest
     timeout-minutes: 18

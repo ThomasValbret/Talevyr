@@ -393,6 +393,13 @@ def build_role_context(
                     ):
                         place_id = str(p.get('id') or '')
                         break
+                # Local routes follow the speaker's established position, not a remote shared scene.
+                from branch_demo.local_travel import local_travel_context
+                travel = local_travel_context(state, str((actor or {}).get('id') or ''))
+                if travel:
+                    place_id = travel['originId']
+                    scene_loc = travel['originName']
+                    packet['localTravel'] = travel
                 packet['placeRoutes'] = place_routes_with_effective_access(
                     world_doc, state, place_id=place_id,
                 )[:8]
@@ -749,6 +756,8 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
         for kind in ('places', 'characters'):
             for row in facts.get(kind) or []:
                 lines.append('Relevant canonical ' + kind + ': ' + json.dumps(row, ensure_ascii=False, default=str)[:1200])
+        if packet.get('localTravel'):
+            lines.append('Local travel authority (GM only): ' + json.dumps(packet['localTravel'], ensure_ascii=False))
         for route in packet.get('placeRoutes') or []:
             lines.append('Local route: ' + json.dumps(route, ensure_ascii=False, default=str)[:500])
         if packet.get('worldPrepContextStatus') == 'retrieval_failed':
