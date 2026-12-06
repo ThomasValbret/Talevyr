@@ -70,6 +70,14 @@ def test_no_cross_anchor_or_unknown_teleport():
     state,anchor,district,dest=setup()
     other=next(p for p in state['worldPrep']['reusableWorld']['places']
                if p.get('anchorPlaceId') and p['anchorPlaceId']!=anchor['id'])
+    # Lot79 composes explicit bridges. The old negative now establishes that
+    # no bridge exists rather than demanding isolation even with a valid route.
+    for key in ('reusableWorld','acceptedWorld'):
+        world=state['worldPrep'][key]
+        world.pop('causalGeography',None)
+        world.pop('causalGeographyNetwork',None)
+        for p in world['places']:
+            p['routes']=[r for r in p.get('routes',[]) if r.get('source')=='geographic_depth_v1']
     before=deepcopy(state)
     with pytest.raises(ValueError,match='Passage local indisponible'):
         move(state,other)

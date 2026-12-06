@@ -956,6 +956,14 @@ def _select_crossing_slice(world_doc, state, actor_id, text):
     location = next((pid for pid, p in places.items()
                      if _norm(p.get('name')) == _norm(location)), location)
     if not routes:
+        if world_doc.get('geographicDepth'):
+            from branch_demo.local_travel import _resolve
+            location = _resolve(places, actor.get('currentLocation')) or _resolve(places,actor.get('currentLocationId'))
+            access = (primary.get('accessRules') or [{}])[0]
+            a,b=access.get('fromPlaceId'),access.get('toPlaceId')
+            if not location or location not in (a,b):
+                return None,False,'no_adjacent_route'
+            return world_doc,location==b,None
         return world_doc, False, None
     if not location or location not in places:
         return None, False, 'unknown_actor_location'
@@ -1084,6 +1092,14 @@ def attempt_causal_crossing(
     }
 
     movement = {'moved': False}
+    regional_leg=None
+    if practicable and world_doc.get('geographicDepth'):
+        from branch_demo.regional_travel import direct_causal_leg
+        regional_leg=direct_causal_leg(world_doc,state,from_place,to_place,access.get('id'))
+        if regional_leg is None:
+            practicable=False
+            consequence['practicableAtAttempt']=False
+            consequence['reason']='regional_route_unavailable'
     if practicable:
         movement = _move_actor_to_place(
             state, actor_id=actor_id, place_id=to_place, place_name=place_name,
@@ -1106,6 +1122,8 @@ def attempt_causal_crossing(
             consequence['worldChanged'] = False
         else:
             consequence['outcome'] = 'crossed'
+            if regional_leg:
+                movement.update(durationMinutes=regional_leg['durationMinutes'],route=deepcopy(regional_leg))
             consequence['movement'] = movement
             consequence['publicHint'] = (
                 f"Vous franchissez via l’infrastructure existante ({activity.get('label')}) "
@@ -1115,7 +1133,7 @@ def attempt_causal_crossing(
     else:
         consequence['outcome'] = 'blocked'
         consequence['publicHint'] = (
-            f"Le passage est impraticable pour l’instant ({access.get('reason')}). "
+            f"Le passage est impraticable pour l’instant ({consequence.get('reason')}). "
             f"Activité « {activity.get('label')} » indisponible."
         )
         consequence['worldChanged'] = False
@@ -1148,6 +1166,16 @@ def attempt_causal_crossing(
         'requestText': str(text or ''),
     }
     state['lastCausalGeographyAct'] = packet
+    if movement.get('moved') and regional_leg:
+        from branch_demo.temporal_memory import append_canonical_event
+        from branch_demo.world_continuity import advance_world_time
+        append_canonical_event(state,kind='movement',summary=consequence['publicHint'],
+            actor_id=actor_id,visibility='actors',visible_actor_ids=[actor_id],source='regional_causal_crossing',
+            facts=[{'key':f'actor.{actor_id}.location','value':place_name or to_place,
+                    'visibility':'actors','visibleActorIds':[actor_id]}],
+            details={'regionalLeg':regional_leg})
+        advance_world_time(state,minutes=regional_leg['durationMinutes'],
+                           reason='franchissement de passage',source='player_action')
     return packet
 
 
