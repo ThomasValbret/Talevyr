@@ -346,6 +346,12 @@ def _access_states(world, state):
             if playable.get('linkId') == route['playableLinkId']:
                 accessible = bool(playable.get('accessible'))
                 reason = playable.get('blockedReason') or 'accepted_playable_link'
+        if route.get('source') == 'regional_network_v1':
+            from branch_demo.local_travel import _blocked
+            if (_blocked(state or {},link=route['id'])
+                    or _blocked(state or {},target=a['fromPlaceId'])
+                    or _blocked(state or {},target=a['toPlaceId'])):
+                accessible,reason=False,'regional_passage_closed'
         result[a['id']] = {'open': accessible, 'reason': reason}
     return result
 

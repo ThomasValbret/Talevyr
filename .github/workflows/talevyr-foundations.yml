@@ -113,6 +113,9 @@ jobs:
       - name: Composed regional travel and causal access
         run: python -m pytest -q tests/test_regional_travel_79.py
 
+      - name: Procedural regional network and economic access
+        run: python -m pytest -q tests/test_regional_network_80.py
+
   browser-world-play:
     runs-on: ubuntu-latest
     timeout-minutes: 18

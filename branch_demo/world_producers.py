@@ -189,6 +189,7 @@ def apply_world_producers(
     seed: int = 0,
     language: str = 'fr',
     force: bool = False,
+    fresh_regional_network: bool = False,
 ) -> dict[str, Any]:
     """Run selected specialized producers on an existing world document."""
     doc = deepcopy(world_doc) if isinstance(world_doc, dict) else {}
@@ -294,6 +295,14 @@ def apply_world_producers(
         except Exception as exc:
             applied.append({'id': 'causal_societies', 'ok': False, 'error': str(exc)[:200]})
 
+    if fresh_regional_network:
+        from branch_demo.regional_network import attach_regional_network
+        doc = attach_regional_network(doc, seed=seed)
+        network = doc.get('regionalNetwork')
+        if network:
+            selected_after.append('regional_network')
+            applied.append({'id':'regional_network','ok':True,'routeCount':len(network['routes']),
+                            'eligibleAnchors':len(network['eligibleAnchorIds'])})
     doc = attach_ecological_links(doc)
     from branch_demo.material_economy import attach_economic_model
     doc = attach_economic_model(doc, seed=seed or 0)
