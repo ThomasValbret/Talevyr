@@ -955,7 +955,33 @@ def _select_crossing_slice(world_doc, state, actor_id, text):
                    (state.get('scene') or {}).get('locationId') or '')
     location = next((pid for pid, p in places.items()
                      if _norm(p.get('name')) == _norm(location)), location)
+    if world_doc.get('geographicDepth'):
+        from branch_demo.local_travel import _resolve
+        try:
+            display = _resolve(places,actor.get('currentLocation'))
+            identity = _resolve(places,actor.get('currentLocationId'))
+        except ValueError:
+            return None,False,'unknown_actor_location'
+        if ((display and identity and display!=identity) or
+                (actor.get('currentLocation') and not display)):
+            return None,False,'unknown_actor_location'
+        location=display or identity
+        if not location:
+            return None,False,'unknown_actor_location'
     if not routes:
+        if world_doc.get('geographicDepth'):
+            access = (primary.get('accessRules') or [{}])[0]
+            a,b=access.get('fromPlaceId'),access.get('toPlaceId')
+            if not location or location not in (a,b):
+                return None,False,'no_adjacent_route'
+            target=a if location==b else b
+            low=_norm(text)
+            named={pid for pid,p in places.items() if pid!=location and
+                   any(token and re.search(r'(?<!\w)'+re.escape(token)+r'(?!\w)',low)
+                       for token in (_norm(p.get('name')),_norm(pid)))}
+            if named and target not in named:
+                return None,False,'no_adjacent_route'
+            return world_doc,location==b,None
         return world_doc, False, None
     if not location or location not in places:
         return None, False, 'unknown_actor_location'
@@ -997,6 +1023,46 @@ def attempt_causal_crossing(
     seed: int = 0,
 ) -> dict[str, Any]:
     """Player attempts crossing; idempotent on commandId; crossed implies location change."""
+    if not world_doc.get('geographicDepth'):
+        return _attempt_causal_crossing(state,world_doc,text=text,actor_id=actor_id,
+                                        command_id=command_id,seed=seed)
+    # An arrival plus its clock and durable receipt are one mutation. If the
+    # clock/economy refuses the advance, the caller retains its original state.
+    trial=deepcopy(state)
+    result=_attempt_causal_crossing(trial,world_doc,text=text,actor_id=actor_id,
+                                    command_id=command_id,seed=seed)
+    if trial==state:
+        return result
+    for key,value in trial.items():
+        if key in state and value==state[key]:
+            continue
+        if key=='actors' and isinstance(state.get(key),dict):
+            for bucket,rows in value.items():
+                if not isinstance(rows,list):
+                    state[key][bucket]=rows
+                    continue
+                prior={p.get('id'):p for p in state[key].get(bucket,[]) if isinstance(p,dict)}
+                merged=[]
+                for person in rows:
+                    original=prior.get(person.get('id')) if isinstance(person,dict) else None
+                    if original is not None:
+                        original.clear()
+                        original.update(person)
+                        merged.append(original)
+                    else:
+                        merged.append(person)
+                state[key][bucket]=merged
+        elif key=='scene' and isinstance(state.get(key),dict):
+            state[key].clear()
+            state[key].update(value)
+        else:
+            state[key]=value
+    # The population index is an intentional live alias of campaign continuity.
+    if isinstance(state.get('campaignContinuity'),dict) and isinstance(state.get('populationContinuity'),dict):
+        state['campaignContinuity']['populationContinuity']=state['populationContinuity']
+    return result
+
+def _attempt_causal_crossing(state,world_doc,*,text,actor_id='',command_id='',seed=0):
     utterance = classify_crossing_utterance(text)
     if not utterance.get('isAffirmativeCrossing'):
         return {
@@ -1084,6 +1150,14 @@ def attempt_causal_crossing(
     }
 
     movement = {'moved': False}
+    regional_leg=None
+    if practicable and world_doc.get('geographicDepth'):
+        from branch_demo.regional_travel import direct_causal_leg
+        regional_leg=direct_causal_leg(world_doc,state,from_place,to_place,access.get('id'))
+        if regional_leg is None:
+            practicable=False
+            consequence['practicableAtAttempt']=False
+            consequence['reason']='regional_route_unavailable'
     if practicable:
         movement = _move_actor_to_place(
             state, actor_id=actor_id, place_id=to_place, place_name=place_name,
@@ -1106,6 +1180,8 @@ def attempt_causal_crossing(
             consequence['worldChanged'] = False
         else:
             consequence['outcome'] = 'crossed'
+            if regional_leg:
+                movement.update(durationMinutes=regional_leg['durationMinutes'],route=deepcopy(regional_leg))
             consequence['movement'] = movement
             consequence['publicHint'] = (
                 f"Vous franchissez via l’infrastructure existante ({activity.get('label')}) "
@@ -1115,7 +1191,7 @@ def attempt_causal_crossing(
     else:
         consequence['outcome'] = 'blocked'
         consequence['publicHint'] = (
-            f"Le passage est impraticable pour l’instant ({access.get('reason')}). "
+            f"Le passage est impraticable pour l’instant ({consequence.get('reason')}). "
             f"Activité « {activity.get('label')} » indisponible."
         )
         consequence['worldChanged'] = False
@@ -1148,6 +1224,16 @@ def attempt_causal_crossing(
         'requestText': str(text or ''),
     }
     state['lastCausalGeographyAct'] = packet
+    if movement.get('moved') and regional_leg:
+        from branch_demo.temporal_memory import append_canonical_event
+        from branch_demo.world_continuity import advance_world_time
+        append_canonical_event(state,kind='movement',summary=consequence['publicHint'],
+            actor_id=actor_id,visibility='actors',visible_actor_ids=[actor_id],source='regional_causal_crossing',
+            facts=[{'key':f'actor.{actor_id}.location','value':place_name or to_place,
+                    'visibility':'actors','visibleActorIds':[actor_id]}],
+            details={'regionalLeg':regional_leg})
+        advance_world_time(state,minutes=regional_leg['durationMinutes'],
+                           reason='franchissement de passage',source='player_action')
     return packet
 
 

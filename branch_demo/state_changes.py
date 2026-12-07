@@ -609,9 +609,10 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
                 raise ValueError('Destination absente ou imprécise.')
             if not _movement_arrival_confirmed(actor, roster, acting_actor_id=actor_id, destination=destination, evidence=row.get('evidence',''), public_text=public_text):
                 raise ValueError('Arrivée du personnage à cette destination non confirmée par la narration.')
-            _assert_playable_link_allows_move(trial, origin=str(origin or ''), destination=destination)
             from branch_demo.local_travel import validate_local_travel
             route = validate_local_travel(trial, str(origin or ''), destination)
+            if route is None:
+                _assert_playable_link_allows_move(trial, origin=str(origin or ''), destination=destination)
             if route is not None:
                 destination = route['destinationName']
                 if aid == actor_id:

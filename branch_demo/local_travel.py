@@ -118,11 +118,20 @@ def validate_local_travel(state, origin, destination):
         return None
     src=_resolve(places,origin)
     dst=_destination(places,sites,src,destination)
-    if src not in sites and dst not in sites:
-        return None
     if not src or not dst:
-        raise ValueError('Trajet local non établi : indiquez les lieux acceptés.')
-    route=_path(state,places,sites,src,dst)
+        if src in sites or dst in sites:
+            raise ValueError('Trajet local non établi : indiquez les lieux acceptés.')
+        return None
+    if src==dst:
+        return {'path':[src],'linkIds':[],'durationMinutes':0,
+                'destinationId':dst,'destinationName':places[dst]['name']}
+    src_anchor=(sites.get(src) or {}).get('anchorPlaceId',src)
+    dst_anchor=(sites.get(dst) or {}).get('anchorPlaceId',dst)
+    if src_anchor==dst_anchor:
+        route=_path(state,places,sites,src,dst)
+    else:
+        from branch_demo.regional_travel import regional_route
+        route=regional_route(world,state,src,dst)
     if route is None:
         raise ValueError('Passage local indisponible : aucun trajet validé entre ces lieux. Rejoignez d’abord le lieu parent si nécessaire.')
     return {**route,'destinationId':dst,'destinationName':places[dst]['name']}
@@ -141,7 +150,9 @@ def local_travel_context(state, actor_id, *, limit=12):
         return {}
     anchor=(sites.get(origin) or {}).get('anchorPlaceId',origin)
     local=[pid for pid,r in sites.items() if r['anchorPlaceId']==anchor]
-    if not local:
+    from branch_demo.regional_travel import regional_destinations
+    regional=regional_destinations(world,state,origin,limit=limit)
+    if not local and not regional:
         return {}
     options=[]
     for pid in [anchor,*local]:
@@ -153,4 +164,5 @@ def local_travel_context(state, actor_id, *, limit=12):
                         'path':route['path'] if route else []})
     return {'originId':origin,'originName':places[origin]['name'],
             'destinations':options[:max(1,min(24,int(limit)))],
-            'rule':'GM only. Only accessible routes authorize a local arrival; use exact names and actual duration. No movement of other players. Do not infer the presence or knowledge of any NPC from the parent population.'}
+            'regionalDestinations':regional,
+            'rule':'GM only. Only accessible routes authorize an arrival; local and regional paths use exact names and actual duration. No unlisted shortcut or transport entitlement. No movement of other players. Do not infer the presence or knowledge of any NPC from the parent population.'}
