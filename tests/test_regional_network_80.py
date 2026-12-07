@@ -30,7 +30,7 @@ def fresh_fixture():
              and not p.get('syntheticHierarchical')]
     assert len(anchors)>=2
     # Explicit, safe, authored-free spatial and physical facts for this bench.
-    shared=nodes[anchors[0]['id']]['parentSpatialId']
+    shared=world['worldHierarchy']['rootId']
     for p in world['places']:
         p['routes']=[]
     for n in nodes.values():
@@ -47,6 +47,7 @@ def fresh_fixture():
 def test_actual_preparation_includes_network_before_economy():
     world=prepared()
     assert world['regionalNetwork']['version']==VERSION
+    assert world['regionalNetwork']['routes'], 'Explicit terrestrial prepared world must gain at least one route'
     assert validate_regional_network(world)==[]
     assert world_readiness(world)['ready']
     assert world_content_fingerprint(world)==world_content_fingerprint(prepared())
@@ -110,11 +111,11 @@ def test_cross_parent_requires_exchange_dependency():
     nodes={n['entityId']:n for n in world['worldHierarchy']['nodes'] if n.get('entityId')}
     # A different existing hierarchy parent; keep just these two residents eligible.
     others=[n for n in world['worldHierarchy']['nodes'] if n.get('granularity')=='major_region'
-            and n['id']!=nodes[a['id']]['parentSpatialId']]
+            and n['id'] not in {nodes[a['id']]['parentSpatialId'],nodes[a['id']]['id'],nodes[b['id']]['id']}]
     if not others:
         # Construct the distinct-parent condition without mutating the canon
         # of any saved game; use an existing non-leaf node.
-        others=[n for n in world['worldHierarchy']['nodes'] if n['id']!=nodes[a['id']]['parentSpatialId']
+        others=[n for n in world['worldHierarchy']['nodes'] if n['id'] not in {nodes[a['id']]['parentSpatialId'],nodes[a['id']]['id'],nodes[b['id']]['id']}
                 and n.get('granularity') not in {'site','settlement','district','volume'}]
     assert others
     nodes[b['id']]['parentSpatialId']=others[0]['id']

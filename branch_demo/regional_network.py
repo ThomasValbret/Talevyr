@@ -39,8 +39,11 @@ def _safe(p,node):
     physical=node.get('physicalConstraints') or {}
     env=_norm(p.get('physicalEnvironment') or p.get('environment') or physical.get('environment'))
     terrain=_norm(p.get('terrain'))
+    hydro=p.get('hydrology')
+    if hydro and not isinstance(hydro,dict):
+        return False
     return (not p.get('authorProvided') and not p.get('syntheticHierarchical')
-            and not p.get('anchorPlaceId') and node.get('granularity') in {'settlement','site','district'}
+            and not p.get('anchorPlaceId') and node.get('granularity') in {'major_region','settlement','site','district'}
             and env in SAFE and (p.get('physicalEnvironment') or p.get('environment')
                                 or physical.get('source') in {'world_explicit','place_explicit'})
             and not physical.get('requiresSpecialAccess') and not physical.get('pressureDifferential')
@@ -48,7 +51,7 @@ def _safe(p,node):
             and not p.get('crossingInfrastructure') and not p.get('restrictedAccess')
             and p.get('accessible') is not False
             and not any(p.get(k) for k in ('pressureStatus','pressureDifferential','riverAccess','waterLevel'))
-            and (p.get('hydrology') or {}).get('present') is not True
+            and (hydro or {}).get('present') is not True
             and _norm(p.get('accessCondition')) in {'','ordinary','ordinary_passage','open','public','libre'})
 
 def _reserved(world,places,nodes):
@@ -114,6 +117,8 @@ def attach_regional_network(world,*,seed=0):
             if not basis:
                 continue
             minutes=_duration(doc,a,b,places[a],places[b],seed,basis)
+            if any(nodes[pid].get('granularity')=='major_region' for pid in (a,b)):
+                minutes*=3  # regional aggregate to regional aggregate, not a local street
             # Exchange dependency first, then larger settlements, then stable IDs.
             candidates.append((not bool(refs),-min(residents[a]['populationMagnitude'],
                                 residents[b]['populationMagnitude']),minutes,a,b,basis,refs))
