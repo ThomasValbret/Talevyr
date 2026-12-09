@@ -5097,6 +5097,18 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
         ],
     }
     if (state.get('meta') or {}).get('openingPresenceProtocol') == 'initial_positions_v1':
+        from branch_demo.opening_presence import canonical_world_position
+        bindings=[]
+        for p in frame.get('locations',[]):
+            try:
+                canonical=canonical_world_position(state,{'id':p['id'],'label':p['name']})
+            except ValueError:
+                continue
+            if canonical:
+                bindings.append({'frameLocationRef':{'id':p['id'],'label':p['name']},'worldLocationRef':canonical})
+        if bindings:
+            user['canonicalOpeningLocations']=bindings
+            user['hardConstraints'].append('Use a frameLocationRef from canonicalOpeningLocations for initialPositions; worldLocationRef identifies the same place in the travel graph, not a second destination.')
         user['requiredJsonShape']['initialPositions'] = [{'actorId': 'accepted actor ID', 'locationRef': {'id': 'accepted location ID', 'label': 'accepted location name'}}]
         user['presenceContract'] = {'actors': [{'id': a.get('id'), 'name': a.get('name'), 'currentLocation': a.get('currentLocation')} for bucket in ('humans', 'aiPlayers', 'npcs') for a in actors.get(bucket, [])], 'rule': 'Establish a coherent opening position for every human and AI player in initialPositions, using only accepted campaignFrame location IDs. Preserve an already established position. Characters may start separately; do not infer co-location from the scene. initialPositions is an actor-private structured proposal, not permission to disclose another character’s position. Public opening text must not reveal separated private positions or address absent characters as present. NPC positions may be supplied when not yet established.'}
     from branch_demo.launch_round import opening_instruction

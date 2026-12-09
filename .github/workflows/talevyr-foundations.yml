@@ -122,6 +122,9 @@ jobs:
       - name: Full generation integration and travel context regressions
         run: python -m pytest -q tests/test_full_generation_82.py
 
+      - name: Rich generation provider chain and sealed handoffs
+        run: python -m pytest -q tests/test_creative_chain_83.py
+
   browser-world-play:
     runs-on: ubuntu-latest
     timeout-minutes: 18
