@@ -25944,7 +25944,7 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
         )
         return fallback_text, 'engine_resolved_effect_fallback', default_ruling
     fallback_text = _minimum_continuity_text_from_state(state, anchor=continuity_anchor, failure_reason=fallback_reason)
-    if 'Passage indisponible' in str(fallback_reason or ''):
+    if any(reason in str(fallback_reason or '') for reason in ('Passage indisponible','Passage local indisponible','Étape de voyage hors de l’itinéraire')):
         fallback_text = (
             f"{fallback_reason} Votre personnage reste à sa position actuelle ; le passage fermé n’est pas traversé."
             if _is_french(state) else

@@ -14,6 +14,7 @@ WORLD_OPTIONS = {
     'era': ['ancient', 'medieval', 'early_modern', 'industrial', 'near_future', 'far_future'],
     'genre': ['realistic', 'fantasy', 'cyberpunk', 'steampunk', 'hard_science', 'science_fiction', 'grim_fantasy', 'transhuman_scifi', 'grim_scifi', 'mythos_horror', 'urban_gothic'],
     'magicLevel': ['none', 'low', 'medium', 'high'],
+    'physicalEnvironment': ['terrestrial', 'terrestrial_breathable', 'orbital_habitat'],
     'techLevel': ['stone', 'iron', 'powder', 'modern', 'hard_science', 'posthuman'],
     'tone': ['heroic', 'grim', 'mystic', 'paranoid', 'decadent', 'survival'],
     'horrorMode': ['none', 'uncanny', 'body', 'cosmic', 'psychological'],
@@ -533,7 +534,12 @@ def _world_documents(*, title: str, premise: str, player_facing_brief: str, pill
 def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
     payload = payload if isinstance(payload, dict) else {}
     from branch_demo.historical_dossier import requested, documented_studio_frame
+    physical = str(payload.get('physicalEnvironment') or '').strip()
+    if physical and physical not in WORLD_OPTIONS['physicalEnvironment']:
+        raise ValueError('Milieu physique du Studio non reconnu.')
     if requested(payload):
+        if physical:
+            raise ValueError('Le dossier historique fait autorité sur le milieu physique.')
         return documented_studio_frame(payload)
     raw_seed = payload.get('seed')
     if raw_seed is None or str(raw_seed).strip() == '':
@@ -768,6 +774,9 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
             for idx, r in enumerate(regions[:6])
         ],
     }
+    if physical:
+        _milieu_stub['milieuFacts'] = {'physicalEnvironment': physical, 'authorProvided': True,
+            'source':'author','fieldProvenance':{'physicalEnvironment':{'tier':'author','source':'author'}}}
     _milieu_sketch = build_milieu_sketch(_milieu_stub, seed=seed, language=language)
     milieu_bank = bank_for_physical_environment(
         str(_milieu_sketch.get('physicalEnvironment') or _milieu_sketch.get('kind') or '')
@@ -832,6 +841,10 @@ def generate_world_frame(payload: dict[str, Any] | None) -> dict[str, Any]:
         'worldFoundry': world_foundry,
         'namingLedger': naming.snapshot(),
     }
+    if physical:
+        # The choice is a game fact, not a genre hint. Preserve it in the
+        # exact preview, draft and accepted world preparation.
+        game['milieuFacts'] = deepcopy(_milieu_stub['milieuFacts'])
     record = build_inline_pack('world', {
         'id': str(payload.get('id') or f'user_world_{_sid(title)}'),
         'title': title,

@@ -412,7 +412,7 @@ def studio_preview(space:str,b:WorldDraftRequest,req:Request):
     s.throttle('studio:'+u['id'],20,60)
     historical='historicalDossier' in b.payload
     if b.previewId or len(json.dumps(b.payload))>(128000 if historical else 16000):raise HTTPException(422,'Paramètres invalides.')
-    allowed={'title','description','seed','genre','era','techLevel','magicLevel','tone','complexityLevel','horrorMode','secrecy','detailDepth','surpriseMode','coherenceBias','historicalDossier'}
+    allowed={'title','description','seed','genre','era','techLevel','magicLevel','tone','complexityLevel','horrorMode','secrecy','detailDepth','surpriseMode','coherenceBias','historicalDossier','physicalEnvironment'}
     if historical and not isinstance(b.payload['historicalDossier'],dict):raise HTTPException(422,'Dossier historique JSON invalide.')
     if set(b.payload)-allowed:raise HTTPException(422,'Paramètre non autorisé.')
     return checked(backend(space,'/__beta/world-preview','POST',{'payload':{**b.payload,'language':json.loads(u['preferences']).get('language','fr')}},context={'account':u['id'],'space':space}))

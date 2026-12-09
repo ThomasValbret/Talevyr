@@ -217,9 +217,11 @@ if __name__=='__main__':
                     a.locator('#world-preview [name=genre]').select_option('realistic')
                     a.locator('#world-preview [name=era]').select_option('industrial')
                     a.locator('#world-preview [name=complexityLevel]').select_option('medium')
+                    a.locator('#world-preview [name=physicalEnvironment]').select_option('terrestrial')
                     a.locator('#world-preview [name=seed]').fill('7373')
                     preview=click_request(a,'#world-preview button','/world-studio/preview')
                     assert preview['generationKind']=='procedural'
+                    assert preview['generated']['record']['game']['milieuFacts']['physicalEnvironment']=='terrestrial'
                     draft=click_request(a,'#world-draft','/world-studio/publish-draft')
                     assert draft['generated']==preview['generated']
                     check('studio_exact_preview',kind=preview['generationKind'])
@@ -238,6 +240,18 @@ if __name__=='__main__':
                     site_ids = {r['placeId'] for r in depth['sites']}
                     assert site_ids <= {p['id'] for p in doc['places']}
                     assert not site_ids.intersection(p['id'] for p in (doc.get('inhabitedRegion') or {}).get('places', []))
+                    assert doc['milieuFacts']['physicalEnvironment']=='terrestrial'
+                    assert doc['milieuFacts']['fieldProvenance']['physicalEnvironment']['tier']=='author'
+                    life=depth['siteLife']
+                    network=doc['regionalNetwork']
+                    assert {r['placeId'] for r in life['activities']}==site_ids
+                    assert len({r['characterId'] for r in life['routines']})==len(life['routines'])
+                    assert life['routines'], 'Explicit terrestrial world must prepare actual routines'
+                    assert network['routes'], 'Explicit terrestrial workshop must generate a regional connection'
+                    check('geography_and_life_prepared',activities=len(life['activities']),
+                          routines=len(life['routines']),regionalRoutes=len(network['routes']),
+                          economicAccounts=len(doc['economicModel']['accounts']),
+                          tradeLinks=len(doc['economicModel']['tradeLinks']))
                     published=click_request(a,'#world-publish','/world/publish')['record']['id']
                     assert published.startswith('user_worldv_')
                     aggregate=(doc.get('inhabitedRegion') or {}).get('aggregate') or {}
@@ -316,6 +330,7 @@ if __name__=='__main__':
                     wp=state['worldPrep']
                     assert wp['worldContentFingerprint']==reviewed['fingerprint']
                     assert wp['reusableWorld']['geographicDepth'] == depth
+                    assert wp['reusableWorld']['regionalNetwork'] == network
                     assert state['content']['world']['id']==published
                     assert state['config']['launchIntent']['gameTypes']==['investigation','social','exploration']
                     assert state['config']['launchIntent']['era']=='industrial'
@@ -347,7 +362,16 @@ assert ctx['rules']['actionSkills']['search']=='records'
 geo=ctx['geographicDepth']
 assert geo['storedSiteCount']==len(s['worldPrep']['reusableWorld']['geographicDepth']['sites'])
 assert geo['locations'] and all(p['id'] in {r['placeId'] for r in s['worldPrep']['reusableWorld']['geographicDepth']['sites']} for p in geo['locations'])
-print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'causalThreadsInRequest':len(req['causalThreads']),'geographicSitesStored':geo['storedSiteCount'],'geographicSitesInRequest':len(geo['locations'])}))
+world=s['worldPrep']['reusableWorld']
+assert geo['storedActivityCount']==len(world['geographicDepth']['siteLife']['activities'])
+assert geo['storedRoutineCount']==len(world['geographicDepth']['siteLife']['routines'])
+assert all('activity' in p for p in geo['locations'])
+assert geo['regionalNetwork']['storedRouteCount']==len(world['regionalNetwork']['routes'])
+assert geo['regionalNetwork']['routes']
+from qa.full_generation_82_probe import qualify
+travel=qualify(s)
+
+print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'causalThreadsInRequest':len(req['causalThreads']),'geographicSitesStored':geo['storedSiteCount'],'geographicSitesInRequest':len(geo['locations']),'activities':geo['storedActivityCount'],'routines':geo['storedRoutineCount'],'regionalRoutes':geo['regionalNetwork']['storedRouteCount'],'isolatedTravelProbe':travel}))
 """
                     probe=subprocess.run([sys.executable,'-c',code],input=json.dumps(state),text=True,capture_output=True,cwd=ROOT,env={**env,'DB_PATH':str(tmp/'probe.sqlite')},timeout=120)
                     assert probe.returncode==0,probe.stderr[-1200:]
@@ -428,6 +452,8 @@ print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'ca
                     assert loaded['history']==saved_state['history']
                     assert loaded['worldPrep']['worldContentFingerprint']==reviewed['fingerprint']
                     assert loaded['actors']['humans'][0]['rulesSheet']==saved_state['actors']['humans'][0]['rulesSheet']
+                    assert loaded['worldPrep']['reusableWorld']['regionalNetwork']==network
+                    assert loaded['worldPrep']['reusableWorld']['geographicDepth']['siteLife']==life
                     request(a,'GET',endpoint+'/view',status=409)
                     assert live(a,space,party)==new_sid and live(b,space,party)==new_sid
                     resumed_text='Je dis : « Reprenons notre discussion au sujet des ateliers. »'

@@ -395,7 +395,7 @@ def build_role_context(
                         break
                 # Local routes follow the speaker's established position, not a remote shared scene.
                 from branch_demo.local_travel import local_travel_context
-                travel = local_travel_context(state, str((actor or {}).get('id') or ''))
+                travel = local_travel_context(state, str((actor or {}).get('id') or ''), query=query)
                 if travel:
                     place_id = travel['originId']
                     scene_loc = travel['originName']
