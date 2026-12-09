@@ -185,3 +185,74 @@ def local_effect_allowed(state, actor_id, target_location_ref):
     if actor['id'] != target['id']:
         return False, 'material_actor_not_at_location'
     return True, ''
+
+
+def establish_procedural_opening(state):
+    """Explicit local opening assignment, not a read-time scene fallback.
+
+    Only the fresh, densified, procedural group opening is covered. Provider
+    openings retain their own validated positions, including separated PCs.
+    The accepted scene or scenario region provides the actual starting place.
+    """
+    from branch_demo.world_prep_contract import accepted_world_document, accepted_scenario_document
+    from branch_demo.local_travel import _index, _resolve
+    if (state.get('lobby') or {}).get('phase') == 'in_play' or int(state.get('turn') or 0)>0:
+        return False
+    if (state.get('config') or {}).get('gmMode') not in {'human_gm','human_facilitated','human_gm_ai_team','co_gm_ai_support'}:
+        return False
+    world=accepted_world_document(state) or {}
+    if not world.get('geographicDepth'):
+        return False
+    prepared=state.get('preparedScenario') or {}
+    if prepared.get('providerOpeningFrame'):
+        return False
+    players=[a for bucket in ('humans','aiPlayers') for a in (state.get('actors') or {}).get(bucket,[]) if a.get('id')]
+    if not players:
+        return False
+    places,_=_index(world)
+    scene=state.get('scene') or {}
+    scenario=accepted_scenario_document(state) or {}
+    frame=state.get('campaignFrame') or {}
+    framed=next((p for p in frame.get('locations',[]) if p.get('id')==frame.get('sceneLocationId')), {})
+    # Resolve exact references only. If the bootstrap label was provisional,
+    # select the first accepted scenario location as a new explicit framing.
+    candidates=[scene.get('location'), framed.get('name'), *(scenario.get('regionPlaceIds') or [])]
+    pid=next((p for value in candidates if (p:=_resolve(places,value))), '')
+    if not pid:
+        raise ValueError('Ouverture procédurale sans lieu canonique accepté.')
+    label=places[pid]['name']
+    assignments=[]
+    for actor in players:
+        existing=actor.get('currentLocation')
+        existing_id=actor.get('currentLocationId')
+        if existing or existing_id:
+            # Preserve established positions; do not overwrite separated PCs.
+            continue
+        assignments.append(actor)
+    if not assignments:
+        return False
+    # The procedural opening explicitly places unpositioned PCs in its group
+    # scene. It makes no claim about the presence of already-positioned PCs.
+    old=scene.get('location') or ''
+    scene.update(location=label,locationId=pid)
+    state['scene']=scene
+    for opening in (state.get('openingSceneFrame'),prepared.get('openingSceneFrame'),prepared.get('onboardingFrame')):
+        if isinstance(opening,dict):
+            opening['location']=label
+            text=opening.get('text') or ''
+            if old and text.startswith(old+'\n'):
+                text=label+text[len(old):]
+            opening['text']=text
+    for actor in assignments:
+        aid=actor['id']
+        actor.update(currentLocation=label,currentLocationId=pid)
+        append_canonical_event(state,kind='opening_presence_established',
+            source='procedural_opening_presence',canonicality='state_checkpoint',
+            actor_id=aid,visibility='actors',visible_actor_ids=[aid],
+            summary='La position initiale de ce personnage est établie par le cadrage procédural.',
+            facts=[{'key':f'actor.{aid}.location','value':label,'label':'Position du personnage',
+                    'visibility':'actors','visibleActorIds':[aid]}],
+            details={'actorId':aid,'locationRef':{'id':pid,'label':label},'protocol':PROTOCOL})
+    state['proceduralOpeningPresence']={'placeId':pid,'actorIds':[a['id'] for a in assignments],
+                                       'source':'accepted_procedural_group_opening'}
+    return True

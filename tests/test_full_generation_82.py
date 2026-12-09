@@ -46,3 +46,23 @@ def test_requested_destination_not_crowded_out_and_local_waypoints_named():
     local=local_travel_context(state,'alice',limit=1,query='Je me rends à '+a['name']+'.')
     assert local['destinations'][0]['id']==a['id']
     assert local['destinations'][0]['waypoints'][0]['id']==site['parentPlaceId']
+
+
+def test_procedural_opening_establishes_private_positions_once():
+    from branch_demo.opening_presence import establish_procedural_opening
+    world=prepared()
+    place=next(p for p in world['places'] if p['id']==world['geographicDepth']['sites'][0]['anchorPlaceId'])
+    state={'config':{'gmMode':'human_gm'},'lobby':{'phase':'ready_check'},
+           'scene':{'location':place['name']},
+           'actors':{'humans':[{'id':'a'},{'id':'b','currentLocation':'Other place'}],'aiPlayers':[],'npcs':[]},
+           'worldPrep':{'reusableWorld':deepcopy(world),'acceptedWorld':deepcopy(world)}}
+    assert establish_procedural_opening(state)
+    assert state['actors']['humans'][0]['currentLocationId']==place['id']
+    assert state['actors']['humans'][1]['currentLocation']=='Other place'
+    events=state['canonicalTimeline']['events']
+    assert len([e for e in events if e['kind']=='opening_presence_established'])==1
+    assert not establish_procedural_opening(state)
+    state['lobby']['phase']='in_play'
+    state['actors']['humans'].append({'id':'late'})
+    assert not establish_procedural_opening(state)
+    assert 'currentLocation' not in state['actors']['humans'][-1]

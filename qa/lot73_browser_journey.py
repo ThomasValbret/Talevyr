@@ -339,6 +339,10 @@ if __name__=='__main__':
                     assert state['config']['sessionDurationMinutes']==90
                     assert wp.get('acceptedScenario')
                     humans=state['actors']['humans']
+                    accepted_places={p['id']:p['name'] for p in doc['places']}
+                    assert all(p.get('currentLocationId') in accepted_places and
+                               p.get('currentLocation')==accepted_places[p['currentLocationId']] for p in humans)
+                    check('canonical_opening_positions',players=len(humans),source='procedural_opening')
                     assert len(humans)==2 and len({x['id'] for x in humans})==2
                     for actor in humans:
                         assert actor['level']==2 and actor['characterBuild']['roleId']=='unclassed'

@@ -12804,6 +12804,10 @@ def advance_lobby_phase(session_id: str, *, manager_code: str, phase: str) -> di
                 raise ValueError('Ouverture en attente : ' + ' ; '.join(world_blockers) + '.')
     if phase in {'world_vote', 'rules_vote', 'character_build'} and phase != str((state.get('lobby') or {}).get('phase')):
         state.setdefault('lobby', {})['ready'] = {}
+    if phase == 'in_play':
+        from branch_demo.opening_presence import establish_procedural_opening
+        if establish_procedural_opening(state):
+            _replace_opening_scene_history_event(state, state.get('openingSceneFrame') or {})
     _set_lobby_phase(state, phase)
     if phase == 'in_play':
         _resolve_lobby_character_votes(state)
