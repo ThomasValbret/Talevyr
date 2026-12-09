@@ -39,6 +39,50 @@ def customize_pack(pack, customization):
     raw['game']=game
     return build_inline_pack('ruleset',raw,fallback_id=pack.id,fallback_title=pack.title)
 
+def world_authority(state, world):
+    """Distinguish selected inputs from accepted backstage facts."""
+    snapshot=(((state.get('content') or {}).get('world') or {}).get('gameSnapshot') or {})
+    frame=snapshot.get('frame') or {}
+    physical=(world.get('milieuFacts') or {}) if world else (snapshot.get('milieuFacts') or {})
+    choices=world.get('constraints') or frame
+    result={'stage':'accepted_world' if world else 'selected_pack',
+            'choices':{k:deepcopy(choices[k]) for k in ('genre','era','techLevel','magicLevel','tone','secrecy','extent','complexityLevel') if k in choices}}
+    if physical.get('physicalEnvironment'):
+        prov=(physical.get('fieldProvenance') or {}).get('physicalEnvironment') or {}
+        result['physicalEnvironment']={'value':physical['physicalEnvironment'],
+            'tier':prov.get('tier') or ('author' if physical.get('authorProvided') else 'unspecified'),
+            'source':prov.get('source') or physical.get('source')}
+    if not world:
+        result['startingLocations']=[str(x)[:160] for x in snapshot.get('startingLocations',[])[:12] if isinstance(x,str)]
+        result['rule']='Selected pack and explicit author facts constrain the proposal; no world seal exists yet. Do not infer physical facts from genre.'
+        return result
+    store=state.get('worldPrep') or {}
+    result.update(worldId=world.get('worldId'),worldVersionId=store.get('worldVersionId'),
+                  baselineFingerprint=store.get('worldContentFingerprint'))
+    def select(rows, fields, limit=8):
+        rows=[r for r in rows if isinstance(r,dict)]
+        rows.sort(key=lambda r:(not str(r.get('source') or '').startswith('provider_'),str(r.get('id') or '')))
+        return [{k:(r[k][:320] if isinstance(r[k],str) else deepcopy(r[k]))
+                 for k in fields if k in r} for r in rows[:limit]]
+    result['institutions']=select(world.get('institutions',[]),('id','name','placeId','agenda','summary','source'))
+    # Studio timeline rows use text; accepted foundry beats use label.
+    # Normalize only the prompt projection, preserving the sealed document.
+    history=[]
+    for entry in ((world.get('categories') or {}).get('history') or {}).get('entries',[]):
+        row=entry if isinstance(entry,dict) else {'label':entry} if isinstance(entry,str) else {}
+        label=next((row[k].strip() for k in ('label','text','title','name')
+                    if isinstance(row.get(k),str) and row[k].strip()),None)
+        if label:
+            history.append({**row,'label':label})
+    result['history']=select(history,('id','label','kind','age','impact','source'))
+    result['pressures']=select((world.get('presentState') or {}).get('pressures',[]),('id','text','source'))
+    critique=(world.get('creativeProvenance') or {}).get('creativeCritique') or {}
+    if critique.get('revisedSummary'):
+        result['critiqueSummary']=str(critique['revisedSummary'])[:600]
+    result['rule']='Accepted backstage facts and pressures, not actor knowledge or executed events. Baseline fingerprint identifies the seal; current overlays may differ.'
+    return result
+
+
 def generation_context(state):
     """The same accepted catalog and pack snapshot used by mechanical execution.
 
@@ -62,6 +106,7 @@ def generation_context(state):
     focus = [scene.get('locationId'), scene.get('location'), *(scenario.get('regionPlaceIds') or [])]
     depth = context_for_depth(world, focus_ids=focus, limit=12)
     return {'version':'generation_handoff_v1','activities':activities(state),
+            'worldAuthority':world_authority(state,world),
             **({'geographicDepth': depth} if depth else {}),
             'campaignMode':cfg.get('campaignMode','autonomous_scenario'),
             'durationMinutes':cfg.get('sessionDurationMinutes'),

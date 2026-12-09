@@ -88,6 +88,20 @@ def actor_place_ref(state, actor_id):
     return {'id': location_id(value), 'label': value.strip()}
 
 
+def canonical_world_position(state, ref):
+    """Bridge the legacy campaign-frame reference to the accepted place ID."""
+    from branch_demo.world_prep_contract import accepted_world_document
+    from branch_demo.local_travel import _index, _resolve as world_resolve
+    world=accepted_world_document(state) or {}
+    if not world.get('geographicDepth'):
+        return None
+    places,_=_index(world)
+    pid=world_resolve(places,ref['label'])
+    if not pid:
+        raise ValueError('Présence initiale hors de la géographie canonique acceptée.')
+    return {'id':pid,'label':places[pid]['name']}
+
+
 def validate_initial_positions(state, provider_opening):
     """Validate the complete proposal before applying any opening mutation.
 
@@ -124,6 +138,7 @@ def validate_initial_positions(state, provider_opening):
         resolved = _resolve(state, ref)
         if resolved is None:
             raise ValueError('Présence initiale invalide : nom ou alias de lieu non accepté.')
+        canonical_world_position(state, resolved)  # fail before any batch mutation
         previous = actor_place_ref(state, aid)
         if previous is not None and previous['id'] != resolved['id']:
             raise ValueError('Présence initiale contradictoire : conservez la position déjà établie du personnage.')
@@ -147,11 +162,16 @@ def apply_initial_positions(state, validated):
     # Revalidation prevents a validation/use gap and guarantees no partial batch.
     rows = validate_initial_positions(state, {'initialPositions': deepcopy(validated)})
     actors = _actors(state)
+    canonical = {r['actorId']:canonical_world_position(state,r['locationRef']) for r in rows}
     applied, events = [], []
     for row in rows:
         aid, ref = row['actorId'], row['locationRef']
         key = f'actor.{aid}.location'
         fact = (((state.get('canonicalFacts') or {}).get('facts') or {}).get(key) or {})
+        place=canonical[aid]
+        if place:
+            # Preserve the frame label; travel uses the corresponding world ID.
+            actors[aid]['currentLocationId']=place['id']
         if actors[aid].get('currentLocation') == ref['label'] and fact.get('value') == ref['label']:
             continue
         actors[aid]['currentLocation'] = ref['label']
@@ -161,7 +181,8 @@ def apply_initial_positions(state, validated):
             visible_actor_ids=[aid], summary='La position initiale de ce personnage est établie par l’ouverture validée.',
             facts=[{'key': key, 'value': ref['label'], 'label': 'Position du personnage',
                     'visibility': 'actors', 'visibleActorIds': [aid]}],
-            details={'actorId': aid, 'locationRef': deepcopy(ref), 'protocol': PROTOCOL})
+            details={'actorId': aid, 'locationRef': deepcopy(ref), 'protocol': PROTOCOL,
+                     **({'worldLocationRef':place} if place else {})})
         applied.append(aid)
         events.append(event['id'])
     return {'appliedActorIds': applied, 'eventIds': events}
