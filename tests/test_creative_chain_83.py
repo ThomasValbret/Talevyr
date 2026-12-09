@@ -76,7 +76,9 @@ def test_rich_creation_chain(tmp_path,monkeypatch):
                     assert req['providerScenarioPlan']['summary']==PLAN
                     assert req['causalHandoff']['openSituation']['premise']==PLAN
                     npc=req['currentNpcs'][0]
-                    payload={'npcUpdates':[{'id':npc['id'],'name':npc['name'],'hook':CAST,'agenda':'Expliquer les usages.'}],
+                    payload={'npcUpdates':[{'id':n['id'],'name':n['name'],'hook':CAST,
+                         'agenda':'Expliquer les usages.','secret':'Secret84_'+n['id']+'_END'}
+                         for n in req['currentNpcs']],
                              'castNotes':[CAST],'memorySeeds':['Le registre peut être consulté.']}
                 elif task=='opening_frame':
                     assert req['providerScenarioPlan']['summary']==PLAN
@@ -103,6 +105,7 @@ def test_rich_creation_chain(tmp_path,monkeypatch):
         'provider':'ollama','model':'scripted-83','providerValidationOk':True,
         'generationCostPolicy':{'profile':'rich'},'language':'fr','seed':75,
         'managerCode':'MJ83','joinCode':'JOIN83','asyncPreparationSpeed':'visible',
+        'waitForPlayers':False,'clarificationPolicy':{'enabled':False},
         'embeddingPlan':{'enabled':False,'retrievalMode':'poor_grep','topK':4}})
     sid=created['sessionId']
     for _ in range(24):
@@ -131,6 +134,77 @@ def test_rich_creation_chain(tmp_path,monkeypatch):
     count=len(calls)
     engine.advance_async_preparation_for_session(sid,execute_ready=True)
     assert len(calls)==count
+    _qualify_live_play(engine, sid, monkeypatch, seals[0], calls)
+
+
+def _qualify_live_play(engine, sid, monkeypatch, seal, preparation_calls):
+    """Continue the exact prepared game through native actions and save/load."""
+    from branch_demo.table_round import hearers
+    from branch_demo.world_campaign_layers import reusable_world_document, world_content_fingerprint
+    from branch_demo.world_prep_contract import accepted_scenario_document
+    from branch_demo.role_context import build_role_context, format_role_context_for_prompt
+    engine.advance_lobby_phase(sid,manager_code='MJ83',phase='ready_check')
+    engine.advance_lobby_phase(sid,manager_code='MJ83',phase='in_play')
+    state=engine._load_session_state(sid)
+    assert state['lobby']['phase']=='in_play'
+    player=state['actors']['humans'][0]
+    pid=player['id']
+    local=set(hearers(state,pid))
+    candidates=[n for n in state['actors']['npcs'] if n['id'] in local and n.get('providerNpcHook')==CAST]
+    assert candidates, {'player':(player.get('currentLocationId'),player.get('currentLocation')),
+                        'cast':[(n.get('id'),n.get('currentLocationId'),n.get('currentLocation'))
+                                for n in state['actors']['npcs'] if n.get('providerNpcHook')==CAST],
+                        'hearers':sorted(local)}
+    npc=candidates[0]
+    nid=npc['id']
+    other_secrets=[n['providerSecret'] for n in state['actors']['npcs']
+                   if n['id']!=nid and n.get('providerSecret','').startswith('Secret84_')]
+    assert other_secrets
+    prompts=[]
+    gm_reply='Le registre commun a été créé après une longue grève. Les artisans vous laissent découvrir leurs activités sans imposer de mission.'
+    npc_reply='Je peux vous expliquer les usages du registre, sans vous demander de prendre parti.'
+    resumed_reply='Le registre reste disponible à la consultation. Vous êtes libre de poursuivre votre visite.'
+    def live_response(state, *, role, cfg, system_prompt, user_prompt, **kwargs):
+        prompts.append((role,user_prompt))
+        if role=='gm_presenter':
+            assert FACTION in user_prompt and HISTORY in user_prompt and HOOK in user_prompt
+            assert PLAN in user_prompt and seal in user_prompt
+            return {'text':gm_reply}
+        assert role=='npc_director',role
+        assert CAST in user_prompt and 'Expliquer les usages.' in user_prompt
+        assert npc['providerSecret'] in user_prompt
+        assert all(secret not in user_prompt for secret in other_secrets)
+        assert 'Accepted world authority (GM backstage' not in user_prompt
+        number=sum(r=='npc_director' for r,_ in prompts)
+        # Force the normal response validator to exercise the retry prompt.
+        return {'text': '' if number==1 else npc_reply if number==2 else resumed_reply}
+    monkeypatch.setattr(engine,'_call_provider_with_runtime_cfg',live_response)
+    def utterance(session,text,target=''):
+        payload={'actorId':pid,'text':text,'expressionClass':'roleplay_utterance'}
+        if target:payload['addressedToActorId']=target
+        result=engine.submit_action(session,payload)['state']
+        assert result['lastResolution']['phase']=='utterance',result['lastResolution']
+        return result
+    state=utterance(sid,'Je regarde autour de moi. Quelle est la situation ?')
+    assert any(gm_reply in h.get('text','') for h in state['history'])
+    state=utterance(sid,'Bonjour, comment fonctionnent vos ateliers ?',nid)
+    assert any(npc_reply in h.get('text','') and h.get('type')=='npc' for h in state['history'])
+    assert [r for r,_ in prompts]==['gm_presenter','npc_director','npc_director']
+    assert any(e.get('kind')=='character_reply' and npc_reply in e.get('summary','')
+               for e in state['canonicalTimeline']['events'])
+    engine.save_game_session(sid,slot_name='creative84')
+    resumed=engine.load_game_slot(sid,slot_name='creative84')
+    rsid=resumed['sessionId']
+    restored=resumed['state']
+    assert world_content_fingerprint(reusable_world_document(restored))==seal
+    assert accepted_scenario_document(restored)['openSituation']['premise']==PLAN
+    assert any(npc_reply in h.get('text','') for h in restored['history'])
+    state=utterance(rsid,'Merci. Puis-je continuer ma visite ?',nid)
+    assert any(resumed_reply in h.get('text','') for h in state['history'])
+    assert world_content_fingerprint(reusable_world_document(state))==seal
+    assert len(preparation_calls)==5
+    assert [r for r,_ in prompts]==['gm_presenter','npc_director','npc_director','npc_director']
+
 
 def test_invalid_opening_place_does_not_apply_partial_batch():
     from test_geographic_depth_75 import prepared
@@ -163,3 +237,20 @@ def test_world_authority_preserves_mixed_history_formats_without_mutation():
     assert rows[0]['id']=='hist-1' and rows[0]['source']=='provider_world_foundry'
     assert rows[1]['age']=='old era' and rows[1]['impact']=='law'
     assert world==before
+
+
+def test_creative_prompt_serializes_without_conditional_imports():
+    from branch_demo.role_context import format_role_context_for_prompt
+    gm = format_role_context_for_prompt({
+        'role': 'gm_presenter',
+        'creativeWorldAuthority': {'history': [{'label': HISTORY}]},
+        'creativeOpenSituation': {'premise': PLAN},
+    })
+    assert HISTORY in gm and PLAN in gm
+    npc = format_role_context_for_prompt({
+        'role': 'npc_director',
+        'ownCreativeCast': {'providerNpcHook': CAST},
+        'historicalActorGuard': {'era': 'contemporary'},
+    })
+    assert CAST in npc and 'contemporary' in npc
+    assert HISTORY not in npc and PLAN not in npc

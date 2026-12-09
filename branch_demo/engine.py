@@ -15172,9 +15172,9 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
             "Answer the actual latest question, using the known facts above. Do not repeat your earlier answer verbatim or add a new obstacle just to prolong the conversation. "
             "Return at most 60 words of spoken dialogue; a brief question is allowed when needed. No narration, no stage directions, no JSON."
         )
-        npc_retry = npc_prompt + '\nReturn only one short spoken line in character.'
         responder_ctx = build_role_context(state, role=responder_role, actor=responder, query=text, counterpart_actor_id=str((actor or {}).get('id') or ''))
         npc_prompt += '\n' + format_role_context_for_prompt(responder_ctx)
+        npc_retry = npc_prompt + '\nReturn only one short spoken line in character.'
         npc_system = _actor_specific_prompt_kit(state, responder, role=responder_role) or role_system_prompt(state, responder_role, actor=responder) or system_prompt
         npc_result = _role_conversation_line_if_available(state, role=responder_role, system_prompt=npc_system, user_prompt=npc_prompt, retry_prompt=npc_retry + '\nGive a fresh answer grounded in this exchange; do not copy a prior reply.', previous_lines=previous_lines)
         from branch_demo.invocation_trace import record_invocation
@@ -25768,7 +25768,8 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
             final_prompt += '\nRespond as the GM. Frame the scene and consequences; do not invent full dialogue for NPCs or companions who can answer under router_if_room.'
         from branch_demo.role_context import role_system_prompt, build_role_context, format_role_context_for_prompt
         system_prompt = role_system_prompt(state, 'gm_presenter') or system_prompt
-        final_prompt += '\n' + format_role_context_for_prompt(build_role_context(state, role='gm_presenter', actor=actor, query=action_text, include_gm_secrets=True))
+        gm_role_ctx = build_role_context(state, role='gm_presenter', actor=actor, query=action_text, include_gm_secrets=True)
+        final_prompt += '\n' + format_role_context_for_prompt(gm_role_ctx)
         from branch_demo.play_contracts import narrative_contract
         final_prompt += narrative_contract(state, resolution)
         from branch_demo.state_changes import instruction, apply_changes
@@ -25794,7 +25795,7 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
             actor_name=actor_name,
             routing_policy={'gmTurnPipeline': str(behavior_policy.get('gmTurnPipeline') or 'direct'), 'npcDirectSpeech': npc_direct},
             context_builder='role_context.build_role_context',
-            context_sources=['scene.public', 'preparedScenario', 'gmPrepRuntime'],
+            context_sources=list(gm_role_ctx.get('sources') or []),
             provider=str(gm_result.get('provider') or ''),
             model=str(gm_result.get('model') or ''),
             attempt_status='ok' if gm_result.get('ok') else str(gm_result.get('reason') or 'failed'),

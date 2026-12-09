@@ -122,7 +122,7 @@ jobs:
       - name: Full generation integration and travel context regressions
         run: python -m pytest -q tests/test_full_generation_82.py
 
-      - name: Rich generation provider chain and sealed handoffs
+      - name: Rich generation provider chain, live dialogue and restored canon
         run: python -m pytest -q tests/test_creative_chain_83.py
 
   browser-world-play:
