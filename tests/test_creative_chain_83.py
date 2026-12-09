@@ -232,3 +232,20 @@ def test_world_authority_preserves_mixed_history_formats_without_mutation():
     assert rows[0]['id']=='hist-1' and rows[0]['source']=='provider_world_foundry'
     assert rows[1]['age']=='old era' and rows[1]['impact']=='law'
     assert world==before
+
+
+def test_creative_prompt_serializes_without_conditional_imports():
+    from branch_demo.role_context import format_role_context_for_prompt
+    gm = format_role_context_for_prompt({
+        'role': 'gm_presenter',
+        'creativeWorldAuthority': {'history': [{'label': HISTORY}]},
+        'creativeOpenSituation': {'premise': PLAN},
+    })
+    assert HISTORY in gm and PLAN in gm
+    npc = format_role_context_for_prompt({
+        'role': 'npc_director',
+        'ownCreativeCast': {'providerNpcHook': CAST},
+        'historicalActorGuard': {'era': 'contemporary'},
+    })
+    assert CAST in npc and 'contemporary' in npc
+    assert HISTORY not in npc and PLAN not in npc

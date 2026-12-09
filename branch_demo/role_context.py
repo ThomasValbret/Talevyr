@@ -763,12 +763,10 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             f"promises={camp.get('promiseCount') or 0}"
         )
     if packet.get('npcDutyDecisions'):
-        import json
         lines.append('GM-only background decisions: distinguish deferred intentions from applied effects; expose only observable consequences.')
         for decision in packet['npcDutyDecisions']:
             lines.append(json.dumps(decision, ensure_ascii=False, default=str)[:900])
     if packet.get('campaignCommitments'):
-        import json
         lines.append(
             'Commitment ledger: distinguish the original terms, the party who promised, '
             'conditions and actual execution. Recall existing terms without asking for '
@@ -790,7 +788,6 @@ def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
             lines.append(f"Population fact: {fact}")
     facts = packet.get('relevantWorldFacts') or {}
     if packet.get('role') == 'gm_presenter':
-        import json
         for kind in ('places', 'characters'):
             for row in facts.get(kind) or []:
                 lines.append('Relevant canonical ' + kind + ': ' + json.dumps(row, ensure_ascii=False, default=str)[:1200])
