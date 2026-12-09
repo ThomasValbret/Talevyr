@@ -77,7 +77,7 @@ def test_rich_creation_chain(tmp_path,monkeypatch):
                     assert req['causalHandoff']['openSituation']['premise']==PLAN
                     npc=req['currentNpcs'][0]
                     payload={'npcUpdates':[{'id':n['id'],'name':n['name'],'hook':CAST,
-                         'agenda':'Expliquer les usages.','secret':'Secret84_'+n['id']}
+                         'agenda':'Expliquer les usages.','secret':'Secret84_'+n['id']+'_END'}
                          for n in req['currentNpcs']],
                              'castNotes':[CAST],'memorySeeds':['Le registre peut être consulté.']}
                 elif task=='opening_frame':
@@ -150,7 +150,12 @@ def _qualify_live_play(engine, sid, monkeypatch, seal, preparation_calls):
     player=state['actors']['humans'][0]
     pid=player['id']
     local=set(hearers(state,pid))
-    npc=next(n for n in state['actors']['npcs'] if n['id'] in local and n.get('providerNpcHook')==CAST)
+    candidates=[n for n in state['actors']['npcs'] if n['id'] in local and n.get('providerNpcHook')==CAST]
+    assert candidates, {'player':(player.get('currentLocationId'),player.get('currentLocation')),
+                        'cast':[(n.get('id'),n.get('currentLocationId'),n.get('currentLocation'))
+                                for n in state['actors']['npcs'] if n.get('providerNpcHook')==CAST],
+                        'hearers':sorted(local)}
+    npc=candidates[0]
     nid=npc['id']
     other_secrets=[n['providerSecret'] for n in state['actors']['npcs']
                    if n['id']!=nid and n.get('providerSecret','').startswith('Secret84_')]

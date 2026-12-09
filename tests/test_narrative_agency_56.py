@@ -65,3 +65,20 @@ def test_hearers_resolve_legacy_location_name_without_remote_listener(monkeypatc
     assert set(table_round.hearers(state, 'p1')) == {'p1', 'npc1'}
     assert table_round.hearers(state, 'p2') == ['p2']
     assert table_round.hearers(state, 'unknown') == []
+
+
+def test_hearers_bridge_legacy_slug_to_accepted_place_without_overriding_real_id(monkeypatch):
+    actors = [{'id':'p1','currentLocationId':'loc-a','currentLocation':'Atelier'},
+              {'id':'npc1','currentLocationId':'atelier','currentLocation':'Atelier'},
+              {'id':'npc2','currentLocationId':'loc-b','currentLocation':'Atelier'},
+              {'id':'npc3','currentLocationId':'jardin','currentLocation':'Jardin'}]
+    state={'actors':{'humans':actors[:1],'npcs':actors[1:]},
+           'scene':{'location':'Atelier','locationId':'atelier'},
+           'worldPrep':{'acceptedWorld':{'places':[
+               {'id':'loc-a','name':'Atelier'}, {'id':'loc-b','name':'Jardin'}]}}}
+    monkeypatch.setattr(table_round,'api',lambda:SimpleNamespace(
+        _get_actor_by_id=lambda _s,aid:next((a for a in actors if a['id']==aid),None)))
+    before=deepcopy(state)
+    assert set(table_round.hearers(state,'p1'))=={'p1','npc1'}
+    assert set(table_round.hearers(state,'npc3'))=={'npc2','npc3'}
+    assert state==before

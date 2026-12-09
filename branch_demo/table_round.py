@@ -369,14 +369,24 @@ def _actor_locus(state, actor):
     """Use canonical IDs when available, resolving legacy display names."""
     scene = state.get('scene') or {}
     actor = actor or {}
-    raw = str(actor.get('currentLocationId') or actor.get('currentLocation') or
-              scene.get('locationId') or scene.get('location') or '')
+    from branch_demo.world_continuity import location_id
+    actor_id = str(actor.get('currentLocationId') or '')
+    actor_name = str(actor.get('currentLocation') or '')
+    raw = actor_id or actor_name or str(scene.get('locationId') or scene.get('location') or '')
+    label = actor_name if actor_id or actor_name else str(scene.get('location') or '')
     world = (state.get('worldPrep') or {}).get('acceptedWorld') or {}
-    for place in world.get('places') or []:
-        if isinstance(place, dict) and raw.casefold() in {
-            str(place.get('id') or '').casefold(), str(place.get('name') or '').casefold()
-        } and raw:
-            return str(place.get('id') or raw)
+    places = [p for p in world.get('places') or [] if isinstance(p, dict) and p.get('id')]
+    # An actual accepted ID outranks a stale display label. Legacy world
+    # continuity IDs are name slugs, not the IDs of the travel graph.
+    if raw and any(raw == str(p['id']) for p in places):
+        return raw
+    candidates = [p for p in places if raw and raw.casefold() == str(p.get('name') or '').casefold()]
+    if not candidates and label and raw == location_id(label):
+        candidates = [p for p in places if label.casefold() == str(p.get('name') or '').casefold()]
+    if len(candidates) == 1:
+        return str(candidates[0]['id'])
+    if len(candidates) > 1:
+        return ''
     if raw == str(scene.get('location') or '') and scene.get('locationId'):
         return str(scene['locationId'])
     return raw
