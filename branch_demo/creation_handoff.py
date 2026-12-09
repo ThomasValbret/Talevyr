@@ -65,7 +65,16 @@ def world_authority(state, world):
         return [{k:(r[k][:320] if isinstance(r[k],str) else deepcopy(r[k]))
                  for k in fields if k in r} for r in rows[:limit]]
     result['institutions']=select(world.get('institutions',[]),('id','name','placeId','agenda','summary','source'))
-    result['history']=select(((world.get('categories') or {}).get('history') or {}).get('entries',[]),('id','label','source'))
+    # Studio timeline rows use text; accepted foundry beats use label.
+    # Normalize only the prompt projection, preserving the sealed document.
+    history=[]
+    for entry in ((world.get('categories') or {}).get('history') or {}).get('entries',[]):
+        row=entry if isinstance(entry,dict) else {'label':entry} if isinstance(entry,str) else {}
+        label=next((row[k].strip() for k in ('label','text','title','name')
+                    if isinstance(row.get(k),str) and row[k].strip()),None)
+        if label:
+            history.append({**row,'label':label})
+    result['history']=select(history,('id','label','kind','age','impact','source'))
     result['pressures']=select((world.get('presentState') or {}).get('pressures',[]),('id','text','source'))
     critique=(world.get('creativeProvenance') or {}).get('creativeCritique') or {}
     if critique.get('revisedSummary'):

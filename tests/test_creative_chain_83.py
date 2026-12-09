@@ -147,3 +147,19 @@ def test_invalid_opening_place_does_not_apply_partial_batch():
         apply_initial_positions(state,[{'actorId':'a','locationRef':{'id':'frame-a'}},
                                        {'actorId':'b','locationRef':{'id':'frame-b'}}])
     assert state==before
+
+
+def test_world_authority_preserves_mixed_history_formats_without_mutation():
+    from branch_demo.creation_handoff import world_authority
+    world={'worldId':'world','categories':{'history':{'entries':[
+        {'kind':'founding','age':'old era','text':'Studio founding','impact':'law'},
+        {'id':'hist-1','label':'Foundry event','source':'provider_world_foundry'},
+        'Legacy event',
+        {'id':'empty'},
+    ]}}}
+    before=deepcopy(world)
+    rows=world_authority({},world)['history']
+    assert [row['label'] for row in rows]==['Foundry event','Studio founding','Legacy event']
+    assert rows[0]['id']=='hist-1' and rows[0]['source']=='provider_world_foundry'
+    assert rows[1]['age']=='old era' and rows[1]['impact']=='law'
+    assert world==before
