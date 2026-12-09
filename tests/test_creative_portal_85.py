@@ -198,6 +198,9 @@ def test_rich_portal_commitment_and_restore(funded,monkeypatch):
     loss['armed']=True
     accepted=contribute(c,h,alice_id,sid,'creative85-offer',OFFER)
     assert not loss['armed']
+    assert 'reçu natif' in accepted['reason'],accepted
+    native_ack=contribution_receipt_snapshot(sid,accepted['nativeCommandId'],alice_id,people[0][2])
+    assert native_ack['commandStatus']=='completed'
     assert bob.get(pb+'/contributions/creative85-offer').status_code==404
     state=engine._load_session_state(sid)
     fact=state['canonicalFacts']['facts'][KEY]['value']

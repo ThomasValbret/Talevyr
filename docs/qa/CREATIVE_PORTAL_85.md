@@ -22,3 +22,8 @@ Le nouveau test ne démontre ni la qualité littéraire, ni le transport financ�
 ni un parcours Chromium riche complet. Qualification CI requise.
 
 Aucun déploiement, aucune fusion automatique.
+
+Ordre de fusion : #84 puis #85. La PR #85 cible main pour déclencher la CI
+existante, dont le filtre exclut les branches intermédiaires. Le reçu natif
+autorisé doit être achevé, et le reçu du portail doit identifier la récupération
+sans nouvel envoi.
