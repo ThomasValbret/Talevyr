@@ -74,6 +74,10 @@ def qualify(j,browser,a,space,second):
     form.locator('select[name=characterProvisionMode]:enabled').select_option('rules_explicit')
     form.locator('select[name=openingStyle]:enabled').select_option('social')
     form.locator('[name=seed]').fill('7374')
+    # confirm() explicitly selects unclassed; request that rules contract in
+    # the actual creation form, as in the procedural Chromium journey.
+    customization={'characterOptions':{'classless':True,'skills':[{'id':'records','name':'Archives','stat':'wits'}],'actionSkills':{'search':'records'}}}
+    form.locator('[name=ruleCustomization]').fill(json.dumps(customization))
     party=j.click_request(a,'#party button[type=submit], #party > button:not([type])','/parties')['id']
     pb='/api/beta/spaces/'+space+'/parties/'+party
     invitation=j.click_request(a,'#invite','/invitations')['code']
@@ -93,6 +97,10 @@ def qualify(j,browser,a,space,second):
     sid=j.live(a,space,party);assert j.live(b,space,party)==sid
     _,state=j.native_state(space,party)
     wp=state['worldPrep']
+    assert len(state['actors']['humans'])==2
+    for actor in state['actors']['humans']:
+        assert actor['characterBuild']['roleId']=='unclassed'
+        assert actor['rulesSheet']['actionSkills']['search']=='records'
     assert wp['worldContentFingerprint']==seal
     assert wp['acceptedScenario']['openSituation']['premise']==PLAN
     assert any(n.get('providerNpcHook')==CAST for n in state['actors']['npcs'])
