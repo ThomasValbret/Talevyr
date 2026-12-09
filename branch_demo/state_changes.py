@@ -444,7 +444,7 @@ def instruction(state, actor_id, action_text):
     roster = [{'id': a['id'], 'name': a.get('name'), 'location': a.get('currentLocation'),
                'inventory': a.get('inventory', [])} for a in actors(state).values()]
     from branch_demo.local_travel import local_travel_context
-    travel = local_travel_context(state, actor_id)
+    travel = local_travel_context(state, actor_id, query=action_text)
     travel_frame = ('\nLOCAL TRAVEL AUTHORITY (GM only): ' + json.dumps(travel, ensure_ascii=False)) if travel else ''
     return ('\nSTATE MUTATION CONTRACT: if an object is acquired, transferred or dropped, or a character moves to a different place, '
             'append <state_changes>[...]</state_changes> in this same answer. Otherwise append <state_changes>[]</state_changes>, never a bare array in the public prose. '

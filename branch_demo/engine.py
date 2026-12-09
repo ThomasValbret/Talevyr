@@ -12804,6 +12804,10 @@ def advance_lobby_phase(session_id: str, *, manager_code: str, phase: str) -> di
                 raise ValueError('Ouverture en attente : ' + ' ; '.join(world_blockers) + '.')
     if phase in {'world_vote', 'rules_vote', 'character_build'} and phase != str((state.get('lobby') or {}).get('phase')):
         state.setdefault('lobby', {})['ready'] = {}
+    if phase == 'in_play':
+        from branch_demo.opening_presence import establish_procedural_opening
+        if establish_procedural_opening(state):
+            _replace_opening_scene_history_event(state, state.get('openingSceneFrame') or {})
     _set_lobby_phase(state, phase)
     if phase == 'in_play':
         _resolve_lobby_character_votes(state)
@@ -25944,7 +25948,7 @@ def _produce_gm_response_with_ruling(state: dict[str, Any], *, actor: dict[str, 
         )
         return fallback_text, 'engine_resolved_effect_fallback', default_ruling
     fallback_text = _minimum_continuity_text_from_state(state, anchor=continuity_anchor, failure_reason=fallback_reason)
-    if 'Passage indisponible' in str(fallback_reason or ''):
+    if any(reason in str(fallback_reason or '') for reason in ('Passage indisponible','Passage local indisponible','Étape de voyage hors de l’itinéraire')):
         fallback_text = (
             f"{fallback_reason} Votre personnage reste à sa position actuelle ; le passage fermé n’est pas traversé."
             if _is_french(state) else

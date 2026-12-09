@@ -188,7 +188,15 @@ def direct_causal_leg(world,state,origin,destination,access_id):
     return next((r for r in edges.get(origin,[]) if r['toPlaceId']==destination
                  and r.get('accessId')==access_id and r['kind']=='causal_access'),None)
 
-def regional_destinations(world,state,origin,*,limit=12):
+def destination_query_rank(name, query):
+    # Longest exact phrase wins before distance; a named far destination must
+    # not be evicted by the first dozen nearer waypoints.
+    from branch_demo.table_intents import normalized
+    phrase=' '.join(normalized(name or '').split())
+    value=' '+ ' '.join(normalized(query or '').split())+' '
+    return -len(phrase) if phrase and ' '+phrase+' ' in value else 0
+
+def regional_destinations(world,state,origin,*,limit=12,query=''):
     places,sites=_index(world)
     anchor=(sites.get(origin) or {}).get('anchorPlaceId',origin)
     places,edges=_graph(world,state)
@@ -201,5 +209,5 @@ def regional_destinations(world,state,origin,*,limit=12):
                      'durationMinutes':r['durationMinutes'],'path':r['path'],
                      'legKinds':[x['kind'] for x in r['legs']],
                      'waypoints':[{'id':p,'name':places[p]['name']} for p in r['path'][1:-1]]})
-    rows.sort(key=lambda r:(r['durationMinutes'],r['id']))
+    rows.sort(key=lambda r:(destination_query_rank(r['name'],query),r['durationMinutes'],r['id']))
     return rows[:max(1,min(24,int(limit)))]

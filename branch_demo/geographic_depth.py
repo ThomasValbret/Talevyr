@@ -209,6 +209,12 @@ def context_for_depth(world, *, focus_ids=(), query='', limit=12):
     # Stable ties preserve the stored role order, with one district per
     # anchor before peripheral sites when no specific place is in focus.
     selected = sorted(sites, key=score)[:max(1, min(int(limit), 24))]
+    life = depth.get('siteLife') or {}
+    activity_by_place = {r['placeId']: r for r in life.get('activities',[])}
+    routine_counts = {}
+    for routine in life.get('routines',[]):
+        pid = routine['placeId']
+        routine_counts[pid] = routine_counts.get(pid,0)+1
     result = []
     for r in selected:
         p = places[r['placeId']]
@@ -218,9 +224,31 @@ def context_for_depth(world, *, focus_ids=(), query='', limit=12):
                        'access': r['access'],
                        'practiceIds': r['practiceIds'][:4],
                        'economicAccountIds': r['economicAccountIds'][:4]})
+        activity=activity_by_place.get(p['id'])
+        if activity:
+            result[-1]['activity'] = {'label':activity['activity'],
+                'windowMinutes':[activity['startMinute'],activity['endMinute']],
+                'practiceIds':activity['practiceIds'][:4],
+                'accountIds':activity['accountIds'][:4],
+                'scheduledPeopleCount':routine_counts.get(p['id'],0),
+                'isPresenceProof':False}
+    network=world.get('regionalNetwork')
+    regional={}
+    if isinstance(network,dict):
+        # A bounded summary of sealed baseline routes, not live permissions.
+        routes=sorted(network.get('routes',[]),key=lambda r: (
+            not bool({r['fromPlaceId'],r['toPlaceId']} & (focus|anchors)),r['id']))
+        regional={'version':network.get('version'),'storedRouteCount':len(routes),
+                  'routes':[{'id':r['id'],'fromId':r['fromPlaceId'],'toId':r['toPlaceId'],
+                     'fromName':places[r['fromPlaceId']]['name'],'toName':places[r['toPlaceId']]['name'],
+                     'mode':r['mode'],'durationMinutes':r['durationMinutes'],'basis':r['basis'],
+                     'practiceIds':r['practiceIds'][:4]} for r in routes[:6]],
+                  'rule':'Sealed route baseline, not current passage permission. Check effective access at play time.'}
     return {'version': VERSION, 'storedSiteCount': len(sites),
+            **({'regionalNetwork':regional} if regional else {}),
+            **({'storedActivityCount':len(activity_by_place),'storedRoutineCount':len(life.get('routines',[]))} if life else {}),
             'focusIds': sorted(focus), 'locations': result,
             'rule': ('Local sites share their anchor population and economy. Ordinary access is a baseline local link, '
                      'not proof of current permission or a crossing between anchors. Proposed access is not traversable. '
                      'Use exact location IDs; do not make a local site an independent settlement or invent a stock or witness. '
-                     'GM/preparation information is not automatic actor knowledge.')}
+                     'Routines are schedules, not established presence. GM/preparation information is not automatic actor knowledge.')}

@@ -136,7 +136,7 @@ def validate_local_travel(state, origin, destination):
         raise ValueError('Passage local indisponible : aucun trajet validé entre ces lieux. Rejoignez d’abord le lieu parent si nécessaire.')
     return {**route,'destinationId':dst,'destinationName':places[dst]['name']}
 
-def local_travel_context(state, actor_id, *, limit=12):
+def local_travel_context(state, actor_id, *, limit=12, query=''):
     """GM-only, current speaker's origin, bounded reachable local destinations."""
     from branch_demo.world_prep_contract import accepted_world_document
     world=accepted_world_document(state) or {}
@@ -150,8 +150,8 @@ def local_travel_context(state, actor_id, *, limit=12):
         return {}
     anchor=(sites.get(origin) or {}).get('anchorPlaceId',origin)
     local=[pid for pid,r in sites.items() if r['anchorPlaceId']==anchor]
-    from branch_demo.regional_travel import regional_destinations
-    regional=regional_destinations(world,state,origin,limit=limit)
+    from branch_demo.regional_travel import regional_destinations, destination_query_rank
+    regional=regional_destinations(world,state,origin,limit=limit,query=query)
     if not local and not regional:
         return {}
     options=[]
@@ -161,7 +161,10 @@ def local_travel_context(state, actor_id, *, limit=12):
         route=_path(state,places,sites,origin,pid)
         options.append({'id':pid,'name':places[pid]['name'],'accessible':route is not None,
                         'durationMinutes':route['durationMinutes'] if route else None,
-                        'path':route['path'] if route else []})
+                        'path':route['path'] if route else [],
+                        'waypoints':[{'id':p,'name':places[p]['name']}
+                                     for p in route['path'][1:-1]] if route else []})
+    options.sort(key=lambda r:destination_query_rank(r['name'],query))
     return {'originId':origin,'originName':places[origin]['name'],
             'destinations':options[:max(1,min(24,int(limit)))],
             'regionalDestinations':regional,

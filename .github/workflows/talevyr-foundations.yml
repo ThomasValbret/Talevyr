@@ -119,6 +119,9 @@ jobs:
       - name: Journey waypoints, interruption and resume
         run: python -m pytest -q tests/test_journey_waypoint_81.py
 
+      - name: Full generation integration and travel context regressions
+        run: python -m pytest -q tests/test_full_generation_82.py
+
   browser-world-play:
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -140,8 +143,8 @@ jobs:
           test ! -e /run/secrets/bridge
           sudo mkdir -p /data /run/secrets
           sudo chown "$USER" /data /run/secrets
-      - name: Browser journey from generated world to restored play
-        run: timeout --signal=TERM --kill-after=15s 8m python -u qa/lot73_browser_journey.py
+      - name: Full generation journey from Studio to restored play and travel probe
+        run: timeout --signal=TERM --kill-after=15s 10m python -u qa/lot73_browser_journey.py
       - name: Publish masked journey receipt
         if: always()
         uses: actions/upload-artifact@v4
