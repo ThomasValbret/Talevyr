@@ -166,7 +166,10 @@ def test_rich_portal_commitment_and_restore(funded,monkeypatch):
         result=client.get(pb+'/engine/api/play/sessions/'+session+'/view')
         assert result.status_code==200,result.text
         assert all(secret not in result.text for secret in secrets)
-        return result.json()
+        data=result.json()
+        for row in data['state']['actors']['npcs']:
+            assert not {'providerSecret','providerAgenda','providerNpcHook','providerCastBinding'} & set(row)
+        return data
 
     def contribute(client,headers,actor,session,ident,text,target='',mode='roleplay_utterance'):
         revision=view(client,session)['authority']['revision']
@@ -237,3 +240,22 @@ def test_rich_portal_commitment_and_restore(funded,monkeypatch):
     assert [role for role,_ in prompts]==['npc_director','gm_presenter','gm_presenter']
     with finance.db() as db:
         assert db.execute('SELECT count(*) FROM attempts').fetchone()[0]==0
+
+
+def test_cast_private_fields_and_derived_copies_are_redacted():
+    from copy import deepcopy
+    from branch_demo.engine import _collect_actor_private_secret_values, _redact_player_view_payload
+    secret='SYNTHETIC_85_PRIVATE_CAST'
+    npc={'id':'npc','name':'Témoin','providerSecret':secret,
+         'providerNpcHook':'Un registre','providerAgenda':'Une visite',
+         'providerCastBinding':{'status':'provider_enriched'}}
+    state={'actors':{'humans':[{'id':'player','secret':'OWN_PRIVATE'}],'npcs':[npc]}}
+    before=deepcopy(state)
+    values=_collect_actor_private_secret_values(state,viewer_actor_id='player')
+    assert secret in values and 'OWN_PRIVATE' not in values
+    result=_redact_player_view_payload({'npc':npc,'derived':{'text':'Note: '+secret},
+        'providerNpcCast':{'npcUpdates':[npc]}},secret_values=values)
+    assert result['npc']=={'id':'npc','name':'Témoin'}
+    assert result['derived']['text']=='Note: [redacted]'
+    assert 'providerNpcCast' not in result
+    assert state==before
