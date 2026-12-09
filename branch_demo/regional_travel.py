@@ -199,6 +199,7 @@ def regional_destinations(world,state,origin,*,limit=12):
             continue
         rows.append({'id':pid,'name':r['destinationName'],'accessible':True,
                      'durationMinutes':r['durationMinutes'],'path':r['path'],
-                     'legKinds':[x['kind'] for x in r['legs']]})
+                     'legKinds':[x['kind'] for x in r['legs']],
+                     'waypoints':[{'id':p,'name':places[p]['name']} for p in r['path'][1:-1]]})
     rows.sort(key=lambda r:(r['durationMinutes'],r['id']))
     return rows[:max(1,min(24,int(limit)))]

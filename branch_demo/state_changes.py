@@ -453,6 +453,7 @@ def instruction(state, actor_id, action_text):
             'Evidence is REQUIRED for EVERY row, including move. Quote an exact short sentence from your own public answer, never the player declaration or a fact outside that answer. '
             'A departure, route heading, future plan or statement that the character has not arrived is NOT an arrival confirmation. Do not invent an intermediate destination label to turn departure into arrival. If the destination has not been reached, return no move row and do not announce it as reached. The exact evidence quote must name the actor (or address the acting character as tu/vous/you), affirm arrival/reaching/entering, and name the settled destination in the same sentence; a named guide leading the character to that endpoint is also supported. '
             'A movement row has exactly this shape: {"op":"move","actorId":"acting id","location":"short destination","evidence":"exact arrival sentence already narrated"}. '
+            'Exception for a meaningful journey pause: if a validated itinerary has an intermediate waypoint, you may include journeyDestination with the exact final name explicitly declared by the player. location must be the exact reached waypoint on that itinerary, not an invented place. Narrate the stop, never arrival at the final destination. Only one mutation row is allowed for such a pause. The remainder requires a new player action; no automatic continuation. Do not interrupt every trip artificially. '
             'For a transfer, actorId is the current holder and targetActorId is the new holder. Add mode="gift|loan|return" to every transfer row. Use the exact item label shown in that holder’s inventory. The evidence must quote the public sentence that confirms the handoff, name the NPC, and include a directionally correct confirmation: for a human-to-NPC transfer, quote the NPC accepting/receiving/taking/keeping the item (the human merely offering or handing it over is NOT acceptance); for NPC-to-human, quote the NPC giving/returning/handing it to the human. It may refer to an already identified item as “it” instead of repeating the full inventory label. '
             'A clear gift or loan can be accepted or refused by the recipient; do not apply an offer, question, showing, or mention unless the recipient accepts in the public answer. Use op transfer only for an accepted handoff. For an explicitly contested taking, use op seize only after a successful roll, name the NPC sourceActorId, preserve the established owner, and quote the confirmed taking. '
             'Keep ownership with the lender for a loan; a gift changes ownership. A return transfers the item to its established owner. A request to receive an item from an NPC can transfer only if that present NPC holds it and the NPC accepts. Include one transfer row for every actual accepted handoff narrated in this answer. If a loan is returned during the same answer, include BOTH the accepted loan row and a separate return row, with separate evidence quotes. If you cannot provide valid rows for every narrated handoff, narrate no handoff or return. Never create an item or transfer another human player’s possession. '
@@ -579,6 +580,12 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
     moved_ids = [r.get('actorId') for r in rows if r.get('op') == 'move']
     if len(moved_ids) != len(set(moved_ids)):
         raise ValueError('Un personnage ne peut avoir qu’une destination par déplacement.')
+    waypoint_rows=[r for r in rows if 'journeyDestination' in r]
+    if waypoint_rows and (len(rows)!=1 or len(waypoint_rows)!=1 or
+                          waypoint_rows[0].get('op')!='move' or
+                          waypoint_rows[0].get('actorId')!=actor_id):
+        raise ValueError('Une étape de voyage concerne uniquement le personnage agissant et une arrivée par réponse.')
+
     for row in rows:
         aid = row.get('actorId'); op = row.get('op'); actor = roster.get(aid)
         evidence = normalized(row.get('evidence', '')).strip()
@@ -604,13 +611,25 @@ def apply_changes(state, rows, *, actor_id, action_text, public_text, outcome='f
             if requested_change(action_text) != 'move':
                 raise ValueError('Déplacement non demandé.')
             destination = str(row.get('location') or '').strip()
-            if not 2 <= len(destination) <= 120 or not _destination_supported_by_declaration(
-                    destination, action_text, public_text):
+            if not 2 <= len(destination) <= 120 or (not waypoint_rows and not _destination_supported_by_declaration(
+                    destination, action_text, public_text)):
                 raise ValueError('Destination absente ou imprécise.')
             if not _movement_arrival_confirmed(actor, roster, acting_actor_id=actor_id, destination=destination, evidence=row.get('evidence',''), public_text=public_text):
                 raise ValueError('Arrivée du personnage à cette destination non confirmée par la narration.')
             from branch_demo.local_travel import validate_local_travel
-            route = validate_local_travel(trial, str(origin or ''), destination)
+            if waypoint_rows:
+                from branch_demo.journey_waypoint import validate_waypoint
+                route = validate_waypoint(trial,origin=str(origin or ''),waypoint=destination,
+                    final=row.get('journeyDestination'),action_text=action_text,public_text=public_text)
+                # Test each sentence, not the quoted intermediate arrival alone:
+                # a provider must not also narrate arrival at the final destination.
+                final_name=route['journey']['intendedDestinationName']
+                for sentence in re.split(r'(?<=[.!?])\s+|[\n]+',str(public_text or '')):
+                    if sentence.strip() and _movement_arrival_confirmed(actor,roster,
+                        acting_actor_id=actor_id,destination=final_name,evidence=sentence,public_text=public_text):
+                        raise ValueError('Le récit affirme aussi l’arrivée finale : étape contradictoire.')
+            else:
+                route = validate_local_travel(trial, str(origin or ''), destination)
             if route is None:
                 _assert_playable_link_allows_move(trial, origin=str(origin or ''), destination=destination)
             if route is not None:
