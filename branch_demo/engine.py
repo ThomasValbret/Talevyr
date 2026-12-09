@@ -11972,6 +11972,9 @@ _PLAYER_VIEW_SENSITIVE_KEYS = {
     'automaticGameGeneration',
     'scenarioGenerationPlan',
     'providerScenarioPlan',
+    'providerNpcCast', 'providerOpeningFrame', 'providerCastBinding',
+    'providerSecret', 'providerAgenda', 'providerNpcHook',
+    'ownCreativeCast', 'creativeWorldAuthority', 'creativeOpenSituation',
     'providerOverlay',
     'gmPrepRuntime',
     'gmRegieMemory',
@@ -12021,6 +12024,7 @@ def _collect_actor_private_secret_values(state: dict[str, Any], *, viewer_actor_
             add(actor.get('privateHandout'))
             add(actor.get('privateObjective'))
             add(actor.get('secret'))
+            add(actor.get('providerSecret'))
 
             briefing = actor.get('privateBriefing') if isinstance(actor.get('privateBriefing'), dict) else {}
             for key in ('summaryText', 'handoutText', 'privatePressure', 'hiddenObjective', 'longArcQuestion'):

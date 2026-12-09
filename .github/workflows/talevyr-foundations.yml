@@ -124,6 +124,8 @@ jobs:
 
       - name: Rich generation provider chain, live dialogue and restored canon
         run: python -m pytest -q tests/test_creative_chain_83.py
+      - name: Rich portal preparation, contribution receipt and persistent commitment
+        run: python -m pytest -q tests/test_creative_portal_85.py
 
   browser-world-play:
     runs-on: ubuntu-latest

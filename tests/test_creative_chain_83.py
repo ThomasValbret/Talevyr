@@ -17,6 +17,15 @@ OPENING='Les portes de l’atelier sont ouvertes. Plusieurs personnes discutent 
 def test_rich_creation_chain(tmp_path,monkeypatch):
     _fresh_client(tmp_path)
     from branch_demo import engine
+    sid, seal, calls = prepare_rich_game(engine, monkeypatch)
+    _qualify_live_play(engine, sid, monkeypatch, seal, calls)
+
+
+def prepare_rich_game(engine, monkeypatch, *, before_prepare=None, advance=None):
+    """Reuse the actual rich preparation in native and portal integration tests.
+
+    Callbacks let the portal drive the same scheduler, not a second fixture world.
+    """
     from branch_demo.world_studio import generate_world_frame
     from branch_demo.world_prep_contract import accepted_world_document, accepted_scenario_document
     from branch_demo.world_campaign_layers import reusable_world_document,world_content_fingerprint
@@ -108,8 +117,12 @@ def test_rich_creation_chain(tmp_path,monkeypatch):
         'waitForPlayers':False,'clarificationPolicy':{'enabled':False},
         'embeddingPlan':{'enabled':False,'retrievalMode':'poor_grep','topK':4}})
     sid=created['sessionId']
+    if before_prepare:
+        before_prepare(sid)
+    def tick():
+        return advance(sid) if advance else engine.advance_async_preparation_for_session(sid,execute_ready=True)
     for _ in range(24):
-        summary=engine.advance_async_preparation_for_session(sid,execute_ready=True)
+        summary=tick()
         state=engine._load_session_state(sid)
         failed={k:v.get('failureReason') for k,v in state['asyncPreparation']['tasks'].items() if v['status']=='failed'}
         assert not failed,failed
@@ -132,9 +145,9 @@ def test_rich_creation_chain(tmp_path,monkeypatch):
     assert generation_context(restored)['worldAuthority']['baselineFingerprint']==seals[0]
     assert accepted_scenario_document(restored)==accepted_scenario_document(state)
     count=len(calls)
-    engine.advance_async_preparation_for_session(sid,execute_ready=True)
+    tick()
     assert len(calls)==count
-    _qualify_live_play(engine, sid, monkeypatch, seals[0], calls)
+    return sid, seals[0], calls
 
 
 def _qualify_live_play(engine, sid, monkeypatch, seal, preparation_calls):
