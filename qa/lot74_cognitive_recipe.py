@@ -39,9 +39,12 @@ def main():
     parser.add_argument('--phase',choices=['prepare','play'],required=True)
     parser.add_argument('--preparation-evidence',help='Private directory from completed preparation phase')
     parser.add_argument('--execute-authorized-real-inference',action='store_true')
+    parser.add_argument('--long',action='store_true',help='Lot88 extended test matrix; same mandate and transport')
+    parser.add_argument('--confirm-each',action='store_true',help='Explicit operator confirmation before each play step')
     a=parser.parse_args()
     require(a.execute_authorized_real_inference and os.environ.get('GITHUB_ACTIONS')!='true','Explicit real authorization required; never CI')
     os.umask(0o077)
+    from qa.live_long_plan import validate_long_scenes, verify_step
     from beta.qualification_mandate import parse
     from branch_demo.regie import clean
     raw=read_private(a.mandate)
@@ -63,9 +66,10 @@ def main():
         r=t.get('/qualification/'+m['space'],headers={'X-Beta-Bridge':bridge})
         require(r.status_code==200 and r.json()=={'active':True,'sha':sha,'mandateDigest':hashlib.sha256(raw).hexdigest()},'Actual transport mandate does not match')
     clients={k:httpx.Client(base_url=a.url,verify=a.ca,trust_env=False,timeout=650) for k in accounts}
-    def call(who,path,method='GET',body=None,status=200,command=None):
+    def call(who,path,method='GET',body=None,status=200,command=None,revision=None):
         headers={'Origin':a.url,'X-Beta-CSRF':csrf.get(who,''),'Content-Type':'application/json'}
         if command:headers['X-Command-Id']=command
+        if revision is not None:headers['X-Expected-Revision']=str(revision)
         r=clients[who].request(method,'/api/beta'+path,json=body,headers=headers)
         require(r.status_code==status,f'{method} {path.rsplit("/",1)[-1]}: HTTP {r.status_code}')
         return r.json()
@@ -132,10 +136,13 @@ def main():
                 require(set(sc)=={'bios'} and set(sc['bios'])==set(accounts),'Preparation requires two biographies only')
             else:
                 require(set(sc)=={'scenes'},'Play phase requires scenes only')
-                names=[x['name'] for x in sc['scenes']]
+                if a.long:
+                    validate_long_scenes(sc['scenes'])
+                else:
+                    names=[x['name'] for x in sc['scenes']]
                 # Optional establishment scenes may be interposed before recall.
-                require(required_scenes<=set(names) and len(names)==len(set(names)) and names[-1]=='resume_recall','All six scene families required; resume last')
-                require(all(x['who'] in accounts and x['kind'] in {'scene','private_question'} and x['expression'] in {'roleplay_utterance','declared_intent','table_talk'} and isinstance(x['text'],str) and x['text'].strip() and x.get('expectedFacts') for x in sc['scenes']),'Scenes must be grounded in explicit expected facts')
+                    require(required_scenes<=set(names) and len(names)==len(set(names)) and names[-1]=='resume_recall','All six scene families required; resume last')
+                    require(all(x['who'] in accounts and x['kind'] in {'scene','private_question'} and x['expression'] in {'roleplay_utterance','declared_intent','table_talk'} and isinstance(x['text'],str) and x['text'].strip() and x.get('expectedFacts') for x in sc['scenes']),'Scenes must be grounded in explicit expected facts')
             funding=call('owner',prefix(party)+'/financing')
             grant=next((g for g in funding['grants'] if g['id']==m['parties'][party]),None)
             require(grant and grant['state']=='active' and grant['models']==[m['model']] and grant['modes']==[m['serviceTier']] and set(grant['roles'])==set(m['roles']) and not funding.get('sharePools'),'Exact exclusive role grant required')
@@ -189,7 +196,9 @@ def main():
                 continue
             call('owner',pb+'/launch','POST',{},command=uuid.uuid4().hex)
             for scene in sc['scenes']:
-                if scene['name']=='resume_recall':
+                if a.confirm_each:
+                    require(input('Exécuter '+scene['name']+' ? [oui] ').strip()=='oui','Arrêt explicite opérateur')
+                if (a.long and scene.get('restoreBefore')) or (not a.long and scene['name']=='resume_recall'):
                     before=native(party)
                     save=call('owner',pb+'/save','POST',{'commandId':uuid.uuid4().hex})
                     receipt=call('owner',pb+'/restore','POST',{'saveId':save['id'],'commandId':uuid.uuid4().hex})
@@ -197,26 +206,46 @@ def main():
                     require(ctx['owner']['native']==receipt['native'] and receipt['native']!=before['sessionId'],'Restore did not fork')
                     resumed=native(party)
                     require(resumed['history']==before['history'] and resumed['worldPrep']['worldContentFingerprint']==before['worldPrep']['worldContentFingerprint'],'Restore changed canon/history')
-                    capture(f'{i}-restore',{'before':before,'after':resumed,'receipt':receipt})
+                    capture(f'{i}-restore-'+scene['name'],{'before':before,'after':resumed,'receipt':receipt})
                 who=scene['who'];x=ctx[who];state_before=native(party)
                 v=call(who,ep(x)+'/view')
                 prior={r['id'] for r in safe_ledger()}
                 ident=uuid.uuid4().hex
-                deposit=call(who,pb+'/contributions','POST',{'id':ident,'native':x['native'],'actorId':x['actor'],
-                    'type':scene['kind'],'text':scene['text'],'revision':v['authority']['revision'],
-                    'payload':{'expressionMode':scene['expression'],'expressionClass':'auto'} if scene['kind']=='scene' else {},
-                    'audience':'table' if scene['kind']=='scene' else 'private_self'},status=201)
-                deadline=time.monotonic()+650
-                while time.monotonic()<deadline:
-                    result=call(who,pb+'/contributions/'+ident)
-                    if result['status']=='done':break
-                    require(result['status'] in {'received','waiting','dispatching'},'Contribution not confirmed; no resend')
-                    time.sleep(1)
-                else:raise RuntimeError('Contribution timeout; no resend')
-                attempts=prove_attempts(party,prior,result['nativeCommandId'])
+                # Persist command identity before any write. No implicit resend.
+                capture(f'{i}-{scene["name"]}-intent',{'id':ident,'scene':scene,'native':x['native'],'revision':v['authority']['revision']})
+                if a.long and scene['kind']=='roll':
+                    pending=[r for r in v.get('view',{}).get('pendingRollRequests',[])
+                             if r.get('actorId')==x['actor'] and (scene['rollId']=='sole_pending' or r.get('id')==scene['rollId'])]
+                    require(len(pending)==1,'Exactly one authorized pending die required')
+                    row=pending[0]
+                    result=call(who,ep(x)+'/roll','POST',{'actorId':x['actor'],'requestId':row['id'],'formula':row['formula']},
+                                command=ident,revision=v['authority']['revision'])
+                    attempts=prove_attempts(party,prior,ident)
+                else:
+                    payload={'expressionMode':scene['expression'],'expressionClass':'auto'} if scene['kind']=='scene' else {}
+                    if a.long and scene.get('targetActorId'):
+                        payload['addressedToActorId']=scene['targetActorId']
+                    deposit=call(who,pb+'/contributions','POST',{'id':ident,'native':x['native'],'actorId':x['actor'],
+                        'type':scene['kind'],'text':scene['text'],'revision':v['authority']['revision'],
+                        'payload':payload,'audience':'table' if scene['kind']=='scene' else 'private_self'},status=201)
+                    require(deposit['id']==ident,'Contribution identity mismatch')
+                    deadline=time.monotonic()+650
+                    while time.monotonic()<deadline:
+                        result=call(who,pb+'/contributions/'+ident)
+                        if result['status']=='done':break
+                        require(result['status'] in {'received','waiting','dispatching'},'Contribution not confirmed; no resend')
+                        if a.long and result['status']=='waiting':
+                            raise RuntimeError('Contribution waiting: inspect receipt and resolve explicitly; no resend')
+                        time.sleep(1)
+                    else:raise RuntimeError('Contribution timeout; no resend')
+                    attempts=prove_attempts(party,prior,result['nativeCommandId'])
                 state_after=native(party)
                 capture(f'{i}-{scene["name"]}',{'scene':scene,'receipt':result,'before':state_before,'after':state_after,'attempts':attempts,'semanticVerdict':'unreviewed'})
-                require(attempts,'No actual provider call for this scene; unqualified')
+                if a.long:
+                    proof=verify_step(scene,attempts,state_before,state_after,result)
+                    capture(f'{i}-{scene["name"]}-mechanical',proof)
+                else:
+                    require(attempts,'No actual provider call for this scene; unqualified')
             print('Mechanical evidence captured for party',i,flush=True)
         if a.phase=='prepare':
             capture('prepared-summary',{'sha':sha,'mandateDigest':digest,'parties':accepted_parties,
