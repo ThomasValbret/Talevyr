@@ -92,7 +92,33 @@ def qualify(j,browser,a,space,second):
     for p,label in ((a,'Alice'),(b,'Bob')):
         j.confirm(p,label+' a travaillé dans les archives des ateliers et souhaite comprendre les échanges locaux.')
     j.party_page(a,space,party)
-    j.prepare(a,space,party)
+    try:
+        j.prepare(a,space,party)
+    except AssertionError:
+        # Internal read-only diagnostic on the isolated runner. Never dump
+        # prompts, secrets, credentials, history or arbitrary exception text.
+        _,failed_state=j.native_state(space,party)
+        reasons={
+            'Requête ou sortie hors borne qualifiée.':'transport_wire_bound',
+            'Envoi engagé, usage non établi ; réservation conservée. Aucun renvoi automatique.':'transport_uncertain',
+            'Réponse conservée sans application : droits ou branche devenus incompatibles.':'transport_application_denied',
+            'Plafond atteint : aucun envoi.':'transport_ceiling',
+            'Sans financement : choisissez explicitement une délégation pour cette fonction.':'transport_no_grant',
+            'Politique sélectionnée incompatible.':'transport_policy',
+            'scenario_prep_not_ready':'scenario_prep_not_ready',
+            'provider_scenario_plan_too_thin':'provider_scenario_plan_too_thin',
+            'provider_scenario_unknown_causal_thread_or_fact':'provider_scenario_unknown_causal_thread_or_fact',
+        }
+        failed={}
+        for task,row in failed_state['asyncPreparation']['tasks'].items():
+            if row.get('status')=='failed':
+                reason=str(row.get('failureReason') or '')
+                failed[task]=reasons.get(reason,reason if reason.startswith('open_situation_') and reason.isascii() and reason.replace('_','').isalnum() and len(reason)<80 else 'unclassified')
+        rows=finance.spend(party=party)['rows']
+        print('LOT86 preparation diagnostic',json.dumps({'tasks':failed,'attempts':[
+            {'role':r['role_id'],'status':r['status'],'application':r['application'],
+             'usageKnown':r['input_tokens'] is not None} for r in rows]}),flush=True)
+        raise
     j.click_request(a,'#launch','/launch')
     sid=j.live(a,space,party);assert j.live(b,space,party)==sid
     _,state=j.native_state(space,party)

@@ -118,7 +118,15 @@ def send_once(payload,secret,timeout):
     assert secret.startswith('SYNTHETIC-LOT86-'),'Synthetic credential only'
     assert payload.get('stream') is False
     user='\n'.join(m['content'] for m in payload['messages'] if m.get('role')=='user')
-    phase,text,seal=answer(user)
+    try:
+        phase,text,seal=answer(user)
+    except Exception as exc:
+        # The real transport records an uncertain attempt, as it should.
+        # Report only the fixture source line and exception class, not payload.
+        import traceback
+        frame=traceback.extract_tb(exc.__traceback__)[-1]
+        print('LOT86 supplier diagnostic:',type(exc).__name__+':','line',frame.lineno,flush=True)
+        raise
     # Synthetic token measurements, explicitly not a provider bill.
     inp=max(1,len(json.dumps(payload,ensure_ascii=False).encode())//4)
     out=max(1,len(text.encode())//4)
