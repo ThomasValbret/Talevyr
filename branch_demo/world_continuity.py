@@ -265,7 +265,7 @@ def _sync_npcs(state: dict[str, Any], runtime: dict[str, Any]) -> None:
             'lifeStatus': 'alive',
             'lastSeenAtMinute': now,
             'lastSeenSceneId': str(((runtime.get('currentScene') or {}).get('sceneId') or '')),
-            'agenda': _clean(((actor.get('liveControl') or {}).get('agenda') if isinstance(actor.get('liveControl'), dict) else '') or actor.get('policy') or '', 220),
+            'agenda': _clean(((actor.get('liveControl') or {}).get('agenda') if isinstance(actor.get('liveControl'), dict) else '') or actor.get('providerAgenda') or actor.get('policy') or '', 220),
             'nextActionAtMinute': now + cadence,
             'offscreenActionCount': 0,
             'lastOffscreenAction': {},
@@ -276,7 +276,7 @@ def _sync_npcs(state: dict[str, Any], runtime: dict[str, Any]) -> None:
             row['presence'] = 'present' if (row['currentLocationId'] == current_location_id or
                 location_id(row['currentLocationName']) == current_location_id) else 'offscreen'
         row['actorName'] = str(actor.get('name') or row.get('actorName') or '')
-        row['agenda'] = _clean(((actor.get('liveControl') or {}).get('agenda') if isinstance(actor.get('liveControl'), dict) else '') or actor.get('policy') or row.get('agenda') or '', 220)
+        row['agenda'] = _clean(((actor.get('liveControl') or {}).get('agenda') if isinstance(actor.get('liveControl'), dict) else '') or actor.get('providerAgenda') or actor.get('policy') or row.get('agenda') or '', 220)
         row['conditions'] = [str(value) for value in (actor.get('conditions') or []) if str(value)][:8]
         if 'dead' in {value.lower() for value in row['conditions']}:
             row['lifeStatus'] = 'dead'
@@ -679,6 +679,14 @@ def _npc_hook_summary(state: dict[str, Any], actor: dict[str, Any], npc_row: dic
     label = _clean(hook.get('label') or '', 120)
     trigger = _clean(hook.get('trigger') or '', 220)
     agenda = _clean(npc_row.get('agenda') or '', 220)
+    # A provider-authored motive is accepted cast data, not permission to
+    # perform a legacy hook. On the clock, report intention only unless an
+    # authoritative resolver below establishes an actual effect.
+    if actor.get('providerAgenda') and agenda:
+        name = npc_row.get('actorName') or ('Un PNJ' if _is_french(state) else 'An NPC')
+        summary = (f"{name} poursuit son agenda : {agenda}" if _is_french(state)
+                   else f"{name} pursues their agenda: {agenda}")
+        return 'agenda_intention', summary
     if _is_french(state):
         summary = f"{npc_row.get('actorName') or 'Un PNJ'} agit hors champ"
         if label:
