@@ -4392,7 +4392,8 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     if config.get('scenarioMode') == 'generate':
         user = add_request(state, user)
     add_historical_request(user, context_for_request(accepted_world, state, threads=threads, query=str(config.get('prepNotes') or '')))
-    return system, json.dumps(user, ensure_ascii=False)
+    from branch_demo.preparation_context_budget import serialize
+    return system, serialize(system, user)
 
 
 def _record_provider_recovery_fault(state: dict[str, Any], *, task_id: str, reason: str, provider_cfg: dict[str, Any] | None = None, role: str = 'campaign_architect', stage: str = '') -> dict[str, Any]:
@@ -4879,7 +4880,8 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     system += '\n' + opening_instruction(state)
     from branch_demo.historical_dossier import add_historical_request
     add_historical_request(user, user['causalHandoff'].get('historicalContext'))
-    return system, json.dumps(user, ensure_ascii=False)
+    from branch_demo.preparation_context_budget import serialize
+    return system, serialize(system, user)
 
 
 def _normalize_provider_npc_cast(payload: dict[str, Any]) -> dict[str, Any]:
@@ -5115,7 +5117,8 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
     system += '\n' + opening_instruction(state)
     from branch_demo.historical_dossier import add_historical_request
     add_historical_request(user, user['causalHandoff'].get('historicalContext'))
-    return system, json.dumps(user, ensure_ascii=False)
+    from branch_demo.preparation_context_budget import serialize
+    return system, serialize(system, user)
 
 
 def _normalize_provider_opening_frame(payload: dict[str, Any]) -> dict[str, Any]:

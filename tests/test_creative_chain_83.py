@@ -267,3 +267,56 @@ def test_creative_prompt_serializes_without_conditional_imports():
     })
     assert CAST in npc and 'contemporary' in npc
     assert HISTORY not in npc and PLAN not in npc
+
+
+def test_financed_preparation_context_admits_whole_threads_within_wire_bound():
+    from branch_demo.preparation_context_budget import serialize, wire_bytes, TARGET_WIRE_BYTES
+    from branch_demo.causal_narrative import thread_connections
+    from beta.finance import bound
+
+    def thread(i):
+        # Each thread is a connected chain with exact typed facts and refs.
+        return {'id': f't{i}', 'anchorFactId': f'f{i}',
+                'anchorPlaceIds': ['p'], 'facts': [
+                    {'id': f'f{i}', 'state': {'label': 'économie ' * 850}},
+                    {'id': f'g{i}', 'state': {'value': 23}}],
+                'causalEdges': [{'from': f'f{i}', 'to': f'g{i}'}],
+                'localContextNotCausalProof': [{'id': f'l{i}', 'state': {'label': 'détail ' * 500}}]}
+
+    threads = [thread(i) for i in range(7)]
+    original = {'task': 'scenario', 'causalThreads': threads,
+                'threadConnections': thread_connections(threads),
+                'generationContext': {'worldAuthority': {'baselineFingerprint': 'seal',
+                    'history': [{'label': 'Histoire acceptée'}]}, 'rules': {'id': 'r'}},
+                'economicOverview': {'facts': [{'id': 'e', 'values': {'stock': 31}}]},
+                'world': {'places': [{'id': 'p'}]},
+                'requiredJsonShape': {'openSituation': {}},
+                'historicalContext': {'claims': [{'id': 'h', 'status': 'documented'}]}}
+    before = deepcopy(original)
+    assert wire_bytes('s', json.dumps(original, ensure_ascii=False)) > 64000
+    text = serialize('s', original, controlled=True)
+    admitted = json.loads(text)
+    assert wire_bytes('s', text) <= TARGET_WIRE_BYTES
+    bound({'model': 'gpt-6-luna', 'messages': [{'role': 'system', 'content': 's'},
+        {'role': 'user', 'content': text}], 'service_tier': 'flex',
+        'reasoning_effort': 'none', 'max_completion_tokens': 4096, 'stream': False})
+    kept = admitted['causalThreads']
+    assert 0 < len(kept) < len(threads)
+    assert kept[0]['id'] == 't0'
+    assert admitted['threadConnections'] == thread_connections(kept)
+    for row in kept:
+        source = next(t for t in threads if t['id'] == row['id'])
+        assert row['facts'] == source['facts'] and row['causalEdges'] == source['causalEdges']
+    for key in ('generationContext', 'economicOverview', 'world', 'requiredJsonShape', 'historicalContext'):
+        assert admitted[key] == before[key]
+    assert original == before
+
+    # Later roles retain explicitly accepted threads even if ranked last.
+    follow = {'causalHandoff': {'threads': threads, 'selection': {'selectedIds': ['t6']},
+              'openSituation': {'handles': [{'threadId': 't6'}]}},
+              'generationContext': original['generationContext']}
+    after = json.loads(serialize('s', follow, controlled=True))
+    assert {'t0', 't6'} <= {t['id'] for t in after['causalHandoff']['threads']}
+    assert after['causalHandoff']['selection'] == follow['causalHandoff']['selection']
+    assert after['causalHandoff']['openSituation'] == follow['causalHandoff']['openSituation']
+    assert json.loads(serialize('s', original, controlled=False)) == before

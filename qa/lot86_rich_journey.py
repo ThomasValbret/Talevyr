@@ -192,10 +192,11 @@ def qualify(j,browser,a,space,second):
     assert phases.count('gm_presenter')>=2 and phases.count('npc_director')>=1
     assert {r['seal'] for r in sent if r['seal']}=={seal}
     assert phases.count('validation')==2
-    assert all(r['simulation'] for r in sent)
+    assert all(r['simulation'] and 0 < r['wireBytes'] <= 64000 for r in sent)
     j.request(a,'DELETE','/api/beta/finance/grants/'+wg)
     j.request(a,'DELETE','/api/beta/finance/grants/'+pg)
     j.check('rich_restored_transport_ledger',fingerprint=seal,supplierCalls=len(sent),
-            settledSyntheticAttempts=len(rows),phases=phases,realProviderCalls=0,grantsRevoked=True)
+            settledSyntheticAttempts=len(rows),phases=phases,realProviderCalls=0,grantsRevoked=True,
+            maxWireBytes=max(r['wireBytes'] for r in sent))
     assert not j.errors,j.errors[:5]
     j.check('rich_browser_complete',desktop=1280,mobile=390)

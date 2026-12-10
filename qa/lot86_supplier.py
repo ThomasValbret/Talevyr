@@ -137,7 +137,8 @@ def send_once(payload,secret,timeout):
               'usage':usage,'_talevyr_simulation':True}
     with (ROOT/'lot86-supplier.jsonl').open('a') as f:
         f.write(json.dumps({'phase':phase,'seal':seal,'requestSha256':hashlib.sha256(user.encode()).hexdigest(),
-                            'responseId':response['id'],'usage':usage,'simulation':True})+'\n')
+                            'responseId':response['id'],'usage':usage,'simulation':True,
+                            'wireBytes':len(json.dumps(payload).encode('utf-8'))})+'\n')
     return response
 
 provider_transport.send_once=send_once
