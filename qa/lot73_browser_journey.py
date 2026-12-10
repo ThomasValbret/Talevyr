@@ -169,7 +169,7 @@ if __name__=='__main__':
         bridge=secrets.token_urlsafe(64)
         Path('/run/secrets/bridge').write_text(bridge)
         Path('/run/secrets/bridge').chmod(0o600)
-        subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',str(tmp/'key.pem'),'-out',str(tmp/'cert.pem')],check=True,capture_output=True)
+        subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost,IP:127.0.0.1','-keyout',str(tmp/'key.pem'),'-out',str(tmp/'cert.pem')],check=True,capture_output=True)
         with contextlib.ExitStack() as stack:
             logs={k:stack.enter_context((tmp/(k+'.log')).open('w+')) for k in ('portal','engine','worker','transport')}
             def start(key,args,env):
@@ -428,6 +428,28 @@ print(json.dumps({'builders':4,'placesInRequest':len(req['world']['places']),'ca
                     private=contribution(b,pb,'Que sais-je de mon histoire personnelle (MARQUEUR_PRIVE_73) ?','private_question')
                     request(a,'GET',pb+'/contributions/'+private['id'],status=404)
                     assert 'MARQUEUR_PRIVE_73' not in json.dumps(own_view(a,pb,sid))
+                    # A second real client uses the same portal account and
+                    # contribution queue with normal TLS verification. No
+                    # browser mock, native capability or direct engine write.
+                    from talevyr_beta_console import BetaConsole
+                    cli=BetaConsole(BASE,space,party,ca=str(tmp/'cert.pem'),emit=lambda _:None)
+                    try:
+                        view=cli.login('qa73_bob',second)
+                        assert cli.actor==bv['view']['actorId'] and cli.ctx['native']==sid
+                        assert view['view']['actorId']==cli.actor
+                        cli_private=cli.submit('Que sais-je de mon histoire personnelle (CLI_PRIVE_88) ?',private=True)
+                        assert cli_private['status']=='received'
+                        def cli_done():
+                            row=cli.receipt(cli_private['id'])
+                            assert row['status'] not in {'needs_confirmation','uncertain','cancelled'},row['status']
+                            return row if row['status']=='done' else None
+                        cli_result=until(cli_done)
+                        assert cli_result['result']['kind']=='private_answer'
+                        assert cli_result['actorId']==cli.actor
+                        request(a,'GET',pb+'/contributions/'+cli_private['id'],status=404)
+                        assert 'CLI_PRIVE_88' not in json.dumps(own_view(a,pb,sid))
+                    finally:cli.close()
+                    check('beta_console_real_tls_queue',privateAnswer=True,crossSeatDenied=404)
                     # Roll through the actual dice control (a free roll is not an
                     # adjudicated action; record the distinction explicitly).
                     a.locator('[data-table-pane=dice]').click()

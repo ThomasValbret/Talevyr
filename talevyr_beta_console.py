@@ -120,10 +120,11 @@ class BetaConsole:
             time.sleep(1)
         raise BetaError('Reçu non terminal ; /recu '+receipt_id+' pour poursuivre la lecture.')
 
-    def write(self,path,body,*,engine=False):
+    def write(self,path,body,*,engine=False,revision=None):
         command=uuid.uuid4().hex
         self.emit('Commande '+command+' — aucun renvoi automatique.')
-        revision=self.view()['authority']['revision'] if engine else None
+        if engine and revision is None:
+            revision=self.view()['authority']['revision']
         return self.call('POST',self.ep(path) if engine else self.base+path,
                          body=body,command=command,revision=revision)
 
@@ -134,7 +135,7 @@ class BetaConsole:
         if len(pending)!=1:
             raise BetaError('Aucun jet unique demandé : /voir puis /des ID.')
         row=pending[0]
-        return self.write('/roll',{'actorId':self.actor,'requestId':row['id'],'formula':row['formula']},engine=True)
+        return self.write('/roll',{'actorId':self.actor,'requestId':row['id'],'formula':row['formula']},engine=True,revision=view['authority']['revision'])
 
     def execute(self,line):
         op,_,rest=line.strip().partition(' ')

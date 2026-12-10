@@ -13,7 +13,7 @@ def validate_long_scenes(scenes):
     names=set();families=set();who=set();restores=0
     for step in scenes:
         require(isinstance(step,dict) and set(step)<={'name','family','who','kind','expression','text',
-                'expectedFacts','expect','expectRole','targetActorId','restoreBefore','rollId'},'Invalid step fields')
+                'expectedFacts','expect','expectRole','targetActorId','restoreBefore','rollId','privateMarker','checks'},'Invalid step fields')
         name=step.get('name')
         require(isinstance(name,str) and re.fullmatch(r'[a-z0-9_-]{1,60}',name) and name not in names,'Unsafe or duplicate step name')
         names.add(name);family=step.get('family');families.add(family)
@@ -40,6 +40,25 @@ def validate_long_scenes(scenes):
             require('rollId' not in step,'Roll ID on non-roll step')
         if kind=='private_question':
             require(text.strip().endswith('?') and step['expect']=='local','Private knowledge query is deterministic')
+            marker=step.get('privateMarker')
+            require(isinstance(marker,str) and re.fullmatch(r'QA_[A-Z0-9_]{8,48}',marker) and marker in text,'Unique private query marker required')
+        else:
+            require('privateMarker' not in step,'Private marker on a shared step')
+        if family=='private_other':
+            require(kind=='private_question','Private family requires a private knowledge query')
+        checks=step.get('checks') or []
+        require(isinstance(checks,list) and all(isinstance(c,dict) and set(c)=={'type','value'} for c in checks),'Invalid check list')
+        for c in checks:
+            if c['type']=='clock_min_delta':
+                require(type(c['value']) is int and c['value']>0,'Positive clock delta required')
+            elif c['type']=='actor_location':
+                require(isinstance(c['value'],str) and c['value'],'Exact canonical destination required')
+            elif c['type']=='pending_roll':
+                require(c['value'] is True,'Explicit pending-roll check required')
+            elif c['type']=='offscreen_min_delta':
+                require(type(c['value']) is int and c['value']>0,'Positive offscreen delta required')
+            else:
+                raise RuntimeError('Unknown mechanical check')
         if family=='human_dialogue':
             require(kind=='scene' and target and step['expect']=='local' and step['expression']=='roleplay_utterance','Human dialogue must be addressed and unbilled')
     require(families>=FAMILIES and who=={'owner','player'} and restores>=2,'Missing test families, seats or two restore checkpoints')
@@ -65,4 +84,22 @@ def verify_step(step,attempts,before,after,receipt):
         require(not attempts,'Unexpected inference on deterministic step')
     if step['kind']=='private_question':
         require((receipt.get('result') or {}).get('kind')=='private_answer','Private answer missing')
+    if step['family']=='human_dialogue':
+        require((after.get('lastResolution') or {}).get('phase')=='utterance','Human dialogue was not free speech')
+        require(not any(r.get('type') in {'gm','npc','ai'} for r in delta),'AI interrupted human dialogue')
+        for key in ('progress','threat'):
+            require((after.get('scene') or {}).get(key)==(before.get('scene') or {}).get(key),'Dialogue changed mechanical clock')
+    def runtime_value(state,key,field):
+        return int(((state.get('worldContinuityRuntime') or {}).get(key) or {}).get(field) or 0)
+    for check in step.get('checks') or []:
+        kind,value=check['type'],check['value']
+        if kind=='clock_min_delta':
+            require(runtime_value(after,'clock','elapsedMinutes')-runtime_value(before,'clock','elapsedMinutes')>=value,'World time did not advance as expected')
+        elif kind=='offscreen_min_delta':
+            require(runtime_value(after,'stats','npcOffscreenActions')-runtime_value(before,'stats','npcOffscreenActions')>=value,'Expected offscreen activity missing')
+        elif kind=='actor_location':
+            actor=next((x for x in (after.get('actors') or {}).get('humans',[]) if x.get('id')==receipt.get('actorId')),None)
+            require(actor and actor.get('currentLocationId')==value,'Canonical actor destination mismatch')
+        elif kind=='pending_roll':
+            require(bool(receipt.get('qualificationPendingRoll')),'Expected human roll request absent')
     return {'newHistoryRows':len(delta),'attempts':len(attempts),'semanticVerdict':'unreviewed'}

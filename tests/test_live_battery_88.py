@@ -13,6 +13,8 @@ def test_long_plan_and_evidence():
             'kind':'scene','expression':'roleplay_utterance','text':'Question concrète','expectedFacts':['Fait attesté'],
             'expect':'provider','expectRole':'gm_presenter'}
         if family=='human_dialogue':row.update(expect='local',targetActorId='p2');row.pop('expectRole')
+        if family=='private_other':
+            row.update(kind='private_question',expect='local',text='Que sais-je (QA_MARKER_1234) ?',privateMarker='QA_MARKER_1234');row.pop('expectRole')
         rows.append(row)
     tail=next(r for r in rows if r['family']=='resume_recall');rows.remove(tail)
     for i in range(10):

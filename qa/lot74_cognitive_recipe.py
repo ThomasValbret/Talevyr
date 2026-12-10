@@ -209,6 +209,10 @@ def main():
                     capture(f'{i}-restore-'+scene['name'],{'before':before,'after':resumed,'receipt':receipt})
                 who=scene['who'];x=ctx[who];state_before=native(party)
                 v=call(who,ep(x)+'/view')
+                other='player' if who=='owner' else 'owner'
+                if a.long and scene['kind']=='private_question':
+                    other_view=call(other,ep(ctx[other])+'/view')
+                    require(scene['privateMarker'] not in json.dumps(other_view,ensure_ascii=False),'Private marker must be fresh')
                 prior={r['id'] for r in safe_ledger()}
                 ident=uuid.uuid4().hex
                 # Persist command identity before any write. No implicit resend.
@@ -242,7 +246,18 @@ def main():
                 state_after=native(party)
                 capture(f'{i}-{scene["name"]}',{'scene':scene,'receipt':result,'before':state_before,'after':state_after,'attempts':attempts,'semanticVerdict':'unreviewed'})
                 if a.long:
-                    proof=verify_step(scene,attempts,state_before,state_after,result)
+                    verified={**result,'actorId':x['actor']}
+                    if any(c['type']=='pending_roll' for c in scene.get('checks') or []):
+                        fresh_view=call(who,ep(x)+'/view')
+                        verified['qualificationPendingRoll']=any(
+                            r.get('actorId')==x['actor'] for r in fresh_view.get('view',{}).get('pendingRollRequests',[]))
+                    proof=verify_step(scene,attempts,state_before,state_after,verified)
+                    if scene['kind']=='private_question':
+                        denied=clients[other].get('/api/beta'+pb+'/contributions/'+ident)
+                        require(denied.status_code==404,'Other seat could read private contribution')
+                        other_view=call(other,ep(ctx[other])+'/view')
+                        require(scene['privateMarker'] not in json.dumps(other_view,ensure_ascii=False),'Private marker leaked to other seat')
+                        proof['crossSeatPrivateDenied']=True
                     capture(f'{i}-{scene["name"]}-mechanical',proof)
                 else:
                     require(attempts,'No actual provider call for this scene; unqualified')
