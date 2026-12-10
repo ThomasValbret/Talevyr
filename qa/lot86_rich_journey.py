@@ -115,6 +115,9 @@ def qualify(j,browser,a,space,second):
                 reason=str(row.get('failureReason') or '')
                 failed[task]=reasons.get(reason,reason if reason.startswith('open_situation_') and reason.isascii() and reason.replace('_','').isalnum() and len(reason)<80 else 'unclassified')
         rows=finance.spend(party=party)['rows']
+        bound_log=Path(j.os.environ['TALEVYR_BETA_ROOT'])/'lot86-bound.jsonl'
+        if bound_log.exists():
+            print('LOT86 rejected envelope sizes',bound_log.read_text(),flush=True)
         print('LOT86 preparation diagnostic',json.dumps({'tasks':failed,'attempts':[
             {'role':r['role_id'],'status':r['status'],'application':r['application'],
              'usageKnown':r['input_tokens'] is not None} for r in rows]}),flush=True)

@@ -141,5 +141,31 @@ def send_once(payload,secret,timeout):
                             'wireBytes':len(json.dumps(payload).encode('utf-8'))})+'\n')
     return response
 
+# Instrument only the hosted synthetic runner, delegating all admission to
+# the unmodified production guard. Never output prompt contents or IDs.
+from beta import finance
+from fastapi import HTTPException
+_real_bound=finance.bound
+
+def observed_bound(payload):
+    try:
+        return _real_bound(payload)
+    except HTTPException:
+        user='\n'.join(m['content'] for m in payload.get('messages',[]) if m.get('role')=='user')
+        try: request=json.loads(user)
+        except ValueError: request={}
+        def sizes(row):
+            return {k:len(json.dumps(v).encode('utf-8')) for k,v in row.items()} if isinstance(row,dict) else {}
+        diagnostic={'wireBytes':len(json.dumps(payload).encode('utf-8')),
+            'outputTokens':payload.get('max_completion_tokens'),
+            'systemBytes':sum(len(json.dumps(m['content']).encode('utf-8')) for m in payload.get('messages',[]) if m.get('role')=='system'),
+            'sections':sizes(request),
+            'nested':{k:sizes(request.get(k)) for k in ('generationContext','campaignFrame','world','causalHandoff','providerScenarioPlan','providerNpcCast')}}
+        print('LOT86 supplier diagnostic:',json.dumps(diagnostic),flush=True)
+        with (ROOT/'lot86-bound.jsonl').open('a') as f:
+            f.write(json.dumps(diagnostic)+'\n')
+        raise
+
+finance.bound=observed_bound
 provider_transport.send_once=send_once
 app=provider_transport.app
