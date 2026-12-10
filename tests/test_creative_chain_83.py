@@ -320,3 +320,47 @@ def test_financed_preparation_context_admits_whole_threads_within_wire_bound():
     assert after['causalHandoff']['selection'] == follow['causalHandoff']['selection']
     assert after['causalHandoff']['openSituation'] == follow['causalHandoff']['openSituation']
     assert json.loads(serialize('s', original, controlled=False)) == before
+
+
+def test_financed_rich_context_compacts_geography_and_connected_suffix():
+    from branch_demo.preparation_context_budget import serialize, wire_bytes, TARGET_WIRE_BYTES
+    from beta.finance import bound
+    # Exercise the remaining overflow after optional threads have gone.
+    # A geographically rich projection plus one expensive connected chain.
+    route = {'id': 'r', 'fromId': 'p0', 'toId': 'p11', 'durationMinutes': 140}
+    depth = {'storedSiteCount': 24, 'storedActivityCount': 24, 'storedRoutineCount': 12,
+             'focusIds': ['p11'], 'regionalNetwork': {'routes': [route]},
+             'locations': [{'id': f'p{i}', 'activity': {'label': 'activité ' * 850}}
+                           for i in range(12)]}
+    facts = [{'id': f'f{i}', 'state': {'label': 'économie ' * 850, 'stock': i}}
+             for i in range(9)]
+    thread = {'id': 't', 'anchorFactId': 'f0', 'anchorPlaceIds': ['p0'],
+              'facts': facts, 'causalEdges': [{'from': f'f{i}', 'to': f'f{i+1}'} for i in range(8)]}
+    request = {'generationContext': {'worldAuthority': {'baselineFingerprint': 'seal',
+                   'history': [{'label': 'Histoire acceptée'}]}, 'geographicDepth': depth},
+               'causalThreads': [thread], 'threadConnections': [],
+               'world': {'places': [{'id': 'p0'}, {'id': 'p11'}]},
+               'economicOverview': {'facts': [{'id': 'economic', 'values': {'stock': 31}}]}}
+    before = deepcopy(request)
+    raw = serialize('s', request, controlled=True)
+    admitted = json.loads(raw)
+    assert wire_bytes('s', raw) <= TARGET_WIRE_BYTES
+    bound({'model': 'gpt-6-luna', 'messages': [{'role': 'system', 'content': 's'},
+        {'role': 'user', 'content': raw}], 'service_tier': 'flex',
+        'reasoning_effort': 'none', 'max_completion_tokens': 4096, 'stream': False})
+    kept = admitted['generationContext']['geographicDepth']
+    assert 3 <= len(kept['locations']) < 12
+    assert 'p11' in {row['id'] for row in kept['locations']}
+    assert kept['regionalNetwork'] == depth['regionalNetwork']
+    assert kept['storedActivityCount'] == 24 and kept['storedRoutineCount'] == 12
+    chain = admitted['causalThreads'][0]
+    assert 1 <= len(chain['facts']) < len(facts)
+    assert chain['facts'] == facts[:len(chain['facts'])]
+    assert chain['causalEdges'] == thread['causalEdges'][:len(chain['facts'])-1]
+    assert admitted['generationContext']['worldAuthority'] == before['generationContext']['worldAuthority']
+    assert admitted['economicOverview'] == before['economicOverview']
+    assert request == before
+
+    # A selected binding is not shortened even if the request must fail closed.
+    protected = {'causalHandoff': {'threads': [thread], 'selection': {'selectedIds': ['t']}}}
+    assert json.loads(serialize('s', protected, controlled=True))['causalHandoff']['threads'][0]['facts'] == facts
