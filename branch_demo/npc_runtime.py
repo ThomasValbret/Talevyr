@@ -1975,6 +1975,32 @@ def note_npc_interaction(state: dict[str, Any], *, npc_id: str, source_actor_id:
     target = next((row for row in (actors.get('npcs') or []) if isinstance(row, dict) and str(row.get('id') or '') == npc_id), None)
     if not isinstance(target, dict):
         return {'revisitFrame': None, 'promotion': None}
+    from branch_demo.table_round import _actor_locus
+    publicity = _interaction_publicity(text, reason)
+    situation = ((state.get('preparedScenario') or {}).get('openSituation') or
+                 ((state.get('preparedScenario') or {}).get('providerScenarioPlan') or {}).get('openSituation') or {})
+    ordinary_speech = str(reason or '').split(':', 1)[0] in {'utterance', 'conversation_response'}
+    open_situation = situation.get('status') in {'structured_proposal', 'local_current_world'}
+    if publicity == 'private' or (ordinary_speech and open_situation):
+        # A witnessed utterance is an observation, not an accepted dramatic
+        # event. Private observations cannot enter the public legacy digest.
+        # In open situations, let the actual recipient answer rather than
+        # trigger a cascade of stock plot beats, coalitions or investigations.
+        signal = _classify_signal(text)
+        summary = _signal_summary(text, signal, other_actor_name=source_actor_name)
+        personal = _remember_personal_exchange(
+            state, npc_id=npc_id, counterpart_id=source_actor_id, signal=signal,
+            summary=summary, place_id=_actor_locus(state, target))
+        propagation = None
+        if publicity == 'public' and ordinary_speech and open_situation:
+            # Explicitly public speech can be observed by established local
+            # contacts. This is indirect evidence, never personal trust.
+            propagation = maybe_emit_npc_relation_propagation(
+                state, npc_id=npc_id, source_actor_id=source_actor_id,
+                source_actor_name=source_actor_name, text=text, signal=signal, reason=reason)
+        return {'signal': signal, 'personalObservation': personal,
+                'propagationFrame': propagation, 'revisitFrame': None,
+                'promotion': None, 'policy': 'observation_only'}
     scene_no = _current_scene_no(state)
     frame = target.get('npcFrame') if isinstance(target.get('npcFrame'), dict) else sync_npc_frame(target, templates=state.get('npcTemplates') if isinstance(state.get('npcTemplates'), list) else [], scene_no=scene_no)
     relation = frame.get('relationMemory') if isinstance(frame.get('relationMemory'), dict) else _initial_relation_memory(scene_no=scene_no)
