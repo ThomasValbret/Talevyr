@@ -267,3 +267,129 @@ def test_creative_prompt_serializes_without_conditional_imports():
     })
     assert CAST in npc and 'contemporary' in npc
     assert HISTORY not in npc and PLAN not in npc
+
+
+def test_financed_preparation_context_admits_whole_threads_within_wire_bound():
+    from branch_demo.preparation_context_budget import serialize, wire_bytes, TARGET_WIRE_BYTES
+    from branch_demo.causal_narrative import thread_connections
+    from beta.finance import bound
+
+    def thread(i):
+        # Each thread is a connected chain with exact typed facts and refs.
+        return {'id': f't{i}', 'anchorFactId': f'f{i}',
+                'anchorPlaceIds': ['p'], 'facts': [
+                    {'id': f'f{i}', 'state': {'label': 'économie ' * 850}},
+                    {'id': f'g{i}', 'state': {'value': 23}}],
+                'causalEdges': [{'from': f'f{i}', 'to': f'g{i}'}],
+                'localContextNotCausalProof': [{'id': f'l{i}', 'state': {'label': 'détail ' * 500}}]}
+
+    threads = [thread(i) for i in range(7)]
+    original = {'task': 'scenario', 'causalThreads': threads,
+                'threadConnections': thread_connections(threads),
+                'generationContext': {'worldAuthority': {'baselineFingerprint': 'seal',
+                    'history': [{'label': 'Histoire acceptée'}]}, 'rules': {'id': 'r'}},
+                'economicOverview': {'facts': [{'id': 'e', 'values': {'stock': 31}}]},
+                'world': {'places': [{'id': 'p'}]},
+                'requiredJsonShape': {'openSituation': {}},
+                'historicalContext': {'claims': [{'id': 'h', 'status': 'documented'}]}}
+    before = deepcopy(original)
+    assert wire_bytes('s', json.dumps(original, ensure_ascii=False)) > 64000
+    text = serialize('s', original, controlled=True)
+    admitted = json.loads(text)
+    assert wire_bytes('s', text) <= TARGET_WIRE_BYTES
+    bound({'model': 'gpt-6-luna', 'messages': [{'role': 'system', 'content': 's'},
+        {'role': 'user', 'content': text}], 'service_tier': 'flex',
+        'reasoning_effort': 'none', 'max_completion_tokens': 4096, 'stream': False})
+    kept = admitted['causalThreads']
+    assert 0 < len(kept) < len(threads)
+    assert kept[0]['id'] == 't0'
+    assert admitted['threadConnections'] == thread_connections(kept)
+    for row in kept:
+        source = next(t for t in threads if t['id'] == row['id'])
+        assert row['facts'] == source['facts'] and row['causalEdges'] == source['causalEdges']
+    for key in ('generationContext', 'economicOverview', 'world', 'requiredJsonShape', 'historicalContext'):
+        assert admitted[key] == before[key]
+    assert original == before
+
+    # Later roles retain explicitly accepted threads even if ranked last.
+    follow = {'causalHandoff': {'threads': threads, 'selection': {'selectedIds': ['t6']},
+              'openSituation': {'handles': [{'threadId': 't6'}]}},
+              'generationContext': original['generationContext']}
+    after = json.loads(serialize('s', follow, controlled=True))
+    assert {'t0', 't6'} <= {t['id'] for t in after['causalHandoff']['threads']}
+    assert after['causalHandoff']['selection'] == follow['causalHandoff']['selection']
+    assert after['causalHandoff']['openSituation'] == follow['causalHandoff']['openSituation']
+    assert json.loads(serialize('s', original, controlled=False)) == before
+
+
+def test_financed_rich_context_compacts_geography_and_connected_suffix():
+    from branch_demo.preparation_context_budget import serialize, wire_bytes, TARGET_WIRE_BYTES
+    from beta.finance import bound
+    # Exercise the remaining overflow after optional threads have gone.
+    # A geographically rich projection plus one expensive connected chain.
+    route = {'id': 'r', 'fromId': 'p0', 'toId': 'p11', 'durationMinutes': 140}
+    depth = {'storedSiteCount': 24, 'storedActivityCount': 24, 'storedRoutineCount': 12,
+             'focusIds': ['p11'], 'regionalNetwork': {'routes': [route]},
+             'locations': [{'id': f'p{i}', 'activity': {'label': 'activité ' * 850}}
+                           for i in range(12)]}
+    facts = [{'id': f'f{i}', 'state': {'label': 'économie ' * 850, 'stock': i}}
+             for i in range(9)]
+    thread = {'id': 't', 'anchorFactId': 'f0', 'anchorPlaceIds': ['p0'],
+              'facts': facts, 'causalEdges': [{'from': f'f{i}', 'to': f'f{i+1}'} for i in range(8)]}
+    request = {'generationContext': {'worldAuthority': {'baselineFingerprint': 'seal',
+                   'history': [{'label': 'Histoire acceptée'}]}, 'geographicDepth': depth},
+               'causalThreads': [thread], 'threadConnections': [],
+               'world': {'places': [{'id': 'p0'}, {'id': 'p11'}]},
+               'economicOverview': {'facts': [{'id': 'economic', 'values': {'stock': 31}}]}}
+    before = deepcopy(request)
+    raw = serialize('s', request, controlled=True)
+    admitted = json.loads(raw)
+    assert wire_bytes('s', raw) <= TARGET_WIRE_BYTES
+    bound({'model': 'gpt-6-luna', 'messages': [{'role': 'system', 'content': 's'},
+        {'role': 'user', 'content': raw}], 'service_tier': 'flex',
+        'reasoning_effort': 'none', 'max_completion_tokens': 4096, 'stream': False})
+    kept = admitted['generationContext']['geographicDepth']
+    assert 3 <= len(kept['locations']) < 12
+    assert 'p11' in {row['id'] for row in kept['locations']}
+    assert kept['regionalNetwork'] == depth['regionalNetwork']
+    assert kept['storedActivityCount'] == 24 and kept['storedRoutineCount'] == 12
+    chain = admitted['causalThreads'][0]
+    assert 1 <= len(chain['facts']) < len(facts)
+    assert chain['facts'] == facts[:len(chain['facts'])]
+    assert chain['causalEdges'] == thread['causalEdges'][:len(chain['facts'])-1]
+    assert admitted['generationContext']['worldAuthority'] == before['generationContext']['worldAuthority']
+    assert admitted['economicOverview'] == before['economicOverview']
+    assert request == before
+
+    # A selected binding is not shortened even if the request must fail closed.
+    protected = {'causalHandoff': {'threads': [thread], 'selection': {'selectedIds': ['t']}}}
+    assert json.loads(serialize('s', protected, controlled=True))['causalHandoff']['threads'][0]['facts'] == facts
+
+
+def test_financed_live_gm_context_keeps_authority_and_ranked_routes(monkeypatch):
+    from branch_demo.role_context import format_role_context_for_prompt
+    from branch_demo.preparation_context_budget import wire_bytes
+    from beta.finance import bound
+    monkeypatch.setenv('TALEVYR_PROVIDER_SOCKET', '/unused-synthetic-test.sock')
+    route = lambda i: {'id': f'route{i}', 'name': f'Lieu {i}', 'accessible': True,
+                       'durationMinutes': 140+i, 'path': ['origin', f'route{i}'],
+                       'waypoints': [{'id': f'waypoint{i}', 'name': 'échange ' * 850}]}
+    packet = {'role': 'gm_presenter',
+              'creativeWorldAuthority': {'baselineFingerprint': 'seal', 'history': [{'label': HISTORY}]},
+              'creativeOpenSituation': {'premise': PLAN},
+              'campaignCommitments': [{'terms': 'Revenir avant minuit', 'status': 'accepted'}],
+              'localTravel': {'originId': 'origin', 'regionalDestinations': [route(i) for i in range(12)],
+                              'destinations': []},
+              'historicalActorGuard': {'era': 'industrial'}}
+    before = deepcopy(packet)
+    prefix='Speech/action text: Où allons-nous ?\\n'
+    suffix='Authoritative rules. Answer the question first.'
+    text = format_role_context_for_prompt(packet, system_prompt='s', prefix=prefix, suffix=suffix)
+    assert wire_bytes('s', prefix+text+suffix) <= 58000
+    assert HISTORY in text and PLAN in text and 'Revenir avant minuit' in text
+    assert 'route0' in text and 'waypoint0' in text and 'route11' not in text
+    assert 'omission is not proof of absence' in text
+    bound({'model': 'gpt-6-luna', 'messages': [{'role': 'system','content':'s'},
+        {'role': 'user','content':prefix+text+suffix}], 'service_tier':'flex',
+        'reasoning_effort':'none','max_completion_tokens':720,'stream':False})
+    assert packet == before

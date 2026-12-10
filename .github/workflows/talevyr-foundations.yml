@@ -157,3 +157,34 @@ jobs:
           name: talevyr-lot73-browser-receipt
           path: qa-lot73-receipt/
           if-no-files-found: warn
+
+  browser-rich-transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      TALEVYR_INFERENCE_PAUSED: '1'
+      OPENAI_API_KEY: ''
+      ANTHROPIC_API_KEY: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt pytest httpx playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Isolated runner directories (never production)
+        run: |
+          test ! -e /data/game.sqlite
+          test ! -e /run/secrets/bridge
+          sudo mkdir -p /data /run/secrets
+          sudo chown "$USER" /data /run/secrets
+      - name: Rich Chromium journey through controlled financed supplier
+        run: timeout --signal=TERM --kill-after=15s 10m python -u qa/lot73_browser_journey.py --rich
+      - name: Publish masked journey receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: talevyr-lot86-browser-receipt
+          path: qa-lot86-receipt/
+          if-no-files-found: warn

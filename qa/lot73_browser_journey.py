@@ -21,13 +21,17 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-OUT=ROOT/'qa-lot73-receipt'
+RICH='--rich' in sys.argv
+OUT=ROOT/('qa-lot86-receipt' if RICH else 'qa-lot73-receipt')
 OUT.mkdir(exist_ok=True)
 PROOF={'kind':'real_chromium_https_uds','sha':os.environ.get('GITHUB_SHA',''), 'providerMode':'procedural_human_gm','externalProviderCalls':0,'checks':[]}
 def check(name,**data):
     PROOF['checks'].append({'step':name,**data})
     (OUT/'journey.json').write_text(json.dumps(PROOF,ensure_ascii=False,indent=2))
     print('PASS',name,json.dumps(data,ensure_ascii=False),flush=True)
+
+if RICH:
+    PROOF.update(providerMode='controlled_transport_synthetic_upstream',syntheticUpstream=True)
 
 def until(fn,seconds=90):
     end=time.monotonic()+seconds
@@ -167,7 +171,7 @@ if __name__=='__main__':
         Path('/run/secrets/bridge').chmod(0o600)
         subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',str(tmp/'key.pem'),'-out',str(tmp/'cert.pem')],check=True,capture_output=True)
         with contextlib.ExitStack() as stack:
-            logs={k:stack.enter_context((tmp/(k+'.log')).open('w+')) for k in ('portal','engine','worker')}
+            logs={k:stack.enter_context((tmp/(k+'.log')).open('w+')) for k in ('portal','engine','worker','transport')}
             def start(key,args,env):
                 process=launch(args,env,logs[key])
                 def stop():
@@ -198,6 +202,17 @@ if __name__=='__main__':
                     (root/'bridge').write_text(bridge)
                     sock=root/'run'/'engine.sock'
                     env['TALEVYR_SPACE_ID']=space
+                    if RICH:
+                        # The engine uses its production controlled-transport adapter.
+                        # The separate transport process replaces only the remote sender.
+                        provider_sock=tmp/'provider.sock'
+                        env['TALEVYR_LOT86_SYNTHETIC']='1'
+                        env['TALEVYR_PROVIDER_SOCKET']=str(provider_sock)
+                        transport=start('transport',['-m','uvicorn','qa.lot86_supplier:app','--uds',str(provider_sock),'--no-access-log'],env)
+                        def transport_up():
+                            if transport.poll() is not None:raise AssertionError('transport exited')
+                            return provider_sock.exists()
+                        until(transport_up)
                     engine=start('engine',['-m','uvicorn','beta.engine_app:app','--uds',str(sock),'--no-access-log'],env)
                     def engine_up():
                         if engine.poll() is not None:raise AssertionError('engine exited')
@@ -209,7 +224,13 @@ if __name__=='__main__':
                     # Only simulated host provisioning; no game state is seeded.
                     with s.db() as c:c.execute("UPDATE spaces SET status='ready' WHERE id=? AND status='queued'",(space,))
                     worker=start('worker',['-m','beta.contribution_worker'],env)
-                    check('real_services_ready',providerPaused=True)
+                    check('real_services_ready',providerPaused=not RICH,controlledTransport=RICH)
+                    if RICH:
+                        from qa.lot86_rich_journey import qualify
+                        qualify(sys.modules[__name__],browser,a,space,second)
+                        browser.close()
+                        faulthandler.cancel_dump_traceback_later()
+                        sys.exit(0)
                     space_page(a,space)
                     expect(a.locator('#world-preview [name=complexityLevel]')).to_be_visible()
                     a.locator('#world-preview [name=title]').fill('Rives des Tisserands 73')

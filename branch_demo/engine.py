@@ -4392,7 +4392,8 @@ def _scenario_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     if config.get('scenarioMode') == 'generate':
         user = add_request(state, user)
     add_historical_request(user, context_for_request(accepted_world, state, threads=threads, query=str(config.get('prepNotes') or '')))
-    return system, json.dumps(user, ensure_ascii=False)
+    from branch_demo.preparation_context_budget import serialize
+    return system, serialize(system, user)
 
 
 def _record_provider_recovery_fault(state: dict[str, Any], *, task_id: str, reason: str, provider_cfg: dict[str, Any] | None = None, role: str = 'campaign_architect', stage: str = '') -> dict[str, Any]:
@@ -4879,7 +4880,8 @@ def _npc_cast_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     system += '\n' + opening_instruction(state)
     from branch_demo.historical_dossier import add_historical_request
     add_historical_request(user, user['causalHandoff'].get('historicalContext'))
-    return system, json.dumps(user, ensure_ascii=False)
+    from branch_demo.preparation_context_budget import serialize
+    return system, serialize(system, user)
 
 
 def _normalize_provider_npc_cast(payload: dict[str, Any]) -> dict[str, Any]:
@@ -5115,7 +5117,8 @@ def _opening_frame_provider_prompt_bundle(state: dict[str, Any]) -> tuple[str, s
     system += '\n' + opening_instruction(state)
     from branch_demo.historical_dossier import add_historical_request
     add_historical_request(user, user['causalHandoff'].get('historicalContext'))
-    return system, json.dumps(user, ensure_ascii=False)
+    from branch_demo.preparation_context_budget import serialize
+    return system, serialize(system, user)
 
 
 def _normalize_provider_opening_frame(payload: dict[str, Any]) -> dict[str, Any]:
@@ -15082,7 +15085,8 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
     if recipient_first:
         prompt += '\nThe addressed character will answer in their own voice. Frame the table lightly if needed; do not invent their dialogue.'
     gm_role_ctx = build_role_context(state, role='gm_presenter', actor=actor, query=text)
-    prompt += '\n' + format_role_context_for_prompt(gm_role_ctx)
+    prompt_prefix = prompt + '\n'
+    prompt = ''
     from branch_demo.narrative_focus import live_focus
     prompt += char_service.actor_prompt(actor or {}) + live_focus(
         state, actor, text, TurnResolution('conversation', None, 0, 0, 'shared', 'Answer the actual question.'))
@@ -15103,7 +15107,10 @@ def _append_conversation_reaction(state: dict[str, Any], *, actor: dict[str, Any
         prompt += '\nPublic actor references: ' + json.dumps([{'id':a.get('id'),'name':a.get('name')} for rows in public_roster.values() if isinstance(rows,list) for a in rows if isinstance(a,dict)], ensure_ascii=False)
         prompt += ('\nCONVERSATION ONLY: propose only a commitment offered or expressly accepted in this exchange, or a justified transition using an existing known canonical event. '
                    'Do not propose material, possession, injury, statistics or movement effects here. Preserve the complete personal offer and all limits; never commit another human or the group. An offer alone is not an acceptance or fulfillment.')
-    retry = prompt + '\nReturn one concise public paragraph. No mandatory closing question or bullets. Keep a necessary commitment proposal block separate from the prose. Do not copy a previous answer; explicitly acknowledge unchanged known facts if asked again.'
+    retry_suffix = '\nReturn one concise public paragraph. No mandatory closing question or bullets. Keep a necessary commitment proposal block separate from the prose. Do not copy a previous answer; explicitly acknowledge unchanged known facts if asked again.'
+    prompt = prompt_prefix + format_role_context_for_prompt(
+        gm_role_ctx, system_prompt=system_prompt, prefix=prompt_prefix, suffix=prompt + retry_suffix) + prompt
+    retry = prompt + retry_suffix
     gm_text = ''
     gm_source = 'conversation_not_needed_recipient_first' if recipient_first else ''
     if not recipient_first:
