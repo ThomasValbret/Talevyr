@@ -604,7 +604,108 @@ def build_role_context(
     return packet
 
 
-def format_role_context_for_prompt(packet: dict[str, Any]) -> str:
+def format_role_context_for_prompt(packet: dict[str, Any], *, system_prompt='', prefix='', suffix='') -> str:
+    """Budget the role projection on the financed path, not durable memory.
+
+    Conversation callers provide the surrounding prompt so admission counts
+    the complete escaped wire envelope. Other role callers reserve room for
+    their surrounding context. Mandatory actor knowledge, current question,
+    accepted authority, commitments and historical guard are never sliced.
+    """
+    import os
+    from branch_demo.preparation_context_budget import wire_bytes, TARGET_WIRE_BYTES
+    original = _format_role_context_for_prompt(packet)
+    if not os.environ.get('TALEVYR_PROVIDER_SOCKET') or not isinstance(packet, dict):
+        return original
+    target = TARGET_WIRE_BYTES - 2000 if (prefix or suffix or system_prompt) else 36000
+    def size(text):
+        return wire_bytes(system_prompt, prefix + text + suffix)
+    if size(original) <= target or packet.get('role') != 'gm_presenter':
+        return original
+
+    selected = deepcopy(packet)
+    omitted = {}
+    def render():
+        text = _format_role_context_for_prompt(selected)
+        if omitted:
+            text += '\nContext admission: optional ranked details omitted ' + json.dumps(omitted) + '; omission is not proof of absence.\n'
+        return text
+    text = render()
+
+    def trim_rows(owner, key, minimum, label):
+        nonlocal text
+        rows = owner.get(key)
+        if not isinstance(rows, list):
+            return
+        while len(rows) > minimum and size(text) > target:
+            rows.pop()
+            omitted[label] = omitted.get(label, 0) + 1
+            text = render()
+
+    # Each destination is a complete validated path. Query-ranked first
+    # entries survive; never truncate waypoints or alter accessibility.
+    travel = selected.get('localTravel') or {}
+    trim_rows(travel, 'regionalDestinations', 3, 'regionalDestinations')
+    trim_rows(travel, 'destinations', 3, 'localDestinations')
+    trim_rows(selected, 'placeRoutes', 3, 'placeRoutes')
+    relevant = selected.get('relevantWorldFacts') or {}
+    for kind in ('characters', 'places'):
+        trim_rows(relevant, kind, 3, kind)
+
+    # The causal frame contains whole JSON lines with distinct purposes.
+    # Preserve historical evidence and accepted opportunities; geography is
+    # an already-ranked projection. Only remove complete advisory rows.
+    frame = selected.get('causalThreadFrame')
+    if isinstance(frame, str) and size(text) > target:
+        lines = frame.splitlines()
+        def update_frame():
+            nonlocal text
+            selected['causalThreadFrame'] = '\n'.join(lines)
+            text = render()
+        geo_prefix = 'Local geographic depth (GM only): '
+        for i, line in enumerate(lines):
+            if not line.startswith(geo_prefix):
+                continue
+            try:
+                geo = json.loads(line[len(geo_prefix):])
+            except (ValueError, TypeError):
+                continue
+            sites = geo.get('locations') or []
+            focus = set(geo.get('focusIds') or [])
+            available = len(sites)
+            for k in range(len(sites)-1, -1, -1):
+                if size(text) <= target or len(sites) <= 2:
+                    break
+                if sites[k].get('id') in focus:
+                    continue
+                sites.pop(k)
+                geo['locations'] = sites
+                geo['omittedProjectedSiteCount'] = available-len(sites)
+                omitted['causalGeographicSites'] = omitted.get('causalGeographicSites',0)+1
+                lines[i] = geo_prefix + json.dumps(geo, ensure_ascii=False, separators=(',', ':'))
+                update_frame()
+        def thread_line(line):
+            if not line.startswith('{'):
+                return False
+            try:
+                value = json.loads(line)
+            except ValueError:
+                return False
+            return isinstance(value, dict) and 'anchorFactId' in value and 'causalEdges' in value
+        threads = [i for i,line in enumerate(lines) if thread_line(line)]
+        while len(threads) > 1 and size(text) > target:
+            lines.pop(threads[-1])
+            # Connections are advisory and cannot reference removed threads.
+            lines = [line for line in lines if not line.startswith('Connections between retained threads: ')]
+            omitted['causalThreads'] = omitted.get('causalThreads',0)+1
+            threads = [i for i,line in enumerate(lines) if thread_line(line)]
+            update_frame()
+        # The retained causal frame stays complete for its admitted facts.
+        # The final transport still refuses if indispensable data do not fit.
+    return text
+
+
+def _format_role_context_for_prompt(packet: dict[str, Any]) -> str:
     """Compact prompt fragment derived from a role context packet."""
     if not isinstance(packet, dict):
         return ''

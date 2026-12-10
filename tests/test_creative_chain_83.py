@@ -364,3 +364,32 @@ def test_financed_rich_context_compacts_geography_and_connected_suffix():
     # A selected binding is not shortened even if the request must fail closed.
     protected = {'causalHandoff': {'threads': [thread], 'selection': {'selectedIds': ['t']}}}
     assert json.loads(serialize('s', protected, controlled=True))['causalHandoff']['threads'][0]['facts'] == facts
+
+
+def test_financed_live_gm_context_keeps_authority_and_ranked_routes(monkeypatch):
+    from branch_demo.role_context import format_role_context_for_prompt
+    from branch_demo.preparation_context_budget import wire_bytes
+    from beta.finance import bound
+    monkeypatch.setenv('TALEVYR_PROVIDER_SOCKET', '/unused-synthetic-test.sock')
+    route = lambda i: {'id': f'route{i}', 'name': f'Lieu {i}', 'accessible': True,
+                       'durationMinutes': 140+i, 'path': ['origin', f'route{i}'],
+                       'waypoints': [{'id': f'waypoint{i}', 'name': 'échange ' * 850}]}
+    packet = {'role': 'gm_presenter',
+              'creativeWorldAuthority': {'baselineFingerprint': 'seal', 'history': [{'label': HISTORY}]},
+              'creativeOpenSituation': {'premise': PLAN},
+              'campaignCommitments': [{'terms': 'Revenir avant minuit', 'status': 'accepted'}],
+              'localTravel': {'originId': 'origin', 'regionalDestinations': [route(i) for i in range(12)],
+                              'destinations': []},
+              'historicalActorGuard': {'era': 'industrial'}}
+    before = deepcopy(packet)
+    prefix='Speech/action text: Où allons-nous ?\\n'
+    suffix='Authoritative rules. Answer the question first.'
+    text = format_role_context_for_prompt(packet, system_prompt='s', prefix=prefix, suffix=suffix)
+    assert wire_bytes('s', prefix+text+suffix) <= 58000
+    assert HISTORY in text and PLAN in text and 'Revenir avant minuit' in text
+    assert 'route0' in text and 'waypoint0' in text and 'route11' not in text
+    assert 'omission is not proof of absence' in text
+    bound({'model': 'gpt-6-luna', 'messages': [{'role': 'system','content':'s'},
+        {'role': 'user','content':prefix+text+suffix}], 'service_tier':'flex',
+        'reasoning_effort':'none','max_completion_tokens':720,'stream':False})
+    assert packet == before

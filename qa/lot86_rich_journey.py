@@ -33,7 +33,7 @@ def live_diagnostic(j,party,state):
         'wrong_table_language':'wrong_table_language',
         'repeated_gm_reply':'repeated_gm_reply'}
     fault=state.get('runtimeFaultContainment') or {}
-    events=fault.get('events') or []
+    events=fault.get('recentEvents') or fault.get('events') or []
     rows=finance.spend(party=party)['rows']
     print('LOT86 live diagnostic',json.dumps({
         'faults':[{'role':e.get('role'),'status':e.get('status'),'stage':e.get('stage'),
