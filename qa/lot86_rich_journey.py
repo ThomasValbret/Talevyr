@@ -15,6 +15,39 @@ GM_RESUME='La consultation du registre reste possible.'
 NPC_LINE='Je peux vous expliquer les usages du registre commun.'
 
 
+def live_diagnostic(j,party,state):
+    from beta import finance
+    root=Path(j.os.environ['TALEVYR_BETA_ROOT'])
+    def lines(name):
+        p=root/name
+        return [json.loads(line) for line in p.read_text().splitlines()] if p.exists() else []
+    # Synthetic runner only; report exact status codes and sizes, not narrative,
+    # credentials, identifiers, private cast or raw exception payloads.
+    reasons={'Requête ou sortie hors borne qualifiée.':'transport_wire_bound',
+        'Envoi engagé, usage non établi ; réservation conservée. Aucun renvoi automatique.':'transport_uncertain',
+        'Réponse conservée sans application : droits ou branche devenus incompatibles.':'transport_application_denied',
+        'Plafond atteint : aucun envoi.':'transport_ceiling',
+        'Sans financement : choisissez explicitement une délégation pour cette fonction.':'transport_no_grant',
+        'Politique sélectionnée incompatible.':'transport_policy',
+        'no_provider_configured':'no_provider_configured',
+        'wrong_table_language':'wrong_table_language',
+        'repeated_gm_reply':'repeated_gm_reply'}
+    fault=state.get('runtimeFaultContainment') or {}
+    events=fault.get('events') or []
+    rows=finance.spend(party=party)['rows']
+    print('LOT86 live diagnostic',json.dumps({
+        'faults':[{'role':e.get('role'),'status':e.get('status'),'stage':e.get('stage'),
+                   'reason':reasons.get(str(e.get('reason') or ''),'other')} for e in events[-8:]],
+        'faultKeys':sorted(fault.keys()),
+        'lastResolution':{k:(state.get('lastResolution') or {}).get(k) for k in ('phase','status','outcome')},
+        'historyTail':[{'type':e.get('type'),'source':e.get('source')} for e in state.get('history',[])[-5:]],
+        'attempts':[{'role':r['role_id'],'status':r['status'],'application':r['application'],
+                     'usageKnown':r['input_tokens'] is not None} for r in rows],
+        'sent':[{'phase':row['phase'],'wireBytes':row.get('wireBytes')} for row in lines('lot86-supplier.jsonl')],
+        'rejected':lines('lot86-bound.jsonl'), 'supplierErrors':lines('lot86-errors.jsonl')
+    }),flush=True)
+
+
 def qualify(j,browser,a,space,second):
     from beta import finance
     j.space_page(a,space)
@@ -141,6 +174,8 @@ def qualify(j,browser,a,space,second):
     j.check('rich_opening_live',fingerprint=seal,players=2)
     j.contribution(a,pb,'Bonjour. Quelle est l’histoire du registre des ateliers ?')
     _,played=j.native_state(space,party)
+    if not any(GM_FIRST in e.get('text','') for e in played['history']):
+        live_diagnostic(j,party,played)
     assert any(GM_FIRST in e.get('text','') for e in played['history'])
     # Use the same public contribution path with an explicit target ID,
     # from Chromium's authenticated HTTP client (not a native state edit).
@@ -162,6 +197,8 @@ def qualify(j,browser,a,space,second):
         return row if row['status']=='done' else None
     j.until(done)
     _,played=j.native_state(space,party)
+    if not any(NPC_LINE in e.get('text','') and e['type']=='npc' for e in played['history']):
+        live_diagnostic(j,party,played)
     assert any(NPC_LINE in e.get('text','') and e['type']=='npc' for e in played['history'])
     before=finance.spend(party=party)
     # Save and restore with the actual browser controls.
@@ -180,6 +217,8 @@ def qualify(j,browser,a,space,second):
     assert finance.spend(party=party)==before
     j.contribution(a,pb,'Bonjour. Est-il possible de reprendre la visite du registre ?')
     _,resumed=j.native_state(space,party)
+    if not any(GM_RESUME in e.get('text','') for e in resumed['history']):
+        live_diagnostic(j,party,resumed)
     assert any(GM_RESUME in e.get('text','') for e in resumed['history'])
     assert resumed['worldPrep']['worldContentFingerprint']==seal
     # Match the independent sender's receipts to the actual durable transport.

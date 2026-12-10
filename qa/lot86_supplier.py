@@ -126,6 +126,8 @@ def send_once(payload,secret,timeout):
         import traceback
         frame=traceback.extract_tb(exc.__traceback__)[-1]
         print('LOT86 supplier diagnostic:',type(exc).__name__+':','line',frame.lineno,flush=True)
+        with (ROOT/'lot86-errors.jsonl').open('a') as f:
+            f.write(json.dumps({'exception':type(exc).__name__,'line':frame.lineno})+'\n')
         raise
     # Synthetic token measurements, explicitly not a provider bill.
     inp=max(1,len(json.dumps(payload,ensure_ascii=False).encode())//4)
