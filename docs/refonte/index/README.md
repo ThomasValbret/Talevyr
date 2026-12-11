@@ -1,0 +1,5 @@
+# Index de lecture de la base 958e28d4e26eefd8e981f22d273371898347bc14
+
+219 fichiers applicatifs Python/JS/HTML/CSS classés par famille dans le catalogue. 60 modules Python lus intégralement via le connecteur GitHub et 1 624 déclarations de premier niveau repérées, dont 576 dans engine.py. Les cinq groupes d'index TSV couvrent canon (12/242), monde (12/130), règles et création (12/228), table et agents (12/199), infrastructure et engine (12/825). Les imports sont repérés lexicalement, pas un graphe d'appels dynamique. Les signatures/docstrings multilignes sont approximées, les méthodes de classes et les fonctions imbriquées ne sont pas indexées. Les autres fichiers sont recensés, pas encore tous lus et qualifiés fonctionnellement. Aucun test de réutilisation n'est déduit de cet index.
+
+Pour reproduire ou étendre, examiner la base figée, puis compléter les contrats par appelant, effets, dépendances et preuve de réutilisation. La limite du connecteur a imposé des lectures par lots; aucun des cinq lots enregistrés n'a d'erreur de lecture.
