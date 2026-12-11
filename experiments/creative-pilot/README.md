@@ -81,3 +81,40 @@ Le compilateur et les contre-épreuves d'équivalence restent à construire à p
 ### Contrainte de consistance et libertés de l'auteur
 
 Le prompt de création reprend le niveau de contrainte de l'exemple initial de Quentin (Gemini) : choisir la famille parmi D20/D100/D6 lorsque libre, avec priorité au choix explicite; règles générales actives/passives pour les objets et éléments, relations formalisées et ordre de création; une sélection par liste de création retenue; caractéristiques de base non nulles avec somme fixée; talents initialisés à zéro, relations et réserve éventuelle. Ces invariants sont conditionnels aux structures pertinentes : ils ne fixent ni le nombre d'éléments, ni leur valeur, ni les bonus, ni les formules de résolution, ni les critiques. Les autres étapes ne doivent pas inventer une règle différente. Le vérificateur doit évaluer la consistance du système conçu, pas sa ressemblance à un jeu connu. Le v2 de cette PR n'est pas encore une version publiée; les demandes de la première tête candidate ne doivent pas être mélangées à celles de ce correctif. Les reçus v1 restent inchangés.
+
+
+## Traduction et contre-épreuves indépendantes (lot 95)
+
+Le protocole auteur libre n'est pas modifié. Une fois le livre de règles
+capturé, on peut examiner **un périmètre à la fois**, sans prescrire sa forme
+à l'auteur. Exemple après génération v2 :
+
+    python rule_probe.py source run-free > rules-source.txt
+    python rule_probe.py translate-prompt rules-source.txt --scope "résolution d'un test" > translate.txt
+    python rule_probe.py oracle-prompt rules-source.txt --scope "résolution d'un test" --interface "décrire ici les entrées/sorties du périmètre" > oracle.txt
+
+Envoyer les requêtes à deux rôles séparés. Le traducteur construit un
+programme candidat; l'oracle calcule ses valeurs attendues depuis la source
+sans connaître le programme. L'identité et l'indépendance des rôles restent
+déclaratives. Si la source ne permet pas de trancher, demander à l'auteur.
+Les programmes et oracles sont des objets JSON selon leurs prompts.
+
+    python rule_probe.py check rules-source.txt translation.json oracle.json
+
+Le banc pur exécute des expressions bornées, sans exécuter de code arbitraire.
+Il reçoit les résultats des dés comme entrées. Il contrôle l'empreinte source,
+les extraits exacts, les références de variables, la couverture des sorties et
+les types, puis compare les résultats. Un opérateur absent signale une limite
+du banc. Les preuves peuvent être exportées, mais ne sont pas un canon.
+Le statut probes_passed ne certifie que les cas spécifiés; semantic_equivalence
+reste not_established. Les omissions sont déclarées par le traducteur, pas
+déduites exhaustivement. La création complète, les objets, effets et le jeu
+vivant restent hors périmètre.
+
+La première contre-épreuve reprend les clauses exactes de Luna (qualification
+live du 11 décembre, raw-rules.json), non son livre complet : 10A+5T+M,
+bornes 5–95. La contradiction sur les critiques est laissée ouverte et le
+plafonnement de création est signalé comme non traduit. Le calcul historique
+A+T+M doit échouer à la contre-épreuve. Un mécanisme synthétique à deux dés
+confirme que le banc n'est pas une nouvelle famille D100 imposée. Aucun appel
+fournisseur réalisé par les tests. Les tests précédents restent actifs.
