@@ -1,6 +1,6 @@
 # Lot 95 — Banc d'équivalence ciblée après création libre
 
-Base de travail : tête de la PR #94 0242ebbd870ec102e8e36d05bcb8aa212bf751f1. Cette PR est empilée sur sa branche tant que #94 n'est pas fusionnée; elle doit ensuite cibler main. Aucun changement de prompt auteur, ni du protocole v1/v2, ni du moteur de production.
+Base de travail : tête de la PR #94 0242ebbd870ec102e8e36d05bcb8aa212bf751f1. Cette PR descend de #94 et cible main pour la CI. Fusionner #94 avant #95 : le diff inclut temporairement les deux lots. Aucun changement de prompt auteur, ni du protocole v1/v2, ni du moteur de production.
 
 Source : [rapport live](https://github.com/ThomasValbret/Talevyr/tree/283f88a9bf09072fc4fe2a1a52fa88ff5543dab5/docs/qa/rapport-qualif-2026-12-10/suite-prompts-live-20261211), traces/raw-rules.json. Le premier témoin reprend exactement des clauses de résolution et création, dans un extrait explicitement partiel. Les cas attendus ont été calculés manuellement à partir de ces clauses, pas générés par l'interpréteur.
 

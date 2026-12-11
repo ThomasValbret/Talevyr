@@ -202,9 +202,11 @@ def qualify(source, program, oracle):
     report["scope"] = program["scope"]
     report["untranslated"] = program["untranslated"]
     report["oracle_origin"] = oracle["origin"]
+    report["coverage"] = "selected_cases_only"
+    report["case_count"] = len(cases)
     for case in cases:
         result = {"id": case["id"], "inputs": case["inputs"],
-                  "expected": case["expected"]}
+                  "expected": case["expected"], "evidence": case["evidence"]}
         try:
             actual = execute(program, case["inputs"])
             # Python bool == int is not equality for this contract.

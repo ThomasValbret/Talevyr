@@ -60,6 +60,9 @@ class EquivalenceTests(unittest.TestCase):
         self.assertEqual(report["semantic_equivalence"], "not_established")
         self.assertEqual(report["canonical_acceptance"], "not_performed")
         self.assertEqual(len(report["untranslated"]), 2)
+        self.assertEqual(report["coverage"], "selected_cases_only")
+        self.assertEqual(report["case_count"], 4)
+        self.assertEqual(report["results"][0]["evidence"], FORMULA)
 
     def test_old_pilot_formula_is_counterexample(self):
         p = luna_program()
