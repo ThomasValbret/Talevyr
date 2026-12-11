@@ -8,6 +8,9 @@ import sys
 
 BASE = "c663f620271bd5be85e4b4e2ac26eee49281eef0"
 RECOVERY = "recovery/legacy-branches-20261211"
+RECOVERY_ANCHOR = "ef3319d0fcc0e074276fd57351d2ee9c633dcbcb"
+RETIRED_VPS = "salvage/vps-out-of-repo-20261124"
+RETIRED_VPS_SHA = "2f5f5af9ca261c927e05b89479e63a5aeac50396"
 REPO = "github.com/thomasvalbret/talevyr"
 
 def git(*args, check=True):
@@ -33,8 +36,11 @@ def main():
     live = heads()
     if "main" not in live or RECOVERY not in live:
         sys.exit("Main or recovery branch missing. No deletion.")
-    git("fetch", "--no-tags", "origin", "+refs/heads/*:refs/remotes/talevyr-cleanup/*")
-    if not ancestor(BASE, live["main"]) or not ancestor(BASE, live[RECOVERY]):
+    # Fetch only retained branches, not the retired VPS authentication files.
+    git("fetch", "--no-tags", "origin",
+        "+refs/heads/main:refs/remotes/talevyr-cleanup/main",
+        "+refs/heads/" + RECOVERY + ":refs/remotes/talevyr-cleanup/" + RECOVERY)
+    if not ancestor(BASE, live["main"]) or not ancestor(RECOVERY_ANCHOR, live[RECOVERY]):
         sys.exit("Main or recovery does not descend from audited baseline. No deletion.")
     allowed = []
     for row in rows:
@@ -54,7 +60,10 @@ def main():
         if decision == "recovery" and not ancestor(sha, live[RECOVERY]):
             print("SKIP_NOT_RECOVERED", name)
             continue
-        if decision not in {"merged_pr", "ancestor", "recovery", "duplicate_content"}:
+        if decision == "retired_vps" and (name != RETIRED_VPS or sha != RETIRED_VPS_SHA):
+            print("SKIP_UNRECOGNIZED_VPS", name)
+            continue
+        if decision not in {"merged_pr", "ancestor", "recovery", "duplicate_content", "retired_vps"}:
             print("SKIP_UNKNOWN", name)
             continue
         allowed.append((name, sha))
