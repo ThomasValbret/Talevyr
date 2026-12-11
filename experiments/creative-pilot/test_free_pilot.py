@@ -65,6 +65,7 @@ class FreeAuthoringTests(unittest.TestCase):
         self.capture(b"Rules chosen by the author.")
         request = next_review(self.directory)
         self.assertIn(b"Ne fixe pas de nouvelle", request)
+        self.assertIn(json.dumps(STAGES[0][1], ensure_ascii=False).encode(), request)
         self.capture(b"World proposal.")
         self.assertEqual(next_review(self.directory), request)
         record_response(self.directory, request, b"An ambiguity to ask the author.",
