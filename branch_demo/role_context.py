@@ -21,7 +21,7 @@ ROLE_SYSTEM_PROMPT_KEYS = {
     'companion_director': 'companionDirectorPrompt',
     'narrator': 'narratorPrompt',
     'gm_presenter': 'gmMasterPrompt',
-    'creative_critique': 'gmMasterPrompt',
+    'creative_critique': 'creativeCritiquePrompt',
 }
 
 ROLE_FALLBACK_SYSTEM = {
@@ -33,7 +33,7 @@ ROLE_FALLBACK_SYSTEM = {
     'companion_director': 'You speak and decide only as the assigned companion. Keep personal goals and limited knowledge.',
     'narrator': 'You frame public scene texture. Do not resolve mechanics or reveal GM-only secrets.',
     'gm_presenter': 'You are the game master presenter. Frame the table, respect rulings, and keep playable choices open.',
-    'creative_critique': 'You critique and revise creative proposals. Preserve invariants; improve clarity, stakes and playability.',
+    'creative_critique': 'You review creative proposals for coherence, specificity and originality. Only explicitly authored or accepted facts bind the proposal. Proposals are revisable; optional hooks are not facts or obligations. Do not prescribe a plot.',
 }
 
 

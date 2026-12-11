@@ -83,7 +83,7 @@ def world_authority(state, world):
     return result
 
 
-def generation_context(state):
+def generation_context(state, *, world_only=False):
     """The same accepted catalog and pack snapshot used by mechanical execution.
 
     No biographies, private objectives, provider settings or hidden facts.
@@ -101,9 +101,10 @@ def generation_context(state):
     from branch_demo.world_prep_contract import accepted_world_document, accepted_scenario_document
     from branch_demo.geographic_depth import context_for_depth
     world = accepted_world_document(state) or {}
-    scenario = accepted_scenario_document(state) or {}
-    scene = state.get('scene') or {}
-    focus = [scene.get('locationId'), scene.get('location'), *(scenario.get('regionPlaceIds') or [])]
+    # A world author must not inherit the bootstrap scenario's scene focus.
+    scenario = {} if world_only else (accepted_scenario_document(state) or {})
+    scene = {} if world_only else (state.get('scene') or {})
+    focus = [] if world_only else [scene.get('locationId'), scene.get('location'), *(scenario.get('regionPlaceIds') or [])]
     depth = context_for_depth(world, focus_ids=focus, limit=12)
     return {'version':'generation_handoff_v1','activities':activities(state),
             'worldAuthority':world_authority(state,world),

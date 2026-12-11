@@ -38,6 +38,27 @@ def prepare_rich_game(engine, monkeypatch, *, before_prepare=None, advance=None)
         task=kw['task_id']
         state=kw['state']
         calls.append(task)
+        if task in ('world_foundry', 'creative_critique'):
+            # Exercise the real prompt builders on a counterfactual bootstrap.
+            # No mutation of the actual campaign, no reliance on a known stock plot.
+            probe = deepcopy(state)
+            sentinel = 'LOT90_UNACCEPTED_BOOTSTRAP_SENTINEL'
+            author = 'LOT90_EXPLICIT_TABLE_BRIEF'
+            probe.setdefault('config', {})['prepNotes'] = author
+            probe.setdefault('scene', {})['objective'] = sentinel
+            probe['scene']['danger'] = sentinel
+            probe.setdefault('promptDossier', {})['gmMasterPrompt'] = sentinel
+            probe.setdefault('preparedScenario', {})['summary'] = sentinel
+            probe['preparedScenario']['providerScenarioPlan'] = {'summary': sentinel}
+            if task == 'world_foundry':
+                system, user = engine._world_foundry_prompt_bundle(probe)
+            else:
+                system, user = engine._creative_critique_prompt_bundle(
+                    probe, subject='world_foundry', draft={'factions': [FACTION]})
+                assert FACTION in user
+            assert sentinel not in system + user
+            assert author in user
+            assert 'worldAuthority' in user
         if task=='creative_critique':
             raw=kw['user_prompt']
             assert FACTION in raw
@@ -393,3 +414,20 @@ def test_financed_live_gm_context_keeps_authority_and_ranked_routes(monkeypatch)
         {'role': 'user','content':prefix+text+suffix}], 'service_tier':'flex',
         'reasoning_effort':'none','max_completion_tokens':720,'stream':False})
     assert packet == before
+
+
+def test_generated_authoring_discards_preview_frame_but_preserves_author_choices():
+    from branch_demo.narrative_focus import authoring_request
+    state = {'config': {'scenarioMode': 'generate', '_authoredActorIds': ['a']}}
+    payload = {'campaignFrame': {'accepted': {'components': {'world': {'id': 'w'}, 'scenario': {'title': 'PREVIEW'}},
+                                               'locations': [{'id': 'p', 'name': 'Lieu'}]},
+                                 'characters': [{'id': 'a', 'biography': 'AUTHORED', 'build': {}},
+                                                {'id': 'b', 'biography': 'PREVIEW', 'build': {'bond': 'PREVIEW'}}]},
+               'requiredJsonShape': {}, 'hardConstraints': [], 'partyContract': {}, 'charactersToPrepare': []}
+    before = deepcopy(payload)
+    result = authoring_request(state, payload)
+    assert 'PREVIEW' not in json.dumps(result)
+    assert result['campaignFrame']['characters'][0]['biography'] == 'AUTHORED'
+    assert result['campaignFrame']['accepted']['locations'] == payload['campaignFrame']['accepted']['locations']
+    assert payload == before
+    assert authoring_request({'config': {'scenarioMode': 'library'}}, payload) == payload

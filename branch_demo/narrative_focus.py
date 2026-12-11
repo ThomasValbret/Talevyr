@@ -59,7 +59,7 @@ def generation_brief(state):
     brief = {key: rng.choice(values) for key, values in axes.items()}
     brief['openingStyle'] = state.get('preparedScenario', {}).get('openingStyle') or state.get('config', {}).get('openingStyle', 'standard')
     brief['authority'] = 'Creative suggestions only; explicit genre, player constraints and selected opening style take precedence.'
-    brief['avoidDefaultPlot'] = 'Do not default to a wounded messenger, forgotten passage, stolen archive, sealed exit or countdown. Create a specific causal situation rather than rename a stock adventure.'
+    brief['avoidDefaultPlot'] = 'Do not reuse a stock plot. Create a specific causal situation grounded in this world, with independent character interests and genuinely optional opportunities.'
     return brief
 
 
@@ -70,6 +70,19 @@ def authoring_request(state, payload):
     payload['creativeBrief'] = generation_brief(state)
     payload['scenario'] = {'mode': 'generate', 'instruction': 'Author a new scenario from the world, rules and actual party. No bootstrap plot is canon.'}
     payload.pop('localCompiledSeed', None)
+    # The campaign frame carries accepted geographical IDs, but also preview
+    # scenario titles and generated biographies. Keep the former, not the latter.
+    frame_context = payload.get('campaignFrame')
+    if isinstance(frame_context, dict):
+        frame = frame_context.get('accepted')
+        if isinstance(frame, dict) and isinstance(frame.get('components'), dict):
+            frame['components'].pop('scenario', None)
+        authored = set((state.get('config') or {}).get('_authoredActorIds') or [])
+        for character in frame_context.get('characters', []):
+            if isinstance(character, dict) and character.get('id') not in authored:
+                character.pop('biography', None)
+                # Full builds can embed provisional scenario bonds.
+                character.pop('build', None)
     payload['partyContract'] = {k: v for k, v in payload.get('partyContract', {}).items()
                                 if k in ('mechanicalRoster', 'partySize', 'partySizeBand')}
     for row in payload['partyContract'].get('mechanicalRoster', []):
