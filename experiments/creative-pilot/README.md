@@ -52,3 +52,28 @@ Garder les dossiers contenant les sorties en dehors de Git par défaut.
 Les tests du pilote sont exécutés séparément dans la CI normale, pas dans la
 branche de récupération. Ils ne constituent pas une génération fournisseur
 réelle. Aucune inférence payante réalisée par ce lot.
+
+
+## Protocole d'auteur libre — lot 94
+
+Le rapport live du 11 décembre montre que v1 confond la qualité créative, la conformité à un format et la compatibilité avec son petit exécuteur D100. Le système de règles est l'œuvre du LLM auteur, sous les seules contraintes explicites des joueurs. Le testeur ne doit pas lui substituer un système connu. Le protocole v1 et ses reçus restent inchangés et ne servent pas à certifier v2.
+
+Nouveau parcours sans transport implicite, avec texte brut (Markdown, formules, tableaux, JSON ou autre document UTF-8 lisible au choix de l'auteur) :
+
+    python free_pilot.py init run-free choices.json --seed free-a
+    python free_pilot.py next run-free > request-1.txt
+
+Envoyer la requête indépendamment au modèle choisi, conserver sa réponse exacte :
+
+    python free_pilot.py capture run-free request-1.txt response-1.txt --provider NOM --model MODELE
+
+Après le premier document, un contrôle indépendant est disponible :
+
+    python free_pilot.py review-prompt run-free > review-request.txt
+    python free_pilot.py review-capture run-free review-request.txt review-response.txt --provider NOM --model MODELE
+
+Le vérificateur relève les incohérences et ambiguïtés et dérive ses tests des règles de l'auteur; il ne choisit pas leur remplacement. Son rapport ne modifie pas le livre de règles. Un changement de conception exige une nouvelle génération ou une révision explicitement acceptée, pas une réécriture silencieuse d'un reçu.
+
+Poursuivre les quatre étapes suivantes avec next/capture, puis status. Le statut signale uniquement les documents capturés et l'existence éventuelle du rapport de revue. Un document non vide peut être mauvais: ce n'est ni une validation sémantique, ni un canon accepté, ni une mécanique exécutée. Le protocole conserve les entrées précédentes sous forme de documents, sans leur imposer une enveloppe JSON. L'assemblage de cinq documents est distinct de leur qualification. Garder les sorties hors Git par défaut.
+
+Le compilateur et les contre-épreuves d'équivalence restent à construire à partir des mécanismes réellement générés; ils ne doivent pas conduire la création. Si un mécanisme n'est pas encore implémentable, déclarer la limite du moteur, pas une erreur du jeu. Aucun appel fournisseur dans les tests. Les tests de ce nouveau parcours sont découverts par la CI du pilote existante.
