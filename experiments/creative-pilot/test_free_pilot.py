@@ -27,11 +27,20 @@ class FreeAuthoringTests(unittest.TestCase):
         self.assertIn("Aucun métier", next_request(self.directory).decode())
         self.assertEqual(status(self.directory)["mechanical_execution"], "not_verified")
 
-    def test_no_d100_default_or_mandatory_schema(self):
+    def test_dice_family_choice_and_consistency_without_fixed_mechanics(self):
         prompt = next_request(self.directory).decode()
-        self.assertNotIn("D100", prompt)
+        self.assertIn("D20, D100 et D6", prompt)
+        self.assertIn("choix explicite différent prime", prompt)
+        self.assertIn("valeur initiale non nulle", prompt)
+        self.assertIn("leur somme est fixée", prompt)
+        self.assertIn("commencent à zéro", prompt)
+        self.assertIn("exactement un item par liste présente", prompt)
+        self.assertIn("active et passive", prompt)
+        self.assertIn("sans devoir réinventer une règle pour chaque item", prompt)
         self.assertNotIn("critical_divisor", prompt)
-        self.assertIn("aucune", prompt.lower())
+        self.assertIn("Aucun de ces éléments n\'est obligatoire", prompt)
+        self.assertNotIn("clamp(", prompt)
+        self.assertNotIn("critical_failure_from", prompt)
         for choices in ({"dice": "D20"}, {"dice": "D6"}, {"dice": "sans dés"}):
             self.assertIn(json.dumps(choices["dice"], ensure_ascii=False),
                           render(1, choices, {}, "seed").decode())
