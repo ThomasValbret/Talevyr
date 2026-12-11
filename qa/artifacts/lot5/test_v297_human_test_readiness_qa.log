@@ -1,8 +1,0 @@
-...............                                                          [100%]
-=============================== warnings summary ===============================
-tests/test_v297_human_test_readiness_qa.py::test_unknown_play_session_does_not_redirect_to_an_empty_table
-  /workspace/scratch/9fb78dc97dcc/audit_deps/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-    from starlette.testclient import TestClient as TestClient  # noqa
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-15 passed, 1 warning in 3.97s

@@ -1,7 +1,0 @@
-F                                                                        [100%]
-=================================== FAILURES ===================================
-E   AssertionError: assert 'Who moves first through the gate?' in '[Sunfall — Vault Under Sapphire Way] Runtime fallback (mixed_layer_garbage). Seat Alpha checks the gate, and somethin...e friction. The immediate objective remains get inside. The active danger remains armed sentries. What do you do next?'
-/var/lib/talevyr-lot17/fallback-baseline-source/tests/test_v214_runtime_fault_containment_role_fallback_ladders_output_validation_and_no_hard_stop_play_continuity.py:130: AssertionError: assert 'Who moves first through the gate?' in '[Sunfall — Vault Under Sapphire Way] Runtime fallback (mixed_layer_garbage). Seat Alpha checks the gate, and somethin...e friction. The immediate objective remains get inside. The active danger remains armed sentries. What do you do next?'
-=========================== short test summary info ============================
-FAILED tests/test_v214_runtime_fault_containment_role_fallback_ladders_output_validation_and_no_hard_stop_play_continuity.py::test_gm_presenter_recovers_on_alternate_slot_after_primary_failure
-1 failed in 0.16s

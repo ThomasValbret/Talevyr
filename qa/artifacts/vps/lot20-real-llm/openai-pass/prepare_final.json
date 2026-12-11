@@ -1,9 +1,0 @@
-{
-  "status": "done",
-  "percent": 100,
-  "completedTaskCount": null,
-  "totalTaskCount": null,
-  "guidance": "La préparation avance côté serveur par tick/worker temporel. Les votes et prêts des joueurs valident la table, mais ne sont pas le moteur unique de génération.",
-  "operationId": "lot20o-prepare-main-0-c7280de3",
-  "_status": 200
-}

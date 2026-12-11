@@ -1,9 +1,0 @@
-{
-  "version": "v297_browser_fixture_v1",
-  "redacted": true,
-  "liveFixtureCreated": true,
-  "waitingFixtureCreated": true,
-  "seatId": "quentin_qa",
-  "actorId": "player_human_1",
-  "truth": "Session identifiers, join codes and capability tokens were ephemeral and have been removed from the shipped evidence."
-}

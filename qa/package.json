@@ -1,8 +1,0 @@
-{
-  "name": "talevyr-ui-checks",
-  "private": true,
-  "description": "Development-only DOM test dependency; not required to launch Talevyr.",
-  "devDependencies": {
-    "jsdom": "26.1.0"
-  }
-}

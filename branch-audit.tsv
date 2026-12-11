@@ -1,0 +1,101 @@
+branch	sha	verdict	ahead	pr	notes
+audit/functional-gears-catalogue	7202ab7df776cc0f7813368c56d8c55b9a9f3a4e	merged_pr		92	PR #92 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/autonomous-gm-20261118	743318e62cef056548174a7b95607f30df2db549	merged_pr		32	PR #32 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/beta-13-1-consolidation	c7ffd9ca6778fb4f8ddc0fa241894521127ec5e0	merged_pr		14	PR #14 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/beta-13-1-publication-report	aab00c60672cbce8757b32130729624ba3a6cc3b	merged_pr		15	PR #15 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/canonical-recall-20261118	49cbe1782bbfea0d276915eb287efb1b8f2990fd	recovery	4		Rappel canonique : sélection par question et audience déjà présente sur main; variantes de prompt/recette préservées.
+codex/continuity-and-ollama-2026-11-12	795ae2157bcb77dfd8cf5b5bec91af5cafa91025	recovery	7		Historique narratif dédupliqué et projections géographiques; UI actuelle déjà différencie les lieux. Recettes et variantes à consulter lors de la refonte de mémoire.
+codex/faithful-intentions	7d0487a767fb8bf252d6e21fe39aedc0dd72273a	merged_pr		28	PR #28 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/faithful-intentions-publication	d8f7877d91337e1ccfb8028d71132ad9dcf2314e	merged_pr		29	PR #29 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/gameplay-fixes-2026-11-11	e5e2482a846851129c41ae8ffa8ea110f03e1a5d	ancestor	0		Aucun commit absent de main.
+codex/local-cutover-2026-11-16	97e08351a8681b82aa65067eaf7196cdaa7e48ee	merged_pr		10	PR #10 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/location-projection-ui-pr-2026-11-12	fa833b28362978e21e09b0a6db16b6fc0547b9d7	recovery	3	2	Ancienne UI de position : tableLocationPresentation et transitionLocation présentes sur main. Variantes et preuves historiques conservées.
+codex/lot14-financement	c3549e90d2e55f2e6930c478d4585992c53544c0	merged_pr		16	PR #16 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot14-publication-report	44804798ed45dd7806c7b3696a473c0099216fb0	merged_pr		17	PR #17 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot15-indices-connaissances	e1adcc3912fe6a0aaed0e3faece780fe6202860b	merged_pr		18	PR #18 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot15-publication-proof	ab62fd34d260642f220c82c6a907ebe086ab0ad5	merged_pr		19	PR #19 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot16-contributions	76ce429c50496f0f76e9d179a908412804825f52	merged_pr		20	PR #20 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot16-publication-proof	0111cf219083207059410f46b8970c80ec8e5a4f	merged_pr		21	PR #21 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot17-qualite-continuite	07617e321d20ba90a753565ddf434b742d2b4669	merged_pr		23	PR #23 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot18-consolidation-20261118	bd05722ef1546bbcab29fc8a256ffd19c1d85376	duplicate_content	3		Les sept fichiers ajoutés (rapports et preuves lot18) existent à l'identique sur main.
+codex/lot18-fixture-requalification-5e00822	eebe1feee8d3477112f305be361f67e3530c96ab	recovery	1		Adaptations des fixtures v260/v281 à l'autorité et au catalogue; versions actuelles différentes, non réintroduites sans qualification.
+codex/lot18-fixtures-candidate-20261118	5b4d48150e936c9b14d9dd8ec63b5a7939c44618	recovery	5		Rappel canonique et projection des reçus déjà présents, tests de rappel et lot16 identiques; variantes v260/v281 à requalifier.
+codex/lot19-canonical-consolidation-20261119	cbca3773062d78d735648d8cfe4d21bf61a468f0	duplicate_content	1	33	Seul fichier divergent LOT19_CONSOLIDATION_STATUS.md identique sur main.
+codex/lot20-real-llm-exploration	6a28597a8859626ee59dcea8e4ce4321e80b6653	ancestor	0		Aucun commit absent de main.
+codex/lot21-multi-role-architecture	c92e69d330608668f4e08989f35ad88c254d5056	merged_pr		35	PR #35 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot-a-resolution-2026-11-13	3145627743e7a33bc540d297dceebbe5a61ebba3	recovery	2	3	Protection d'acquisition canonique déjà présente (completionRequiredPossession, canonical_acquisition_not_established, tests partiels). Anciennes preuves et variantes préservées.
+codex/lot-b-rpg-authority-2026-11-13	9c46c4ee2d2a303276d4a7cf3689ddce1a40290d	merged_pr		4	PR #4 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot-d-campagne-reprise-2026-11-15	fef6c5de53b824015015ff0a523bad84d4cc0066	ancestor	0	5	Intégré par la chaîne cumulative malgré PR historique fermée.
+codex/lot-e-fiche-vecu-choix-2026-11-15	6bacb307b84e04c48f169d747fd9a7cadb6bddeb	merged_pr		6	PR #6 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot-f-lieux-web-console-2026-11-15	5813a5032412e5174d0b9980d95434f1379a3200	merged_pr		7	PR #7 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot-j-exploitation-2026-11-15	924ccbb6c8276a7d57a78c15547682315ca1cde9	merged_pr		9	PR #9 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/lot-j-integration-2026-11-15	b6536cbbc3e87497eb45bb72d32feb75c34f9701	ancestor	0		Intégré par la chaîne cumulative.
+codex/openai-role-qualification-2026-11-12	7b29935da879520a4d596e1152490757d8cbaa89	recovery	6		Télémétrie historique et 7 tests dédiés absents sous leur ancien chemin; qa/cost_telemetry.py et runner existent, transport actuel différent. Archive pour requalification sans réintroduire l'observateur ancien.
+codex/ordinary-preparation	5a3b6a9f772f41616555ead40087c5510253ec4c	merged_pr		27	PR #27 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/persistent-action-resolution-2026-11-12	cf4626172dd1b7b10fd3d4f94d45e88cfbc66c63	recovery	1		Rapport et preuves anciennes de persistance; pas de code divergent à remettre en production.
+codex/prompt11-regie-2026-11-16	4dbf16153191140647b04aede7ae58f40ce09466	merged_pr		11	PR #11 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/prompt12-cadre-https-2026-11-16	42fd5fa546f1dc2c5b00fa5dae37446c94d4c80b	merged_pr		12	PR #12 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/prompt13-beta-portail	f913649ada236ed0f4ece5486ed6cc7ec23805ba	merged_pr		13	PR #13 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/world-consequences-inventory	7363e707d4e7211b43849cb92a64b5d66d91c895	merged_pr		25	PR #25 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+codex/world-driven-gameplay-2026-11-11	3797e730c4a9aedf9caba028dd28e7e56e2078af	ancestor	0		Aucun commit absent de main.
+cursor/hypothetical-campaign-branches-2fd9	be47245ea7da6bcc7bd3f73fc92b64cd2a69e9a7	merged_pr		51	PR #51 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+docs/lot19-published-status	cbbacf1ec801b427927c245d1294978010d30214	merged_pr		34	PR #34 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+docs/lot21-identity-cutover-receipt	5143a489f0646cfd901921395465296c0a4cbabb	merged_pr		39	PR #39 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+docs/rapport-qualif-20261210	75c3165c3b0820eeb958d7a9354602a91b4d5ef7	merged_pr		89	PR #89 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+experiment/five-prompt-pilot	e27c4f7cdc7cb993c0e2089c88981a6fcc827cf2	merged_pr		91	PR #91 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/autonomous-site-routines-78	e58db70e31008d934d15c61f793f09fa09a9254b	merged_pr		78	PR #78 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/autonomous-world-60	38615bedd7a00fe46ab9b317a53bcb70fcf50e88	merged_pr		60	PR #60 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/browser-world-play-73	2f1bcf58d19d3ce873f4e8f0bd87f80a47e252d5	merged_pr		73	PR #73 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/causal-ecology-narrative-67	4151abca36e0d267c8b507e8be006132acaef05c	merged_pr		67	PR #67 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/causal-economy-history-68	5d77b5fead09deaed36382d5ea101bc743e86806	merged_pr		68	PR #68 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/cognitive-qualification-74	6a7212c7a4be5700359077f51dad20981149c675	merged_pr		74	PR #74 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/creation-generation-72	c43bed76816220052a64fff48517cb175d0d037c	merged_pr		72	PR #72 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/creation-studio-54	f03e0412903a39c0005391e67e803a694b9c4090	merged_pr		54	PR #54 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/creative-authority-90	d497237158a77d9d8554d89b791550e769540a92	merged_pr		90	PR #90 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/creative-chain-83	40d8582b1e13c9e295c148d03d9df0ede6245375	merged_pr		83	PR #83 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/creative-play-84	030e8bd070dc90c79a34161018f55aac64c1fb56	merged_pr		84	PR #84 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/creative-portal-85	2a0198354a3e49670bca24eca8122209908228c9	merged_pr		85	PR #85 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/creative-transport-86	f3849f57d83425d399896290c7441b492203c37b	merged_pr		86	PR #86 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/documented-history-69	28bb35ec2d589506af1e2d5abb3d085e72c5b4bc	merged_pr		69	PR #69 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/full-generation-qualification-82	692d03a4c57db9e6f70aca9fe3d247fcd8796886	merged_pr		82	PR #82 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/geographic-depth-75	e5884fb4d71cc9f3f7da4b1cc4a9ea30c24f3cd4	merged_pr		75	PR #75 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/gm-qualification-59	04a4dfa08f828506ab135f2074bc11ed34530018	merged_pr		59	PR #59 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/integrated-play-57	edcc1b24ca780e6e8b364d9115a06a5b4227c06e	merged_pr		57	PR #57 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/live-qualification-88	c01611f188aedbb2534f5608f71107ac29a83cb7	merged_pr		88	PR #88 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/living-sites-77	8a7bda6991118462ae67380b046ae633d2cab9a7	merged_pr		77	PR #77 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/living-table-87	9310a114bc74f6dc138258fdbae028f4d29d9372	merged_pr		87	PR #87 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/local-travel-76	d78e83fe738c8d167a7bb564a20f9860d4bad8d2	merged_pr		76	PR #76 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/long-campaign-continuity-65	513d15dc2234c8ef7a3e4a37a56917fb31fbd5a3	merged_pr		65	PR #65 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/long-memory-context-64	11af73de10e04d67699d53f7c7c725319779c646	merged_pr		64	PR #64 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/lot37-hierarchical-world	1f328a8d4d1ee4bd45de86edfcbaa11dceea7398	merged_pr		42	PR #42 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/lot38-causal-geography	a0145033d5165fa869f71a94a75e0d9a29def81f	merged_pr		43	PR #43 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/lot39-causal-societies	bb8fbd9ef42d1b037dcf5a41facd4e59a5f6a087	merged_pr		44	PR #44 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/modular-character-rules-71	f2522d4f139553aad3cecb7a8617067e4840487d	merged_pr		71	PR #71 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/narrative-agency-56	5bb9bb3c5a89fa282ee2bb2e42ee267e69f77f13	merged_pr		56	PR #56 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/narrative-pacing-63	7393dbb1310cdb4dcdf2d78d670e4760b3cab5c3	merged_pr		63	PR #63 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/npc-decisions-61	c6c471c4ec9f51f06c1ff5ef31e5df20df2fdb28	merged_pr		61	PR #61 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/open-situations-70	b7e189c8dd1895145d837467852d9737cfbddbc4	merged_pr		70	PR #70 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/play-experience-55	32e87af18d4f908ea3142a776b32bfb2481683f8	merged_pr		55	PR #55 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/portal-play-58	4a6f059ccf55e1274af3466fa23311935842cfb3	merged_pr		58	PR #58 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/regional-network-80	4558c5ca4cc696f66cb104ec71900f418f2dbd09	merged_pr		80	PR #80 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/regional-travel-79	ec3c4a25d39bd4fe6261805f4dd41894d84f37c0	merged_pr		79	PR #79 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/social-dynamics-62	ddcdce79c69c821bac69f5d75b938a0111f9a62c	merged_pr		62	PR #62 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/three-world-qualification-66	eb238c6c6df8cccdf371bef74dc04ada71326c6a	merged_pr		66	PR #66 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/travel-qualification-81	7b240047d99c9abcc2469d8f00d419c33d777c74	merged_pr		81	PR #81 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/wf1-worldforge-foundation	280e9b21036e3b1ef54538e6318431347c42c6e8	merged_pr		45	PR #45 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/wf2-playable-geography	7f161345368129ea8dfa6432669f08a0c2d55978	ancestor	0	46	Intégré par WorldForge cumulatif #53; #46 fermée après contrôle.
+feature/wf3-deep-history-societies	0e832f2760d05b2985ed039138d738b4e6b56b00	ancestor	0	47	Intégré par WorldForge cumulatif #53; #47 fermée après contrôle.
+feature/wf4-inhabitants-memory	6a3dbd2917a817efdaae25c459d44abc5b741e0f	ancestor	0	48	Intégré par WorldForge cumulatif #53; #48 fermée après contrôle.
+feature/wf5-gm-dossier	47132ae1b46617f9b235a9aaf0de795fd7865ee8	ancestor	0	49	Intégré par WorldForge cumulatif #53; #49 fermée après contrôle.
+feature/wf6-hooks-qualification-prep	b6e62192b88546d857ca6d59ef5cea66b1c7fb3f	ancestor	0	50	Intégré par WorldForge cumulatif #53; #50 fermée après contrôle.
+feature/world-prep-priority-chain	121e309f25e5e9697ba2944a22e4631dfe130f07	merged_pr		41	PR #41 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+feature/worldforge-cumulative-audit-53	b8873536365f0ab0cd74238e50b6c7443e57f671	merged_pr		53	PR #53 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+fix/audit-foundations-20261204	5989e769ac30794ec8599199bfe7c6b665cd5fe8	merged_pr		52	PR #52 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+fix/beta-inaccessible-paths-optional	4e5aca67e7e00a79b7fdf807243f6858d8120c7e	merged_pr		36	PR #36 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+fix/portal-identity-attestation-gate	3017e447286198fb6be19df1bc6a14610640d3f9	merged_pr		38	PR #38 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+fix/recette-vps-2026-11-11	f0b644724c78f65d3ae8508fff6fa083ab9872f2	merged_pr		1	PR #1 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+fix/restore-transport-identity-preflight	29cf9f625ab05aca2d44bef16bf893ec47b23304	merged_pr		37	PR #37 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+main	c663f620271bd5be85e4b4e2ac26eee49281eef0	keep	0		Branche de référence, non modifiée.
+qa/lot21-canon-choice-resume-recipe	3c45ddbb1902d18a57a94448d0e112615d362b8e	merged_pr		40	PR #40 fusionnée sur main, tête exacte; vérifier accessibilité Git avant suppression.
+salvage/vps-out-of-repo-20261124	2f5f5af9ca261c927e05b89479e63a5aeac50396	hold_sensitive	1		3183 fichiers dans le sous-arbre salvage, 2799 identiques par blob à main, 384 non identiques dont 301 chemins de code. Deux fichiers _play_admin_auth.json contiennent des hashes de mots de passe et des données de délégation. Pas de parentage ni de copie de ces fichiers. Quatre outils d'inventaire présélectionnés comme texte inerte; reste à examiner hors données sensibles avant retrait.
+wip/vps-qa-runtime-refresh-20261124	61ddc5b82571bf6fbb1ec9a73804b10102edb9f6	recovery	1		Six variantes JSON de recettes, pas de code de production. Archive des preuves seulement; aucune exécution.

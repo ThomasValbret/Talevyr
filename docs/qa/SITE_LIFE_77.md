@@ -1,9 +1,0 @@
-# Lot 77 — activités et contacts des sites locaux
-
-Base : #76 fusionnée à 5c4896df9c1d8f6caed366efc3f9fb41e1b95605, CI 47612474123 verte.
-
-Les nouveaux mondes procéduraux reçoivent, avant scellement, des activités locales, fenêtres horaires et références aux pratiques et comptes de leur ancre. Une routine au plus par habitant écrit, choisie selon pratique existante ou hypothèse locale ; uniquement via les sites à accès ordinaire. Les routines et activités font partie du sceau geographicDepth. Aucun ajout de population, de stock, de revenu ou de droit. Les anciens mondes restent intacts.
-
-Lecture à l'heure du jeu : les candidats prévus ne sont pas des personnes déjà observées. Les positions des acteurs instanciés priment ; un passage fermé empêche l'admission de nouveaux candidats. Le MJ reçoit la vie du site et les quantités courantes des comptes référencés, qui restent des comptes d'ancre. Les actions de recherche d'un interlocuteur sur site utilisent les identités existantes et la position du joueur, sans individualiser une nouvelle population locale ; la mémoire reste dans la continuité de campagne. Les consultations sont restreintes aux pratiques référencées du site. Les tests exercent préparation, intégrité, horloge, fermeture, position établie, contact et prompt réel.
-
-Limites : horaires fictionnels de première approximation (pas de calendrier culturel ou orbital), pas de simulation des déplacements autonomes des PNJ déjà instanciés selon leur routine ; pas de répartition de la population non individualisée, ni de stocks ou transactions par bâtiment ; les routines décrivent des candidats et non des présences à l'ancre exclues par une simulation physique complète. Les voies de dialogue et d'interaction historiques hors sites gardent leur fonctionnement. Pas d'appel réel ni déploiement. CI à confirmer.

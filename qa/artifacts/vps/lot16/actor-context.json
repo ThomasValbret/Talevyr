@@ -1,9 +1,0 @@
-{
-  "sha": "216a7ac37bc1b0a4876371e2b7359cb4bd37d6bb",
-  "native": "05034f7c-04e7-4cfd-b1cf-5015d64308a2",
-  "temporalModule": "/opt/talevyr-beta-releases/216a7ac37bc1b0a4876371e2b7359cb4bd37d6bb/branch_demo/temporal_memory.py",
-  "source": "Actual persisted isolated Docker session read-only, frames from existing actor-scoped functions; no reconstructed historical prompt.",
-  "aliceV2AndPrivateQuestionAbsent": true,
-  "bobV2Present": true,
-  "noProviderCalls": true
-}

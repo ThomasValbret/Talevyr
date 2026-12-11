@@ -1,9 +1,0 @@
-{
-  "source": "a0c553df5f3e367d2186983683242d9bf8d1e17b",
-  "transportCalls": 0,
-  "rawDbLeaksAuthorization": true,
-  "rawDbLeaksCapability": true,
-  "rawDbLeaksApiKey": true,
-  "exportLeaksCapability": true,
-  "exportLeaksApiKey": true
-}
