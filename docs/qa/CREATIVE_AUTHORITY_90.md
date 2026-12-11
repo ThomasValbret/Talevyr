@@ -21,3 +21,7 @@ La recette riche 83 existante est étendue : injecter un marqueur fictif dans un
 ## Limites
 
 Ce lot ne prouve ni la diversité sémantique ni l'absence de contamination à travers tous les producteurs du canon. Les tests de sortie réelle et les comparaisons entre graines restent nécessaires. L'admission contextuelle générale (y compris les propositions de critique longues) est le lot 91; les plafonds financiers restent inchangés. Aucun appel payant ni déploiement. CI requise.
+
+## Correctif de qualification navigateur
+
+CI 48702944233 : audit-regressions et browser-rich-transport verts; browser-world-play échoue au sous-processus de vérification des quatre constructeurs (ligne 7), après publication, deux fiches et ouverture valides. L'assertion historique imposait une égalité complète des quatre projections. Le lot 90 introduit intentionnellement une projection world_only sans focus narratif, donc cette égalité n'est plus le contrat. La recette vérifie séparément l'égalité de la projection fonderie, l'identité de toutes les autres données (canon et règles), la provenance et les compteurs géographiques dans les deux projections, l'indépendance par rapport à une modification de scène et l'égalité inchangée des trois autres rôles. Le voyage, le jeu et la restauration restent exigés. Aucun changement fonctionnel de production dans ce correctif; requalification CI requise.

@@ -377,8 +377,32 @@ from branch_demo import engine
 from branch_demo.creation_handoff import generation_context
 s=json.load(sys.stdin)
 ctx=generation_context(s)
-for builder in (engine._world_foundry_prompt_bundle,engine._scenario_provider_prompt_bundle,engine._npc_cast_provider_prompt_bundle,engine._opening_frame_provider_prompt_bundle):
-    _,raw=builder(s);assert json.loads(raw)['generationContext']==ctx
+# Lot90 deliberately isolates the world author from scene/scenario focus.
+# All four roles must still share exactly the same accepted world and rules.
+world_ctx=generation_context(s,world_only=True)
+_,raw=engine._world_foundry_prompt_bundle(s)
+foundry=json.loads(raw)['generationContext']
+assert foundry==world_ctx,'World foundry must use its dedicated context'
+assert foundry['geographicDepth']['focusIds']==[],'World foundry must not inherit scene focus'
+assert {k:v for k,v in foundry.items() if k!='geographicDepth'}=={k:v for k,v in ctx.items() if k!='geographicDepth'},'World authority or mechanics diverged'
+world=s['worldPrep']['reusableWorld']
+sites={r['placeId'] for r in world['geographicDepth']['sites']}
+depth=foundry['geographicDepth']
+assert depth['storedSiteCount']==len(sites)
+assert depth['locations'] and all(p['id'] in sites and 'activity' in p for p in depth['locations'])
+assert depth['storedActivityCount']==len(world['geographicDepth']['siteLife']['activities'])
+assert depth['storedRoutineCount']==len(world['geographicDepth']['siteLife']['routines'])
+assert depth['regionalNetwork']['storedRouteCount']==len(world['regionalNetwork']['routes'])
+assert depth['regionalNetwork']['routes']
+from copy import deepcopy
+changed=deepcopy(s)
+changed.setdefault('scene',{}).update(locationId=next(iter(sorted(sites))),location='LOT90_SCENE_PROBE',objective='LOT90_SCENE_PROBE')
+_,raw=engine._world_foundry_prompt_bundle(changed)
+assert json.loads(raw)['generationContext']==foundry,'Scene changes must not affect world author context'
+assert 'LOT90_SCENE_PROBE' not in raw
+for builder in (engine._scenario_provider_prompt_bundle,engine._npc_cast_provider_prompt_bundle,engine._opening_frame_provider_prompt_bundle):
+    _,raw=builder(s)
+    assert json.loads(raw)['generationContext']==ctx,builder.__name__
 _,raw=engine._scenario_provider_prompt_bundle(s)
 req=json.loads(raw)
 assert req['world']['places'] and req['causalThreads']
