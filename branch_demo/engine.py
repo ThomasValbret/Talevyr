@@ -4501,20 +4501,20 @@ def _world_foundry_provider_required(state: dict[str, Any]) -> bool:
 
 def _world_foundry_prompt_bundle(state: dict[str, Any]) -> tuple[str, str]:
     from branch_demo.creation_handoff import generation_context
-    from branch_demo.role_context import role_system_prompt, build_role_context, format_role_context_for_prompt
+    from branch_demo.role_context import role_system_prompt
     content = state.get('content') if isinstance(state.get('content'), dict) else {}
     config = state.get('config') if isinstance(state.get('config'), dict) else {}
     world = content.get('world') if isinstance(content.get('world'), dict) else {}
     system = role_system_prompt(state, 'world_foundry')
-    system += '\nReturn only a strict JSON object. Develop original social, geographic and historical texture without starting play.'
+    system += '\nReturn only a strict JSON object. Develop original social, geographic and historical texture without starting play. Distinguish authored facts from provisional world sketches; no bootstrap plot is a world invariant.'
     user = {
         'task': 'enrich_world_foundry_for_launch_preparation',
-        'generationContext': generation_context(state),
+        'generationContext': generation_context(state, world_only=True),
         'language': str(config.get('language') or 'fr'),
         'tableBrief': str(config.get('prepNotes') or '')[:1500],
         'targetSessionMinutes': config.get('sessionDurationMinutes'),
-        'roleContext': format_role_context_for_prompt(build_role_context(state, role='world_foundry', include_gm_secrets=True)),
-        'currentWorld': {'id': world.get('id'), 'title': world.get('title'), 'summary': str(world.get('summary') or '')[:2000]},
+        'currentWorld': {'id': world.get('id'), 'title': world.get('title'), 'summary': str(world.get('summary') or '')[:2000],
+                         'authority': 'Selected world sketch; follow generationContext.worldAuthority for binding facts, not narrative suggestions.'},
         'requiredJsonShape': {
             'pillars': ['core world pillar'],
             'invariants': ['must-remain-true fact'],
@@ -4613,8 +4613,8 @@ def _apply_provider_world_foundry_branch(state: dict[str, Any]) -> dict[str, Any
         requested_role='world_foundry',
         executed_role='world_foundry',
         routing_policy={'profile': 'rich'},
-        context_builder='role_context.build_role_context',
-        context_sources=['content.world', 'preparedScenario'],
+        context_builder='creation_handoff.generation_context(world_only=True)',
+        context_sources=['content.world', 'config.prepNotes', 'generationContext.worldAuthority'],
         provider=str(cfg.get('provider') or ''),
         model=str(cfg.get('model') or ''),
         attempt_status='ok',
@@ -4639,18 +4639,21 @@ def _creative_critique_provider_required(state: dict[str, Any]) -> bool:
 
 
 def _creative_critique_prompt_bundle(state: dict[str, Any], *, subject: str, draft: dict[str, Any]) -> tuple[str,str]:
-    from branch_demo.role_context import role_system_prompt, build_role_context, format_role_context_for_prompt
+    from branch_demo.role_context import role_system_prompt
     from branch_demo.creation_handoff import generation_context
+    config = state.get('config') or {}
     system_prompt = role_system_prompt(state, 'creative_critique')
-    ctx = build_role_context(state, role='creative_critique', include_gm_secrets=True)
     user_prompt = (
         f"Critique and revise this {subject} proposal for launch readiness.\n"
-        f"{format_role_context_for_prompt(ctx)}\n"
-        f"ACCEPTED_GENERATION_CONTEXT_JSON:\n{json.dumps(generation_context(state), ensure_ascii=False)}\n"
-        f"PROPOSAL_JSON:\n{json.dumps(draft, ensure_ascii=False)[:6000]}\n"
+        f"Language: {config.get('language') or 'fr'}.\n"
+        f"Explicit table brief: {str(config.get('prepNotes') or '')[:1500]}\n"
+        f"ACCEPTED_GENERATION_CONTEXT_JSON:\n{json.dumps(generation_context(state, world_only=True), ensure_ascii=False)}\n"
+        f"PROPOSAL_JSON:\n{json.dumps(draft, ensure_ascii=False)}\n"
         "Return JSON only with keys: revisedSummary (string), strengths (array), risks (array), "
         "revisedHooks (array of short playable hooks), keepInvariants (array). "
-        "Do not invent a new world, change the accepted mechanical rules or force a hook; revise the given proposal."
+        "The proposal is not canon. Preserve explicit author constraints and accepted mechanics, not incidental draft ideas. "
+        "Challenge generic material, propose genuinely distinct alternatives when useful, and never require a particular hook or conflict. "
+        "Keep the selected world identity; do not start play."
     )
     return system_prompt,user_prompt
 
@@ -4721,8 +4724,8 @@ def _apply_provider_creative_critique_branch(state: dict[str, Any], *, subject: 
         requested_role='creative_critique',
         executed_role='creative_critique',
         routing_policy={'profile': 'rich', 'subject': subject},
-        context_builder='role_context.build_role_context',
-        context_sources=['preparedScenario.proposal', 'content.world'],
+        context_builder='creation_handoff.generation_context(world_only=True)',
+        context_sources=['preparedScenario.proposal', 'generationContext.worldAuthority', 'config.prepNotes'],
         provider=str(cfg.get('provider') or ''),
         model=str(cfg.get('model') or ''),
         attempt_status='ok',
