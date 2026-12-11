@@ -1,0 +1,200 @@
+module	line	kind	symbol	declaration	docstring_first_line
+branch_demo/behavior_policy.py	39	def	normalize_game_behavior_policy	def normalize_game_behavior_policy(payload: dict[str, Any] | None) -> dict[str, Any]:	
+branch_demo/behavior_policy.py	77	def	public_game_behavior_policy	def public_game_behavior_policy(payload: dict[str, Any] | None) -> dict[str, Any]:	
+branch_demo/deterministic_outcomes.py	16	def	normalize_deterministic_outcome_policy	def normalize_deterministic_outcome_policy(payload: dict[str, Any] | None) -> dict[str, Any]:	
+branch_demo/deterministic_outcomes.py	31	def	_profile	def _profile(state: dict[str, Any]) -> str:	
+branch_demo/deterministic_outcomes.py	37	def	deterministic_outcome_policy	def deterministic_outcome_policy(state: dict[str, Any]) -> dict[str, Any]:	
+branch_demo/deterministic_outcomes.py	50	def	gm_generation_decision	def gm_generation_decision( state: dict[str, Any], *, action_kind: str, outcome: str, has_resolved_roll: bool = False, social_opposed: bool = False, deterministic_exposition_available: bool = True, ) -> dict[str, Any]:	Return whether a GM provider generation adds enough information to pay for.
+branch_demo/deterministic_outcomes.py	111	def	local_resolution_bridge	def local_resolution_bridge(*, actor_name: str, action_kind: str, outcome: str, guidance: str = '') -> str:	Compact non-generative bridge used internally when the GM call is skipped.
+branch_demo/narrative_adjudication.py	24	def	normalize_narrative_adjudication_policy	def normalize_narrative_adjudication_policy(payload: dict[str, Any] | None) -> dict[str, Any]:	
+branch_demo/narrative_adjudication.py	48	def	narrative_adjudication_policy	def narrative_adjudication_policy(state: dict[str, Any]) -> dict[str, Any]:	
+branch_demo/narrative_adjudication.py	55	def	build_adjudication_instruction	def build_adjudication_instruction( state: dict[str, Any], *, action_kind: str, outcome: str, progress_delta: int, threat_delta: int, has_roll: bool, mechanical_lock: bool = False, ) -> str:	
+branch_demo/narrative_adjudication.py	86	def	split_gm_ruling	def split_gm_ruling(text: str) -> tuple[str, dict[str, Any]]:	
+branch_demo/narrative_adjudication.py	99	def	validate_gm_ruling	def validate_gm_ruling( state: dict[str, Any], *, suggestion: dict[str, Any], proposed: dict[str, Any] | None, ) -> dict[str, Any]:	
+branch_demo/narrative_adjudication.py	184	def	ensure_gm_ruling_runtime	def ensure_gm_ruling_runtime(state: dict[str, Any]) -> dict[str, Any]:	
+branch_demo/narrative_adjudication.py	195	def	record_gm_ruling	def record_gm_ruling(state: dict[str, Any], *, ruling: dict[str, Any], suggestion: dict[str, Any], actor_id: str = '', action_text: str = '') -> dict[str, Any]:	
+branch_demo/natural_address.py	17	def	_normalize_name	def _normalize_name(value: str) -> str:	
+branch_demo/natural_address.py	21	def	_actor_aliases	def _actor_aliases(actor: dict[str, Any]) -> list[str]:	
+branch_demo/natural_address.py	46	def	list_addressable_actors	def list_addressable_actors(state: dict[str, Any], *, speaker_id: str = '') -> list[dict[str, Any]]:	
+branch_demo/natural_address.py	62	def	resolve_natural_addressees	def resolve_natural_addressees( state: dict[str, Any], *, text: str, speaker_id: str = '', limit: int = 4, ) -> list[dict[str, Any]]:	Return actors clearly named / addressed in free text, in mention order.
+branch_demo/natural_address.py	117	def	apply_natural_address_to_intent	def apply_natural_address_to_intent( state: dict[str, Any], player_intent: dict[str, Any] | None, *, text: str, speaker_id: str = '', ) -> dict[str, Any]:	Fill addressedToActorId(s) from natural language when the UI left them empty.
+branch_demo/npc_runtime.py	76	def	_slug	def _slug(text: Any) -> str:	
+branch_demo/npc_runtime.py	81	def	_current_scene_no	def _current_scene_no(state: dict[str, Any]) -> int:	
+branch_demo/npc_runtime.py	86	def	_compact_text	def _compact_text(text: Any, *, limit: int = 160) -> str:	
+branch_demo/npc_runtime.py	93	def	_first_sentence	def _first_sentence(text: Any) -> str:	
+branch_demo/npc_runtime.py	103	def	_normalize_list	def _normalize_list(values: Any, *, limit: int = 8) -> list[str]:	
+branch_demo/npc_runtime.py	114	def	_actor_alignment	def _actor_alignment(actor: dict[str, Any]) -> str:	
+branch_demo/npc_runtime.py	118	def	_infer_relation_role	def _infer_relation_role(*, role: str = '', actor_category: str = '', actor_alignment: str = '') -> str:	
+branch_demo/npc_runtime.py	131	def	_infer_moral_color	def _infer_moral_color(*, role: str = '', actor_alignment: str = '') -> str:	
+branch_demo/npc_runtime.py	142	def	_infer_simulation_tier	def _infer_simulation_tier(*, actor_category: str = '', role: str = '') -> str:	
+branch_demo/npc_runtime.py	153	def	_infer_dramatic_functions	def _infer_dramatic_functions(*, role: str = '', actor_category: str = '', tags: list[str] | None = None) -> list[str]:	
+branch_demo/npc_runtime.py	178	def	_default_voice_seed_for_role	def _default_voice_seed_for_role(*, role: str = '', simulation_tier: str = 'secondary') -> dict[str, Any]:	
+branch_demo/npc_runtime.py	193	def	_default_posture_seed_for_role	def _default_posture_seed_for_role(*, role: str = '') -> dict[str, Any]:	
+branch_demo/npc_runtime.py	208	def	_normalize_initiative_hooks	def _normalize_initiative_hooks(rows: Any, *, limit: int = 4) -> list[dict[str, Any]]:	
+branch_demo/npc_runtime.py	236	def	_default_initiative_hooks	def _default_initiative_hooks(*, role: str = '', dramatic_functions: list[str] | None = None, relation_role: str = 'uncertain', need: str = '', fear: str = '') -> list[dict[str, Any]]:	
+branch_demo/npc_runtime.py	279	def	normalize_npc_template	def normalize_npc_template(raw: dict[str, Any] | None, *, index: int = 0, source_kind: str = 'structural') -> dict[str, Any]:	
+branch_demo/npc_runtime.py	340	def	normalize_npc_templates	def normalize_npc_templates(rows: list[dict[str, Any]] | None, *, source_kind: str = 'structural') -> list[dict[str, Any]]:	
+branch_demo/npc_runtime.py	344	def	_match_template	def _match_template(actor: dict[str, Any], templates: list[dict[str, Any]]) -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	361	def	_voice_model	def _voice_model(actor: dict[str, Any], *, simulation_tier: str, template: dict[str, Any] | None = None) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	379	def	_posture_model	def _posture_model(actor: dict[str, Any], *, template: dict[str, Any] | None = None) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	390	def	_knowledge_pocket	def _knowledge_pocket(actor: dict[str, Any], *, template: dict[str, Any] | None = None) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	402	def	_investigation_profile	def _investigation_profile(actor: dict[str, Any], *, template: dict[str, Any] | None = None, dramatic_functions: list[str] | None = None) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	423	def	_group_profile	def _group_profile(actor: dict[str, Any], *, template: dict[str, Any] | None = None, dramatic_functions: list[str] | None = None) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	455	def	_front_profile	def _front_profile(actor: dict[str, Any], *, template: dict[str, Any] | None = None, dramatic_functions: list[str] | None = None) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	481	def	_relation_web	def _relation_web(actor: dict[str, Any], *, template: dict[str, Any] | None = None) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	499	def	_coalition_profile	def _coalition_profile(actor: dict[str, Any], *, template: dict[str, Any] | None = None, dramatic_functions: list[str] | None = None) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	520	def	_rumor_profile	def _rumor_profile(actor: dict[str, Any], *, template: dict[str, Any] | None = None, dramatic_functions: list[str] | None = None) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	544	def	_credibility_profile	def _credibility_profile(actor: dict[str, Any], *, template: dict[str, Any] | None = None, dramatic_functions: list[str] | None = None) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	568	def	_identity_block	def _identity_block(actor: dict[str, Any]) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	579	def	_initial_relation_memory	def _initial_relation_memory(*, scene_no: int) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	598	def	build_npc_frame	def build_npc_frame(actor: dict[str, Any], *, templates: list[dict[str, Any]] | None = None, scene_no: int = 1) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	656	def	sync_npc_frame	def sync_npc_frame(actor: dict[str, Any], *, templates: list[dict[str, Any]] | None = None, scene_no: int = 1) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	664	def	_refresh_npc_relation_webs	def _refresh_npc_relation_webs(state: dict[str, Any]) -> None:	
+branch_demo/npc_runtime.py	695	def	ensure_npc_runtime_state	def ensure_npc_runtime_state(state: dict[str, Any]) -> dict[str, Any]:	
+branch_demo/npc_runtime.py	765	def	_classify_signal	def _classify_signal(text: str) -> str:	
+branch_demo/npc_runtime.py	776	def	_next_trust_label	def _next_trust_label(current: str, signal: str) -> str:	
+branch_demo/npc_runtime.py	787	def	_signal_summary	def _signal_summary(text: str, signal: str, other_actor_name: str = '') -> str:	
+branch_demo/npc_runtime.py	800	def	build_npc_revisit_frame	def build_npc_revisit_frame(state: dict[str, Any], *, npc_id: str, reason: str = '') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	837	def	_promotion_target_tier	def _promotion_target_tier(current_tier: str, interaction_count: int, reason: str) -> str | None:	
+branch_demo/npc_runtime.py	857	def	maybe_promote_npc	def maybe_promote_npc(state: dict[str, Any], *, npc_id: str, reason: str = 'repeat_presence', source_actor_id: str = '', source_actor_name: str = '') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	900	def	_preferred_hook_kinds_for_signal	def _preferred_hook_kinds_for_signal(signal: str, *, relation_role: str = '') -> tuple[str, ...]:	
+branch_demo/npc_runtime.py	906	def	_select_initiative_hook	def _select_initiative_hook(frame: dict[str, Any], *, signal: str = 'neutral', reason: str = '') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	926	def	build_npc_beat_frame	def build_npc_beat_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	978	def	maybe_emit_npc_beat	def maybe_emit_npc_beat(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1001	def	build_npc_investigation_frame	def build_npc_investigation_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1045	def	maybe_emit_npc_investigation	def maybe_emit_npc_investigation(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1055	def	build_npc_group_frame	def build_npc_group_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1098	def	maybe_emit_npc_group_frame	def maybe_emit_npc_group_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1110	def	build_npc_front_beat_frame	def build_npc_front_beat_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1147	def	maybe_emit_npc_front_beat	def maybe_emit_npc_front_beat(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1158	def	_interaction_publicity	def _interaction_publicity(text: str = '', reason: str = '') -> str:	
+branch_demo/npc_runtime.py	1167	def	_can_witness_local_exchange	def _can_witness_local_exchange(state, target, observer):	Actual co-presence, not a shared home address or faction membership.
+branch_demo/npc_runtime.py	1183	def	_remember_personal_exchange	def _remember_personal_exchange(state, *, npc_id, counterpart_id, signal, summary, indirect=False, place_id=''):	Durable directional observations, not a second canonical trust ledger.
+branch_demo/npc_runtime.py	1209	def	_same_front_or_faction	def _same_front_or_faction(frame: dict[str, Any], other_frame: dict[str, Any]) -> bool:	
+branch_demo/npc_runtime.py	1219	def	_propagation_score	def _propagation_score(target_frame: dict[str, Any], other_frame: dict[str, Any], publicity: str, visibility_mode: str) -> int:	
+branch_demo/npc_runtime.py	1241	def	build_npc_front_conflict_frame	def build_npc_front_conflict_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1302	def	maybe_emit_npc_front_conflict	def maybe_emit_npc_front_conflict(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1312	def	build_npc_coalition_frame	def build_npc_coalition_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1388	def	maybe_emit_npc_coalition	def maybe_emit_npc_coalition(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1398	def	build_npc_coalition_rupture_frame	def build_npc_coalition_rupture_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1433	def	maybe_emit_npc_coalition_rupture	def maybe_emit_npc_coalition_rupture(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1441	def	build_npc_witness_contradiction_frame	def build_npc_witness_contradiction_frame(state: dict[str, Any]) -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1493	def	maybe_emit_npc_witness_contradiction	def maybe_emit_npc_witness_contradiction(state: dict[str, Any], *, signal: str = 'neutral') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1503	def	build_npc_relation_propagation_frame	def build_npc_relation_propagation_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1594	def	maybe_emit_npc_relation_propagation	def maybe_emit_npc_relation_propagation(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1604	def	build_npc_rumor_frame	def build_npc_rumor_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1669	def	maybe_emit_npc_rumor	def maybe_emit_npc_rumor(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1679	def	_credibility_numeric_score	def _credibility_numeric_score(carrier: dict[str, Any]) -> int:	
+branch_demo/npc_runtime.py	1699	def	build_npc_rumor_contamination_frame	def build_npc_rumor_contamination_frame(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1734	def	maybe_emit_npc_rumor_contamination	def maybe_emit_npc_rumor_contamination(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1742	def	_scene_pressure_marker	def _scene_pressure_marker(state: dict[str, Any]) -> str:	
+branch_demo/npc_runtime.py	1753	def	_dynamic_credibility_numeric_score	def _dynamic_credibility_numeric_score(carrier: dict[str, Any], *, relation: dict[str, Any], state: dict[str, Any]) -> int:	
+branch_demo/npc_runtime.py	1779	def	build_npc_dynamic_credibility_frame	def build_npc_dynamic_credibility_frame(state: dict[str, Any]) -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1852	def	maybe_emit_npc_dynamic_credibility	def maybe_emit_npc_dynamic_credibility(state: dict[str, Any], *, signal: str = 'neutral') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1861	def	build_npc_credibility_frame	def build_npc_credibility_frame(state: dict[str, Any]) -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1920	def	maybe_emit_npc_credibility	def maybe_emit_npc_credibility(state: dict[str, Any], *, signal: str = 'neutral') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1930	def	build_npc_investigation_scene_frame	def build_npc_investigation_scene_frame(state: dict[str, Any]) -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1963	def	maybe_emit_npc_investigation_scene	def maybe_emit_npc_investigation_scene(state: dict[str, Any], *, npc_id: str = '', source_actor_id: str = '', source_actor_name: str = '', text: str = '', signal: str = 'neutral', reason: str = 'interaction') -> dict[str, Any] | None:	
+branch_demo/npc_runtime.py	1972	def	note_npc_interaction	def note_npc_interaction(state: dict[str, Any], *, npc_id: str, source_actor_id: str = '', source_actor_name: str = '', text: str = '', reason: str = 'interaction') -> dict[str, Any]:	
+branch_demo/npc_runtime.py	2081	def	npc_runtime_bundle	def npc_runtime_bundle(state: dict[str, Any]) -> dict[str, Any]:	
+branch_demo/open_situations.py	29	def	activities	def activities(state):	
+branch_demo/open_situations.py	38	def	request_contract	def request_contract(state):	
+branch_demo/open_situations.py	45	def	add_request	def add_request(state, request):	
+branch_demo/open_situations.py	66	def	_text	def _text(row, key, limit):	
+branch_demo/open_situations.py	73	def	validate	def validate(plan, request):	Validate structured proposals before applying any provider-authored state.
+branch_demo/open_situations.py	124	def	current_situation	def current_situation(state):	
+branch_demo/open_situations.py	130	def	live_context	def live_context(state, query='', limit=4):	
+branch_demo/open_situations.py	158	def	apply_dossier	def apply_dossier(doc, situation):	Use validated opportunities instead of generic puzzle/antagonist defaults.
+branch_demo/open_situations.py	197	def	local_successor	def local_successor(state, world):	Fresh, explicitly local candidate from current facts, not old provider prose.
+branch_demo/ordinary_npc.py	27	def	_utc	def _utc() -> str:	
+branch_demo/ordinary_npc.py	31	def	initial_deep_sim_preference	def initial_deep_sim_preference(npc_density: str) -> int:	
+branch_demo/ordinary_npc.py	35	def	select_initial_npc_cast	def select_initial_npc_cast( npc_pool: list[dict[str, Any]], *, essential: list[dict[str, Any]], npc_density: str, ) -> dict[str, Any]:	Split pack NPCs into deep-sim starters and ordinary roster (no hard world cap).
+branch_demo/ordinary_npc.py	71	def	spawn_ordinary_npc	def spawn_ordinary_npc( state: dict[str, Any], *, name: str = '', role: str = 'passerby', function_in_scene: str = '', traits: list[str] | None = None, known_info: list[str] | None = None, attitude: str = 'neutral', location: str = '', source: str = 'fiction_contact', provisional: bool = True, ) -> dict[str, Any]:	Create a minimal ordinary NPC — prefer individualizing from inhabited population.
+branch_demo/ordinary_npc.py	248	def	promote_ordinary_if_needed	def promote_ordinary_if_needed( state: dict[str, Any], *, npc_id: str, reason: str = 'player_attachment', source_actor_id: str = '', source_actor_name: str = '', ) -> dict[str, Any] | None:	Promote an ordinary/figure NPC into deeper simulation without rewriting identity.
+branch_demo/ordinary_npc.py	280	def	_french	def _french(state: dict[str, Any]) -> bool:	
+branch_demo/role_context.py	40	def	role_system_prompt	def role_system_prompt(state: dict[str, Any], role: str, *, actor: dict[str, Any] | None = None) -> str:	Pick the dossier system prompt that matches the functional role.
+branch_demo/role_context.py	56	def	memory_plane_for_role	def memory_plane_for_role(role: str) -> str:	
+branch_demo/role_context.py	60	def	_actor_private_slice	def _actor_private_slice(actor: dict[str, Any] | None) -> dict[str, Any]:	
+branch_demo/role_context.py	78	def	_scene_public_slice	def _scene_public_slice(state: dict[str, Any]) -> dict[str, Any]:	
+branch_demo/role_context.py	92	def	_memory_source_status	def _memory_source_status( source: str, *, status: str, detail: str = '', ) -> dict[str, Any]:	Operator-facing memory diagnostic. Never includes secret payload text.
+branch_demo/role_context.py	105	def	_select_actor_memories	def _select_actor_memories(state: dict[str, Any], *, actor: dict[str, Any] | None, query: str, role: str) -> dict[str, Any]:	Really select temporal / relational / canonical memories for this actor.
+branch_demo/role_context.py	253	def	_relevant_world_rows	def _relevant_world_rows(rows, query, location_id='', limit=8):	Rank the full effective register before imposing the prompt budget.
+branch_demo/role_context.py	281	def	_campaign_commitment_rows	def _campaign_commitment_rows(state, query, *, actor_id='', gm=False, limit=6):	Project durable commitments without exposing another actor's private exchanges.
+branch_demo/role_context.py	320	def	build_role_context	def build_role_context( state: dict[str, Any], *, role: str, actor: dict[str, Any] | None = None, query: str = '', include_gm_secrets: bool = False, counterpart_actor_id: str = '', ) -> dict[str, Any]:	Assemble a filtered context packet for one functional role invocation.
+branch_demo/role_context.py	607	def	format_role_context_for_prompt	def format_role_context_for_prompt(packet: dict[str, Any], *, system_prompt='', prefix='', suffix='') -> str:	Budget the role projection on the financed path, not durable memory.
+branch_demo/role_context.py	708	def	_format_role_context_for_prompt	def _format_role_context_for_prompt(packet: dict[str, Any]) -> str:	Compact prompt fragment derived from a role context packet.
+branch_demo/role_context.py	918	def	list_executable_roles	def list_executable_roles() -> list[str]:	
+branch_demo/scene_affordances.py	65	def	_clean	def _clean(value: Any, limit: int = 220) -> str:	
+branch_demo/scene_affordances.py	75	def	_norm	def _norm(value: Any) -> str:	
+branch_demo/scene_affordances.py	80	def	_fingerprint	def _fingerprint(value: Any, size: int = 16) -> str:	
+branch_demo/scene_affordances.py	84	def	_tokens	def _tokens(value: Any) -> set[str]:	
+branch_demo/scene_affordances.py	91	def	_genre_key	def _genre_key(state: dict[str, Any]) -> str:	
+branch_demo/scene_affordances.py	108	def	_scene_key	def _scene_key(state: dict[str, Any]) -> str:	
+branch_demo/scene_affordances.py	118	def	_generation_profile	def _generation_profile(state: dict[str, Any]) -> str:	
+branch_demo/scene_affordances.py	125	def	scene_opportunity_policy	def scene_opportunity_policy(state: dict[str, Any]) -> dict[str, Any]:	
+branch_demo/scene_affordances.py	153	def	ensure_scene_opportunity_runtime	def ensure_scene_opportunity_runtime(state: dict[str, Any]) -> dict[str, Any]:	
+branch_demo/scene_affordances.py	209	def	_new_detail	def _new_detail( runtime: dict[str, Any], *, source: str, kind: str, summary: str, scene_key: str, beat: int, linked_lead_id: str = '', linked_front: str = '', anchor: str = '', ) -> dict[str, Any]:	
+branch_demo/scene_affordances.py	249	def	_seed_prepared_details	def _seed_prepared_details(state: dict[str, Any], runtime: dict[str, Any], beat: int) -> list[dict[str, Any]]:	
+branch_demo/scene_affordances.py	281	def	_seed_world_details	def _seed_world_details(state: dict[str, Any], runtime: dict[str, Any], beat: int) -> list[dict[str, Any]]:	
+branch_demo/scene_affordances.py	306	def	_seed_ambient_details	def _seed_ambient_details(state: dict[str, Any], runtime: dict[str, Any], beat: int) -> list[dict[str, Any]]:	
+branch_demo/scene_affordances.py	317	def	_action_consequence_summary	def _action_consequence_summary(action_text: str, action_kind: str, outcome: str) -> tuple[str, str]:	
+branch_demo/scene_affordances.py	340	def	_seed_action_detail	def _seed_action_detail(state: dict[str, Any], runtime: dict[str, Any], beat: int, *, action_text: str, resolution: Any) -> dict[str, Any]:	
+branch_demo/scene_affordances.py	348	def	_recent_gm_sentences	def _recent_gm_sentences(state: dict[str, Any], limit: int = 5) -> list[str]:	
+branch_demo/scene_affordances.py	364	def	_explicit_detail_interest	def _explicit_detail_interest(action_text: str) -> bool:	
+branch_demo/scene_affordances.py	374	def	capture_player_interest	def capture_player_interest(state: dict[str, Any], *, action_text: str, beat: int) -> dict[str, Any] | None:	
+branch_demo/scene_affordances.py	464	def	_active_threads	def _active_threads(runtime: dict[str, Any]) -> list[dict[str, Any]]:	
+branch_demo/scene_affordances.py	471	def	_promotion_recommendation	def _promotion_recommendation(state: dict[str, Any], runtime: dict[str, Any], engaged: dict[str, Any] | None, *, phase: str = '') -> str:	
+branch_demo/scene_affordances.py	494	def	narrative_length_target	def narrative_length_target(state: dict[str, Any], *, phase: str, action_kind: str) -> dict[str, Any]:	
+branch_demo/scene_affordances.py	533	def	_source_rank	def _source_rank(source: str) -> int:	
+branch_demo/scene_affordances.py	545	def	build_scene_opportunity_prompt_frame	def build_scene_opportunity_prompt_frame(state: dict[str, Any], *, action_text: str, resolution: Any, phase: str = '') -> str:	
+branch_demo/scene_affordances.py	677	def	build_living_campaign_prompt_frame	def build_living_campaign_prompt_frame( state: dict[str, Any], *, actor: dict[str, Any] | None, action_text: str = '', max_recent_scenes: int = 3, ) -> str:	Give the AI GM a bounded, state-grounded campaign generation frame.
+branch_demo/scene_affordances.py	793	def	split_gm_opportunity_directives	def split_gm_opportunity_directives(text: str, *, max_items: int = 2) -> tuple[str, list[dict[str, Any]]]:	
+branch_demo/scene_affordances.py	809	def	apply_gm_opportunity_directives	def apply_gm_opportunity_directives( state: dict[str, Any], directives: list[dict[str, Any]], *, public_text: str, action_text: str, ) -> list[dict[str, Any]]:	
+branch_demo/scene_affordances.py	932	def	record_scene_opportunity_beat	def record_scene_opportunity_beat(state: dict[str, Any], *, text: str, action_text: str, resolution: Any) -> dict[str, Any]:	
+branch_demo/scene_affordances.py	966	def	scene_opportunity_summary	def scene_opportunity_summary(state: dict[str, Any]) -> dict[str, Any]:	
+branch_demo/table_buffer_events.py	39	def	table_buffer_event_rows	def table_buffer_event_rows() -> list[dict[str, str]]:	
+branch_demo/table_buffer_events.py	43	def	build_table_buffer_event_manifest	def build_table_buffer_event_manifest() -> dict[str, Any]:	
+branch_demo/table_buffer_events.py	64	def	_language_for_state	def _language_for_state(state: dict[str, Any] | None) -> str:	
+branch_demo/table_buffer_events.py	70	def	_scene_seed	def _scene_seed(state: dict[str, Any] | None, job: dict[str, Any] | None) -> str:	
+branch_demo/table_buffer_events.py	82	def	_pick	def _pick(rows: list[str], seed: str) -> str:	
+branch_demo/table_buffer_events.py	91	def	resolve_table_buffer_event	def resolve_table_buffer_event( *, state: dict[str, Any] | None = None, job: dict[str, Any] | None = None, last_kind: str = '', pending_roll_count: int = 0, reaction_open: bool = False, ) -> dict[str, Any]:	Choose a small player-facing buffer event without claiming progress.
+branch_demo/table_intents.py	6	def	normalized	def normalized(text):	
+branch_demo/table_intents.py	11	def	without_question_clauses	def without_question_clauses(text):	A question is not an asserted act; a preceding sentence stays intact.
+branch_demo/table_intents.py	16	def	asserted_text	def asserted_text(text):	Keep affirmative clauses; a negated verb is not an action.
+branch_demo/table_intents.py	45	def	contains_terms	def contains_terms(text, terms):	
+branch_demo/table_intents.py	66	def	asserted_route_movement	def asserted_route_movement(text):	Two ordinary first-person present verbs with an explicit destination.
+branch_demo/table_intents.py	78	def	intent_kind	def intent_kind(text):	
+branch_demo/table_intents.py	88	def	uncertain_action	def uncertain_action(text):	
+branch_demo/table_intents.py	93	def	protected_information	def protected_information(text):	
+branch_demo/table_intents.py	98	def	decisive_action	def decisive_action(text):	
+branch_demo/table_intents.py	106	def	physical_declaration	def physical_declaration(text):	A present-tense first-person gesture can be an action without a roll.
+branch_demo/table_intents.py	123	def	named_target	def named_target(state, actor_id, text):	Only a unique, currently present actor name; never guess ambiguous pronouns.
+branch_demo/table_intents.py	142	def	roll_reason	def roll_reason(language, kind='check'):	
+branch_demo/table_intents.py	157	def	social_aim	def social_aim(text):	An expressed attempt to influence, not a quotation of a past result.
+branch_demo/table_intents.py	167	def	interpret_contribution	def interpret_contribution(text, mode='auto', *, legacy_class=None):	Single deterministic interpretation proposal; never a rules/effect grant.
+branch_demo/table_round.py	18	def	api	def api():	
+branch_demo/table_round.py	23	def	french	def french(state):	
+branch_demo/table_round.py	27	def	words	def words(text):	
+branch_demo/table_round.py	32	def	skill_score	def skill_score(actor, skill):	
+branch_demo/table_round.py	39	def	knowledge_entries	def knowledge_entries(state, actor_id):	Only explicit public material, own biography and authored eligibility rules.
+branch_demo/table_round.py	117	def	knowledge_view	def knowledge_view(state, actor_id):	
+branch_demo/table_round.py	123	def	question	def question(session_id, actor_id, text, topic_id=''):	
+branch_demo/table_round.py	173	def	share_knowledge	def share_knowledge(session_id, actor_id, answer_id):	
+branch_demo/table_round.py	203	def	activity	def activity(session_id, actor_id, typing=True, now=None):	
+branch_demo/table_round.py	214	def	blocked_by_human	def blocked_by_human(session_id, now=None):	
+branch_demo/table_round.py	220	def	focus_actor	def focus_actor(state, actor_id):	Free scenes let any character act; strict scenes retain their turn order.
+branch_demo/table_round.py	241	def	yield_turn	def yield_turn(session_id, actor_id):	
+branch_demo/table_round.py	276	def	mark_reading_pause	def mark_reading_pause(state, *, history_start=None, now=None):	Time the new visible AI/MJ prose, not private diagnostics or human speech.
+branch_demo/table_round.py	294	def	auto_step	def auto_step(session_id):	
+branch_demo/table_round.py	339	def	normalize_knowledge_catalog	def normalize_knowledge_catalog(rows, *, allowed_skills=None):	
+branch_demo/table_round.py	363	def	personal_question	def personal_question(text):	
+branch_demo/table_round.py	368	def	_actor_locus	def _actor_locus(state, actor):	Use canonical IDs when available, resolving legacy display names.
+branch_demo/table_round.py	395	def	_initiative_candidates	def _initiative_candidates(state, turn):	Eligible local actors; prefer an addressed character, then rotate fairly.
+branch_demo/table_round.py	421	def	hearers	def hearers(state, actor_id):	
+branch_demo/table_round.py	434	def	_human_fiction_messages	def _human_fiction_messages(state):	
+branch_demo/table_round.py	444	def	awaiting_human_reply	def awaiting_human_reply(state):	An addressed human has the floor in free play until speech or explicit yield.
+branch_demo/table_round.py	465	def	pacing_beat	def pacing_beat(state):	
+branch_demo/table_round.py	476	def	auto_may_run	def auto_may_run(session_id):	
+branch_demo/table_round.py	500	def	automation	def automation(session_id, actor_id, enabled):	
+branch_demo/table_round.py	507	def	pacing_view	def pacing_view(state, session_id):	
+branch_demo/table_round.py	528	def	configure_pacing	def configure_pacing(session_id, reading_seconds):	
