@@ -4,9 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 from pilot import build_sheet, check, prompt, resolve, validate_case, validate_rules
 
-ROOT=Path(__file__).parent
-A=json.loads((ROOT/'case_a.json').read_text())
-B=json.loads((ROOT/'case_b.json').read_text())
+from make_cases import A, B
 
 class PilotTests(unittest.TestCase):
     def test_examples(self):
