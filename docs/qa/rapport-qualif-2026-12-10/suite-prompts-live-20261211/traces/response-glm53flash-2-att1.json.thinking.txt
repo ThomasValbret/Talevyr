@@ -1,0 +1,1 @@
+Produce JSON: worldbuilding proposals for steampunk horror 1889 Earth uchronia, distinguishing facts/history vs fiction, social/technical/material/cultural consequences of singularities, no imposed scenario. Include uncertainties. Dice D100 noted. Use variation number? "Variation non sémantique: 3451533600432239057" — probably a seed; can reference it. Output JSON only.

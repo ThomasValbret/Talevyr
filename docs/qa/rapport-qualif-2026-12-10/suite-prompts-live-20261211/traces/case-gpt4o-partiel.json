@@ -1,0 +1,10 @@
+{
+  "choices": {
+    "genre": "horreur",
+    "style": "steampunk",
+    "epoch": 1889,
+    "world": "Terre (uchronie fictive)",
+    "players": 2,
+    "dice": "D100"
+  }
+}

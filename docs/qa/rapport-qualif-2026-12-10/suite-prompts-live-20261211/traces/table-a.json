@@ -1,0 +1,48 @@
+{
+  "players": [
+    {
+      "attributes": {
+        "corps": 30,
+        "oreille": 40,
+        "savoir": 35,
+        "volonte": 35
+      },
+      "talent_points": {
+        "acoustique": 20,
+        "reparer": 20
+      },
+      "selections": {
+        "metier": "accordeur",
+        "empreinte": "resonant"
+      }
+    },
+    {
+      "attributes": {
+        "corps": 25,
+        "oreille": 25,
+        "savoir": 50,
+        "volonte": 40
+      },
+      "talent_points": {
+        "lire": 20,
+        "temoigner": 20
+      },
+      "selections": {
+        "metier": "greffier",
+        "empreinte": "ordinaire"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "talent": "acoustique",
+      "modifier": -20,
+      "roll": 72
+    },
+    {
+      "talent": "lire",
+      "modifier": 10,
+      "roll": 9
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "title": "La minute qui manque",
+  "situation": "Au bassin Saint-Clément, une panne de vapeur a laissé plusieurs rues sans éclairage et interrompu le travail dans les ateliers. Depuis, des horloges du quartier affichent des heures différentes, mais plusieurs témoins affirment qu’elles ont toutes perdu la même minute. La Compagnie des conduites métropolitaines annonce une inspection de la Chambre des Vannes et veut éviter que les rumeurs ne perturbent davantage le service. Mara Ellison a relevé des vibrations inhabituelles; Jonas Reed a repéré des rapports de panne déplacés dans les archives. Rien ne prouve que ces faits soient liés. Les personnages peuvent s’intéresser à l’incident pour leurs propres raisons, ou ne pas s’en mêler. Le phénomène peut rester technique, humain, médical, occulte ou mêlé : son origine n’est pas fixée.",
+  "hooks": [
+    {
+      "kind": "anomalie à vérifier",
+      "motif": "Comparer les heures consignées par différents témoins et appareils, et déterminer si la minute manquante est une erreur de relevé, un défaut mécanique ou un motif plus troublant.",
+      "refs": [
+        "Décalages d’horloges",
+        "Ligne télégraphique du bassin",
+        "Dépôt des plans de la Compagnie"
+      ]
+    },
+    {
+      "kind": "traces contradictoires",
+      "motif": "Mettre en regard les observations de terrain, les rapports officiels et les notes conservées hors des archives de la compagnie.",
+      "refs": [
+        "Carnet privé de Mara Ellison",
+        "Registres parallèles des ouvriers",
+        "Plans d’entretien"
+      ]
+    },
+    {
+      "kind": "conséquences humaines",
+      "motif": "Évaluer ce que les incidents font aux habitants et aux ouvriers, sans présumer que leurs symptômes ont une cause commune.",
+      "refs": [
+        "Notes médicales d’Ada Bell",
+        "Bureau sanitaire de Saint-Clément",
+        "Bassin Saint-Clément"
+      ]
+    },
+    {
+      "kind": "accès disputé",
+      "motif": "Trouver une manière d’examiner les installations ou leurs abords, en tenant compte des restrictions de la compagnie et des risques pour ceux qui y travaillent.",
+      "refs": [
+        "Chambre des Vannes de Saint-Clément",
+        "Compagnie des conduites métropolitaines",
+        "Mara Ellison"
+      ]
+    },
+    {
+      "kind": "interprétations concurrentes",
+      "motif": "Comparer les explications techniques, médicales et occultes, tout en distinguant les observations des conclusions de ceux qui les rapportent.",
+      "refs": [
+        "Écoute des conduites",
+        "Docteure Ada Bell",
+        "Cercle de la Lanterne Noire"
+      ]
+    }
+  ],
+  "approaches": [
+    "Enquête documentaire : chercher dans les rapports, les plans et les horaires une chronologie cohérente. L’accès peut être accordé, négocié ou refusé; les documents peuvent être incomplets ou mal classés.",
+    "Enquête de terrain : recueillir des témoignages dans le quartier, comparer les horloges et observer les effets d’une nouvelle panne. Cela peut révéler des détails concrets, mais aussi attirer l’attention ou propager des rumeurs.",
+    "Examen technique : écouter les conduites, inspecter les vannes accessibles et comparer les vibrations aux variations de pression. Une explication mécanique peut éclaircir une partie des faits sans résoudre toutes les anomalies.",
+    "Approche sanitaire : examiner les symptômes rapportés et les conditions de travail ou d’habitation. Les observations médicales peuvent aider à repérer des expositions communes, sans établir à elles seules une cause.",
+    "Médiation ou pression publique : solliciter des ouvriers, la compagnie ou le bureau sanitaire pour obtenir des informations et réduire les risques immédiats. Cette voie peut protéger des personnes, mais compromettre la discrétion ou durcir les intérêts en présence.",
+    "Exploration prudente : chercher un accès à la Chambre des Vannes ou à ses conduites voisines, avec l’accord des joueurs sur les risques encourus. L’obscurité, le bruit et les accès incomplets peuvent compliquer l’exploration; aucune confrontation n’est obligatoire.",
+    "Enquête comparative : confronter les récits recueillis par Silas Wren aux notes de terrain et aux archives, sans adopter d’avance son interprétation. Cette démarche peut faire émerger des motifs ou montrer que des témoignages ont été rapprochés à tort."
+  ],
+  "if_ignored": "Si les personnages ne donnent pas suite, l’incident ne les attend pas et ne les oblige pas à intervenir. La compagnie peut effectuer son inspection, le quartier peut reprendre son activité ou subir d’autres interruptions, et les témoins peuvent continuer à consigner — ou à oublier — leurs observations. Les informations deviennent éventuellement plus difficiles à vérifier, mais aucune catastrophe n’est automatique. Les personnages peuvent revenir à cette piste plus tard, ou la laisser de côté sans pénalité imposée.",
+  "references": [
+    {
+      "name": "Bassin Saint-Clément",
+      "type": "lieu fictif",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Quartier où se déroulent les incidents et où les pannes affectent l’éclairage et le travail."
+    },
+    {
+      "name": "Chambre des Vannes de Saint-Clément",
+      "type": "lieu fictif",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Installation souterraine où se croisent des conduites; accès et plans incomplets."
+    },
+    {
+      "name": "Compagnie des conduites métropolitaines",
+      "type": "institution fictive",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Entreprise qui entretient les conduites et cherche à préserver ses contrats et sa réputation."
+    },
+    {
+      "name": "Dépôt des plans de la Compagnie",
+      "type": "lieu fictif",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Archives de plans et de rapports d’entretien."
+    },
+    {
+      "name": "Mara Ellison",
+      "type": "personne fictive",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Contremaîtresse qui note des anomalies et connaît les bruits ordinaires des installations."
+    },
+    {
+      "name": "Jonas Reed",
+      "type": "personne fictive",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Archiviste qui a remarqué des rapports déplacés ou résumés de façon trompeuse."
+    },
+    {
+      "name": "Docteure Ada Bell",
+      "type": "personne fictive",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Médecin qui consigne des symptômes sans leur attribuer d’avance une cause."
+    },
+    {
+      "name": "Silas Wren",
+      "type": "personne fictive",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Antiquaire qui recueille des récits de voix dans les conduites et privilégie parfois les interprétations occultes."
+    },
+    {
+      "name": "Bureau sanitaire de Saint-Clément",
+      "type": "institution fictive",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Service municipal aux moyens limités, chargé notamment de plaintes sanitaires."
+    },
+    {
+      "name": "Cercle de la Lanterne Noire",
+      "type": "institution fictive",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Petit cercle qui compare des récits inhabituels sans doctrine ni preuve concluante."
+    },
+    {
+      "name": "Écoute des conduites",
+      "type": "pratique",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Méthode ouvrière utile pour repérer des variations, mais sujette aux résonances trompeuses."
+    },
+    {
+      "name": "Registres parallèles des ouvriers",
+      "type": "ressource",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Notes non officielles sur les arrêts, les bruits et les changements de pression."
+    },
+    {
+      "name": "Plans d’entretien",
+      "type": "ressource",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Cartes et schémas de la compagnie, potentiellement incomplets."
+    },
+    {
+      "name": "Carnet privé de Mara Ellison",
+      "type": "ressource",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Notes manuscrites sur des vibrations, des retards d’horloge et des incidents de pression."
+    },
+    {
+      "name": "Notes médicales d’Ada Bell",
+      "type": "ressource",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Observations anonymisées sur des troubles rapportés après des incidents."
+    },
+    {
+      "name": "Ligne télégraphique du bassin",
+      "type": "ressource",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Ligne de service transmettant avis de panne et ordres, susceptible d’interruptions ou de messages incomplets."
+    },
+    {
+      "name": "Décalages d’horloges",
+      "type": "phénomène rapporté",
+      "source": "Éléments de décor fournis dans les productions précédentes",
+      "scope": "Retards simultanés allégués dans le quartier, sans causalité établie."
+    }
+  ],
+  "uncertainties": [
+    "La minute manquante est un motif fictionnel proposé pour cette aventure, pas un fait établi du cadre.",
+    "Les anomalies peuvent relever de mécanismes défectueux, d’erreurs de relevé, d’actions humaines, de conditions médicales, d’une cause occulte ou de plusieurs facteurs mêlés.",
+    "Les rapports, témoignages et notes peuvent être incomplets, erronés ou difficiles d’accès; aucun indice ne garantit une conclusion unique.",
+    "Les personnages non joueurs ont des intérêts et des tendances, mais leurs décisions dépendront des événements et des choix des joueurs.",
+    "Aucune approche, alliance, exploration, confrontation ou résolution n’est obligatoire. Les joueurs gardent le choix des intentions et des méthodes de leurs personnages."
+  ]
+}

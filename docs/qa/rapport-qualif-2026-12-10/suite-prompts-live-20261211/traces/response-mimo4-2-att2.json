@@ -1,0 +1,96 @@
+```json
+{
+  "worldbuilding": {
+    "title": "L'Ère de la Vapeur et de l'Ombre",
+    "epoch": "1889",
+    "setting": "Terre (Uchronie Fictive)",
+    "style": "Steampunk / Horreur",
+    "core_concept": "Une ère victorienne alternative où la révolution industrielle a été alimentée non pas par le charbon, mais par la découverte de l'« Éther », un fluide luminescent et instable extrait des profondeurs de la croûte terrestre. La technologie a bondi en avant, mais chaque machine fonctionne sur une frontière entre la science et l'occultisme. L'humanité vit dans des cités de laiton et de cuivre sous un ciel constamment voilé de fumée, ignorant que l'Éther est en réalité le sang d'entités anciennes endormies.",
+    "historical_facts": [
+      {
+        "id": "hist_1889_paris",
+        "label": "Exposition Universelle de 1889",
+        "description": "Fait historique réel : L'Exposition Universelle a lieu à Paris, marquant le centenaire de la Révolution française. La Tour Eiffel est inaugurée.",
+        "fictional_twist": "Dans cette uchronie, la Tour Eiffel n'est pas seulement un monument, mais une gigantesque antenne de captation d'Éther destinée à alimenter les automates de l'Exposition."
+      },
+      {
+        "id": "hist_victorian_society",
+        "label": "Société Victorienne",
+        "description": "Fait historique réel : Stratification sociale stricte, moralisme, progrès scientifique rapide, colonialisme.",
+        "fictional_twist": "La stratification est renforcée par l'accès à l'Éther. Les classes supérieures respirent un air filtré et utilisent des prothèses mécaniques, tandis que les classes pauvres souffrent de « la Toux du Cuivre » et de mutations dues aux fuites d'Éther."
+      }
+    ],
+    "fictional_elements": [
+      {
+        "id": "fic_ether",
+        "label": "L'Éther",
+        "description": "Une substance volatile, bleutée et chantante. Elle permet le mouvement perpétuel et la lévitation, mais son exposition prolongée provoque des hallucinations et ouvre l'esprit à l'« Abîme »."
+      },
+      {
+        "id": "fic_abysse",
+        "label": "L'Abîme",
+        "description": "Une dimension parallèle de chair et de métal, peuplée d'entités lovecraftiennes (les « Architectes ») qui dorment sous la croûte terrestre. L'exploitation de l'Éther les réveille lentement."
+      }
+    ],
+    "consequences": {
+      "social": [
+        "Émergence d'une nouvelle classe ouvrière : les « Mécaniciens de l'Abîme », exposés aux radiations d'Éther, souvent rejetés pour leurs mutations.",
+        "Cultes secrets prospérant dans les bas-fonds, vénérant les machines comme des dieux ou les entités de l'Abîme comme des sauveurs.",
+        "Méfiance généralisée envers la science pure, remplacée par une « Techno-Théologie »."
+      ],
+      "technical": [
+        "Machines complexes nécessitant une maintenance constante et des rituels de « purification » pour éviter les dysfonctionnements surnaturels.",
+        "Communication possible à distance via des réseaux télégraphiques sensibles aux perturbations psychiques.",
+        "Médecine capable de greffer des membres mécaniques, mais au prix de la santé mentale du patient."
+      ],
+      "material": [
+        "Architecture victorienne mêlée à une esthétique industrielle lourde : tuyauterie apparente, engrenages exposés, verre coloré.",
+        "Rareté du bois naturel, remplacé par des alliages de laiton et d'acier.",
+        "Pollution lumineuse et sonore constante due aux machines."
+      ],
+      "cultural": [
+        "L'art est dominé par le mouvement « Néo-Gothique Industriel », célébrant la puissance des machines et la terreur de l'inconnu.",
+        "La littérature d'horreur et de science-fiction est considérée comme du réalisme.",
+        "Une obsession pour le temps et la précision (chronomètres, horloges atomiques primitives) pour contrôler l'instabilité de l'Éther."
+      ]
+    }
+  },
+  "proposals": [
+    {
+      "id": "prop_world_ether_addiction",
+      "label": "Dépendance à l'Éther (Contexte)",
+      "description": "L'Éther n'est pas seulement un carburant, c'est une drogue. Les personnages possédant le Vice 'Dépendance à l'Éther' ne sont pas seulement des toxicomanes, mais des visionnaires capables de percevoir l'Abîme, au prix de leur raison.",
+      "references": ["rules.lists.list_vice.vice_opium", "worldbuilding.fictional_elements.fic_ether"],
+      "uncertainty": "low"
+    },
+    {
+      "id": "prop_world_steam_crit_context",
+      "label": "Instabilité des Machines (Contexte)",
+      "description": "La règle optionnelle 'Surchauffe des Machines' s'explique par le fait que les machines sont habitées par des esprits mineurs de l'Abîme. Une surchauffe est une manifestation de leur colère ou de leur folie.",
+      "references": ["rules.optional_proposals.prop_steam_crit", "worldbuilding.fictional_elements.fic_abysse"],
+      "uncertainty": "medium"
+    },
+    {
+      "id": "prop_world_madness_context",
+      "label": "Folie et Perception (Contexte)",
+      "description": "La règle optionnelle 'Table de Folie' reflète la fracture entre la réalité victorienne rationnelle et la réalité cosmique de l'Abîme. Les phobies sont des réactions de survie à des stimuli que l'esprit humain ne peut supporter.",
+      "references": ["rules.optional_proposals.prop_madness_table", "rules.resources.res_sanity"],
+      "uncertainty": "low"
+    }
+  ],
+  "uncertainties": [
+    {
+      "id": "unc_tech_level",
+      "label": "Niveau Technologique Exact",
+      "description": "Bien que le cadre soit steampunk, le niveau exact de l'automatisation (robots humanoïdes vs simples automates) n'est pas précisé. Cela affecte la disponibilité de l'équipement et la nature des rencontres.",
+      "impact": "high"
+    },
+    {
+      "id": "unc_magic_system",
+      "label": "Règles de la Magie/Occultisme",
+      "description": "Le talent 'Occultisme' existe, mais les mécaniques de lancement de sorts ou d'invocation ne sont pas définies dans les règles de base. Faut-il créer des listes de pouvoirs ou rester dans l'ambiguïté narrative ?",
+      "impact": "high"
+    }
+  ]
+}
+```

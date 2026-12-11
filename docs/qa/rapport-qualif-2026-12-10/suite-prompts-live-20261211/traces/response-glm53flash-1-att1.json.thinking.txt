@@ -1,0 +1,13 @@
+Create steampunk horror 1889, 2 players, D100 game with minimal contract JSON. Provide universal rules, tables, relations, prerequisites, gauges, items, resolution. No plot. Output JSON object per contract, plus prose describing rules. Respond in French.
+
+Build JSON: attributes {min,max,budget,items}, talents {budget,cap,items with parent}, lists (origins, etc.) with bonuses/requires, dice config, resources, equipment, optional propositions.
+
+Attributes: Mécanique, Arcanes? Steampunk horror: Ruse, Sang-froid, Ingénierie, Occultisme, Vigueur, Éloquence. Budget e.g. 24, min 1 max 5.
+
+Talents: budget 6, cap 3, with parents.
+
+Lists: Origine (one item), Malédiction/Tare (optional list), Équipage rôle. Each item with attribute_bonuses, talent_bonuses, requires.
+
+Dice: sides 100, min5 max95, critical_floor 5, critical_divisor 5 (halve?), critical_failure_from 96.
+
+Keep concise but complete.

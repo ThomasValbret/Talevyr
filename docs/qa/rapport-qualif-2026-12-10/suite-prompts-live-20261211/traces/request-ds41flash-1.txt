@@ -1,0 +1,6 @@
+Conçois un jeu original adapté aux choix. Décris des règles universelles, les tables à allocation et listes à choix, relations, prérequis, jauges, objets et résolution. Ne sélectionne pas une intrigue. Pour ce pilote exécutable, utilise le contrat minimal D100 ci-dessous; les mécanismes supplémentaires restent des propositions explicites.
+Variation non sémantique (ne pas interpréter ni recopier): 13649630018578475569
+CHOIX:{"epoch": 1889, "style": "steampunk", "dice": "D100", "genre": "horreur", "world": "Terre (uchronie fictive)", "players": 2}
+PRODUCTIONS PRÉCÉDENTES:{}
+Objet JSON: attributes={min,max,budget,items:[{id,label}]}; talents={budget,cap,items:[{id,label,parent}]}; lists=[{id,label,items:[{id,label,attribute_bonuses:{id:int},talent_bonuses:{id:int},requires:{attribute_id:min}}]}]; dice={sides:100,min:5,max:95,critical_floor:5,critical_divisor:5,critical_failure_from:96}; resources, equipment et propositions optionnelles en données; identifiants uniques. Une liste est facultative; si présente, sélectionner exactement un item. Les relations de liste sont appliquées dans l'ordre déclaré.
+Respecte les choix explicites. Ne prends aucune décision à la place du joueur.

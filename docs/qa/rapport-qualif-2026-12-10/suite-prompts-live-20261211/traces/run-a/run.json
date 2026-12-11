@@ -1,0 +1,12 @@
+{
+  "choices": {
+    "dice": "D100",
+    "epoch": 1889,
+    "genre": "horreur",
+    "players": 2,
+    "style": "steampunk",
+    "world": "Terre (uchronie fictive)"
+  },
+  "seed": "variation-a",
+  "version": "creative-pilot-run-v1"
+}

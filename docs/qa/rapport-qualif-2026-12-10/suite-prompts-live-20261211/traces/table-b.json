@@ -1,0 +1,46 @@
+{
+  "players": [
+    {
+      "attributes": {
+        "main": 45,
+        "regard": 35,
+        "memoire": 30,
+        "lien": 30
+      },
+      "talent_points": {
+        "developper": 20,
+        "reconnaitre": 20
+      },
+      "selections": {
+        "metier": "photographe"
+      }
+    },
+    {
+      "attributes": {
+        "main": 25,
+        "regard": 25,
+        "memoire": 45,
+        "lien": 45
+      },
+      "talent_points": {
+        "archives": 20,
+        "interroger": 20
+      },
+      "selections": {
+        "metier": "facteur"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "talent": "developper",
+      "modifier": -20,
+      "roll": 72
+    },
+    {
+      "talent": "interroger",
+      "modifier": 10,
+      "roll": 9
+    }
+  ]
+}

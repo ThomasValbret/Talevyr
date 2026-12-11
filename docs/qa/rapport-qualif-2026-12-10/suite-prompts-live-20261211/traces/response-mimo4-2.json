@@ -1,0 +1,56 @@
+```json
+{
+  "proposals": [
+    {
+      "id": "world_setting",
+      "label": "Cadre du Monde : L'Ère du Crépuscule Mécanique",
+      "description": "Nous sommes en 1889. L'Empire Britannique domine le monde non pas par la poudre, mais par le 'Charbon Vivant' (ou Éther), découvert en 1851. C'est un combustible liquide noir qui alimente les machines à vapeur avec une efficacité surnaturelle, permettant des automates, des dirigeables géants et des armes à feu miniaturisées. Cependant, l'Éther est instable. Sa combustion libère des vapeurs psychotropes qui rendent les ouvriers fous et, selon les rumeurs, déchirent le voile entre le monde matériel et une dimension parallèle peuplée d'entités tentaculaires (les 'Architectes'). La société est figée dans une rigidité victorienne extrême pour masquer la terreur croissante qui ronge les classes dirigeantes.",
+      "references": ["Choix: steampunk", "Choix: 1889", "Choix: horreur", "Règles: res_steam_pressure", "Règles: res_corruption"],
+      "uncertainties": [
+        "Le degré de technologie disponible (robots autonomes vs simples automates à manivelle) est à définir.",
+        "La nature exacte de l'Éther (ressource naturelle vs résidu de créatures mortes) est laissée à l'interprétation."
+      ]
+    },
+    {
+      "id": "social_consequences",
+      "label": "Conséquences Sociales : La Hiérarchie de la Pression",
+      "description": "La société est divisée en trois strates basées sur le rapport à la machine et à la folie. 1) L'Aristocratie de la Chaudière (les propriétaires de mines d'Éther) qui vivent dans des quartiers filtrés par des masques à gaz en laiton. 2) La Classe Ouvrière des 'Souffleurs', des travailleurs exposés aux vapeurs, souvent défigurés ou mentalement instables, vivant dans les bas-fonds enfumés. 3) Les 'Éteints', des parias ayant perdu leur raison, utilisés comme cobayes pour les nouvelles machines. La peur de la contamination mentale est le principal outil de contrôle social.",
+      "references": ["Choix: steampunk", "Règles: res_sanity", "Règles: list_origin"],
+      "uncertainties": [
+        "Le niveau de révolte ouvrière est indéterminé (peut être un point de tension pour les joueurs).",
+        "L'existence d'une police secrète chassant les fous est probable mais non confirmée."
+      ]
+    },
+    {
+      "id": "technical_material_consequences",
+      "label": "Conséquences Techniques et Matérielles : L'Esthétique de l'Horreur",
+      "description": "La technologie est bruyante, lourde et dangereuse. Les armes à feu (comme le Revolver à Vapeur) nécessitent une maintenance constante et peuvent surchauffer (risque d'explosion). Les 'Lunettes de Vision Spectrale' ne sont pas des gadgets, mais des nécessités médicales pour voir les distorsions de réalité causées par l'Éther, mais elles montrent des choses que l'œil nu ne devrait pas voir. Les matériaux dominants sont le laiton noirci, le cuir tanné et le verre épais. Tout appareil mécanique a une chance de dysfonctionner bruyamment, attirant l'attention des créatures de l'ombre.",
+      "references": ["Règles: eq_revolver", "Règles: eq_goggles", "Règles: prop_steam_crit", "Choix: horreur"],
+      "uncertainties": [
+        "La disponibilité des pièces de rechange est incertaine (économie de guerre ou de pénurie ?).",
+        "L'efficacité réelle des Lunettes Spectrales contre les entités est à tester en jeu."
+      ]
+    },
+    {
+      "id": "cultural_consequences",
+      "label": "Conséquences Culturelles : Le Culte du Silence et de l'Occulte",
+      "description": "La culture officielle prône le Progrès et la Raison (Positivisme), mais la culture populaire est envahie par l'occultisme. Des sociétés secrètes tentent de communiquer avec les 'Architectes' via des machines à calcul (proto-ordinateurs ésotériques). L'art est sombre, préfigurant l'expressionnisme, avec des représentations de machines mangeant des hommes. La religion traditionnelle décline au profit de sectes qui vénèrent la 'Grande Machine' ou l'Abîme. Le vice principal (comme la dépendance à l'Éther) est à la fois une tare sociale et une porte d'entrée vers des connaissances interdites.",
+      "references": ["Règles: tal_occultism", "Règles: list_vice", "Choix: horreur", "Règles: prop_madness_table"],
+      "uncertainties": [
+        "L'attitude de l'Église officielle (complicité, persécution ou ignorance) est floue.",
+        "L'existence d'un 'Livre Noir' central contenant les vérités du monde est une possibilité narrative."
+      ]
+    },
+    {
+      "id": "historical_fiction_distinction",
+      "label": "Distinction Faits Historiques vs Fiction",
+      "description": "FAITS HISTORIQUES (Uchronie) : L'année 1889, l'apogée de l'Empire Britannique, la reine Victoria au pouvoir, les inégalités sociales extrêmes, l'esthétique victorienne, le développement industriel rapide. FICTION (Horreur/Steampunk) : L'existence de l'Éther, les machines à vapeur miniaturisées et autonomes, les entités extra-dimensionnelles, les lunettes spectrales, la folie comme maladie contagieuse liée à la technologie.",
+      "references": ["Choix: Terre (uchronie fictive)", "Choix: 1889"],
+      "uncertainties": [
+        "Le point de divergence exact avec notre histoire (1851 ?) est une estimation basée sur le cadre.",
+        "L'impact de la Reine Victoria sur ces événements surnaturels est inconnu."
+      ]
+    }
+  ]
+}
+```

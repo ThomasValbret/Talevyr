@@ -1,0 +1,36 @@
+{
+  "id": "chatcmpl-Eu0D0OLgniV0CbdqDv4pNiTq3CFab",
+  "object": "chat.completion",
+  "created": 1797015878,
+  "model": "gpt-4.1-2025-04-14",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"monde\": {\n    \"titre\": \"Terre 1889 : L'Ère des Ombres Mécaniques\",\n    \"cadre\": \"Uchronie steampunk horrifique, Europe et Amérique du Nord, 1889.\",\n    \"faits_historiques\": [\n      \"La révolution industrielle s'est accélérée dès 1830 grâce à la découverte du 'Vapeurium', un minerai fictif permettant des machines à vapeur miniaturisées et autonomes.\",\n      \"La guerre de Crimée (1853-1856) a vu l'usage massif d'automates de combat, bouleversant l'équilibre militaire.\",\n      \"La Commune de Paris (1871) a été écrasée par des automates de surveillance, menant à une surveillance accrue des populations.\",\n      \"En 1885, la 'Grande Panne' a plongé Londres dans le chaos suite à une défaillance massive des réseaux de vapeur.\"\n    ],\n    \"fiction\": [\n      \"L'exploitation du Vapeurium a libéré des émanations inconnues, provoquant des mutations et des phénomènes inexpliqués.\",\n      \"Des sociétés occultes (ex : l'Ordre du Souffle Noir) exploitent la technologie pour invoquer ou contrôler des entités venues d'autres plans.\",\n      \"Des quartiers entiers sont hantés par des spectres mécaniques, vestiges d'expériences ratées.\",\n      \"La frontière entre vie et mort est brouillée par la médecine mécanique et les greffes d'automates.\"\n    ]\n  },\n  \"singularites\": [\n    {\n      \"id\": \"vapeurium\",\n      \"description\": \"Minerai fictif à la base de la technologie steampunk avancée.\",\n      \"consequences\": {\n        \"techniques\": [\n          \"Miniaturisation des moteurs à vapeur, permettant des automates portatifs.\",\n          \"Prolifération d'armes à vapeur, de prothèses mécaniques et de véhicules autonomes.\"\n        ],\n        \"materielles\": [\n          \"Pollution chronique des quartiers industriels.\",\n          \"Apparition de maladies inconnues liées à l'extraction et à l'usage du Vapeurium.\"\n        ],\n        \"sociales\": [\n          \"Nouvelle classe ouvrière spécialisée dans l'extraction et la maintenance du Vapeurium.\",\n          \"Émergence de syndicats radicaux et de mouvements luddistes anti-automates.\"\n        ],\n        \"culturelles\": [\n          \"Culte du progrès mécanique, mais aussi peurs et superstitions liées aux 'machines hantées'.\",\n          \"Développement d'une littérature d'horreur industrielle (ex : 'Les Ombres du Vapeur').\"\n        ]\n      },\n      \"incertitudes\": [\n        \"Origine exacte du Vapeurium (naturelle ou extra-dimensionnelle ?)\",\n        \"Effets à long terme sur la santé humaine et mentale.\"\n      ]\n    },\n    {\n      \"id\": \"automates_occultes\",\n      \"description\": \"Automates et machines animés par des rituels occultes.\",\n      \"consequences\": {\n        \"techniques\": [\n          \"Machines capables d'actions imprévisibles, parfois incontrôlables.\",\n          \"Fusion de la science et de l'occultisme dans certains laboratoires secrets.\"\n        ],\n        \"materielles\": [\n          \"Objets rares et dangereux circulant sur le marché noir.\",\n          \"Destruction accidentelle de quartiers entiers lors d'expériences ratées.\"\n        ],\n        \"sociales\": [\n          \"Méfiance envers les savants et ingénieurs.\",\n          \"Chasse aux sorcières technologiques menée par des groupes religieux.\"\n        ],\n        \"culturelles\": [\n          \"Rituels mêlant symboles mécaniques et ésotériques.\",\n          \"Naissance d'un art macabre inspiré par les automates possédés.\"\n        ]\n      },\n      \"incertitudes\": [\n        \"Limites réelles du contrôle occulte sur la machine.\",\n        \"Existence d'une conscience propre chez certains automates.\"\n      ]\n    },\n    {\n      \"id\": \"medecine_mecanique\",\n      \"description\": \"Prothèses, greffes et traitements utilisant la technologie à vapeur.\",\n      \"consequences\": {\n        \"techniques\": [\n          \"Développement de membres artificiels fonctionnels, mais sujets à des pannes ou à des crises de folie mécanique.\",\n          \"Médecine d'urgence améliorée sur les champs de bataille.\"\n        ],\n        \"materielles\": [\n          \"Marché noir de pièces détachées humaines et mécaniques.\",\n          \"Hôpitaux spécialisés dans la 'réparation' des corps hybrides.\"\n        ],\n        \"sociales\": [\n          \"Stigmatisation des 'mécanisés', considérés comme inhumains par certains.\",\n          \"Apparition de gangs composés d'individus lourdement augmentés.\"\n        ],\n        \"culturelles\": [\n          \"Débat philosophique sur la nature de l'âme et de l'identité.\",\n          \"Croyances populaires sur les 'revenants de fer'.\"\n        ]\n      },\n      \"incertitudes\": [\n        \"Frontière entre vie, mort et machine.\",\n        \"Risque d'infection ou de possession par des entités lors de greffes.\"\n      ]\n    }\n  ],\n  \"propositions\": [\n    {\n      \"reference\": \"optionnelles[0]\",\n      \"proposition\": \"Ajouter une jauge de 'Terreur' pour mesurer l'impact des horreurs.\",\n      \"incertitude\": \"Niveau d'influence sur la dynamique de jeu selon la fréquence des horreurs rencontrées.\"\n    },\n    {\n      \"reference\": \"optionnelles[1]\",\n      \"proposition\": \"Introduire des objets rares conférant des bonus temporaires.\",\n      \"incertitude\": \"Équilibre du jeu si ces objets sont trop puissants ou trop fréquents.\"\n    },\n    {\n      \"reference\": \"optionnelles[2]\",\n      \"proposition\": \"Permettre des relations entre personnages (allié, rival) influençant les jets.\",\n      \"incertitude\": \"Complexité ajoutée pour seulement 2 joueurs ; impact sur la narration.\"\n    },\n    {\n      \"reference\": \"optionnelles[3]\",\n      \"proposition\": \"Utiliser des points de Destin pour relancer un jet critique.\",\n      \"incertitude\": \"Gestion de la rareté de ces points et leur effet sur la tension horrifique.\"\n    }\n  ]\n}",
+        "refusal": null,
+        "annotations": []
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1309,
+    "completion_tokens": 1371,
+    "total_tokens": 2680,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_f98528eec1"
+}

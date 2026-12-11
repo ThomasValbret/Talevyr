@@ -1,0 +1,338 @@
+{
+  "meta": {
+    "title": "Les Engrenages du Voile",
+    "version": "pilote-0.1",
+    "epoch": 1889,
+    "style": "steampunk",
+    "genre": "horreur",
+    "world": "Terre (uchronie fictive)",
+    "players": 2,
+    "dice": "D100",
+    "note": "Pilote exécutable. Aucune intrigue sélectionnée. Les mécanismes optionnels sont des propositions explicites, non activées par défaut."
+  },
+  "attributes": {
+    "min": 1,
+    "max": 20,
+    "budget": 60,
+    "items": [
+      {
+        "id": "attr_corps",
+        "label": "Corps"
+      },
+      {
+        "id": "attr_nerfs",
+        "label": "Nerfs"
+      },
+      {
+        "id": "attr_esprit",
+        "label": "Esprit"
+      },
+      {
+        "id": "attr_mechanique",
+        "label": "Mécanique"
+      },
+      {
+        "id": "attr_occultisme",
+        "label": "Occultisme"
+      },
+      {
+        "id": "attr_social",
+        "label": "Social"
+      }
+    ]
+  },
+  "talents": {
+    "budget": 6,
+    "cap": 3,
+    "items": [
+      {
+        "id": "tal_bricoleur",
+        "label": "Bricoleur",
+        "parent": "attr_mechanique"
+      },
+      {
+        "id": "tal_sang_froid",
+        "label": "Sang-froid",
+        "parent": "attr_nerfs"
+      },
+      {
+        "id": "tal_lettre",
+        "label": "Lettré",
+        "parent": "attr_esprit"
+      },
+      {
+        "id": "tal_ritualiste",
+        "label": "Ritualiste",
+        "parent": "attr_occultisme"
+      },
+      {
+        "id": "tal_baratine",
+        "label": "Baratineur",
+        "parent": "attr_social"
+      },
+      {
+        "id": "tal_escalade",
+        "label": "Escalade",
+        "parent": "attr_corps"
+      },
+      {
+        "id": "tal_medecine",
+        "label": "Médecine de fortune",
+        "parent": "attr_esprit"
+      },
+      {
+        "id": "tal_armurerie",
+        "label": "Armurerie",
+        "parent": "attr_mechanique"
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "list_origine",
+      "label": "Origine (facultative)",
+      "items": [
+        {
+          "id": "ori_ouvrier",
+          "label": "Ouvrier des ateliers",
+          "attribute_bonuses": {
+            "attr_corps": 1,
+            "attr_mechanique": 1
+          },
+          "talent_bonuses": {
+            "tal_bricoleur": 1
+          },
+          "requires": {
+            "attr_corps": 1
+          }
+        },
+        {
+          "id": "ori_medecin",
+          "label": "Médecin de quartier",
+          "attribute_bonuses": {
+            "attr_esprit": 1,
+            "attr_social": 1
+          },
+          "talent_bonuses": {
+            "tal_medecine": 1
+          },
+          "requires": {
+            "attr_esprit": 1
+          }
+        },
+        {
+          "id": "ori_medium",
+          "label": "Médium de salon",
+          "attribute_bonuses": {
+            "attr_occultisme": 1,
+            "attr_nerfs": 1
+          },
+          "talent_bonuses": {
+            "tal_ritualiste": 1
+          },
+          "requires": {
+            "attr_occultisme": 1
+          }
+        },
+        {
+          "id": "ori_inspecteur",
+          "label": "Inspecteur de police",
+          "attribute_bonuses": {
+            "attr_social": 1,
+            "attr_esprit": 1
+          },
+          "talent_bonuses": {
+            "tal_baratine": 1
+          },
+          "requires": {
+            "attr_social": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "list_affinite",
+      "label": "Affinité au Voile (facultative)",
+      "items": [
+        {
+          "id": "aff_voile",
+          "label": "Sensible au Voile",
+          "attribute_bonuses": {
+            "attr_occultisme": 2,
+            "attr_nerfs": -1
+          },
+          "talent_bonuses": {
+            "tal_ritualiste": 1
+          },
+          "requires": {
+            "attr_occultisme": 3
+          }
+        },
+        {
+          "id": "aff_fer",
+          "label": "Ancré au Fer",
+          "attribute_bonuses": {
+            "attr_nerfs": 2,
+            "attr_occultisme": -1
+          },
+          "talent_bonuses": {
+            "tal_sang_froid": 1
+          },
+          "requires": {
+            "attr_nerfs": 3
+          }
+        }
+      ]
+    }
+  ],
+  "dice": {
+    "sides": 100,
+    "min": 5,
+    "max": 95,
+    "critical_floor": 5,
+    "critical_divisor": 5,
+    "critical_failure_from": 96
+  },
+  "resolution": {
+    "contract": "D100 minimal",
+    "procedure": [
+      "Le joueur déclare une action et l'attribut ou le talent mobilisé.",
+      "Lancer 1D100.",
+      "Si le résultat est < min (5) ou > max (95), appliquer la règle de critique correspondante.",
+      "Sinon, comparer le résultat au seuil de réussite calculé.",
+      "Succès si résultat <= seuil ; échec sinon.",
+      "Les critiques : résultat <= critical_floor = réussite critique ; résultat >= critical_failure_from = échec critique.",
+      "Un critique peut être escaladé par paliers de critical_divisor (5) selon les propositions optionnelles."
+    ],
+    "threshold_formula": "seuil = attribut_parent + talent_éventuel + modificateurs situationnels",
+    "notes": [
+      "Le contrat minimal ne fixe pas la formule de seuil : elle est proposée ici explicitement comme option par défaut, modifiable.",
+      "Aucune intrigue n'est présélectionnée : le MJ et les joueurs choisissent la situation."
+    ]
+  },
+  "resources": {
+    "items": [
+      {
+        "id": "res_vie",
+        "label": "Vie",
+        "min": 0,
+        "max": 20,
+        "start": 10
+      },
+      {
+        "id": "res_sang_froid",
+        "label": "Sang-froid",
+        "min": 0,
+        "max": 20,
+        "start": 10
+      },
+      {
+        "id": "res_voile",
+        "label": "Exposition au Voile",
+        "min": 0,
+        "max": 20,
+        "start": 0
+      },
+      {
+        "id": "res_argent",
+        "label": "Argent",
+        "min": 0,
+        "max": 100,
+        "start": 20
+      }
+    ],
+    "notes": [
+      "Vie : dégâts physiques.",
+      "Sang-froid : stabilité mentale face à l'horreur.",
+      "Exposition au Voile : corruption occulte progressive.",
+      "Argent : ressource sociale et matérielle."
+    ]
+  },
+  "equipment": {
+    "items": [
+      {
+        "id": "eq_revolver",
+        "label": "Revolver à vapeur",
+        "tags": [
+          "arme",
+          "distance"
+        ]
+      },
+      {
+        "id": "eq_clef",
+        "label": "Clef mécanique universelle",
+        "tags": [
+          "outil"
+        ]
+      },
+      {
+        "id": "eq_lanterne",
+        "label": "Lanterne à huile",
+        "tags": [
+          "lumière"
+        ]
+      },
+      {
+        "id": "eq_carnet",
+        "label": "Carnet de notes",
+        "tags": [
+          "savoir"
+        ]
+      },
+      {
+        "id": "eq_amulette",
+        "label": "Amulette de fer froid",
+        "tags": [
+          "occulte",
+          "protection"
+        ]
+      },
+      {
+        "id": "eq_trousse",
+        "label": "Trousse médicale",
+        "tags": [
+          "soin"
+        ]
+      }
+    ],
+    "notes": [
+      "Aucun équipement n'est attribué par défaut : la sélection reste au joueur."
+    ]
+  },
+  "optional_propositions": {
+    "note": "Ces mécanismes sont des propositions explicites, non activées par défaut. Le MJ et les joueurs décident de les activer ou non.",
+    "items": [
+      {
+        "id": "opt_critique_paliers",
+        "label": "Critiques par paliers",
+        "description": "Un critique est escaladé par paliers de critical_divisor (5) : chaque palier ajoute un effet narratif ou mécanique supplémentaire."
+      },
+      {
+        "id": "opt_voile_montee",
+        "label": "Montée du Voile",
+        "description": "Chaque usage occulte augmente res_voile ; au-delà d'un seuil (proposé : 10), des effets horrifiques s'appliquent."
+      },
+      {
+        "id": "opt_sang_froid_choc",
+        "label": "Choc mental",
+        "description": "Face à l'horreur, test de Sang-froid ; échec = perte de res_sang_froid."
+      },
+      {
+        "id": "opt_relations_listes",
+        "label": "Ordre des listes",
+        "description": "Les relations de liste sont appliquées dans l'ordre déclaré ; un item sélectionné peut modifier les prérequis des listes suivantes."
+      },
+      {
+        "id": "opt_duo",
+        "label": "Résolution à deux joueurs",
+        "description": "Proposition : un joueur peut assister l'autre, ajoutant un bonus fixe (proposé : +2) au seuil, sans lancer supplémentaire."
+      }
+    ]
+  },
+  "constraints": {
+    "list_selection": "Une liste est facultative ; si présente, sélectionner exactement un item.",
+    "list_relations_order": "Les relations de liste sont appliquées dans l'ordre déclaré.",
+    "no_plot": "Aucune intrigue n'est sélectionnée ni imposée.",
+    "player_agency": "Ne prends aucune décision à la place du joueur."
+  }
+}

@@ -1,0 +1,311 @@
+{
+  "choices": {
+    "genre": "horreur",
+    "style": "steampunk",
+    "epoch": 1889,
+    "world": "Terre (uchronie fictive)",
+    "players": 2,
+    "dice": "D100"
+  },
+  "rules": {
+    "attributes": {
+      "min": 1,
+      "max": 5,
+      "budget": 20,
+      "items": [
+        {
+          "id": "vigueur",
+          "label": "Vigueur"
+        },
+        {
+          "id": "sangfroid",
+          "label": "Sang-froid"
+        },
+        {
+          "id": "ingenierie",
+          "label": "Ingénierie"
+        },
+        {
+          "id": "occultisme",
+          "label": "Occultisme"
+        },
+        {
+          "id": "ruse",
+          "label": "Ruse"
+        },
+        {
+          "id": "eloquence",
+          "label": "Éloquence"
+        }
+      ]
+    },
+    "talents": {
+      "budget": 7,
+      "cap": 3,
+      "items": [
+        {
+          "id": "chaudronnerie",
+          "label": "Chaudronnerie",
+          "parent": "ingenierie"
+        },
+        {
+          "id": "protheses",
+          "label": "Prothèses à vapeur",
+          "parent": "ingenierie"
+        },
+        {
+          "id": "cryptolectes",
+          "label": "Cryptolectes d'usine",
+          "parent": "ruse"
+        },
+        {
+          "id": "verbe_noir",
+          "label": "Verbe noir (rites chuchotés)",
+          "parent": "occultisme"
+        },
+        {
+          "id": "nerfs_acier",
+          "label": "Nerfs d'acier",
+          "parent": "sangfroid"
+        },
+        {
+          "id": "poumon_ferre",
+          "label": "Poumons de fer (fumées)",
+          "parent": "vigueur"
+        },
+        {
+          "id": "salon",
+          "label": "Frequenter les salons",
+          "parent": "eloquence"
+        },
+        {
+          "id": "artillerie_legere",
+          "label": "Artillerie légère portative",
+          "parent": "ingenierie"
+        }
+      ]
+    },
+    "lists": [
+      {
+        "id": "origine",
+        "label": "Origine (exactement un item)",
+        "items": [
+          {
+            "id": "stoker",
+            "label": "Stoker des enfers industriels",
+            "attribute_bonuses": {
+              "vigueur": 1,
+              "ingenierie": 1
+            },
+            "talent_bonuses": {
+              "chaudronnerie": 1
+            }
+          },
+          {
+            "id": "mecanicien",
+            "label": "Mécanicien de dirigibles",
+            "attribute_bonuses": {
+              "ingenierie": 1,
+              "ruse": 1
+            },
+            "talent_bonuses": {
+              "protheses": 1
+            }
+          },
+          {
+            "id": "medium_salon",
+            "label": "Médium des salons fin-de-siècle",
+            "attribute_bonuses": {
+              "occultisme": 1,
+              "eloquence": 1
+            },
+            "talent_bonuses": {
+              "salon": 1
+            }
+          },
+          {
+            "id": "inspecteur",
+            "label": "Inspecteur des Choses Non Répertoriées",
+            "attribute_bonuses": {
+              "ruse": 1,
+              "sangfroid": 1
+            },
+            "talent_bonuses": {
+              "cryptolectes": 1
+            },
+            "requires": {
+              "sangfroid": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "tare",
+        "label": "Tare (exactement un item, si la table l'accepte)",
+        "items": [
+          {
+            "id": "marque_bouillie",
+            "label": "Marque de bouillie surnaturelle",
+            "attribute_bonuses": {
+              "occultisme": 1,
+              "sangfroid": -1
+            }
+          },
+          {
+            "id": "cage_toracique",
+            "label": "Cage thoracique d'airain greffée",
+            "attribute_bonuses": {
+              "vigueur": 1,
+              "eloquence": -1
+            },
+            "talent_bonuses": {
+              "poumon_ferre": 1
+            }
+          },
+          {
+            "id": "dettes",
+            "label": "Dettes envers une loge anonyme",
+            "attribute_bonuses": {
+              "ruse": 1,
+              "vigueur": -1
+            }
+          },
+          {
+            "id": "reveur",
+            "label": "Oniriste : ses rêves fuient",
+            "attribute_bonuses": {
+              "occultisme": 2,
+              "sangfroid": -2
+            }
+          }
+        ]
+      },
+      {
+        "id": "role",
+        "label": "Rôle à bord (exactement un item)",
+        "items": [
+          {
+            "id": "capitaine",
+            "label": "Capitaine de radeau blindé",
+            "attribute_bonuses": {
+              "eloquence": 1
+            },
+            "requires": {
+              "eloquence": 2
+            }
+          },
+          {
+            "id": "artificier",
+            "label": "Artificier",
+            "attribute_bonuses": {
+              "ingenierie": 1
+            },
+            "talent_bonuses": {
+              "artillerie_legere": 1
+            }
+          },
+          {
+            "id": "exorciste",
+            "label": "Exorciste des machines",
+            "attribute_bonuses": {
+              "occultisme": 1
+            },
+            "requires": {
+              "occultisme": 3
+            }
+          },
+          {
+            "id": "guetteur",
+            "label": "Guetteur des brumes",
+            "attribute_bonuses": {
+              "sangfroid": 1
+            },
+            "talent_bonuses": {
+              "nerfs_acier": 1
+            }
+          }
+        ]
+      }
+    ],
+    "dice": {
+      "sides": 100,
+      "min": 5,
+      "max": 95,
+      "critical_floor": 5,
+      "critical_divisor": 5,
+      "critical_failure_from": 96
+    },
+    "resources": [
+      {
+        "id": "pression",
+        "label": "Pression (terreur)",
+        "min": 0,
+        "max": 10,
+        "start": 0
+      },
+      {
+        "id": "integrite",
+        "label": "Intégrité",
+        "min": 0,
+        "max": 10,
+        "start": 10
+      },
+      {
+        "id": "charbon",
+        "label": "Charbon / stères",
+        "min": 0,
+        "max": 12,
+        "start": 6
+      }
+    ],
+    "equipment": [
+      {
+        "id": "clef_universelle",
+        "label": "Clef universelle à cliquets",
+        "requires": {
+          "ingenierie": 2
+        }
+      },
+      {
+        "id": "fusil_a_aiguilles",
+        "label": "Fusil à aiguilles comprimées",
+        "requires": {
+          "vigueur": 3
+        }
+      },
+      {
+        "id": "poignet_oracle",
+        "label": "Poignet-oracle (manomètre hanté)",
+        "requires": {
+          "occultisme": 3
+        }
+      },
+      {
+        "id": "lampe_brouillard",
+        "label": "Lampe anti-brouillard à huile minérale"
+      },
+      {
+        "id": "carnet_marques",
+        "label": "Carnet des Marques relevées"
+      }
+    ],
+    "optional_propositions": [
+      {
+        "id": "escalade_terreur",
+        "label": "Échec critique ajoute +1 Pression ; Pression 10 = la Tare s'éveille (le joueur choisit l'effet parmi ses propres options)."
+      },
+      {
+        "id": "charbon_compte",
+        "label": "Chaque action de machine dépense 1 Charbon ; à 0, les jets d'Ingénierie subissent −10."
+      },
+      {
+        "id": "aides",
+        "label": "Aide entre joueurs : +5 par allié aidant, max +10 ; l'allié qui échoue gagne +1 Pression."
+      },
+      {
+        "id": "scenes",
+        "label": "Structure de séance proposée : 3 scènes (Découverte, Remontée, Chambre noire) — l'intrigue reste à choisir par les joueurs."
+      }
+    ]
+  }
+}

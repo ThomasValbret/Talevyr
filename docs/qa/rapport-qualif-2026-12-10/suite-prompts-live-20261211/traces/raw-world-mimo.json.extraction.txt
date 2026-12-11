@@ -1,0 +1,2 @@
+origine: response-mimo4-2.json
+méthode: bloc_balise

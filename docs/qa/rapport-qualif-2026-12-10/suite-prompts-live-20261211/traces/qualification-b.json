@@ -1,0 +1,348 @@
+{
+  "case": {
+    "checks": [
+      {
+        "modifier": -20,
+        "roll": 72,
+        "talent": "developper"
+      },
+      {
+        "modifier": 10,
+        "roll": 9,
+        "talent": "interroger"
+      }
+    ],
+    "choices": {
+      "dice": "D100",
+      "epoch": 1889,
+      "genre": "horreur",
+      "players": 2,
+      "style": "steampunk",
+      "world": "Terre (uchronie fictive)"
+    },
+    "depth": {
+      "entities": [
+        {
+          "description": "Rémunère les impressions, dépend de commandes familiales.",
+          "id": "cooperative",
+          "kind": "institution",
+          "name": "Coopérative du fil gris"
+        },
+        {
+          "description": "Photographes itinérants, plaques comptées.",
+          "id": "studio",
+          "kind": "lieu",
+          "name": "Studio des trois chaises"
+        },
+        {
+          "description": "Garde les bagages et les lettres de voyageurs.",
+          "id": "auberge",
+          "kind": "lieu",
+          "name": "Auberge de la route haute"
+        },
+        {
+          "description": "Tisserande, ignore pourquoi elle a promis de conserver une étoffe.",
+          "id": "maud",
+          "kind": "personne",
+          "name": "Maud Hesketh"
+        },
+        {
+          "description": "Un ensemble de portraits confiés en garantie de prêts.",
+          "id": "album",
+          "kind": "objet",
+          "name": "Album de la caisse mutuelle"
+        }
+      ],
+      "relations": [
+        {
+          "from": "cooperative",
+          "relation": "achète des impressions",
+          "to": "studio"
+        },
+        {
+          "from": "maud",
+          "relation": "est sociétaire",
+          "to": "cooperative"
+        },
+        {
+          "from": "album",
+          "relation": "est une garantie collective",
+          "to": "cooperative"
+        },
+        {
+          "from": "auberge",
+          "relation": "héberge les photographes",
+          "to": "studio"
+        }
+      ]
+    },
+    "gm": {
+      "agent_directives": [
+        "Maud peut protéger une promesse sans en connaître la cause.",
+        "La perte de mémoire ne donne pas au MJ le droit de décider une action du joueur."
+      ],
+      "opening_example": "Maud retourne une petite étoffe entre ses doigts. Elle connaît le point de couture, le poids du fil. Elle ne sait plus pour qui elle a fait les initiales.",
+      "pacing": "Alterner échanges humains longs et ellipses volontaires; demander avant de transformer un souvenir de PJ.",
+      "voice": "Registre intime, concret, sans annonces grandiloquentes; les lacunes se manifestent dans les habitudes et objets."
+    },
+    "players": [
+      {
+        "attributes": {
+          "lien": 30,
+          "main": 45,
+          "memoire": 30,
+          "regard": 35
+        },
+        "selections": {
+          "metier": "photographe"
+        },
+        "talent_points": {
+          "developper": 20,
+          "reconnaitre": 20
+        }
+      },
+      {
+        "attributes": {
+          "lien": 45,
+          "main": 25,
+          "memoire": 45,
+          "regard": 25
+        },
+        "selections": {
+          "metier": "facteur"
+        },
+        "talent_points": {
+          "archives": 20,
+          "interroger": 20
+        }
+      }
+    ],
+    "rules": {
+      "attributes": {
+        "budget": 140,
+        "items": [
+          {
+            "id": "main",
+            "label": "Dextérité"
+          },
+          {
+            "id": "regard",
+            "label": "Observation"
+          },
+          {
+            "id": "memoire",
+            "label": "Mémoire"
+          },
+          {
+            "id": "lien",
+            "label": "Affiliation"
+          }
+        ],
+        "max": 50,
+        "min": 20
+      },
+      "dice": {
+        "critical_divisor": 5,
+        "critical_failure_from": 96,
+        "critical_floor": 5,
+        "max": 95,
+        "min": 5,
+        "sides": 100
+      },
+      "equipment": [
+        {
+          "anchor": "developper",
+          "bonus": 10,
+          "charges": 2,
+          "id": "plaque"
+        }
+      ],
+      "lists": [
+        {
+          "id": "metier",
+          "items": [
+            {
+              "attribute_bonuses": {
+                "main": 5
+              },
+              "id": "photographe",
+              "label": "Photographe ambulant",
+              "requires": {},
+              "talent_bonuses": {
+                "developper": 15
+              }
+            },
+            {
+              "attribute_bonuses": {
+                "main": 5
+              },
+              "id": "tisserand",
+              "label": "Tisserand",
+              "requires": {},
+              "talent_bonuses": {
+                "coudre": 15
+              }
+            },
+            {
+              "attribute_bonuses": {
+                "lien": 5
+              },
+              "id": "facteur",
+              "label": "Facteur de campagne",
+              "requires": {},
+              "talent_bonuses": {
+                "interroger": 15
+              }
+            }
+          ],
+          "label": "Métier"
+        }
+      ],
+      "resources": [
+        {
+          "id": "continuite",
+          "initial": "memoire",
+          "label": "Continuité autobiographique",
+          "loss": "souvenir personnel transféré"
+        }
+      ],
+      "talents": {
+        "budget": 40,
+        "cap": 20,
+        "items": [
+          {
+            "id": "developper",
+            "label": "Développement photographique",
+            "parent": "main"
+          },
+          {
+            "id": "coudre",
+            "label": "Réparation textile",
+            "parent": "main"
+          },
+          {
+            "id": "reconnaitre",
+            "label": "Reconnaissance des visages",
+            "parent": "regard"
+          },
+          {
+            "id": "archives",
+            "label": "Lecture documentaire",
+            "parent": "memoire"
+          },
+          {
+            "id": "tenir_promesse",
+            "label": "Tenue d’un engagement",
+            "parent": "lien"
+          },
+          {
+            "id": "interroger",
+            "label": "Entretien",
+            "parent": "lien"
+          }
+        ]
+      }
+    },
+    "scenario": {
+      "approaches": [
+        "Reconstituer l’engagement par les lettres de l’auberge",
+        "Organiser une collecte sans impression exceptionnelle",
+        "Interroger les familles sans leur demander de sacrifice",
+        "Quitter la vallée"
+      ],
+      "hooks": [
+        {
+          "kind": "abstraction",
+          "motif": "une promesse survit à la disparition de sa justification",
+          "refs": [
+            "maud",
+            "cooperative"
+          ]
+        },
+        {
+          "kind": "ressort",
+          "motif": "des personnes évaluent différemment un même sacrifice",
+          "refs": [
+            "studio",
+            "album"
+          ]
+        }
+      ],
+      "if_ignored": "La caisse recueille moins d’argent; chacun conserve la possibilité de refuser un portrait.",
+      "situation": "La coopérative organise une séance de portraits pour financer une caisse de secours. Une étoffe doit être remise à une personne dont le visage n’est plus reconnu. Plusieurs familles souhaitent conserver leurs souvenirs plutôt que les vendre.",
+      "title": "Le prix d’un portrait ordinaire"
+    },
+    "world": {
+      "laws": [
+        "Chaque impression exceptionnelle prélève un souvenir précis, choisi ou non selon le procédé.",
+        "La photographie ne contient pas le souvenir complet et ne permet pas de le récupérer automatiquement."
+      ],
+      "premise": "Dans une vallée fictive du Yorkshire en 1889, un procédé photographique au bromure modifié donne une image en échange d’un souvenir intime. Des familles préfèrent des albums à leurs souvenirs vécus; une coopérative de tisserands imprime des portraits sur des étoffes de deuil. Le procédé et ses institutions sont inventés.",
+      "title": "Les portraits qui restent"
+    }
+  },
+  "provenance": "Local receipts; provider identity is operator-reported, not independently verified.",
+  "qualification": {
+    "checks": [
+      {
+        "outcome": "failure",
+        "roll": 72,
+        "threshold": 65
+      },
+      {
+        "outcome": "critical_success",
+        "roll": 9,
+        "threshold": 95
+      }
+    ],
+    "outcomes_checked": 9100,
+    "sheets": [
+      {
+        "attributes": {
+          "lien": 30,
+          "main": 50,
+          "memoire": 30,
+          "regard": 35
+        },
+        "selections": {
+          "metier": "photographe"
+        },
+        "talents": {
+          "archives": 0,
+          "coudre": 0,
+          "developper": 35,
+          "interroger": 0,
+          "reconnaitre": 20,
+          "tenir_promesse": 0
+        }
+      },
+      {
+        "attributes": {
+          "lien": 50,
+          "main": 25,
+          "memoire": 45,
+          "regard": 25
+        },
+        "selections": {
+          "metier": "facteur"
+        },
+        "talents": {
+          "archives": 20,
+          "coudre": 0,
+          "developper": 0,
+          "interroger": 35,
+          "reconnaitre": 0,
+          "tenir_promesse": 0
+        }
+      }
+    ],
+    "title": "Les portraits qui restent"
+  },
+  "receipt_sha256": [
+    "3d29c17fc32dd7747b76b047310dfc54ec3b202526e1eca86e1b2fd45559ecdc",
+    "889a7ea0d20826d7bf0f7a2bc39da4e2162c40e3d4c349cbb4ee1869dcf4ad77",
+    "7720373d37420953586cf88885a7b5eb21002aa014c157ba1393f9f060268975",
+    "b183f22ed9238ff680498d3330f210f35d521cf3dff5f43b0a8b0f42401476ca",
+    "afb691895c635bf4b7c94e91643f8aaf177f1ff879f0963daaf4042ff325e1eb"
+  ]
+}

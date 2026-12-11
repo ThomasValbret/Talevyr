@@ -1,0 +1,56 @@
+{
+  "entities": [
+    {
+      "id": "atelier",
+      "kind": "lieu",
+      "name": "Atelier des accords",
+      "description": "Répare les membranes; apprentis payés à la cartouche."
+    },
+    {
+      "id": "mairie",
+      "kind": "institution",
+      "name": "Office des minutes",
+      "description": "Vend et mesure les plages silencieuses."
+    },
+    {
+      "id": "chant",
+      "kind": "groupe",
+      "name": "Les chorales du quai",
+      "description": "Conservent des voix familiales par le chant."
+    },
+    {
+      "id": "ines",
+      "kind": "personne",
+      "name": "Inès Gardiol",
+      "description": "Accordeuse, souhaite rendre une cartouche à sa propriétaire sans perdre son emploi."
+    },
+    {
+      "id": "registre",
+      "kind": "objet",
+      "name": "Registre des minutes",
+      "description": "Consigne les concessions, dates et périmètres."
+    }
+  ],
+  "relations": [
+    {
+      "from": "mairie",
+      "to": "atelier",
+      "relation": "commande des réparations"
+    },
+    {
+      "from": "chant",
+      "to": "mairie",
+      "relation": "conteste la privatisation des sons"
+    },
+    {
+      "from": "ines",
+      "to": "atelier",
+      "relation": "y travaille"
+    },
+    {
+      "from": "registre",
+      "to": "mairie",
+      "relation": "y est conservé"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "title": "La conduite qui rend les heures",
+  "situation": "Au bassin Saint-Clément, une baisse de pression interrompt le travail et plonge plusieurs ateliers dans l’obscurité. Dans les heures qui suivent, des horloges du quartier affichent des retards différents, tandis que des habitants disent entendre des appels dans les conduites. La Compagnie des conduites métropolitaines annonce une panne ordinaire; des ouvriers contestent son relevé des horaires. Rien ne prouve que ces événements aient une cause commune. Les personnages peuvent s’en mêler, enquêter à distance, poursuivre une autre piste ou ne pas intervenir. Aucun lien préalable avec les personnes ou institutions du quartier n’est requis.",
+  "hooks": [
+    {
+      "kind": "anomalie à vérifier",
+      "motif": "Comparer les horaires relevés par les habitants, les avis de panne et les horloges du quartier; les écarts peuvent révéler une erreur, une manipulation ou un phénomène inexpliqué.",
+      "refs": ["phenomene_horloges_decalees", "ressource_telegraphe_local", "lieu_bassin_saint_clement"]
+    },
+    {
+      "kind": "témoignages divergents",
+      "motif": "Des récits de voix circulent, mais leur contenu et leur provenance varient. Les recueillir sans présumer de leur cause peut faire apparaître des recoupements ou des contradictions.",
+      "refs": ["phenomene_voix_conduites", "ressource_registres_ouvriers", "personne_silas_wren"]
+    },
+    {
+      "kind": "accès disputé",
+      "motif": "Les plans officiels ne montrent pas toutes les extensions anciennes. Obtenir des documents, les comparer aux lieux ou chercher des traces de terrain sont des voies possibles, chacune avec ses propres obstacles.",
+      "refs": ["ressource_plans_entretien", "lieu_depot_des_plans", "lieu_chambre_des_vannes"]
+    },
+    {
+      "kind": "risque humain",
+      "motif": "Des ouvriers pourraient être renvoyés dans les galeries avant que la panne soit comprise. La priorité peut être leur sécurité, la continuité du travail ou la recherche de preuves; ces objectifs ne coïncident pas nécessairement.",
+      "refs": ["personne_mara_ellison", "institution_compagnie_conduites", "lieu_chambre_des_vannes"]
+    },
+    {
+      "kind": "piste médicale",
+      "motif": "Vertiges, troubles du sommeil et pertes momentanées de l’ouïe sont rapportés après certains incidents. Leur comparaison peut orienter vers une exposition, une maladie, la peur ou une cause encore inconnue.",
+      "refs": ["personne_dr_ada_bell", "ressource_temoinages_medicaux", "ressource_charbon"]
+    }
+  ],
+  "approaches": [
+    "Enquête documentaire : chercher les rapports de panne, les plans et les horaires, puis confronter les versions officielles aux registres parallèles. L’accès peut dépendre de la coopération de Jonas Reed, d’une autorisation ou d’une méthode plus discrète.",
+    "Enquête de terrain : observer les conduites accessibles, écouter leurs vibrations et suivre les changements de pression. Cette approche peut distinguer certains défauts techniques, mais le bruit, les résonances et les zones dangereuses limitent les conclusions.",
+    "Approche sanitaire et sociale : recueillir les plaintes, comparer les symptômes et examiner les conditions de travail et d’habitation. Elle peut aider les personnes touchées sans résoudre l’origine des anomalies.",
+    "Approche publique ou institutionnelle : solliciter le Bureau sanitaire, interpeller la Compagnie ou rendre les faits visibles dans le quartier. Cela peut mobiliser des ressources et protéger des ouvriers, mais aussi provoquer déni, représailles ou fermeture d’accès.",
+    "Approche occulte ou comparative : confronter les récits et les motifs avec les recherches du Cercle de la Lanterne Noire, tout en séparant observations et interprétations. Cette piste peut ouvrir des questions sans établir qu’une explication surnaturelle est vraie.",
+    "Approche de retrait ou de précaution : éviter les galeries, attendre des informations plus fiables, aider les habitants à s’éloigner d’une zone inquiétante ou fixer des limites à l’enquête. Le groupe peut choisir de ne pas prendre de risque pour obtenir une réponse."
+  ],
+  "if_ignored": "Si les personnages ne s’en mêlent pas, la Compagnie peut poursuivre ses réparations selon ses propres priorités et le quartier peut reprendre son activité, avec des informations toujours contradictoires. Les témoignages, les archives et les personnes concernées restent disponibles si les personnages reviennent plus tard, mais leur état peut avoir changé. Une nouvelle panne, une blessure ou une manifestation plus inquiétante n’est pas automatique : le meneur peut laisser l’affaire en suspens ou faire évoluer la situation selon le temps et les choix de la table.",
+  "references": [
+    {
+      "id": "lieu_bassin_saint_clement",
+      "name": "Bassin Saint-Clément",
+      "type": "lieu",
+      "portee": "Quartier fictif où se produisent les pannes et circulent les témoignages."
+    },
+    {
+      "id": "lieu_chambre_des_vannes",
+      "name": "Chambre des Vannes de Saint-Clément",
+      "type": "lieu",
+      "portee": "Nœud souterrain de conduites; ses vibrations et son accès peuvent être examinés."
+    },
+    {
+      "id": "lieu_depot_des_plans",
+      "name": "Dépôt des plans de la Compagnie",
+      "type": "lieu",
+      "portee": "Lieu de conservation des plans et rapports d’entretien."
+    },
+    {
+      "id": "institution_compagnie_conduites",
+      "name": "Compagnie des conduites métropolitaines",
+      "type": "institution",
+      "portee": "Entreprise fictive responsable de conduites et intéressée à préserver ses contrats et sa réputation."
+    },
+    {
+      "id": "institution_bureau_sanitaire",
+      "name": "Bureau sanitaire de Saint-Clément",
+      "type": "institution",
+      "portee": "Service municipal fictif pouvant recevoir des plaintes et organiser des inspections."
+    },
+    {
+      "id": "institution_cercle_lanterne",
+      "name": "Cercle de la Lanterne Noire",
+      "type": "institution",
+      "portee": "Cercle fictif qui compare des récits inhabituels sans doctrine ni preuve concluante."
+    },
+    {
+      "id": "personne_mara_ellison",
+      "name": "Mara Ellison",
+      "type": "personne",
+      "portee": "Contremaîtresse qui connaît les installations et consigne des anomalies, tout en craignant pour son emploi."
+    },
+    {
+      "id": "personne_jonas_reed",
+      "name": "Jonas Reed",
+      "type": "personne",
+      "portee": "Archiviste ayant remarqué des déplacements ou résumés suspects de rapports, sans en connaître la cause."
+    },
+    {
+      "id": "personne_dr_ada_bell",
+      "name": "Docteure Ada Bell",
+      "type": "personne",
+      "portee": "Médecin qui consigne des symptômes sans leur attribuer d’avance une cause."
+    },
+    {
+      "id": "personne_silas_wren",
+      "name": "Silas Wren",
+      "type": "personne",
+      "portee": "Antiquaire qui recueille des récits de voix et peut privilégier une interprétation occulte."
+    },
+    {
+      "id": "ressource_plans_entretien",
+      "name": "Plans d’entretien",
+      "type": "ressource",
+      "portee": "Documents utiles mais potentiellement incomplets, notamment pour les extensions anciennes ou non autorisées."
+    },
+    {
+      "id": "ressource_carnet_mara",
+      "name": "Carnet privé de Mara Ellison",
+      "type": "ressource",
+      "portee": "Notes manuscrites sur des vibrations, des retards d’horloge et des incidents de pression."
+    },
+    {
+      "id": "ressource_registres_ouvriers",
+      "name": "Registres parallèles des ouvriers",
+      "type": "ressource",
+      "portee": "Notes et témoignages susceptibles de compléter les rapports officiels, avec une fiabilité variable."
+    },
+    {
+      "id": "ressource_temoinages_medicaux",
+      "name": "Notes médicales d’Ada Bell",
+      "type": "ressource",
+      "portee": "Observations anonymisées sur des troubles rapportés après des incidents dans les galeries."
+    },
+    {
+      "id": "ressource_telegraphe_local",
+      "name": "Ligne télégraphique du bassin",
+      "type": "ressource",
+      "portee": "Ligne transmettant avis de panne et ordres de service, susceptible d’être interrompue ou incomplète."
+    },
+    {
+      "id": "ressource_charbon",
+      "name": "Charbon des chaudières",
+      "type": "ressource",
+      "portee": "Combustible dont les retards ou économies peuvent réduire la pression et interrompre le service."
+    },
+    {
+      "id": "phenomene_horloges_decalees",
+      "name": "Décalages d’horloges",
+      "type": "phénomène",
+      "portee": "Retards rapportés dans le quartier, dont la réalité et la cause commune ne sont pas établies."
+    },
+    {
+      "id": "phenomene_voix_conduites",
+      "name": "Voix dans les conduites",
+      "type": "phénomène",
+      "portee": "Sons rapportés près des conduites, pouvant avoir des causes techniques, humaines, trompeuses ou inconnues."
+    }
+  ],
+  "uncertainties": [
+    "Aucune cause des pannes, des retards d’horloge ou des voix n’est fixée; des explications techniques, humaines, médicales, occultes ou mêlées restent possibles.",
+    "Les liens entre les incidents et les symptômes sont des pistes à vérifier, pas des causalités établies.",
+    "Les personnages n’ont aucun lien, accès ou connaissance préalable imposés; ces éléments dépendent de leurs choix et de la fiction.",
+    "Les motivations des personnes et institutions sont des tendances, non des décisions futures garanties.",
+    "Les documents et témoignages peuvent être incomplets, erronés, biaisés ou difficiles d’accès.",
+    "Aucune intervention, confrontation, exploration souterraine ni résolution n’est obligatoire."
+  ]
+}

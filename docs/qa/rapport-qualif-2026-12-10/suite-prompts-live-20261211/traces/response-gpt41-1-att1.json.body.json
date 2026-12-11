@@ -1,0 +1,36 @@
+{
+  "id": "chatcmpl-Eu0Cm9uQBeHc614KTz2N7gxTvJqGR",
+  "object": "chat.completion",
+  "created": 1797015864,
+  "model": "gpt-4.1-2025-04-14",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"rules\": {\n    \"description\": \"Jeu de rôle steampunk horrifique sur Terre en 1889, pour 2 joueurs, utilisant un système D100 minimal. Les joueurs incarnent des personnages confrontés à des mystères et horreurs dans une uchronie industrielle.\",\n    \"universal\": [\n      \"Chaque joueur crée un personnage en allouant des points aux attributs et talents.\",\n      \"Pour toute action risquée, lancez 1D100. Si le résultat est inférieur ou égal à l'attribut ou talent concerné, l'action réussit.\",\n      \"Un résultat ≤ 5 est une réussite critique. Un résultat ≥ 96 est un échec critique.\",\n      \"Les objets et équipements peuvent conférer des bonus.\",\n      \"Les jauges mesurent l’état physique et mental.\",\n      \"Les listes à choix permettent de sélectionner une spécialité ou une origine, influençant les capacités.\",\n      \"Respectez les prérequis de chaque choix.\",\n      \"Les relations de liste sont appliquées dans l’ordre (ex : une spécialité peut exiger une origine donnée).\"\n    ]\n  },\n  \"attributes\": {\n    \"min\": 20,\n    \"max\": 80,\n    \"budget\": 200,\n    \"items\": [\n      { \"id\": \"for\", \"label\": \"Force\" },\n      { \"id\": \"dex\", \"label\": \"Dextérité\" },\n      { \"id\": \"int\", \"label\": \"Intellect\" },\n      { \"id\": \"vol\", \"label\": \"Volonté\" }\n    ]\n  },\n  \"talents\": {\n    \"budget\": 100,\n    \"cap\": 60,\n    \"items\": [\n      { \"id\": \"mec\", \"label\": \"Mécanique\", \"parent\": \"int\" },\n      { \"id\": \"tir\", \"label\": \"Tir\", \"parent\": \"dex\" },\n      { \"id\": \"occ\", \"label\": \"Occultisme\", \"parent\": \"vol\" },\n      { \"id\": \"med\", \"label\": \"Médecine\", \"parent\": \"int\" },\n      { \"id\": \"dis\", \"label\": \"Discrétion\", \"parent\": \"dex\" }\n    ]\n  },\n  \"lists\": [\n    {\n      \"id\": \"origine\",\n      \"label\": \"Origine sociale\",\n      \"items\": [\n        {\n          \"id\": \"ouv\",\n          \"label\": \"Ouvrier\",\n          \"attribute_bonuses\": { \"for\": 5, \"vol\": 5 },\n          \"talent_bonuses\": { \"mec\": 10 },\n          \"requires\": {}\n        },\n        {\n          \"id\": \"sav\",\n          \"label\": \"Savant\",\n          \"attribute_bonuses\": { \"int\": 10 },\n          \"talent_bonuses\": { \"med\": 10, \"occ\": 5 },\n          \"requires\": {}\n        },\n        {\n          \"id\": \"art\",\n          \"label\": \"Artisan\",\n          \"attribute_bonuses\": { \"dex\": 10 },\n          \"talent_bonuses\": { \"mec\": 5, \"dis\": 5 },\n          \"requires\": {}\n        },\n        {\n          \"id\": \"bour\",\n          \"label\": \"Bourgeois\",\n          \"attribute_bonuses\": { \"vol\": 10 },\n          \"talent_bonuses\": { \"occ\": 10 },\n          \"requires\": {}\n        }\n      ]\n    },\n    {\n      \"id\": \"specialite\",\n      \"label\": \"Spécialité\",\n      \"items\": [\n        {\n          \"id\": \"ingenieur\",\n          \"label\": \"Ingénieur\",\n          \"attribute_bonuses\": { \"int\": 5 },\n          \"talent_bonuses\": { \"mec\": 10 },\n          \"requires\": { \"origine\": \"sav\" }\n        },\n        {\n          \"id\": \"chirurgien\",\n          \"label\": \"Chirurgien\",\n          \"attribute_bonuses\": { \"dex\": 5 },\n          \"talent_bonuses\": { \"med\": 10 },\n          \"requires\": { \"origine\": \"sav\" }\n        },\n        {\n          \"id\": \"detective\",\n          \"label\": \"Détective\",\n          \"attribute_bonuses\": { \"vol\": 5 },\n          \"talent_bonuses\": { \"dis\": 10 },\n          \"requires\": { \"origine\": \"bour\" }\n        },\n        {\n          \"id\": \"ouvrier_qualifie\",\n          \"label\": \"Ouvrier qualifié\",\n          \"attribute_bonuses\": { \"for\": 5 },\n          \"talent_bonuses\": { \"mec\": 5, \"dis\": 5 },\n          \"requires\": { \"origine\": \"ouv\" }\n        }\n      ]\n    }\n  ],\n  \"dice\": {\n    \"sides\": 100,\n    \"min\": 5,\n    \"max\": 95,\n    \"critical_floor\": 5,\n    \"critical_divisor\": 5,\n    \"critical_failure_from\": 96\n  },\n  \"resources\": {\n    \"jauges\": [\n      { \"id\": \"pv\", \"label\": \"Points de Vie\", \"min\": 0, \"max\": 100 },\n      { \"id\": \"san\", \"label\": \"Santé Mentale\", \"min\": 0, \"max\": 100 }\n    ]\n  },\n  \"equipment\": [\n    { \"id\": \"pistolet\", \"label\": \"Pistolet à vapeur\", \"bonus\": { \"tir\": 5 } },\n    { \"id\": \"trousse\", \"label\": \"Trousse médicale\", \"bonus\": { \"med\": 5 } },\n    { \"id\": \"goggles\", \"label\": \"Lunettes d’ingénieur\", \"bonus\": { \"mec\": 5 } }\n  ],\n  \"propositions\": {\n    \"optionnelles\": [\n      \"Ajouter une jauge de 'Terreur' pour mesurer l'impact des horreurs.\",\n      \"Introduire des objets rares conférant des bonus temporaires.\",\n      \"Permettre des relations entre personnages (allié, rival) influençant les jets.\",\n      \"Utiliser des points de Destin pour relancer un jet critique.\"\n    ]\n  }\n}",
+        "refusal": null,
+        "annotations": []
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 319,
+    "completion_tokens": 1355,
+    "total_tokens": 1674,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_69eb54f4bc"
+}

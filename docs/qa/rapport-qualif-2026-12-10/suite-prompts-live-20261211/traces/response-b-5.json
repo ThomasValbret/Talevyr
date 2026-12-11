@@ -1,0 +1,9 @@
+{
+  "voice": "Registre intime, concret, sans annonces grandiloquentes; les lacunes se manifestent dans les habitudes et objets.",
+  "pacing": "Alterner échanges humains longs et ellipses volontaires; demander avant de transformer un souvenir de PJ.",
+  "agent_directives": [
+    "Maud peut protéger une promesse sans en connaître la cause.",
+    "La perte de mémoire ne donne pas au MJ le droit de décider une action du joueur."
+  ],
+  "opening_example": "Maud retourne une petite étoffe entre ses doigts. Elle connaît le point de couture, le poids du fil. Elle ne sait plus pour qui elle a fait les initiales."
+}

@@ -1,0 +1,86 @@
+### Jeu Original : "Les Ombres de l'Éther"
+
+#### Règles Universelles
+
+**1. Objectif du Jeu :**  
+Les joueurs incarnent des investigateurs dans un monde steampunk alternatif de 1889, où ils doivent résoudre des mystères horrifiques tout en naviguant dans une société remplie de technologies étranges et de phénomènes surnaturels.
+
+**2. Configuration :**  
+- **Monde :** Terre (uchronie fictive)
+- **Style :** Steampunk
+- **Époque :** 1889
+- **Genre :** Horreur
+- **Nombre de Joueurs :** 2
+- **Dés :** D100
+
+**3. Attributs :**  
+Chaque personnage possède des attributs qui influencent ses capacités. Les attributs sont générés avec un budget de points à répartir.
+
+```json
+attributes = {
+  "min": 10,
+  "max": 80,
+  "budget": 250,
+  "items": [
+    {"id": 1, "label": "Force"},
+    {"id": 2, "label": "Agilité"},
+    {"id": 3, "label": "Intelligence"},
+    {"id": 4, "label": "Charisme"},
+    {"id": 5, "label": "Volonté"}
+  ]
+}
+```
+
+**4. Talents :**  
+Les talents sont des compétences spéciales ou des connaissances. Chaque joueur a un budget de points à dépenser pour acquérir des talents.
+
+```json
+talents = {
+  "budget": 100,
+  "cap": 50,
+  "items": [
+    {"id": 1, "label": "Mécanique", "parent": 3},
+    {"id": 2, "label": "Éloquence", "parent": 4},
+    {"id": 3, "label": "Cryptographie", "parent": 3},
+    {"id": 4, "label": "Escrime", "parent": 1},
+    {"id": 5, "label": "Résistance Mentale", "parent": 5}
+  ]
+}
+```
+
+**5. Listes à Choix :**  
+Les joueurs doivent choisir une spécialisation qui leur confère des bonus spécifiques.
+
+```json
+lists = [
+  {
+    "id": 1,
+    "label": "Spécialisation",
+    "items": [
+      {"id": 1, "label": "Inventeur", "attribute_bonuses": {"3": 10}, "talent_bonuses": {"1": 10}, "requires": {"3": 50}},
+      {"id": 2, "label": "Orateur", "attribute_bonuses": {"4": 10}, "talent_bonuses": {"2": 10}, "requires": {"4": 50}},
+      {"id": 3, "label": "Duelliste", "attribute_bonuses": {"1": 10}, "talent_bonuses": {"4": 10}, "requires": {"1": 50}}
+    ]
+  }
+]
+```
+
+**6. Résolution des Actions :**  
+Les actions sont résolues en lançant un D100. Le résultat doit être inférieur ou égal à la somme de l'attribut et du talent pertinents pour réussir.
+
+- **Réussite Critique :** Un résultat de 5 ou moins.
+- **Échec Critique :** Un résultat de 96 ou plus.
+- **Modificateurs :** Les bonus d'attributs et de talents s'ajoutent au seuil de réussite.
+
+**7. Jauges :**  
+Les personnages ont des jauges de santé mentale et physique qui peuvent être affectées par les événements du jeu.
+
+**8. Objets :**  
+Les joueurs peuvent acquérir des objets qui confèrent des avantages spécifiques.
+
+#### Propositions Optionnelles
+
+- **Ressources :** Les joueurs peuvent gérer des ressources comme l'argent ou les contacts pour influencer le monde autour d'eux.
+- **Équipement :** Les joueurs peuvent améliorer leur équipement pour obtenir des bonus supplémentaires.
+
+Ce cadre de jeu offre une structure flexible pour créer des aventures immersives dans un monde steampunk horrifique. Les joueurs doivent faire des choix stratégiques pour développer leurs personnages et surmonter les défis qui se présentent à eux.

@@ -1,0 +1,238 @@
+{
+  "rules": {
+    "description": "Jeu de rôle steampunk horrifique sur Terre en 1889, pour 2 joueurs, utilisant un système D100 minimal. Les joueurs incarnent des personnages confrontés à des mystères et horreurs dans une uchronie industrielle.",
+    "universal": [
+      "Chaque joueur crée un personnage en allouant des points aux attributs et talents.",
+      "Pour toute action risquée, lancez 1D100. Si le résultat est inférieur ou égal à l'attribut ou talent concerné, l'action réussit.",
+      "Un résultat ≤ 5 est une réussite critique. Un résultat ≥ 96 est un échec critique.",
+      "Les objets et équipements peuvent conférer des bonus.",
+      "Les jauges mesurent l’état physique et mental.",
+      "Les listes à choix permettent de sélectionner une spécialité ou une origine, influençant les capacités.",
+      "Respectez les prérequis de chaque choix.",
+      "Les relations de liste sont appliquées dans l’ordre (ex : une spécialité peut exiger une origine donnée)."
+    ]
+  },
+  "attributes": {
+    "min": 20,
+    "max": 80,
+    "budget": 200,
+    "items": [
+      {
+        "id": "for",
+        "label": "Force"
+      },
+      {
+        "id": "dex",
+        "label": "Dextérité"
+      },
+      {
+        "id": "int",
+        "label": "Intellect"
+      },
+      {
+        "id": "vol",
+        "label": "Volonté"
+      }
+    ]
+  },
+  "talents": {
+    "budget": 100,
+    "cap": 60,
+    "items": [
+      {
+        "id": "mec",
+        "label": "Mécanique",
+        "parent": "int"
+      },
+      {
+        "id": "tir",
+        "label": "Tir",
+        "parent": "dex"
+      },
+      {
+        "id": "occ",
+        "label": "Occultisme",
+        "parent": "vol"
+      },
+      {
+        "id": "med",
+        "label": "Médecine",
+        "parent": "int"
+      },
+      {
+        "id": "dis",
+        "label": "Discrétion",
+        "parent": "dex"
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "origine",
+      "label": "Origine sociale",
+      "items": [
+        {
+          "id": "ouv",
+          "label": "Ouvrier",
+          "attribute_bonuses": {
+            "for": 5,
+            "vol": 5
+          },
+          "talent_bonuses": {
+            "mec": 10
+          },
+          "requires": {}
+        },
+        {
+          "id": "sav",
+          "label": "Savant",
+          "attribute_bonuses": {
+            "int": 10
+          },
+          "talent_bonuses": {
+            "med": 10,
+            "occ": 5
+          },
+          "requires": {}
+        },
+        {
+          "id": "art",
+          "label": "Artisan",
+          "attribute_bonuses": {
+            "dex": 10
+          },
+          "talent_bonuses": {
+            "mec": 5,
+            "dis": 5
+          },
+          "requires": {}
+        },
+        {
+          "id": "bour",
+          "label": "Bourgeois",
+          "attribute_bonuses": {
+            "vol": 10
+          },
+          "talent_bonuses": {
+            "occ": 10
+          },
+          "requires": {}
+        }
+      ]
+    },
+    {
+      "id": "specialite",
+      "label": "Spécialité",
+      "items": [
+        {
+          "id": "ingenieur",
+          "label": "Ingénieur",
+          "attribute_bonuses": {
+            "int": 5
+          },
+          "talent_bonuses": {
+            "mec": 10
+          },
+          "requires": {
+            "origine": "sav"
+          }
+        },
+        {
+          "id": "chirurgien",
+          "label": "Chirurgien",
+          "attribute_bonuses": {
+            "dex": 5
+          },
+          "talent_bonuses": {
+            "med": 10
+          },
+          "requires": {
+            "origine": "sav"
+          }
+        },
+        {
+          "id": "detective",
+          "label": "Détective",
+          "attribute_bonuses": {
+            "vol": 5
+          },
+          "talent_bonuses": {
+            "dis": 10
+          },
+          "requires": {
+            "origine": "bour"
+          }
+        },
+        {
+          "id": "ouvrier_qualifie",
+          "label": "Ouvrier qualifié",
+          "attribute_bonuses": {
+            "for": 5
+          },
+          "talent_bonuses": {
+            "mec": 5,
+            "dis": 5
+          },
+          "requires": {
+            "origine": "ouv"
+          }
+        }
+      ]
+    }
+  ],
+  "dice": {
+    "sides": 100,
+    "min": 5,
+    "max": 95,
+    "critical_floor": 5,
+    "critical_divisor": 5,
+    "critical_failure_from": 96
+  },
+  "resources": {
+    "jauges": [
+      {
+        "id": "pv",
+        "label": "Points de Vie",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "san",
+        "label": "Santé Mentale",
+        "min": 0,
+        "max": 100
+      }
+    ]
+  },
+  "equipment": [
+    {
+      "id": "pistolet",
+      "label": "Pistolet à vapeur",
+      "bonus": {
+        "tir": 5
+      }
+    },
+    {
+      "id": "trousse",
+      "label": "Trousse médicale",
+      "bonus": {
+        "med": 5
+      }
+    },
+    {
+      "id": "goggles",
+      "label": "Lunettes d’ingénieur",
+      "bonus": {
+        "mec": 5
+      }
+    }
+  ],
+  "propositions": {
+    "optionnelles": [
+      "Ajouter une jauge de 'Terreur' pour mesurer l'impact des horreurs.",
+      "Introduire des objets rares conférant des bonus temporaires.",
+      "Permettre des relations entre personnages (allié, rival) influençant les jets.",
+      "Utiliser des points de Destin pour relancer un jet critique."
+    ]
+  }
+}

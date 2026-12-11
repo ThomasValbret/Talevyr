@@ -1,0 +1,9 @@
+{
+  "voice": "Prose sensorielle brève centrée sur ce qui manque; les silences ont une durée et une origine.",
+  "pacing": "Laisser les conversations vivre; ne pas commenter chaque parole.",
+  "agent_directives": [
+    "Inès peut refuser un risque professionnel, selon ce qu’elle sait et ses relations.",
+    "Un son perdu ne peut être inventé comme souvenir partagé."
+  ],
+  "opening_example": "La cloche du quai remue dans son armature. Son battant touche le bronze. Personne ne tourne la tête."
+}

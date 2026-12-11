@@ -1,0 +1,45 @@
+### Jeu Original : "Les Ombres de l'Éther"
+
+#### Règles Universelles
+
+**1. Objectif du Jeu :**  
+Les joueurs incarnent des investigateurs dans un monde steampunk alternatif de 1889, où ils doivent résoudre des mystères surnaturels et affronter des horreurs indicibles. Le but est de découvrir la vérité derrière des événements étranges tout en survivant aux dangers qui se cachent dans l'ombre.
+
+**2. Système de Jeu :**  
+Le jeu utilise un système de dés D100 pour déterminer les succès et les échecs des actions entreprises par les joueurs. Les résultats critiques et les échecs critiques sont gérés selon les règles du contrat minimal D100.
+
+**3. Attributs :**  
+Chaque personnage possède des attributs qui influencent ses capacités. Les attributs sont définis par un budget de points à répartir entre eux.
+
+- **attributes**: {min: 10, max: 100, budget: 300, items: [{id: 1, label: "Force"}, {id: 2, label: "Agilité"}, {id: 3, label: "Intelligence"}, {id: 4, label: "Volonté"}]}
+
+**4. Talents :**  
+Les talents représentent des compétences spécialisées. Chaque talent est lié à un attribut parent et a un coût en points.
+
+- **talents**: {budget: 100, cap: 50, items: [{id: 1, label: "Combat à l'épée", parent: 1}, {id: 2, label: "Tir de précision", parent: 2}, {id: 3, label: "Enquête", parent: 3}, {id: 4, label: "Résistance mentale", parent: 4}]}
+
+**5. Listes de Choix :**  
+Les joueurs doivent choisir un élément de chaque liste, qui influence les bonus d'attributs et de talents.
+
+- **lists**: [
+  {id: 1, label: "Origine", items: [
+    {id: 1, label: "Noble", attribute_bonuses: {3: 5}, talent_bonuses: {3: 10}, requires: {1: 50}},
+    {id: 2, label: "Ouvrier", attribute_bonuses: {1: 10}, talent_bonuses: {1: 5}, requires: {2: 40}}
+  ]},
+  {id: 2, label: "Occupation", items: [
+    {id: 1, label: "Scientifique", attribute_bonuses: {3: 10}, talent_bonuses: {3: 5}, requires: {3: 60}},
+    {id: 2, label: "Soldat", attribute_bonuses: {1: 5}, talent_bonuses: {1: 10}, requires: {1: 60}}
+  ]}
+]
+
+**6. Résolution des Actions :**  
+Les joueurs lancent un D100 pour résoudre les actions. Un résultat inférieur ou égal à l'attribut ou talent pertinent est un succès. Les résultats critiques (1-5) et les échecs critiques (96-100) ont des effets spéciaux.
+
+- **dice**: {sides: 100, min: 5, max: 95, critical_floor: 5, critical_divisor: 5, critical_failure_from: 96}
+
+#### Propositions Optionnelles
+
+- **Ressources :** Les joueurs peuvent gérer des ressources telles que l'argent ou les matériaux, influençant leur capacité à acquérir de l'équipement ou à soudoyer des informateurs.
+- **Équipement :** Les joueurs peuvent trouver ou acheter des objets qui améliorent leurs capacités ou offrent des avantages spécifiques dans certaines situations.
+
+Ce cadre de jeu offre une base pour des aventures immersives dans un univers steampunk horrifique, laissant aux joueurs la liberté de développer leurs personnages et de prendre des décisions cruciales dans leur quête de vérité.

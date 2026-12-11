@@ -1,0 +1,120 @@
+{
+  "monde": {
+    "titre": "Terre 1889 : L'Ère des Ombres Mécaniques",
+    "cadre": "Uchronie steampunk horrifique, Europe et Amérique du Nord, 1889.",
+    "faits_historiques": [
+      "La révolution industrielle s'est accélérée dès 1830 grâce à la découverte du 'Vapeurium', un minerai fictif permettant des machines à vapeur miniaturisées et autonomes.",
+      "La guerre de Crimée (1853-1856) a vu l'usage massif d'automates de combat, bouleversant l'équilibre militaire.",
+      "La Commune de Paris (1871) a été écrasée par des automates de surveillance, menant à une surveillance accrue des populations.",
+      "En 1885, la 'Grande Panne' a plongé Londres dans le chaos suite à une défaillance massive des réseaux de vapeur."
+    ],
+    "fiction": [
+      "L'exploitation du Vapeurium a libéré des émanations inconnues, provoquant des mutations et des phénomènes inexpliqués.",
+      "Des sociétés occultes (ex : l'Ordre du Souffle Noir) exploitent la technologie pour invoquer ou contrôler des entités venues d'autres plans.",
+      "Des quartiers entiers sont hantés par des spectres mécaniques, vestiges d'expériences ratées.",
+      "La frontière entre vie et mort est brouillée par la médecine mécanique et les greffes d'automates."
+    ]
+  },
+  "singularites": [
+    {
+      "id": "vapeurium",
+      "description": "Minerai fictif à la base de la technologie steampunk avancée.",
+      "consequences": {
+        "techniques": [
+          "Miniaturisation des moteurs à vapeur, permettant des automates portatifs.",
+          "Prolifération d'armes à vapeur, de prothèses mécaniques et de véhicules autonomes."
+        ],
+        "materielles": [
+          "Pollution chronique des quartiers industriels.",
+          "Apparition de maladies inconnues liées à l'extraction et à l'usage du Vapeurium."
+        ],
+        "sociales": [
+          "Nouvelle classe ouvrière spécialisée dans l'extraction et la maintenance du Vapeurium.",
+          "Émergence de syndicats radicaux et de mouvements luddistes anti-automates."
+        ],
+        "culturelles": [
+          "Culte du progrès mécanique, mais aussi peurs et superstitions liées aux 'machines hantées'.",
+          "Développement d'une littérature d'horreur industrielle (ex : 'Les Ombres du Vapeur')."
+        ]
+      },
+      "incertitudes": [
+        "Origine exacte du Vapeurium (naturelle ou extra-dimensionnelle ?)",
+        "Effets à long terme sur la santé humaine et mentale."
+      ]
+    },
+    {
+      "id": "automates_occultes",
+      "description": "Automates et machines animés par des rituels occultes.",
+      "consequences": {
+        "techniques": [
+          "Machines capables d'actions imprévisibles, parfois incontrôlables.",
+          "Fusion de la science et de l'occultisme dans certains laboratoires secrets."
+        ],
+        "materielles": [
+          "Objets rares et dangereux circulant sur le marché noir.",
+          "Destruction accidentelle de quartiers entiers lors d'expériences ratées."
+        ],
+        "sociales": [
+          "Méfiance envers les savants et ingénieurs.",
+          "Chasse aux sorcières technologiques menée par des groupes religieux."
+        ],
+        "culturelles": [
+          "Rituels mêlant symboles mécaniques et ésotériques.",
+          "Naissance d'un art macabre inspiré par les automates possédés."
+        ]
+      },
+      "incertitudes": [
+        "Limites réelles du contrôle occulte sur la machine.",
+        "Existence d'une conscience propre chez certains automates."
+      ]
+    },
+    {
+      "id": "medecine_mecanique",
+      "description": "Prothèses, greffes et traitements utilisant la technologie à vapeur.",
+      "consequences": {
+        "techniques": [
+          "Développement de membres artificiels fonctionnels, mais sujets à des pannes ou à des crises de folie mécanique.",
+          "Médecine d'urgence améliorée sur les champs de bataille."
+        ],
+        "materielles": [
+          "Marché noir de pièces détachées humaines et mécaniques.",
+          "Hôpitaux spécialisés dans la 'réparation' des corps hybrides."
+        ],
+        "sociales": [
+          "Stigmatisation des 'mécanisés', considérés comme inhumains par certains.",
+          "Apparition de gangs composés d'individus lourdement augmentés."
+        ],
+        "culturelles": [
+          "Débat philosophique sur la nature de l'âme et de l'identité.",
+          "Croyances populaires sur les 'revenants de fer'."
+        ]
+      },
+      "incertitudes": [
+        "Frontière entre vie, mort et machine.",
+        "Risque d'infection ou de possession par des entités lors de greffes."
+      ]
+    }
+  ],
+  "propositions": [
+    {
+      "reference": "optionnelles[0]",
+      "proposition": "Ajouter une jauge de 'Terreur' pour mesurer l'impact des horreurs.",
+      "incertitude": "Niveau d'influence sur la dynamique de jeu selon la fréquence des horreurs rencontrées."
+    },
+    {
+      "reference": "optionnelles[1]",
+      "proposition": "Introduire des objets rares conférant des bonus temporaires.",
+      "incertitude": "Équilibre du jeu si ces objets sont trop puissants ou trop fréquents."
+    },
+    {
+      "reference": "optionnelles[2]",
+      "proposition": "Permettre des relations entre personnages (allié, rival) influençant les jets.",
+      "incertitude": "Complexité ajoutée pour seulement 2 joueurs ; impact sur la narration."
+    },
+    {
+      "reference": "optionnelles[3]",
+      "proposition": "Utiliser des points de Destin pour relancer un jet critique.",
+      "incertitude": "Gestion de la rareté de ces points et leur effet sur la tension horrifique."
+    }
+  ]
+}

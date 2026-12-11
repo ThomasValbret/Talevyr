@@ -1,0 +1,36 @@
+{
+  "id": "chatcmpl-Eu0CmIsvSchE6mYKaNm1HfObLdunh",
+  "object": "chat.completion",
+  "created": 1797015864,
+  "model": "gpt-4o-2024-08-06",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "### Jeu Original : \"Les Ombres de l'Éther\"\n\n#### Règles Universelles\n\n**1. Objectif du Jeu :**  \nLes joueurs incarnent des investigateurs dans un monde steampunk alternatif de 1889, où ils doivent résoudre des mystères horrifiques tout en naviguant dans une société remplie de technologies étranges et de phénomènes surnaturels.\n\n**2. Configuration :**  \n- **Monde :** Terre (uchronie fictive)\n- **Style :** Steampunk\n- **Époque :** 1889\n- **Genre :** Horreur\n- **Nombre de Joueurs :** 2\n- **Dés :** D100\n\n**3. Attributs :**  \nChaque personnage possède des attributs qui influencent ses capacités. Les attributs sont générés avec un budget de points à répartir.\n\n```json\nattributes = {\n  \"min\": 10,\n  \"max\": 80,\n  \"budget\": 250,\n  \"items\": [\n    {\"id\": 1, \"label\": \"Force\"},\n    {\"id\": 2, \"label\": \"Agilité\"},\n    {\"id\": 3, \"label\": \"Intelligence\"},\n    {\"id\": 4, \"label\": \"Charisme\"},\n    {\"id\": 5, \"label\": \"Volonté\"}\n  ]\n}\n```\n\n**4. Talents :**  \nLes talents sont des compétences spéciales ou des connaissances. Chaque joueur a un budget de points à dépenser pour acquérir des talents.\n\n```json\ntalents = {\n  \"budget\": 100,\n  \"cap\": 50,\n  \"items\": [\n    {\"id\": 1, \"label\": \"Mécanique\", \"parent\": 3},\n    {\"id\": 2, \"label\": \"Éloquence\", \"parent\": 4},\n    {\"id\": 3, \"label\": \"Cryptographie\", \"parent\": 3},\n    {\"id\": 4, \"label\": \"Escrime\", \"parent\": 1},\n    {\"id\": 5, \"label\": \"Résistance Mentale\", \"parent\": 5}\n  ]\n}\n```\n\n**5. Listes à Choix :**  \nLes joueurs doivent choisir une spécialisation qui leur confère des bonus spécifiques.\n\n```json\nlists = [\n  {\n    \"id\": 1,\n    \"label\": \"Spécialisation\",\n    \"items\": [\n      {\"id\": 1, \"label\": \"Inventeur\", \"attribute_bonuses\": {\"3\": 10}, \"talent_bonuses\": {\"1\": 10}, \"requires\": {\"3\": 50}},\n      {\"id\": 2, \"label\": \"Orateur\", \"attribute_bonuses\": {\"4\": 10}, \"talent_bonuses\": {\"2\": 10}, \"requires\": {\"4\": 50}},\n      {\"id\": 3, \"label\": \"Duelliste\", \"attribute_bonuses\": {\"1\": 10}, \"talent_bonuses\": {\"4\": 10}, \"requires\": {\"1\": 50}}\n    ]\n  }\n]\n```\n\n**6. Résolution des Actions :**  \nLes actions sont résolues en lançant un D100. Le résultat doit être inférieur ou égal à la somme de l'attribut et du talent pertinents pour réussir.\n\n- **Réussite Critique :** Un résultat de 5 ou moins.\n- **Échec Critique :** Un résultat de 96 ou plus.\n- **Modificateurs :** Les bonus d'attributs et de talents s'ajoutent au seuil de réussite.\n\n**7. Jauges :**  \nLes personnages ont des jauges de santé mentale et physique qui peuvent être affectées par les événements du jeu.\n\n**8. Objets :**  \nLes joueurs peuvent acquérir des objets qui confèrent des avantages spécifiques.\n\n#### Propositions Optionnelles\n\n- **Ressources :** Les joueurs peuvent gérer des ressources comme l'argent ou les contacts pour influencer le monde autour d'eux.\n- **Équipement :** Les joueurs peuvent améliorer leur équipement pour obtenir des bonus supplémentaires.\n\nCe cadre de jeu offre une structure flexible pour créer des aventures immersives dans un monde steampunk horrifique. Les joueurs doivent faire des choix stratégiques pour développer leurs personnages et surmonter les défis qui se présentent à eux.",
+        "refusal": null,
+        "annotations": []
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 319,
+    "completion_tokens": 923,
+    "total_tokens": 1242,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_2f4eeaffc1"
+}

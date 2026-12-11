@@ -1,0 +1,79 @@
+{
+  "title": "La minute qui manque",
+  "situation": {
+    "summary": "Au bassin Saint-Clément, une panne de vapeur coïncide avec un nouveau décalage des horloges et des récits de voix dans les conduites. Cette fois, plusieurs habitants affirment avoir entendu le même intervalle de silence avant le retour du bruit. Les témoignages divergent sur sa durée et sur ce qui l’a suivi. La Compagnie des conduites métropolitaines prévoit une inspection de la Chambre des Vannes, mais l’accès, le calendrier et les informations disponibles dépendent des circonstances et des choix des personnages.",
+    "opening_state": "Les incidents ont des conséquences concrètes : une partie du quartier risque de perdre son éclairage ou son service de vapeur, et des ouvriers hésitent à descendre dans les galeries. Des plans officiels, des notes privées, des registres ouvriers et des observations médicales pourraient éclairer des aspects différents de l’affaire, sans garantir une explication commune. Rien n’établit encore si les phénomènes sont liés, ni si leur origine est technique, humaine, médicale, occulte ou mêlée.",
+    "uncertainties": [
+      "Le silence rapporté peut être un effet de résonance, une erreur de perception, une interruption délibérée ou un phénomène inexpliqué.",
+      "Les horloges décalées ne prouvent pas que la panne et les voix ont une cause commune.",
+      "Les intérêts de la Compagnie peuvent influer sur l’accès aux installations et aux documents, sans déterminer d’avance sa conduite.",
+      "Les personnages ne sont pas tenus d’enquêter, de coopérer entre eux, ni d’entrer dans les galeries."
+    ]
+  },
+  "hooks": [
+    {
+      "kind": "anomalie à vérifier",
+      "motif": "Comparer les heures notées par différentes personnes et différents mécanismes pour déterminer si le décalage est réel, simultané ou seulement rapporté après coup.",
+      "refs": [
+        "phenomene_horloges_decalees",
+        "ressource_telegraphe_local",
+        "personne_jonas_reed"
+      ]
+    },
+    {
+      "kind": "témoignages contradictoires",
+      "motif": "Évaluer ce que les ouvriers ont entendu, dans quelles conditions, et si leurs récits indépendants se recoupent sans présumer qu’ils décrivent tous la même cause.",
+      "refs": [
+        "phenomene_voix_conduites",
+        "ressource_registres_ouvriers",
+        "personne_mara_ellison"
+      ]
+    },
+    {
+      "kind": "piste technique",
+      "motif": "Examiner si une variation de pression, un défaut d’entretien ou une conduite oubliée pourrait produire les vibrations et les interruptions décrites.",
+      "refs": [
+        "lieu_chambre_des_vannes",
+        "pratique_ecoute_conduites",
+        "ressource_plans_entretien"
+      ]
+    },
+    {
+      "kind": "piste humaine et institutionnelle",
+      "motif": "Comparer les rapports officiels aux observations de terrain pour comprendre si des omissions résultent d’erreurs, de contraintes administratives ou d’une volonté de dissimulation.",
+      "refs": [
+        "institution_compagnie_conduites",
+        "lieu_depot_des_plans",
+        "personne_jonas_reed"
+      ]
+    },
+    {
+      "kind": "piste sanitaire",
+      "motif": "Chercher si les troubles signalés après les incidents correspondent à une exposition commune, à des conditions de travail dangereuses ou à une autre cause.",
+      "refs": [
+        "personne_dr_ada_bell",
+        "ressource_temoinages_medicaux",
+        "institution_bureau_sanitaire"
+      ]
+    },
+    {
+      "kind": "interprétation occulte",
+      "motif": "Mettre les récits en regard d’autres phénomènes inhabituels, tout en distinguant les observations des interprétations proposées par les personnes qui les recueillent.",
+      "refs": [
+        "institution_cercle_lanterne",
+        "personne_silas_wren",
+        "phenomene_voix_conduites"
+      ]
+    }
+  ],
+  "approaches": [
+    "Enquête de terrain : recueillir des témoignages séparément, relever les lieux et les horaires, puis comparer les versions. Cela peut faire émerger des motifs, mais aussi accentuer les désaccords ou attirer l’attention sur les enquêteurs.",
+    "Analyse documentaire : rechercher les rapports de panne, les plans d’entretien et les relevés télégraphiques. Les documents peuvent être incomplets, difficiles d’accès ou incompatibles entre eux.",
+    "Investigation technique : écouter les conduites accessibles, examiner les variations de pression et confronter les constats aux plans. Cette méthode peut distinguer certains défauts ordinaires, mais les galeries restent des lieux à risques.",
+    "Approche sanitaire : examiner les symptômes et les conditions d’exposition avec l’aide de praticiens ou du Bureau sanitaire. Les observations médicales peuvent circonscrire des causes plausibles sans établir à elles seules l’origine des voix.",
+    "Médiation et protection : chercher à prévenir une descente dangereuse, obtenir une inspection indépendante ou avertir les habitants. Cela peut réduire le risque immédiat, sans résoudre l’anomalie.",
+    "Expérimentation prudente : organiser une observation lors d’une prochaine panne ou variation de pression, avec des repères de temps et des témoins indépendants. Le résultat peut être ambigu; provoquer volontairement une panne n’est ni nécessaire ni sans conséquences.",
+    "Retrait ou délégation : s’éloigner de l’affaire, transmettre des informations à une personne ou une institution, ou se limiter à protéger quelqu’un. Ces choix peuvent déplacer l’enquête vers d’autres acteurs, sans obliger les personnages à la poursuivre."
+  ],
+  "if_ignored": "Si les personnages ne s’en mêlent pas, la Compagnie et les services locaux réagissent selon leurs moyens et leurs intérêts. Une inspection peut avoir lieu, être retardée ou ne couvrir que les installations connues. Le quartier peut subir une nouvelle interruption, tandis que les témoignages et les documents continuent d’évoluer sans les personnages. Les conséquences ne sont pas nécessairement catastrophiques : certains habitants peuvent éviter les galeries, d’autres reprendre le travail, et la cause des phénomènes peut rester inconnue. L’affaire peut revenir plus tard par une nouvelle panne, une demande d’aide ou un effet sur une relation choisie par les joueurs, mais rien ne doit forcer leur engagement."
+}

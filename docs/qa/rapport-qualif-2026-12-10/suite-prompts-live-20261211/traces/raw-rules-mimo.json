@@ -1,0 +1,285 @@
+{
+  "attributes": {
+    "min": 1,
+    "max": 10,
+    "budget": 35,
+    "items": [
+      {
+        "id": "attr_vigor",
+        "label": "Vigueur"
+      },
+      {
+        "id": "attr_agility",
+        "label": "Agilité"
+      },
+      {
+        "id": "attr_perception",
+        "label": "Perception"
+      },
+      {
+        "id": "attr_intellect",
+        "label": "Intellect"
+      },
+      {
+        "id": "attr_willpower",
+        "label": "Volonté"
+      },
+      {
+        "id": "attr_presence",
+        "label": "Présence"
+      }
+    ]
+  },
+  "talents": {
+    "budget": 20,
+    "cap": 5,
+    "items": [
+      {
+        "id": "tal_mechanics",
+        "label": "Mécanique",
+        "parent": "attr_intellect"
+      },
+      {
+        "id": "tal_occultism",
+        "label": "Occultisme",
+        "parent": "attr_willpower"
+      },
+      {
+        "id": "tal_firearms",
+        "label": "Armes à feu",
+        "parent": "attr_perception"
+      },
+      {
+        "id": "tal_stealth",
+        "label": "Discrétion",
+        "parent": "attr_agility"
+      },
+      {
+        "id": "tal_medical",
+        "label": "Médecine",
+        "parent": "attr_intellect"
+      },
+      {
+        "id": "tal_intimidation",
+        "label": "Intimidation",
+        "parent": "attr_presence"
+      },
+      {
+        "id": "tal_brawl",
+        "label": "Bagarre",
+        "parent": "attr_vigor"
+      },
+      {
+        "id": "tal_investigation",
+        "label": "Enquête",
+        "parent": "attr_perception"
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "list_origin",
+      "label": "Origine Sociale",
+      "items": [
+        {
+          "id": "origin_aristocrat",
+          "label": "Aristocrate Déchu",
+          "attribute_bonuses": {
+            "attr_presence": 1
+          },
+          "talent_bonuses": {
+            "tal_intimidation": 1
+          },
+          "requires": {
+            "attr_presence": 5
+          }
+        },
+        {
+          "id": "origin_engineer",
+          "label": "Ingénieur de la Couronne",
+          "attribute_bonuses": {
+            "attr_intellect": 1
+          },
+          "talent_bonuses": {
+            "tal_mechanics": 1
+          },
+          "requires": {
+            "attr_intellect": 5
+          }
+        },
+        {
+          "id": "origin_occultist",
+          "label": "Érudit de l'Invisible",
+          "attribute_bonuses": {
+            "attr_willpower": 1
+          },
+          "talent_bonuses": {
+            "tal_occultism": 1
+          },
+          "requires": {
+            "attr_willpower": 5
+          }
+        },
+        {
+          "id": "origin_soldier",
+          "label": "Vétéran des Guerres à Vapeur",
+          "attribute_bonuses": {
+            "attr_vigor": 1
+          },
+          "talent_bonuses": {
+            "tal_firearms": 1
+          },
+          "requires": {
+            "attr_vigor": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "list_vice",
+      "label": "Vice Principal",
+      "items": [
+        {
+          "id": "vice_opium",
+          "label": "Dépendance à l'Éther",
+          "attribute_bonuses": {
+            "attr_willpower": -1
+          },
+          "talent_bonuses": {
+            "tal_occultism": 2
+          },
+          "requires": {
+            "attr_willpower": 3
+          }
+        },
+        {
+          "id": "vice_greed",
+          "label": "Cupidité",
+          "attribute_bonuses": {
+            "attr_presence": -1
+          },
+          "talent_bonuses": {
+            "tal_investigation": 2
+          },
+          "requires": {
+            "attr_intellect": 3
+          }
+        },
+        {
+          "id": "vice_violence",
+          "label": "Sanguinaire",
+          "attribute_bonuses": {
+            "attr_intellect": -1
+          },
+          "talent_bonuses": {
+            "tal_brawl": 2
+          },
+          "requires": {
+            "attr_vigor": 3
+          }
+        }
+      ]
+    }
+  ],
+  "dice": {
+    "sides": 100,
+    "min": 5,
+    "max": 95,
+    "critical_floor": 5,
+    "critical_divisor": 5,
+    "critical_failure_from": 96
+  },
+  "resources": {
+    "items": [
+      {
+        "id": "res_sanity",
+        "label": "Santé Mentale",
+        "min": 0,
+        "max": 100,
+        "start": 50
+      },
+      {
+        "id": "res_steam_pressure",
+        "label": "Pression de Vapeur",
+        "min": 0,
+        "max": 20,
+        "start": 10
+      },
+      {
+        "id": "res_corruption",
+        "label": "Corruption Occulte",
+        "min": 0,
+        "max": 10,
+        "start": 0
+      }
+    ]
+  },
+  "equipment": {
+    "items": [
+      {
+        "id": "eq_pocket_watch",
+        "label": "Montre à Gousset Chronométrique",
+        "type": "tool",
+        "weight": 1
+      },
+      {
+        "id": "eq_goggles",
+        "label": "Lunettes de Vision Spectrale",
+        "type": "gear",
+        "weight": 1
+      },
+      {
+        "id": "eq_revolver",
+        "label": "Revolver à Vapeur",
+        "type": "weapon",
+        "damage": 15,
+        "weight": 3
+      },
+      {
+        "id": "eq_journal",
+        "label": "Journal de Terrain",
+        "type": "tool",
+        "weight": 1
+      }
+    ]
+  },
+  "optional_proposals": [
+    {
+      "id": "prop_madness_table",
+      "label": "Table de Folie (Horreur)",
+      "description": "Si la jauge de Santé Mentale tombe à 0, le joueur tire un D100 sur cette table pour déterminer une phobie ou une obsession permanente.",
+      "data": {
+        "table": [
+          {
+            "range": "01-20",
+            "effect": "Claustrophobie"
+          },
+          {
+            "range": "21-40",
+            "effect": "Paranoïa"
+          },
+          {
+            "range": "41-60",
+            "effect": "Voix hallucinatoires"
+          },
+          {
+            "range": "61-80",
+            "effect": "Catatonie"
+          },
+          {
+            "range": "81-00",
+            "effect": "Fascination pour l'Abîme"
+          }
+        ]
+      }
+    },
+    {
+      "id": "prop_steam_crit",
+      "label": "Surchauffe des Machines",
+      "description": "Si un test de Mécanique est un échec critique, la machine explose ou se bloque, infligeant des dégâts selon la jauge de Pression de Vapeur.",
+      "data": {
+        "damage_formula": "res_steam_pressure * 2"
+      }
+    }
+  ]
+}

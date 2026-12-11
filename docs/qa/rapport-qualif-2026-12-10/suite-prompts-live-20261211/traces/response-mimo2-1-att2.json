@@ -1,0 +1,314 @@
+# Engrenages de l'Abîme
+
+*Horreur mécanique — Terre uchronique, 1889*
+
+En 1889, la Vapeur Noire extraite des profondeurs alimente les machines et ouvre des brèches vers l'Abîme. Deux opératifs explorent ce monde entre merveilles mécaniques et horreurs indicibles. Le système repose sur un contrat D100 exécutable ; tous les mécanismes additionnels sont des propositions explicites.
+
+```json
+{
+  "game": {
+    "title": "Engrenages de l'Abîme",
+    "subtitle": "Horreur mécanique — Terre uchronique, 1889",
+    "choices": {
+      "epoch": 1889,
+      "style": "steampunk",
+      "world": "Terre (uchronie fictive)",
+      "dice": "D100",
+      "genre": "horreur",
+      "players": 2
+    }
+  },
+
+  "attributes": {
+    "min": 5,
+    "max": 20,
+    "budget": 80,
+    "items": [
+      { "id": "corps",      "label": "Corps" },
+      { "id": "esprit",     "label": "Esprit" },
+      { "id": "nerfs",      "label": "Nerfs" },
+      { "id": "adresse",    "label": "Adresse" },
+      { "id": "perception", "label": "Perception" },
+      { "id": "charisme",   "label": "Charisme" }
+    ]
+  },
+
+  "talents": {
+    "budget": 30,
+    "cap": 5,
+    "items": [
+      { "id": "combat_rue",           "label": "Combat de Rue",          "parent": "corps" },
+      { "id": "endurance",            "label": "Endurance",              "parent": "corps" },
+      { "id": "connaissance_occulte", "label": "Connaissance Occulte",   "parent": "esprit" },
+      { "id": "medecine",             "label": "Médecine",               "parent": "esprit" },
+      { "id": "resistance_mentale",   "label": "Résistance Mentale",     "parent": "nerfs" },
+      { "id": "volonte",              "label": "Volonté",                "parent": "nerfs" },
+      { "id": "mecanique",            "label": "Mécanique",              "parent": "adresse" },
+      { "id": "furtivite",            "label": "Furtivité",              "parent": "adresse" },
+      { "id": "investigation",        "label": "Investigation",          "parent": "perception" },
+      { "id": "pistage",              "label": "Pistage",                "parent": "perception" },
+      { "id": "persuasion",           "label": "Persuasion",             "parent": "charisme" },
+      { "id": "intimidation",         "label": "Intimidation",           "parent": "charisme" },
+      { "id": "bricolage_vapeur",     "label": "Bricolage Vapeur",       "parent": "mecanique" },
+      { "id": "lecture_rituelle",     "label": "Lecture Rituelle",       "parent": "connaissance_occulte" }
+    ]
+  },
+
+  "lists": [
+    {
+      "id": "origine",
+      "label": "Origine",
+      "items": [
+        {
+          "id": "ouvrier_fonderie",
+          "label": "Ouvrier de Fonderie",
+          "attribute_bonuses": { "corps": 2, "nerfs": 1 },
+          "talent_bonuses":    { "endurance": 1, "combat_rue": 1 },
+          "requires": {}
+        },
+        {
+          "id": "aristocrate_dechu",
+          "label": "Aristocrate Déchu",
+          "attribute_bonuses": { "charisme": 2, "esprit": 1 },
+          "talent_bonuses":    { "persuasion": 1, "intimidation": 1 },
+          "requires": {}
+        },
+        {
+          "id": "immigre_etranger",
+          "label": "Immigré Étranger",
+          "attribute_bonuses": { "nerfs": 2, "perception": 1 },
+          "talent_bonuses":    { "resistance_mentale": 1, "pistage": 1 },
+          "requires": {}
+        },
+        {
+          "id": "enfant_des_rues",
+          "label": "Enfant des Rues",
+          "attribute_bonuses": { "adresse": 2, "perception": 1 },
+          "talent_bonuses":    { "furtivite": 1, "investigation": 1 },
+          "requires": {}
+        }
+      ]
+    },
+    {
+      "id": "vocation",
+      "label": "Vocation",
+      "items": [
+        {
+          "id": "ingenieur_vapeur",
+          "label": "Ingénieur Vapeur",
+          "attribute_bonuses": { "adresse": 1, "esprit": 1 },
+          "talent_bonuses":    { "mecanique": 2, "bricolage_vapeur": 1 },
+          "requires": { "adresse": 12 }
+        },
+        {
+          "id": "occultiste",
+          "label": "Occultiste",
+          "attribute_bonuses": { "esprit": 1, "nerfs": 1 },
+          "talent_bonuses":    { "connaissance_occulte": 2, "lecture_rituelle": 1 },
+          "requires": { "esprit": 12 }
+        },
+        {
+          "id": "detective_prive",
+          "label": "Détective Privé",
+          "attribute_bonuses": { "perception": 1, "adresse": 1 },
+          "talent_bonuses":    { "investigation": 2, "pistage": 1 },
+          "requires": { "perception": 12 }
+        },
+        {
+          "id": "medecin_legiste",
+          "label": "Médecin Légiste",
+          "attribute_bonuses": { "esprit": 1, "nerfs": 1 },
+          "talent_bonuses":    { "medecine": 2, "investigation": 1 },
+          "requires": { "esprit": 10 }
+        }
+      ]
+    },
+    {
+      "id": "secret",
+      "label": "Secret",
+      "items": [
+        {
+          "id": "touche_vapeur_noire",
+          "label": "Touché par la Vapeur Noire",
+          "attribute_bonuses": { "nerfs": 2, "perception": 1 },
+          "talent_bonuses":    { "resistance_mentale": 1, "connaissance_occulte": 1 },
+          "requires": {}
+        },
+        {
+          "id": "heritage_abominable",
+          "label": "Héritage Abominable",
+          "attribute_bonuses": { "esprit": 2, "charisme": -1 },
+          "talent_bonuses":    { "connaissance_occulte": 2, "lecture_rituelle": 1 },
+          "requires": {}
+        },
+        {
+          "id": "pacte_oublie",
+          "label": "Pacte Oublié",
+          "attribute_bonuses": { "nerfs": 2, "charisme": -1 },
+          "talent_bonuses":    { "resistance_mentale": 2, "volonte": 1 },
+          "requires": {}
+        },
+        {
+          "id": "vision_prophetique",
+          "label": "Vision Prophétique",
+          "attribute_bonuses": { "perception": 2, "nerfs": -1 },
+          "talent_bonuses":    { "investigation": 1, "lecture_rituelle": 1 },
+          "requires": {}
+        }
+      ]
+    }
+  ],
+
+  "dice": {
+    "sides": 100,
+    "min": 5,
+    "max": 95,
+    "critical_floor": 5,
+    "critical_divisor": 5,
+    "critical_failure_from": 96
+  },
+
+  "resources": {
+    "items": [
+      {
+        "id": "sante",
+        "label": "Santé",
+        "max_source": "corps",
+        "max_multiplier": 2,
+        "initial": "max",
+        "description": "Endurance physique. Zéro = inconscience ou mort."
+      },
+      {
+        "id": "sante_mentale",
+        "label": "Santé Mentale",
+        "max_source": "nerfs",
+        "max_multiplier": 2,
+        "initial": "max",
+        "description": "Stabilité psychique. Zéro = folie."
+      },
+      {
+        "id": "vapeur",
+        "label": "Vapeur",
+        "max_source": "mecanique",
+        "max_multiplier": 3,
+        "initial": "max",
+        "description": "Réserve de vapeur pour gadgets et machines."
+      },
+      {
+        "id": "corruption",
+        "label": "Corruption",
+        "max_source": null,
+        "max_multiplier": null,
+        "max_value": 10,
+        "initial": 0,
+        "description": "Exposition à la Vapeur Noire et à l'Abîme. Dix = absorption."
+      },
+      {
+        "id": "argent",
+        "label": "Argent",
+        "max_source": null,
+        "max_multiplier": null,
+        "max_value": null,
+        "initial": 50,
+        "description": "Ressources financières en livres sterling."
+      }
+    ]
+  },
+
+  "equipment": {
+    "base": [
+      { "id": "vetements_epoque", "label": "Vêtements d'époque" },
+      { "id": "lampe_huile",     "label": "Lampe à huile" },
+      { "id": "carnet_notes",    "label": "Carnet de notes" }
+    ],
+    "by_vocation": {
+      "ingenieur_vapeur": [
+        { "id": "cle_ajustable",   "label": "Clé ajustable" },
+        { "id": "goggles_vapeur",  "label": "Lunettes de vapeur" },
+        { "id": "kit_bricolage",   "label": "Kit de bricolage" }
+      ],
+      "occultiste": [
+        { "id": "grimoire_partiel",      "label": "Grimoire partiel" },
+        { "id": "encens_purificateur",   "label": "Encens purificateur" },
+        { "id": "pendule_divination",    "label": "Pendule de divination" }
+      ],
+      "detective_prive": [
+        { "id": "revolver_38",          "label": "Revolver .38" },
+        { "id": "loupe_investigation",  "label": "Loupe d'investigation" },
+        { "id": "badge_detective",      "label": "Badge de détective" }
+      ],
+      "medecin_legiste": [
+        { "id": "trousse_medicale",   "label": "Trousse médicale" },
+        { "id": "scalpel",            "label": "Scalpel" },
+        { "id": "flacons_specimens",  "label": "Flacons de spécimens" }
+      ]
+    }
+  },
+
+  "propositions": {
+
+    "universal_rules": {
+      "description": "Règles universelles de création et de jeu.",
+      "character_creation": [
+        "1. Répartir 80 points d'attributs (min 5, max 20 par attribut).",
+        "2. Répartir 30 points de talents (max 5 par talent).",
+        "3. Consulter les listes dans l'ordre déclaré : Origine, puis Vocation, puis Secret.",
+        "4. Pour chaque liste, sélectionner exactement un item ou passer la liste.",
+        "5. Les bonus de liste sont appliqués dans l'ordre déclaré.",
+        "6. Les prérequis de Vocation sont vérifiés après application des bonus d'Origine.",
+        "7. Initialiser les jauges selon les formules indiquées.",
+        "8. Recevoir l'équipement de base et celui de la Vocation choisie."
+      ],
+      "list_relations": "Les relations de liste sont appliquées dans l'ordre déclaré : Origine → Vocation → Secret. Les bonus d'Origine modifient les attributs avant vérification des prérequis de Vocation. Les bonus de Vocation sont appliqués avant ceux de Secret."
+    },
+
+    "resolution": {
+      "description": "Pour toute action incertaine, lancer 1D100.",
+      "target": "Cible = attribut pertinent + talent pertinent.",
+      "success": "Jet ≤ cible : réussite.",
+      "critical_success": "Jet ≤ critical_floor (5) : réussite critique — effet amplifié.",
+      "failure": "Jet > cible : échec.",
+      "critical_failure": "Jet ≥ critical_failure_from (96) : échec critique — conséquence grave.",
+      "degree": "Degré = |jet − cible| ÷ critical_divisor (5), arrondi à l'entier inférieur. Degré ≥ 3 = succès majeur ou échec majeur."
+    },
+
+    "horror_escalation": {
+      "description": "Chaque exposition à la Vapeur Noire ou à une entité de l'Abîme augmente la jauge de Corruption. À des seuils prédéfinis, des mutations ou visions se manifestent.",
+      "thresholds": [
+        { "corruption": 3,  "effect": "Murmures constants — −1 aux jets de Nerfs" },
+        { "corruption": 6,  "effect": "Hallucinations — −2 aux jets de Perception" },
+        { "corruption": 9,  "effect": "Mutation partielle — perte de 1 point d'attribut au choix du joueur" },
+        { "corruption": 10, "effect": "Absorption — le personnage devient une entité de l'Abîme" }
+      ]
+    },
+
+    "steam_crafting": {
+      "description": "Les joueurs peuvent concevoir des gadgets à vapeur en dépensant de la ressource Vapeur et en réussissant un jet de Bricolage Vapeur.",
+      "cost": "1 à 3 points de Vapeur selon la complexité.",
+      "roll": "Jet de Bricolage Vapeur (Adresse + Bricolage Vapeur).",
+      "failure_effect": "Échec critique : le gadget explose, dégâts = 1D10 au créateur.",
+      "examples": [
+        { "id": "lance_vapeur",      "label": "Lance-vapeur",         "cost": 2, "effect": "Dégâts 2D10 en cône" },
+        { "id": "detecteur_breche",  "label": "Détecteur de brèche",  "cost": 1, "effect": "Révèle les brèches de l'Abîme dans un rayon de 10 mètres" },
+        { "id": "bouclier_magnetique","label": "Bouclier magnétique",  "cost": 3, "effect": "Annule les dégâts d'une attaque, consomme 1 Vapeur par utilisation" }
+      ]
+    },
+
+    "cooperative_mechanics": {
+      "description": "Mécaniques coopératives pour 2 joueurs.",
+      "assist": "Le joueur assistant ajoute son talent pertinent ÷ 2 (arrondi à l'entier inférieur) au jet du joueur principal.",
+      "relay": "Une fois par session, un joueur peut relancer un jet raté de son partenaire."
+    },
+
+    "relationship": {
+      "description": "Les deux personnages partagent un lien choisi en début de partie. Ce lien influence les jets coopératifs.",
+      "options": [
+        { "id": "allies",        "label": "Alliés de longue date", "bonus": "+1 aux jets coopératifs" },
+        { "id": "fratrie",       "label": "Fratrie",               "bonus": "+2 aux jets coopératifs, mais −1 si l'un est en danger" },
+        { "id": "mentor_eleve",  "label": "Mentor-Élève",          "bonus": "Le mentor peut transmettre 1 point de talent à l'élève par session" },
+        { "id": "rivaux_forces", "label": "Rivaux forcés",         "bonus": "Pas de bonus coopératif, mais chacun gagne +1 en situation de compétition" }
+      ]
+    }
+  }
+}
+```

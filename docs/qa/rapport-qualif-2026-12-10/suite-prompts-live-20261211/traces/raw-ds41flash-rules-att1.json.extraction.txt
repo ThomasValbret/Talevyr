@@ -1,0 +1,2 @@
+origine: response-ds41flash-1-att1.json
+méthode: sous_chaine_accolades

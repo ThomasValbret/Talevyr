@@ -1,0 +1,254 @@
+```json
+{
+  "attributes": {
+    "min": 8,
+    "max": 18,
+    "budget": 75,
+    "items": [
+      {
+        "id": "attr_vigor",
+        "label": "Vigueur"
+      },
+      {
+        "id": "attr_agility",
+        "label": "Agilité"
+      },
+      {
+        "id": "attr_perception",
+        "label": "Perception"
+      },
+      {
+        "id": "attr_intellect",
+        "label": "Intellect"
+      },
+      {
+        "id": "attr_willpower",
+        "label": "Volonté"
+      },
+      {
+        "id": "attr_presence",
+        "label": "Présence"
+      }
+    ]
+  },
+  "talents": {
+    "budget": 40,
+    "cap": 5,
+    "items": [
+      {
+        "id": "tal_mechanics",
+        "label": "Mécanique",
+        "parent": "attr_intellect"
+      },
+      {
+        "id": "tal_occultism",
+        "label": "Occultisme",
+        "parent": "attr_willpower"
+      },
+      {
+        "id": "tal_firearms",
+        "label": "Armes à feu",
+        "parent": "attr_perception"
+      },
+      {
+        "id": "tal_stealth",
+        "label": "Discrétion",
+        "parent": "attr_agility"
+      },
+      {
+        "id": "tal_medical",
+        "label": "Médecine",
+        "parent": "attr_intellect"
+      },
+      {
+        "id": "tal_intimidation",
+        "label": "Intimidation",
+        "parent": "attr_presence"
+      },
+      {
+        "id": "tal_investigation",
+        "label": "Enquête",
+        "parent": "attr_perception"
+      },
+      {
+        "id": "tal_resilience",
+        "label": "Résistance",
+        "parent": "attr_vigor"
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "list_origin",
+      "label": "Origine Sociale",
+      "items": [
+        {
+          "id": "origin_aristocrat",
+          "label": "Aristocrate Déchu",
+          "attribute_bonuses": {
+            "attr_presence": 2,
+            "attr_willpower": 1
+          },
+          "talent_bonuses": {
+            "tal_intimidation": 1,
+            "tal_occultism": 1
+          },
+          "requires": {
+            "attr_presence": 12
+          }
+        },
+        {
+          "id": "origin_engineer",
+          "label": "Ingénieur de la Couronne",
+          "attribute_bonuses": {
+            "attr_intellect": 2,
+            "attr_agility": 1
+          },
+          "talent_bonuses": {
+            "tal_mechanics": 2
+          },
+          "requires": {
+            "attr_intellect": 13
+          }
+        },
+        {
+          "id": "origin_soldier",
+          "label": "Vétéran des Guerres de Vapeur",
+          "attribute_bonuses": {
+            "attr_vigor": 2,
+            "attr_perception": 1
+          },
+          "talent_bonuses": {
+            "tal_firearms": 1,
+            "tal_resilience": 1
+          },
+          "requires": {
+            "attr_vigor": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "list_archetype",
+      "label": "Archétype",
+      "items": [
+        {
+          "id": "arch_investigator",
+          "label": "Détective Privé",
+          "attribute_bonuses": {
+            "attr_perception": 1
+          },
+          "talent_bonuses": {
+            "tal_investigation": 2,
+            "tal_stealth": 1
+          },
+          "requires": {
+            "attr_perception": 12
+          }
+        },
+        {
+          "id": "arch_medium",
+          "label": "Médium Mécanique",
+          "attribute_bonuses": {
+            "attr_willpower": 1
+          },
+          "talent_bonuses": {
+            "tal_occultism": 2,
+            "tal_mechanics": 1
+          },
+          "requires": {
+            "attr_willpower": 13
+          }
+        },
+        {
+          "id": "arch_brawler",
+          "label": "Homme de Main",
+          "attribute_bonuses": {
+            "attr_vigor": 1
+          },
+          "talent_bonuses": {
+            "tal_intimidation": 2,
+            "tal_resilience": 1
+          },
+          "requires": {
+            "attr_vigor": 13
+          }
+        }
+      ]
+    },
+    {
+      "id": "list_gear",
+      "label": "Équipement de Départ",
+      "items": [
+        {
+          "id": "gear_cane_sword",
+          "label": "Canne-Épée à Ressort",
+          "attribute_bonuses": {
+            "attr_agility": 1
+          },
+          "talent_bonuses": {
+            "tal_stealth": 1
+          },
+          "requires": {
+            "attr_agility": 10
+          }
+        },
+        {
+          "id": "gear_repeater",
+          "label": "Répétiteur à Vapeur",
+          "attribute_bonuses": {
+            "attr_perception": 1
+          },
+          "talent_bonuses": {
+            "tal_firearms": 1
+          },
+          "requires": {
+            "attr_perception": 10
+          }
+        },
+        {
+          "id": "gear_grappling",
+          "label": "Grappin Pneumatique",
+          "attribute_bonuses": {
+            "attr_vigor": 1
+          },
+          "talent_bonuses": {
+            "tal_mechanics": 1
+          },
+          "requires": {
+            "attr_vigor": 10
+          }
+        }
+      ]
+    }
+  ],
+  "dice": {
+    "sides": 100,
+    "min": 5,
+    "max": 95,
+    "critical_floor": 5,
+    "critical_divisor": 5,
+    "critical_failure_from": 96
+  },
+  "resources": {
+    "id": "res_sanity",
+    "label": "Santé Mentale",
+    "min": 0,
+    "max": 100,
+    "start": 100,
+    "description": "Représente la stabilité psychologique face à l'horreur steampunk."
+  },
+  "equipment": {
+    "id": "eq_steam_core",
+    "label": "Noyau de Vapeur Instable",
+    "weight": 2,
+    "effect": "Permet de relancer un jet de mécanique, mais risque d'explosion."
+  },
+  "propositions_optionnelles": {
+    "id": "prop_fear_mechanic",
+    "label": "Mécanique de Peur (Proposition)",
+    "description": "Lors d'une rencontre avec une entité inconnue, le joueur doit réussir un jet de Volonté (D100 <= Volonté x 5) ou subir une perte de 10 points de Santé Mentale.",
+    "status": "non_exécutable"
+  }
+}
+```

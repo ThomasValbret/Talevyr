@@ -1,0 +1,90 @@
+```json
+{
+  "proposals": [
+    {
+      "id": "loc_london_ether_docks",
+      "label": "Lieu : Les Docks de l'Éther (Londres)",
+      "description": "Un port industriel géant situé sur la Tamise, où les navires-citernes transportent le Charbon Vivant. L'air y est saturé de vapeurs noires et irisées. Les quais sont gardés par des 'Automates de Douane' (des machines à vapeur de 3 mètres, pilotées par un opérateur encastré). C'est le point d'entrée de toute l'économie de l'Empire, mais aussi le lieu où les 'Souffleurs' travaillent sans protection, inhalant les fumées toxiques. La nuit, les lumières au gaz créent des ombres mouvantes où les 'Éteints' errent.",
+      "references": ["world_setting", "social_consequences", "technical_material_consequences"],
+      "uncertainties": ["Le niveau de corruption policière dans les docks est inconnu.", "L'existence d'un marché noir d'Éther purifié est probable mais non confirmée."]
+    },
+    {
+      "id": "loc_blackfriars_asylum",
+      "label": "Lieu : L'Asile de Blackfriars",
+      "description": "Un bâtiment victorien massif en briques noires, officiellement un hôpital psychiatrique, mais en réalité un laboratoire d'expérimentation pour la 'Compagnie de la Chaudière'. Les patients (souvent des 'Souffleurs' devenus fous) sont soumis à des traitements électriques et à l'injection d'Éther dilué pour 'purifier' leur esprit. Les couloirs sont remplis de bruits mécaniques incessants et de gémissements étouffés. Le directeur, le Dr. Silas Blackwood, est obsédé par la 'cartographie de la folie'.",
+      "references": ["social_consequences", "cultural_consequences", "prop_madness_table"],
+      "uncertainties": ["La véritable nature des expériences de Blackwood (science vs occultisme) est floue.", "L'existence d'une évasion récente ou d'un patient clé est une possibilité narrative."]
+    },
+    {
+      "id": "inst_order_of_the_cog",
+      "label": "Institution : L'Ordre du Mécanisme Sacré",
+      "description": "Une société secrète composée d'ingénieurs, d'aristocrates et d'occultistes qui croient que l'Éther est le sang d'un dieu-machine endormi sous la terre. Ils construisent des 'Machines à Calcul Ésotériques' (des ordinateurs mécaniques géants) pour communiquer avec les 'Architectes'. Leur QG est caché sous les égouts de Westminster. Ils pratiquent des rituels où ils s'injectent de l'Éther pour 'synchroniser' leur esprit avec la machine.",
+      "references": ["cultural_consequences", "tal_occultism", "res_corruption"],
+      "uncertainties": ["Leur objectif final (apocalypse vs transcendance) est indéterminé.", "Leur relation avec le gouvernement britannique (complicité vs subversion) est à définir."]
+    },
+    {
+      "id": "pers_dr_silas_blackwood",
+      "label": "Personne : Dr. Silas Blackwood",
+      "description": "Directeur de l'Asile de Blackfriars, 55 ans, visage émacié, yeux cernés de fatigue. Ancien médecin militaire devenu psychiatre. Il est convaincu que la folie est une 'fréquence' que l'on peut calibrer. Il porte toujours un stéthoscope relié à une machine à vapeur portative qui mesure les 'vibrations mentales'. Motivation : Prouver sa théorie de la 'Résonance Cérébrale' avant que la Compagnie de la Chaudière ne le remplace. Il est prêt à tout, y compris à sacrifier des patients.",
+      "references": ["loc_blackfriars_asylum", "social_consequences", "cultural_consequences"],
+      "uncertainties": ["Son degré de folie personnelle est inconnu (sait-il qu'il a tort ?).", "Ses liens avec l'Ordre du Mécanisme Sacré sont probables mais non confirmés."]
+    },
+    {
+      "id": "pers_lady_eleanor_vane",
+      "label": "Personne : Lady Eleanor Vane",
+      "description": "Héritière de la 'Compagnie de la Chaudière', 30 ans, froide et calculatrice. Elle porte des robes de soie noire et des gants de cuir qui cachent des brûlures d'Éther. Elle contrôle l'approvisionnement en Charbon Vivant de tout l'Empire. Motivation : Maintenir le monopole de sa famille à tout prix, même si cela signifie couvrir des accidents industriels meurtriers ou éliminer des rivaux. Elle méprise les 'Souffleurs' mais craint les 'Architectes'.",
+      "references": ["loc_london_ether_docks", "social_consequences", "origin_aristocrat"],
+      "uncertainties": ["Sa connaissance réelle de l'occulte est floue (superstition vs savoir).", "L'existence d'un héritier ou d'un rival familial est une possibilité narrative."]
+    },
+    {
+      "id": "pers_jack_the_greaser",
+      "label": "Personne : Jack 'Le Graisseur'",
+      "description": "Un 'Souffleur' de 25 ans, couvert de suie et de cicatrices de brûlures. Il travaille dans les Docks de l'Éther mais est aussi un informateur pour diverses factions. Il est agile et connaît tous les passages secrets de Londres. Motivation : Accumuler assez d'argent pour acheter un 'Masque à Gaz de Qualité' et quitter Londres avant de devenir un 'Éteint'. Il est pragmatique et peureux, mais loyal envers ceux qui le paient.",
+      "references": ["loc_london_ether_docks", "social_consequences", "origin_soldier"],
+      "uncertainties": ["Sa loyauté réelle est fluctuante (il peut trahir pour sa survie).", "L'état de sa santé mentale actuelle est incertain (début de contamination ?)."]
+    },
+    {
+      "id": "prac_ether_injection",
+      "label": "Pratique : L'Injection d'Éther",
+      "description": "Une pratique médicale et occulte consistant à injecter du Charbon Vivant liquéfié directement dans le sang. Officiellement, c'est un 'tonique nerveux' pour les surmenés. En réalité, cela augmente temporairement l'intellect et la perception (bonus aux tests), mais expose à la 'Corruption Occulte' et à la folie. Les 'Éteints' sont souvent des victimes de surdosage. Les seringues sont en verre et laiton, et le liquide est d'un noir profond qui semble bouger de lui-même.",
+      "references": ["res_corruption", "res_sanity", "vice_opium", "cultural_consequences"],
+      "uncertainties": ["L'effet à long terme sur le corps physique est inconnu (mutations ?).", "L'existence d'un antidote ou d'une méthode de purification est une possibilité narrative."]
+    },
+    {
+      "id": "prac_spectral_goggles_usage",
+      "label": "Pratique : L'Usage des Lunettes Spectrales",
+      "description": "Les Lunettes de Vision Spectrale ne sont pas un gadget, mais une nécessité pour naviguer dans les zones contaminées par l'Éther. Elles filtrent les vapeurs toxiques mais révèlent les 'distorsions' : des ombres tentaculaires, des géométries impossibles et les 'Architectes'. Les porteurs rapportent des migraines, des hallucinations auditives et une paranoïa croissante. L'usage prolongé sans 'repos mental' (méditation ou drogue) accélère la perte de Santé Mentale.",
+      "references": ["eq_goggles", "technical_material_consequences", "res_sanity", "prop_madness_table"],
+      "uncertainties": ["La durée maximale d'usage sécuritaire est inconnue.", "L'effet des lunettes sur les 'Architectes' (les rendent-elles agressifs ?) est à tester."]
+    },
+    {
+      "id": "res_ether_charbon_vivant",
+      "label": "Ressource : Le Charbon Vivant (Éther)",
+      "description": "Un liquide noir, visqueux et légèrement luminescent, extrait des mines profondes. Il est la source d'énergie de l'Empire, mais aussi la cause de la 'Grande Peur'. Sa combustion libère des vapeurs psychotropes. Sa valeur est supérieure à celle de l'or. Il est stocké dans des récipients en plomb et transporté par des navires blindés. Les rumeurs disent qu'il est le sang de créatures souterraines mortes depuis des millénaires.",
+      "references": ["world_setting", "res_steam_pressure", "res_corruption", "technical_material_consequences"],
+      "uncertainties": ["La quantité restante dans les mines est inconnue (pénurie imminente ?).", "L'origine exacte de l'Éther (minérale vs organique) est laissée à l'interprétation."]
+    },
+    {
+      "id": "rel_company_vs_order",
+      "label": "Relation : La Compagnie de la Chaudière vs L'Ordre du Mécanisme Sacré",
+      "description": "Une relation de tension et de dépendance mutuelle. La Compagnie fournit l'Éther nécessaire aux rituels de l'Ordre, tandis que l'Ordre fournit des 'protections occultes' et des connaissances pour optimiser l'extraction. Cependant, Lady Eleanor Vane soupçonne l'Ordre de vouloir déclencher une apocalypse, tandis que l'Ordre considère la Compagnie comme des matérialistes aveugles. Des assassinats discrets et du sabotage industriel ont lieu des deux côtés.",
+      "references": ["inst_order_of_the_cog", "pers_lady_eleanor_vane", "cultural_consequences", "social_consequences"],
+      "uncertainties": ["L'existence d'un traité secret entre eux est possible.", "Un événement déclencheur (meurtre, vol) pourrait faire basculer la relation en guerre ouverte."]
+    },
+    {
+      "id": "rel_blackwood_vs_company",
+      "label": "Relation : Dr. Blackwood vs La Compagnie de la Chaudière",
+      "description": "Blackwood est financé par la Compagnie pour trouver un 'remède' à la folie des Souffleurs (pour réduire les coûts de main-d'œuvre). Cependant, ses recherches le mènent vers l'occultisme, ce que la Compagnie veut garder secret. Lady Eleanor Vane le surveille de près et envisage de le faire disparaître s'il découvre trop de choses. Blackwood, de son côté, cache ses découvertes les plus dangereuses dans des journaux codés.",
+      "references": ["pers_dr_silas_blackwood", "pers_lady_eleanor_vane", "loc_blackfriars_asylum", "prac_ether_injection"],
+      "uncertainties": ["Le contenu exact des journaux de Blackwood est une possibilité narrative.", "L'existence d'un espion de la Compagnie dans l'asile est probable."]
+    },
+    {
+      "id": "rel_jack_network",
+      "label": "Relation : Le Réseau de Jack 'Le Graisseur'",
+      "description": "Jack est un nœud dans un réseau d'informateurs composé de 'Souffleurs', de pickpockets et de contrebandiers. Ils échangent des informations sur les mouvements de troupes, les livraisons d'Éther et les disparitions suspectes. Ce réseau est fragile et basé sur la survie. Jack vend ses informations à qui paie le plus : la police, la Compagnie, l'Ordre, ou des indépendants. Il existe un 'Code du Graisseur' (ne pas trahir un pair pour la police), mais il est souvent brisé.",
+      "references": ["pers_jack_the_greaser", "loc_london_ether_docks", "social_consequences"],
+      "uncertainties": ["La loyauté du réseau envers une faction spécifique est inconnue.", "L'existence d'un 'Roi des Graisseurs' mythique qui dirige tout est une possibilité narrative."]
+    }
+  ]
+}
+```

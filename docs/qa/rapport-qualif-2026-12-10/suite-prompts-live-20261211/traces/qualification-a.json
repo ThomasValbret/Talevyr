@@ -1,0 +1,372 @@
+{
+  "case": {
+    "checks": [
+      {
+        "modifier": -20,
+        "roll": 72,
+        "talent": "acoustique"
+      },
+      {
+        "modifier": 10,
+        "roll": 9,
+        "talent": "lire"
+      }
+    ],
+    "choices": {
+      "dice": "D100",
+      "epoch": 1889,
+      "genre": "horreur",
+      "players": 2,
+      "style": "steampunk",
+      "world": "Terre (uchronie fictive)"
+    },
+    "depth": {
+      "entities": [
+        {
+          "description": "Répare les membranes; apprentis payés à la cartouche.",
+          "id": "atelier",
+          "kind": "lieu",
+          "name": "Atelier des accords"
+        },
+        {
+          "description": "Vend et mesure les plages silencieuses.",
+          "id": "mairie",
+          "kind": "institution",
+          "name": "Office des minutes"
+        },
+        {
+          "description": "Conservent des voix familiales par le chant.",
+          "id": "chant",
+          "kind": "groupe",
+          "name": "Les chorales du quai"
+        },
+        {
+          "description": "Accordeuse, souhaite rendre une cartouche à sa propriétaire sans perdre son emploi.",
+          "id": "ines",
+          "kind": "personne",
+          "name": "Inès Gardiol"
+        },
+        {
+          "description": "Consigne les concessions, dates et périmètres.",
+          "id": "registre",
+          "kind": "objet",
+          "name": "Registre des minutes"
+        }
+      ],
+      "relations": [
+        {
+          "from": "mairie",
+          "relation": "commande des réparations",
+          "to": "atelier"
+        },
+        {
+          "from": "chant",
+          "relation": "conteste la privatisation des sons",
+          "to": "mairie"
+        },
+        {
+          "from": "ines",
+          "relation": "y travaille",
+          "to": "atelier"
+        },
+        {
+          "from": "registre",
+          "relation": "y est conservé",
+          "to": "mairie"
+        }
+      ]
+    },
+    "gm": {
+      "agent_directives": [
+        "Inès peut refuser un risque professionnel, selon ce qu’elle sait et ses relations.",
+        "Un son perdu ne peut être inventé comme souvenir partagé."
+      ],
+      "opening_example": "La cloche du quai remue dans son armature. Son battant touche le bronze. Personne ne tourne la tête.",
+      "pacing": "Laisser les conversations vivre; ne pas commenter chaque parole.",
+      "voice": "Prose sensorielle brève centrée sur ce qui manque; les silences ont une durée et une origine."
+    },
+    "players": [
+      {
+        "attributes": {
+          "corps": 30,
+          "oreille": 40,
+          "savoir": 35,
+          "volonte": 35
+        },
+        "selections": {
+          "empreinte": "resonant",
+          "metier": "accordeur"
+        },
+        "talent_points": {
+          "acoustique": 20,
+          "reparer": 20
+        }
+      },
+      {
+        "attributes": {
+          "corps": 25,
+          "oreille": 25,
+          "savoir": 50,
+          "volonte": 40
+        },
+        "selections": {
+          "empreinte": "ordinaire",
+          "metier": "greffier"
+        },
+        "talent_points": {
+          "lire": 20,
+          "temoigner": 20
+        }
+      }
+    ],
+    "rules": {
+      "attributes": {
+        "budget": 140,
+        "items": [
+          {
+            "id": "corps",
+            "label": "Endurance"
+          },
+          {
+            "id": "oreille",
+            "label": "Écoute"
+          },
+          {
+            "id": "savoir",
+            "label": "Art mécanique"
+          },
+          {
+            "id": "volonte",
+            "label": "Maîtrise"
+          }
+        ],
+        "max": 50,
+        "min": 20
+      },
+      "dice": {
+        "critical_divisor": 5,
+        "critical_failure_from": 96,
+        "critical_floor": 5,
+        "max": 95,
+        "min": 5,
+        "sides": 100
+      },
+      "equipment": [
+        {
+          "anchor": "acoustique",
+          "bonus": 10,
+          "charges": 3,
+          "id": "diapason"
+        }
+      ],
+      "lists": [
+        {
+          "id": "metier",
+          "items": [
+            {
+              "attribute_bonuses": {
+                "oreille": 5
+              },
+              "id": "accordeur",
+              "label": "Accordeur de cloches",
+              "requires": {},
+              "talent_bonuses": {
+                "acoustique": 15
+              }
+            },
+            {
+              "attribute_bonuses": {
+                "savoir": 5
+              },
+              "id": "greffier",
+              "label": "Greffier des heures",
+              "requires": {},
+              "talent_bonuses": {
+                "lire": 15
+              }
+            },
+            {
+              "attribute_bonuses": {
+                "corps": 5
+              },
+              "id": "gardien",
+              "label": "Gardien des machines",
+              "requires": {},
+              "talent_bonuses": {
+                "tenir": 15
+              }
+            }
+          ],
+          "label": "Métier"
+        },
+        {
+          "id": "empreinte",
+          "items": [
+            {
+              "id": "ordinaire",
+              "label": "Sans empreinte"
+            },
+            {
+              "id": "resonant",
+              "label": "Résonant",
+              "requires": {
+                "oreille": 35
+              },
+              "talent_bonuses": {
+                "acoustique": 10
+              }
+            }
+          ],
+          "label": "Empreinte sonore"
+        }
+      ],
+      "resources": [
+        {
+          "id": "ancrage",
+          "initial": "volonte",
+          "label": "Ancrage",
+          "loss": "horreur acoustique"
+        }
+      ],
+      "talents": {
+        "budget": 40,
+        "cap": 20,
+        "items": [
+          {
+            "id": "tenir",
+            "label": "Tenir un effort",
+            "parent": "corps"
+          },
+          {
+            "id": "acoustique",
+            "label": "Acoustique",
+            "parent": "oreille"
+          },
+          {
+            "id": "reparer",
+            "label": "Réglage",
+            "parent": "savoir"
+          },
+          {
+            "id": "lire",
+            "label": "Lecture de registres",
+            "parent": "savoir"
+          },
+          {
+            "id": "temoigner",
+            "label": "Établir un témoignage",
+            "parent": "volonte"
+          },
+          {
+            "id": "silence",
+            "label": "Résister au silence",
+            "parent": "volonte"
+          }
+        ]
+      }
+    },
+    "scenario": {
+      "approaches": [
+        "Comparer les cartouches aux concessions",
+        "Aider la chorale à tester une répétition hors périmètre",
+        "Négocier un droit de copie",
+        "Ignorer le concert et poursuivre une autre activité"
+      ],
+      "hooks": [
+        {
+          "kind": "abstraction",
+          "motif": "un souvenir collectif contredit une trace matérielle",
+          "refs": [
+            "chant",
+            "registre"
+          ]
+        },
+        {
+          "kind": "ressort",
+          "motif": "une employée cherche une issue compatible avec son besoin de sécurité",
+          "refs": [
+            "ines",
+            "atelier"
+          ]
+        }
+      ],
+      "if_ignored": "Le concert a lieu avec les voix disponibles; l’office poursuit ses ventes.",
+      "situation": "Une chorale prépare un concert gratuit; des voix restituées reconnaissent des mélodies jamais chantées. Les habitants doivent choisir ce qu’ils désirent préserver, sans conflit obligatoire.",
+      "title": "La répétition de six heures"
+    },
+    "world": {
+      "laws": [
+        "Le silence artificiel absorbe seulement les sons réellement produits dans le périmètre.",
+        "Les cartouches conservent la trace des voix retranchées; leur lecture ne ressuscite personne."
+      ],
+      "premise": "À Marseille en 1889, des machines pneumatiques fictives transportent des messages parlés dans des cartouches de cire. Certaines retranchent au monde des sons que personne ne se souvient avoir entendus. La municipalité vend des plages de silence aux industries. Les familles cherchent à conserver les voix de leurs morts. Aucun fait historique précis au-delà du cadre n’est revendiqué.",
+      "title": "Les minutes sans voix"
+    }
+  },
+  "provenance": "Local receipts; provider identity is operator-reported, not independently verified.",
+  "qualification": {
+    "checks": [
+      {
+        "outcome": "failure",
+        "roll": 72,
+        "threshold": 70
+      },
+      {
+        "outcome": "critical_success",
+        "roll": 9,
+        "threshold": 95
+      }
+    ],
+    "outcomes_checked": 9100,
+    "sheets": [
+      {
+        "attributes": {
+          "corps": 30,
+          "oreille": 45,
+          "savoir": 35,
+          "volonte": 35
+        },
+        "selections": {
+          "empreinte": "resonant",
+          "metier": "accordeur"
+        },
+        "talents": {
+          "acoustique": 45,
+          "lire": 0,
+          "reparer": 20,
+          "silence": 0,
+          "temoigner": 0,
+          "tenir": 0
+        }
+      },
+      {
+        "attributes": {
+          "corps": 25,
+          "oreille": 25,
+          "savoir": 55,
+          "volonte": 40
+        },
+        "selections": {
+          "empreinte": "ordinaire",
+          "metier": "greffier"
+        },
+        "talents": {
+          "acoustique": 0,
+          "lire": 35,
+          "reparer": 0,
+          "silence": 0,
+          "temoigner": 20,
+          "tenir": 0
+        }
+      }
+    ],
+    "title": "Les minutes sans voix"
+  },
+  "receipt_sha256": [
+    "2e0dec9178f7bc748f39876386cb2b0933a6cc133533cac2a2c7f565073fab16",
+    "5025b46e7a1d3072d6de2ea5551b5dff3bd98fff8041b4e12c5d90d087e4e325",
+    "2c8d0a6b5808394034a3ef00496111116cb4fc14bf9a50c662e9fc78da128cf8",
+    "05caeeaf0a21748df0ee493f8185a266cd857c692d8f42276f3f97f2ad13c5ec",
+    "f7a8c34edaf8aad82cd7248678f445ec039f3fb24bbcd6079b7809ef01362cf7"
+  ]
+}

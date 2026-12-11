@@ -1,0 +1,29 @@
+{
+  "title": "La répétition de six heures",
+  "situation": "Une chorale prépare un concert gratuit; des voix restituées reconnaissent des mélodies jamais chantées. Les habitants doivent choisir ce qu’ils désirent préserver, sans conflit obligatoire.",
+  "hooks": [
+    {
+      "kind": "abstraction",
+      "motif": "un souvenir collectif contredit une trace matérielle",
+      "refs": [
+        "chant",
+        "registre"
+      ]
+    },
+    {
+      "kind": "ressort",
+      "motif": "une employée cherche une issue compatible avec son besoin de sécurité",
+      "refs": [
+        "ines",
+        "atelier"
+      ]
+    }
+  ],
+  "approaches": [
+    "Comparer les cartouches aux concessions",
+    "Aider la chorale à tester une répétition hors périmètre",
+    "Négocier un droit de copie",
+    "Ignorer le concert et poursuivre une autre activité"
+  ],
+  "if_ignored": "Le concert a lieu avec les voix disponibles; l’office poursuit ses ventes."
+}

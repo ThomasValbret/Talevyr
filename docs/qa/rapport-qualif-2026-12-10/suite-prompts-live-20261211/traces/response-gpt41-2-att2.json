@@ -1,0 +1,94 @@
+{
+  "monde": {
+    "titre": "Terre 1889 – L’Ère des Vapeurs et des Ombres",
+    "cadre": "Uchronie steampunk horrifique",
+    "faits_historiques": [
+      "La révolution industrielle a été accélérée par la découverte du 'Vaporium', un minerai fictif dégageant une énergie thermique et magnétique exceptionnelle.",
+      "En 1851, la première machine à vapeur autonome, alimentée au Vaporium, a été présentée à l’Exposition Universelle de Londres.",
+      "Les grandes puissances (France, Royaume-Uni, Prusse, Russie) se sont lancées dans une course à l’industrialisation, créant des mégapoles enfumées et des réseaux ferroviaires tentaculaires.",
+      "La médecine a progressé grâce à la chirurgie assistée par automates, mais la mortalité reste élevée dans les classes populaires.",
+      "Les sociétés occultes, autrefois marginales, ont gagné en influence en prétendant maîtriser les phénomènes inexpliqués liés au Vaporium."
+    ],
+    "fiction": [
+      "L’exploitation intensive du Vaporium a ouvert des failles vers des réalités parallèles, d’où s’infiltrent des entités et des phénomènes incompréhensibles.",
+      "Des quartiers entiers de Londres, Paris ou Berlin sont plongés dans une brume permanente, où la folie et la terreur rôdent.",
+      "Les automates, initialement conçus pour l’industrie, sont parfois sujets à des comportements imprévisibles, comme s’ils étaient hantés.",
+      "Certains savants et ouvriers exposés au Vaporium développent des capacités paranormales, mais au prix de leur santé mentale."
+    ]
+  },
+  "singularites": [
+    {
+      "reference": "Découverte et usage du Vaporium",
+      "conséquences": {
+        "techniques": "Machines plus puissantes, automates semi-autonomes, armes à vapeur sophistiquées.",
+        "matérielles": "Pollution extrême, quartiers industriels tentaculaires, accidents fréquents.",
+        "sociales": "Accroissement des inégalités, prolétariat surexploité, émergence de syndicats et de sociétés secrètes.",
+        "culturelles": "Culte du progrès, fascination pour l’occulte, peur diffuse des machines et de la brume."
+      },
+      "incertitudes": [
+        "Origine exacte du Vaporium (naturel ou artefact ?)",
+        "Limites de ses propriétés (peut-il être épuisé ?)"
+      ]
+    },
+    {
+      "reference": "Failles vers d’autres réalités",
+      "conséquences": {
+        "techniques": "Expérimentations interdites, dispositifs de détection ou de confinement.",
+        "matérielles": "Zones interdites, mutations physiques ou psychiques chez les exposés.",
+        "sociales": "Stigmatisation des 'touchés', chasse aux sorcières, montée de l’irrationnel.",
+        "culturelles": "Prolifération de sectes, renouveau de l’ésotérisme, art macabre."
+      },
+      "incertitudes": [
+        "Nature des entités venues d’ailleurs (hostiles, incompréhensibles ?)",
+        "Possibilité de refermer les failles."
+      ]
+    },
+    {
+      "reference": "Automates et intelligence mécanique",
+      "conséquences": {
+        "techniques": "Automatisation de tâches, apparition de machines imprévisibles.",
+        "matérielles": "Remplacement d’ouvriers, accidents inexpliqués.",
+        "sociales": "Crainte du chômage, sabotages, émergence de mouvements luddistes.",
+        "culturelles": "Mythes urbains sur les automates 'possédés', littérature d’horreur mécanique."
+      },
+      "incertitudes": [
+        "Les automates sont-ils vraiment conscients ?",
+        "Lien entre automates et phénomènes occultes."
+      ]
+    }
+  ],
+  "propositions": [
+    {
+      "reference": "Ajouter une jauge de 'Terreur'",
+      "description": "Permet de mesurer l’impact psychologique des horreurs rencontrées, distinct de la santé mentale.",
+      "incertitudes": [
+        "Interaction exacte avec la jauge de Santé Mentale.",
+        "Effets mécaniques précis (malus, paralysie, hallucinations ?)."
+      ]
+    },
+    {
+      "reference": "Objets rares à bonus temporaire",
+      "description": "Artefacts ou inventions uniques, souvent instables ou dangereux.",
+      "incertitudes": [
+        "Durée des effets.",
+        "Risques d’utilisation (effets secondaires ?)."
+      ]
+    },
+    {
+      "reference": "Relations entre personnages",
+      "description": "Alliés ou rivaux influencent les jets (bonus/malus contextuels).",
+      "incertitudes": [
+        "Nature exacte des bonus/malus.",
+        "Évolution des relations en jeu."
+      ]
+    },
+    {
+      "reference": "Points de Destin pour relancer un jet critique",
+      "description": "Ressource rare permettant d’éviter un échec critique ou de maximiser une réussite.",
+      "incertitudes": [
+        "Nombre de points disponibles.",
+        "Conditions de récupération."
+      ]
+    }
+  ]
+}

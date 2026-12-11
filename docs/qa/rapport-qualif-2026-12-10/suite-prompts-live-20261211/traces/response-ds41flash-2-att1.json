@@ -1,0 +1,167 @@
+{
+  "propositions": [
+    {
+      "id": "prop_monde_engrenages_voile",
+      "type": "monde_coherent",
+      "reference": "PRODUCTIONS PRÉCÉDENTES.rules.meta (Terre uchronie fictive, steampunk, horreur, 1889) + CHOIX (2 joueurs, D100)",
+      "contenu": {
+        "cadre_historique_fictif": {
+          "statut": "fiction uchronique",
+          "evenements": [
+            "1851 : la Grande Exposition de Londres présente la 'Machine à Condenser l'Éther', un dispositif à vapeur qui rend visible une substance appelée le Voile.",
+            "1863 : la 'Crise des Ombres' : des quartiers entiers de Manchester sont évacués après des manifestations du Voile ; l'armée intervient avec des armes à fer froid.",
+            "1871 : fondation du Bureau des Voies Occultes (BVO), organisme d'État chargé de réguler les usages du Voile et de recenser les 'Sensibles'.",
+            "1880 : standardisation des 'presses à éther' dans l'industrie ; le Voile devient une ressource énergétique secondaire, mais instable.",
+            "1889 : année courante ; les grandes villes sont équipées de réseaux de vapeur et de fer, mais les zones industrielles sont marquées par des 'fuites de Voile'."
+          ],
+          "note": "Ces événements sont fictifs et ne prétendent pas refléter l'histoire réelle. Les faits historiques réels (révolution industrielle, urbanisation, électricité naissante) servent de toile de fond non modifiée."
+        },
+        "singularites_du_monde": [
+          {
+            "nom": "Le Voile",
+            "description": "Substance immatérielle détectable par des instruments à vapeur et par certains individus. Elle interagit avec le fer froid (répulsif) et avec les émotions fortes (amplificateur).",
+            "consequences_sociales": [
+              "Hiérarchie informelle entre 'Ancrés au Fer' (résistants au Voile) et 'Sensibles' (perméables), ces derniers souvent surveillés ou exploités.",
+              "Lois sur la déclaration obligatoire de sensibilité au Voile (1884), avec exemptions pour les ouvriers des presses à éther.",
+              "Marché noir d'amulettes de fer froid et de rituels de protection."
+            ],
+            "consequences_techniques": [
+              "Développement de la 'mécanique occulte' : instruments à pression mesurant l'exposition au Voile, lanternes à huile bénite, revolvers à vapeur tirant des balles de fer froid.",
+              "Les machines à vapeur classiques sont parfois 'contaminées' par le Voile, provoquant des dysfonctionnements imprévisibles.",
+              "Architecture defensive : les bâtiments publics intègrent des grilles de fer froid dans les fondations."
+            ],
+            "consequences_materielles": [
+              "Le fer froid devient une ressource stratégique ; les gisements sont contrôlés par des compagnies privées et le BVO.",
+              "Les quartiers proches des usines à éther sont dévalués ; les loyers y sont bas mais l'exposition au Voile y est élevée.",
+              "Objets courants : amulettes de fer froid portées en bijou, carnets de notes pour consigner les 'manifestations', trousses médicales adaptées aux brûlures d'éther."
+            ],
+            "consequences_culturelles": [
+              "Superstitions populaires : ne pas porter de fer froid attire le mauvais œil ; les miroirs sont voilés dans les maisons des Sensibles.",
+              "Courants artistiques : le 'réalisme voilé' dépeint des scènes où des formes spectrales se mêlent aux machines.",
+              "Religions : certaines sectes vénèrent le Voile comme un voile de l'au-delà ; l'Église officielle le condamne comme une corruption matérielle."
+            ]
+          },
+          {
+            "nom": "Les Presses à Éther",
+            "description": "Machines à vapeur modifiées qui condensent le Voile en un fluide utilisable pour l'éclairage et la propulsion légère. Leur rendement est élevé mais leur stabilité faible.",
+            "consequences_sociales": [
+              "Création d'une classe ouvrière spécialisée, les 'éthériers', exposés chroniquement au Voile ; espérance de vie réduite et stigmatisation sociale.",
+              "Grèves et mouvements de protestation contre les conditions de travail dans les usines à éther (1886-1888).",
+              "Le BVO impose des quotas de production et des inspections, créant des tensions avec les industriels."
+            ],
+            "consequences_techniques": [
+              "Réseaux de distribution de vapeur d'éther dans les villes, avec des fuites fréquentes dans les quartiers pauvres.",
+              "Développement de 'valves de décompression occulte' pour limiter les pics d'exposition.",
+              "Les presses nécessitent un entretien constant par des mécaniciens qualifiés (talents Bricoleur, Armurerie)."
+            ],
+            "consequences_materielles": [
+              "L'éther condensé est vendu en bonbonnes de fer froid ; le prix fluctue selon les incidents.",
+              "Les usines à éther sont des bâtiments massifs, souvent en périphérie, avec des cheminées émettant une vapeur irisée.",
+              "Les quartiers ouvriers sont équipés de 'sas de décompression' rudimentaires pour limiter l'exposition."
+            ],
+            "consequences_culturelles": [
+              "Chansons et poèmes sur les 'âmes d'éther' des ouvriers disparus.",
+              "Méfiance envers les produits issus des presses ; certains refusent l'éclairage à éther et préfèrent l'huile.",
+              "Foires aux inventions où des bricoleurs présentent des améliorations de presses, souvent dangereuses."
+            ]
+          },
+          {
+            "nom": "Le Bureau des Voies Occultes (BVO)",
+            "description": "Organisme d'État fondé en 1871, chargé de recenser les Sensibles, réguler les usages du Voile et intervenir en cas d'incident majeur.",
+            "consequences_sociales": [
+              "Le BVO emploie des inspecteurs (origine possible : Inspecteur de police) et des médiums de salon sous contrat.",
+              "Les Sensibles déclarés doivent se soumettre à des tests périodiques ; certains fuient ou se cachent.",
+              "Le BVO est perçu comme une police politique par les milieux ouvriers et comme une nécessité par la bourgeoisie."
+            ],
+            "consequences_techniques": [
+              "Le BVO dispose de 'chambres de confinement' en fer froid pour les pics de Voile.",
+              "Développement de 'scellés occultes' : des plaques de fer froid gravées de symboles pour bloquer les manifestations.",
+              "Archives centralisées sur les incidents et les individus sensibles, accessibles aux inspecteurs."
+            ],
+            "consequences_materielles": [
+              "Les bâtiments du BVO sont des forteresses de brique et de fer, avec des grilles partout.",
+              "Les inspecteurs portent des insignes en fer froid et des carnets de notes standardisés.",
+              "Les médiums sous contrat reçoivent des amulettes de fer froid et des lanternes à huile bénite."
+            ],
+            "consequences_culturelles": [
+              "Littérature populaire : romans feuilletons sur les enquêtes du BVO contre des 'spectres mécaniques'.",
+              "Débats publics sur la liberté des Sensibles ; certains les considèrent comme des malades, d'autres comme des élus.",
+              "Le BVO organise des 'expositions de sécurité' pour rassurer la population."
+            ]
+          }
+        ],
+        "consequences_globales": {
+          "sociales": [
+            "Société stratifiée : bourgeoisie industrielle, classe moyenne technique (mécaniciens, inspecteurs), prolétariat des usines à éther, marginaux Sensibles.",
+            "Tensions entre régulation étatique (BVO) et liberté industrielle.",
+            "Solidarités de quartier autour des amulettes et des veillées de protection."
+          ],
+          "techniques": [
+            "Technologie à vapeur omniprésente, mais fragile face aux manifestations du Voile.",
+            "Mécanique occulte émergente, artisanale, non standardisée.",
+            "Communication : télégraphe à vapeur, mais les lignes proches des usines à éther sont sujettes à des interférences occultes."
+          ],
+          "materielles": [
+            "Fer froid : ressource clé, contrôlée.",
+            "Éther condensé : énergie secondaire, dangereuse.",
+            "Objets de protection courants : amulettes, lanternes, carnets, trousses médicales."
+          ],
+          "culturelles": [
+            "Horreur diffuse : les manifestations du Voile sont imprévisibles et souvent mortelles.",
+            "Art et littérature imprégnés de thèmes occultes et industriels.",
+            "Religion et superstition mêlées ; méfiance envers les Sensibles."
+          ]
+        },
+        "distinction_faits_historiques_fiction": {
+          "faits_historiques_reels_utilises_comme_toile_de_fond": [
+            "Révolution industrielle et urbanisation rapide (XIXe siècle).",
+            "Développement de la machine à vapeur, du télégraphe, des chemins de fer.",
+            "Tensions sociales entre classes ouvrières et bourgeoisie.",
+            "Année 1889 comme repère temporel (Exposition universelle de Paris, etc.) — non modifiée dans ses faits réels."
+          ],
+          "elements_fictifs_ajoutes": [
+            "Le Voile et ses propriétés.",
+            "Les presses à éther et leur impact.",
+            "Le Bureau des Voies Occultes et sa régulation.",
+            "Les événements uchroniques (Crise des Ombres, fondation du BVO, etc.)."
+          ],
+          "note": "Aucun scénario n'est imposé ; ces propositions décrivent un cadre cohérent que le MJ et les joueurs peuvent utiliser ou ignorer. Les mécanismes optionnels des productions précédentes ne sont pas activés par défaut."
+        }
+      },
+      "incertitudes": [
+        "Le degré de pénétration du Voile dans la vie quotidienne est laissé à l'appréciation du MJ ; les conséquences décrites sont des tendances, non des absolus.",
+        "L'équilibre des pouvoirs entre BVO et industriels n'est pas fixé ; il peut varier selon les régions.",
+        "La nature exacte du Voile (physique, spirituelle, psychique) reste volontairement ambiguë pour préserver l'horreur.",
+        "Les conséquences matérielles supposent une diffusion large du fer froid, mais sa rareté relative n'est pas quantifiée."
+      ]
+    }
+  ],
+  "references": {
+    "choix_explicites": {
+      "players": 2,
+      "dice": "D100",
+      "world": "Terre (uchronie fictive)",
+      "style": "steampunk",
+      "epoch": 1889,
+      "genre": "horreur"
+    },
+    "productions_precedentes": {
+      "meta": "Les Engrenages du Voile, pilote-0.1",
+      "attributes": "6 attributs, budget 60, min 1 max 20",
+      "talents": "8 talents, budget 6, cap 3",
+      "lists": "origine et affinité facultatives",
+      "dice": "D100, min 5, max 95, critiques 5 et 96",
+      "resolution": "seuil = attribut + talent + modificateurs",
+      "resources": "Vie, Sang-froid, Exposition au Voile, Argent",
+      "equipment": "6 objets, aucun attribué par défaut",
+      "optional_propositions": "non activées par défaut",
+      "constraints": "aucune intrigue imposée, agence joueur respectée"
+    }
+  },
+  "incertitudes_globales": [
+    "Aucune décision n'est prise à la place du joueur : le cadre proposé est une base, pas un scénario.",
+    "Les mécanismes optionnels (critiques par paliers, montée du Voile, choc mental, ordre des listes, résolution à deux joueurs) ne sont pas activés ; leur activation reste au choix du MJ et des joueurs.",
+    "L'interprétation des conséquences (par exemple, la sévérité du BVO) peut être ajustée sans contredire les règles.",
+    "La cohérence du monde est assurée par les liens entre Voile, presses à éther et BVO, mais des zones d'ombre subsistent volontairement pour l'horreur."
+  ]
+}

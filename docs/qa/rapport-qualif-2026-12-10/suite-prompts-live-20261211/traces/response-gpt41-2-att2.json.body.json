@@ -1,0 +1,36 @@
+{
+  "id": "chatcmpl-Eu0DEajvpbeCvDcbEcGMExqEI1PS3",
+  "object": "chat.completion",
+  "created": 1797015892,
+  "model": "gpt-4.1-2025-04-14",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"monde\": {\n    \"titre\": \"Terre 1889 – L’Ère des Vapeurs et des Ombres\",\n    \"cadre\": \"Uchronie steampunk horrifique\",\n    \"faits_historiques\": [\n      \"La révolution industrielle a été accélérée par la découverte du 'Vaporium', un minerai fictif dégageant une énergie thermique et magnétique exceptionnelle.\",\n      \"En 1851, la première machine à vapeur autonome, alimentée au Vaporium, a été présentée à l’Exposition Universelle de Londres.\",\n      \"Les grandes puissances (France, Royaume-Uni, Prusse, Russie) se sont lancées dans une course à l’industrialisation, créant des mégapoles enfumées et des réseaux ferroviaires tentaculaires.\",\n      \"La médecine a progressé grâce à la chirurgie assistée par automates, mais la mortalité reste élevée dans les classes populaires.\",\n      \"Les sociétés occultes, autrefois marginales, ont gagné en influence en prétendant maîtriser les phénomènes inexpliqués liés au Vaporium.\"\n    ],\n    \"fiction\": [\n      \"L’exploitation intensive du Vaporium a ouvert des failles vers des réalités parallèles, d’où s’infiltrent des entités et des phénomènes incompréhensibles.\",\n      \"Des quartiers entiers de Londres, Paris ou Berlin sont plongés dans une brume permanente, où la folie et la terreur rôdent.\",\n      \"Les automates, initialement conçus pour l’industrie, sont parfois sujets à des comportements imprévisibles, comme s’ils étaient hantés.\",\n      \"Certains savants et ouvriers exposés au Vaporium développent des capacités paranormales, mais au prix de leur santé mentale.\"\n    ]\n  },\n  \"singularites\": [\n    {\n      \"reference\": \"Découverte et usage du Vaporium\",\n      \"conséquences\": {\n        \"techniques\": \"Machines plus puissantes, automates semi-autonomes, armes à vapeur sophistiquées.\",\n        \"matérielles\": \"Pollution extrême, quartiers industriels tentaculaires, accidents fréquents.\",\n        \"sociales\": \"Accroissement des inégalités, prolétariat surexploité, émergence de syndicats et de sociétés secrètes.\",\n        \"culturelles\": \"Culte du progrès, fascination pour l’occulte, peur diffuse des machines et de la brume.\"\n      },\n      \"incertitudes\": [\n        \"Origine exacte du Vaporium (naturel ou artefact ?)\",\n        \"Limites de ses propriétés (peut-il être épuisé ?)\"\n      ]\n    },\n    {\n      \"reference\": \"Failles vers d’autres réalités\",\n      \"conséquences\": {\n        \"techniques\": \"Expérimentations interdites, dispositifs de détection ou de confinement.\",\n        \"matérielles\": \"Zones interdites, mutations physiques ou psychiques chez les exposés.\",\n        \"sociales\": \"Stigmatisation des 'touchés', chasse aux sorcières, montée de l’irrationnel.\",\n        \"culturelles\": \"Prolifération de sectes, renouveau de l’ésotérisme, art macabre.\"\n      },\n      \"incertitudes\": [\n        \"Nature des entités venues d’ailleurs (hostiles, incompréhensibles ?)\",\n        \"Possibilité de refermer les failles.\"\n      ]\n    },\n    {\n      \"reference\": \"Automates et intelligence mécanique\",\n      \"conséquences\": {\n        \"techniques\": \"Automatisation de tâches, apparition de machines imprévisibles.\",\n        \"matérielles\": \"Remplacement d’ouvriers, accidents inexpliqués.\",\n        \"sociales\": \"Crainte du chômage, sabotages, émergence de mouvements luddistes.\",\n        \"culturelles\": \"Mythes urbains sur les automates 'possédés', littérature d’horreur mécanique.\"\n      },\n      \"incertitudes\": [\n        \"Les automates sont-ils vraiment conscients ?\",\n        \"Lien entre automates et phénomènes occultes.\"\n      ]\n    }\n  ],\n  \"propositions\": [\n    {\n      \"reference\": \"Ajouter une jauge de 'Terreur'\",\n      \"description\": \"Permet de mesurer l’impact psychologique des horreurs rencontrées, distinct de la santé mentale.\",\n      \"incertitudes\": [\n        \"Interaction exacte avec la jauge de Santé Mentale.\",\n        \"Effets mécaniques précis (malus, paralysie, hallucinations ?).\"\n      ]\n    },\n    {\n      \"reference\": \"Objets rares à bonus temporaire\",\n      \"description\": \"Artefacts ou inventions uniques, souvent instables ou dangereux.\",\n      \"incertitudes\": [\n        \"Durée des effets.\",\n        \"Risques d’utilisation (effets secondaires ?).\"\n      ]\n    },\n    {\n      \"reference\": \"Relations entre personnages\",\n      \"description\": \"Alliés ou rivaux influencent les jets (bonus/malus contextuels).\",\n      \"incertitudes\": [\n        \"Nature exacte des bonus/malus.\",\n        \"Évolution des relations en jeu.\"\n      ]\n    },\n    {\n      \"reference\": \"Points de Destin pour relancer un jet critique\",\n      \"description\": \"Ressource rare permettant d’éviter un échec critique ou de maximiser une réussite.\",\n      \"incertitudes\": [\n        \"Nombre de points disponibles.\",\n        \"Conditions de récupération.\"\n      ]\n    }\n  ]\n}",
+        "refusal": null,
+        "annotations": []
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1309,
+    "completion_tokens": 1148,
+    "total_tokens": 2457,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_f98528eec1"
+}

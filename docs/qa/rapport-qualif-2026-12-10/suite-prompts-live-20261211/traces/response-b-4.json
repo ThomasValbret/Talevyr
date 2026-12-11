@@ -1,0 +1,29 @@
+{
+  "title": "Le prix d’un portrait ordinaire",
+  "situation": "La coopérative organise une séance de portraits pour financer une caisse de secours. Une étoffe doit être remise à une personne dont le visage n’est plus reconnu. Plusieurs familles souhaitent conserver leurs souvenirs plutôt que les vendre.",
+  "hooks": [
+    {
+      "kind": "abstraction",
+      "motif": "une promesse survit à la disparition de sa justification",
+      "refs": [
+        "maud",
+        "cooperative"
+      ]
+    },
+    {
+      "kind": "ressort",
+      "motif": "des personnes évaluent différemment un même sacrifice",
+      "refs": [
+        "studio",
+        "album"
+      ]
+    }
+  ],
+  "approaches": [
+    "Reconstituer l’engagement par les lettres de l’auberge",
+    "Organiser une collecte sans impression exceptionnelle",
+    "Interroger les familles sans leur demander de sacrifice",
+    "Quitter la vallée"
+  ],
+  "if_ignored": "La caisse recueille moins d’argent; chacun conserve la possibilité de refuser un portrait."
+}

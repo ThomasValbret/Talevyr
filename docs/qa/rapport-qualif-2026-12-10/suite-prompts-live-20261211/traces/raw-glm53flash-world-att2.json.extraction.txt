@@ -1,0 +1,2 @@
+origine: response-glm53flash-2-att2.json
+méthode: bloc_balise

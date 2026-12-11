@@ -1,0 +1,303 @@
+{
+  "entities": [
+    {
+      "id": "lieu_londres_1889",
+      "kind": "lieu",
+      "name": "Londres",
+      "description": "Métropole de l’Empire britannique en 1889, traversée par des réseaux de gaz, d’égouts, de télégraphe et de chemins de fer. Dans cette uchronie, ses infrastructures souterraines sont mal cartographiées et certaines semblent réagir à des phénomènes inexpliqués."
+    },
+    {
+      "id": "lieu_bassin_saint_clement",
+      "kind": "lieu",
+      "name": "Bassin Saint-Clément",
+      "description": "Quartier fictif de l’est londonien, bâti autour d’un ancien bassin industriel et de rues souvent noyées de brume. Des ateliers, des logements ouvriers et des entrepôts y partagent des conduites de vapeur vieillissantes. Les pannes y interrompent rapidement le travail et l’éclairage."
+    },
+    {
+      "id": "lieu_chambre_des_vannes",
+      "kind": "lieu",
+      "name": "Chambre des Vannes de Saint-Clément",
+      "description": "Salle souterraine fictive où plusieurs conduites de vapeur, de drainage et de gaz se croisent. Les plans officiels n’en montrent qu’une partie. Les ouvriers signalent parfois des vibrations régulières dans ses parois, sans accord sur leur origine."
+    },
+    {
+      "id": "lieu_depot_des_plans",
+      "kind": "lieu",
+      "name": "Dépôt des plans de la Compagnie",
+      "description": "Salle d’archives fictive attenante aux bureaux de la Compagnie des conduites métropolitaines. Elle conserve des plans d’entretien, des rapports de panne et des cartes anciennes, mais les dossiers sont classés selon les intérêts administratifs de la compagnie."
+    },
+    {
+      "id": "institution_compagnie_conduites",
+      "kind": "institution",
+      "name": "Compagnie des conduites métropolitaines",
+      "description": "Entreprise fictive chargée d’entretenir plusieurs conduites de vapeur et de drainage dans l’est de Londres. Elle cherche à préserver ses contrats et sa réputation; ses responsables tendent à qualifier les incidents de défauts techniques tant qu’aucune preuve publique ne les contredit."
+    },
+    {
+      "id": "institution_bureau_sanitaire",
+      "kind": "institution",
+      "name": "Bureau sanitaire de Saint-Clément",
+      "description": "Service municipal fictif chargé des inspections d’hygiène, des plaintes liées aux eaux stagnantes et de certains rapports d’accident. Ses moyens sont limités et ses agents dépendent souvent des informations fournies par les compagnies et les habitants."
+    },
+    {
+      "id": "institution_cercle_lanterne",
+      "kind": "institution",
+      "name": "Cercle de la Lanterne Noire",
+      "description": "Petit cercle fictif de lecteurs, de médecins et d’antiquaires qui compare des récits de phénomènes inhabituels. Il ne possède ni doctrine commune ni preuve concluante du surnaturel; ses membres sont motivés par la curiosité, la peur ou le désir de donner un sens aux témoignages."
+    },
+    {
+      "id": "personne_mara_ellison",
+      "kind": "personne",
+      "name": "Mara Ellison",
+      "description": "Contremaîtresse fictive d’entretien pour la Compagnie des conduites métropolitaines. Elle connaît les bruits ordinaires des installations et note les anomalies dans un carnet privé. Elle veut éviter que des ouvriers soient envoyés dans des galeries dangereuses, mais craint de perdre son emploi si elle accuse publiquement la compagnie."
+    },
+    {
+      "id": "personne_jonas_reed",
+      "kind": "personne",
+      "name": "Jonas Reed",
+      "description": "Archiviste fictif employé au dépôt des plans. Il a remarqué que certains rapports de panne ont été déplacés ou résumés de façon trompeuse. Il cherche à établir une chronologie fiable, sans savoir si les omissions relèvent d’une dissimulation, d’une négligence ou d’un classement bureaucratique."
+    },
+    {
+      "id": "personne_dr_ada_bell",
+      "kind": "personne",
+      "name": "Docteure Ada Bell",
+      "description": "Médecin fictive qui soigne des habitants et des ouvriers du bassin Saint-Clément. Elle consigne les symptômes après les incidents — vertiges, troubles du sommeil et pertes momentanées de l’ouïe — sans les attribuer d’avance à une cause médicale, industrielle ou occulte."
+    },
+    {
+      "id": "personne_silas_wren",
+      "kind": "personne",
+      "name": "Silas Wren",
+      "description": "Antiquaire fictif et membre du Cercle de la Lanterne Noire. Il collectionne des récits de voix entendues dans des conduites et cherche des motifs communs. Son enthousiasme pour les explications occultes peut influencer son interprétation des témoignages."
+    },
+    {
+      "id": "pratique_ecoute_conduites",
+      "kind": "pratique",
+      "name": "Écoute des conduites",
+      "description": "Pratique ouvrière consistant à poser l’oreille ou un outil contre une conduite pour distinguer les variations de pression, les fuites et les vibrations. Elle peut fournir des indices techniques, mais le bruit des machines et les résonances trompeuses rendent les conclusions incertaines."
+    },
+    {
+      "id": "pratique_registre_pannes",
+      "kind": "pratique",
+      "name": "Registre parallèle des pannes",
+      "description": "Quelques ouvriers tiennent des notes non officielles sur les arrêts, les bruits et les changements de pression. Ces registres peuvent compléter les archives de la compagnie, mais leur précision dépend des témoins et de la possibilité de les conserver sans attirer l’attention."
+    },
+    {
+      "id": "pratique_inspection_sanitaire",
+      "kind": "pratique",
+      "name": "Inspection sanitaire de quartier",
+      "description": "Visites menées après des plaintes concernant les eaux stagnantes, les odeurs ou les maladies. Elles peuvent révéler des défauts d’infrastructure et des témoignages locaux, mais ne donnent pas automatiquement accès aux installations privées."
+    },
+    {
+      "id": "ressource_plans_entretien",
+      "kind": "ressource",
+      "name": "Plans d’entretien",
+      "description": "Cartes et schémas conservés par la Compagnie des conduites métropolitaines. Ils indiquent les tracés connus, les vannes et les réparations déclarées; les extensions anciennes ou non autorisées peuvent manquer."
+    },
+    {
+      "id": "ressource_carnet_mara",
+      "kind": "ressource",
+      "name": "Carnet privé de Mara Ellison",
+      "description": "Notes manuscrites sur des vibrations, des retards d’horloge et des incidents de pression. Le carnet rassemble des observations utiles, mais ne prouve pas à lui seul qu’elles ont une cause commune."
+    },
+    {
+      "id": "ressource_registres_ouvriers",
+      "kind": "ressource",
+      "name": "Registres parallèles des ouvriers",
+      "description": "Ensemble disparate de notes et de témoignages conservés par des travailleurs du bassin. Ils peuvent faire apparaître des répétitions absentes des rapports officiels, mais certains récits sont de seconde main ou consignés après coup."
+    },
+    {
+      "id": "ressource_temoinages_medicaux",
+      "kind": "ressource",
+      "name": "Notes médicales d’Ada Bell",
+      "description": "Observations cliniques anonymisées sur les troubles rapportés après des incidents dans les galeries. Elles peuvent aider à comparer les symptômes, sans établir leur cause ni garantir que les patients ont été exposés aux mêmes conditions."
+    },
+    {
+      "id": "ressource_telegraphe_local",
+      "kind": "ressource",
+      "name": "Ligne télégraphique du bassin",
+      "description": "Ligne fictive reliant les bureaux de la compagnie à plusieurs postes d’entretien. Elle transmet les avis de panne et les ordres de service; des interruptions ou des messages incomplets peuvent retarder les réparations et compliquer la vérification des horaires."
+    },
+    {
+      "id": "phenomene_horloges_decalees",
+      "kind": "phénomène",
+      "name": "Décalages d’horloges",
+      "description": "Des habitants et des ouvriers rapportent que plusieurs horloges du bassin retardent ensemble après certains arrêts de vapeur. Les observations ne sont pas toutes vérifiées et peuvent aussi s’expliquer par des mécanismes mal entretenus ou des heures mal relevées."
+    },
+    {
+      "id": "phenomene_voix_conduites",
+      "kind": "phénomène",
+      "name": "Voix dans les conduites",
+      "description": "Des témoignages décrivent des syllabes ou des appels entendus dans des tuyaux, surtout lorsque la pression baisse. Les sons peuvent provenir de résonances, de personnes dans les galeries, d’une tromperie ou d’une cause encore inconnue."
+    },
+    {
+      "id": "ressource_charbon",
+      "kind": "ressource",
+      "name": "Charbon des chaudières",
+      "description": "Combustible nécessaire aux installations à vapeur du quartier. Les retards d’approvisionnement ou les économies imposées par la compagnie peuvent réduire la pression, interrompre le travail et rendre certaines zones plus froides ou moins éclairées."
+    }
+  ],
+  "relations": [
+    {
+      "from": "lieu_londres_1889",
+      "to": "lieu_bassin_saint_clement",
+      "relation": "Le bassin Saint-Clément est un quartier fictif de Londres."
+    },
+    {
+      "from": "lieu_bassin_saint_clement",
+      "to": "lieu_chambre_des_vannes",
+      "relation": "La chambre des vannes se trouve sous le quartier et dessert une partie de ses conduites."
+    },
+    {
+      "from": "institution_compagnie_conduites",
+      "to": "lieu_chambre_des_vannes",
+      "relation": "La compagnie entretient les installations connues de la chambre."
+    },
+    {
+      "from": "institution_compagnie_conduites",
+      "to": "lieu_depot_des_plans",
+      "relation": "La compagnie conserve ses plans et rapports dans le dépôt."
+    },
+    {
+      "from": "personne_mara_ellison",
+      "to": "institution_compagnie_conduites",
+      "relation": "Mara est contremaîtresse d’entretien pour la compagnie."
+    },
+    {
+      "from": "personne_jonas_reed",
+      "to": "lieu_depot_des_plans",
+      "relation": "Jonas travaille comme archiviste au dépôt."
+    },
+    {
+      "from": "personne_jonas_reed",
+      "to": "ressource_plans_entretien",
+      "relation": "Son travail lui donne accès aux plans et aux rapports conservés."
+    },
+    {
+      "from": "personne_mara_ellison",
+      "to": "ressource_carnet_mara",
+      "relation": "Mara consigne ses observations dans son carnet privé."
+    },
+    {
+      "from": "personne_mara_ellison",
+      "to": "pratique_ecoute_conduites",
+      "relation": "Elle utilise l’écoute des conduites pour distinguer les anomalies des bruits ordinaires."
+    },
+    {
+      "from": "pratique_ecoute_conduites",
+      "to": "lieu_chambre_des_vannes",
+      "relation": "La pratique peut être employée sur les conduites accessibles de la chambre."
+    },
+    {
+      "from": "pratique_registre_pannes",
+      "to": "ressource_registres_ouvriers",
+      "relation": "Les registres parallèles sont produits par cette pratique."
+    },
+    {
+      "from": "ressource_registres_ouvriers",
+      "to": "lieu_bassin_saint_clement",
+      "relation": "Les notes rassemblent des observations faites dans le quartier et ses installations."
+    },
+    {
+      "from": "institution_bureau_sanitaire",
+      "to": "pratique_inspection_sanitaire",
+      "relation": "Le bureau organise les inspections après les plaintes du quartier."
+    },
+    {
+      "from": "pratique_inspection_sanitaire",
+      "to": "lieu_bassin_saint_clement",
+      "relation": "Les inspections portent sur les conditions sanitaires du quartier."
+    },
+    {
+      "from": "personne_dr_ada_bell",
+      "to": "ressource_temoinages_medicaux",
+      "relation": "Ada produit et conserve les notes médicales."
+    },
+    {
+      "from": "personne_dr_ada_bell",
+      "to": "lieu_bassin_saint_clement",
+      "relation": "Elle soigne des habitants et des ouvriers du quartier."
+    },
+    {
+      "from": "institution_cercle_lanterne",
+      "to": "personne_silas_wren",
+      "relation": "Silas est membre du cercle."
+    },
+    {
+      "from": "personne_silas_wren",
+      "to": "phenomene_voix_conduites",
+      "relation": "Il recueille et compare les récits de voix entendues dans les conduites."
+    },
+    {
+      "from": "phenomene_voix_conduites",
+      "to": "lieu_chambre_des_vannes",
+      "relation": "Certains témoignages situent les voix près des conduites de la chambre."
+    },
+    {
+      "from": "phenomene_horloges_decalees",
+      "to": "lieu_bassin_saint_clement",
+      "relation": "Les décalages rapportés concernent des horloges du quartier."
+    },
+    {
+      "from": "phenomene_horloges_decalees",
+      "to": "lieu_chambre_des_vannes",
+      "relation": "Certains témoignages associent les décalages à des arrêts de vapeur près de la chambre, sans établir de causalité."
+    },
+    {
+      "from": "ressource_telegraphe_local",
+      "to": "institution_compagnie_conduites",
+      "relation": "La ligne transmet les avis de panne et les ordres de service de la compagnie."
+    },
+    {
+      "from": "ressource_charbon",
+      "to": "institution_compagnie_conduites",
+      "relation": "La compagnie dépend du charbon pour alimenter ses installations à vapeur."
+    },
+    {
+      "from": "ressource_charbon",
+      "to": "lieu_chambre_des_vannes",
+      "relation": "Une baisse d’approvisionnement peut réduire la pression des conduites desservant la chambre."
+    },
+    {
+      "from": "lieu_chambre_des_vannes",
+      "to": "lieu_bassin_saint_clement",
+      "relation": "Une panne dans la chambre peut interrompre le service, l’éclairage ou le travail dans le quartier."
+    },
+    {
+      "from": "institution_compagnie_conduites",
+      "to": "ressource_plans_entretien",
+      "relation": "La compagnie contrôle l’accès aux plans, ce qui peut limiter les vérifications indépendantes."
+    },
+    {
+      "from": "personne_mara_ellison",
+      "to": "personne_jonas_reed",
+      "relation": "Mara peut comparer ses observations de terrain aux rapports que Jonas consulte; leur coopération n’est pas garantie."
+    },
+    {
+      "from": "personne_dr_ada_bell",
+      "to": "institution_cercle_lanterne",
+      "relation": "Ada peut transmettre des observations médicales au cercle, tout en restant prudente sur les interprétations."
+    }
+  ],
+  "references": [
+    {
+      "id": "ref_productions_precedentes",
+      "source": "Cadre et règles fournis dans les productions précédentes",
+      "portee": "Londres en 1889, infrastructures urbaines, réseaux souterrains, phénomènes rapportés, incertitude sur leurs causes et principes de jeu."
+    },
+    {
+      "id": "ref_contexte_historique",
+      "source": "Repères historiques généraux sur Londres au XIXe siècle",
+      "portee": "Présence de chemins de fer, télégraphes, éclairage au gaz, assainissement, vapeur, charbon et inégalités sociales. Les lieux, institutions et personnes ajoutés ici sont fictifs."
+    },
+    {
+      "id": "ref_creation_fictionnelle",
+      "source": "Propositions de développement pour l’uchronie",
+      "portee": "Bassin Saint-Clément, organisations locales, personnages, pratiques, ressources et liens causaux proposés comme éléments de décor, non comme faits historiques."
+    }
+  ],
+  "uncertainties": [
+    "Aucune des institutions, personnes ou localités fictives ajoutées n’est imposée comme connaissance préalable des personnages; leur accès dépendra de la fiction et des choix des joueurs.",
+    "Les voix dans les conduites et les décalages d’horloges peuvent avoir des causes techniques, humaines, médicales, occultes ou mêlées. Leur origine n’est pas fixée.",
+    "Les liens entre les arrêts de vapeur, les témoignages et les anomalies sont des pistes de corrélation, pas des causalités établies.",
+    "Les motivations décrites sont des tendances et des intérêts, non des décisions futures : les personnages non joueurs peuvent changer d’avis selon les événements.",
+    "Les plans, registres et notes peuvent être incomplets, erronés, falsifiés ou difficiles d’accès; leur fiabilité doit être évaluée dans le jeu.",
+    "Aucune intrigue, mission, menace unique, alliance obligatoire ni action des personnages joueurs n’est définie."
+  ]
+}

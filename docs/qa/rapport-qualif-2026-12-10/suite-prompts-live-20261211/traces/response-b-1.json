@@ -1,0 +1,126 @@
+{
+  "attributes": {
+    "min": 20,
+    "max": 50,
+    "budget": 140,
+    "items": [
+      {
+        "id": "main",
+        "label": "Dextérité"
+      },
+      {
+        "id": "regard",
+        "label": "Observation"
+      },
+      {
+        "id": "memoire",
+        "label": "Mémoire"
+      },
+      {
+        "id": "lien",
+        "label": "Affiliation"
+      }
+    ]
+  },
+  "talents": {
+    "budget": 40,
+    "cap": 20,
+    "items": [
+      {
+        "id": "developper",
+        "label": "Développement photographique",
+        "parent": "main"
+      },
+      {
+        "id": "coudre",
+        "label": "Réparation textile",
+        "parent": "main"
+      },
+      {
+        "id": "reconnaitre",
+        "label": "Reconnaissance des visages",
+        "parent": "regard"
+      },
+      {
+        "id": "archives",
+        "label": "Lecture documentaire",
+        "parent": "memoire"
+      },
+      {
+        "id": "tenir_promesse",
+        "label": "Tenue d’un engagement",
+        "parent": "lien"
+      },
+      {
+        "id": "interroger",
+        "label": "Entretien",
+        "parent": "lien"
+      }
+    ]
+  },
+  "lists": [
+    {
+      "id": "metier",
+      "label": "Métier",
+      "items": [
+        {
+          "id": "photographe",
+          "label": "Photographe ambulant",
+          "attribute_bonuses": {
+            "main": 5
+          },
+          "talent_bonuses": {
+            "developper": 15
+          },
+          "requires": {}
+        },
+        {
+          "id": "tisserand",
+          "label": "Tisserand",
+          "attribute_bonuses": {
+            "main": 5
+          },
+          "talent_bonuses": {
+            "coudre": 15
+          },
+          "requires": {}
+        },
+        {
+          "id": "facteur",
+          "label": "Facteur de campagne",
+          "attribute_bonuses": {
+            "lien": 5
+          },
+          "talent_bonuses": {
+            "interroger": 15
+          },
+          "requires": {}
+        }
+      ]
+    }
+  ],
+  "dice": {
+    "sides": 100,
+    "min": 5,
+    "max": 95,
+    "critical_floor": 5,
+    "critical_divisor": 5,
+    "critical_failure_from": 96
+  },
+  "resources": [
+    {
+      "id": "continuite",
+      "label": "Continuité autobiographique",
+      "initial": "memoire",
+      "loss": "souvenir personnel transféré"
+    }
+  ],
+  "equipment": [
+    {
+      "id": "plaque",
+      "anchor": "developper",
+      "bonus": 10,
+      "charges": 2
+    }
+  ]
+}

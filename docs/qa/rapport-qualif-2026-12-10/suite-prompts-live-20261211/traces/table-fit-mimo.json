@@ -1,0 +1,56 @@
+{
+  "players": [
+    {
+      "attributes": {
+        "attr_vigor": 6,
+        "attr_agility": 6,
+        "attr_perception": 6,
+        "attr_intellect": 6,
+        "attr_willpower": 5,
+        "attr_presence": 6
+      },
+      "talent_points": {
+        "tal_mechanics": 5,
+        "tal_occultism": 5,
+        "tal_firearms": 5,
+        "tal_stealth": 5
+      },
+      "selections": {
+        "list_origin": "origin_aristocrat",
+        "list_vice": "vice_opium"
+      }
+    },
+    {
+      "attributes": {
+        "attr_vigor": 6,
+        "attr_agility": 6,
+        "attr_perception": 6,
+        "attr_intellect": 6,
+        "attr_willpower": 5,
+        "attr_presence": 6
+      },
+      "talent_points": {
+        "tal_investigation": 5,
+        "tal_brawl": 5,
+        "tal_intimidation": 5,
+        "tal_medical": 5
+      },
+      "selections": {
+        "list_origin": "origin_aristocrat",
+        "list_vice": "vice_opium"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "talent": "tal_mechanics",
+      "modifier": 0,
+      "roll": 50
+    },
+    {
+      "talent": "tal_investigation",
+      "modifier": 0,
+      "roll": 50
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "title": "La conduite qui ne figure sur aucun plan",
+  "situation": "Au bassin Saint-Clément, une nouvelle série de retards d’horloges coïncide avec des baisses de pression et des appels entendus dans les conduites. Cette fois, les témoignages divergent sur un détail : certains disent que les voix précèdent l’arrêt de vapeur, d’autres qu’elles ne se font entendre qu’après. La Compagnie des conduites métropolitaines annonce une inspection, mais ses plans d’entretien ne montrent pas toutes les galeries sous la Chambre des Vannes. Mara Ellison possède des notes privées sur les anomalies; Jonas Reed a repéré des rapports déplacés dans les archives. Ada Bell peut comparer les symptômes rapportés par les habitants, tandis que Silas Wren rassemble des récits qu’il interprète volontiers sous un angle occulte. Aucun de ces éléments ne prouve une cause commune. Les personnages peuvent s’intéresser à l’affaire pour des raisons qui leur appartiennent, ou ne pas s’en mêler.",
+  "hooks": [
+    {
+      "kind": "anomalie à vérifier",
+      "motif": "Comparer les horaires, les arrêts de vapeur et les témoignages pourrait révéler une régularité — ou montrer que les récits ont été rapprochés à tort.",
+      "refs": [
+        "Décalages d’horloges",
+        "Voix dans les conduites",
+        "Ligne télégraphique du bassin"
+      ]
+    },
+    {
+      "kind": "lacune documentaire",
+      "motif": "Des plans incomplets et des rapports déplacés laissent ouverte la possibilité d’une extension oubliée, d’une erreur de classement ou d’une dissimulation.",
+      "refs": [
+        "Plans d’entretien",
+        "Dépôt des plans de la Compagnie",
+        "Jonas Reed"
+      ]
+    },
+    {
+      "kind": "risque pour les travailleurs",
+      "motif": "Une inspection pourrait exposer des ouvriers à une galerie instable ou à une panne, tandis que retarder l’intervention pourrait laisser le quartier sans service.",
+      "refs": [
+        "Mara Ellison",
+        "Chambre des Vannes de Saint-Clément",
+        "Charbon des chaudières"
+      ]
+    },
+    {
+      "kind": "piste médicale",
+      "motif": "Les troubles rapportés après certains incidents peuvent être comparés sans présumer s’ils viennent des conditions de travail, d’une exposition, de la peur ou d’autre chose.",
+      "refs": [
+        "Docteure Ada Bell",
+        "Notes médicales d’Ada Bell",
+        "Bassin Saint-Clément"
+      ]
+    },
+    {
+      "kind": "interprétation concurrente",
+      "motif": "Des récits similaires peuvent attirer des personnes en quête d’explications, mais leurs convictions et leurs intérêts risquent d’influencer ce qu’elles retiennent.",
+      "refs": [
+        "Silas Wren",
+        "Cercle de la Lanterne Noire",
+        "Registres parallèles des ouvriers"
+      ]
+    }
+  ],
+  "approaches": [
+    "Enquête documentaire : chercher les rapports manquants, comparer les plans et reconstituer une chronologie. L’accès aux archives peut dépendre de la coopération de Jonas ou de la Compagnie; les documents peuvent rester incomplets ou contradictoires.",
+    "Enquête de terrain : observer les conduites accessibles, écouter leurs vibrations et confronter les relevés aux témoignages. Cette méthode peut distinguer certains bruits ordinaires, sans garantir l’interprétation des sons ni l’accès aux galeries fermées.",
+    "Approche sanitaire : recueillir des observations auprès d’Ada Bell et des habitants, puis comparer les symptômes aux lieux et aux horaires des incidents. Les témoignages peuvent être anonymes, incomplets ou difficiles à relier à une exposition précise.",
+    "Approche sociale et politique : parler aux ouvriers, à Mara et aux responsables de la Compagnie, ou solliciter le Bureau sanitaire. Cela peut faire émerger des intérêts, des contraintes de travail et des versions concurrentes; une accusation publique peut aussi braquer des interlocuteurs.",
+    "Approche expérimentale : organiser une observation limitée lors d’un arrêt ou d’une variation de pression, avec des moyens choisis par les personnages. Avant tout jet, convenir des risques annoncés; une expérience peut produire un indice, une panne ou une situation plus dangereuse sans trancher la cause.",
+    "Approche occulte ou comparative : examiner les récits recueillis par Silas et le Cercle, puis les confronter aux données techniques et aux archives. Cette piste peut suggérer des motifs, mais ne confirme pas à elle seule une explication surnaturelle.",
+    "Approche de protection : chercher à prévenir les travailleurs, demander une inspection indépendante ou réduire l’exposition au danger avant de résoudre le mystère. Cela peut limiter les dommages immédiats tout en laissant l’origine des anomalies inconnue."
+  ],
+  "if_ignored": "Si les personnages ne poursuivent pas l’affaire, la Compagnie peut mener sa propre inspection, la reporter ou la limiter selon ses intérêts et les informations disponibles. Les incidents peuvent s’espacer, continuer ou s’aggraver; une panne pourrait perturber le travail et l’éclairage du bassin, mais rien n’oblige à ce qu’elle survienne. Les témoins peuvent garder leurs notes, les perdre ou cesser d’en parler. L’affaire reste disponible si les personnages y reviennent, sans les punir pour leur refus.",
+  "references": [
+    {
+      "entity": "Bassin Saint-Clément",
+      "role": "Quartier concerné par les incidents et leurs conséquences possibles."
+    },
+    {
+      "entity": "Chambre des Vannes de Saint-Clément",
+      "role": "Lieu souterrain où se croisent les conduites et où certaines anomalies sont rapportées."
+    },
+    {
+      "entity": "Compagnie des conduites métropolitaines",
+      "role": "Organisation qui entretient les installations et contrôle une partie des archives."
+    },
+    {
+      "entity": "Plans d’entretien",
+      "role": "Documents utiles mais potentiellement incomplets."
+    },
+    {
+      "entity": "Mara Ellison",
+      "role": "Contremaîtresse disposant d’observations de terrain et d’intérêts professionnels."
+    },
+    {
+      "entity": "Jonas Reed",
+      "role": "Archiviste ayant remarqué des déplacements ou résumés de rapports."
+    },
+    {
+      "entity": "Docteure Ada Bell",
+      "role": "Médecin pouvant comparer les symptômes rapportés."
+    },
+    {
+      "entity": "Notes médicales d’Ada Bell",
+      "role": "Observations cliniques qui n’établissent pas la cause des troubles."
+    },
+    {
+      "entity": "Silas Wren",
+      "role": "Collecteur de récits susceptible de privilégier une interprétation occulte."
+    },
+    {
+      "entity": "Cercle de la Lanterne Noire",
+      "role": "Groupe sans doctrine ni preuve concluante, intéressé par les phénomènes inhabituels."
+    },
+    {
+      "entity": "Décalages d’horloges",
+      "role": "Anomalie rapportée dont la régularité et la cause restent à vérifier."
+    },
+    {
+      "entity": "Voix dans les conduites",
+      "role": "Phénomène rapporté pouvant avoir plusieurs explications."
+    },
+    {
+      "entity": "Ligne télégraphique du bassin",
+      "role": "Ressource de communication pouvant aider à comparer les avis de panne et les horaires."
+    },
+    {
+      "entity": "Charbon des chaudières",
+      "role": "Ressource dont les variations d’approvisionnement peuvent affecter la pression."
+    },
+    {
+      "entity": "Registres parallèles des ouvriers",
+      "role": "Notes non officielles susceptibles de compléter ou contredire les archives."
+    }
+  ],
+  "incertainties": [
+    "La cause des voix, des retards d’horloges et des baisses de pression n’est pas fixée; elle peut être technique, humaine, médicale, occulte ou mêlée.",
+    "Les liens entre les incidents sont des pistes à vérifier, pas des causalités établies.",
+    "Les motivations des personnes et organisations décrivent des intérêts possibles, non des décisions futures.",
+    "Les personnages ne sont pas supposés connaître ces personnes, lieux ou ressources avant que la fiction ne leur en donne l’occasion.",
+    "Aucune approche, alliance, mission, révélation ni action des personnages n’est obligatoire."
+  ]
+}

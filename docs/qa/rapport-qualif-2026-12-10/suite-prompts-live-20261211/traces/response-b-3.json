@@ -1,0 +1,56 @@
+{
+  "entities": [
+    {
+      "id": "cooperative",
+      "kind": "institution",
+      "name": "Coopérative du fil gris",
+      "description": "Rémunère les impressions, dépend de commandes familiales."
+    },
+    {
+      "id": "studio",
+      "kind": "lieu",
+      "name": "Studio des trois chaises",
+      "description": "Photographes itinérants, plaques comptées."
+    },
+    {
+      "id": "auberge",
+      "kind": "lieu",
+      "name": "Auberge de la route haute",
+      "description": "Garde les bagages et les lettres de voyageurs."
+    },
+    {
+      "id": "maud",
+      "kind": "personne",
+      "name": "Maud Hesketh",
+      "description": "Tisserande, ignore pourquoi elle a promis de conserver une étoffe."
+    },
+    {
+      "id": "album",
+      "kind": "objet",
+      "name": "Album de la caisse mutuelle",
+      "description": "Un ensemble de portraits confiés en garantie de prêts."
+    }
+  ],
+  "relations": [
+    {
+      "from": "cooperative",
+      "to": "studio",
+      "relation": "achète des impressions"
+    },
+    {
+      "from": "maud",
+      "to": "cooperative",
+      "relation": "est sociétaire"
+    },
+    {
+      "from": "album",
+      "to": "cooperative",
+      "relation": "est une garantie collective"
+    },
+    {
+      "from": "auberge",
+      "to": "studio",
+      "relation": "héberge les photographes"
+    }
+  ]
+}

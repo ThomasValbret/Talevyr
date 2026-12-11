@@ -1,0 +1,48 @@
+{
+  "players": [
+    {
+      "attributes": {
+        "force": 3,
+        "adresse": 3,
+        "esprit": 3,
+        "sang_froid": 3
+      },
+      "talent_points": {
+        "mecanique": 3,
+        "enquete": 3,
+        "medecine": 2
+      },
+      "selections": {
+        "formation": "atelier"
+      }
+    },
+    {
+      "attributes": {
+        "force": 3,
+        "adresse": 3,
+        "esprit": 3,
+        "sang_froid": 3
+      },
+      "talent_points": {
+        "occultisme": 3,
+        "volonte": 3,
+        "corps_a_corps": 2
+      },
+      "selections": {
+        "formation": "atelier"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "talent": "mecanique",
+      "modifier": 0,
+      "roll": 50
+    },
+    {
+      "talent": "occultisme",
+      "modifier": 0,
+      "roll": 50
+    }
+  ]
+}

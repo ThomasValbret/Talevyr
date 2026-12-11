@@ -1,0 +1,74 @@
+```json
+{
+  "meta": {
+    "variation_seed": "3451533600432239057",
+    "cadre": "Terre uchronique, 1889, steampunk, horreur, 2 joueurs",
+    "de": "MJ propositions — aucune décision tranchée pour les joueurs"
+  },
+  "singularite_centrale": {
+    "id": "la_bouillie",
+    "proposition": "Depuis 1843, une substance surnaturelle — dite « la Bouillie » — monte des profondeurs dans les puits de mine, chaudières et tunnels. Elle se comprime comme de la vapeur, mais elle rêve. Toute machine qui la chauffe trop devient oraculaire, puis hostile.",
+    "statut": "FICTION (uchronie)",
+    "incertitudes": ["Nature exacte (entité, mineral, parasite) laissée au choix des joueurs", "Date d'apparition modifiable"]
+  },
+  "separation_histoire": {
+    "faits_historiques_reels": [
+      "1889 : Exposition universelle de Paris, tour Eiffel en construction",
+      "Révoltes ouvrières, syndicalisme naissant, Second Reich depuis 1871",
+      "Essor des chemins de fer, torpilles, dynamite Nobel (1867)",
+      "Spiritisme de salon en vogue fin-de-siècle"
+    ],
+    "points_uchroniques_fictifs": [
+      "1789 : la Révolution française a échoué — la monarchie survit sous régence machines",
+      "1821 : brevet de la chaudière « à double fond » de l'ingénieur fictif Armand Vasque",
+      "1843 : premiers rapports de « bouillie » dans les mines du Nord (fictif)",
+      "1856 : création de l'« Inspection des Choses Non Répertoriées » (fictif)"
+    ],
+    "incertitude": "Le joueur peut remplacer le point de divergence (1789) par un autre ; tout ce qui touche la Bouillie est fiction assumée."
+  },
+  "consequences": {
+    "sociales": [
+      "Caste des stokers-exorcistes : métiers du feu sacrés et maudits, surnuméraires mais indispensables",
+      "Loges anonymes prêtent le charbon à intérêt ; la dette se paie en heures de four",
+      "Les prothèses à vapeur marquent le corps : ouvrier amendé = ouvrier soumis à l'usine"
+    ],
+    "techniques": [
+      "Manomètres hantés : les instruments de mesure donnent parfois des réponses vraies mais non posées",
+      "Charbon « trait » (contaminé) : +rendement, +risque d'éveil — tension matérielle centrale",
+      "Dirigeables à chaudière scellée : seules machines réputées sûres, monopoly des compagnies"
+    ],
+    "materielles": [
+      "Radeaux blindés sur fleuves et canaux : les souterrains et profondeurs sont abandonnés",
+      "Lampes anti-brouillard à huile minérale : l'air des villes est irrespirable la nuit",
+      "Rareté : stères de bois sain à prix d'or dans les zones industrielles"
+    ],
+    "culturelles": [
+      "Horreur de la profondeur : on ne creuse plus, l'architecture s'élève (villes échafaudées)",
+      "Liturgie de la vapeur : gestes de chaudronnerie devenus rites, cryptolectes d'usine interdits mais vivaces",
+      "Salons fin-de-siècle : le spiritisme est une industrie légale, réglementée par brevets"
+    ]
+  },
+  "incarnations_suggerees": {
+    "reference_regle": "lists: origine, tare, role (exactement un item chacun)",
+    "proposition_joueur_1": "Stoker + Cage thoracique d'airain + Guetteur des brumes : corps-ampli, terreur de surface",
+    "proposition_joueur_2": "Médium des salons + Oniriste + Artificier : passerelle entre salons et machines",
+    "incertitude": "Les origines, tares, rôles et répartition d'attributs (budget 20) appartiennent aux joueurs ; ces combinaisons ne sont que des exemples non imposés."
+  },
+  "options_optionnelles_actives": {
+    "reference_regle": "optional_propositions",
+    "recommandees_par_le_MJ": ["escalade_terreur", "charbon_compte", "aides"],
+    "laisses_au_vote": ["scenes (3 scènes Découverte/Remontée/Chambre noire)"],
+    "incertitude": "Vote des joueurs requis avant la première scene ; aucune intrigue imposée."
+  },
+  "des_des": {
+    "reference_regle": "dice: D100, min 5, max 95, échec critique ≥ 96, critique_plancher 5 (diviseur 5)",
+    "note": "Aucun ajustement proposé ; les seuils restent tels que définis."
+  },
+  "questions_au_joueur": [
+    "Confirmer le point de divergence historique (1789) ou en choisir un autre ?",
+    "Valider « la Bouillie » comme singularité unique, ou préférer plusieurs singularités locales ?",
+    "Choix des options optionnelles actives ?",
+    "Origines, tares, rôles et répartition d'attributs/talents de chaque joueur ?"
+  ]
+}
+```

@@ -1,0 +1,158 @@
+{
+  "attributes": {
+    "min": 1,
+    "max": 5,
+    "budget": 12,
+    "items": [
+      {"id": "force", "label": "Force"},
+      {"id": "adresse", "label": "Adresse"},
+      {"id": "esprit", "label": "Esprit"},
+      {"id": "sang_froid", "label": "Sang-froid"}
+    ]
+  },
+  "talents": {
+    "budget": 8,
+    "cap": 3,
+    "items": [
+      {"id": "mecanique", "label": "Mécanique", "parent": "esprit"},
+      {"id": "enquete", "label": "Enquête", "parent": "esprit"},
+      {"id": "medecine", "label": "Médecine", "parent": "esprit"},
+      {"id": "discretion", "label": "Discrétion", "parent": "adresse"},
+      {"id": "tir", "label": "Tir", "parent": "adresse"},
+      {"id": "corps_a_corps", "label": "Corps à corps", "parent": "force"},
+      {"id": "volonte", "label": "Volonté", "parent": "sang_froid"},
+      {"id": "occultisme", "label": "Occultisme", "parent": "sang_froid"}
+    ]
+  },
+  "lists": [
+    {
+      "id": "formation",
+      "label": "Formation",
+      "items": [
+        {
+          "id": "atelier",
+          "label": "Atelier et machines",
+          "attribute_bonuses": {"esprit": 1},
+          "talent_bonuses": {"mecanique": 1},
+          "requires": {}
+        },
+        {
+          "id": "terrain",
+          "label": "Terrain et filature",
+          "attribute_bonuses": {"adresse": 1},
+          "talent_bonuses": {"discretion": 1},
+          "requires": {}
+        },
+        {
+          "id": "soins",
+          "label": "Soins et anatomie",
+          "attribute_bonuses": {"esprit": 1},
+          "talent_bonuses": {"medecine": 1},
+          "requires": {}
+        },
+        {
+          "id": "archives",
+          "label": "Archives et témoignages",
+          "attribute_bonuses": {"sang_froid": 1},
+          "talent_bonuses": {"enquete": 1},
+          "requires": {}
+        }
+      ]
+    }
+  ],
+  "dice": {
+    "sides": 100,
+    "min": 5,
+    "max": 95,
+    "critical_floor": 5,
+    "critical_divisor": 5,
+    "critical_failure_from": 96
+  },
+  "resources": [
+    {
+      "id": "blessures",
+      "label": "Blessures",
+      "min": 0,
+      "max": 4,
+      "start": 0,
+      "rule": "À 4, le personnage est hors d'action. Une blessure peut aussi imposer un désavantage fictionnel."
+    },
+    {
+      "id": "terreur",
+      "label": "Terreur",
+      "min": 0,
+      "max": 6,
+      "start": 0,
+      "rule": "À 6, le personnage cède à une réaction immédiate de peur, puis la Terreur retombe à 4."
+    },
+    {
+      "id": "pression",
+      "label": "Pression",
+      "min": 0,
+      "max": 6,
+      "start": 0,
+      "rule": "Jauge commune. À 6, une complication majeure survient et la Pression retombe à 3."
+    }
+  ],
+  "equipment": [
+    {
+      "id": "trousse_outils",
+      "label": "Trousse d’outils",
+      "rule": "Permet les réparations ordinaires; peut justifier un bonus circonstanciel décidé par le meneur."
+    },
+    {
+      "id": "lanterne",
+      "label": "Lanterne à huile",
+      "rule": "Éclaire une zone proche; la lumière peut révéler ou attirer l’attention."
+    },
+    {
+      "id": "revolver",
+      "label": "Revolver à six coups",
+      "rule": "Arme bruyante; les munitions et les conséquences sont suivies dans la fiction."
+    },
+    {
+      "id": "carnet",
+      "label": "Carnet et crayon",
+      "rule": "Permet de conserver des indices, croquis et témoignages."
+    }
+  ],
+  "proposals": {
+    "universelles": [
+      "Les joueurs décrivent les intentions et les méthodes de leurs personnages; le meneur décrit le monde, les réactions et les conséquences.",
+      "Ne lancez les dés que si l’action est incertaine et que son résultat importe. Une action impossible échoue sans jet; une action sans enjeu réussit sans jet.",
+      "Avant un jet, convenez de l’attribut, du talent éventuel, de la difficulté et des conséquences possibles. Si aucun talent ne convient, utilisez seulement l’attribut.",
+      "Les joueurs choisissent les actions de leurs personnages. Le meneur ne choisit pas à leur place."
+    ],
+    "creation": [
+      "Répartir le budget d’attributs entre les quatre attributs, chacun de 1 à 5.",
+      "Répartir le budget de talents entre les talents; chaque talent va de 0 à cap.",
+      "Sélectionner exactement un item de la liste Formation. Appliquer ses bonus dans l’ordre déclaré, après la répartition initiale. Les bonus ne peuvent dépasser le maximum d’un attribut ni le cap d’un talent; les points excédentaires sont perdus.",
+      "Les prérequis d’un item de liste sont vérifiés sur les valeurs avant application de ses bonus. Aucun item de la liste actuelle n’a de prérequis."
+    ],
+    "resolution_d100": [
+      "Calculer la cible: attribut × 10 + talent × 5, si un talent s’applique, puis ajouter ou soustraire les modificateurs convenus.",
+      "Limiter la cible à 5–95. Difficulté proposée: facile +20, ordinaire +0, difficile −20, extrême −40.",
+      "Lancer un D100. Un résultat inférieur ou égal à la cible réussit; un résultat supérieur échoue. Un résultat de 96 à 100 est toujours un échec critique.",
+      "Un résultat réussi de 01 à 05 est une réussite critique. Un résultat échoué de 96 à 100 est un échec critique. Les autres résultats sont ordinaires.",
+      "Sur une réussite, le personnage obtient l’effet annoncé. Sur un échec, l’action échoue ou réussit avec un coût, selon l’enjeu annoncé avant le jet. Un critique accentue l’effet ou le coût sans annuler les choix du joueur."
+    ],
+    "relations": [
+      "Les personnages peuvent définir entre eux des liens, dettes, méfiances ou promesses. Ces relations sont descriptives et n’accordent aucun bonus automatique.",
+      "Une relation peut justifier un modificateur circonstanciel si elle change concrètement les chances ou les enjeux; convenez-en avant le jet."
+    ],
+    "jauges": [
+      "Blessures, Terreur et Pression sont des propositions de suivi adaptées à l’horreur. Le meneur annonce avant un jet toute hausse possible et sa cause.",
+      "Une menace ou une découverte inquiétante peut augmenter la Terreur; un délai, un bruit ou une complication peut augmenter la Pression. Les joueurs peuvent proposer des moyens fictionnels de réduire ces jauges."
+    ],
+    "objets": [
+      "L’équipement listé est une proposition de départ, pas un choix imposé. Les joueurs décident de ce que leurs personnages possèdent.",
+      "Un objet permet une action seulement si son usage est plausible dans la fiction. Les objets n’accordent pas de bonus chiffré automatique dans le contrat minimal."
+    ],
+    "options_non_incluses_dans_le_contrat_minimal": [
+      "Désavantage ou avantage par jets multiples.",
+      "Progression, expérience, récupération détaillée et règles de combat.",
+      "Bonus chiffrés d’équipement, règles de munitions et effets précis des critiques.",
+      "Ces éléments nécessitent un accord explicite avant d’être ajoutés."
+    ]
+  }
+}

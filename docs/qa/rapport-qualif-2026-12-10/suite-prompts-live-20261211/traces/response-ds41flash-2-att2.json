@@ -1,0 +1,88 @@
+{
+  "monde": {
+    "titre": "Les Engrenages du Voile — Uchronie 1889",
+    "statut": "fiction uchronique cohérente, non historique",
+    "faits_historiques_reels_utilises_comme_ancrage": [
+      "Existence de la révolution industrielle et de la vapeur en 1889",
+      "Existence de grandes villes européennes industrialisées (Londres, Paris, Manchester, etc.)",
+      "Existence de la police moderne, des salons spirites, du télégraphe, des chemins de fer",
+      "Existence de théories occultistes et spirites populaires à la fin du XIXe siècle",
+      "Existence de tensions sociales entre ouvriers, bourgeoisie industrielle et institutions"
+    ],
+    "faits_fictifs_du_monde": [
+      "Le Voile : une réalité occulte mesurable, découverte vers 1860, qui sépare le monde matériel d'une couche immatérielle peuplée d'entités",
+      "La vapeur imprégnée de fer froid : technologie fictive permettant de stabiliser localement le Voile",
+      "Les Engrenages du Voile : appareils mécaniques fictifs capables de détecter, mesurer ou contenir les manifestations occultes",
+      "L'Exposition au Voile : ressource fictive mesurant la corruption occulte progressive",
+      "Les médiums de salon : profession fictive reconnue et régulée dans certaines villes",
+      "Les quartiers du Voile : zones urbaines fictives où le Voile est plus fin et où l'horreur se manifeste"
+    ],
+    "cadre_singularites": [
+      "Singularité 1 : le Voile est réel, mesurable et dangereux",
+      "Singularité 2 : la technologie steampunk (vapeur, fer froid, engrenages) interagit avec le Voile",
+      "Singularité 3 : l'horreur est une conséquence matérielle et psychique du Voile, non une simple superstition",
+      "Singularité 4 : la société de 1889 s'est adaptée à ces découvertes sans perdre son cadre victorien"
+    ]
+  },
+  "consequences": {
+    "sociales": [
+      "Création de professions régulées : médiums certifiés, inspecteurs du Voile, ingénieurs en fer froid",
+      "Hiérarchie sociale renforcée : les quartiers proches du Voile sont habités par les classes populaires, les élites vivant dans des zones stabilisées",
+      "Tensions entre autorités religieuses et institutions occultes laïques",
+      "Stigmatisation des personnes sensibles au Voile, parfois internées ou exploitées",
+      "Développement de sociétés secrètes et de confréries ouvrières de protection"
+    ],
+    "techniques": [
+      "Développement d'appareils à vapeur munis de composants en fer froid pour stabiliser le Voile",
+      "Réseaux de télégraphe du Voile pour signaler les manifestations",
+      "Armurerie spécialisée : revolvers à vapeur chargés de projectiles en fer froid",
+      "Médecine de fortune intégrant des protocoles de désenvoilement",
+      "Architecture urbaine avec des « ancres de fer » dans les fondations des bâtiments publics"
+    ],
+    "materielles": [
+      "Le fer froid devient une ressource stratégique et coûteuse",
+      "Les lanternes à huile sont parfois remplacées par des lanternes à fer froid pour les zones à Voile fin",
+      "Les carnet de notes et archives du Voile sont des objets de savoir précieux",
+      "Les amulettes de fer froid sont des protections courantes mais coûteuses",
+      "Les zones à fort Voile sont matériellement dégradées : bâtiments fissurés, végétation étrange, air lourd"
+    ],
+    "culturelles": [
+      "Le spiritisme devient une pratique de masse encadrée par des lois",
+      "La littérature populaire mêle horreur et engrenages : récits de « mécaniciens de l'occulte »",
+      "Les salons spirites sont des lieux de sociabilité et de pouvoir",
+      "Les chansons ouvrières évoquent le Voile comme une menace quotidienne",
+      "Les écoles enseignent des rudiments de protection contre le Voile"
+    ]
+  },
+  "horreur": {
+    "sources": [
+      "Manifestations du Voile : entités, distortions, échos",
+      "Corruption occulte progressive (Exposition au Voile)",
+      "Choc mental face à l'incompréhensible",
+      "Exploitation humaine des sensibles au Voile",
+      "Technologies mal maîtrisées qui percent le Voile"
+    ],
+    "ton": "horreur victorienne steampunk : lente, matérielle, psychique, jamais gratuite"
+  },
+  "references_aux_productions_precedentes": {
+    "regles_utilisees": [
+      "Attributs : Corps, Nerfs, Esprit, Mécanique, Occultisme, Social",
+      "Talents : Bricoleur, Sang-froid, Lettré, Ritualiste, Baratineur, Escalade, Médecine de fortune, Armurerie",
+      "Ressources : Vie, Sang-froid, Exposition au Voile, Argent",
+      "Équipement : Revolver à vapeur, Clef mécanique universelle, Lanterne à huile, Carnet de notes, Amulette de fer froid, Trousse médicale",
+      "Résolution D100 avec seuil = attribut + talent + modificateurs",
+      "Critiques : <=5 réussite critique, >=96 échec critique",
+      "Propositions optionnelles non activées par défaut"
+    ],
+    "coherence": "Le monde proposé respecte les choix explicites : 2 joueurs, D100, Terre uchronique fictive, steampunk, 1889, horreur. Aucune intrigue n'est imposée. Aucune décision de joueur n'est prise."
+  },
+  "incertitudes": [
+    "Le degré exact de diffusion du Voile dans le monde (local, national, mondial) n'est pas fixé par les règles : proposition laissée ouverte",
+    "L'origine du Voile (naturelle, accidentelle, divine) n'est pas définie : laissée à la table",
+    "Le niveau de contrôle des autorités sur le Voile varie selon les villes : non précisé",
+    "La légalité des pratiques occultes n'est pas tranchée : proposition de régulation, mais non imposée",
+    "L'impact démographique du Voile n'est pas chiffré : laissé à l'appréciation",
+    "Les relations entre le Voile et les religions établies ne sont pas détaillées : proposition de tension, non dogme"
+  ],
+  "note_final": "Ce monde est une proposition cohérente et ouverte. Aucun scénario n'est imposé. Les faits historiques réels sont distingués des faits fictifs. Les mécanismes optionnels des productions précédentes ne sont pas activés par défaut."
+}

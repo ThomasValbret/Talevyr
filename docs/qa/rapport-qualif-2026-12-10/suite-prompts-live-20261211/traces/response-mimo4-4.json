@@ -1,0 +1,36 @@
+```json
+{
+  "adventure": {
+    "proposals": [
+      {
+        "id": "adv_situation",
+        "label": "Situation : Le Silence de la Chaudière 7",
+        "description": "La 'Chaudière 7', une raffinerie d'Éther isolée sur la Tamise, a cessé toute communication depuis 48 heures. Les signaux de fumée ont disparu, les automates de garde ne répondent plus, et une brume noire et irisée s'est formée autour de la structure, bloquant l'accès aux navires. La Compagnie de la Chaudière a envoyé un télégramme urgent pour une 'consultation externe', offrant une prime considérable en Éther purifié. Cependant, les rumeurs dans les bas-fonds parlent de 'chants mécaniques' provenant de la raffinerie et de 'Souffleurs' qui ont fui en hurlant que 'la machine a ouvert les yeux'. Les deux personnages sont contactés séparément (ou ensemble, selon leur lien) pour investiguer cette anomalie industrielle qui sent l'horreur.",
+        "references": ["loc_london_ether_docks", "res_ether_charbon_vivant", "world_setting", "pers_lady_eleanor_vane"],
+        "uncertainties": ["La cause de l'arrêt (panne, sabotage, réveil des Architectes) est indéterminée.", "Le nombre de survivants dans la raffinerie est inconnu.", "La nature exacte de la 'brume noire' (gaz toxique vs manifestation occulte) est à découvrir."]
+      },
+      {
+        "id": "adv_possibilities",
+        "label": "Possibilités de Jeu : Trois Portes vers l'Abîme",
+        "description": "Les joueurs disposent de plusieurs leviers d'action non exclusifs. 1) **L'Approche Technique** : Utiliser la Mécanique pour réparer les automates de garde ou forcer les portes blindées, risquant des explosions de vapeur (prop_steam_crit). 2) **L'Approche Occulte** : Utiliser les Lunettes Spectrales pour voir à travers la brume et l'Occultisme pour interpréter les 'chants mécaniques', risquant la Corruption Occulte. 3) **L'Approche Sociale** : Interroger les 'Souffleurs' fuyards ou Jack 'Le Graisseur' pour obtenir des plans cachés de la raffinerie, risquant la trahison ou l'intervention de la police. Chaque approche ouvre des chemins différents vers le cœur de la Chaudière 7.",
+        "references": ["tal_mechanics", "prac_spectral_goggles_usage", "rel_jack_network", "prop_steam_crit", "res_corruption"],
+        "uncertainties": ["L'efficacité des automates réparés est incertaine.", "La fiabilité des informations de Jack dépend de la négociation.", "L'interaction entre les approches (ex: technique + occulte) peut créer des synergies ou des catastrophes."]
+      },
+      {
+        "id": "adv_approaches",
+        "label": "Approches Distinctes : Le Choix du Poison",
+        "description": "Trois voies réellement distinctes pour aborder la Chaudière 7, chacune avec ses risques et récompenses. **A) L'Assaut Direct (Vigueur/Bagarre)** : Entrer par la force via les quais, combattre les 'Éteints' devenus fous et les automates déréglés. Gain : Rapidité, contrôle physique. Risque : Blessures, bruit attirant les entités. **B) L'Infiltration Furtive (Agilité/Discrétion)** : Naviguer dans les égouts ou les conduits de vapeur pour atteindre la salle des machines sans être détecté. Gain : Discrétion, accès aux secrets. Risque : Pièges mécaniques, claustrophobie (prop_madness_table). **C) La Manipulation (Présence/Intimidation)** : Se faire passer pour des inspecteurs de la Compagnie ou des membres de l'Ordre pour obtenir la coopération des survivants ou des gardes. Gain : Information, alliés temporaires. Risque : Découverte du mensonge, paranoïa.",
+        "references": ["origin_soldier", "tal_stealth", "tal_intimidation", "prop_madness_table", "inst_order_of_the_cog"],
+        "uncertainties": ["La présence de survivants coopératifs est incertaine.", "L'efficacité du déguisement dépend de la crédibilité des joueurs.", "Les approches peuvent être combinées mais augmentent la complexité et le risque de détection."]
+      },
+      {
+        "id": "adv_refusal",
+        "label": "Refus : Le Prix de l'Inaction",
+        "description": "Si les joueurs refusent la mission ou quittent les lieux, le monde continue de tourner, mais avec des conséquences. **Conséquence A** : La Chaudière 7 explose trois jours plus tard, libérant une vague de vapeurs psychotropes qui rend fous des centaines de personnes dans les quartiers ouvriers. La Compagnie blâme les 'Souffleurs' et durcit la répression. **Conséquence B** : L'Ordre du Mécanisme Sacré récupère les restes de la raffinerie et active un 'Nœud de Résonance', augmentant la Corruption Occulte globale (res_corruption +2 pour tous les futurs personnages). **Conséquence C** : Lady Eleanor Vane considère les joueurs comme des lâches ou des traîtres et les fait surveiller, voire éliminer, par ses agents. Le refus n'est pas une fin, mais un changement de terrain de jeu vers des enjeux plus personnels et dangereux.",
+        "references": ["social_consequences", "inst_order_of_the_cog", "pers_lady_eleanor_vane", "res_corruption"],
+        "uncertainties": ["Le timing de l'explosion est approximatif.", "La réaction de l'Ordre peut être immédiate ou différée.", "La vengeance de Lady Eleanor peut prendre plusieurs formes (économique, physique, occulte)."]
+      }
+    ]
+  }
+}
+```
