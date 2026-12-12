@@ -31,6 +31,31 @@ def update_session_workspace_state(session_id: str, workspace_state: str | None)
     return dict(row) if row else None
 
 
+def update_idle_session_snapshot(
+    session_id: str, workspace_state: str, *, expected_workspace_state: str | None,
+    expected_revision: int,
+) -> bool:
+    """Commit a read-side refresh only while its exact idle snapshot is current.
+
+    A provider stream can publish an intermediate workspace without changing
+    the authority revision. Checking the revision alone is insufficient.
+    Read-side work must never overwrite that stream or a completed command.
+    """
+    conn = get_db()
+    try:
+        cur = conn.execute(
+            """UPDATE sessions SET workspace_state = ?
+               WHERE id = ? AND revision = ?
+                 AND COALESCE(active_command_id, '') = ''
+                 AND workspace_state IS ?""",
+            (workspace_state, session_id, expected_revision, expected_workspace_state),
+        )
+        conn.commit()
+        return cur.rowcount == 1
+    finally:
+        conn.close()
+
+
 def list_sessions() -> list[dict]:
     conn = get_db()
     rows = conn.execute(

@@ -11874,16 +11874,28 @@ def _auto_text_for_actor(state: dict[str, Any], actor: dict[str, Any]) -> str:
     return fallback
 
 @session_guard
-def get_game_session(session_id: str) -> dict[str, Any]:
+def get_game_session(session_id: str, *, _projection_only: bool = False) -> dict[str, Any]:
     session = _sessions_api().get_session(session_id)
     if not session:
         raise KeyError(session_id)
     project = _projects_api().get_project(session['project_id'])
     if not project:
         raise KeyError(session_id)
-    state = _load_session_state(session_id)
+    # Read the workspace and authority from the same SQL row. Two independent
+    # reads could combine different revisions during an in-flight command.
+    state = _decode_session_workspace_state(session)
     if not isinstance(state, dict):
         raise KeyError(session_id)
+    from branch_demo.provider_effect_runtime import active_provider_effect_context
+    command = active_provider_effect_context()
+    active_id = str(session.get('active_command_id') or '')
+    owns_command = bool(active_id and command and command.session_id == session_id
+                        and command.command_id == active_id)
+    may_advance = not _projection_only and (not active_id or owns_command)
+    # Legacy local preparation may persist its own checkpoints, whereas beta
+    # preparation is driven by an explicitly admitted command.
+    local_preparation = (not (state.get('meta') or {}).get('betaContext')
+                         and (state.get('lobby') or {}).get('phase') != 'in_play')
     _ensure_runtime_projection(state)
     changed = repair_unassigned_seats(state)
     temporal_missing = not isinstance(state.get('canonicalTimeline'), dict)
@@ -11906,12 +11918,22 @@ def get_game_session(session_id: str) -> dict[str, Any]:
     after_development_seq = int((state.get('canonicalTimeline') or {}).get('nextSeq') or 1)
     if temporal_missing or consequence_missing or generation_cost_missing or development_missing or evolution_missing or ludic_quality_missing or scene_opportunity_missing or world_continuity_missing or before_development_seq != after_development_seq:
         changed = True
-    if _tick_async_preparation_state(state):
-        changed = True
-    if _tick_turn_compute_pipeline(state, reason='session_read'):
-        changed = True
-    if changed:
-        _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+    if may_advance:
+        if _tick_async_preparation_state(state):
+            changed = True
+        if _tick_turn_compute_pipeline(state, reason='session_read'):
+            changed = True
+        if changed:
+            if owns_command or local_preparation:
+                _sessions_api().update_session_workspace_state(session_id, json.dumps(state))
+            elif not _sessions_api().update_idle_session_snapshot(
+                session_id, json.dumps(state),
+                expected_workspace_state=session.get('workspace_state'),
+                expected_revision=int(session.get('revision') or 0),
+            ):
+                # A command or another writer won. Never publish the rejected
+                # projection as the current state; return a fresh read-only view.
+                return get_game_session(session_id, _projection_only=True)
     lobby = state.get('lobby') if isinstance(state.get('lobby'), dict) else {}
     revision = int(session.get('revision') or 0)
     return {
@@ -16060,7 +16082,10 @@ def submit_reaction(session_id: str, payload: dict[str, Any], *, resolved_roll: 
 
 
 def _load_session_state(session_id: str) -> dict[str, Any] | None:
-    session = _sessions_api().get_session(session_id)
+    return _decode_session_workspace_state(_sessions_api().get_session(session_id))
+
+
+def _decode_session_workspace_state(session: dict[str, Any] | None) -> dict[str, Any] | None:
     raw = session.get('workspace_state') if session else None
     if not raw:
         return None

@@ -431,3 +431,96 @@ def test_generated_authoring_discards_preview_frame_but_preserves_author_choices
     assert result['campaignFrame']['accepted']['locations'] == payload['campaignFrame']['accepted']['locations']
     assert payload == before
     assert authoring_request({'config': {'scenarioMode': 'library'}}, payload) == payload
+
+
+def test_idle_refresh_cannot_overwrite_a_committed_reply(tmp_path, monkeypatch):
+    """Deterministic interleaving: the read finishes after the command writes."""
+    _fresh_client(tmp_path)
+    from branch_demo import engine
+    from db import sessions
+    from db.database import get_db
+    monkeypatch.setattr(engine, 'start_async_preparation_worker', lambda *_: None)
+    sid = engine.create_game_session({
+        'campaignName': 'Snapshot race 96', 'humanPlayers': 1, 'aiPlayers': 0,
+        'gmMode': 'human_gm', 'stagedLaunch': False, 'language': 'fr',
+        'provider': 'ollama', 'model': '', 'seed': 96,
+    })['sessionId']
+    state = engine._load_session_state(sid)
+    state.setdefault('lobby', {})['phase'] = 'in_play'
+    sessions.update_session_workspace_state(sid, json.dumps(state))
+    marker = 'Réponse du MJ enregistrée pendant la lecture.'
+    ticked = []
+
+    def concurrent_commit(old, *, reason):
+        assert reason == 'session_read'
+        ticked.append(reason)
+        fresh = deepcopy(old)
+        fresh['history'].append(engine._history_event('gm', 'MJ', marker))
+        sessions.update_session_workspace_state(sid, json.dumps(fresh))
+        conn = get_db()
+        try:
+            conn.execute('UPDATE sessions SET revision = revision + 1 WHERE id = ?', (sid,))
+            conn.commit()
+        finally:
+            conn.close()
+        # The reader still holds the pre-command snapshot and wants to save it.
+        old['staleReadMarker'] = True
+        return True
+
+    monkeypatch.setattr(engine, '_tick_async_preparation_state', lambda *_: False)
+    monkeypatch.setattr(engine, '_tick_turn_compute_pipeline', concurrent_commit)
+    view = engine.get_game_session(sid)
+    persisted = engine._load_session_state(sid)
+    assert ticked == ['session_read']
+    assert any(e.get('text') == marker for e in persisted['history'])
+    assert any(e.get('text') == marker for e in view['state']['history'])
+    assert 'staleReadMarker' not in persisted
+    assert view['authority']['revision'] == sessions.get_session(sid)['revision']
+
+
+def test_read_during_active_command_does_not_advance_workspace(tmp_path, monkeypatch):
+    _fresh_client(tmp_path)
+    from branch_demo import engine
+    from db import sessions
+    from db.database import get_db
+    monkeypatch.setattr(engine, 'start_async_preparation_worker', lambda *_: None)
+    sid = engine.create_game_session({
+        'campaignName': 'Active command 96', 'humanPlayers': 1, 'aiPlayers': 0,
+        'gmMode': 'human_gm', 'stagedLaunch': False, 'language': 'fr',
+        'provider': 'ollama', 'model': '', 'seed': 97,
+    })['sessionId']
+    state = engine._load_session_state(sid)
+    state.setdefault('lobby', {})['phase'] = 'in_play'
+    sessions.update_session_workspace_state(sid, json.dumps(state))
+    old = sessions.get_session(sid)
+    conn = get_db()
+    try:
+        conn.execute("UPDATE sessions SET active_command_id = 'gm-in-flight' WHERE id = ?", (sid,))
+        conn.commit()
+    finally:
+        conn.close()
+    def forbidden(*args, **kwargs):
+        raise AssertionError('A passive read advanced an active command')
+    monkeypatch.setattr(engine, '_tick_async_preparation_state', forbidden)
+    monkeypatch.setattr(engine, '_tick_turn_compute_pipeline', forbidden)
+    view = engine.get_game_session(sid)
+    assert view['authority']['activeCommandId'] == 'gm-in-flight'
+    assert sessions.get_session(sid)['workspace_state'] == old['workspace_state']
+    assert not sessions.update_idle_session_snapshot(
+        sid, '{}', expected_workspace_state=old['workspace_state'],
+        expected_revision=old['revision'])
+    # An intermediate provider snapshot can change without a revision change.
+    conn = get_db()
+    try:
+        conn.execute("UPDATE sessions SET active_command_id = NULL, workspace_state = ? WHERE id = ?",
+                     (json.dumps({**state, 'streamMarker': 'new'}), sid))
+        conn.commit()
+    finally:
+        conn.close()
+    assert not sessions.update_idle_session_snapshot(
+        sid, '{}', expected_workspace_state=old['workspace_state'],
+        expected_revision=old['revision'])
+    current = sessions.get_session(sid)
+    assert sessions.update_idle_session_snapshot(
+        sid, current['workspace_state'], expected_workspace_state=current['workspace_state'],
+        expected_revision=current['revision'])
