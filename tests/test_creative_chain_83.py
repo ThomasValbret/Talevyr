@@ -55,8 +55,9 @@ def prepare_rich_game(engine, monkeypatch, *, before_prepare=None, advance=None)
             else:
                 system, user = engine._creative_critique_prompt_bundle(
                     probe, subject='world_foundry', draft={'factions': [FACTION]})
+                assert FACTION in user
             assert sentinel not in system + user
-            assert author in system + user
+            assert author in user
             assert 'worldAuthority' in user
         if task=='creative_critique':
             raw=kw['user_prompt']
