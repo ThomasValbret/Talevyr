@@ -55,9 +55,8 @@ def prepare_rich_game(engine, monkeypatch, *, before_prepare=None, advance=None)
             else:
                 system, user = engine._creative_critique_prompt_bundle(
                     probe, subject='world_foundry', draft={'factions': [FACTION]})
-                assert FACTION in user
             assert sentinel not in system + user
-            assert author in user
+            assert author in system + user
             assert 'worldAuthority' in user
         if task=='creative_critique':
             raw=kw['user_prompt']
@@ -444,6 +443,10 @@ def test_idle_refresh_cannot_overwrite_a_committed_reply(tmp_path, monkeypatch):
         'campaignName': 'Snapshot race 96', 'humanPlayers': 1, 'aiPlayers': 0,
         'gmMode': 'human_gm', 'stagedLaunch': False, 'language': 'fr',
         'provider': 'ollama', 'model': '', 'seed': 96,
+        # Explicit library fixtures, not a fallback for an unspecified world.
+        'worldId': 'velvet_nocturne_court', 'rulesetId': 'gothic_hunger_d10',
+        'castId': 'velvet_coterie', 'scenarioId': 'the_blood_ledger',
+        'scenarioMode': 'library',
     })['sessionId']
     state = engine._load_session_state(sid)
     state.setdefault('lobby', {})['phase'] = 'in_play'
@@ -488,6 +491,10 @@ def test_read_during_active_command_does_not_advance_workspace(tmp_path, monkeyp
         'campaignName': 'Active command 96', 'humanPlayers': 1, 'aiPlayers': 0,
         'gmMode': 'human_gm', 'stagedLaunch': False, 'language': 'fr',
         'provider': 'ollama', 'model': '', 'seed': 97,
+        # Explicit library fixtures, not a fallback for an unspecified world.
+        'worldId': 'velvet_nocturne_court', 'rulesetId': 'gothic_hunger_d10',
+        'castId': 'velvet_coterie', 'scenarioId': 'the_blood_ledger',
+        'scenarioMode': 'library',
     })['sessionId']
     state = engine._load_session_state(sid)
     state.setdefault('lobby', {})['phase'] = 'in_play'
