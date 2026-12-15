@@ -118,3 +118,30 @@ plafonnement de création est signalé comme non traduit. Le calcul historique
 A+T+M doit échouer à la contre-épreuve. Un mécanisme synthétique à deux dés
 confirme que le banc n'est pas une nouvelle famille D100 imposée. Aucun appel
 fournisseur réalisé par les tests. Les tests précédents restent actifs.
+
+
+## Transitions d'état traduites (lot 96)
+
+Après la création libre, state_probe.py étend les contre-épreuves aux structures
+et effets : records et listes de données libres, lecture et copie, allocations,
+conditions, choix d'un élément, mises à jour successives et refus atomique.
+Aucune notion de classe, vie, objet ou plafond n'est imposée par le banc.
+Les noms, conditions et valeurs viennent de la traduction des règles.
+Le résultat de dés reste une entrée. Le banc n'écrit pas dans le canon.
+
+    python state_probe.py translate-prompt rules-source.txt --scope "création et effets" > translation.txt
+    python state_probe.py oracle-prompt rules-source.txt --scope "création et effets" --interface "décrire les actions, leurs arguments et états" > oracle.txt
+    python state_probe.py check rules-source.txt transition.json expected.json
+
+L'oracle indépendant donne le statut attendu et l'état complet après chaque
+transition. Une garde fausse annule toutes les modifications; une erreur
+d'exécution n'est pas assimilée à un refus valide. Toutes les étapes sont
+rattachées à un extrait exact de la source soumise. Les opérateurs inconnus
+sont signalés, non remplacés par des règles de secours.
+
+Premiers témoins : extraits Luna du rapport live (allocations, formation et
+plafond; deux formations seulement), exemple synthétique distinct (objet,
+charges, prérequis et jauge). Les exemples sont des contre-épreuves locales,
+non des appels LLM indépendants. Les autres formations, les règles détaillées
+des ressources et équipements réels, la résolution narrative et l'autorité
+multijoueur ne sont pas qualifiées. Aucune adoption de canon automatique.
